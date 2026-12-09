@@ -1,6 +1,7 @@
 /**
  * Briques communes de l'espace professeur : types du suivi, état en direct de chaque élève (accueil et parcours),
  * formats de date, chargement de la vue d'ensemble, compositeur d'encouragement et panneau latéral d'envoi.
+ * L'encouragement s'écrit dans le fil `teacher` de la messagerie (EVO-012) : même fil que la fiche et que l'élève.
  */
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { AlertTriangle, CircleCheck, Loader2, RefreshCw, Send } from 'lucide-react';
@@ -9,7 +10,9 @@ import { requestApi, type Profile } from '../../integration/api';
 import { languageById, nextPublishedLevel, peekLanguages, useLanguages } from '../../integration/languages';
 import { levelCodes, levelRank, type LearnerLearningState, type LevelCode, type StartLevel } from '../../integration/v2';
 import type { ReviewQueueItem } from '../../integration/v4';
+import { messageLimits, messageProblem, type SendMessageRequest, type ThreadMessage } from '../../integration/exchanges';
 import type { BadgeTone } from '../../components/ui';
+import { notifyAttentionChanged } from '../exchanges/attention';
 
 export interface TrackingAlert {
   id: string; status: 'open' | 'suspended' | 'closed'; reason: string; lateSessions: number; nextMilestone: string | null;
@@ -327,23 +330,34 @@ export function StaffError({ message, onRetry }: { message: string; onRetry?: ()
   );
 }
 
-const MAX_MESSAGE = 500;
+const MAX_MESSAGE = messageLimits.max;
 
-/** Compositeur d'encouragement : messages suggérés, compteur de caractères et notification à l'envoi. */
+/** Messages suggérés d'un encouragement (fiche élève, alerte, accueil). */
+export function encourageSuggestions(name: string) {
+  const first = name.trim().split(/\s+/)[0] || name;
+  return [
+    { label: 'Féliciter', text: `Bravo ${first} pour ton travail ! Continue sur cette lancée.` },
+    { label: 'Relancer', text: `Bonjour ${first}, une séance t’attend. Prends un moment aujourd’hui pour la rattraper : tu vas y arriver !` },
+    { label: 'Proposer de l’aide', text: `Bonjour ${first}, si quelque chose te bloque, dis-le-moi : nous trouverons une solution ensemble.` },
+  ];
+}
+
+/**
+ * Compositeur d'encouragement : messages suggérés, compteur de caractères et notification à l'envoi. Le message part
+ * dans le fil `teacher` de l'élève (rattaché à l'alerte ouverte), avec un identifiant d'envoi : une répétition ne crée
+ * pas de doublon.
+ */
 export function StaffComposer({ learnerId, name, alert, token, onSent, autoFocus = false }: {
   learnerId: string; name: string; alert?: TrackingAlert | null; token: string; onSent?: () => void; autoFocus?: boolean;
 }) {
   const toast = useToast();
   const field = useRef<HTMLTextAreaElement>(null);
+  const clientId = useRef<string | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [text, setText] = useState('');
   const first = name.trim().split(/\s+/)[0] || name;
-  const suggestions = [
-    { label: 'Féliciter', text: `Bravo ${first} pour ton travail ! Continue sur cette lancée.` },
-    { label: 'Relancer', text: `Bonjour ${first}, une séance t’attend. Prends un moment aujourd’hui pour la rattraper : tu vas y arriver !` },
-    { label: 'Proposer de l’aide', text: `Bonjour ${first}, si quelque chose te bloque, dis-le-moi : nous trouverons une solution ensemble.` },
-  ];
+  const suggestions = encourageSuggestions(name);
 
   useEffect(() => {
     if (!autoFocus) return;
@@ -354,19 +368,21 @@ export function StaffComposer({ learnerId, name, alert, token, onSent, autoFocus
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    if (!text.trim()) {
-      setError('Écrivez un message avant de l’envoyer.');
+    const problem = messageProblem(text);
+    if (problem) {
+      setError(problem);
       return;
     }
     setBusy(true);
     setError('');
+    clientId.current ??= crypto.randomUUID();
+    const body: SendMessageRequest = { text: text.trim(), clientId: clientId.current, ...(alert ? { alertId: alert.id } : {}) };
     try {
-      await requestApi<unknown>('/tracking/messages', token, {
-        method: 'POST',
-        body: { learnerId, text: text.trim(), ...(alert ? { alertId: alert.id } : {}) },
-      });
+      await requestApi<ThreadMessage>(`/messages/threads/${encodeURIComponent(learnerId)}/teacher`, token, { method: 'POST', body });
+      clientId.current = null;
       setText('');
       toast(`Message envoyé à ${name}.`);
+      notifyAttentionChanged();
       onSent?.();
     } catch (requestError) {
       setError(errorText(requestError));
@@ -392,7 +408,7 @@ export function StaffComposer({ learnerId, name, alert, token, onSent, autoFocus
       <label className="staff-composer-field">
         <span className="sr-only">Message</span>
         <textarea ref={field} name="text" rows={4} required maxLength={MAX_MESSAGE} value={text} placeholder={`Écrire à ${first}…`}
-          onChange={(event) => setText(event.target.value)} />
+          onChange={(event) => { setText(event.target.value); clientId.current = null; }} />
       </label>
       {error && <p className="inline-message warning" role="alert">{error}</p>}
       <div className="staff-composer-foot">

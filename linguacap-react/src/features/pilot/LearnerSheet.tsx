@@ -1,15 +1,16 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Activity, AlarmClock, AlertTriangle, ArrowLeft, ArrowRight, BarChart3, Bell, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronRight,
-  Clapperboard, ClipboardCheck, Clock, Compass, Eye, FileSignature, Flag, Hourglass, ListChecks, MessageCircle, MessagesSquare, Mic, Minus, PauseCircle,
-  Play, RefreshCw, Route, Send, ShieldCheck, Target, Timer, Trophy,
+  ClipboardCheck, Clock, Compass, Dumbbell, Eye, FileSignature, Flag, HelpCircle, Hourglass, Layers, ListChecks, MessageCircle, MessagesSquare, Mic, Minus,
+  PauseCircle, Play, RefreshCw, Route, ShieldCheck, Target, Timer, Trophy,
 } from 'lucide-react';
 import { Badge, EmptyState, ProgressBar, StatCard, type BadgeTone } from '../../components/ui';
 import {
   Avatar, Bars, Card, ProgressRing, Segmented, Skeleton, SkeletonCard, TabPanel, Tabs, Timeline, type TimelineEntry,
 } from '../../design/kit';
 import { requestApi } from '../../integration/api';
+import { channelLabels, type MessageChannel, type ThreadList } from '../../integration/exchanges';
 import type { LearnerLearningState, OnboardingStep } from '../../integration/v2';
 import type { MissionSummary } from '../../integration/v4';
 import { languageName } from '../../domain/languages';
@@ -18,7 +19,7 @@ import { GoalPanel, type PlannedEnrollment } from './GoalPanel';
 import { StaffPathTab } from './staff-path';
 import type { TrackingAlert, TrackingSummary } from './StaffPilot';
 import {
-  DateTile, LearningUnavailableNotice, StaffComposer, StaffError, StaffFreshness, correctionsText, dateTime, dayOffset, errorText, formatMinutes,
+  DateTile, LearningUnavailableNotice, StaffError, StaffFreshness, correctionsText, dayOffset, encourageSuggestions, errorText, formatMinutes,
   learnerStatusOf, mediumDate, plural, relativeDay, shortDate, useCorrections, type TrackingFreshness,
 } from './staff-kit';
 import { LevelRoute, formatDay, learnersAwaitingDecision, startLabel, usePendingContracts } from './staff-contracts';
@@ -26,6 +27,10 @@ import { flaggedOf, gradeTitle, pendingOf, useLessonTitles } from './learner-com
 import { MissionBadge, MissionCriteriaAverages, MissionDetailDrawer, MissionScoreTag, useMissions, useScoredMissions } from './study-mission';
 import { ExerciseReviewDrawer } from './study-review';
 import { StaffCineTab } from '../cine/StaffCineTab';
+import { StaffCardsPanel } from '../cards/StaffCardsPanel';
+import { StaffPracticeTab } from '../practice/StaffPracticeTab';
+import { ThreadView } from '../exchanges/ThreadView';
+import { StaffQuestionsTab } from '../exchanges/QuestionsPage';
 import './reviews.css';
 
 interface Sheet {
@@ -59,10 +64,10 @@ type SessionFilter = 'toutes' | 'a-faire' | 'retard' | 'terminees';
 const sessionFilters: { value: SessionFilter; label: string }[] = [
   { value: 'toutes', label: 'Toutes' }, { value: 'a-faire', label: 'À faire' }, { value: 'retard', label: 'En retard' }, { value: 'terminees', label: 'Terminées' },
 ];
-const tabIds = ['seances', 'parcours', 'resultats', 'cine', 'messages'] as const;
+const tabIds = ['seances', 'parcours', 'resultats', 'entrainement', 'cine', 'questions', 'messages'] as const;
 type SheetTab = typeof tabIds[number];
-/** Anciennes adresses : l'onglet « Objectif et planning » est devenu « Parcours ». */
-const tabAliases: Record<string, SheetTab> = { objectif: 'parcours' };
+/** Anciennes adresses : « Objectif et planning » est devenu « Parcours » ; « Ciné-club et mots », « Mots et cartes ». */
+const tabAliases: Record<string, SheetTab> = { objectif: 'parcours', cartes: 'cine', mots: 'cine' };
 
 function Figure({ icon, label, value, tone }: { icon: ReactNode; label: string; value: ReactNode; tone?: 'warning' | 'success' }) {
   return (
@@ -453,36 +458,45 @@ function ResultsTab({ sheet, learnerId, token }: { sheet: Sheet; learnerId: stri
   );
 }
 
+/**
+ * Onglet « Messages » : le fil de l'élève (EVO-012), compositeur au-dessus des messages sur bureau. Professeur référent :
+ * fil `teacher` (encouragement rattaché à l'alerte ouverte : KPI et reprise inchangés). Administration : fil de l'équipe, et
+ * lecture des autres fils de l'élève.
+ */
 function MessagesTab({ sheet, learnerId, token, canMessage, autoFocus, onSent }: {
   sheet: Sheet; learnerId: string; token: string; canMessage: boolean; autoFocus: boolean; onSent: () => void;
 }) {
-  const messages = [...sheet.messages].sort((a, b) => new Date(b.sentAt).getTime() - new Date(a.sentAt).getTime());
   const alert = sheet.tracking?.alert?.status === 'open' ? sheet.tracking.alert : null;
+  const [channels, setChannels] = useState<MessageChannel[]>(canMessage ? ['teacher'] : []);
+  const [channel, setChannel] = useState<MessageChannel>(canMessage ? 'teacher' : 'team');
+  useEffect(() => {
+    if (canMessage) return;
+    let active = true;
+    requestApi<ThreadList>(`/messages/threads?learnerId=${encodeURIComponent(learnerId)}`, token).then((list) => {
+      if (!active) return;
+      const available = list.threads.map((thread) => thread.channel);
+      setChannels(available);
+      if (available.length && !available.includes('team')) setChannel(available[0]);
+    }, () => { if (active) setChannels(['team']); });
+    return () => { active = false; };
+  }, [canMessage, learnerId, token]);
+  const lastStaff = useRef<string | null>(null);
   return (
-    <div className={canMessage ? 'staff-sheet-grid is-messages' : 'staff-page-body'}>
-      {canMessage && (
-        <Card title="Nouveau message" description="Un mot bienveillant aide à garder le rythme." icon={<Send size={18} />} className="staff-compose-card">
-          <StaffComposer learnerId={learnerId} name={sheet.profile.displayName} alert={alert} token={token} autoFocus={autoFocus} onSent={onSent} />
-        </Card>
+    <div className="staff-page-body">
+      {!canMessage && channels.length > 1 && (
+        <Segmented<MessageChannel> label="Fil affiché" value={channel} onChange={setChannel}
+          options={channels.map((value) => ({ value, label: channelLabels[value].short }))} />
       )}
-      <Card title="Encouragements envoyés" description={messages.length ? plural(messages.length, 'message', 'messages') : undefined} icon={<MessagesSquare size={18} />}>
-        {messages.length === 0 ? (
-          <EmptyState icon={<MessageCircle size={26} />} title="Aucun encouragement envoyé" description="Les messages envoyés à l’élève apparaîtront ici." />
-        ) : (
-          <ol className="staff-thread lc-stagger">
-            {messages.map((message) => (
-              <li key={message.id} className="staff-bubble">
-                <p>{message.text}</p>
-                <span className="staff-bubble-meta">
-                  <time dateTime={message.sentAt}>{dateTime.format(new Date(message.sentAt))}</time>
-                  {message.alertId && <Badge tone="amber">Alerte</Badge>}
-                  {message.resumedAt && <Badge tone="green">Reprise le {mediumDate.format(new Date(message.resumedAt))}</Badge>}
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </Card>
+      <ThreadView key={channel} token={token} learnerId={learnerId} channel={channel} side="staff" composer="top" autoFocus={autoFocus}
+        alertId={channel === 'teacher' ? alert?.id ?? null : null}
+        suggestions={channel === 'teacher' && canMessage ? encourageSuggestions(sheet.profile.displayName) : undefined}
+        onChange={(thread) => {
+          // Message du personnel envoyé : la fiche est relue (alerte relancée, reprise mesurée).
+          const last = thread.lastMessage;
+          if (!last || last.authorRole === 'learner') return;
+          if (lastStaff.current && lastStaff.current !== last.id) onSent();
+          lastStaff.current = last.id;
+        }} />
     </div>
   );
 }
@@ -612,8 +626,10 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false }: { lea
             { id: 'seances', label: 'Séances', icon: <CalendarDays size={17} aria-hidden="true" />, count: sessions.length },
             { id: 'parcours', label: 'Parcours', icon: <Route size={17} aria-hidden="true" /> },
             { id: 'resultats', label: 'Résultats', icon: <BarChart3 size={17} aria-hidden="true" />, count: sheet.results.length },
-            { id: 'cine', label: 'Ciné-club et mots', icon: <Clapperboard size={17} aria-hidden="true" /> },
-            { id: 'messages', label: 'Messages', icon: <MessagesSquare size={17} aria-hidden="true" />, count: sheet.messages.length },
+            { id: 'entrainement', label: 'Entraînement', icon: <Dumbbell size={17} aria-hidden="true" /> },
+            { id: 'cine', label: 'Mots et cartes', icon: <Layers size={17} aria-hidden="true" /> },
+            { id: 'questions', label: 'Questions', icon: <HelpCircle size={17} aria-hidden="true" /> },
+            { id: 'messages', label: 'Messages', icon: <MessagesSquare size={17} aria-hidden="true" /> },
           ]} />
           <TabPanel id={tab} idPrefix="fiche">
             {tab === 'seances' && <SessionsTab sheet={sheet} onPath={() => openTab('parcours')} />}
@@ -623,8 +639,15 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false }: { lea
                 legacy={enrollment ? <GoalPanel enrollment={enrollment} token={token} viewer="staff" onChanged={refresh} /> : undefined} />
             )}
             {tab === 'resultats' && <ResultsTab sheet={sheet} learnerId={learnerId} token={token} />}
-            {tab === 'cine' && <StaffCineTab learnerId={learnerId} learnerName={sheet.profile.displayName} token={token}
-              preferredLevel={enrollment?.levelCode ?? livePath?.targetLevel ?? null} />}
+            {tab === 'entrainement' && <StaffPracticeTab token={token} learnerId={learnerId} learnerName={sheet.profile.displayName} />}
+            {tab === 'cine' && (
+              <div className="staff-page-body">
+                <StaffCardsPanel token={token} learnerId={learnerId} />
+                <StaffCineTab learnerId={learnerId} learnerName={sheet.profile.displayName} token={token}
+                  preferredLevel={enrollment?.levelCode ?? livePath?.targetLevel ?? null} />
+              </div>
+            )}
+            {tab === 'questions' && <StaffQuestionsTab token={token} learnerId={learnerId} />}
             {tab === 'messages' && <MessagesTab sheet={sheet} learnerId={learnerId} token={token} canMessage={canMessage} autoFocus={focusComposer} onSent={refresh} />}
           </TabPanel>
         </>

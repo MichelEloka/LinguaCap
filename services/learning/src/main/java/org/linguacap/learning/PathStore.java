@@ -377,6 +377,11 @@ class PathStore {
      * restent une projection du JSON de la révision.
      */
     void validate(UUID pathId, int number, UUID validatedBy) {
+        validate(pathId, number, validatedBy, null);
+    }
+
+    /** {@code cause} : origine d'une validation automatique (« contract »), portée par learning.plan_validated. */
+    void validate(UUID pathId, int number, UUID validatedBy, String cause) {
         transaction("validate path plan", connection -> {
             PathRow path = lock(connection, pathId);
             if (!"active".equals(path.status())) throw HttpError.conflict("Ce parcours n’est plus actif.");
@@ -408,7 +413,7 @@ class PathStore {
                 update.executeUpdate();
             }
             writeAvailability(connection, pathId, days);
-            if (active != null) events.planValidated(connection, active.enrollmentId(), number);
+            if (active != null) events.planValidated(connection, active.enrollmentId(), number, cause);
             return null;
         });
     }

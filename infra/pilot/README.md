@@ -58,11 +58,12 @@ Appels entre services privés : chaque appelant reçoit l’adresse du service a
 | Appelant | Services appelés |
 | --- | --- |
 | Passerelle | les six services |
+| Identités | Médias (photo de profil : vérification du fichier finalisé avant de l’associer, retrait) |
 | Catalogue | Identités, Médias (publication des fichiers d’un parcours) |
 | Médias | Identités |
 | Évaluations | Identités (droits de correction), Catalogue (définition figée des évaluations), Apprentissage (contexte du parcours, remises et résultats), Médias (sons d’écoute et productions orales privées) |
 | Apprentissage | Identités, Catalogue, Évaluations, Médias (adresses temporaires des supports d’une séance) |
-| Suivi | Identités, Apprentissage, Évaluations (événements lus par lots) |
+| Suivi | Identités, Apprentissage, Évaluations (événements lus par lots ; comptes « À traiter » de la cloche par `/v1/internal/learning/attention` et `/v1/internal/assessments/attention`), Catalogue (activité citée par une question sur le cours) |
 | Cloud Scheduler (`linguacap-scheduler`) | Suivi : `POST /v1/internal/tracking/jobs/sync`, toutes les 15 minutes |
 
 Un nouvel appel se configure avant de publier le code qui l’utilise, par exemple pour Médias :
@@ -73,6 +74,21 @@ gcloud run services update linguacap-learning --region=europe-west1 --update-env
 gcloud run services add-iam-policy-binding linguacap-media --region=europe-west1 `
   --member=serviceAccount:linguacap-learning@linguacap-prod-dvfjor.iam.gserviceaccount.com --role=roles/run.invoker
 ```
+
+Appels ajoutés par P2 (« Pédagogie et Échanges ») : Identités → Médias et Suivi → Catalogue. À configurer avant de publier Identités et Suivi :
+
+```powershell
+$media = gcloud run services describe linguacap-media --region=europe-west1 --format='value(status.url)'
+gcloud run services update linguacap-identity --region=europe-west1 --update-env-vars="MEDIA_URL=$media"
+gcloud run services add-iam-policy-binding linguacap-media --region=europe-west1 `
+  --member=serviceAccount:linguacap-identity@linguacap-prod-dvfjor.iam.gserviceaccount.com --role=roles/run.invoker
+$catalogue = gcloud run services describe linguacap-catalogue --region=europe-west1 --format='value(status.url)'
+gcloud run services update linguacap-tracking --region=europe-west1 --update-env-vars="CATALOGUE_URL=$catalogue"
+gcloud run services add-iam-policy-binding linguacap-catalogue --region=europe-west1 `
+  --member=serviceAccount:linguacap-tracking@linguacap-prod-dvfjor.iam.gserviceaccount.com --role=roles/run.invoker
+```
+
+En local, `run-local.mjs` ne passe aucune variable `*_URL` : chaque service lit les adresses locales par défaut (`MEDIA_URL` : `http://127.0.0.1:8083`, `CATALOGUE_URL` : `http://127.0.0.1:8082`). Supabase Auth du projet hébergé : ajouter `https://linguacap.emichfer.org/espace/profil` aux redirections (confirmation d’un changement d’adresse : le lien revient exactement sur cette adresse, sans paramètre), activer la double confirmation des changements d’adresse, `secure_password_change` (connexion récente exigée) et l’e-mail d’avis « mot de passe modifié », et aligner la règle des mots de passe sur celle de l’écran (10 caractères au moins, lettres et chiffres : `minimum_password_length = 10`, `password_requirements = "letters_digits"`). La configuration locale (`supabase/config.toml`) reste à 6 caractères sans exigence ; la recette n’utilise que des mots de passe conformes à la règle de l’écran.
 
 Traitement périodique du suivi : le compte `linguacap-scheduler` n’a que le rôle `roles/run.invoker` sur `linguacap-tracking`. Cloud Run vérifie son jeton OIDC et Suivi contrôle en plus que le jeton porte ce compte (variable `LINGUACAP_SCHEDULER_ACCOUNT`). Le traitement importe les événements à partir du dernier point de reprise, met à jour les synthèses puis ouvre, met à jour, suspend ou clôt les alertes ; le relancer ne crée aucun doublon.
 
@@ -86,6 +102,8 @@ $tracking = gcloud run services describe linguacap-tracking --region=europe-west
 gcloud scheduler jobs create http linguacap-tracking-sync --location=europe-west1 --schedule="*/15 * * * *" `
   --uri="$tracking/v1/internal/tracking/jobs/sync" --http-method=POST --oidc-service-account-email=$scheduler --oidc-token-audience=$tracking
 ```
+
+Import des avis (notifications, P2) : les « À traiter » de la cloche (contrats à décider, remises à corriger, questions sans réponse, messages non lus) sont comptés en direct à chaque lecture de `GET /notifications/summary` et ne dépendent d’aucun traitement. Les avis (planning modifié, mission corrigée, nouveau professeur…) sont tirés des tables de sortie d’Identités, d’Apprentissage et d’Évaluations par l’import des avis, avec ses propres curseurs (`tracking.notification_cursors`, indépendants de `tracking.checkpoints` : les synthèses du suivi ne bougent pas). L’import s’exécute à la lecture (`GET /notifications/summary` et `GET /notifications`, au plus toutes les 10 s, un seul à la fois par verrou consultatif, 200 événements par producteur et par passage), après chaque traitement périodique (`jobs/sync` l’enchaîne : aucune tâche planifiée supplémentaire n’est nécessaire) et à la demande par `POST /v1/internal/tracking/jobs/notifications` (même autorisation que `jobs/sync` ; la recette l’appelle avec le secret interne). Aucun avis n’est créé pour un événement antérieur à la mise en service des curseurs ; un avis vit 90 jours (purge par le traitement périodique). Un producteur injoignable laisse son curseur en place (`failures`, `last_error`) et l’import suivant reprend sans perte ni doublon (un avis par destinataire et par événement).
 
 ## Exploitation du pilote
 
@@ -130,7 +148,7 @@ La recette arrête puis relance des services (canal de pilotage de `run-local.mj
 
 ### Sauvegarde et restauration
 
-[backup.mjs](backup.mjs) exporte les schémas des six services (`pg_dump`, PostgreSQL 17 en conteneur) et copie les fichiers des deux espaces Storage ; [restore-check.mjs](restore-check.mjs) restaure l’export dans une base jetable et compare chaque table et chaque fichier au relevé de l’export. La recette exécute les deux à chaque passage.
+[backup.mjs](backup.mjs) exporte les schémas des six services (`pg_dump`, PostgreSQL 17 en conteneur) et copie les fichiers des trois espaces Storage (cours, productions, photos de profil) ; [restore-check.mjs](restore-check.mjs) restaure l’export dans une base jetable et compare chaque table et chaque fichier au relevé de l’export. La recette exécute les deux à chaque passage.
 
 En production (l’URL PostgreSQL et la clé serveur sont demandées sans écho ; le dossier contient des données personnelles, à garder hors du dépôt sur un support chiffré) :
 

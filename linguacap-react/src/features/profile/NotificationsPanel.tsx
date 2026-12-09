@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'react';
+import { Bell, BellOff, CalendarClock, ClipboardCheck, Handshake, Inbox, Route, UserRoundCheck, type LucideIcon } from 'lucide-react';
+import { Callout, Card, SkeletonCard, useToast } from '../../design/kit';
+import { requestApi, type AccountRole } from '../../integration/api';
+import { notificationCategories, type NotificationSettings } from '../../integration/exchanges';
+import { profileErrorText } from './profile-model';
+
+const icons: Record<string, LucideIcon> = {
+  planning: CalendarClock, path: Route, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck,
+};
+
+/** Catégories d'avis utiles à chaque rôle, avec une explication à la place du lecteur (le reste vient des échanges). */
+const categoriesByRole: Record<AccountRole, Record<string, string>> = {
+  learner: {
+    planning: 'Votre professeur met à jour votre planning, une pause ou une reprise.',
+    path: 'Votre professeur ajoute un cours à votre parcours.',
+    contract: 'Votre professeur accepte, refuse ou retire une proposition de contrat.',
+    grading: 'Une mission ou une copie vient d’être corrigée.',
+    assignment: 'Un nouveau professeur ou correcteur vous accompagne.',
+  },
+  teacher: {
+    planning: 'Un élève modifie son planning, se met en pause ou reprend.',
+    contract: 'Un élève accepte, refuse ou retire une proposition de contrat.',
+    assignment: 'Un élève vous est confié.',
+  },
+  staff: { assignment: 'Un élève autonome vous est confié pour la correction.' },
+  admin: { assignment: 'Un élève change de professeur ou de correcteur.' },
+};
+
+/**
+ * Onglet « Notifications » : chaque catégorie d'avis de la cloche peut être masquée (GET|PUT /notifications/settings).
+ * Les « À traiter » (contrats, copies, questions, messages) restent toujours affichés. Chaque interrupteur s'enregistre
+ * aussitôt ; en cas d'échec, il revient à sa position.
+ */
+export function NotificationsPanel({ role, token }: { role: AccountRole; token: string }) {
+  const toast = useToast();
+  const [muted, setMuted] = useState<string[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const hints = categoriesByRole[role];
+  const categories = notificationCategories.filter((category) => category.kind in hints);
+
+  useEffect(() => {
+    let active = true;
+    setFailed(false);
+    requestApi<NotificationSettings>('/notifications/settings', token).then(
+      (settings) => { if (active) setMuted(Array.isArray(settings?.muted) ? settings.muted.filter((kind) => typeof kind === 'string') : []); },
+      () => { if (active) setFailed(true); },
+    );
+    return () => { active = false; };
+  }, [token, attempt]);
+
+  async function toggle(kind: string, shown: boolean) {
+    if (!muted || saving) return;
+    const previous = muted;
+    const next = shown ? muted.filter((item) => item !== kind) : [...new Set([...muted, kind])];
+    setMuted(next);
+    setSaving(kind);
+    try {
+      const saved = await requestApi<NotificationSettings>('/notifications/settings', token, { method: 'PUT', body: { muted: next } });
+      if (Array.isArray(saved?.muted)) setMuted(saved.muted);
+      const label = notificationCategories.find((category) => category.kind === kind)?.label ?? 'Catégorie';
+      toast(shown ? `« ${label} » s’affichera dans vos notifications.` : `« ${label} » est masquée.`);
+    } catch (failure) {
+      setMuted(previous);
+      toast(profileErrorText(failure), 'warning');
+    } finally {
+      setSaving(null);
+    }
+  }
+
+  return (
+    <div className="pf-grid">
+      <div className="pf-notifications lc-stagger">
+        <Card title="Avis de la cloche" icon={<Bell size={18} />}
+          description="Choisissez les nouvelles qui s’affichent dans vos notifications. Les éléments à traiter restent toujours visibles.">
+          {failed ? (
+            <div role="alert">
+              <Callout tone="warning" title="Réglages indisponibles pour le moment">
+                Vos notifications continuent de s’afficher normalement.{' '}
+                <button type="button" className="text-link" onClick={() => setAttempt((value) => value + 1)}>Réessayer</button>
+              </Callout>
+            </div>
+          ) : !muted ? <SkeletonCard lines={3} label="Lecture de vos réglages…" /> : (
+            <ul className="pf-toggles" aria-label="Catégories d’avis">
+              {categories.map(({ kind, label }) => {
+                const Icon = icons[kind] ?? Bell;
+                const shown = !muted.includes(kind);
+                return (
+                  <li key={kind}>
+                    <label className={`pf-toggle${shown ? ' is-on' : ''}`}>
+                      <span className="pf-toggle-icon" aria-hidden="true">{shown ? <Icon size={18} /> : <BellOff size={18} />}</span>
+                      <span className="pf-toggle-text"><strong>{label}</strong><small>{hints[kind]}</small></span>
+                      <input type="checkbox" role="switch" className="pf-switch" checked={shown} disabled={saving !== null}
+                        onChange={(event) => void toggle(kind, event.target.checked)} />
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+      </div>
+      <div className="pf-side lc-enter">
+        <Card title="Toujours affichés" icon={<Inbox size={18} />}
+          description={role === 'learner' ? 'Contrat à accepter, messages non lus et réponses à vos questions.'
+            : 'Contrats à décider, remises à corriger, questions d’élèves et messages non lus.'}>
+          <p className="pf-muted-note">Ces éléments demandent une action de votre part : ils s’affichent tant qu’ils ne sont pas traités. Aucune notification n’est envoyée par e-mail pour le moment.</p>
+        </Card>
+      </div>
+    </div>
+  );
+}

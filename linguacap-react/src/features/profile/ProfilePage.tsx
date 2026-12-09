@@ -1,0 +1,318 @@
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Bell, Camera, Eye, Hourglass, IdCard, ImagePlus, Mail, PencilLine, ShieldCheck, Trash2, UserRound, Users } from 'lucide-react';
+import { Dialog, PageHeading } from '../../components/ui';
+import { LanguageFlag } from '../../components/LanguagePicker';
+import { Avatar, Card, TabPanel, Tabs, useToast } from '../../design/kit';
+import { roleNames, type Profile, type ProfileV2 } from '../../integration/api';
+import { gradingDelayLabels } from '../../integration/v2';
+import { languageName } from '../../domain/languages';
+import { NotificationsPanel } from './NotificationsPanel';
+import { PhotoEditor } from './PhotoEditor';
+import {
+  bioLimit, bioProblem, cleanName, NAME_MAX, nameProblem, profileErrorText, readProfile, saveProfile, visibilityText, type ProfileChange,
+} from './profile-model';
+import { isEmailLinkReturn, SecurityPanel } from './SecurityPanel';
+import { TeachingCard, teachingDraftOf, type TeachingDraft } from './TeachingCard';
+import './profile.css';
+
+type TabId = 'profil' | 'securite' | 'notifications';
+const tabIds: readonly TabId[] = ['profil', 'securite', 'notifications'];
+
+/** Profil complet : les champs absents d'une passerelle antérieure prennent leur valeur par défaut. */
+function complete(profile: Profile): ProfileV2 {
+  return {
+    ...profile, languageId: profile.languageId ?? null, teacherId: profile.teacherId ?? null, teacherProfile: profile.teacherProfile ?? null,
+    email: profile.email ?? null, bio: profile.bio ?? '', photoId: profile.photoId ?? null, photoUrl: profile.photoUrl ?? null,
+  };
+}
+const sameProfile = (a: ProfileV2, b: ProfileV2) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Onglet demandé par l'adresse : `?onglet=`, `?section=` ou `#…` ; le retour d'un lien d'adresse ouvre la sécurité. */
+function requestedTab(search: URLSearchParams, hash: string): TabId {
+  if (isEmailLinkReturn(search)) return 'securite';
+  const asked = (search.get('onglet') ?? search.get('section') ?? hash.replace(/^#/, '')).toLowerCase();
+  return (tabIds as readonly string[]).includes(asked) ? asked as TabId : 'profil';
+}
+
+/**
+ * Page « Mon profil » (`/espace/profil`, EVO-015), pour chaque rôle : profil (photo, nom, présentation, et pour le
+ * professeur ses préférences d'enseignement), connexion et sécurité (adresse et mot de passe par Supabase Auth seulement)
+ * et notifications (catégories d'avis affichées ou masquées). Le profil est relu à l'ouverture ; chaque changement
+ * enregistré remonte par `onProfileChange` (cadre de l'espace : nom et photo).
+ */
+export function ProfilePage({ profile, token, onProfileChange }: {
+  profile: Profile; token: string; onProfileChange?: (profile: ProfileV2) => void;
+}) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [me, setMe] = useState<ProfileV2>(() => complete(profile));
+  const [tab, setTab] = useState<TabId>(() => requestedTab(searchParams, window.location.hash));
+  const [editingPhoto, setEditingPhoto] = useState(false);
+  const latest = useRef(me);
+  const notify = useRef(onProfileChange);
+  notify.current = onProfileChange;
+
+  const update = (next: ProfileV2) => {
+    if (sameProfile(latest.current, next)) return;
+    latest.current = next;
+    setMe(next);
+    notify.current?.(next);
+  };
+  const refresh = () => readProfile(token).then(update, () => { /* profil reçu gardé : la page reste utilisable */ });
+
+  // Relu à l'ouverture : un retrait de photo par l'administration ou une adresse confirmée ailleurs apparaissent aussitôt.
+  useEffect(() => { void refresh(); }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function choose(next: string) {
+    const id = next as TabId;
+    setTab(id);
+    setSearchParams((params) => {
+      const copy = new URLSearchParams(params);
+      copy.delete('section');
+      if (id === 'profil') copy.delete('onglet'); else copy.set('onglet', id);
+      return copy;
+    }, { replace: true });
+  }
+
+  const tabs = [
+    { id: 'profil', label: 'Profil', icon: <UserRound size={17} aria-hidden="true" /> },
+    { id: 'securite', label: 'Sécurité', icon: <ShieldCheck size={17} aria-hidden="true" /> },
+    { id: 'notifications', label: 'Notifications', icon: <Bell size={17} aria-hidden="true" /> },
+  ];
+
+  return (
+    <div className="pf-page">
+      <PageHeading title="Mon profil" description="Votre identité sur LinguaCap, la sécurité de votre compte et vos notifications." />
+      <ProfileHero me={me} onPhoto={() => setEditingPhoto(true)} />
+      <Tabs tabs={tabs} value={tab} onChange={choose} label="Sections du profil" idPrefix="profil" />
+      <TabPanel id={tab} idPrefix="profil">
+        {tab === 'profil' && <ProfileTab me={me} token={token} onChange={update} onPhoto={() => setEditingPhoto(true)} />}
+        {tab === 'securite' && <SecurityPanel me={me} onRefresh={refresh} />}
+        {tab === 'notifications' && <NotificationsPanel role={me.role} token={token} />}
+      </TabPanel>
+      {editingPhoto && <PhotoEditor token={token} role={me.role} onClose={() => setEditingPhoto(false)} onSaved={update} />}
+    </div>
+  );
+}
+
+const narrowQuery = '(max-width: 620px)';
+const subscribeNarrow = (listener: () => void) => {
+  const query = window.matchMedia(narrowQuery);
+  query.addEventListener('change', listener);
+  return () => query.removeEventListener('change', listener);
+};
+
+/** Bandeau d'identité : photo (bouton d'ajout ou de changement), nom, rôle et adresse ; plus compact sur mobile. */
+function ProfileHero({ me, onPhoto }: { me: ProfileV2; onPhoto: () => void }) {
+  const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(narrowQuery).matches, () => false);
+  return (
+    <section className="pf-hero lc-enter" aria-label="Votre carte de profil">
+      <div className="pf-hero-band" aria-hidden="true">
+        <svg viewBox="0 0 600 120" preserveAspectRatio="none" focusable="false">
+          <path d="M-10 92 C 110 52, 190 118, 320 78 S 520 30, 620 62" />
+          <path d="M-10 112 C 130 74, 220 128, 350 96 S 540 54, 620 84" />
+        </svg>
+      </div>
+      <div className="pf-hero-main">
+        <button type="button" className="pf-hero-photo" onClick={onPhoto} aria-label={me.photoUrl ? 'Changer ma photo' : 'Ajouter une photo'}>
+          <Avatar name={me.displayName} src={me.photoUrl ?? null} size={narrow ? 76 : 96} />
+          <span className="pf-hero-camera" aria-hidden="true"><Camera size={16} /></span>
+        </button>
+        <div className="pf-hero-text">
+          <strong className="pf-hero-name">{me.displayName}</strong>
+          <span className="pf-hero-meta">
+            <span className={`badge pf-role is-${me.role}`}>{roleNames[me.role]}</span>
+            {me.email && <span className="pf-hero-email"><Mail size={15} aria-hidden="true" />{me.email}</span>}
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Onglet « Profil » : photo, identité, enseignement (professeur) et aperçu en direct de ce que voient les autres. */
+function ProfileTab({ me, token, onChange, onPhoto }: { me: ProfileV2; token: string; onChange: (profile: ProfileV2) => void; onPhoto: () => void }) {
+  const toast = useToast();
+  const nameId = useId();
+  const bioId = useId();
+  const [name, setName] = useState(me.displayName);
+  const [bio, setBio] = useState(me.bio ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [touched, setTouched] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [teaching, setTeaching] = useState<TeachingDraft | null>(() => (me.role === 'teacher' ? teachingDraftOf(me.teacherProfile ?? null) : null));
+  const savedBio = me.bio ?? '';
+  const limit = bioLimit(me.role);
+  const nameError = nameProblem(name);
+  const bioError = bioProblem(bio, me.role);
+  const change: ProfileChange = {};
+  if (cleanName(name) !== me.displayName) change.displayName = cleanName(name);
+  if (bio.trim() !== savedBio.trim()) change.bio = bio.trim();
+  const dirty = Object.keys(change).length > 0;
+
+  // Le profil relu (ou enregistré ailleurs) remplace un champ que l'utilisateur n'a pas modifié.
+  const previous = useRef(me);
+  useEffect(() => {
+    if (previous.current.displayName !== me.displayName && cleanName(name) === previous.current.displayName) setName(me.displayName);
+    if ((previous.current.bio ?? '') !== savedBio && bio.trim() === (previous.current.bio ?? '').trim()) setBio(savedBio);
+    previous.current = me;
+  }, [me]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setTouched(true);
+    if (!dirty || nameError || bioError || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const saved = await saveProfile(token, change);
+      setName(saved.displayName);
+      setBio(saved.bio ?? '');
+      onChange(saved);
+      toast('Votre profil est enregistré.');
+    } catch (failure) {
+      setError(profileErrorText(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removePhoto() {
+    setBusy(true);
+    setError('');
+    try {
+      onChange(await saveProfile(token, { photoId: null }));
+      setRemoving(false);
+      toast('Votre photo est retirée.');
+    } catch (failure) {
+      setRemoving(false);
+      setError(profileErrorText(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const visibleName = cleanName(name) || me.displayName;
+  return (
+    <div className="pf-grid">
+      <div className="pf-main lc-stagger">
+        <Card title="Photo" icon={<Camera size={18} />} description={visibilityText(me.role, 'photo')}>
+          <div className="pf-photo-row">
+            <Avatar name={visibleName} src={me.photoUrl ?? null} size={72} />
+            <p>{me.photoUrl ? 'Votre photo apparaît dans votre espace et partout où l’on voit votre nom.'
+              : 'Ajoutez une photo : vos interlocuteurs vous reconnaîtront plus facilement. Sans photo, vos initiales s’affichent.'}</p>
+            <div className="pf-photo-actions">
+              <button type="button" className="btn btn-soft" onClick={onPhoto} disabled={busy}>
+                {me.photoUrl ? <PencilLine size={17} aria-hidden="true" /> : <ImagePlus size={17} aria-hidden="true" />}
+                {me.photoUrl ? 'Changer la photo' : 'Ajouter une photo'}
+              </button>
+              {me.photoUrl && (
+                <button type="button" className="btn btn-ghost pf-danger-text" onClick={() => setRemoving(true)} disabled={busy}>
+                  <Trash2 size={17} aria-hidden="true" /> Retirer
+                </button>
+              )}
+            </div>
+          </div>
+        </Card>
+
+        <Card title="Identité" icon={<IdCard size={18} />} description={visibilityText(me.role, 'identity')}>
+          <form className="pf-form" onSubmit={submit} noValidate>
+            <div className="pf-field">
+              <label htmlFor={nameId}>Nom affiché</label>
+              <input id={nameId} value={name} maxLength={NAME_MAX + 20} autoComplete="name" onChange={(event) => setName(event.target.value)}
+                onBlur={() => setTouched(true)} aria-invalid={Boolean(touched && nameError)} aria-describedby={`${nameId}-help`} />
+              <small id={`${nameId}-help`} className={touched && nameError ? 'pf-field-error' : undefined}>
+                {touched && nameError ? nameError : 'Votre prénom et votre nom, tels que les autres les verront.'}
+              </small>
+            </div>
+            <div className="pf-field">
+              <label htmlFor={bioId}>Présentation <span className="pf-optional">facultative</span></label>
+              <textarea id={bioId} rows={me.role === 'learner' ? 4 : 6} value={bio} maxLength={limit + 50}
+                onChange={(event) => setBio(event.target.value)} aria-invalid={Boolean(bioError)} aria-describedby={`${bioId}-help`}
+                placeholder={me.role === 'learner'
+                  ? 'Pourquoi apprenez-vous l’allemand ? Un projet, un voyage, une famille…'
+                  : 'Votre parcours, votre façon d’enseigner, ce qui vous plaît dans la langue…'} />
+              <span className={`pf-counter${[...bio.trim()].length > limit - 30 ? ' is-near' : ''}${bioError ? ' is-over' : ''}`} aria-hidden="true">
+                {[...bio.trim()].length} / {limit}
+              </span>
+              <small id={`${bioId}-help`} className={bioError ? 'pf-field-error' : undefined}>
+                {bioError || (me.role === 'learner' ? 'Quelques mots pour que votre professeur et votre correcteur vous connaissent mieux.'
+                  : me.role === 'teacher' ? 'Elle figure sur votre carte de professeur, vue par vos élèves.' : 'Quelques mots sur votre rôle dans l’équipe.')}
+              </small>
+            </div>
+            {error && <p className="inline-message warning" role="alert">{error}</p>}
+            <div className="pf-form-actions">
+              {dirty && <button type="button" className="btn btn-ghost" disabled={busy}
+                onClick={() => { setName(me.displayName); setBio(savedBio); setTouched(false); setError(''); }}>Annuler les modifications</button>}
+              <button type="submit" className="btn btn-primary" disabled={!dirty || busy}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button>
+            </div>
+          </form>
+        </Card>
+
+        {me.role === 'teacher' && teaching && (
+          <TeachingCard token={token} profile={me} draft={teaching} onDraft={setTeaching} onSaved={onChange} />
+        )}
+      </div>
+
+      <aside className="pf-aside" aria-label="Aperçu de votre profil">
+        <PreviewCard me={me} name={visibleName} bio={bio.trim()} teaching={teaching} />
+      </aside>
+
+      {removing && (
+        <Dialog title="Retirer votre photo ?" onClose={() => setRemoving(false)}>
+          <div className="pf-confirm">
+            <p>Vos initiales la remplaceront partout. Vous pourrez ajouter une nouvelle photo quand vous le souhaitez.</p>
+            <div className="pf-confirm-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setRemoving(false)}>Annuler</button>
+              <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void removePhoto()}>
+                <Trash2 size={17} aria-hidden="true" /> Retirer la photo
+              </button>
+            </div>
+          </div>
+        </Dialog>
+      )}
+    </div>
+  );
+}
+
+/** « Professeur d’allemand et d’anglais » (élision devant une voyelle). */
+function teacherTitle(languageIds: readonly string[]) {
+  const names = languageIds.map((id) => {
+    const name = languageName(id).toLowerCase();
+    return `${/^[aeiouyéèêh]/i.test(name) ? 'd’' : 'de '}${name}`;
+  });
+  return names.length ? `Professeur ${names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}` : names[0]}` : 'Professeur';
+}
+
+/** Ce que voient les autres, mis à jour pendant la saisie : carte de professeur pour les élèves, fiche pour le personnel. */
+function PreviewCard({ me, name, bio, teaching }: { me: ProfileV2; name: string; bio: string; teaching: TeachingDraft | null }) {
+  const teacher = me.role === 'teacher' && teaching;
+  const audience = me.role === 'learner' ? 'Ainsi vous voient votre professeur et votre correcteur'
+    : me.role === 'teacher' ? 'Ainsi vous voient vos élèves' : 'Ainsi vous voient les élèves et l’équipe';
+  return (
+    <section className="pf-preview-card" aria-label="Aperçu">
+      <p className="pf-preview-caption"><i aria-hidden="true" />Aperçu en direct</p>
+      <div className="pf-preview-body">
+        <div className="pf-preview-band" aria-hidden="true" />
+        <Avatar name={name} src={me.photoUrl ?? null} size={68} />
+        <strong className="pf-preview-name">{name}</strong>
+        {teacher ? (
+          <>
+            <span className="pf-preview-role">
+              <span className="pf-preview-flags">{teaching.languages.slice(0, 3).map((id) => <LanguageFlag key={id} languageId={id} />)}</span>
+              {teacherTitle(teaching.languages)}
+            </span>
+            {teaching.levels.length > 0 && <span className="pf-preview-levels">{teaching.levels.map((level) => <span key={level}>{level}</span>)}</span>}
+            <ul className="pf-preview-facts">
+              {teaching.gradingDelayHours && <li><Hourglass size={14} aria-hidden="true" />Corrige {gradingDelayLabels[teaching.gradingDelayHours].toLowerCase()}</li>}
+              {teaching.acceptingNewStudents !== null && <li><Users size={14} aria-hidden="true" />{teaching.acceptingNewStudents ? 'Accueille de nouveaux élèves' : 'Élèves déjà suivis'}</li>}
+            </ul>
+          </>
+        ) : <span className="pf-preview-role">{roleNames[me.role]}</span>}
+        <p className={`pf-preview-bio${bio ? '' : ' is-empty'}`}>{bio || 'Votre présentation apparaîtra ici.'}</p>
+      </div>
+      <p className="pf-preview-foot"><Eye size={14} aria-hidden="true" />{audience}</p>
+    </section>
+  );
+}

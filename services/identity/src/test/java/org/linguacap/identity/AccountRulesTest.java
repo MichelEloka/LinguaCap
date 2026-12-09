@@ -227,4 +227,121 @@ class AccountRulesTest {
         assertRefused(409, () -> AccountRules.checkReviewerAssignment(autonomous, account("teacher", "disabled", null, "correction")));
         assertRefused(400, () -> AccountRules.checkReviewerAssignment(autonomous, active("learner", "correction")));
     }
+
+    // --- Profil modifiable (EVO-015) ---
+
+    private static Account withProfile(String role, String name, String bio, UUID photoId) {
+        return new Account(UUID.randomUUID(), name, role, null, "active", null, Set.of(), null, "lea@example.org", bio,
+                photoId, photoId == null ? null : "https://projet.supabase.co/storage/v1/object/public/linguacap-avatars/"
+                        + photoId.toString().replace("-", "") + ".jpg");
+    }
+
+    @Test
+    void leNomAfficheEstNormaliseEtBorne() {
+        assertEquals("Léa Martin", AccountRules.checkDisplayName("  Léa \t  Martin \n"));
+        assertEquals("Jo", AccountRules.checkDisplayName("Jo"));
+        assertEquals("A".repeat(80), AccountRules.checkDisplayName("A".repeat(80)));
+        assertEquals("Zoë 🌻", AccountRules.checkDisplayName("Zoë 🌻"));
+        assertRefused(400, () -> AccountRules.checkDisplayName(null));
+        assertRefused(400, () -> AccountRules.checkDisplayName(""));
+        assertRefused(400, () -> AccountRules.checkDisplayName("   \u00A0  "));
+        assertRefused(400, () -> AccountRules.checkDisplayName("L"));
+        assertRefused(400, () -> AccountRules.checkDisplayName("A".repeat(81)));
+        assertRefused(400, () -> AccountRules.checkDisplayName("12"));
+        assertRefused(400, () -> AccountRules.checkDisplayName("Admin\u202Enimda"));
+        assertRefused(400, () -> AccountRules.checkDisplayName("Léa\u0000"));
+    }
+
+    @Test
+    void laPresentationDependDuRoleEtResteDuTexteSimple() {
+        assertEquals(300, AccountRules.bioLimit("learner"));
+        assertEquals(500, AccountRules.bioLimit("teacher"));
+        assertEquals(500, AccountRules.bioLimit("staff"));
+        assertEquals("", AccountRules.checkBio("learner", null));
+        assertEquals("", AccountRules.checkBio("learner", "   \n "));
+        assertEquals("Bonjour,\n\nj’apprends l’allemand.", AccountRules.checkBio("learner",
+                "  Bonjour,  \r\n\r\n\r\n\r\nj’apprends l’allemand.\t "));
+        assertEquals("é".repeat(300), AccountRules.checkBio("learner", "é".repeat(300)));
+        assertEquals("🌻".repeat(300), AccountRules.checkBio("learner", "🌻".repeat(300)));
+        assertRefused(400, () -> AccountRules.checkBio("learner", "x".repeat(301)));
+        assertEquals("x".repeat(500), AccountRules.checkBio("teacher", "x".repeat(500)));
+        assertRefused(400, () -> AccountRules.checkBio("teacher", "x".repeat(501)));
+        assertRefused(400, () -> AccountRules.checkBio("teacher", "Texte\u0007"));
+        assertRefused(400, () -> AccountRules.checkBio("teacher", "Texte \u2066caché\u2069"));
+    }
+
+    @Test
+    void uneModificationNeGardeQueCeQuiChange() {
+        UUID photo = UUID.randomUUID();
+        Account learner = withProfile("learner", "Léa Martin", "J’aime lire.", photo);
+        var same = AccountRules.checkProfileUpdate(learner,
+                new AccountRules.ProfileUpdate(" Léa  Martin ", "J’aime lire. ", true, photo));
+        assertTrue(same.isEmpty());
+        assertEquals(List.of(), same.fields());
+
+        var renamed = AccountRules.checkProfileUpdate(learner, new AccountRules.ProfileUpdate("Léa M.", null, false, null));
+        assertEquals("Léa M.", renamed.displayName());
+        assertNull(renamed.bio());
+        assertFalse(renamed.photoChange());
+        assertEquals(List.of("displayName"), renamed.fields());
+
+        var removed = AccountRules.checkProfileUpdate(learner, new AccountRules.ProfileUpdate(null, "", true, null));
+        assertEquals("", removed.bio());
+        assertTrue(removed.photoChange());
+        assertNull(removed.photoId());
+        assertEquals(List.of("bio", "photo"), removed.fields());
+
+        UUID other = UUID.randomUUID();
+        var changed = AccountRules.checkProfileUpdate(withProfile("teacher", "Marie Weber", "", null),
+                new AccountRules.ProfileUpdate(null, "x".repeat(450), true, other));
+        assertEquals(other, changed.photoId());
+        assertEquals(450, changed.bio().length());
+
+        // Retirer une photo absente ne change rien ; un nom vide ou une présentation trop longue sont refusés.
+        assertTrue(AccountRules.checkProfileUpdate(withProfile("learner", "Léa", "", null),
+                new AccountRules.ProfileUpdate(null, null, true, null)).isEmpty());
+        assertRefused(400, () -> AccountRules.checkProfileUpdate(learner, new AccountRules.ProfileUpdate("  ", null, false, null)));
+        assertRefused(400, () -> AccountRules.checkProfileUpdate(learner,
+                new AccountRules.ProfileUpdate(null, "x".repeat(301), false, null)));
+    }
+
+    @Test
+    void leDebitDesModificationsEstBorneATrenteParHeure() {
+        assertDoesNotThrow(() -> AccountRules.checkProfileRate(0));
+        assertDoesNotThrow(() -> AccountRules.checkProfileRate(29));
+        assertRefused(409, () -> AccountRules.checkProfileRate(30));
+    }
+
+    @Test
+    void seulesLesAdressesDePhotoDeMediasSontAcceptees() {
+        assertTrue(AccountRules.validPhotoUrl(
+                "https://projet.supabase.co/storage/v1/object/public/linguacap-avatars/0123456789abcdef0123456789abcdef.jpg"));
+        assertTrue(AccountRules.validPhotoUrl("http://127.0.0.1:54321/storage/v1/object/public/linguacap-avatars/a.jpg"));
+        assertTrue(AccountRules.validPhotoUrl("http://localhost:54321/storage/v1/object/public/linguacap-avatars/a.jpg"));
+        assertFalse(AccountRules.validPhotoUrl(null));
+        assertFalse(AccountRules.validPhotoUrl("http://exemple.org/photo.jpg"));
+        assertFalse(AccountRules.validPhotoUrl("http://127.0.0.1.exemple.org/photo.jpg"));
+        assertFalse(AccountRules.validPhotoUrl("javascript:alert(1)"));
+        assertFalse(AccountRules.validPhotoUrl("https://exemple.org/une photo.jpg"));
+    }
+
+    @Test
+    void lAdresseRecopieeDeSupabaseEstValidee() {
+        assertTrue(AccountRules.validEmail(AccountRules.normalizeEmail("  Lea.Martin@Example.org ")));
+        assertFalse(AccountRules.validEmail(""));
+        assertFalse(AccountRules.validEmail("sans-arobase"));
+        assertFalse(AccountRules.validEmail("a@b." + "c".repeat(260)));
+    }
+
+    @Test
+    void leProfilExposeLaPresentationEtLaPhoto() {
+        UUID photo = UUID.randomUUID();
+        Account learner = withProfile("learner", "Léa", "Bonjour", photo);
+        assertEquals("Bonjour", learner.toProfile().bio());
+        assertTrue(learner.toProfile().photoUrl().endsWith(".jpg"));
+        assertEquals("", active("learner").bio());
+        assertNull(active("learner").toProfile().photoUrl());
+        assertEquals("nouvelle@example.org", learner.withEmail("nouvelle@example.org").email());
+        assertEquals(photo, learner.withEmail("nouvelle@example.org").photoId());
+    }
 }

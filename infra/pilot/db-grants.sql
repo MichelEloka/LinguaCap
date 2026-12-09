@@ -23,6 +23,7 @@ GRANT SELECT, INSERT, UPDATE ON media.assets, media.asset_versions, media.upload
 GRANT SELECT, INSERT, UPDATE, DELETE ON media.storage_read_grants TO lingua_media;
 GRANT SELECT, INSERT, UPDATE ON media.productions TO lingua_media;
 GRANT SELECT, INSERT, UPDATE, DELETE ON media.production_read_grants TO lingua_media;
+GRANT SELECT, INSERT, UPDATE ON media.profile_photos TO lingua_media;
 
 GRANT USAGE ON SCHEMA learning TO lingua_learning;
 GRANT SELECT, INSERT, UPDATE ON learning.goal_plans TO lingua_learning;
@@ -36,6 +37,9 @@ GRANT SELECT, INSERT, UPDATE ON learning.paths, learning.path_steps, learning.pa
 GRANT SELECT, INSERT, UPDATE, DELETE ON learning.path_availabilities TO lingua_learning;
 GRANT SELECT, INSERT, UPDATE, DELETE ON learning.learner_words TO lingua_learning;
 GRANT SELECT, INSERT, UPDATE ON learning.film_recommendations TO lingua_learning;
+GRANT SELECT, INSERT, UPDATE ON learning.practice_recommendations TO lingua_learning;
+GRANT SELECT, INSERT, UPDATE ON learning.review_cards, learning.card_settings TO lingua_learning;
+GRANT SELECT, INSERT, DELETE ON learning.review_logs TO lingua_learning;
 
 GRANT USAGE ON SCHEMA assessment TO lingua_assessment;
 GRANT SELECT, INSERT, UPDATE ON assessment.quiz_attempts TO lingua_assessment;
@@ -48,4 +52,7 @@ GRANT USAGE ON SCHEMA tracking TO lingua_tracking;
 GRANT SELECT, INSERT, UPDATE ON tracking.encouragements TO lingua_tracking;
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.event_log, tracking.checkpoints, tracking.goals, tracking.sessions,
     tracking.activity, tracking.alerts, tracking.job_runs TO lingua_tracking;
+GRANT SELECT, INSERT, UPDATE ON tracking.message_reads, tracking.course_questions, tracking.course_question_messages,
+    tracking.notification_cursors, tracking.notification_settings, tracking.people, tracking.learner_contacts TO lingua_tracking;
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.notifications TO lingua_tracking;
 COMMIT;

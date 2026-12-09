@@ -200,17 +200,27 @@ public class ExamResource {
         UUID callerId = actor.id();
         List<ExamStore.Attempt> waiting = store.awaitingGrading();
         if (waiting.isEmpty()) return List.of();
-        Map<UUID, JsonNode> rights = rights(callerId, waiting.stream().map(ExamStore.Attempt::learnerId).toList());
+        Map<UUID, JsonNode> rights = ReviewQueueResource.rights(services, identityUrl, callerId,
+                waiting.stream().map(ExamStore.Attempt::learnerId).toList());
         List<QueueItem> queue = new ArrayList<>();
-        for (ExamStore.Attempt attempt : waiting) {
+        for (ExamStore.Attempt attempt : gradable(waiting, rights, false)) {
             JsonNode right = rights.get(attempt.learnerId());
-            if (right == null || !right.path("canGrade").asBoolean()) continue;
             queue.add(new QueueItem(attempt.id(), attempt.learnerId(), right.path("displayName").asText(), attempt.kind(),
                     attempt.number(), attempt.definition().path("levelCode").asText(null),
                     attempt.definition().path("title").asText(), text(attempt.submittedAt()), text(attempt.dueAt()),
                     attempt.onTime()));
         }
         return queue;
+    }
+
+    /**
+     * Copies que l'appelant corrige, d'après ses droits chez Identités (référent, correcteur désigné, administration).
+     * {@code bellOfAdmin} : compte de la cloche de l'administration, réduit aux élèves sans référent ni correcteur (Q3).
+     * Règle partagée par la file /assessments/grading et la route interne d'attention.
+     */
+    static List<ExamStore.Attempt> gradable(List<ExamStore.Attempt> waiting, Map<UUID, JsonNode> rights, boolean bellOfAdmin) {
+        return waiting.stream().filter(attempt -> ReviewQueueResource.handles(rights.get(attempt.learnerId()), bellOfAdmin))
+                .toList();
     }
 
     /**

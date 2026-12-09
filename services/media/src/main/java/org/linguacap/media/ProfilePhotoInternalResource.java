@@ -1,0 +1,68 @@
+package org.linguacap.media;
+
+import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.MediaType;
+import java.util.UUID;
+import org.linguacap.common.Actor;
+import org.linguacap.common.HttpError;
+
+/**
+ * Photos de profil en routes internes pour Identités (non exposées par la passerelle) : Identités contrôle les droits
+ * de l'appelant (le titulaire du profil, ou l'administration pour un retrait) ; Médias vérifie que la photo appartient
+ * au compte et qu'elle est disponible, tient la photo associée et retire les autres.
+ */
+@Path("/v1/internal/media/profile-photos")
+@Produces(MediaType.APPLICATION_JSON)
+public class ProfilePhotoInternalResource {
+    @Inject Actor actor;
+    @Inject ProfilePhotoStore store;
+    @Inject ProfilePhotoFiles files;
+
+    /** Photo d'un compte : propriétaire, état et adresse publique (404 pour la photo d'un autre compte). */
+    @GET
+    @Path("/{id}")
+    public InternalPhoto photo(@PathParam("id") UUID id, @QueryParam("ownerId") UUID ownerId) {
+        actor.id();
+        if (ownerId == null) throw HttpError.badRequest("Propriétaire de la photo requis.");
+        ProfilePhotoStore.Photo photo = store.find(id);
+        if (!ownerId.equals(photo.ownerId())) throw HttpError.notFound("Photo introuvable.");
+        return internal(photo);
+    }
+
+    /**
+     * Fixe la photo associée au profil d'un compte (photoId null : aucune). La photo doit appartenir au compte et être
+     * disponible (404, 409) ; les autres photos du compte sont retirées et leurs fichiers effacés avec le jeton relayé
+     * par Identités, à défaut lors d'un prochain dépôt. Rejouer le même choix ne change rien.
+     */
+    @PUT
+    @Path("/current")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public CurrentPhoto current(CurrentRequest request) {
+        actor.id();
+        if (request == null || request.ownerId() == null) throw HttpError.badRequest("Propriétaire de la photo requis.");
+        ProfilePhotoStore.Change change = store.setCurrent(request.ownerId(), request.photoId());
+        String token = actor.token();
+        if (!token.isEmpty()) {
+            files.erase(change.removed(), token);
+            files.purge(token);
+        }
+        return new CurrentPhoto(change.current() == null ? null : internal(change.current()));
+    }
+
+    private InternalPhoto internal(ProfilePhotoStore.Photo photo) {
+        return new InternalPhoto(photo.id(), photo.ownerId(), photo.status(), photo.attached(), files.url(photo));
+    }
+
+    public record CurrentRequest(UUID ownerId, UUID photoId) {}
+
+    public record InternalPhoto(UUID id, UUID ownerId, String status, boolean attached, String url) {}
+
+    public record CurrentPhoto(InternalPhoto photo) {}
+}

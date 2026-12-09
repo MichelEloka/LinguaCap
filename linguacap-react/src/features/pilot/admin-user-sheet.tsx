@@ -1,6 +1,9 @@
-/** Fiche d'un compte dans le panneau latéral : identité, rôle et permissions, rattachements, historique, accès. */
+/**
+ * Fiche d'un compte dans le panneau latéral : identité (photo, adresse vérifiée, présentation), rôle et permissions,
+ * rattachements, historique, accès. La photo d'un compte peut être retirée (modération, EVO-015).
+ */
 import { useEffect, useState, type FormEvent } from 'react';
-import { BookOpen, CircleCheck, GraduationCap, History, KeyRound, PenLine, Power, ShieldCheck, UserRoundCheck } from 'lucide-react';
+import { BookOpen, Camera, CircleCheck, GraduationCap, History, KeyRound, PenLine, Power, Quote, ShieldCheck, Trash2, UserRoundCheck } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Callout, Drawer, Facts, Segmented, SkeletonCard, Timeline, useToast } from '../../design/kit';
@@ -9,6 +12,7 @@ import { requestApi, roleNames, type AccountRole, type Permission } from '../../
 import type { TeacherProfile } from '../../integration/v2';
 import type { AdminUser } from './AccountsPilot';
 import { formatDate, formatRelative, getError, RoleBadge, SheetSection, StateBadge, SwitchRow } from './admin-common';
+import '../profile/profile.css';
 
 interface Assignment {
   personId: string;
@@ -18,8 +22,11 @@ interface Assignment {
   endedAt: string | null;
 }
 
+/** Compte vu par l'administration ; contrat 1.14.0 : `email` est l'adresse vérifiée (à défaut celle de l'invitation). */
+type SheetUser = AdminUser & { bio?: string; photoUrl?: string | null };
+
 interface AdminUserDetail {
-  user: AdminUser;
+  user: SheetUser;
   teacherHistory: Assignment[];
   reviewerHistory: Assignment[];
   teacherProfile?: TeacherProfile | null;
@@ -110,6 +117,7 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [removingPhoto, setRemovingPhoto] = useState(false);
   const [roleChoice, setRoleChoice] = useState<AccountRole | null>(null);
   const id = encodeURIComponent(userId);
 
@@ -129,6 +137,7 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
     permissions: (body: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/permissions`, token, { method: 'PUT', body }),
     teacher: (body: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/teacher`, token, { method: 'PUT', body }),
     reviewer: (body: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/reviewer`, token, { method: 'PUT', body }),
+    photo: (_body?: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/photo`, token, { method: 'DELETE' }),
   };
 
   async function change(path: keyof typeof requests, body: unknown, message: string) {
@@ -169,10 +178,10 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
         {!detail ? (!error && <SkeletonCard lines={5} label="Chargement de la fiche…" />) : user && (
           <div className="admin-sheet">
             <div className="admin-identity">
-              <Avatar name={user.displayName} size={56} />
+              <Avatar name={user.displayName} src={user.photoUrl ?? null} size={56} />
               <div>
                 <strong>{user.displayName}</strong>
-                <small>{user.email ?? 'Adresse non liée à une invitation'}</small>
+                <small>{user.email ?? 'Adresse inconnue'}</small>
                 <span className="admin-identity-badges"><RoleBadge role={user.role} /><StateBadge active={active} /></span>
               </div>
             </div>
@@ -182,6 +191,20 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
               { label: 'Dernière activité', value: user.lastSeenAt ? <span title={formatDate(user.lastSeenAt, true)}>{formatRelative(user.lastSeenAt)}</span> : 'Jamais' },
             ]} />
             {user.role === 'teacher' && <TeacherResponses response={detail.teacherProfile} />}
+            {user.role !== 'teacher' && user.bio && (
+              <SheetSection icon={<Quote size={18} />} title="Présentation"><p className="pf-admin-bio">{user.bio}</p></SheetSection>
+            )}
+            {user.photoUrl && (
+              <SheetSection icon={<Camera size={18} />} title="Photo de profil"
+                description="Visible par les personnes qui voient déjà ce profil. Si elle ne convient pas, retirez-la. La personne pourra en déposer une autre.">
+                <div className="pf-admin-photo">
+                  <Avatar name={user.displayName} src={user.photoUrl} size={72} />
+                  <button type="button" className="btn btn-outline admin-danger-button" disabled={busy} onClick={() => setRemovingPhoto(true)}>
+                    <Trash2 size={17} aria-hidden="true" /> Retirer la photo
+                  </button>
+                </div>
+              </SheetSection>
+            )}
 
             {user.role === 'learner' ? (
               <>
@@ -248,6 +271,20 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
           </div>
         )}
       </Drawer>
+      {removingPhoto && user && (
+        <Dialog title="Retirer cette photo ?" onClose={() => setRemovingPhoto(false)}>
+          <div className="admin-confirm">
+            <p>La photo de <strong>{user.displayName}</strong> sera remplacée par ses initiales partout dans LinguaCap.</p>
+            <div className="admin-confirm-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setRemovingPhoto(false)}>Annuler</button>
+              <button type="button" className="btn btn-danger" disabled={busy} onClick={() => {
+                setRemovingPhoto(false);
+                void change('photo', undefined, `Photo de ${user.displayName} retirée.`);
+              }}><Trash2 size={17} aria-hidden="true" /> Retirer la photo</button>
+            </div>
+          </div>
+        </Dialog>
+      )}
       {confirming && user && (
         <Dialog title="Désactiver ce compte ?" onClose={() => setConfirming(false)}>
           <div className="admin-confirm">

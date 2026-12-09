@@ -1,0 +1,267 @@
+/**
+ * Centre de notifications (EVO-011) : cloche de la barre du haut avec son compteur (« 9+ » au-delà), panneau latéral
+ * (feuille du bas sur mobile) avec les « À traiter » comptés en direct et l'activité récente (avis), page
+ * « Notifications » (/espace/notifications). La cloche lance l'interrogation du résumé (attention.ts).
+ */
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import {
+  ArrowRight, Bell, BellOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
+  MessageCircle, PartyPopper, Route as RouteIcon, Settings2, Sparkles, UserRoundCheck, type LucideIcon,
+} from 'lucide-react';
+import { EmptyState, PageHeading } from '../../components/ui';
+import { Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
+import { requestApi } from '../../integration/api';
+import {
+  notificationCategory, unavailableLabels, type NotificationItem, type NotificationPage, type NotificationReadResult,
+  type NotificationSummary, type TodoItem, type TodoKind,
+} from '../../integration/exchanges';
+import { notifyAttentionChanged, useAttention, useAttentionPolling } from './attention';
+import { errorText, plural, sinceMoment } from './common';
+import './exchanges.css';
+
+const todoIcons: Record<TodoKind, LucideIcon> = {
+  contracts: FileSignature, corrections: ClipboardCheck, questions: HelpCircle, answers: Sparkles, messages: MessageCircle, reports: Flag,
+};
+const todoTones: Record<TodoKind, string> = {
+  contracts: 'amber', corrections: 'violet', questions: 'brand', answers: 'green', messages: 'brand', reports: 'red',
+};
+const noticeIcons: Record<string, LucideIcon> = {
+  planning: CalendarClock, path: RouteIcon, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck,
+};
+
+const detailNames: Record<string, [string, string]> = {
+  copies: ['copie', 'copies'], missions: ['mission', 'missions'], oral: ['répétition', 'répétitions'],
+};
+function detailText(item: TodoItem) {
+  if (!item.detail) return null;
+  return Object.entries(item.detail).filter(([, count]) => count > 0)
+    .map(([key, count]) => plural(count, detailNames[key]?.[0] ?? key, detailNames[key]?.[1])).join(' · ') || null;
+}
+
+/** Libellé d'un « À traiter » et sa précision, adaptés au rôle (l'élève répond à un contrat, le professeur le décide). */
+const todoTexts: Record<TodoKind, { title: string; learnerTitle?: string; hint: string; learnerHint?: string }> = {
+  contracts: { title: 'Contrats à décider', learnerTitle: 'Votre contrat attend votre réponse', hint: 'Proposés par vos élèves', learnerHint: 'Une proposition de votre professeur' },
+  corrections: { title: 'Remises à corriger', hint: 'Copies, missions et répétitions' },
+  questions: { title: 'Questions d’élèves', hint: 'Sur un passage, une question ou un support du cours' },
+  answers: { title: 'Réponses à vos questions', hint: 'À lire sous l’élément du cours' },
+  messages: { title: 'Messages non lus', hint: 'Vos élèves vous ont écrit', learnerHint: 'Votre professeur ou l’équipe vous a écrit' },
+  reports: { title: 'Signalements', hint: 'À examiner' },
+};
+// Un genre inconnu de cette version de l'interface (ajout du service) reste affiché, sous un libellé neutre.
+const textsOf = (item: TodoItem) => todoTexts[item.kind] ?? { title: 'À consulter', hint: '' };
+const todoTitle = (item: TodoItem, learner: boolean) => (learner && textsOf(item).learnerTitle) || textsOf(item).title;
+const todoHint = (item: TodoItem, learner: boolean) => detailText(item) ?? ((learner && textsOf(item).learnerHint) || textsOf(item).hint) ?? null;
+
+/** Lignes « À traiter » : icône, libellé, détail, nombre et lien ; une source injoignable est signalée (jamais 0). */
+export function TodoList({ summary, learner, onNavigate }: { summary: NotificationSummary; learner: boolean; onNavigate?: () => void }) {
+  if (!summary.todo.length && !summary.unavailable.length) {
+    return (
+      <div className="ex-todo-clear">
+        <span aria-hidden="true"><PartyPopper size={20} /></span>
+        <p><strong>Rien à traiter</strong><small>{learner ? 'Vous êtes à jour.' : 'Aucune action en attente pour le moment.'}</small></p>
+      </div>
+    );
+  }
+  return (
+    <ul className="ex-todo" aria-label="À traiter">
+      {summary.todo.map((item) => {
+        const Icon = todoIcons[item.kind] ?? Bell;
+        const detail = todoHint(item, learner);
+        return (
+          <li key={item.kind}>
+            <Link to={item.link} className="ex-todo-item" onClick={onNavigate}>
+              <span className={`ex-todo-icon is-${todoTones[item.kind] ?? 'muted'}`} aria-hidden="true"><Icon size={18} /></span>
+              <span className="ex-todo-text"><strong>{todoTitle(item, learner)}</strong>{detail && <small>{detail}</small>}</span>
+              <b className="ex-todo-count">{item.count}</b>
+              <ChevronRight size={17} aria-hidden="true" />
+            </Link>
+          </li>
+        );
+      })}
+      {summary.unavailable.map((kind) => (
+        <li key={`off-${kind}`} className="ex-todo-off" role="status">
+          <span className="ex-todo-icon is-muted" aria-hidden="true"><CircleAlert size={18} /></span>
+          <span className="ex-todo-text"><strong>{unavailableLabels[kind]} : indisponible pour le moment</strong><small>Le compte reviendra à la prochaine actualisation.</small></span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function NoticeRow({ item, onOpen }: { item: NotificationItem; onOpen: (item: NotificationItem) => void }) {
+  const Icon = noticeIcons[notificationCategory(item.kind)] ?? Bell;
+  const content = (
+    <>
+      <span className="ex-notice-icon" aria-hidden="true"><Icon size={17} /></span>
+      <span className="ex-notice-text">
+        <strong>{item.title}</strong>
+        {item.body && <small>{item.body}</small>}
+        <time dateTime={item.createdAt}>{sinceMoment(item.createdAt)}</time>
+      </span>
+      {!item.readAt && <i className="ex-unread-dot" aria-label="Non lu" role="img" />}
+    </>
+  );
+  return (
+    <li className={item.readAt ? undefined : 'is-unread'}>
+      {item.link
+        ? <Link className="ex-notice" to={item.link} onClick={() => onOpen(item)}>{content}</Link>
+        : <button type="button" className="ex-notice" onClick={() => onOpen(item)}>{content}</button>}
+    </li>
+  );
+}
+
+/** Avis récents (lecture, « Tout marquer comme lu », pagination) ; partagé par le panneau et la page. */
+function useNotices(token: string, limit: number, enabled = true) {
+  const toast = useToast();
+  const [items, setItems] = useState<NotificationItem[] | null>(null);
+  const [nextBefore, setNextBefore] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let active = true;
+    requestApi<NotificationPage>(`/notifications?limit=${limit}`, token).then((page) => {
+      if (!active) return;
+      setItems(page.items);
+      setNextBefore(page.nextBefore);
+    }, (failure: unknown) => { if (active) setError(errorText(failure)); });
+    return () => { active = false; };
+  }, [token, limit, enabled]);
+
+  const more = useCallback(async () => {
+    if (!nextBefore || busy) return;
+    setBusy(true);
+    try {
+      const page = await requestApi<NotificationPage>(`/notifications?before=${encodeURIComponent(nextBefore)}&limit=${limit}`, token);
+      setItems((list) => [...(list ?? []), ...page.items]);
+      setNextBefore(page.nextBefore);
+    } catch (failure) {
+      toast(errorText(failure), 'warning');
+    } finally {
+      setBusy(false);
+    }
+  }, [nextBefore, busy, limit, token, toast]);
+
+  const read = useCallback(async (body: { ids: string[] } | { all: true }) => {
+    const at = new Date().toISOString();
+    setItems((list) => list && list.map((item) => ('all' in body || body.ids.includes(item.id)) && !item.readAt ? { ...item, readAt: at } : item));
+    try {
+      await requestApi<NotificationReadResult>('/notifications/read', token, { method: 'POST', body });
+      notifyAttentionChanged();
+    } catch (failure) {
+      toast(errorText(failure), 'warning');
+    }
+  }, [token, toast]);
+
+  return { items, nextBefore, error, busy, more, read };
+}
+
+function NoticeList({ items, onOpen }: { items: NotificationItem[]; onOpen: (item: NotificationItem) => void }) {
+  return <ul className="ex-notices lc-stagger" aria-label="Activité récente">{items.map((item) => <NoticeRow key={item.id} item={item} onOpen={onOpen} />)}</ul>;
+}
+
+function NotificationPanel({ token, learner, onClose }: { token: string; learner: boolean; onClose: () => void }) {
+  const attention = useAttention();
+  const notices = useNotices(token, 8);
+  const unread = notices.items?.filter((item) => !item.readAt).length ?? 0;
+  const open = (item: NotificationItem) => {
+    if (!item.readAt) void notices.read({ ids: [item.id] });
+    onClose();
+  };
+  return (
+    <Drawer title="Notifications" onClose={onClose}
+      description={attention.summary?.total ? plural(attention.summary.total, 'nouveauté', 'nouveautés') : 'Vous êtes à jour'}
+      footer={<>
+        <Link className="btn btn-ghost btn-sm" to="/espace/profil?onglet=notifications" onClick={onClose}><Settings2 size={16} aria-hidden="true" /> Réglages</Link>
+        <Link className="btn btn-outline btn-sm" to="/espace/notifications" onClick={onClose}>Voir tout <ArrowRight size={16} aria-hidden="true" /></Link>
+      </>}>
+      <section className="ex-panel-section" aria-labelledby="ex-panel-todo">
+        <h3 id="ex-panel-todo">À traiter</h3>
+        {attention.summary ? <TodoList summary={attention.summary} learner={learner} onNavigate={onClose} />
+          : attention.status === 'error' ? <p className="ex-muted" role="status">Le résumé est momentanément indisponible.</p>
+          : <SkeletonCard lines={2} label="Chargement du résumé…" />}
+      </section>
+      <section className="ex-panel-section" aria-labelledby="ex-panel-recent">
+        <div className="ex-panel-row">
+          <h3 id="ex-panel-recent">Activité récente</h3>
+          {unread > 0 && <button type="button" className="btn btn-ghost btn-sm" onClick={() => void notices.read({ all: true })}><CheckCheck size={16} aria-hidden="true" /> Tout marquer comme lu</button>}
+        </div>
+        {notices.error && !notices.items ? <p className="ex-muted" role="status">{notices.error}</p>
+          : !notices.items ? <SkeletonCard lines={3} label="Chargement de l’activité…" />
+          : notices.items.length ? <NoticeList items={notices.items} onOpen={open} />
+          : <p className="ex-muted">Aucune activité récente. Les nouvelles de votre parcours et de vos élèves apparaîtront ici.</p>}
+      </section>
+    </Drawer>
+  );
+}
+
+/** Cloche de la barre du haut : compteur, nom accessible, panneau ; lance l'interrogation du résumé. */
+export function NotificationBell({ token, learner }: { token: string; learner: boolean }) {
+  const { pathname } = useLocation();
+  useAttentionPolling(token, pathname);
+  const attention = useAttention();
+  const [open, setOpen] = useState(false);
+  const total = attention.summary?.total ?? 0;
+  useEffect(() => { setOpen(false); }, [pathname]);
+  const label = total ? `Notifications, ${total} nouvelle${total > 1 ? 's' : ''}` : 'Notifications';
+  return (
+    <>
+      <button type="button" className={`ws-icon-button ws-bell${total ? ' has-count' : ''}`} onClick={() => setOpen(true)} aria-label={label}
+        aria-haspopup="dialog" aria-expanded={open} title="Notifications">
+        <Bell size={20} aria-hidden="true" />
+        {total > 0 && <b className="ws-bell-count" key={total} aria-hidden="true">{total > 9 ? '9+' : total}</b>}
+      </button>
+      {open && <NotificationPanel token={token} learner={learner} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+type NoticeFilter = 'all' | 'unread';
+
+/** Page « Notifications » : tous les « À traiter » et l'historique des avis (90 jours). */
+export function NotificationsPage({ token, learner }: { token: string; learner: boolean }) {
+  const attention = useAttention();
+  const notices = useNotices(token, 20);
+  const [filter, setFilter] = useState<NoticeFilter>('all');
+  const shown = (notices.items ?? []).filter((item) => filter === 'all' || !item.readAt);
+  const unread = notices.items?.filter((item) => !item.readAt).length ?? 0;
+  // Un avis avec lien est un <Link> : il navigue seul ; l'ouvrir le marque lu.
+  const open = (item: NotificationItem) => {
+    if (!item.readAt) void notices.read({ ids: [item.id] });
+  };
+  let recent: ReactNode;
+  if (notices.error && !notices.items) recent = <p className="ex-muted" role="alert">{notices.error}</p>;
+  else if (!notices.items) recent = <SkeletonCard lines={4} label="Chargement de l’activité…" />;
+  else if (!shown.length) {
+    recent = <EmptyState icon={<BellOff size={26} />} title={filter === 'unread' ? 'Tout est lu' : 'Aucune activité pour le moment'}
+      description={filter === 'unread' ? 'Les nouveaux avis apparaîtront ici.' : 'Planning modifié, mission corrigée, contrat accepté : chaque nouvelle s’affichera ici.'} />;
+  } else recent = <NoticeList items={shown} onOpen={open} />;
+
+  return (
+    <div className="ex-page ex-notifications-page">
+      <PageHeading title="Notifications" description="Ce qui attend une action et les dernières nouvelles de votre espace."
+        action={<Link className="btn btn-outline" to="/espace/profil?onglet=notifications"><Settings2 size={17} aria-hidden="true" /> Réglages</Link>} />
+      <div className="ex-notifications-grid">
+        <Card title="À traiter" description="Comptés en direct, à chaque actualisation" icon={<Bell size={18} />}>
+          {attention.summary ? <TodoList summary={attention.summary} learner={learner} />
+            : attention.status === 'error' ? <p className="ex-muted" role="status">Le résumé est momentanément indisponible.</p>
+            : <SkeletonCard lines={2} label="Chargement du résumé…" />}
+        </Card>
+        <Card title="Activité récente" icon={<Sparkles size={18} />} flush
+          description={notices.items ? unread ? plural(unread, 'avis non lu', 'avis non lus') : 'Tout est lu' : undefined}
+          action={unread > 0 ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => void notices.read({ all: true })}><CheckCheck size={16} aria-hidden="true" /> Tout marquer comme lu</button> : undefined}>
+          <div className="ex-notices-tools">
+            <Segmented<NoticeFilter> label="Filtrer l’activité" value={filter} onChange={setFilter}
+              options={[{ value: 'all', label: 'Tout' }, { value: 'unread', label: unread ? `Non lus (${unread})` : 'Non lus' }]} />
+          </div>
+          {recent}
+          {notices.nextBefore && filter === 'all' && (
+            <div className="ex-more"><button type="button" className="btn btn-ghost btn-sm" onClick={() => void notices.more()} disabled={notices.busy}>Afficher plus</button></div>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}

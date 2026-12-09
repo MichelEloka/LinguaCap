@@ -2,8 +2,8 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, Bell, BellRing, BookOpen, CalendarClock, CalendarDays, ChevronRight, ClipboardCheck, FileSignature, FolderOpen, KeyRound,
-  MessageCircle, PartyPopper, TrendingUp, UserPlus, UserRoundCog, Users, type LucideIcon,
+  ArrowRight, Bell, BellRing, BookOpen, CalendarClock, CalendarDays, ChevronRight, ClipboardCheck, FileSignature, FolderOpen, HelpCircle, KeyRound,
+  MessageCircle, MessagesSquare, PartyPopper, TrendingUp, UserPlus, UserRoundCog, Users, type LucideIcon,
 } from 'lucide-react';
 import { Badge, EmptyState, PageHeading, StatCard } from '../../components/ui';
 import { Avatar, Callout, Card, ProgressRing, SkeletonCard, Timeline, type TimelineEntry } from '../../design/kit';
@@ -16,6 +16,8 @@ import {
 } from './staff-kit';
 import { LevelRoute, formatShortDay, usePendingContracts } from './staff-contracts';
 import { difficultyTones, formatMinutes as minutesLabel, type PendingContract } from '../../integration/v2';
+import { useAttention } from '../exchanges/attention';
+import { StaffQuestionsCard } from '../exchanges/QuestionsPage';
 
 const todayLabel = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -136,6 +138,7 @@ function EducatorDashboard({ admin, token }: { admin: boolean; token: string }) 
   const { learners, freshness, error, reload } = useOverview(token);
   const queues = useCorrections(token);
   const pendingContracts = usePendingContracts(token);
+  const attention = useAttention();
   const [messageTo, setMessageTo] = useState<LearnerOverview | null>(null);
 
   if (error) return <StaffError message={error} onRetry={reload} />;
@@ -173,7 +176,11 @@ function EducatorDashboard({ admin, token }: { admin: boolean; token: string }) 
   const activity = recentActivity(learners);
   const toDecide = (pendingContracts.data ?? []).filter((item) => item.contract.status === 'pending_teacher')
     .sort((a, b) => a.contract.createdAt.localeCompare(b.contract.createdAt));
+  const unreadMessages = attention.count('messages') ?? 0;
+  const openQuestions = attention.count('questions') ?? 0;
   const shortcuts: Shortcut[] = [
+    { to: '/espace/messages', label: 'Lire les messages', hint: unreadMessages ? plural(unreadMessages, 'message non lu', 'messages non lus') : 'Tout est lu', icon: MessagesSquare, count: unreadMessages },
+    { to: '/espace/questions', label: 'Répondre aux questions', hint: openQuestions ? plural(openQuestions, 'question en attente', 'questions en attente') : 'Aucune question en attente', icon: HelpCircle, count: openQuestions },
     { to: '/espace/contrats', label: 'Valider les contrats', hint: toDecide.length ? plural(toDecide.length, 'contrat en attente', 'contrats en attente') : 'Rien en attente', icon: FileSignature, count: toDecide.length },
     { to: '/espace/invitations', label: admin ? 'Inviter un utilisateur' : 'Inviter un élève', hint: 'Lien valable sept jours', icon: UserPlus },
     { to: '/espace/corrections', label: 'Corriger les remises', hint: corrections ? plural(corrections, 'remise en attente', 'remises en attente') : 'Rien en attente', icon: ClipboardCheck, count: corrections },
@@ -208,6 +215,7 @@ function EducatorDashboard({ admin, token }: { admin: boolean; token: string }) 
       <div className="staff-dash">
         <div className="staff-col">
           {toDecide.length > 0 && <ContractsCard contracts={toDecide} />}
+          <StaffQuestionsCard token={token} />
           <Card title="À relancer" description="Alertes ouvertes et séances en retard" icon={<BellRing size={18} />} flush
             action={followUp.length > 0 && <Link className="btn btn-ghost btn-sm" to="/espace/alertes">Tout voir <ArrowRight size={16} aria-hidden="true" /></Link>}>
             {followUp.length ? (
@@ -280,6 +288,8 @@ function EducatorDashboard({ admin, token }: { admin: boolean; token: string }) 
 }
 
 const accessDescriptions: Record<string, string> = {
+  '/espace/messages': 'Échanges avec les élèves que vous corrigez.',
+  '/espace/questions': 'Questions des élèves sur le cours, à traiter.',
   '/espace/corrections': 'Écrits et oraux remis par les élèves, les plus anciens d’abord.',
   '/espace/catalogue': 'Niveaux d’allemand, ordre, prérequis et versions des parcours.',
   '/espace/mediatheque': 'Images et sons à associer aux activités des parcours.',

@@ -1,0 +1,339 @@
+/**
+ * Questions sur le cours (EVO-013), côté listes : boîte « Questions » du personnel (/espace/questions : Ouvertes,
+ * Répondues, Closes, filtre par élève, « Voir dans l'activité », « Répondre »), « Mes questions » de l'élève (même adresse),
+ * carte « Questions des élèves » de l'accueil professeur et onglet « Questions » de la fiche élève.
+ */
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ArrowRight, BookOpen, CircleHelp, Eye, HelpCircle, MessageSquareReply, PartyPopper, RotateCcw, Send } from 'lucide-react';
+import { Badge, EmptyState, PageHeading } from '../../components/ui';
+import { Callout, Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
+import { requestApi } from '../../integration/api';
+import {
+  anchorKindLabels, contextLabels, questionLimits, questionStatusLabels, type CourseQuestion, type QuestionList, type QuestionStatus,
+} from '../../integration/exchanges';
+import type { LibraryActivity } from '../../integration/v2';
+import { LessonContent } from '../pilot/LessonContent';
+import { MediaSequence } from '../pilot/study-media';
+import { BilingualText } from '../pilot/bilingual';
+import { notifyAttentionChanged, useAttention } from './attention';
+import { errorText, firstNameOf, fullMoment, newClientId, PersonAvatar, plural, shortMoment } from './common';
+import { AnchorSlot, QuestionAnchorsProvider } from './QuestionAnchors';
+import './exchanges.css';
+
+type Side = 'learner' | 'staff';
+
+/** Questions lues en direct (relues quand la cloche signale un changement) ; `query` : paramètres sans « ? ». */
+function useQuestions(token: string, query: string) {
+  const attention = useAttention();
+  const signal = `${attention.count('questions')}/${attention.count('answers')}`;
+  const [questions, setQuestions] = useState<CourseQuestion[] | null>(null);
+  const [error, setError] = useState('');
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    let active = true;
+    requestApi<QuestionList>(`/questions?${query}`, token).then((list) => {
+      if (!active) return;
+      setError('');
+      setQuestions(list.questions);
+    }, (failure: unknown) => { if (active) setError(errorText(failure)); });
+    return () => { active = false; };
+  }, [token, query, reload, signal]);
+  const replace = useCallback((question: CourseQuestion) => {
+    setQuestions((list) => list && list.map((item) => item.id === question.id ? question : item));
+  }, []);
+  return { questions, error, retry: () => setReload((value) => value + 1), replace };
+}
+
+function Excerpt({ question }: { question: CourseQuestion }) {
+  return (
+    <figure className="ex-quote is-compact">
+      <figcaption>{anchorKindLabels[question.anchor.kind]}</figcaption>
+      {question.anchor.kind === 'activity' ? <p>{question.activityTitle}</p> : <blockquote><BilingualText text={question.anchor.excerpt} /></blockquote>}
+    </figure>
+  );
+}
+
+function Conversation({ question, side }: { question: CourseQuestion; side: Side }) {
+  return (
+    <ol className="ex-aq-thread">
+      {question.messages.map((message) => (
+        <li key={message.id} className={message.authorRole === 'learner' ? 'is-learner' : 'is-staff'}>
+          <span className="ex-aq-author">{message.authorRole === 'learner' ? side === 'learner' ? 'Vous' : message.authorName : message.mine ? 'Vous' : message.authorName}
+            <time dateTime={message.sentAt} title={fullMoment(message.sentAt)}> · {shortMoment(message.sentAt)}</time></span>
+          <p>{message.text}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function QuestionCard({ question, side, onReply, onView }: {
+  question: CourseQuestion; side: Side; onReply?: () => void; onView?: () => void;
+}) {
+  const status = questionStatusLabels[question.status];
+  return (
+    <article className={`ex-qcard is-${question.status}${question.unseen ? ' is-unseen' : ''}`} aria-label={`Question de ${question.learnerName} sur « ${question.activityTitle} »`}>
+      <header className="ex-qcard-head">
+        {side === 'staff' && <PersonAvatar name={question.learnerName} size={40} />}
+        <div className="ex-qcard-who">
+          <strong>{side === 'staff' ? question.learnerName : question.activityTitle}</strong>
+          <small>{side === 'staff' ? <>{question.activityTitle}</> : <>{contextLabels[question.context]}</>} · {question.levelCode} · {shortMoment(question.createdAt)}</small>
+        </div>
+        <span className="ex-qcard-tags">
+          {question.unseen && <Badge tone="blue">{side === 'staff' ? 'Nouvelle' : 'Nouvelle réponse'}</Badge>}
+          <Badge tone={status.tone}>{side === 'staff' ? status.staff : status.learner}</Badge>
+        </span>
+      </header>
+      <Excerpt question={question} />
+      <Conversation question={question} side={side} />
+      <footer className="ex-qcard-actions">
+        {side === 'staff' && onView && <button type="button" className="btn btn-ghost btn-sm" onClick={onView}><Eye size={15} aria-hidden="true" /> Voir dans l’activité</button>}
+        {side === 'learner' && question.link && <Link className="btn btn-ghost btn-sm" to={question.link}><BookOpen size={15} aria-hidden="true" /> Voir dans l’activité</Link>}
+        {side === 'staff' && !question.canReply && <small className="ex-qcard-readonly">Lecture seule : la personne qui suit cet élève répond.</small>}
+        {side === 'staff' && onReply && question.canReply && question.status !== 'closed' && (
+          <button type="button" className={`btn btn-sm ${question.status === 'open' ? 'btn-primary' : 'btn-outline'}`} onClick={onReply}>
+            <MessageSquareReply size={15} aria-hidden="true" /> {question.status === 'open' ? 'Répondre' : 'Compléter la réponse'}
+          </button>
+        )}
+      </footer>
+    </article>
+  );
+}
+
+/** « Voir dans l'activité » : l'activité lue sans corrigé, l'élément de la question marqué. */
+function ActivityDrawer({ question, token, onClose }: { question: CourseQuestion; token: string; onClose: () => void }) {
+  const [activity, setActivity] = useState<LibraryActivity | null>(null);
+  const [error, setError] = useState('');
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    let active = true;
+    requestApi<LibraryActivity>(`/learning/library/${encodeURIComponent(question.trackVersionId)}/activities/${encodeURIComponent(question.activityId)}`, token)
+      .then((view) => { if (active) setActivity(view); }, (failure: unknown) => { if (active) setError(errorText(failure)); });
+    return () => { active = false; };
+  }, [question, token, reload]);
+  const renew = () => setReload((value) => value + 1);
+  return (
+    <Drawer wide title={question.activityTitle} description={`${question.levelCode} · ${contextLabels[question.context]} · question de ${question.learnerName}`} onClose={onClose}>
+      {error ? <p className="inline-message warning" role="alert">{error}</p> : !activity ? <SkeletonCard lines={6} label="Chargement de l’activité…" /> : (
+        <QuestionAnchorsProvider token={token} mode="highlight" focus={question}
+          activity={{ trackVersionId: activity.trackVersionId, activityId: activity.id, title: activity.title }}>
+          <div className="ex-preview">
+            <MediaSequence placements={activity.placements.filter((placement) => !placement.questionId)} onRenew={renew} />
+            {activity.lesson?.description && <LessonContent text={activity.lesson.description} anchors />}
+            {activity.questions.length > 0 && (
+              <ol className="ex-preview-questions">
+                {activity.questions.map((item, index) => (
+                  <li key={item.id}>
+                    <p><span className="ex-preview-number">{index + 1}</span><BilingualText text={item.prompt} /></p>
+                    <AnchorSlot anchor={{ kind: 'question', ref: item.id, index, excerpt: item.prompt }} />
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </QuestionAnchorsProvider>
+      )}
+    </Drawer>
+  );
+}
+
+function ReplyDrawer({ question, token, onClose, onDone }: { question: CourseQuestion; token: string; onClose: () => void; onDone: (question: CourseQuestion) => void }) {
+  const toast = useToast();
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [clientId] = useState(newClientId);
+
+  useEffect(() => {
+    if (!question.unseen) return;
+    requestApi<CourseQuestion>(`/questions/${question.id}/read`, token, { method: 'POST', body: {} })
+      .then((updated) => { onDone(updated); notifyAttentionChanged(); }, () => undefined);
+  }, [question.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function send(path: 'messages' | 'close') {
+    if (path === 'messages' && !text.trim()) { setError('Écrivez votre réponse.'); return; }
+    setBusy(true);
+    setError('');
+    try {
+      const updated = path === 'messages'
+        ? await requestApi<CourseQuestion>(`/questions/${question.id}/messages`, token, { method: 'POST', body: { text: text.trim(), clientId } })
+        : await requestApi<CourseQuestion>(`/questions/${question.id}/close`, token, { method: 'POST', body: {} });
+      onDone(updated);
+      toast(path === 'messages' ? `Réponse envoyée à ${question.learnerName}.` : 'Question close.');
+      notifyAttentionChanged();
+      onClose();
+    } catch (failure) {
+      setError(errorText(failure));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Drawer title={`Répondre à ${question.learnerName}`} description={`${question.activityTitle} · ${question.levelCode}`} onClose={onClose}
+      footer={<>
+        <button type="button" className="btn btn-ghost" onClick={() => void send('close')} disabled={busy} title="Clore la question sans répondre">Clore</button>
+        <button type="button" className="btn btn-primary" onClick={() => void send('messages')} disabled={busy || !text.trim()}><Send size={16} aria-hidden="true" /> {busy ? 'Envoi…' : 'Envoyer'}</button>
+      </>}>
+      <Excerpt question={question} />
+      <Conversation question={question} side="staff" />
+      <div className="field">
+        <label htmlFor="ex-reply-text">Votre réponse</label>
+        <textarea id="ex-reply-text" rows={7} maxLength={questionLimits.answer} value={text} autoFocus
+          placeholder={`Expliquez simplement, avec un exemple si possible. ${firstNameOf(question.learnerName)} lira la réponse sous l’élément cité.`}
+          onChange={(event) => { setText(event.target.value); setError(''); }} />
+        <small className="ex-field-hint">{text.length} / {questionLimits.answer.toLocaleString('fr-FR')}</small>
+      </div>
+      {error && <p className="inline-message warning" role="alert">{error}</p>}
+    </Drawer>
+  );
+}
+
+type Filter = QuestionStatus;
+
+/** Liste de questions du personnel (page, fiche élève) : filtres, réponse et lecture dans l'activité. */
+function StaffQuestionList({ token, learnerId, showLearnerFilter }: { token: string; learnerId?: string; showLearnerFilter: boolean }) {
+  const [params, setParams] = useSearchParams();
+  const { questions, error, retry, replace } = useQuestions(token, learnerId ? `learnerId=${encodeURIComponent(learnerId)}` : '');
+  const [filter, setFilter] = useState<Filter>('open');
+  const [learner, setLearner] = useState('');
+  const [viewing, setViewing] = useState<CourseQuestion | null>(null);
+  const focusId = params.get('question');
+  const replying = questions?.find((question) => question.id === focusId && question.canReply) ?? null;
+
+  const counts = useMemo(() => ({
+    open: questions?.filter((question) => question.status === 'open').length ?? 0,
+    answered: questions?.filter((question) => question.status === 'answered').length ?? 0,
+    closed: questions?.filter((question) => question.status === 'closed').length ?? 0,
+  }), [questions]);
+  const learners = useMemo(() => [...new Map((questions ?? []).map((question) => [question.learnerId, question.learnerName])).entries()]
+    .sort((a, b) => a[1].localeCompare(b[1], 'fr')), [questions]);
+  const shown = (questions ?? []).filter((question) => question.status === filter && (!learner || question.learnerId === learner));
+  const openReply = (question: CourseQuestion | null) => {
+    const next = new URLSearchParams(params);
+    if (question) next.set('question', question.id); else next.delete('question');
+    setParams(next, { replace: true });
+  };
+
+  if (error && !questions) {
+    return (
+      <div role="alert"><Callout tone="warning" title="Questions indisponibles"><p>{error}</p>
+        <button type="button" className="btn btn-outline btn-sm" onClick={retry}><RotateCcw size={15} aria-hidden="true" /> Réessayer</button></Callout></div>
+    );
+  }
+  return (
+    <div className="ex-questions">
+      <div className="ex-questions-tools">
+        <Segmented<Filter> label="État des questions" value={filter} onChange={setFilter} options={[
+          { value: 'open', label: `Ouvertes${counts.open ? ` (${counts.open})` : ''}` },
+          { value: 'answered', label: `Répondues${counts.answered ? ` (${counts.answered})` : ''}` },
+          { value: 'closed', label: `Closes${counts.closed ? ` (${counts.closed})` : ''}` },
+        ]} />
+        {showLearnerFilter && learners.length > 1 && (
+          <label className="ex-select"><span className="sr-only">Filtrer par élève</span>
+            <select value={learner} onChange={(event) => setLearner(event.target.value)}>
+              <option value="">Tous les élèves</option>
+              {learners.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            </select>
+          </label>
+        )}
+      </div>
+      {!questions ? <SkeletonCard lines={4} label="Chargement des questions…" /> : shown.length === 0 ? (
+        <Card>
+          <EmptyState icon={filter === 'open' ? <PartyPopper size={26} /> : <CircleHelp size={26} />}
+            title={filter === 'open' ? 'Aucune question en attente' : filter === 'answered' ? 'Aucune question répondue' : 'Aucune question close'}
+            description={filter === 'open' ? 'Les questions de vos élèves sur un passage, une question ou un support du cours arriveront ici.' : undefined} />
+        </Card>
+      ) : (
+        <div className="ex-qlist lc-stagger">
+          {shown.map((question) => (
+            <QuestionCard key={question.id} question={question} side="staff" onReply={() => openReply(question)} onView={() => setViewing(question)} />
+          ))}
+        </div>
+      )}
+      {replying && <ReplyDrawer key={replying.id} question={replying} token={token} onClose={() => openReply(null)} onDone={replace} />}
+      {viewing && <ActivityDrawer question={viewing} token={token} onClose={() => setViewing(null)} />}
+    </div>
+  );
+}
+
+/** Onglet « Questions » de la fiche élève. */
+export function StaffQuestionsTab({ token, learnerId }: { token: string; learnerId: string }) {
+  return <div className="staff-page-body"><StaffQuestionList token={token} learnerId={learnerId} showLearnerFilter={false} /></div>;
+}
+
+/** « Mes questions » de l'élève : toutes ses questions, réponses lues à l'affichage. */
+function LearnerQuestions({ token }: { token: string }) {
+  const { questions, error, retry, replace } = useQuestions(token, '');
+  const [filter, setFilter] = useState<'all' | QuestionStatus>('all');
+  useEffect(() => {
+    for (const question of questions ?? []) {
+      if (!question.unseen) continue;
+      requestApi<CourseQuestion>(`/questions/${question.id}/read`, token, { method: 'POST', body: {} })
+        .then((updated) => { replace({ ...updated, unseen: true }); notifyAttentionChanged(); }, () => undefined);
+    }
+  }, [questions?.map((question) => `${question.id}:${question.unseen}`).join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const shown = (questions ?? []).filter((question) => filter === 'all' || question.status === filter);
+  if (error && !questions) {
+    return <div role="alert"><Callout tone="warning" title="Questions indisponibles"><p>{error}</p>
+      <button type="button" className="btn btn-outline btn-sm" onClick={retry}><RotateCcw size={15} aria-hidden="true" /> Réessayer</button></Callout></div>;
+  }
+  return (
+    <div className="ex-questions">
+      <div className="ex-questions-tools">
+        <Segmented label="État des questions" value={filter} onChange={setFilter} options={[
+          { value: 'all', label: 'Toutes' }, { value: 'open', label: 'En attente' }, { value: 'answered', label: 'Répondues' }, { value: 'closed', label: 'Résolues' },
+        ]} />
+      </div>
+      {!questions ? <SkeletonCard lines={4} label="Chargement de vos questions…" /> : shown.length === 0 ? (
+        <Card>
+          <EmptyState icon={<HelpCircle size={26} />} title={questions.length ? 'Aucune question dans cette catégorie' : 'Aucune question pour le moment'}
+            description="Dans une leçon ou un exercice, touchez « Poser une question » puis le « ? » à côté du passage qui vous pose problème."
+            action={<Link className="btn btn-outline btn-sm" to="/espace/bibliotheque">Ouvrir la bibliothèque <ArrowRight size={15} aria-hidden="true" /></Link>} />
+        </Card>
+      ) : <div className="ex-qlist lc-stagger">{shown.map((question) => <QuestionCard key={question.id} question={question} side="learner" />)}</div>}
+    </div>
+  );
+}
+
+/** Page /espace/questions : boîte du personnel ou « Mes questions » de l'élève. */
+export function QuestionsPage({ token, side }: { token: string; side: Side }) {
+  return (
+    <div className="ex-page staff-page">
+      <PageHeading title={side === 'staff' ? 'Questions des élèves' : 'Mes questions'}
+        description={side === 'staff' ? 'Questions posées sur un passage, une question ou un support du cours, les plus récentes d’abord.'
+          : 'Vos questions sur le cours et les réponses reçues. Elles restent privées.'} />
+      {side === 'staff' ? <StaffQuestionList token={token} showLearnerFilter /> : <LearnerQuestions token={token} />}
+    </div>
+  );
+}
+
+/** Carte « Questions des élèves » de l'accueil professeur : nombre en attente et trois dernières. */
+export function StaffQuestionsCard({ token }: { token: string }) {
+  const { questions: all, error } = useQuestions(token, 'status=open');
+  if (error || !all) return null;
+  // Seules les questions auxquelles ce compte répond (l'administration lit les autres sans y répondre).
+  const questions = all.filter((question) => question.canReply);
+  return (
+    <Card title="Questions des élèves" description={questions.length ? plural(questions.length, 'question en attente', 'questions en attente') : 'Aucune question en attente'}
+      icon={<HelpCircle size={18} />} flush className="ex-home-questions"
+      action={<Link className="btn btn-ghost btn-sm" to="/espace/questions">Tout voir <ArrowRight size={16} aria-hidden="true" /></Link>}>
+      {questions.length ? (
+        <ul className="ex-home-qlist lc-stagger">
+          {questions.slice(0, 3).map((question) => (
+            <li key={question.id}>
+              <Link className="ex-home-q" to={`/espace/questions?question=${question.id}`} aria-label={`Répondre à ${question.learnerName} : ${question.activityTitle}`}>
+                <PersonAvatar name={question.learnerName} size={36} />
+                <span className="ex-home-q-main">
+                  <strong>{question.learnerName}<small> · {question.activityTitle}</small></strong>
+                  <span>{question.messages.at(-1)?.text}</span>
+                </span>
+                <span className="ex-home-q-end">{question.unseen && <i className="ex-unread-dot" aria-hidden="true" />}<time dateTime={question.updatedAt}>{shortMoment(question.updatedAt)}</time></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : <p className="ex-muted ex-home-q-empty">Les questions de vos élèves sur le cours s’afficheront ici.</p>}
+    </Card>
+  );
+}

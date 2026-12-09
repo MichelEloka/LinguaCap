@@ -19,13 +19,16 @@ import org.linguacap.common.HttpError;
 
 /**
  * Règles de l'examen d'entraînement en accès libre : seul le bilan intermédiaire est proposé (l'examen blanc est
- * l'examen de passage de niveau, réservé au parcours) ; seules les parties fermées sont corrigées, l'écrit et l'oral
- * sont affichés en auto-entraînement ; le résultat donne un score par partie et par compétence, jamais le corrigé ;
- * nouvel essai 12 h après une remise.
+ * l'examen de passage de niveau, réservé au parcours, et reste sans corrigé) ; seules les parties fermées sont corrigées,
+ * l'écrit et l'oral sont affichés en auto-entraînement ; le résultat donne un score par partie et par compétence. Après la
+ * remise seulement (décision du 25 novembre 2026), le corrigé de chaque question fermée est servi comme celui des
+ * exercices : réponse donnée, réponse attendue, explication et retour du choix ; jamais avant. Nouvel essai 12 h après
+ * une remise.
  */
 final class PracticeRules {
     static final String MIDTERM = "midterm";
     static final String FINAL = "final";
+    static final String SUBMITTED = "submitted";
     static final Duration RETRY_DELAY = Duration.ofHours(12);
     static final int DEFAULT_PASS_PERCENT = 60;
     static final String FINAL_REFUSAL = "L’examen blanc est l’examen de passage de niveau : il se passe uniquement dans "
@@ -161,7 +164,70 @@ final class PracticeRules {
         return new PracticeView(attempt.id(), attempt.learnerId(), attempt.trackVersionId(), attempt.levelCode(),
                 attempt.kind(), "practice", attempt.status(), visibleDefinition(json, attempt.definition()),
                 attempt.answers() == null ? json.createObjectNode() : attempt.answers(), media, result(attempt.scores()),
+                SUBMITTED.equals(attempt.status()) ? review(json, attempt.definition(), attempt.answers()) : null,
                 text(attempt.startedAt()), text(attempt.submittedAt()), text(nextAttemptAt(attempt.submittedAt())));
+    }
+
+    /**
+     * Corrigé d'un entraînement remis, calculé sur la définition figée dans la tentative : une entrée par partie fermée
+     * ({partId: [ChoiceReview, …]}), questions dans l'ordre de la définition, à la forme « choice » de QuestionReview des
+     * exercices (AnswerRules.review). Une question sans réponse a given = null et compte faux. Les parties écrites et
+     * orales (auto-entraînement) n'ont pas de corrigé. Jamais appelé avant la remise (PracticeView.review = null).
+     */
+    static ObjectNode review(ObjectMapper json, JsonNode definition, JsonNode answers) {
+        ObjectNode review = json.createObjectNode();
+        JsonNode given = answers == null ? MissingNode.getInstance() : answers;
+        for (JsonNode part : definition.path("parts")) {
+            if (!ExamRules.CLOSED.equals(part.path("mode").asText(ExamRules.CLOSED))) continue;
+            ArrayNode questions = review.putArray(part.path("id").asText());
+            for (JsonNode question : part.path("questions")) {
+                JsonNode chosen = given.path(part.path("id").asText()).path(question.path("id").asText());
+                questions.add(chosen.isTextual() && !chosen.asText().isBlank()
+                        ? choiceReview(json, question, chosen) : unanswered(json, question));
+            }
+        }
+        return review;
+    }
+
+    /** Question répondue : construction des exercices ; un choix disparu (définition incohérente) vaut « sans réponse ». */
+    private static ObjectNode choiceReview(ObjectMapper json, JsonNode question, JsonNode chosen) {
+        try {
+            return AnswerRules.review(asChoice(json, question), chosen, Map.of());
+        } catch (jakarta.ws.rs.WebApplicationException invalid) {
+            return unanswered(json, question);
+        }
+    }
+
+    /** Question laissée sans réponse : même forme, given = null, faux, sans retour de choix. */
+    private static ObjectNode unanswered(ObjectMapper json, JsonNode question) {
+        JsonNode right = null;
+        for (JsonNode option : question.path("options")) {
+            if (option.path("correct").asBoolean(false)) {
+                right = option;
+                break;
+            }
+        }
+        ObjectNode review = json.createObjectNode();
+        review.put("id", question.path("id").asText()).put("type", AnswerRules.CHOICE)
+                .put("prompt", question.path("prompt").asText("")).put("status", AnswerRules.INCORRECT);
+        review.putNull("given");
+        review.putObject("expected").put("optionId", right == null ? null : right.path("id").asText())
+                .put("label", right == null ? null : right.path("label").asText(""));
+        String explanation = question.path("explanation").asText("");
+        if (explanation.isBlank()) review.putNull("explanation");
+        else review.put("explanation", explanation);
+        review.putNull("feedback");
+        review.putArray("notices");
+        review.putNull("detail");
+        return review;
+    }
+
+    /** Les questions du bilan sont des questions à choix (contrôle du catalogue) : type « choice » même s'il manque. */
+    private static JsonNode asChoice(ObjectMapper json, JsonNode question) {
+        if (AnswerRules.CHOICE.equals(question.path("type").asText(AnswerRules.CHOICE))) return question;
+        ObjectNode copy = question.deepCopy();
+        copy.put("type", AnswerRules.CHOICE);
+        return copy;
     }
 
     static PracticeSummary summary(PracticeStore.Attempt attempt) {

@@ -30,8 +30,10 @@ import org.linguacap.common.ServiceClient;
 
 /**
  * Examen d'entraînement de la bibliothèque : l'élève refait le bilan intermédiaire d'une version publiée de sa langue,
- * hors parcours. Seules les parties fermées sont corrigées ; aucun corrigé n'est révélé. L'examen blanc, examen de
- * passage de niveau, n'est pas proposé ici (409). Aucun événement, aucune file de correction, aucun appel à Apprentissage.
+ * hors parcours. Seules les parties fermées sont corrigées ; leur corrigé (question par question, avec explications) est
+ * servi après la remise seulement, jamais pendant l'entraînement. L'examen blanc, examen de passage de niveau, n'est pas
+ * proposé ici (409) et reste sans corrigé dans le parcours. Aucun événement, aucune file de correction, aucun appel à
+ * Apprentissage.
  */
 @Path("/v1/assessments/practice")
 @Produces(MediaType.APPLICATION_JSON)
@@ -108,7 +110,7 @@ public class PracticeResource {
         return view(store.save(id, learnerId, request.answers()), learnerId);
     }
 
-    /** Remise : score des parties fermées, sans corrigé. Rejouer la remise renvoie le même résultat. */
+    /** Remise : score des parties fermées et corrigé (review). Rejouer la remise renvoie le même résultat. */
     @POST
     @Path("/{id}/submit")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -136,8 +138,8 @@ public class PracticeResource {
     }
 
     private PracticeView view(PracticeStore.Attempt attempt, UUID callerId) {
-        Map<String, String> media = "in_progress".equals(attempt.status()) ? mediaFiles(attempt, callerId) : Map.of();
-        return PracticeRules.view(mapper, attempt, media);
+        // Les supports restent lisibles après la remise : le corrigé montre les images et les sons de chaque question.
+        return PracticeRules.view(mapper, attempt, mediaFiles(attempt, callerId));
     }
 
     /** Adresses temporaires des sons et images de l'entraînement, avec le jeton de l'élève (politiques Storage). */
@@ -169,10 +171,16 @@ public class PracticeResource {
     public record PracticeResult(int percent, boolean passed, Map<String, PartScore> parts,
                                  Map<String, CompetenceScore> competences) {}
 
-    /** mode vaut toujours « practice » ; media : clé « assetId@version » → adresse temporaire, tant que l'entraînement est ouvert. */
+    /**
+     * mode vaut toujours « practice » ; media : clé « assetId@version » → adresse temporaire (en cours et après la
+     * remise, pour le corrigé) ; review : null tant que l'entraînement est en cours, puis {partId: [ChoiceReview, …]} pour
+     * chaque partie fermée, questions dans l'ordre de la définition (forme « choice » de QuestionReview des exercices ;
+     * given = null pour une question sans réponse).
+     */
     public record PracticeView(UUID id, UUID learnerId, UUID trackVersionId, String levelCode, String kind, String mode,
                                String status, JsonNode definition, JsonNode answers, Map<String, String> media,
-                               PracticeResult result, String startedAt, String submittedAt, String nextAttemptAt) {}
+                               PracticeResult result, JsonNode review, String startedAt, String submittedAt,
+                               String nextAttemptAt) {}
 
     public record PracticeSummary(UUID id, UUID trackVersionId, String levelCode, String kind, String status, String title,
                                   Integer percent, String startedAt, String submittedAt) {}

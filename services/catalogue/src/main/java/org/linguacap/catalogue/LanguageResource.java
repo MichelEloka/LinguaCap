@@ -49,7 +49,9 @@ public class LanguageResource {
     static List<Language> read(Connection connection) throws SQLException {
         Map<String, List<LanguageLevel>> levels = new LinkedHashMap<>();
         // Durée prévue d'une version publiée, calculée comme le planning d'Apprentissage : activités, révision de
-        // chaque module non vide, bilan intermédiaire et examen blanc.
+        // chaque module non vide, bilan intermédiaire et examen blanc. Seul le cours publié d'un niveau compte : une
+        // banque d'entraînement ou de certification publiée n'en fait pas un niveau ouvert (EVO-045), et le niveau reste
+        // une seule ligne avec la version de son cours.
         try (var query = connection.prepareStatement("""
                 select l.language_id, l.code, l.title, l.position, prereq.code as prerequisite, v.id as version_id,
                        (select count(*) from catalogue.modules m where m.version_id = v.id) as modules,
@@ -60,7 +62,7 @@ public class LanguageResource {
                        v.review_minutes, v.midterm_minutes, v.final_minutes
                 from catalogue.levels l
                 left join catalogue.levels prereq on prereq.id = l.prerequisite_level_id
-                left join catalogue.track_versions v on v.level_id = l.id and v.status = 'published'
+                left join catalogue.track_versions v on v.level_id = l.id and v.status = 'published' and v.kind = 'course'
                 order by l.position nulls last, l.code
                 """); var rows = query.executeQuery()) {
             while (rows.next()) {
@@ -117,7 +119,7 @@ public class LanguageResource {
     }
 
     /**
-     * Niveau d'une langue : publié s'il a une version attribuable ; plannedMinutes est la durée prévue de cette version.
+     * Niveau d'une langue : publié s'il a un cours attribuable ; plannedMinutes est la durée prévue de ce cours.
      * position : ordre au catalogue (null s'il n'est pas renseigné) ; prerequisiteCode : niveau prérequis ou null.
      */
     public record LanguageLevel(String code, String title, boolean published, UUID trackVersionId, Integer plannedMinutes,

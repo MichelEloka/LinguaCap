@@ -18,9 +18,31 @@ import {
 } from './editor-forms';
 import { ConfirmDialog, IconAction } from './editor-parts';
 import { CatalogueSections, FilmEditorPage, FilmsView } from '../cine/FilmEditor';
+import { trackKindLabels, trackKinds, type TrackKind } from '../../integration/practice';
+import { defaultActivityPractice, defaultModulePractice, TrackKindBadge } from '../practice/practice-editor';
 import './editor.css';
 
-interface VersionSummary { id: string; number: number; status: Status; publishedAt: string | null; retiredAt: string | null; updatedAt: string | null }
+/** Version d'un niveau ; `kind` absent = cours (EVO-045 : banques d'entraînement et de certification). */
+interface VersionSummary { id: string; number: number; status: Status; publishedAt: string | null; retiredAt: string | null; updatedAt: string | null; kind?: TrackKind }
+const kindOf = (item: { kind?: TrackKind }) => item.kind ?? 'course';
+/** Textes propres à chaque genre de version. */
+const kindCopy: Record<TrackKind, { published: string; create: string; empty: string; hint: string; modules: string; publishNote: string }> = {
+  course: {
+    published: 'Parcours publiés', create: 'Créer le parcours', empty: 'Aucune version : créez le parcours de ce niveau.',
+    hint: 'Le parcours suivi par les élèves : modules, diagnostic, bilan et examen blanc.',
+    modules: 'Ajoutez un premier module pour structurer le parcours.', publishNote: 'Elle sera proposée aux nouvelles attributions du niveau',
+  },
+  practice: {
+    published: 'Banques publiées', create: 'Créer la banque d’exercices', empty: 'Aucune banque d’exercices pour ce niveau.',
+    hint: 'Les séries de l’espace exercices : un module par type (vocabulaire, grammaire, compréhension, production…), une activité par série.',
+    modules: 'Ajoutez un module par type d’exercices : chaque activité devient une série.', publishNote: 'Elle remplacera la banque publiée dans l’espace exercices du niveau',
+  },
+  certification: {
+    published: 'Modèles publiés', create: 'Créer les modèles d’épreuves', empty: 'Aucun modèle d’épreuves pour ce niveau.',
+    hint: 'Les épreuves au format des certifications (type Goethe-Zertifikat, telc, ÖSD) : un module par modèle, une activité par partie. Aucune affiliation, aucun sujet officiel.',
+    modules: 'Ajoutez un module par modèle : Lesen, Hören, Schreiben et Sprechen, partie par partie.', publishNote: 'Elle remplacera les modèles publiés dans l’espace exercices du niveau',
+  },
+};
 interface CatalogueLevel {
   id: string; code: string; title: string; description: string | null; position: number | null; status: 'draft' | 'published';
   prerequisiteLevelId: string | null; prerequisiteLevelCode: string | null; versions: VersionSummary[];
@@ -34,6 +56,19 @@ const timeFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'sh
 
 function getError(error: unknown) {
   return error instanceof Error ? error.message : 'Cette action est temporairement indisponible.';
+}
+
+/**
+ * Refus (409) d'une banque d'entraînement ou de certification : le message du service s'il en donne un, sinon une
+ * explication en français (contenu d'un autre genre, ou banque publiée avant le cours du niveau).
+ */
+function bankError(error: unknown, action: 'draft' | 'save' | 'publish') {
+  const status = typeof error === 'object' && error !== null && 'status' in error ? (error as { status?: unknown }).status : undefined;
+  const message = error instanceof Error ? error.message : '';
+  if (status !== 409 || (message && !message.startsWith('La passerelle API a répondu'))) return getError(error);
+  if (action === 'publish') return 'Publiez d’abord le cours de ce niveau : une banque d’exercices ou de certification complète un cours publié.';
+  if (action === 'draft') return 'Un brouillon de ce genre existe déjà pour ce niveau : reprenez-le avant d’en créer un autre.';
+  return 'Ce brouillon contient des éléments d’un autre genre de version : retirez-les, puis enregistrez de nouveau.';
 }
 
 function useCompact() {
@@ -185,9 +220,9 @@ function PublicationCard({ version, checks, dirty, describe, onIssue, children }
 }
 
 /** Plan du parcours : modules repliables et leurs activités, avec type, durée et points à compléter. */
-function Plan({ content, selection, onSelect, issues, readOnly, locked, onAddModule, open, onToggle }: {
+function Plan({ content, selection, onSelect, issues, readOnly, locked, onAddModule, open, onToggle, title = 'Plan du parcours' }: {
   content: Content; selection: { module: number; activity: number | null }; onSelect: (module: number, activity: number | null) => void;
-  issues: Checks['issues']; readOnly: boolean; locked: boolean; onAddModule: () => void; open: boolean; onToggle: () => void;
+  issues: Checks['issues']; readOnly: boolean; locked: boolean; onAddModule: () => void; open: boolean; onToggle: () => void; title?: string;
 }) {
   const [expanded, setExpanded] = useState<Set<number>>(() => new Set([selection.module]));
   const body = useRef<HTMLDivElement>(null);
@@ -213,10 +248,10 @@ function Plan({ content, selection, onSelect, issues, readOnly, locked, onAddMod
     return next;
   });
   return (
-    <nav className={`ed-plan${open ? '' : ' is-closed'}`} aria-label="Plan du parcours">
+    <nav className={`ed-plan${open ? '' : ' is-closed'}`} aria-label={title}>
       <div className="ed-plan-head">
         <span className="ed-plan-head-icon" aria-hidden="true"><Layers size={17} /></span>
-        <div><h3>Plan du parcours</h3><small>{content.modules.length} modules · {activities} activités · {formatMinutes(minutes)}</small></div>
+        <div><h3>{title}</h3><small>{content.modules.length} modules · {activities} activités · {formatMinutes(minutes)}</small></div>
         <button type="button" className="icon-button ed-plan-toggle" aria-expanded={open} onClick={onToggle}
           aria-label={open ? 'Replier le plan du parcours' : 'Déplier le plan du parcours'}><ChevronDown size={18} aria-hidden="true" /></button>
       </div>
@@ -374,6 +409,8 @@ function VersionEditor({ token }: { token: string }) {
 
   const readOnly = version.status !== 'draft';
   const locked = readOnly || busy !== '';
+  const trackKind = kindOf(version);
+  const bank = trackKind !== 'course';
   const issues = readOnly ? [] : checks?.issues ?? [];
   const activities = content.modules.flatMap((module) => module.activities);
   const minutes = activities.reduce((sum, activity) => sum + (activity.estimatedMinutes || 0), 0);
@@ -429,7 +466,7 @@ function VersionEditor({ token }: { token: string }) {
     try {
       await action();
     } catch (failure) {
-      toast(getError(failure), 'warning');
+      toast(bank ? bankError(failure, label === 'publish' ? 'publish' : label === 'copy' ? 'draft' : 'save') : getError(failure), 'warning');
     } finally {
       setBusy('');
     }
@@ -467,7 +504,7 @@ function VersionEditor({ token }: { token: string }) {
 
   const copy = () => run('copy', async () => {
     const draft = await requestApi<VersionDoc>(`/catalogue/levels/${encodeURIComponent(version.levelId)}/versions`, token, {
-      method: 'POST', body: { fromVersionId: version.id },
+      method: 'POST', body: trackKind === 'course' ? { fromVersionId: version.id } : { fromVersionId: version.id, kind: trackKind },
     });
     navigate(`/espace/catalogue/versions/${draft.id}`);
   });
@@ -482,7 +519,7 @@ function VersionEditor({ token }: { token: string }) {
     change({
       modules: [...content.modules, {
         id: uniqueId(`module-${content.modules.length + 1}`, content.modules.map((module) => module.id)), title: '', objective: '',
-        prerequisites: [], activities: [],
+        prerequisites: [], activities: [], ...(bank ? { practice: defaultModulePractice(trackKind, content.modules.length) } : {}),
       }],
     });
     setTab('modules');
@@ -493,6 +530,7 @@ function VersionEditor({ token }: { token: string }) {
     const module = content?.modules[index];
     if (!content || !module) return;
     const created = newActivity(kind, module.id, content.modules.flatMap((item) => item.activities.map((activity) => activity.id)));
+    if (bank) created.practice = defaultActivityPractice(trackKind);
     change({ modules: replaceAt(content.modules, index, { ...module, activities: [...module.activities, created] }) });
     select(index, module.activities.length);
   }
@@ -504,15 +542,19 @@ function VersionEditor({ token }: { token: string }) {
     : dirty ? { tone: 'dirty', title: 'Modifications non enregistrées', short: 'Non enregistré', note: 'Ctrl + S pour enregistrer' }
     : { tone: 'saved', title: 'Brouillon enregistré', short: 'Enregistré', note: version.updatedAt ? `le ${timeFormat.format(new Date(version.updatedAt))}` : 'Aucune modification' };
 
+  // Une banque n'a ni diagnostic ni évaluations de parcours : seuls les réglages et les modules s'éditent.
   const tabs = [
     { id: 'settings', label: 'Réglages', icon: <Settings2 size={16} aria-hidden="true" /> },
-    { id: 'modules', label: 'Modules', icon: <Layers size={16} aria-hidden="true" />, count: content.modules.length },
-    { id: 'diagnostic', label: 'Diagnostic', icon: <Stethoscope size={16} aria-hidden="true" />, count: content.diagnostic?.questions.length },
-    { id: 'assessments', label: 'Évaluations', icon: <GraduationCap size={16} aria-hidden="true" />, count: content.assessments.length },
+    { id: 'modules', label: trackKind === 'certification' ? 'Modèles' : trackKind === 'practice' ? 'Types d’exercices' : 'Modules', icon: <Layers size={16} aria-hidden="true" />, count: content.modules.length },
+    ...(bank ? [] : [
+      { id: 'diagnostic', label: 'Diagnostic', icon: <Stethoscope size={16} aria-hidden="true" />, count: content.diagnostic?.questions.length },
+      { id: 'assessments', label: 'Évaluations', icon: <GraduationCap size={16} aria-hidden="true" />, count: content.assessments.length },
+    ]),
   ];
+  const shownTab: Tab = bank && (tab === 'diagnostic' || tab === 'assessments') ? 'modules' : tab;
 
   return (
-    <EditorContext.Provider value={{ readOnly, locked, assets, token, issues, onPreview: setPreview }}>
+    <EditorContext.Provider value={{ readOnly, locked, assets, token, issues, onPreview: setPreview, trackKind }}>
       <div className={`ed-editor lc-enter${readOnly ? ' is-readonly' : ''}`}>
         <div className="ed-top">
           <div className="ed-top-main">
@@ -521,10 +563,10 @@ function VersionEditor({ token }: { token: string }) {
               <div className="ed-hero-title">
                 <span className="ed-code-tile is-lg" aria-hidden="true">{version.levelCode}</span>
                 <div>
-                  <h2 id="version-title">{version.levelCode} · version {version.number}</h2>
+                  <h2 id="version-title">{version.levelCode} · {bank ? `${trackKindLabels[trackKind].toLowerCase()} · ` : ''}version {version.number}</h2>
                   <p>{version.levelTitle}{version.updatedAt ? ` · modifiée le ${dateFormat.format(new Date(version.updatedAt))}` : ''}</p>
                 </div>
-                <Badge tone={statusLabel[version.status].tone}>{statusLabel[version.status].label}</Badge>
+                <span className="xs-ed-hero-badges">{bank && <TrackKindBadge kind={trackKind} />}<Badge tone={statusLabel[version.status].tone}>{statusLabel[version.status].label}</Badge></span>
               </div>
               <div className="ed-hero-foot">
                 <dl className="ed-stats">
@@ -567,17 +609,19 @@ function VersionEditor({ token }: { token: string }) {
           </PublicationCard>
         </div>
 
-        <Tabs label="Parties de la version" idPrefix="version" value={tab} onChange={(value) => setTab(value as Tab)} tabs={tabs} />
-        <TabPanel id={tab} idPrefix="version">
-          {tab === 'settings' && <SettingsEditor settings={content.settings} onChange={(settings) => change({ settings })} />}
-          {tab === 'modules' && (
+        <Tabs label="Parties de la version" idPrefix="version" value={shownTab} onChange={(value) => setTab(value as Tab)} tabs={tabs} />
+        <TabPanel id={shownTab} idPrefix="version">
+          {bank && shownTab === 'modules' && <Callout tone="info">{kindCopy[trackKind].hint}</Callout>}
+          {shownTab === 'settings' && <SettingsEditor settings={content.settings} onChange={(settings) => change({ settings })} />}
+          {shownTab === 'modules' && (
             <div className="ed-modules">
-              <Plan content={content} selection={{ module: moduleIndex, activity: activityIndex }} onSelect={select} issues={issues} readOnly={readOnly}
+              <Plan title={trackKind === 'practice' ? 'Plan de la banque' : trackKind === 'certification' ? 'Plan des modèles' : undefined}
+                content={content} selection={{ module: moduleIndex, activity: activityIndex }} onSelect={select} issues={issues} readOnly={readOnly}
                 locked={locked} onAddModule={addModule} open={planOpen} onToggle={() => setPlanOpen(!planOpen)} />
               <div className="ed-stage" ref={stage}>
                 {!currentModule ? (
                   <div className="ed-empty-card">
-                    <EmptyState icon={<Layers size={26} />} title="Aucun module" description="Ajoutez un premier module pour structurer le parcours."
+                    <EmptyState icon={<Layers size={26} />} title="Aucun module" description={kindCopy[trackKind].modules}
                       action={readOnly ? undefined : <button type="button" className="btn btn-primary" onClick={addModule} disabled={locked}><Plus size={16} aria-hidden="true" /> Ajouter un module</button>} />
                   </div>
                 ) : currentActivity && activityIndex !== null ? (
@@ -608,9 +652,9 @@ function VersionEditor({ token }: { token: string }) {
               </div>
             </div>
           )}
-          {tab === 'diagnostic' && <DiagnosticEditor diagnostic={content.diagnostic} modules={content.modules} levelCode={version.levelCode}
+          {shownTab === 'diagnostic' && <DiagnosticEditor diagnostic={content.diagnostic} modules={content.modules} levelCode={version.levelCode}
             onChange={(diagnostic) => change({ diagnostic })} />}
-          {tab === 'assessments' && <AssessmentsEditor assessments={content.assessments} kind={assessmentKind} onKind={setAssessmentKind} onChange={setAssessment} />}
+          {shownTab === 'assessments' && <AssessmentsEditor assessments={content.assessments} kind={assessmentKind} onKind={setAssessmentKind} onChange={setAssessment} />}
         </TabPanel>
 
         <div className={`ed-actionbar is-${saveState.tone}`} role="region" aria-label="Enregistrement et publication">
@@ -644,7 +688,7 @@ function VersionEditor({ token }: { token: string }) {
 
         {confirm === 'publish' && (
           <ConfirmDialog title={`Publier la version ${version.number} ?`} confirm="Publier" onConfirm={() => void publish()} onClose={() => setConfirm(null)}>
-            <p>Elle sera proposée aux nouvelles attributions du niveau {version.levelCode}. Ses contenus, corrigés et fichiers seront ensuite figés.</p>
+            <p>{kindCopy[trackKind].publishNote} {version.levelCode}. Ses contenus, corrigés et fichiers seront ensuite figés.</p>
             {dirty && <p>Vos modifications seront d’abord enregistrées.</p>}
             {checks && !checks.publishable && !dirty && <Callout tone="warning">{checks.issues.length} point{checks.issues.length > 1 ? 's restent' : ' reste'} à compléter : la publication sera refusée.</Callout>}
           </ConfirmDialog>
@@ -758,13 +802,14 @@ function versionMeta(item: VersionSummary) {
   return item.updatedAt ? `Brouillon modifié le ${dateFormat.format(new Date(item.updatedAt))}` : 'Brouillon';
 }
 
-/** Carte d'un niveau : identité, prérequis, version proposée et chronologie des versions. */
-function LevelCard({ level, index, count, busy, onMove, onEdit, onDraft }: {
-  level: CatalogueLevel; index: number; count: number; busy: boolean; onMove: (offset: number) => void; onEdit: () => void;
+/** Carte d'un niveau : identité, prérequis, version proposée et chronologie des versions du genre affiché. */
+function LevelCard({ level, kind, index, count, busy, onMove, onEdit, onDraft }: {
+  level: CatalogueLevel; kind: TrackKind; index: number; count: number; busy: boolean; onMove: (offset: number) => void; onEdit: () => void;
   onDraft: (fromVersionId: string | null) => void;
 }) {
-  const drafted = level.versions.find((item) => item.status === 'draft');
-  const published = level.versions.find((item) => item.status === 'published');
+  const versions = level.versions.filter((item) => kindOf(item) === kind);
+  const drafted = versions.find((item) => item.status === 'draft');
+  const published = versions.find((item) => item.status === 'published');
   const titleId = `level-${level.id}`;
   return (
     <article className="kit-card ed-level" aria-labelledby={titleId}>
@@ -785,9 +830,9 @@ function LevelCard({ level, index, count, busy, onMove, onEdit, onDraft }: {
         <div><dt>Proposée</dt><dd>{published ? `Version ${published.number}` : 'Aucune'}</dd></div>
         <div><dt>Position</dt><dd>{level.position ?? '—'}</dd></div>
       </dl>
-      <section className="ed-level-versions" aria-label={`Versions de ${level.code}`}>
-        {level.versions.length === 0 ? <p className="ed-muted">Aucune version : créez le parcours de ce niveau.</p> : (
-          <Timeline items={level.versions.map((item) => {
+      <section className="ed-level-versions" aria-label={`Versions de ${level.code} · ${trackKindLabels[kind]}`}>
+        {versions.length === 0 ? <p className="ed-muted">{kindCopy[kind].empty}</p> : (
+          <Timeline items={versions.map((item) => {
             const Icon = versionIcon[item.status];
             return {
               id: item.id,
@@ -795,7 +840,8 @@ function LevelCard({ level, index, count, busy, onMove, onEdit, onDraft }: {
               icon: <Icon size={14} />,
               title: (
                 <span className="ed-version-line">
-                  <Link className="ed-version-link" to={`/espace/catalogue/versions/${item.id}`} aria-label={`Ouvrir ${level.code} version ${item.number}`}>
+                  <Link className="ed-version-link" to={`/espace/catalogue/versions/${item.id}`}
+                    aria-label={`Ouvrir ${level.code} ${kind === 'course' ? '' : `${trackKindLabels[kind].toLowerCase()} `}version ${item.number}`}>
                     Version {item.number}<ChevronRight size={15} aria-hidden="true" /></Link>
                   <Badge tone={statusLabel[item.status].tone}>{statusLabel[item.status].label}</Badge>
                 </span>
@@ -809,7 +855,7 @@ function LevelCard({ level, index, count, busy, onMove, onEdit, onDraft }: {
         {drafted
           ? <Link className="btn btn-primary btn-block" to={`/espace/catalogue/versions/${drafted.id}`}><PenLine size={16} aria-hidden="true" /> Reprendre le brouillon</Link>
           : <button type="button" className="btn btn-secondary btn-block" disabled={busy} onClick={() => onDraft(published?.id ?? null)}>
-              <Plus size={16} aria-hidden="true" /> {published ? 'Nouvelle version' : 'Créer le parcours'}</button>}
+              <Plus size={16} aria-hidden="true" /> {published ? 'Nouvelle version' : kindCopy[kind].create}</button>}
       </footer>
     </article>
   );
@@ -824,6 +870,7 @@ function LevelsView({ token }: { token: string }) {
   const [refresh, setRefresh] = useState(0);
   const [levelAction, setLevelAction] = useState<'create' | CatalogueLevel | null>(null);
   const [busy, setBusy] = useState(false);
+  const [kind, setKind] = useState<TrackKind>('course');
 
   useEffect(() => {
     let active = true;
@@ -838,11 +885,11 @@ function LevelsView({ token }: { token: string }) {
     setBusy(true);
     try {
       const created = await requestApi<VersionDoc>(`/catalogue/levels/${encodeURIComponent(level.id)}/versions`, token, {
-        method: 'POST', body: { fromVersionId },
+        method: 'POST', body: kind === 'course' ? { fromVersionId } : { fromVersionId, kind },
       });
       navigate(`/espace/catalogue/versions/${created.id}`);
     } catch (failure) {
-      toast(getError(failure), 'warning');
+      toast(kind === 'course' ? getError(failure) : bankError(failure, 'draft'), 'warning');
       setBusy(false);
     }
   }
@@ -870,8 +917,10 @@ function LevelsView({ token }: { token: string }) {
   }
 
   const all = levels ?? [];
-  const publishedCount = all.filter((level) => level.versions.some((item) => item.status === 'published')).length;
-  const draftCount = all.filter((level) => level.versions.some((item) => item.status === 'draft')).length;
+  const ofKind = (level: CatalogueLevel, value: TrackKind) => level.versions.filter((item) => kindOf(item) === value);
+  const publishedCount = all.filter((level) => ofKind(level, kind).some((item) => item.status === 'published')).length;
+  const draftCount = all.filter((level) => ofKind(level, kind).some((item) => item.status === 'draft')).length;
+  const kindCount = (value: TrackKind) => all.filter((level) => ofKind(level, value).length > 0).length;
 
   return (
     <div className="ed-catalogue lc-enter">
@@ -879,10 +928,16 @@ function LevelsView({ token }: { token: string }) {
       <div className="ed-catalogue-bar">
         <div className="ed-catalogue-stats">
           <StatCard label="Niveaux" value={levels ? all.length : '—'} icon={<Library size={20} />} />
-          <StatCard label="Parcours publiés" value={levels ? publishedCount : '—'} icon={<CheckCircle2 size={20} />} />
+          <StatCard label={kindCopy[kind].published} value={levels ? publishedCount : '—'} icon={<CheckCircle2 size={20} />} />
           <StatCard label="Brouillons en cours" value={levels ? draftCount : '—'} icon={<PenLine size={20} />} />
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setLevelAction('create')}><Plus size={17} aria-hidden="true" /> Nouveau niveau</button>
+      </div>
+      {/* Genre des versions affichées : cours, banque d'entraînement de l'espace exercices, modèles d'épreuves (EVO-045). */}
+      <div className="xs-ed-kinds">
+        <Segmented<TrackKind> label="Genre de versions" value={kind} onChange={setKind}
+          options={trackKinds.map((value) => ({ value, label: levels && value !== 'course' ? `${trackKindLabels[value]} · ${kindCount(value)}` : trackKindLabels[value] }))} />
+        <p>{kindCopy[kind].hint}</p>
       </div>
       {error && !levels ? (
         <div className="ed-load-error">
@@ -900,7 +955,7 @@ function LevelsView({ token }: { token: string }) {
         <ol className="ed-level-grid lc-stagger">
           {levels.map((level, index) => (
             <li key={level.id}>
-              <LevelCard level={level} index={index} count={levels.length} busy={busy} onMove={(offset) => void reorder(index, offset)}
+              <LevelCard level={level} kind={kind} index={index} count={levels.length} busy={busy} onMove={(offset) => void reorder(index, offset)}
                 onEdit={() => setLevelAction(level)} onDraft={(from) => void draft(level, from)} />
             </li>
           ))}

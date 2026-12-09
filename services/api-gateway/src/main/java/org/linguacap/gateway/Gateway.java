@@ -29,20 +29,44 @@ public class Gateway {
      */
     private static final List<String> LEARNER_READS = List.of("learning/progress", "learning/enrollment", "assessments/results",
             "tracking/messages", "assessments/exams", "learning/path", "learning/library", "assessments/placements",
-            "assessments/missions", "learning/words", "learning/film-recommendations");
+            "assessments/missions", "learning/words", "learning/film-recommendations",
+            // P2 : fils d'un élève (boîte du personnel), séries proposées, bilan des cartes.
+            "messages/threads", "learning/practice-recommendations", "learning/cards/summary");
     /** Lexique d'un module de la bibliothèque (V4) : lu aussi avec ?learnerId= par le référent ou l'administration. */
     private static final String LEXICON = "learning/library/" + UUID_PATH + "/modules/" + SLUG + "/lexicon";
+    /** Fil de messages d'un élève et d'un canal (P2, EVO-012). */
+    private static final String THREAD = "messages/threads/" + UUID_PATH + "/(teacher|reviewer|team)";
+    /** Réservation d'une photo de profil (Médias) ; jamais une ressource `media/{slug}` du catalogue des médias. */
+    private static final String PROFILE_PHOTO = "media/profile-photo";
+    /** Retrait d'une photo par l'administration. */
+    private static final String ADMIN_PHOTO = "admin/users/" + UUID_PATH + "/photo";
+    /** Note, mise de côté et rétablissement d'une carte de révision. */
+    private static final String CARD_ACTION = "learning/cards/" + UUID_PATH + "/(review|suspend|unsuspend)";
+    /** Instant UTC d'une page plus ancienne (forme toISOString) : relayé tel quel, sans caractère à encoder. */
+    private static final String INSTANT = "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z";
+    /** Taille d'une page, de 1 à 50. */
+    private static final String PAGE_LIMIT = "[1-9]|[1-4][0-9]|50";
+    /** Pagination des fils de messages et des avis. */
+    private static final Map<String, String> PAGE_FILTERS = Map.of("before", INSTANT, "limit", PAGE_LIMIT);
     /** Filtres acceptés par le tableau de bord des indicateurs, chacun avec sa forme stricte. */
     private static final Map<String, String> KPI_FILTERS = Map.of("from", "\\d{4}-\\d{2}-\\d{2}", "to", "\\d{4}-\\d{2}-\\d{2}",
             "startLevel", "A0|[ABC][12]", "level", "[ABC][12]", "template", "standard|intensive|custom",
             "kind", "accompanied|autonomous");
     /**
      * Lectures à filtres nommés : chaque paramètre est facultatif, présent une fois au plus et de forme stricte. Ciné-club :
-     * films d'une langue et d'un niveau, agrégation de l'élève (niveau, élève consulté).
+     * films d'une langue et d'un niveau, agrégation de l'élève (niveau, élève consulté). P2 : questions sur le cours (activité
+     * de toutes versions, ou boîte de réception par état), avis, espace exercices d'un niveau, cartes du jour (révision de
+     * module : séance), genre des versions publiées (cours par défaut, banques de l'espace exercices).
      */
     private static final Map<String, Map<String, String>> FILTERS = Map.of("tracking/kpis", KPI_FILTERS,
+            "tracks", Map.of("kind", "course|practice|certification"),
             "films", Map.of("languageId", "[a-z]{2}", "level", "[ABC][12]"),
-            "learning/cine", Map.of("level", "[ABC][12]", "learnerId", UUID_PATH));
+            "learning/cine", Map.of("level", "[ABC][12]", "learnerId", UUID_PATH),
+            "questions", Map.of("trackVersionId", UUID_PATH, "activityId", "(?=.{1,80}$)[a-z0-9]+(-[a-z0-9]+)*",
+                    "status", "open|answered|closed", "learnerId", UUID_PATH),
+            "notifications", PAGE_FILTERS,
+            "learning/practice", Map.of("level", "[ABC][12]", "learnerId", UUID_PATH),
+            "learning/cards", Map.of("context", "deck|session", "sessionId", UUID_PATH, "limit", PAGE_LIMIT));
     private static final UUID HEALTH_ACTOR = new UUID(0, 0);
     /** Acteur anonyme des lectures publiques (aucune session) : le service appelé ne lit jamais d'identité. */
     private static final UUID PUBLIC_ACTOR = new UUID(0, 0);
@@ -128,8 +152,9 @@ public class Gateway {
         }
         String learnerQuery = "";
         var params = uri.getQueryParameters();
-        if (!params.isEmpty() && method.equals("GET") && FILTERS.containsKey(path)) {
-            Map<String, String> allowed = FILTERS.get(path);
+        Map<String, String> named = method.equals("GET") ? filtersOf(path) : null;
+        if (!params.isEmpty() && named != null) {
+            Map<String, String> allowed = named;
             StringBuilder filters = new StringBuilder();
             for (var entry : params.entrySet()) {
                 String pattern = allowed.get(entry.getKey());
@@ -158,6 +183,12 @@ public class Gateway {
         return response(result.status(), result.body(), requestId);
     }
 
+    /** Filtres nommés d'une lecture : route exacte, ou fil de messages (pagination) ; null si la route n'en a pas. */
+    private static Map<String, String> filtersOf(String path) {
+        if (FILTERS.containsKey(path)) return FILTERS.get(path);
+        return path.matches(THREAD) ? PAGE_FILTERS : null;
+    }
+
     private String destination(String path, String method) {
         if (method.equals("GET")) {
             if (path.equals("me") || path.equals("learners") || path.matches("learners/" + UUID_PATH)) return identity;
@@ -167,7 +198,8 @@ public class Gateway {
             if (path.equals("levels") || path.equals("tracks") || path.matches("lessons/" + SLUG)) return catalogue;
             if (path.equals("catalogue/levels") || path.matches("catalogue/versions/" + UUID_PATH + "(/checks)?")) return catalogue;
             if (path.equals("media/uploads")) return media;
-            if (path.equals("media") || path.matches("media/" + SLUG) || path.matches("media/" + SLUG + "/versions/[1-9][0-9]{0,3}")) {
+            if (path.equals("media") || path.matches("media/" + SLUG) && !path.equals(PROFILE_PHOTO)
+                    || path.matches("media/" + SLUG + "/versions/[1-9][0-9]{0,3}")) {
                 return media;
             }
             if (path.equals("learning/goal") || path.equals("learning/progress") || path.equals("learning/enrollment")
@@ -197,6 +229,13 @@ public class Gateway {
                     || path.equals("catalogue/films") || path.matches("catalogue/films/" + SLUG)) return catalogue;
             if (path.equals("learning/cine") || path.equals("learning/words")
                     || path.equals("learning/film-recommendations")) return learning;
+            // P2 : messagerie, questions sur le cours et notifications (Suivi), espace exercices et cartes (Apprentissage).
+            if (path.equals("messages/threads") || path.matches(THREAD) || path.equals("questions")
+                    || path.matches("questions/" + UUID_PATH) || path.equals("notifications")
+                    || path.equals("notifications/summary") || path.equals("notifications/settings")) return tracking;
+            if (path.equals("learning/practice") || path.equals("learning/practice-recommendations")
+                    || path.equals("learning/cards") || path.equals("learning/cards/summary")
+                    || path.equals("learning/cards/settings")) return learning;
         }
         if (method.equals("POST")) {
             if (path.equals("invitations") || path.matches("invitations/" + UUID_PATH + "/(resend|cancel)")) return identity;
@@ -235,12 +274,20 @@ public class Gateway {
             if (path.matches("catalogue/films/" + SLUG + "/(publish|retire)")) return catalogue;
             if (path.equals("learning/words") || path.equals("learning/film-recommendations")
                     || path.matches("learning/film-recommendations/" + UUID_PATH + "/dismiss")) return learning;
+            // P2 : messages et accusés de lecture, questions, avis lus ; photo de profil ; séries proposées et cartes.
+            if (path.matches(THREAD + "(/read)?") || path.equals("questions")
+                    || path.matches("questions/" + UUID_PATH + "/(messages|close|read)")
+                    || path.equals("notifications/read")) return tracking;
+            if (path.equals(PROFILE_PHOTO) || path.matches(PROFILE_PHOTO + "/" + UUID_PATH + "/finalize")) return media;
+            if (path.equals("learning/practice-recommendations")
+                    || path.matches("learning/practice-recommendations/" + UUID_PATH + "/dismiss")
+                    || path.matches(CARD_ACTION)) return learning;
         }
         if (method.equals("PUT")) {
             if (path.equals("learning/goal")) return learning;
             if (path.matches("assessments/exams/" + UUID_PATH + "/answers")) return assessment;
             if (path.matches("catalogue/levels/" + LEVEL) || path.matches("catalogue/versions/" + UUID_PATH)) return catalogue;
-            if (path.matches("media/" + SLUG) && !path.equals("media/uploads")) return media;
+            if (path.matches("media/" + SLUG) && !path.equals("media/uploads") && !path.equals(PROFILE_PHOTO)) return media;
             if (path.matches("learning/sessions/" + UUID_PATH + "/activities/" + SLUG + "/progress")
                     || path.matches("learning/enrollments/" + UUID_PATH + "/(availability|starting-point)")) return learning;
             if (path.matches("admin/users/" + UUID_PATH + "/(status|role|permissions|teacher|reviewer)")) return identity;
@@ -250,8 +297,14 @@ public class Gateway {
             if (path.matches("learning/paths/" + UUID_PATH + "/(objective|availability)")) return learning;
             if (path.matches("assessments/missions/" + UUID_PATH)) return assessment;
             if (path.matches("catalogue/films/" + SLUG)) return catalogue;
+            // P2 : profil modifiable, réglages des avis et des cartes.
+            if (path.equals("me/profile")) return identity;
+            if (path.equals("notifications/settings")) return tracking;
+            if (path.equals("learning/cards/settings")) return learning;
         }
         if ((method.equals("PATCH") || method.equals("DELETE")) && path.matches("learning/words/" + UUID_PATH)) return learning;
+        // P2 : retrait d'une photo de profil par l'administration (modération).
+        if (method.equals("DELETE") && path.matches(ADMIN_PHOTO)) return identity;
         throw HttpError.notFound("Cette route API est inconnue.");
     }
 
@@ -262,12 +315,19 @@ public class Gateway {
         // Les évaluations lisent et déposent aussi des fichiers privés (sons d'écoute, enregistrements oraux), comme le
         // test de niveau, l'entraînement et les activités de la bibliothèque (adresses temporaires des supports).
         // V4 : missions et répétitions orales (enregistrements de l'élève) et sons du lexique de la bibliothèque.
+        // P2 : cartes du jour et carte renvoyée après une note, une suspension ou une réactivation (sons segmentés du
+        // lexique) ; profil (Identités vérifie et associe la photo chez Médias pour le compte de l'utilisateur) et retrait
+        // d'une photo par l'administration.
         String token = target.equals(media) || method.equals("GET") && path.matches("/v1/learning/sessions/" + UUID_PATH)
                 || path.startsWith("/v1/assessments/exams") || path.startsWith("/v1/assessments/placements")
                 || path.startsWith("/v1/assessments/practice")
                 || path.startsWith("/v1/assessments/missions") || path.startsWith("/v1/assessments/speech")
                 || method.equals("GET") && path.matches("/v1/learning/library/" + UUID_PATH + "/activities/" + SLUG)
                 || method.equals("GET") && path.matches("/v1/" + LEXICON + "([?]learnerId=" + UUID_PATH + ")?")
+                || method.equals("GET") && path.matches("/v1/learning/cards([?].*)?")
+                || method.equals("POST") && path.matches("/v1/" + CARD_ACTION)
+                || method.equals("PUT") && path.equals("/v1/me/profile")
+                || method.equals("DELETE") && path.matches("/v1/" + ADMIN_PHOTO)
                 ? user.token() : "";
         String email = path.equals("/v1/me") ? user.email() : "";
         String key = path.equals("/v1/assessments/quiz") || path.equals("/v1/assessments/diagnostics")

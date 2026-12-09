@@ -5,8 +5,9 @@
  * GET /assessments/exercises/{attemptId} ; si le corrigé n'est pas disponible, les réponses verrouillées restent visibles.
  * Niveaux B : consignes bilingues (bilingual.tsx) ; le réglage « Toujours afficher l'aide en français » est proposé une
  * fois en tête quand une consigne porte une aide repliée.
+ * Questions sur le cours (EVO-013) : un emplacement d'ancre suit chaque question (avant et après la correction).
  */
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { CheckCircle2, Clock3, Flag } from 'lucide-react';
 import { Callout, ProgressRing, SkeletonCard } from '../../design/kit';
 import { requestApi } from '../../integration/api';
@@ -21,6 +22,8 @@ import { MediaPlacement, MediaSequence, Transcript } from './study-media';
 import { cleanAnswer, DictationField, FillField, isAnswered, MatchField, missingTexts, OrderField } from './study-items';
 import { QuestionCard, QuestionFrame } from './study-question';
 import { ExerciseReview } from './study-review';
+import { AnchorSlot, useAnchorsActive } from '../exchanges/QuestionAnchors';
+import { clipExcerpt } from '../../integration/exchanges';
 import { SpeakField } from './study-speak';
 import './learner-session.css';
 import './study-exercise.css';
@@ -103,6 +106,7 @@ export function ExerciseActivity({ activity, sessionId, token, grade, onRenew, o
   preview?: boolean;
 }) {
   const questions = useMemo(() => activity.questions.map(asQuestionView), [activity.questions]);
+  const anchorsActive = useAnchorsActive();
   const [saved] = useState(() => readExerciseState(activity.state));
   const [roundId] = useState(() => saved.roundId ?? newRoundId());
   const [answers, setAnswers] = useState<ExerciseAnswers>(() => initialAnswers(questions, saved.answers));
@@ -194,12 +198,23 @@ export function ExerciseActivity({ activity, sessionId, token, grade, onRenew, o
     return list.length ? list.map((placement) => <MediaPlacement key={placement.position} placement={placement} onRenew={onRenew} />) : undefined;
   }
 
-  /** Dans le corrigé : le son se réécoute en entier, l'image reste en vignette pour ne pas noyer la correction. */
+  /** Ancre d'une question (EVO-013) : identifiant stable, position et énoncé. */
+  const questionAnchor = (question: QuestionView, index: number) => (
+    <AnchorSlot anchor={{ kind: 'question', ref: question.id, index, excerpt: clipExcerpt(question.prompt) }} />
+  );
+
+  /**
+   * Dans le corrigé : le son se réécoute en entier, l'image reste en vignette pour ne pas noyer la correction ; l'ancre de la
+   * question suit (seulement dans une activité où l'élève peut poser une question).
+   */
   function reviewMedia(questionId: string) {
     const list = questionPlacements(activity, questionId);
-    return list.length ? list.map((placement) => (
+    const index = questions.findIndex((question) => question.id === questionId);
+    const anchor = anchorsActive && index >= 0 ? questionAnchor(questions[index], index) : null;
+    if (!list.length && !anchor) return undefined;
+    return <>{list.map((placement) => (
       <MediaPlacement key={placement.position} placement={placement} onRenew={onRenew} compact={placement.usage === 'illustration'} />
-    )) : undefined;
+    ))}{anchor}</>;
   }
 
   function renderQuestion(question: QuestionView, index: number) {
@@ -265,7 +280,7 @@ export function ExerciseActivity({ activity, sessionId, token, grade, onRenew, o
   const reviewReady = Boolean(result);
   return (
     <form className="study-body sx-exercise" onSubmit={submit} noValidate>
-      {activity.lesson?.description && <LessonContent text={activity.lesson.description} />}
+      {activity.lesson?.description && <LessonContent text={activity.lesson.description} anchors />}
       {helpSwitch && <FrenchHelpSwitch />}
       <MediaSequence placements={activityPlacements(activity)} onRenew={onRenew} after={!showResult && activity.transcript ? <Transcript text={activity.transcript} /> : undefined} />
       {reviewReady && result && (
@@ -276,7 +291,9 @@ export function ExerciseActivity({ activity, sessionId, token, grade, onRenew, o
       )}
       {!reviewReady && reviewState === 'loading' && <SkeletonCard lines={4} label="Chargement du corrigé…" />}
       {!reviewReady && reviewState !== 'loading' && total > 0 && (
-        <div className="study-questions">{questions.map(renderQuestion)}</div>
+        <div className="study-questions">{questions.map((question, index) => (
+          <Fragment key={question.id}>{renderQuestion(question, index)}{questionAnchor(question, index)}</Fragment>
+        ))}</div>
       )}
       {error && <p className="inline-message warning" role="alert">{error}</p>}
       {missing.length > 0 && (

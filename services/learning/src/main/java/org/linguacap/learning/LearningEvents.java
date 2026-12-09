@@ -26,6 +26,8 @@ import org.linguacap.common.Outbox;
  * Événements d'Apprentissage (DEV-073) : objectif fixé, planning validé, pause, reprise prévue, activité, séance
  * terminée et état de l'objectif ; parcours, niveaux, contrats et ajouts de cours (sujets « path » et « contract », sans
  * clé enrollmentId). Ils sont écrits dans la transaction de l'action et exportés pour Suivi en route interne.
+ * Depuis P2 (contrat 1.14.0), les changements de planning, pauses, reprises et ajouts de cours portent l'auteur de
+ * l'action (actorId), et les contrats l'auteur de la proposition (proposerId) : Suivi en tire les avis.
  */
 @ApplicationScoped
 @Path("/v1/internal/learning/events")
@@ -83,6 +85,14 @@ public class LearningEvents {
      * aussi tout changement d'état : l'état porté suit l'horloge de l'objectif.
      */
     void planValidated(Connection connection, UUID enrollmentId, int revision) throws SQLException {
+        planValidated(connection, enrollmentId, revision, null);
+    }
+
+    /**
+     * {@code cause} : origine d'une validation automatique, ou null. « contract » : planning recalculé par la décision
+     * sur un contrat ; Suivi ne crée alors pas d'avis « planning mis à jour » (l'avis du contrat suffit).
+     */
+    void planValidated(Connection connection, UUID enrollmentId, int revision, String cause) throws SQLException {
         UUID learnerId;
         String targetDate;
         String goalStatus;
@@ -98,6 +108,8 @@ public class LearningEvents {
         }
         ObjectNode data = json.createObjectNode().put("enrollmentId", enrollmentId.toString()).put("revision", revision)
                 .put("targetDate", targetDate).put("goalStatus", goalStatus);
+        withActor(data);
+        if (cause != null) data.put("cause", cause);
         ArrayNode sessions = data.putArray("sessions");
         try (var query = connection.prepareStatement("""
                 select s.id, s.due_at, s.completed_at,
@@ -137,6 +149,7 @@ public class LearningEvents {
                         .put("goalStatus", status == null ? rows.getString("goal_status") : status)
                         .put("resumeDate", text(rows.getObject("resume_date", LocalDate.class)))
                         .put("targetDate", text(rows.getObject("target_date", LocalDate.class)));
+                if ("learning.goal_paused".equals(type) || "learning.goal_resumed".equals(type)) withActor(data);
                 emitGoalState(connection, enrollmentId, type, "goal", enrollmentId.toString(),
                         rows.getObject("learner_id", UUID.class), data);
             }
@@ -261,7 +274,7 @@ public class LearningEvents {
     /** Contrat proposé, accepté, refusé ou retiré, avec ses conditions. */
     void contract(Connection connection, UUID pathId, int number, String type) throws SQLException {
         try (var query = connection.prepareStatement("""
-                select c.status, c.proposed_by, c.start_level, c.target_level, c.start_date, c.target_date,
+                select c.status, c.proposed_by, c.proposer_id, c.start_level, c.target_level, c.start_date, c.target_date,
                        c.weekly_minutes, c.required_minutes, c.difficulty, c.decided_by, p.learner_id
                 from learning.contracts c join learning.paths p on p.id = c.path_id
                 where c.path_id = ? and c.number = ?
@@ -278,7 +291,8 @@ public class LearningEvents {
                         .put("weeklyMinutes", rows.getInt("weekly_minutes"))
                         .put("requiredMinutes", rows.getInt("required_minutes"))
                         .put("difficulty", rows.getString("difficulty"))
-                        .put("decidedBy", text(rows.getObject("decided_by", UUID.class)));
+                        .put("decidedBy", text(rows.getObject("decided_by", UUID.class)))
+                        .put("proposerId", text(rows.getObject("proposer_id", UUID.class)));
                 Outbox.emit(connection, TABLE, type, "contract", pathId + ":" + number,
                         rows.getObject("learner_id", UUID.class), null, data);
             }
@@ -305,9 +319,29 @@ public class LearningEvents {
                         .put("sourceLevelCode", rows.getString("source_level_code"))
                         .put("moduleId", rows.getString("module_id")).put("activityId", rows.getString("activity_id"))
                         .put("placement", rows.getString("placement")).put("minutes", rows.getInt("minutes"));
+                withActor(data);
                 Outbox.emit(connection, TABLE, type, "path", pathId.toString(), rows.getObject("learner_id", UUID.class),
                         null, data);
             }
+        }
+    }
+
+    /**
+     * Auteur de l'action (P2, EVO-011) : identifiant de l'appelant, ajouté aux données de plan_validated, goal_paused,
+     * goal_resumed et path_addition_created|removed pour que Suivi prévienne l'autre partie (l'élève d'un changement fait
+     * par son professeur, le professeur d'un changement fait par l'élève). Clé facultative : absente hors d'une requête
+     * (aucun avis n'est alors produit).
+     */
+    private void withActor(ObjectNode data) {
+        UUID actorId = actorId();
+        if (actorId != null) data.put("actorId", actorId.toString());
+    }
+
+    private UUID actorId() {
+        try {
+            return actor.id();
+        } catch (RuntimeException outsideRequest) {
+            return null;
         }
     }
 

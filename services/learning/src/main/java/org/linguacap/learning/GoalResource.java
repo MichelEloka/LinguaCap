@@ -98,6 +98,9 @@ public class GoalResource {
         if (!"published".equals(track.path("status").asText())) {
             throw HttpError.conflict("Cette version du parcours n’est plus proposée aux nouvelles inscriptions.");
         }
+        if (!"course".equals(track.path("kind").asText("course"))) {
+            throw HttpError.conflict("Une banque d’exercices ne s’attribue pas comme un cours.");
+        }
         String template = request.template() == null ? "standard" : request.template();
         GoalRules.Template model = GoalRules.template(template);
         String levelCode = track.path("levelCode").asText();

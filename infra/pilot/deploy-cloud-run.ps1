@@ -138,15 +138,17 @@ if ($LASTEXITCODE -ne 0) { throw 'Connexion au registre Docker refusee.' }
 $tag = (git -C $repositoryRoot rev-parse --short HEAD).Trim() + '-' + (Get-Date -Format 'yyyyMMddHHmmss')
 $dependsOn = @{
     # Catalogue publie les fichiers d'un parcours ; Apprentissage obtient les adresses temporaires des supports.
-    identity = @(); media = @('identity'); catalogue = @('identity', 'media');
+    # Identités vérifie chez Médias la photo de profil qu'elle associe (P2) : adresse ajoutée après coup.
+    identity = @('media'); media = @('identity'); catalogue = @('identity', 'media');
     learning = @('identity', 'catalogue', 'assessment', 'media');
     # Évaluations lit le parcours chez Apprentissage, lui signale remises et résultats et dépose l'oral par Médias.
     assessment = @('identity', 'catalogue', 'learning', 'media');
-    # Suivi lit par lots les événements d'Identités, d'Apprentissage et d'Évaluations.
-    tracking = @('identity', 'learning', 'assessment'); 'api-gateway' = $databaseModules
+    # Suivi lit par lots les événements d'Identités, d'Apprentissage et d'Évaluations, leurs comptes « À traiter » et,
+    # au Catalogue, l'activité citée par une question sur le cours (P2).
+    tracking = @('identity', 'learning', 'assessment', 'catalogue'); 'api-gateway' = $databaseModules
 }
 
-# Apprentissage et Évaluations s'appellent l'un l'autre : l'adresse d'un service pas encore déployé est
+# Apprentissage et Évaluations, Identités et Médias s'appellent l'un l'autre : l'adresse d'un service pas encore déployé est
 # ajoutée après coup, une fois tous les services en ligne.
 $deferred = @()
 foreach ($module in $modules) {

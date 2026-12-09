@@ -8,23 +8,25 @@ import type { PathView } from '../../integration/v2';
 import { GoalPanel, type PlannedEnrollment } from './GoalPanel';
 import type { Grade } from './LearnerSession';
 import { capitalize, daysFromToday } from './learner-calendar';
-import { EmptyScene, plural, type LearnerMessage } from './learner-common';
+import { EmptyScene, plural } from './learner-common';
+import type { Thread, ThreadList } from '../../integration/exchanges';
 import { firstName } from '../onboarding/onboarding-kit';
 import { HomeView } from './learner-home';
 import { LearnerPath } from './learner-path';
-import { MessagesView, ResultsView, SessionsByWeek } from './learner-views';
+import { ResultsView, SessionsByWeek } from './learner-views';
 import { CineRecommendationBanner } from '../cine/cine-banner';
 import './learner-dashboard.css';
 
-interface LearnerData { enrollment: PlannedEnrollment | null; results: Grade[]; messages: LearnerMessage[]; path: PathView | null }
-type View = 'home' | 'planning' | 'results' | 'messages';
+/** `threads` : fils de messagerie de l'élève (EVO-012), null si la messagerie ne répond pas. */
+interface LearnerData { enrollment: PlannedEnrollment | null; results: Grade[]; threads: Thread[] | null; path: PathView | null }
+/** « Mes messages » est devenu la messagerie (features/exchanges/MessagesPage). */
+type View = 'home' | 'planning' | 'results';
 
 const formatDay = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-const sectionTitle = { planning: 'Mon planning', results: 'Mes résultats', messages: 'Mes messages' };
+const sectionTitle = { planning: 'Mon planning', results: 'Mes résultats' };
 const sectionText = {
   planning: 'Vos niveaux, vos jours d’étude et toutes vos séances, semaine après semaine.',
   results: 'Vos scores aux exercices et leur évolution.',
-  messages: 'Les encouragements et conseils de votre professeur.',
 };
 
 /** Squelettes qui reprennent la disposition de chaque écran pendant le chargement. */
@@ -53,7 +55,6 @@ function LoadingView({ view }: { view: View }) {
         {card(0, <div className="ld-skel-list">{rows(3)}</div>)}
       </>}
       {view === 'results' && <>{card(0, <span className="ld-skel-ring"><Skeleton width={120} height={120} radius={60} /><span><Skeleton width="80%" /><Skeleton width="60%" /></span></span>)}{card(0, <span className="ld-skel-bars">{[46, 70, 58, 88, 64, 76].map((height, index) => <Skeleton key={index} width="100%" height={height * 1.6} radius={8} />)}</span>)}</>}
-      {view === 'messages' && <>{card(0, <div className="ld-skel-thread"><Skeleton width="68%" height={58} radius={16} /><Skeleton width="52%" height={46} radius={16} /><Skeleton width="60%" height={58} radius={16} /></div>, 'is-wide')}{card(3)}</>}
     </div>
   );
 }
@@ -68,11 +69,12 @@ export function LearnerDashboard({ token, name, view }: { token: string; name: s
     Promise.all([
       requestApi<PlannedEnrollment | null>('/learning/enrollment', token),
       requestApi<Grade[]>('/assessments/results', token),
-      requestApi<LearnerMessage[]>('/tracking/messages', token),
+      // Derniers messages de chaque fil (aperçu de l'accueil) ; une messagerie indisponible n'empêche pas l'accueil.
+      requestApi<ThreadList>('/messages/threads', token).then((list) => list.threads, () => null),
       // Parcours multi-niveaux : absent d'un service antérieur à l'incrément, l'espace garde alors l'ancien planning.
       requestApi<PathView | null>('/learning/path', token).catch(() => null),
-    ]).then(([enrollment, results, messages, path]) => {
-      if (active) setData({ enrollment, results, messages, path });
+    ]).then(([enrollment, results, threads, path]) => {
+      if (active) setData({ enrollment, results, threads, path });
     }).catch((error: unknown) => {
       if (active) setFailure(error instanceof Error && error.name !== 'TimeoutError' ? error.message : 'Le service est momentanément indisponible. Réessayez.');
     });
@@ -106,7 +108,7 @@ export function LearnerDashboard({ token, name, view }: { token: string; name: s
     );
   }
 
-  const { enrollment, messages, path } = data;
+  const { enrollment, threads, path } = data;
   const results = data.results.filter((item) => item.kind !== 'diagnostic');
   const sessions = enrollment?.sessions ?? [];
 
@@ -115,7 +117,7 @@ export function LearnerDashboard({ token, name, view }: { token: string; name: s
       <PageHeading title={pageTitle} description={description} />
       {errorBanner}
       {view === 'home' && <CineRecommendationBanner token={token} />}
-      {view === 'home' && <HomeView enrollment={enrollment} results={results} messages={messages} path={path} />}
+      {view === 'home' && <HomeView token={token} enrollment={enrollment} results={results} threads={threads} path={path} />}
       {view === 'planning' && path && <LearnerPath token={token} path={path} onChanged={refresh} />}
       {view === 'planning' && !path && (
         <div className="ld-planning">
@@ -127,7 +129,6 @@ export function LearnerDashboard({ token, name, view }: { token: string; name: s
         </div>
       )}
       {view === 'results' && <ResultsView results={results} sessions={sessions} token={token} />}
-      {view === 'messages' && <MessagesView messages={messages} next={sessions.find((session) => session.status !== 'completed')} autonomous={path ? !path.accompanied : false} />}
     </div>
   );
 }

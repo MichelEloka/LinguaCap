@@ -2,13 +2,14 @@
  * Bibliothèque de l'élève (/espace/bibliotheque) : tous les niveaux de sa langue, dans l'ordre du catalogue (GET /languages ;
  * les niveaux non publiés sont grisés et marqués « Bientôt »),
  * modules et activités avec le dernier score et la marque « À revoir », lexique et missions de chaque module, recherche,
- * entraînement au bilan intermédiaire (sans corrigé) et onglet « Ciné-club » du niveau (?vue=cine, EVO-055). L'examen blanc, qui valide un niveau, n'est jamais proposé ici :
- * il se passe dans le parcours.
+ * entraînement au bilan intermédiaire (corrigé après la remise) et onglet « Ciné-club » du niveau (?vue=cine, EVO-055). L'examen blanc, qui valide un niveau, n'est jamais proposé ici :
+ * il se passe dans le parcours. Un bandeau mène à l'espace exercices du niveau (EVO-045, séries par compétence et épreuves de type
+ * certification) ; la bibliothèque garde les cours et le Ciné-club.
  */
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BookA, BookOpen, Check, ChevronRight, Clapperboard, ClipboardCheck, Clock, Dumbbell, EyeOff, Flag, Headphones, LibraryBig, LoaderCircle,
+  ArrowLeft, ArrowRight, BookA, BookOpen, Check, ChevronRight, Clapperboard, ClipboardCheck, Clock, Dumbbell, Flag, Headphones, LibraryBig, ListChecks, LoaderCircle,
   Lock, Mic, PencilLine, RotateCcw, ShieldCheck, Sparkles, Target, Trophy,
 } from 'lucide-react';
 import { Badge, PageHeading } from '../../components/ui';
@@ -24,6 +25,7 @@ import { errorText, LevelMark, levelName, momentText } from '../onboarding/onboa
 import { EmptyScene, LogoL, NightDecor } from '../pilot/learner-common';
 import { LexiconLoader } from '../pilot/study-lexicon';
 import { CineSection, useCine } from '../cine/CineLibrary';
+import { PracticeBanner } from '../practice/PracticeBanner';
 import '../pilot/learner-dashboard.css';
 import './library.css';
 
@@ -113,7 +115,7 @@ function PracticeCard({ level, history, token }: { level: LibraryLevel; history:
           <ul className="lib-practice-points">
             <li><span className="is-scored"><Check size={13} strokeWidth={3} aria-hidden="true" /></span>Lecture et écoute notées</li>
             <li><span className="is-self"><PencilLine size={13} aria-hidden="true" /></span>Écrit et oral en autonomie</li>
-            <li><span className="is-hidden"><EyeOff size={13} aria-hidden="true" /></span>Sans corrigé : un vrai test</li>
+            <li><span className="is-hidden"><ListChecks size={13} aria-hidden="true" /></span>Corrigé détaillé après la remise</li>
           </ul>
           {last && (
             <div className="lib-practice-last">
@@ -323,6 +325,8 @@ export function LibraryPage({ token }: { token: string }) {
             </div>
             <PracticeCard level={level} history={history} token={token} />
           </div>
+
+          <PracticeBanner token={token} level={level.levelCode} />
 
           {view !== 'cine' && activeRecommendations > 0 && (
             <Link className="lib-cine-banner lc-enter" to={`/espace/bibliotheque?niveau=${level.levelCode}&vue=cine`}>

@@ -4,10 +4,14 @@
  * Le texte devient des composants : vocabulaire coloré par genre, dialogue, document en allemand, étapes, encadrés.
  * Niveaux B (format 5) : une ligne qui porte un marqueur ` [fr] ` ou ` [fr?] ` est une consigne (jamais un document) ;
  * sa traduction s'affiche dessous (B1) ou dans une aide repliée (B2), voir `bilingual.tsx`.
+ * Questions sur le cours (EVO-013) : avec `anchors`, chaque bloc est suivi d'un emplacement d'ancre (extrait du bloc tel
+ * qu'il figure dans le texte, position du bloc), qui ne rend rien hors d'une activité où l'élève peut poser une question.
  */
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { BookOpenText, Info, Lightbulb, Quote } from 'lucide-react';
 import { Avatar } from '../../design/kit';
+import { AnchorSlot } from '../exchanges/QuestionAnchors';
+import { clipExcerpt } from '../../integration/exchanges';
 import { FrenchHelp, FrenchHelpSwitch, GlossNote, hasFoldedHelp, parseGloss, type GlossMode } from './bilingual';
 import './lesson-content.css';
 
@@ -236,6 +240,26 @@ export function parseLesson(text: string): Block[] {
   });
 }
 
+/**
+ * Extrait d'un bloc pour une ancre de question : un passage continu du texte source (le serveur vérifie qu'il y figure),
+ * la première ligne du bloc sans puce ni numéro ajoutés à l'affichage.
+ */
+export function blockExcerpt(block: Block): string {
+  const strip = (text: string) => text.replace(/^(?:[•·▪-]|\d+[.)])\s+/, '');
+  switch (block.kind) {
+    case 'heading': return block.title;
+    case 'paragraph': return block.text;
+    case 'instruction': return block.lines[0] ?? '';
+    case 'document': return block.lines.find(Boolean) ?? block.title ?? '';
+    case 'vocab': return block.pairs[0]?.term ?? '';
+    case 'bullets': case 'steps': return block.items[0]?.text ?? '';
+    case 'dialogue': case 'fields': return block.lines[0]?.text ?? '';
+    case 'callout': return strip(block.text.find((line) => line.text.trim())?.text ?? '') || block.title || '';
+    case 'credit': return block.text;
+    default: return '';
+  }
+}
+
 const ARTICLE = /^(der|die|das)\s+(.+)$/i;
 
 function Term({ term }: { term: string }) {
@@ -261,7 +285,7 @@ function DialogueView({ lines }: { lines: { speaker: string; text: string }[] })
         const first = index === 0 || lines[index - 1].speaker !== line.speaker;
         return (
           <div key={index} className={`lc-chat-line ${side}${first ? ' is-first' : ''}`}>
-            {first ? <Avatar name={line.speaker} size={30} /> : <span className="lc-chat-gap" aria-hidden="true" />}
+            {first ? <Avatar name={line.speaker} size={30} src={null} /> : <span className="lc-chat-gap" aria-hidden="true" />}
             <div className="lc-bubble">{first && <span className="lc-speaker">{line.speaker}</span>}<p>{line.text}</p></div>
           </div>
         );
@@ -286,9 +310,10 @@ function TitleGloss({ gloss, className }: { gloss?: Note; className: string }) {
 
 /**
  * Texte de leçon mis en forme. `helpSwitch` : réglage « Toujours afficher l'aide en français » en tête quand le texte
- * porte une aide repliée (B2) ; proposé par défaut hors mode compact.
+ * porte une aide repliée (B2) ; proposé par défaut hors mode compact. `anchors` : emplacements des questions sur le cours
+ * après chaque bloc (texte de la leçon de l'activité seulement, jamais une transcription ni une consigne).
  */
-export function LessonContent({ text, compact = false, helpSwitch = !compact }: { text: string; compact?: boolean; helpSwitch?: boolean }) {
+export function LessonContent({ text, compact = false, helpSwitch = !compact, anchors = false }: { text: string; compact?: boolean; helpSwitch?: boolean; anchors?: boolean }) {
   const blocks = parseLesson(text);
   let stepCount = 0;
   const content: ReactNode[] = blocks.map((block, index) => {
@@ -358,7 +383,10 @@ export function LessonContent({ text, compact = false, helpSwitch = !compact }: 
   return (
     <div className={`lc-lesson${compact ? ' is-compact' : ''}`}>
       {helpSwitch && hasFoldedHelp(text) && <FrenchHelpSwitch />}
-      {content}
+      {anchors ? content.map((node, index) => {
+        const excerpt = clipExcerpt(blockExcerpt(blocks[index]));
+        return <Fragment key={index}>{node}{excerpt && <AnchorSlot anchor={{ kind: 'block', ref: null, index, excerpt }} />}</Fragment>;
+      }) : content}
     </div>
   );
 }

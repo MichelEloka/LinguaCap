@@ -275,7 +275,7 @@ function MissionReview({ token, id, item, next, onReviewed }: {
         badge={<MissionBadge mission={mission} viewer="staff" />}
         facts={[
           { label: 'Envoyée', value: mission.submittedAt ? dayTime.format(new Date(mission.submittedAt)) : '—' },
-          { label: 'Contexte', value: (mission.sessionId ?? context.current === 'session') ? 'Séance' : 'Bibliothèque' },
+          { label: 'Contexte', value: mission.sessionId || context.current === 'session' ? 'Séance' : context.current === 'practice' ? 'Entraînement' : 'Bibliothèque' },
           { label: 'Destinataire', value: mission.reviewerKind === 'reviewer' ? 'Correcteur désigné' : mission.reviewerKind === 'teacher' ? 'Professeur référent' : 'Aucun' },
           { label: 'Parties', value: [mission.definition.oral && 'oral', mission.definition.written && 'écrit'].filter(Boolean).join(' et ') || '—' },
         ]} />
@@ -477,7 +477,7 @@ function SpeechReview({ token, id, item, next, onReviewed }: {
         badge={<Badge tone={tone}>{speechReviewStatusLabels[attempt.reviewStatus]}</Badge>}
         facts={[
           { label: 'Envoyée', value: dayTime.format(new Date(attempt.createdAt)) },
-          { label: 'Contexte', value: context.current === 'library' ? 'Bibliothèque' : context.current === 'session' ? 'Séance' : '—' },
+          { label: 'Contexte', value: context.current === 'library' ? 'Bibliothèque' : context.current === 'session' ? 'Séance' : context.current === 'practice' ? 'Entraînement' : '—' },
           { label: 'Essai', value: `n° ${attempt.attempt}${attempt.failures ? ` · ${plural(attempt.failures, 'échec')} avant` : ''}` },
           { label: 'Seuil de réussite', value: `${attempt.threshold} %` },
         ]} />
@@ -589,7 +589,7 @@ export function ReviewsWorkspace({ token, kind, onChanged }: { token: string; ki
                   <small className="ev-queue-when">Envoyée {fromNow(item.submittedAt)}</small>
                 </span>
                 <span className="kit-list-end">
-                  <Badge tone={item.context === 'session' ? 'blue' : 'violet'}>{item.context === 'session' ? 'Séance' : 'Bibliothèque'}</Badge>
+                  <Badge tone={item.context === 'session' ? 'blue' : item.context === 'practice' ? 'amber' : 'violet'}>{item.context === 'session' ? 'Séance' : item.context === 'practice' ? 'Entraînement' : 'Bibliothèque'}</Badge>
                 </span>
               </Link>
             </li>

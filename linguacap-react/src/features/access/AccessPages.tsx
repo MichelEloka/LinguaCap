@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { FormEvent, ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarCheck2, CalendarDays, ChartNoAxesCombined, Eye, EyeOff, Handshake, Headphones, KeyRound, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarCheck2, CalendarDays, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, Headphones, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import { Badge, PageHeading } from '../../components/ui';
 import { apiBase, authLinkParams, isApiMode } from '../../app/config';
@@ -11,15 +11,19 @@ import type { Profile } from '../../integration/api';
 import { levelSeries, usePublicOffer } from '../../integration/languages';
 import { staffWorkspaceLinks } from '../pilot/staff-navigation';
 import { WorkspaceFrame } from '../workspace/WorkspaceFrame';
+import { NotificationBell } from '../exchanges/NotificationBell';
+import { authErrorText, isStrongPassword, PASSWORD_MIN, PASSWORD_RULE_TEXT, passwordRules } from '../profile/profile-model';
 import './access.css';
 
 // Les quatre premiers liens forment la barre du bas sur mobile (les suivants passent dans « Plus ») : « Mes messages »
-// y reste, comme avant l'arrivée de la bibliothèque et du contrat.
+// y reste, comme avant l'arrivée de la bibliothèque et du contrat. Exercices et cartes de révision (P2) suivent.
 const learnerLinks = [
   { path: '/espace', label: 'Aujourd’hui', icon: LayoutGrid, end: true },
   { path: '/espace/planning', label: 'Mon planning', icon: CalendarDays },
   { path: '/espace/bibliotheque', label: 'Bibliothèque', icon: LibraryBig },
   { path: '/espace/messages', label: 'Mes messages', icon: MessageSquare },
+  { path: '/espace/exercices', label: 'Exercices', icon: Dumbbell },
+  { path: '/espace/cartes', label: 'Mes cartes', icon: Layers },
   { path: '/espace/contrat', label: 'Mon contrat', icon: Handshake },
   { path: '/espace/resultats', label: 'Mes résultats', icon: ChartNoAxesCombined },
   { path: '/espace/mots', label: 'Mon carnet de mots', icon: NotebookPen },
@@ -225,12 +229,21 @@ function RecoveryRequest({ email, setEmail, back }: { email: string; setEmail: (
   );
 }
 
-/** Indications en direct sur le nouveau mot de passe (longueur, correspondance). */
+/**
+ * Règles du nouveau mot de passe (décision Q13, celles du profil) : longueur, lettres et chiffres, correspondance.
+ * La règle « différent du mot de passe actuel » du profil n'a pas lieu d'être ici : il n'y a pas de mot de passe actuel.
+ */
+function newPasswordRules(password: string, confirmation: string) {
+  const [length, mix, , match] = passwordRules(password, confirmation, '');
+  return [length, mix, match];
+}
+
+/** Message du profil quand le mot de passe ne respecte pas la règle. */
+const weakPasswordText = () => authErrorText({ code: 'weak_password' }, 'password');
+
+/** Indications en direct sur le nouveau mot de passe. */
 function PasswordHints({ password, confirmation }: { password: string; confirmation: string }) {
-  const rules = [
-    { ok: password.length >= 8, text: 'Au moins 8 caractères' },
-    { ok: password.length > 0 && password === confirmation, text: 'Les deux saisies correspondent' },
-  ];
+  const rules = newPasswordRules(password, confirmation);
   return (
     <ul className="acc-hints" aria-label="Règles du mot de passe">
       {rules.map(({ ok, text }) => <li key={text} className={ok ? 'is-ok' : undefined}><span aria-hidden="true" />{text}<span className="sr-only">{ok ? ' : respecté' : ' : à compléter'}</span></li>)}
@@ -250,6 +263,10 @@ export function SetPasswordPage({ invitation = false }: { invitation?: boolean }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || !session || busy) return;
+    if (!isStrongPassword(password)) {
+      setError(weakPasswordText());
+      return;
+    }
     if (password !== confirmation) {
       setError('Les deux mots de passe doivent correspondre.');
       return;
@@ -258,7 +275,11 @@ export function SetPasswordPage({ invitation = false }: { invitation?: boolean }
     setError('');
     try {
       const { error: changeError } = await supabase.auth.updateUser({ password });
-      if (changeError) setError('Impossible d’enregistrer ce mot de passe. Vérifiez les règles du compte et réessayez.');
+      if (changeError) {
+        setError(changeError.code === 'weak_password' || changeError.code === 'same_password'
+          ? authErrorText(changeError, 'password')
+          : 'Impossible d’enregistrer ce mot de passe. Vérifiez les règles du compte et réessayez.');
+      }
       else navigate('/espace', { replace: true });
     } catch {
       setError('Le service de compte est momentanément inaccessible.');
@@ -271,7 +292,7 @@ export function SetPasswordPage({ invitation = false }: { invitation?: boolean }
     <AccessLayout>
       <section className="acc-form">
         <AccessHead icon={<KeyRound size={22} />} title={invitation ? 'Activer mon compte' : 'Choisir un nouveau mot de passe'}>
-          {invitation ? 'Bienvenue ! Choisissez le mot de passe qui protégera votre espace.' : 'Choisissez un mot de passe d’au moins 8 caractères.'}
+          {invitation ? `Bienvenue ! Choisissez le mot de passe qui protégera votre espace : ${PASSWORD_RULE_TEXT}.` : `Choisissez un nouveau mot de passe : ${PASSWORD_RULE_TEXT}.`}
         </AccessHead>
         {invalidLink && !session ? (
           <div className="acc-fields">
@@ -286,8 +307,8 @@ export function SetPasswordPage({ invitation = false }: { invitation?: boolean }
           </div>
         ) : session ? (
           <form className="acc-fields" onSubmit={submit}>
-            <PasswordField label="Nouveau mot de passe" minLength={8} autoComplete="new-password" value={password} onChange={setPassword} />
-            <PasswordField label="Confirmer le mot de passe" minLength={8} autoComplete="new-password" value={confirmation} onChange={setConfirmation} />
+            <PasswordField label="Nouveau mot de passe" minLength={PASSWORD_MIN} autoComplete="new-password" value={password} onChange={setPassword} />
+            <PasswordField label="Confirmer le mot de passe" minLength={PASSWORD_MIN} autoComplete="new-password" value={confirmation} onChange={setConfirmation} />
             <PasswordHints password={password} confirmation={confirmation} />
             {error && <p className="inline-message warning" role="alert">{error}</p>}
             <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={busy}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button>
@@ -393,15 +414,16 @@ export function ConnectedPage() {
       : staffWorkspaceLinks(profile).map((link) => ({ ...link, end: link.path === '/espace' }));
     return (
       <WorkspaceFrame links={links} title={roleNames[profile.role]} name={profile.displayName}
-        onSignOut={signOut} signingOut={signOutBusy}>
+        onSignOut={signOut} signingOut={signOutBusy} photoUrl={profile.photoUrl} profileHref="/espace/profil"
+        bell={<NotificationBell key={profile.id} token={token} learner={profile.role === 'learner'} />}>
         {signOutError && <p className="inline-message warning" role="alert">{signOutError}</p>}
         {/* Un professeur pas encore accueilli ne voit pas l'espace avant l'accueil : la toile nuit le recouvre pendant le chargement. */}
         <Suspense fallback={profile.role === 'teacher' && profile.teacherProfile && !profile.teacherProfile.onboardedAt
           ? createPortal(<div className="acc-journey-boot" role="status" aria-label="Préparation de votre accueil…" />, document.body)
           : <p className="panel" role="status">Chargement de votre espace…</p>}>
           {profile.role === 'learner'
-            ? <LearnerPilot key={profile.id} token={token} name={profile.displayName} />
-            : <StaffPilot key={profile.id} profile={profile} token={token} />}
+            ? <LearnerPilot key={profile.id} token={token} name={profile.displayName} profile={profile} onProfileChange={setProfile} />
+            : <StaffPilot key={profile.id} profile={profile} token={token} onProfileChange={setProfile} />}
         </Suspense>
       </WorkspaceFrame>
     );

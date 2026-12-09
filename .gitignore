@@ -23,3 +23,6 @@ resource-langue/
 
 # État local de l’import des contenus (identifiants de médias par environnement)
 infra/content/.import-state/
+
+# Plans, consignes et notes de travail locales (chantiers en cours, notes de déploiement)
+/.travail/

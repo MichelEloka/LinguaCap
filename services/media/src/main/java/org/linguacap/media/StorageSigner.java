@@ -109,6 +109,89 @@ class StorageSigner {
         }
     }
 
+    /**
+     * Adresse publique d'un objet d'un espace public (photos de profil à nom aléatoire) : lisible sans jeton par
+     * quiconque la connaît ; Identités ne la communique qu'à ceux qui voient déjà le profil.
+     */
+    String publicUrl(String bucket, String objectPath) {
+        return browserOrigin() + "/storage/v1/object/public/" + bucket + "/" + objectPath;
+    }
+
+    /**
+     * Fichier complet déposé, lu avec le jeton de son auteur, ou null s'il n'existe pas. Au-delà de maxBytes, seuls
+     * maxBytes + 1 octets sont lus : l'appelant refuse le fichier sans le charger en entier.
+     */
+    byte[] download(String bucket, String objectPath, String userToken, long maxBytes) {
+        try {
+            var request = base("/object/authenticated/" + bucket + "/" + objectPath, userToken).GET().build();
+            var response = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            try (InputStream body = response.body()) {
+                int status = response.statusCode();
+                if (status == 400 || status == 404) return null;
+                if (status != 200) {
+                    LOG.warnf("Storage download returned HTTP %d", status);
+                    throw unavailable();
+                }
+                return body.readNBytes((int) Math.min(Integer.MAX_VALUE - 8, maxBytes + 1));
+            }
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw unavailable();
+        } catch (IOException | IllegalArgumentException error) {
+            throw unavailable();
+        }
+    }
+
+    /**
+     * Dépose un fichier produit par Médias (photo réencodée) avec le jeton de l'utilisateur. Le remplacement d'un
+     * dépôt précédent interrompu est permis par les politiques Storage tant que la réservation est en cours.
+     */
+    void upload(String bucket, String objectPath, byte[] content, String contentType, String userToken) {
+        try {
+            var request = base("/object/" + bucket + "/" + objectPath, userToken)
+                    .header("Content-Type", contentType)
+                    .header("Cache-Control", "max-age=3600")
+                    .header("x-upsert", "true")
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(content))
+                    .build();
+            int status = http.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+            if (status < 200 || status >= 300) {
+                LOG.warnf("Storage upload returned HTTP %d", status);
+                throw unavailable();
+            }
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw unavailable();
+        } catch (IOException | IllegalArgumentException error) {
+            throw unavailable();
+        }
+    }
+
+    /**
+     * Supprime plusieurs objets d'un espace en un appel (les politiques Storage décident de chacun ; un objet déjà
+     * absent est ignoré). Renvoie faux en cas d'échec, journalisé sans bloquer l'utilisateur.
+     */
+    boolean deleteAll(String bucket, java.util.List<String> objectPaths, String userToken) {
+        if (objectPaths.isEmpty()) return true;
+        try {
+            var request = base("/object/" + bucket, userToken)
+                    .header("Content-Type", "application/json")
+                    .method("DELETE", HttpRequest.BodyPublishers.ofByteArray(
+                            json.writeValueAsBytes(java.util.Map.of("prefixes", objectPaths))))
+                    .build();
+            int status = http.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+            if (status >= 200 && status < 300) return true;
+            LOG.warnf("Storage bulk delete returned HTTP %d", status);
+            return false;
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            return false;
+        } catch (IOException | RuntimeException error) {
+            LOG.warn("Storage bulk delete failed", error);
+            return false;
+        }
+    }
+
     /** Supprime un dépôt refusé ou abandonné ; un échec est journalisé sans bloquer l'utilisateur. */
     boolean delete(String bucket, String objectPath, String userToken) {
         try {

@@ -67,6 +67,39 @@ class MediaRulesTest {
         assertEquals("tasse-de-cafe-a-berlin", MediaRules.slug("Tasse de café à Berlin !"));
         assertEquals("media", MediaRules.slug("  ¿¿  "));
         assertEquals("media-uploads", MediaRules.slug("Uploads"));
+        assertEquals("media-profile-photo", MediaRules.slug("Profile photo"));
         assertTrue(MediaRules.slug("x".repeat(80)).length() <= 48);
+    }
+
+    @Test
+    void unePhotoDeProfilEstUnJpegOuUnPngDe512KoAuPlus() {
+        assertNull(MediaRules.photoReservationRefusal("image/jpeg", 40_000));
+        assertNull(MediaRules.photoReservationRefusal("image/png", 512 * 1024));
+        assertEquals("jpg", MediaRules.photoExtension("image/jpeg"));
+        assertEquals("png", MediaRules.photoExtension("image/png"));
+        assertNull(MediaRules.photoExtension("image/webp"));
+        assertTrue(MediaRules.photoReservationRefusal("image/webp", 40_000).contains("JPEG ou PNG"));
+        assertTrue(MediaRules.photoReservationRefusal("image/svg+xml", 400).contains("JPEG ou PNG"));
+        assertTrue(MediaRules.photoReservationRefusal(null, 400).contains("JPEG ou PNG"));
+        assertTrue(MediaRules.photoReservationRefusal("image/png", 512 * 1024 + 1).contains("512 Ko"));
+        assertTrue(MediaRules.photoReservationRefusal("image/png", 0).contains("512 Ko"));
+    }
+
+    @Test
+    void laPhotoRecueEstControleeParSesOctets() {
+        byte[] jpeg = bytes(0xFF, 0xD8, 0xFF, 0xE0);
+        assertNull(MediaRules.photoRefusal("image/jpeg", 16, jpeg));
+        assertTrue(MediaRules.photoRefusal("image/png", 16, jpeg).contains("image PNG"));
+        byte[] svg = "<svg onload=alert(1)>".getBytes(StandardCharsets.US_ASCII);
+        assertTrue(MediaRules.photoRefusal("image/jpeg", svg.length, svg).contains("image JPEG"));
+        assertTrue(MediaRules.photoRefusal("image/jpeg", 20, jpeg).contains("annoncée"));
+        assertTrue(MediaRules.photoRefusal("image/jpeg", 0, new byte[0]).contains("vide"));
+        assertTrue(MediaRules.photoRefusal("image/jpeg", 0, null).contains("vide"));
+        byte[] large = new byte[512 * 1024 + 1];
+        large[0] = (byte) 0xFF;
+        large[1] = (byte) 0xD8;
+        large[2] = (byte) 0xFF;
+        assertTrue(MediaRules.photoRefusal("image/jpeg", large.length, large).contains("512 Ko"));
+        assertTrue(MediaRules.photoRefusal("image/gif", 16, jpeg).contains("JPEG ou PNG"));
     }
 }

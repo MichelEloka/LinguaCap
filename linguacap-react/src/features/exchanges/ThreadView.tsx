@@ -1,0 +1,341 @@
+/**
+ * Fil d'un élève sur un canal (EVO-012) : bulles (son côté à droite, l'interlocuteur à gauche avec son avatar),
+ * séparateurs de jour, « Lu » sous le dernier message lu par l'autre partie, messages plus anciens à la demande, et
+ * compositeur (texte qui grandit jusqu'à six lignes, compteur à partir de 1 800 caractères, Ctrl + Entrée, envoi
+ * optimiste puis confirmé, « Réessayer » en cas d'échec). Le fil est relu toutes les 20 s quand l'onglet est visible et
+ * marqué lu à l'ouverture.
+ */
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { AlertCircle, ArrowLeft, CheckCheck, Clock3, Loader2, Lock, MessageCircle, RotateCcw, Send } from 'lucide-react';
+import { Callout, Chip, Skeleton, useToast } from '../../design/kit';
+import { requestApi } from '../../integration/api';
+import {
+  channelLabels, messageLimits, messageProblem, roleNamesOf, threadPath, type MessageChannel, type ReadMessagesResult, type SendMessageRequest,
+  type Thread, type ThreadMessage, type ThreadPage,
+} from '../../integration/exchanges';
+import { dayHeading, dayKey, formatClock } from '../pilot/learner-calendar';
+import { notifyAttentionChanged } from './attention';
+import { errorText, firstNameOf, fullMoment, newClientId, PersonAvatar, TeamMark } from './common';
+import './exchanges.css';
+
+type Side = 'learner' | 'staff';
+interface PendingMessage { clientId: string; text: string; sentAt: string; failed: boolean; alertId?: string }
+
+const POLL = 20_000;
+
+/** Avatar de l'interlocuteur d'un fil (photo, initiales, ou la marque pour l'équipe). */
+export function ThreadAvatar({ thread, side, size = 40 }: { thread: Pick<Thread, 'channel' | 'counterpart' | 'title' | 'learnerName' | 'learnerPhotoUrl'>; side: Side; size?: number }) {
+  if (side === 'staff') return <PersonAvatar name={thread.learnerName} photoUrl={thread.learnerPhotoUrl} size={size} />;
+  if (thread.channel === 'team' || !thread.counterpart) return <TeamMark size={size} />;
+  return <PersonAvatar name={thread.counterpart.name} photoUrl={thread.counterpart.photoUrl} size={size} />;
+}
+
+/** Sous-titre d'un fil : rôle de l'interlocuteur pour l'élève, canal pour le personnel. */
+export function threadRole(thread: Pick<Thread, 'channel' | 'counterpart'>, side: Side) {
+  if (side === 'staff') return channelLabels[thread.channel].staffTitle;
+  if (thread.channel === 'team') return 'Compte, parcours, application';
+  return thread.channel === 'teacher' ? 'Votre professeur référent' : 'Votre correcteur';
+}
+
+/** Compositeur d'un message (fil, fiche élève, encouragement). */
+export function MessageComposer({ onSend, placeholder, suggestions, autoFocus = false, note, disabled = false, label }: {
+  onSend: (text: string) => Promise<boolean>; placeholder: string; suggestions?: { label: string; text: string }[];
+  autoFocus?: boolean; note?: ReactNode; disabled?: boolean; label: string;
+}) {
+  const field = useRef<HTMLTextAreaElement>(null);
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+  const length = text.trim().length;
+
+  useLayoutEffect(() => {
+    const element = field.current;
+    if (!element) return;
+    // Hauteur au contenu, jusqu'à six lignes ; au-delà, défilement dans le champ.
+    element.style.height = 'auto';
+    const styles = getComputedStyle(element);
+    const line = parseFloat(styles.lineHeight) || 22;
+    const borders = parseFloat(styles.borderTopWidth) + parseFloat(styles.borderBottomWidth);
+    const max = line * 6 + parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom) + borders;
+    const wanted = element.scrollHeight + borders;
+    element.style.height = `${Math.min(wanted, max)}px`;
+    element.style.overflowY = wanted > max ? 'auto' : 'hidden';
+  }, [text]);
+
+  useEffect(() => {
+    if (!autoFocus) return;
+    const frame = requestAnimationFrame(() => field.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [autoFocus]);
+
+  async function submit(event?: FormEvent) {
+    event?.preventDefault();
+    if (disabled) return;
+    const problem = messageProblem(text);
+    if (problem) { setError(problem); field.current?.focus(); return; }
+    setError('');
+    const value = text.trim();
+    setText('');
+    const sent = await onSend(value);
+    if (!sent) setText((current) => current || value);
+    field.current?.focus();
+  }
+
+  function keyboard(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); void submit(); }
+  }
+
+  return (
+    <form className="ex-composer" onSubmit={submit} aria-label={label}>
+      {suggestions && suggestions.length > 0 && (
+        <div className="ex-composer-suggestions" role="group" aria-label="Messages suggérés">
+          {suggestions.map((suggestion) => (
+            <Chip key={suggestion.label} selected={text === suggestion.text} onClick={() => { setText(suggestion.text); field.current?.focus(); }}>{suggestion.label}</Chip>
+          ))}
+        </div>
+      )}
+      <div className="ex-composer-box">
+        <label className="ex-composer-field">
+          <span className="sr-only">Message</span>
+          <textarea ref={field} rows={1} value={text} maxLength={messageLimits.max} placeholder={placeholder} disabled={disabled}
+            aria-describedby={error ? 'ex-composer-error' : undefined}
+            onChange={(event) => { setText(event.target.value); if (error) setError(''); }} onKeyDown={keyboard} />
+        </label>
+        {/* Nom accessible fixe : à 390 px le libellé visible est masqué et le titre (raccourci) ne doit pas le remplacer. */}
+        <button type="submit" className="btn btn-primary ex-send" disabled={disabled || !length} aria-keyshortcuts="Control+Enter"
+          aria-label="Envoyer" title="Envoyer (Ctrl + Entrée)">
+          <Send size={17} aria-hidden="true" /><span>Envoyer</span>
+        </button>
+      </div>
+      <div className="ex-composer-foot">
+        {error ? <p id="ex-composer-error" className="ex-composer-error" role="alert"><AlertCircle size={14} aria-hidden="true" /> {error}</p>
+          : note ? <span className="ex-composer-note">{note}</span> : <span className="ex-composer-hint">Ctrl + Entrée pour envoyer</span>}
+        {text.length >= messageLimits.counterFrom && (
+          <small className={`ex-counter${text.length >= messageLimits.max ? ' is-full' : ''}`} aria-live="polite">
+            {text.length.toLocaleString('fr-FR')} / {messageLimits.max.toLocaleString('fr-FR')}
+          </small>
+        )}
+      </div>
+    </form>
+  );
+}
+
+function sortMessages(list: ThreadMessage[]) {
+  return [...list].sort((a, b) => a.sentAt.localeCompare(b.sentAt) || a.id.localeCompare(b.id));
+}
+
+/**
+ * Fil complet. `side` : élève ou personnel (son côté s'affiche à droite). `composer` : `top` place le compositeur au-dessus
+ * des messages sur bureau (fiche élève), toujours en bas sur mobile. `onBack` : retour à la liste (mobile).
+ */
+export function ThreadView({ token, learnerId, channel, side, onBack, onChange, suggestions, alertId, autoFocus = false, composer = 'bottom', heading = true }: {
+  token: string; learnerId: string; channel: MessageChannel; side: Side; onBack?: () => void; onChange?: (thread: Thread) => void;
+  suggestions?: { label: string; text: string }[]; alertId?: string | null; autoFocus?: boolean; composer?: 'top' | 'bottom'; heading?: boolean;
+}) {
+  const toast = useToast();
+  const [thread, setThread] = useState<Thread | null>(null);
+  const [messages, setMessages] = useState<ThreadMessage[]>([]);
+  const [nextBefore, setNextBefore] = useState<string | null>(null);
+  const [pending, setPending] = useState<PendingMessage[]>([]);
+  const [error, setError] = useState('');
+  const [olderBusy, setOlderBusy] = useState(false);
+  const [reload, setReload] = useState(0);
+  const body = useRef<HTMLDivElement>(null);
+  const stick = useRef(true);
+  const loaded = useRef(false);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  const path = threadPath(learnerId, channel);
+
+  const publish = useCallback((next: Thread) => { setThread(next); onChangeRef.current?.(next); }, []);
+
+  // Lecture du fil (page la plus récente), puis toutes les 20 s quand l'onglet est visible.
+  useEffect(() => {
+    let active = true;
+    const load = () => requestApi<ThreadPage>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}?limit=${messageLimits.page}`, token).then((page) => {
+      if (!active) return;
+      setError('');
+      publish(page.thread);
+      setMessages((current) => {
+        const known = new Map(current.map((message) => [message.id, message]));
+        for (const message of page.messages) known.set(message.id, message);
+        return sortMessages([...known.values()]);
+      });
+      if (!loaded.current) { setNextBefore(page.nextBefore); loaded.current = true; }
+    }, (failure: unknown) => { if (active && !loaded.current) setError(errorText(failure)); });
+    void load();
+    const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void load(); }, POLL);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [path, token, publish, reload]);
+
+  // Marqué lu jusqu'au dernier message dès qu'il y a du nouveau de l'autre partie.
+  const lastId = messages.at(-1)?.id;
+  useEffect(() => {
+    if (!thread || !thread.unread || !lastId) return;
+    let active = true;
+    requestApi<ReadMessagesResult>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}/read`, token, { method: 'POST', body: { upTo: lastId } }).then((result) => {
+      if (!active) return;
+      publish({ ...thread, unread: result.unread });
+      notifyAttentionChanged();
+    }, () => undefined);
+    return () => { active = false; };
+  }, [thread, lastId, path, token, publish]);
+
+  // Défilement en bas à l'ouverture et à chaque nouveau message (sauf si l'on relit plus haut).
+  useLayoutEffect(() => {
+    const element = body.current;
+    if (element && stick.current) element.scrollTop = element.scrollHeight;
+  }, [messages.length, pending.length]);
+
+  async function older() {
+    if (!nextBefore || olderBusy) return;
+    setOlderBusy(true);
+    const element = body.current;
+    const fromBottom = element ? element.scrollHeight - element.scrollTop : 0;
+    try {
+      const page = await requestApi<ThreadPage>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}?before=${encodeURIComponent(nextBefore)}&limit=${messageLimits.page}`, token);
+      stick.current = false;
+      setMessages((current) => sortMessages([...page.messages, ...current.filter((message) => !page.messages.some((item) => item.id === message.id))]));
+      setNextBefore(page.nextBefore);
+      requestAnimationFrame(() => { if (element) element.scrollTop = element.scrollHeight - fromBottom; });
+    } catch (failure) {
+      toast(errorText(failure), 'warning');
+    } finally {
+      setOlderBusy(false);
+    }
+  }
+
+  async function deliver(item: PendingMessage) {
+    stick.current = true;
+    const request: SendMessageRequest = { text: item.text, clientId: item.clientId, ...(item.alertId ? { alertId: item.alertId } : {}) };
+    try {
+      const message = await requestApi<ThreadMessage>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}`, token, { method: 'POST', body: request });
+      setPending((list) => list.filter((entry) => entry.clientId !== item.clientId));
+      setMessages((current) => sortMessages([...current.filter((entry) => entry.id !== message.id), message]));
+      if (thread) publish({ ...thread, lastMessage: { id: message.id, authorRole: message.authorRole, preview: message.text.slice(0, messageLimits.preview), sentAt: message.sentAt }, unread: 0 });
+      notifyAttentionChanged();
+      return true;
+    } catch (failure) {
+      setPending((list) => list.map((entry) => entry.clientId === item.clientId ? { ...entry, failed: true } : entry));
+      toast(errorText(failure), 'warning');
+      return true;
+    }
+  }
+
+  function send(text: string) {
+    const item: PendingMessage = { clientId: newClientId(), text, sentAt: new Date().toISOString(), failed: false, ...(alertId ? { alertId } : {}) };
+    setPending((list) => [...list, item]);
+    return deliver(item);
+  }
+
+  const ownSide = (message: ThreadMessage) => side === 'learner' ? message.authorRole === 'learner' : message.authorRole !== 'learner';
+  const lastOwn = [...messages].reverse().find(ownSide);
+  const name = thread ? side === 'staff' ? thread.learnerName : thread.title : '';
+  const first = firstNameOf(name);
+
+  const days: { key: string; date: Date; items: ThreadMessage[] }[] = [];
+  for (const message of messages) {
+    const date = new Date(message.sentAt);
+    const key = dayKey(date);
+    const last = days.at(-1);
+    if (last?.key === key) last.items.push(message); else days.push({ key, date, items: [message] });
+  }
+
+  const composerNode = thread && (thread.canWrite ? (
+    <MessageComposer label={`Écrire à ${name}`} onSend={send} autoFocus={autoFocus} suggestions={suggestions}
+      placeholder={side === 'staff' ? `Écrire à ${first}…` : channel === 'team' ? 'Écrire à l’équipe LinguaCap…' : `Écrire à ${first}…`}
+      note={alertId ? 'Message rattaché à l’alerte en cours' : undefined} />
+  ) : (
+    <div className="ex-readonly"><Lock size={15} aria-hidden="true" /><p>{thread.readOnlyReason ?? 'Ce fil est en lecture seule.'}</p></div>
+  ));
+
+  return (
+    <section className={`ex-thread${composer === 'top' ? ' is-composer-top' : ''}`} aria-label={thread ? `Conversation avec ${name}` : 'Conversation'}>
+      {heading && (
+        <header className="ex-thread-head">
+          {onBack && (
+            <button type="button" className="icon-button ex-back" onClick={onBack} aria-label="Retour aux conversations"><ArrowLeft size={20} aria-hidden="true" /></button>
+          )}
+          {thread ? <ThreadAvatar thread={thread} side={side} size={42} /> : <Skeleton width={42} height={42} radius={21} />}
+          <div className="ex-thread-title">
+            {thread ? <><h2>{name}</h2><p>{threadRole(thread, side)}</p></> : <><Skeleton width="40%" height={16} /><Skeleton width="28%" height={12} /></>}
+          </div>
+        </header>
+      )}
+      <div className="ex-thread-body" ref={body} aria-live="polite" aria-busy={!thread && !error}
+        onScroll={(event) => { const element = event.currentTarget; stick.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80; }}>
+        {error ? (
+          <div className="ex-thread-error" role="alert">
+            <Callout tone="warning" title="Conversation indisponible"><p>{error}</p>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => { loaded.current = false; setError(''); setReload((value) => value + 1); }}>
+                <RotateCcw size={15} aria-hidden="true" /> Réessayer</button></Callout>
+          </div>
+        ) : !thread ? (
+          <div className="ex-thread-skeleton" aria-hidden="true">
+            <Skeleton width="62%" height={56} radius={16} /><span className="is-own"><Skeleton width="48%" height={44} radius={16} /></span><Skeleton width="56%" height={64} radius={16} />
+          </div>
+        ) : messages.length === 0 && pending.length === 0 ? (
+          <div className="ex-thread-empty">
+            <span className="ex-thread-empty-icon" aria-hidden="true"><MessageCircle size={24} /></span>
+            <strong>{side === 'staff' ? `Aucun message avec ${first} pour le moment` : 'Commencez la conversation'}</strong>
+            <p>{side === 'staff' ? `Écrivez le premier message : ${first} le verra dans son espace et pourra vous répondre.` : channelLabels[channel].empty}</p>
+          </div>
+        ) : (
+          <>
+            {nextBefore && (
+              <button type="button" className="btn btn-ghost btn-sm ex-older" onClick={() => void older()} disabled={olderBusy}>
+                {olderBusy ? <Loader2 size={15} className="ex-spin" aria-hidden="true" /> : null} Afficher les messages précédents
+              </button>
+            )}
+            {days.map((day) => (
+              <section key={day.key} className="ex-day" aria-label={dayHeading(day.date)}>
+                <p className="ex-day-label"><span>{dayHeading(day.date)}</span></p>
+                {day.items.map((message, index) => {
+                  const own = ownSide(message);
+                  const previous = day.items[index - 1];
+                  const grouped = previous && ownSide(previous) === own && previous.authorId === message.authorId;
+                  return (
+                    <Fragment key={message.id}>
+                      <article className={`ex-msg ${own ? 'is-own' : 'is-other'}${grouped ? ' is-grouped' : ''}`}>
+                        {!own && (grouped ? <span className="ex-msg-gap" aria-hidden="true" />
+                          : side === 'learner' && message.authorRole === 'admin' ? <TeamMark size={32} />
+                          : <PersonAvatar name={message.authorName} size={32} photoUrl={side === 'staff' ? thread.learnerPhotoUrl : thread.counterpart?.photoUrl} />)}
+                        <div className="ex-bubble">
+                          {!grouped && (!own || side === 'staff') && (
+                            <span className="ex-msg-author">{own && message.mine ? 'Vous' : message.authorName}
+                              {side === 'staff' && message.authorRole !== 'learner' && !message.mine ? <small> · {roleNamesOf[message.authorRole]}</small> : null}</span>
+                          )}
+                          <p>{message.text}</p>
+                          <time dateTime={message.sentAt} title={fullMoment(message.sentAt)}>{formatClock(message.sentAt)}</time>
+                        </div>
+                      </article>
+                      {message === lastOwn && message.readByOther && !pending.length && (
+                        <p className="ex-seen"><CheckCheck size={14} aria-hidden="true" /> Lu</p>
+                      )}
+                    </Fragment>
+                  );
+                })}
+              </section>
+            ))}
+            {pending.map((item) => (
+              <div key={item.clientId}>
+                <article className={`ex-msg is-own is-pending${item.failed ? ' is-failed' : ''}`}>
+                  <div className="ex-bubble"><p>{item.text}</p>
+                    <span className="ex-msg-state">{item.failed ? <><AlertCircle size={13} aria-hidden="true" /> Non envoyé</> : <><Clock3 size={13} aria-hidden="true" /> Envoi…</>}</span>
+                  </div>
+                </article>
+                {item.failed && (
+                  <p className="ex-retry">
+                    <button type="button" className="text-link" onClick={() => { setPending((list) => list.map((entry) => entry.clientId === item.clientId ? { ...entry, failed: false } : entry)); void deliver(item); }}>
+                      <RotateCcw size={14} aria-hidden="true" /> Réessayer</button>
+                    <button type="button" className="text-link" onClick={() => setPending((list) => list.filter((entry) => entry.clientId !== item.clientId))}>Annuler</button>
+                  </p>
+                )}
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+      <div className="ex-thread-compose">{composerNode}</div>
+    </section>
+  );
+}

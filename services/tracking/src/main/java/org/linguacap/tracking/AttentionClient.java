@@ -1,0 +1,89 @@
+package org.linguacap.tracking;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.annotation.PreDestroy;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import java.time.Duration;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.jboss.logging.Logger;
+import org.linguacap.common.ServiceClient;
+
+/**
+ * « À traiter » comptés en direct chez leur propriétaire, pour le compte de l'appelant (EVO-011) : contrats à décider
+ * chez Apprentissage ({@code GET /v1/internal/learning/attention} → { contractsToDecide }), remises à corriger chez
+ * Évaluations ({@code GET /v1/internal/assessments/attention} → { copies, missions, oral }). Les deux appels partent en
+ * parallèle ; une réponse absente après 2 s, un refus ou une erreur rendent la source « indisponible » (jamais 0).
+ */
+@ApplicationScoped
+class AttentionClient {
+    private static final Logger LOG = Logger.getLogger(AttentionClient.class);
+    static final Duration TIMEOUT = Duration.ofSeconds(2);
+
+    @Inject ServiceClient services;
+
+    @ConfigProperty(name = "lingua.services.learning") String learningUrl;
+    @ConfigProperty(name = "lingua.services.assessment") String assessmentUrl;
+
+    private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
+
+    CompletableFuture<JsonNode> contracts(UUID callerId, String requestId) {
+        return call(learningUrl, "/v1/internal/learning/attention", callerId, requestId);
+    }
+
+    CompletableFuture<JsonNode> corrections(UUID callerId, String requestId) {
+        return call(assessmentUrl, "/v1/internal/assessments/attention", callerId, requestId);
+    }
+
+    private CompletableFuture<JsonNode> call(String base, String path, UUID callerId, String requestId) {
+        return CompletableFuture.supplyAsync(() -> {
+            var result = services.exchange(base, path, "GET", callerId, null, "", "", false, requestId);
+            if (result.status() != 200 || result.body() == null || !result.body().isObject()) {
+                throw new IllegalStateException("HTTP " + result.status());
+            }
+            return result.body();
+        }, executor);
+    }
+
+    /**
+     * Réponse obtenue avant l'échéance ({@link System#nanoTime()}), ou null : source injoignable, en erreur ou trop
+     * lente. Un appel non lancé (null) donne null.
+     */
+    static JsonNode await(CompletableFuture<JsonNode> call, long deadlineNanos, String what) {
+        if (call == null) return null;
+        try {
+            long wait = Math.max(0, deadlineNanos - System.nanoTime());
+            return call.get(wait, TimeUnit.NANOSECONDS);
+        } catch (TimeoutException error) {
+            call.cancel(true);
+            LOG.warnf("Attention source %s did not answer within %d ms", what, TIMEOUT.toMillis());
+            return null;
+        } catch (ExecutionException error) {
+            LOG.warnf("Attention source %s unavailable: %s", what, error.getCause() == null ? "?"
+                    : error.getCause().getClass().getSimpleName());
+            return null;
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            return null;
+        }
+    }
+
+    /** Compte entier positif ou nul d'une réponse, ou -1 s'il manque (la source est alors indisponible). */
+    static int count(JsonNode body, String field) {
+        if (body == null || !body.path(field).canConvertToInt() || !body.path(field).isIntegralNumber()) return -1;
+        int value = body.path(field).asInt();
+        return value < 0 ? -1 : value;
+    }
+
+    @PreDestroy
+    void close() {
+        executor.shutdownNow();
+    }
+}

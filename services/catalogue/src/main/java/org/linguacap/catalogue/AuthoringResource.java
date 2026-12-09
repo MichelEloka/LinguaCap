@@ -29,6 +29,8 @@ import org.linguacap.common.ServiceClient;
 @Produces(MediaType.APPLICATION_JSON)
 public class AuthoringResource {
     private static final String LEVEL_ID = "[abc][12]";
+    private static final Map<String, String> KIND_NAMES = Map.of(VersionDocument.COURSE, "un cours",
+            VersionDocument.PRACTICE, "une banque d’entraînement", VersionDocument.CERTIFICATION, "un modèle de certification");
 
     @Inject Actor actor;
     @Inject IdentityClient identities;
@@ -63,14 +65,18 @@ public class AuthoringResource {
         return store.levels();
     }
 
-    /** Nouveau brouillon, vide ou copié d'une version publiée (DEV-058). */
+    /**
+     * Nouveau brouillon, vide ou copié d'une version publiée (DEV-058), du genre demandé (EVO-045) : cours (par défaut),
+     * banque d'entraînement (practice) ou modèles de certification ; une copie garde le genre de sa source.
+     */
     @POST
     @Path("/levels/{levelId}/versions")
     @Consumes(MediaType.APPLICATION_JSON)
     public Response createDraft(@PathParam("levelId") String levelId, DraftRequest request) {
         UUID editor = requireEditor();
         if (!levelId.matches(LEVEL_ID)) throw HttpError.badRequest("Niveau invalide.");
-        UUID id = store.createDraft(levelId, request == null ? null : request.fromVersionId(), editor);
+        String kind = request == null || request.kind() == null ? null : VersionDocument.kind(request.kind());
+        UUID id = store.createDraft(levelId, kind, request == null ? null : request.fromVersionId(), editor);
         return Response.status(Response.Status.CREATED).entity(store.document(id)).build();
     }
 
@@ -88,7 +94,14 @@ public class AuthoringResource {
     public SavedVersion save(@PathParam("versionId") UUID versionId, DraftContent content) {
         requireEditor();
         if (content == null) throw HttpError.badRequest("Le document de version est requis.");
-        VersionDocument.checkStructure(content.settings(), content.diagnostic(), content.modules(), content.assessments());
+        // Le genre est celui de la version ; un document qui annonce un autre genre (import d'une banque dans le brouillon
+        // d'un cours, ou l'inverse) est refusé sans rien enregistrer.
+        String kind = store.kind(versionId);
+        if (content.kind() != null && !kind.equals(VersionDocument.kind(content.kind()))) {
+            throw HttpError.conflict("Ce document est " + KIND_NAMES.get(content.kind()) + " ; cette version est "
+                    + KIND_NAMES.get(kind) + ".");
+        }
+        VersionDocument.checkStructure(kind, content.settings(), content.diagnostic(), content.modules(), content.assessments());
         store.save(versionId, content.settings(), content.diagnostic(), content.modules(), content.assessments());
         VersionDocument saved = store.document(versionId);
         return new SavedVersion(saved, checks(saved));
@@ -143,7 +156,8 @@ public class AuthoringResource {
     }
 
     private static VersionDocument.Checks checks(VersionDocument document) {
-        return VersionDocument.check(document.settings(), document.diagnostic(), document.modules(), document.assessments());
+        return VersionDocument.check(document.kind(), document.settings(), document.diagnostic(), document.modules(),
+                document.assessments());
     }
 
     private UUID requireEditor() {
@@ -156,10 +170,22 @@ public class AuthoringResource {
 
     public record LevelChange(String title, String description, Integer position, String prerequisiteLevelId) {}
 
-    public record DraftRequest(UUID fromVersionId) {}
+    /** kind : course (par défaut), practice ou certification ; une copie (fromVersionId) garde le genre de sa source. */
+    public record DraftRequest(UUID fromVersionId, String kind) {
+        public DraftRequest(UUID fromVersionId) {
+            this(fromVersionId, null);
+        }
+    }
 
+    /** kind : facultatif ; s'il est présent, il doit être celui de la version enregistrée (409 sinon). */
     public record DraftContent(VersionDocument.Settings settings, VersionDocument.Diagnostic diagnostic,
-                               List<VersionDocument.Module> modules, List<VersionDocument.Assessment> assessments) {}
+                               List<VersionDocument.Module> modules, List<VersionDocument.Assessment> assessments,
+                               String kind) {
+        public DraftContent(VersionDocument.Settings settings, VersionDocument.Diagnostic diagnostic,
+                            List<VersionDocument.Module> modules, List<VersionDocument.Assessment> assessments) {
+            this(settings, diagnostic, modules, assessments, null);
+        }
+    }
 
     public record SavedVersion(VersionDocument version, VersionDocument.Checks checks) {}
 }

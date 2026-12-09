@@ -1,15 +1,18 @@
 package org.linguacap.learning;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.NullNode;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.WebApplicationException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 import org.linguacap.common.Actor;
@@ -19,7 +22,7 @@ import org.linguacap.common.ServiceClient;
  * Lexique d'un module : vocabulaire lu dans le catalogue (version publiée ou retirée), son de chaque entrée servi
  * comme un segment [start, end] du son de lexique du module, avec l'adresse temporaire demandée à Médias avec le
  * jeton de l'utilisateur (même logique que les supports des séances). Si Médias est indisponible, le lexique reste
- * lisible sans adresses.
+ * lisible sans adresses. Les cartes de révision lisent plusieurs modules à la fois ({@link #vocabularies}).
  */
 @ApplicationScoped
 public class LexiconContent {
@@ -32,6 +35,10 @@ public class LexiconContent {
     String catalogueUrl;
     @ConfigProperty(name = "lingua.services.media")
     String mediaUrl;
+
+    /** Vocabulaires lus par {@link #vocabularies} (contenu figé des versions publiées ou retirées). */
+    private static final int MAX_CACHED = 400;
+    private final Map<String, JsonNode> cache = new ConcurrentHashMap<>();
 
     /** Forme servie : module, niveau et version, entrées dans l'ordre du module. */
     public record Lexicon(UUID trackVersionId, String levelCode, String moduleId, String moduleTitle,
@@ -53,6 +60,38 @@ public class LexiconContent {
             if (error.getResponse().getStatus() == 404) return null;
             throw error;
         }
+    }
+
+    /** Module d'une version ; key() : « versionId/moduleId ». */
+    record ModuleRef(UUID versionId, String moduleId) {
+        String key() {
+            return versionId + "/" + moduleId;
+        }
+    }
+
+    /**
+     * Lecture groupée (cartes de révision) : vocabulaire de plusieurs modules, clé « versionId/moduleId », NullNode
+     * pour un module (ou une version) que le catalogue ne connaît pas. Une version publiée ou retirée ne change plus
+     * (seul un brouillon s'enregistre) : chaque vocabulaire lu est gardé en mémoire (400 au plus) et seuls les modules
+     * pas encore lus sont demandés au catalogue. Un catalogue indisponible fait échouer la lecture (503).
+     */
+    Map<String, JsonNode> vocabularies(UUID callerId, Collection<ModuleRef> modules) {
+        Map<String, JsonNode> result = new LinkedHashMap<>();
+        for (ModuleRef module : modules) {
+            String key = module.key();
+            if (result.containsKey(key)) continue;
+            JsonNode cached = cache.get(key);
+            if (cached == null) {
+                boolean valid = module.versionId() != null && module.moduleId() != null
+                        && module.moduleId().matches("[a-z0-9]+(-[a-z0-9]+)*") && module.moduleId().length() <= 64;
+                JsonNode vocabulary = valid ? vocabulary(callerId, module.versionId(), module.moduleId()) : null;
+                cached = vocabulary == null ? NullNode.getInstance() : vocabulary;
+                if (cache.size() >= MAX_CACHED) cache.clear();
+                cache.put(key, cached);
+            }
+            result.put(key, cached);
+        }
+        return result;
     }
 
     /** Lexique complet d'un module, ou null si le catalogue ne le connaît pas. */

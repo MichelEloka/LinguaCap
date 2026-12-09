@@ -39,6 +39,7 @@ class TrackingSync {
     @Inject AgroalDataSource dataSource;
     @Inject ServiceClient services;
     @Inject ObjectMapper json;
+    @Inject NotificationFeed feed;
 
     @ConfigProperty(name = "lingua.services.identity") String identityUrl;
     @ConfigProperty(name = "lingua.services.learning") String learningUrl;
@@ -72,7 +73,23 @@ class TrackingSync {
         }
         int[] alerts = evaluateAlerts(OffsetDateTime.now());
         finishRun(run, imported, alerts, errors);
+        importNotifications();
         return new Summary("sync", imported, alerts[0], alerts[1], alerts[2], errors);
+    }
+
+    /**
+     * Import des avis après le traitement (EVO-011), pour que les avis existent même quand personne n'est connecté. Ses
+     * curseurs sont indépendants des points de reprise ci-dessus ; un échec n'affecte ni les synthèses ni l'état du
+     * traitement (il est journalisé, l'import suivant reprend).
+     */
+    private void importNotifications() {
+        if (feed == null) return;
+        try {
+            NotificationFeed.Result result = feed.runJob();
+            if (!result.errors().isEmpty()) LOG.warnf("Notification import incomplete: %s", result.errors());
+        } catch (RuntimeException error) {
+            LOG.warnf("Notification import failed: %s", error.getClass().getSimpleName());
+        }
     }
 
     /** Reconstruit les synthèses à partir du journal des événements, dans l'ordre de leur survenue. */
@@ -325,10 +342,12 @@ class TrackingSync {
                     update.executeUpdate();
                 }
                 // Première activité qui suit un encouragement : la reprise est enregistrée (DEV-082). La plus ancienne
-                // activité postérieure à l'envoi l'emporte, quel que soit l'ordre d'arrivée des événements.
+                // activité postérieure à l'envoi l'emporte, quel que soit l'ordre d'arrivée des événements. Seuls les
+                // messages du personnel comptent : un message de l'élève (EVO-012) n'est pas une relance.
                 try (var resumed = connection.prepareStatement("""
                         update tracking.encouragements set resumed_at = ?
                         where learner_id = ? and sent_at <= ? and (resumed_at is null or resumed_at > ?)
+                          and author_role <> 'learner'
                         """)) {
                     resumed.setObject(1, event.occurredAt());
                     resumed.setObject(2, event.learnerId());

@@ -27,18 +27,30 @@ import org.linguacap.common.Secrets;
 public class TrackingJobs {
     @Context HttpHeaders headers;
     @Inject TrackingSync sync;
+    @Inject NotificationFeed feed;
     @Inject ObjectMapper json;
 
     @ConfigProperty(name = "lingua.internal-secret") Optional<String> secret;
     @ConfigProperty(name = "lingua.cloud-run") boolean cloudRun;
     @ConfigProperty(name = "lingua.scheduler-account") Optional<String> schedulerAccount;
 
-    /** Import des événements, mise à jour des synthèses et contrôle des alertes. */
+    /** Import des événements, mise à jour des synthèses et contrôle des alertes, puis import des avis. */
     @POST
     @Path("/sync")
     public TrackingSync.Summary runSync() {
         authorize();
         return sync.sync();
+    }
+
+    /**
+     * Import des avis (EVO-011) jusqu'au bout des tables de sortie, avec les curseurs propres des avis, puis purge des
+     * avis de plus de 90 jours. Rejouable sans doublon ; jobs/sync l'enchaîne aussi.
+     */
+    @POST
+    @Path("/notifications")
+    public NotificationFeed.Result notifications() {
+        authorize();
+        return feed.runJob();
     }
 
     /** Reconstruction des synthèses à partir du journal des événements. */

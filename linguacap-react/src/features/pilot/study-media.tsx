@@ -1,11 +1,14 @@
 /**
  * Supports du mode étude : illustration encadrée (agrandissable), lecteur audio d'apprentissage et état
  * « ressource indisponible ». Les adresses des supports sont temporaires : onRenew redemande la séance.
+ * Chaque support (hors vignette d'un choix de réponse) porte l'emplacement d'ancre des questions sur le cours (EVO-013).
  */
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ChevronDown, FileText, ImageOff, Maximize2, RefreshCw, VolumeX, X } from 'lucide-react';
 import { AudioPlayer } from '../../design/kit';
+import { AnchorSlot } from '../exchanges/QuestionAnchors';
+import { clipExcerpt, type QuestionAnchor } from '../../integration/exchanges';
 import { LessonContent } from './LessonContent';
 import type { Placement } from './LearnerSession';
 import './learner-session.css';
@@ -44,6 +47,12 @@ function Unavailable({ usage, onRenew, inline = false }: { usage: Placement['usa
   );
 }
 
+/** Ancre d'un support : son identifiant, sa position et son texte alternatif, sa légende ou son genre. */
+const mediaAnchor = (placement: Placement): QuestionAnchor => ({
+  kind: 'media', ref: placement.assetId, index: placement.position,
+  excerpt: clipExcerpt(placement.alt || placement.caption || (placement.usage === 'audio' ? 'Enregistrement audio' : 'Illustration')),
+});
+
 /**
  * Support d'une activité, d'une question ou d'un choix de réponse. En mode compact (choix de réponse), l'image
  * s'affiche seule, sans cadre ni bouton d'agrandissement : un clic sur le choix sélectionne la réponse.
@@ -56,8 +65,9 @@ export function MediaPlacement({ placement, onRenew, compact = false }: { placem
   if (!placement.url || failed) return <Unavailable usage={placement.usage} onRenew={compact && placement.usage === 'illustration' ? undefined : onRenew} inline={compact} />;
   const alt = placement.decorative ? '' : placement.alt ?? '';
   if (placement.usage === 'audio') {
-    return <AudioPlayer src={placement.url} title={placement.caption ?? (compact ? 'Écouter ce choix' : 'Écouter l’enregistrement')} compact={compact}
+    const player = <AudioPlayer src={placement.url} title={placement.caption ?? (compact ? 'Écouter ce choix' : 'Écouter l’enregistrement')} compact={compact}
       onError={() => setFailed(true)} />;
+    return compact ? player : <>{player}<AnchorSlot anchor={mediaAnchor(placement)} /></>;
   }
   if (compact) {
     return <img className="pilot-option-image" src={placement.url} alt={alt} title={placement.caption ?? undefined} onError={() => setFailed(true)} />;
@@ -75,6 +85,7 @@ export function MediaPlacement({ placement, onRenew, compact = false }: { placem
         )}
       </div>
       {placement.caption && <figcaption>{placement.caption}</figcaption>}
+      <AnchorSlot anchor={mediaAnchor(placement)} />
       {zoomed && <Lightbox src={placement.url} alt={alt} caption={placement.caption} onClose={() => setZoomed(false)} />}
     </figure>
   );

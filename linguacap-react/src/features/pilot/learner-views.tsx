@@ -1,8 +1,11 @@
-/** Écrans « Mes résultats », « Mes messages » et liste des séances du planning de l'élève. */
+/**
+ * Écrans « Mes résultats » et liste des séances du planning de l'élève. « Mes messages » est devenu la messagerie dans
+ * les deux sens (features/exchanges/MessagesPage, EVO-012), qui reprend le style des bulles de ce fil.
+ */
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowRight, Award, CalendarCheck2, ChartNoAxesCombined, ChevronDown, ChevronRight, ChevronUp, Eye, Gauge, ListChecks, Lock,
-  MessageCircle, Sparkles, Target, TrendingDown, TrendingUp, Trophy,
+  ArrowRight, CalendarCheck2, ChartNoAxesCombined, ChevronDown, ChevronRight, ChevronUp, Eye, Gauge, ListChecks, Lock,
+  Sparkles, Target, TrendingDown, TrendingUp, Trophy,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../../components/ui';
@@ -13,10 +16,10 @@ import type { MissionSummary } from '../../integration/v4';
 import { MissionBadge, MissionCriteriaAverages, MissionDetailDrawer, MissionScoreTag, useMissions, useScoredMissions } from './study-mission';
 import { ExerciseReviewDrawer } from './study-review';
 import type { Grade, SessionSummary } from './LearnerSession';
-import { addDays, dayHeading, dayKey, daysFromToday, formatClock, formatDayLong, formatMonthDay, relativeMoment, startOfWeek } from './learner-calendar';
+import { addDays, dayKey, daysFromToday, formatClock, formatDayLong, formatMonthDay, relativeMoment, startOfWeek } from './learner-calendar';
 import {
-  byDate, EmptyScene, flaggedOf, gradeTitle, LockedTile, passed, pendingOf, plural, scoreColor, scoreOf, SessionRow, TeacherAvatar,
-  useLessonTitles, type LearnerMessage,
+  byDate, EmptyScene, flaggedOf, gradeTitle, LockedTile, passed, pendingOf, plural, scoreColor, scoreOf, SessionRow,
+  useLessonTitles,
 } from './learner-common';
 
 const shortDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
@@ -341,75 +344,6 @@ export function ResultsView({ results, sessions, token }: { results: Grade[]; se
         </ul>
       </Card>
       {drawers}
-    </div>
-  );
-}
-
-export function MessagesView({ messages, next, autonomous = false }: { messages: LearnerMessage[]; next?: SessionSummary; autonomous?: boolean }) {
-  const ordered = byDate(messages, (message) => message.sentAt);
-  const days = new Map<string, { date: Date; items: LearnerMessage[] }>();
-  for (const message of ordered) {
-    const date = new Date(message.sentAt);
-    const key = dayKey(date);
-    if (!days.has(key)) days.set(key, { date, items: [] });
-    days.get(key)?.items.push(message);
-  }
-  const last = ordered.at(-1);
-  const recent = ordered.filter((message) => daysFromToday(new Date(message.sentAt)) >= -7).length;
-  return (
-    <div className="ld-messages lc-stagger">
-      <section className="kit-card is-flush ld-thread" aria-labelledby="ld-thread-title">
-        <header className="kit-card-head ld-thread-head">
-          <span className="ld-thread-avatar"><TeacherAvatar size={44} /></span>
-          <div><h2 id="ld-thread-title">Votre professeur</h2><p>Encouragements et conseils pour votre parcours</p></div>
-          {messages.length > 0 && <div className="kit-card-action"><Badge tone="blue">{plural(messages.length, 'message')}</Badge></div>}
-        </header>
-        {messages.length === 0 ? (
-          <div className="ld-thread-empty">
-            <EmptyScene art="messages" title="Aucun message pour le moment" description={autonomous
-              ? 'Vous apprenez en autonomie : si un professeur vous accompagne un jour, ses conseils arriveront ici.'
-              : 'Votre professeur vous écrira ici pour vous encourager et vous conseiller.'} />
-          </div>
-        ) : (
-          <div className="ld-thread-body">
-            {[...days.values()].map((day) => (
-              <section key={dayKey(day.date)} className="ld-thread-day" aria-label={dayHeading(day.date)}>
-                <p className="ld-day-separator"><span>{dayHeading(day.date)}</span></p>
-                {day.items.map((message, index) => (
-                  <article key={message.id} className={`ld-msg${index === 0 ? ' is-first' : ''}${message === last ? ' is-last' : ''}`}>
-                    {index === 0 ? <TeacherAvatar size={32} /> : <span className="ld-msg-gap" aria-hidden="true" />}
-                    <div className="ld-msg-bubble">
-                      {index === 0 && <span className="ld-msg-author">Votre professeur</span>}
-                      <p>{message.text}</p>
-                      <time dateTime={message.sentAt}>{formatClock(message.sentAt)}</time>
-                    </div>
-                  </article>
-                ))}
-              </section>
-            ))}
-          </div>
-        )}
-        <footer className="ld-thread-foot"><MessageCircle size={15} aria-hidden="true" /> Les nouveaux messages de votre professeur s’affichent ici.</footer>
-      </section>
-      <aside className="ld-messages-side" aria-label="En bref">
-        <Card title="En bref" icon={<Award size={19} />}>
-          <ul className="ld-stat-tiles is-stacked">
-            <li className="is-brand"><span className="ld-stat-icon"><MessageCircle size={16} aria-hidden="true" /></span>
-              <span><small>Messages reçus</small><strong>{messages.length}</strong></span></li>
-            <li className="is-violet"><span className="ld-stat-icon"><Sparkles size={16} aria-hidden="true" /></span>
-              <span><small>Ces sept derniers jours</small><strong>{recent}</strong></span></li>
-            <li className="is-success"><span className="ld-stat-icon"><CalendarCheck2 size={16} aria-hidden="true" /></span>
-              <span><small>Dernier message</small><strong>{last ? relativeMoment(last.sentAt) : 'Aucun'}</strong></span></li>
-          </ul>
-        </Card>
-        {next && (
-          <Card interactive className="ld-continue" title="Continuer mon parcours" icon={<CalendarCheck2 size={19} />}>
-            <p className="ld-continue-title">{next.title}</p>
-            <p className="ld-continue-meta">{relativeMoment(next.dueAt)} · {next.estimatedMinutes} min</p>
-            <Link className="btn btn-soft btn-block" to={`/espace/seance/${next.id}`}>Ouvrir la séance <ArrowRight size={16} aria-hidden="true" /></Link>
-          </Card>
-        )}
-      </aside>
     </div>
   );
 }

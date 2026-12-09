@@ -13,7 +13,9 @@ import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 
 export const schemas = ['identity', 'catalogue', 'media', 'learning', 'assessment', 'tracking'];
-export const buckets = ['linguacap-course', 'linguacap-productions'];
+export const buckets = ['linguacap-course', 'linguacap-productions', 'linguacap-avatars'];
+// Espaces créés par une migration récente : absents d'une base pas encore à jour, ils sont alors notés vides.
+const optionalBuckets = new Set(['linguacap-avatars']);
 const image = 'postgres:17-alpine';
 
 function docker(args, input) {
@@ -44,6 +46,8 @@ async function listObjects(storage, key, bucket, prefix = '') {
       method: 'POST', headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ prefix, limit: 1000, offset, sortBy: { column: 'name', order: 'asc' } }),
     });
+    if (!response.ok && !prefix && optionalBuckets.has(bucket) && [400, 404].includes(response.status)
+      && /not.?found/i.test(await response.clone().text())) return files;
     if (!response.ok) throw new Error(`Liste de ${bucket}/${prefix} refusée (HTTP ${response.status}).`);
     const page = await response.json();
     for (const item of page) {

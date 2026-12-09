@@ -5,6 +5,8 @@
  * retour par choix, activité « mission » et vocabulaire du module.
  * Niveaux B : aide aux marqueurs bilingues (` [fr] `, ` [fr?] `) sous les champs qui les acceptent, grille de critères des
  * missions (bouton « Grille B1 standard ») et bornes élargies (5 min d'oral, 3 000 caractères, 400 mots).
+ * Espace exercices (EVO-045) : une version a un genre (`kind` : cours, entraînement, certification) ; dans une banque, le
+ * module porte son type d'exercices ou son modèle d'épreuves et l'activité ses étiquettes, sa difficulté et sa partie.
  */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
@@ -19,6 +21,8 @@ import {
   questionTypeOf, questionTypes, type ActivityKind, type DictationSpec, type DraftVocabularyEntry, type FillBlankSpec, type FillSpec, type GermanArticle,
   type MatchSpec, type MissionCriterion, type MissionDefinition, type OrderSpec, type PartOfSpeech, type QuestionSpec, type QuestionType, type SpeakSpec,
 } from '../../integration/v4';
+import type { PracticeActivityMeta, PracticeModuleMeta, TrackKind } from '../../integration/practice';
+import { ActivityPracticeEditor, ModulePracticeEditor, practiceRowLabel } from '../practice/practice-editor';
 import { hasGloss } from './bilingual';
 import { latestVersion, MediaPreview, versionStatus, type Asset } from './MediaLibrary';
 import { MediaPicker, MediaThumb } from './editor-media';
@@ -47,11 +51,15 @@ export interface DraftActivity {
   lesson: DraftLesson | null; questions: DraftQuestion[]; placements: DraftPlacement[];
   /** V4 : définition de la mission (null hors mission). */
   mission?: MissionDefinition | null;
+  /** Banque d'exercices ou de certification : étiquettes, difficulté, partie d'épreuve (absent dans un cours). */
+  practice?: PracticeActivityMeta | null;
 }
 export interface DraftModule {
   id: string; title: string; objective: string; prerequisites: string[]; activities: DraftActivity[];
   /** V4 : vocabulaire du module (le son est résolu par l'import des contenus). */
   vocabulary?: DraftVocabularyEntry[];
+  /** Banque : type d'exercices du module ou modèle d'épreuves (absent dans un cours). */
+  practice?: PracticeModuleMeta | null;
 }
 export interface Settings {
   expectedCompetences: Competence[]; successCriteria: string; passPercent: number; reviewMinutes: number;
@@ -68,6 +76,8 @@ export interface Content { settings: Settings; diagnostic: DraftDiagnostic | nul
 export interface VersionDoc extends Content {
   id: string; levelId: string; levelCode: string; levelTitle: string; number: number; status: Status;
   publishedAt: string | null; updatedAt: string | null;
+  /** Genre de la version ; absent = cours. */
+  kind?: TrackKind;
 }
 export interface Checks { publishable: boolean; issues: { path: string; message: string }[] }
 
@@ -98,6 +108,8 @@ export function formatMinutes(total: number) {
 export interface EditorEnv {
   readOnly: boolean; locked: boolean; assets: Asset[]; token: string; issues: Checks['issues'];
   onPreview: (activity: DraftActivity) => void;
+  /** Genre de la version éditée (cours par défaut). */
+  trackKind?: TrackKind;
 }
 export const EditorContext = createContext<EditorEnv>({ readOnly: true, locked: true, assets: [], token: '', issues: [], onPreview: () => undefined });
 const useEditor = () => useContext(EditorContext);
@@ -708,7 +720,7 @@ export function ActivityEditor({ activity, path, moduleLabel, index, count, onCh
   activity: DraftActivity; path: string; moduleLabel: string; index: number; count: number;
   onChange: (activity: DraftActivity) => void; onMove: (offset: number) => void; onRemove: () => void;
 }) {
-  const { readOnly, locked, issues, onPreview } = useEditor();
+  const { readOnly, locked, issues, onPreview, trackKind = 'course' } = useEditor();
   const [confirming, setConfirming] = useState(false);
   const [toMission, setToMission] = useState(false);
   const update = (value: Partial<DraftActivity>) => onChange({ ...activity, ...value });
@@ -760,6 +772,9 @@ export function ActivityEditor({ activity, path, moduleLabel, index, count, onCh
         <ToggleChips legend="Compétences travaillées" options={competenceOptions} value={activity.competences} disabled={locked}
           onChange={(value) => update({ competences: value })} />
       </Collapsible>
+
+      <ActivityPracticeEditor key={activity.id} kind={trackKind} practice={activity.practice} path={path} locked={locked} warning={count_('practice') > 0}
+        onChange={(practice) => update({ practice })} />
 
       {(activity.kind === 'lesson' || activity.kind === 'review' || graded || isMission) && (
         <Collapsible title={isMission ? 'Situation et consigne' : graded ? 'Consigne' : 'Contenu de la leçon'} icon={<BookOpenText size={17} />} defaultOpen path={`${path}.lesson`}
@@ -821,7 +836,7 @@ export function ModuleEditor({ module, modules, index, path, onChange, onMove, o
   module: DraftModule; modules: DraftModule[]; index: number; path: string; onChange: (module: DraftModule) => void;
   onMove: (offset: number) => void; onRemove: () => void; onOpenActivity: (index: number) => void; onAddActivity: (kind: Kind) => void;
 }) {
-  const { readOnly, locked, issues } = useEditor();
+  const { readOnly, locked, issues, trackKind = 'course' } = useEditor();
   const [confirming, setConfirming] = useState(false);
   const update = (value: Partial<DraftModule>) => onChange({ ...module, ...value });
   const minutes = module.activities.reduce((sum, activity) => sum + (activity.estimatedMinutes || 0), 0);
@@ -862,11 +877,14 @@ export function ModuleEditor({ module, modules, index, path, onChange, onMove, o
         )}
       </Collapsible>
 
-      <Collapsible title="Vocabulaire du module" icon={<BookA size={17} />} defaultOpen={(module.vocabulary?.length ?? 0) > 0 && (module.vocabulary?.length ?? 0) <= 12}
+      <ModulePracticeEditor kind={trackKind} practice={module.practice} path={path} locked={locked} warning={issueCount(issues, `${path}.practice`) > 0}
+        onChange={(practice) => update({ practice })} />
+
+      {trackKind !== 'certification' && <Collapsible title="Vocabulaire du module" icon={<BookA size={17} />} defaultOpen={(module.vocabulary?.length ?? 0) > 0 && (module.vocabulary?.length ?? 0) <= 12}
         path={`${path}.vocabulary`} tone={issueCount(issues, `${path}.vocabulary`) ? 'warning' : undefined}
         meta={<><span className="ed-count">{module.vocabulary?.length ?? 0}</span><IssueFlag count={issueCount(issues, `${path}.vocabulary`)} /></>}>
         <VocabularyEditor entries={module.vocabulary ?? []} path={path} onChange={(vocabulary) => update({ vocabulary })} />
-      </Collapsible>
+      </Collapsible>}
 
       <Card flush title="Activités" description={`${module.activities.length} activité${module.activities.length > 1 ? 's' : ''} · ${formatMinutes(minutes)}`}
         icon={<ListChecks size={18} />} className="ed-activity-card">
@@ -879,7 +897,7 @@ export function ModuleEditor({ module, modules, index, path, onChange, onMove, o
                   <button type="button" className="ed-activity-row" onClick={() => onOpenActivity(position)}>
                     <KindTile kind={activity.kind} />
                     <span className="ed-activity-main"><strong>{activity.title || activity.id}</strong>
-                      <small>{kinds[activity.kind].label} · {activity.estimatedMinutes} min{activity.placements.length ? ` · ${activity.placements.length} support${activity.placements.length > 1 ? 's' : ''}` : ''}</small></span>
+                      <small>{practiceRowLabel(trackKind, activity.practice) ?? kinds[activity.kind].label} · {activity.estimatedMinutes} min{activity.placements.length ? ` · ${activity.placements.length} support${activity.placements.length > 1 ? 's' : ''}` : ''}</small></span>
                     <IssueFlag count={issueCount(issues, `${path}.activities[${position}]`)} />
                     <ChevronRight size={18} aria-hidden="true" className="ed-row-chevron" />
                   </button>

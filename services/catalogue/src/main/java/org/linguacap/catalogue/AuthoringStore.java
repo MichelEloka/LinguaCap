@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.jboss.logging.Logger;
 import org.linguacap.catalogue.VersionDocument.Activity;
+import org.linguacap.catalogue.VersionDocument.ActivityPractice;
 import org.linguacap.catalogue.VersionDocument.Assessment;
 import org.linguacap.catalogue.VersionDocument.MediaRef;
 import org.linguacap.catalogue.VersionDocument.Part;
@@ -26,6 +27,7 @@ import org.linguacap.catalogue.VersionDocument.Diagnostic;
 import org.linguacap.catalogue.VersionDocument.Lesson;
 import org.linguacap.catalogue.VersionDocument.Mission;
 import org.linguacap.catalogue.VersionDocument.Module;
+import org.linguacap.catalogue.VersionDocument.ModulePractice;
 import org.linguacap.catalogue.VersionDocument.Option;
 import org.linguacap.catalogue.VersionDocument.Placement;
 import org.linguacap.catalogue.VersionDocument.Question;
@@ -33,10 +35,16 @@ import org.linguacap.catalogue.VersionDocument.Settings;
 import org.linguacap.catalogue.VersionDocument.VocabularyEntry;
 import org.linguacap.common.HttpError;
 
-/** Édition des versions de parcours : un brouillon s'enregistre d'un bloc, une version publiée est figée. */
+/**
+ * Édition des versions de parcours : un brouillon s'enregistre d'un bloc, une version publiée est figée. Chaque genre
+ * (cours, banque d'entraînement, modèles de certification) a sa numérotation, son brouillon et sa version publiée ; seul
+ * un cours rend un niveau « publié » (EVO-045 : une banque n'est jamais proposée comme un cours).
+ */
 @ApplicationScoped
 class AuthoringStore {
     private static final Logger LOG = Logger.getLogger(AuthoringStore.class);
+    /** Ordre des genres dans les listes : le cours d'abord (clients antérieurs aux genres : premier brouillon, première publiée). */
+    static final String KIND_ORDER = "case kind when 'course' then 1 when 'practice' then 2 else 3 end";
 
     @Inject AgroalDataSource dataSource;
     @Inject ObjectMapper json;
@@ -46,39 +54,67 @@ class AuthoringStore {
         T run(Connection connection) throws SQLException;
     }
 
-    public record VersionSummary(UUID id, int number, String status, String publishedAt, String retiredAt, String updatedAt) {}
+    /** kind : genre de la version (course, practice, certification). */
+    public record VersionSummary(UUID id, int number, String status, String publishedAt, String retiredAt, String updatedAt,
+                                 String kind) {}
 
     public record LevelView(String id, String code, String title, String description, Integer position, String status,
                      String prerequisiteLevelId, String prerequisiteLevelCode, List<VersionSummary> versions) {}
 
     public record Published(VersionSummary version, List<MediaRef> media) {}
 
+    /** Préfixe des leçons d'une version : <niveau>-v<n>- (cours), <niveau>-x<n>- (entraînement), <niveau>-c<n>- (certification). */
+    static String lessonPrefix(String levelId, String kind, int number) {
+        String letter = switch (kind) {
+            case VersionDocument.PRACTICE -> "x";
+            case VersionDocument.CERTIFICATION -> "c";
+            default -> "v";
+        };
+        return levelId + "-" + letter + number + "-";
+    }
+
     List<LevelView> levels() {
-        return read("list levels", connection -> {
-            Map<String, LevelView> levels = new LinkedHashMap<>();
-            try (var query = connection.prepareStatement("""
-                    select l.id, l.code, l.title, l.description, l.position, l.status, l.prerequisite_level_id,
-                           p.code as prerequisite_code
-                    from catalogue.levels l left join catalogue.levels p on p.id = l.prerequisite_level_id
-                    order by l.position nulls last, l.code
-                    """); var rows = query.executeQuery()) {
-                while (rows.next()) {
-                    levels.put(rows.getString("id"), new LevelView(rows.getString("id"), rows.getString("code"),
-                            rows.getString("title"), rows.getString("description"), (Integer) rows.getObject("position"),
-                            rows.getString("status"), rows.getString("prerequisite_level_id"),
-                            rows.getString("prerequisite_code"), new ArrayList<>()));
+        return read("list levels", this::levels);
+    }
+
+    /** Niveaux et leurs versions, tous genres, le cours d'abord puis les plus récentes. */
+    List<LevelView> levels(Connection connection) throws SQLException {
+        Map<String, LevelView> levels = new LinkedHashMap<>();
+        try (var query = connection.prepareStatement("""
+                select l.id, l.code, l.title, l.description, l.position, l.status, l.prerequisite_level_id,
+                       p.code as prerequisite_code
+                from catalogue.levels l left join catalogue.levels p on p.id = l.prerequisite_level_id
+                order by l.position nulls last, l.code
+                """); var rows = query.executeQuery()) {
+            while (rows.next()) {
+                levels.put(rows.getString("id"), new LevelView(rows.getString("id"), rows.getString("code"),
+                        rows.getString("title"), rows.getString("description"), (Integer) rows.getObject("position"),
+                        rows.getString("status"), rows.getString("prerequisite_level_id"),
+                        rows.getString("prerequisite_code"), new ArrayList<>()));
+            }
+        }
+        try (var query = connection.prepareStatement("""
+                select id, level_id, number, status, published_at, retired_at, updated_at, kind
+                from catalogue.track_versions order by level_id, %s, number desc
+                """.formatted(KIND_ORDER)); var rows = query.executeQuery()) {
+            while (rows.next()) {
+                LevelView level = levels.get(rows.getString("level_id"));
+                if (level != null) level.versions().add(summary(rows));
+            }
+        }
+        return List.copyOf(levels.values());
+    }
+
+    /** Genre d'une version (404 si elle n'existe pas). */
+    String kind(UUID versionId) {
+        return read("read version kind", connection -> {
+            try (var query = connection.prepareStatement("select kind from catalogue.track_versions where id = ?")) {
+                query.setObject(1, versionId);
+                try (var rows = query.executeQuery()) {
+                    if (!rows.next()) throw HttpError.notFound("Version introuvable.");
+                    return rows.getString(1);
                 }
             }
-            try (var query = connection.prepareStatement("""
-                    select id, level_id, number, status, published_at, retired_at, updated_at
-                    from catalogue.track_versions order by level_id, number desc
-                    """); var rows = query.executeQuery()) {
-                while (rows.next()) {
-                    LevelView level = levels.get(rows.getString("level_id"));
-                    if (level != null) level.versions().add(summary(rows));
-                }
-            }
-            return List.copyOf(levels.values());
         });
     }
 
@@ -103,371 +139,446 @@ class AuthoringStore {
         });
     }
 
-    /** Nouveau brouillon : vide, ou copie d'une version (contenus recopiés sous de nouveaux identifiants). */
-    UUID createDraft(String levelId, UUID fromVersionId, UUID createdBy) {
-        VersionDocument source = fromVersionId == null ? null : document(fromVersionId);
+    /**
+     * Nouveau brouillon du genre demandé (null : celui de la version copiée, sinon un cours) : vide, ou copie d'une
+     * version du même niveau et du même genre (contenus recopiés sous de nouveaux identifiants). Un brouillon par niveau
+     * et par genre ; la numérotation est propre au genre.
+     */
+    UUID createDraft(String levelId, String kind, UUID fromVersionId, UUID createdBy) {
+        return transaction("create draft", connection -> createDraft(connection, levelId, kind, fromVersionId, createdBy));
+    }
+
+    UUID createDraft(Connection connection, String levelId, String kind, UUID fromVersionId, UUID createdBy)
+            throws SQLException {
+        VersionDocument source = fromVersionId == null ? null : document(connection, fromVersionId);
         if (source != null && !source.levelId().equals(levelId)) {
             throw HttpError.badRequest("La version copiée appartient à un autre niveau.");
         }
-        UUID id = transaction("create draft", connection -> {
-            try (var lock = connection.prepareStatement("select id from catalogue.levels where id = ? for update")) {
-                lock.setString(1, levelId);
-                try (var rows = lock.executeQuery()) {
-                    if (!rows.next()) throw HttpError.notFound("Niveau introuvable.");
+        String target = kind != null ? VersionDocument.kind(kind) : source != null ? source.kind() : VersionDocument.COURSE;
+        if (source != null && !source.kind().equals(target)) {
+            throw HttpError.badRequest("La version copiée est d’un autre genre : un cours, une banque d’entraînement et des"
+                    + " modèles de certification ne se copient pas l’un dans l’autre.");
+        }
+        try (var lock = connection.prepareStatement("select id from catalogue.levels where id = ? for update")) {
+            lock.setString(1, levelId);
+            try (var rows = lock.executeQuery()) {
+                if (!rows.next()) throw HttpError.notFound("Niveau introuvable.");
+            }
+        }
+        try (var existing = connection.prepareStatement(
+                "select 1 from catalogue.track_versions where level_id = ? and kind = ? and status = 'draft'")) {
+            existing.setString(1, levelId);
+            existing.setString(2, target);
+            try (var rows = existing.executeQuery()) {
+                if (rows.next()) {
+                    throw HttpError.conflict(VersionDocument.COURSE.equals(target)
+                            ? "Un brouillon existe déjà pour ce niveau : reprenez-le."
+                            : "Un brouillon de ce genre existe déjà pour ce niveau : reprenez-le.");
                 }
             }
-            try (var existing = connection.prepareStatement(
-                    "select 1 from catalogue.track_versions where level_id = ? and status = 'draft'")) {
-                existing.setString(1, levelId);
-                try (var rows = existing.executeQuery()) {
-                    if (rows.next()) throw HttpError.conflict("Un brouillon existe déjà pour ce niveau : reprenez-le.");
-                }
+        }
+        UUID id;
+        try (var insert = connection.prepareStatement("""
+                insert into catalogue.track_versions (level_id, kind, number, created_by)
+                select ?, ?, coalesce(max(number), 0) + 1, ? from catalogue.track_versions where level_id = ? and kind = ?
+                returning id
+                """)) {
+            insert.setString(1, levelId);
+            insert.setString(2, target);
+            insert.setObject(3, createdBy);
+            insert.setString(4, levelId);
+            insert.setString(5, target);
+            try (var rows = insert.executeQuery()) {
+                rows.next();
+                id = rows.getObject(1, UUID.class);
             }
-            try (var insert = connection.prepareStatement("""
-                    insert into catalogue.track_versions (level_id, number, created_by)
-                    select ?, coalesce(max(number), 0) + 1, ? from catalogue.track_versions where level_id = ?
-                    returning id
-                    """)) {
-                insert.setString(1, levelId);
-                insert.setObject(2, createdBy);
-                insert.setString(3, levelId);
-                try (var rows = insert.executeQuery()) {
-                    rows.next();
-                    return rows.getObject(1, UUID.class);
-                }
-            }
-        });
-        if (source != null) save(id, source.settings(), source.diagnostic(), source.modules(), source.assessments());
+        }
+        if (source != null) save(connection, id, source.settings(), source.diagnostic(), source.modules(), source.assessments());
         return id;
     }
 
     VersionDocument document(UUID versionId) {
-        return read("read version", connection -> {
-            String levelId;
-            String levelCode;
-            String levelTitle;
-            int number;
-            String status;
-            String publishedAt;
-            String updatedAt;
-            String diagnosticLesson;
-            Settings settings;
-            try (var query = connection.prepareStatement("""
-                    select v.level_id, l.code, l.title, v.number, v.status, v.published_at, v.updated_at,
-                           v.expected_competences, v.success_criteria, v.pass_percent, v.review_minutes,
-                           v.midterm_minutes, v.final_minutes, v.diagnostic_lesson_id
-                    from catalogue.track_versions v join catalogue.levels l on l.id = v.level_id where v.id = ?
-                    """)) {
-                query.setObject(1, versionId);
-                try (var rows = query.executeQuery()) {
-                    if (!rows.next()) throw HttpError.notFound("Version introuvable.");
-                    levelId = rows.getString("level_id");
-                    levelCode = rows.getString("code");
-                    levelTitle = rows.getString("title");
-                    number = rows.getInt("number");
-                    status = rows.getString("status");
-                    publishedAt = text(rows.getObject("published_at", OffsetDateTime.class));
-                    updatedAt = text(rows.getObject("updated_at", OffsetDateTime.class));
-                    diagnosticLesson = rows.getString("diagnostic_lesson_id");
-                    settings = new Settings(texts(rows.getArray("expected_competences")), rows.getString("success_criteria"),
-                            rows.getInt("pass_percent"), rows.getInt("review_minutes"), rows.getInt("midterm_minutes"),
-                            rows.getInt("final_minutes"));
-                }
+        return read("read version", connection -> document(connection, versionId));
+    }
+
+    VersionDocument document(Connection connection, UUID versionId) throws SQLException {
+        String levelId;
+        String levelCode;
+        String levelTitle;
+        int number;
+        String status;
+        String kind;
+        String publishedAt;
+        String updatedAt;
+        String diagnosticLesson;
+        Settings settings;
+        try (var query = connection.prepareStatement("""
+                select v.level_id, l.code, l.title, v.number, v.status, v.kind, v.published_at, v.updated_at,
+                       v.expected_competences, v.success_criteria, v.pass_percent, v.review_minutes,
+                       v.midterm_minutes, v.final_minutes, v.diagnostic_lesson_id
+                from catalogue.track_versions v join catalogue.levels l on l.id = v.level_id where v.id = ?
+                """)) {
+            query.setObject(1, versionId);
+            try (var rows = query.executeQuery()) {
+                if (!rows.next()) throw HttpError.notFound("Version introuvable.");
+                levelId = rows.getString("level_id");
+                levelCode = rows.getString("code");
+                levelTitle = rows.getString("title");
+                number = rows.getInt("number");
+                status = rows.getString("status");
+                kind = rows.getString("kind");
+                publishedAt = text(rows.getObject("published_at", OffsetDateTime.class));
+                updatedAt = text(rows.getObject("updated_at", OffsetDateTime.class));
+                diagnosticLesson = rows.getString("diagnostic_lesson_id");
+                settings = new Settings(texts(rows.getArray("expected_competences")), rows.getString("success_criteria"),
+                        rows.getInt("pass_percent"), rows.getInt("review_minutes"), rows.getInt("midterm_minutes"),
+                        rows.getInt("final_minutes"));
             }
-            Diagnostic diagnostic = null;
-            if (diagnosticLesson != null) {
-                try (var query = connection.prepareStatement("select title, description from catalogue.lessons where id = ?")) {
-                    query.setString(1, diagnosticLesson);
-                    try (var rows = query.executeQuery()) {
-                        if (rows.next()) {
-                            diagnostic = new Diagnostic(rows.getString("title"), rows.getString("description"),
-                                    QuestionViews.read(connection, diagnosticLesson));
-                        }
+        }
+        Diagnostic diagnostic = null;
+        if (diagnosticLesson != null) {
+            try (var query = connection.prepareStatement("select title, description from catalogue.lessons where id = ?")) {
+                query.setString(1, diagnosticLesson);
+                try (var rows = query.executeQuery()) {
+                    if (rows.next()) {
+                        diagnostic = new Diagnostic(rows.getString("title"), rows.getString("description"),
+                                QuestionViews.read(connection, diagnosticLesson));
                     }
                 }
             }
-            Map<String, List<Placement>> placements = placements(connection, versionId);
-            Map<String, List<Question>> versionQuestions = versionQuestions(connection, versionId);
-            Map<String, List<Activity>> activities = new LinkedHashMap<>();
-            try (var query = connection.prepareStatement("""
-                    select a.module_id, a.id, a.kind, a.title, a.estimated_minutes, a.competences, a.lesson_id,
-                           a.mission::text as mission, l.title as lesson_title, l.description, l.transcript
-                    from catalogue.activities a left join catalogue.lessons l on l.id = a.lesson_id
-                    where a.version_id = ? order by a.module_id, a.position
-                    """)) {
-                query.setObject(1, versionId);
-                try (var rows = query.executeQuery()) {
-                    while (rows.next()) {
-                        String lessonId = rows.getString("lesson_id");
-                        String kind = rows.getString("kind");
-                        Lesson lesson = lessonId == null ? null : new Lesson(rows.getString("lesson_title"),
-                                rows.getString("description"), rows.getString("transcript"));
-                        List<Question> questions = lessonId == null || "lesson".equals(kind) || "mission".equals(kind)
-                                ? List.of() : versionQuestions.getOrDefault(lessonId, List.of());
-                        // La consigne, le texte à lire et la transcription d'un exercice sont rendus comme ceux d'une leçon :
-                        // une nouvelle version les reprend et l'éditeur les affiche.
-                        activities.computeIfAbsent(rows.getString("module_id"), key -> new ArrayList<>())
-                                .add(new Activity(rows.getString("id"), kind, rows.getString("title"),
-                                        rows.getInt("estimated_minutes"), texts(rows.getArray("competences")), lesson, questions,
-                                        placements.getOrDefault(rows.getString("id"), List.of()),
-                                        readJson(rows.getString("mission"), Mission.class)));
-                    }
+        }
+        Map<String, List<Placement>> placements = placements(connection, versionId);
+        Map<String, List<Question>> versionQuestions = versionQuestions(connection, versionId);
+        Map<String, List<Activity>> activities = new LinkedHashMap<>();
+        try (var query = connection.prepareStatement("""
+                select a.module_id, a.id, a.kind, a.title, a.estimated_minutes, a.competences, a.lesson_id,
+                       a.mission::text as mission, a.practice::text as practice, l.title as lesson_title,
+                       l.description, l.transcript
+                from catalogue.activities a left join catalogue.lessons l on l.id = a.lesson_id
+                where a.version_id = ? order by a.module_id, a.position
+                """)) {
+            query.setObject(1, versionId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    String lessonId = rows.getString("lesson_id");
+                    String activityKind = rows.getString("kind");
+                    Lesson lesson = lessonId == null ? null : new Lesson(rows.getString("lesson_title"),
+                            rows.getString("description"), rows.getString("transcript"));
+                    List<Question> questions = lessonId == null || "lesson".equals(activityKind)
+                            || "mission".equals(activityKind) ? List.of() : versionQuestions.getOrDefault(lessonId, List.of());
+                    // La consigne, le texte à lire et la transcription d'un exercice sont rendus comme ceux d'une leçon :
+                    // une nouvelle version les reprend et l'éditeur les affiche.
+                    activities.computeIfAbsent(rows.getString("module_id"), key -> new ArrayList<>())
+                            .add(new Activity(rows.getString("id"), activityKind, rows.getString("title"),
+                                    rows.getInt("estimated_minutes"), texts(rows.getArray("competences")), lesson, questions,
+                                    placements.getOrDefault(rows.getString("id"), List.of()),
+                                    readJson(rows.getString("mission"), Mission.class),
+                                    readJson(rows.getString("practice"), ActivityPractice.class)));
                 }
             }
-            List<Module> modules = new ArrayList<>();
-            try (var query = connection.prepareStatement("""
-                    select id, title, objective, prerequisites, vocabulary::text as vocabulary
-                    from catalogue.modules where version_id = ? order by position
-                    """)) {
-                query.setObject(1, versionId);
-                try (var rows = query.executeQuery()) {
-                    while (rows.next()) {
-                        modules.add(new Module(rows.getString("id"), rows.getString("title"), rows.getString("objective"),
-                                texts(rows.getArray("prerequisites")), activities.getOrDefault(rows.getString("id"), List.of()),
-                                vocabulary(rows.getString("vocabulary"))));
-                    }
+        }
+        List<Module> modules = new ArrayList<>();
+        try (var query = connection.prepareStatement("""
+                select id, title, objective, prerequisites, vocabulary::text as vocabulary, practice::text as practice
+                from catalogue.modules where version_id = ? order by position
+                """)) {
+            query.setObject(1, versionId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    modules.add(new Module(rows.getString("id"), rows.getString("title"), rows.getString("objective"),
+                            texts(rows.getArray("prerequisites")), activities.getOrDefault(rows.getString("id"), List.of()),
+                            vocabulary(rows.getString("vocabulary")),
+                            readJson(rows.getString("practice"), ModulePractice.class)));
                 }
             }
-            List<Assessment> assessments = new ArrayList<>();
-            try (var query = connection.prepareStatement("""
-                    select kind, title, description, parts::text from catalogue.version_assessments
-                    where version_id = ? order by case kind when 'midterm' then 1 else 2 end
-                    """)) {
-                query.setObject(1, versionId);
-                try (var rows = query.executeQuery()) {
-                    while (rows.next()) {
-                        assessments.add(new Assessment(rows.getString("kind"), rows.getString("title"),
-                                rows.getString("description"), parts(rows.getString("parts"))));
-                    }
+        }
+        List<Assessment> assessments = new ArrayList<>();
+        try (var query = connection.prepareStatement("""
+                select kind, title, description, parts::text from catalogue.version_assessments
+                where version_id = ? order by case kind when 'midterm' then 1 else 2 end
+                """)) {
+            query.setObject(1, versionId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    assessments.add(new Assessment(rows.getString("kind"), rows.getString("title"),
+                            rows.getString("description"), parts(rows.getString("parts"))));
                 }
             }
-            return new VersionDocument(versionId, levelId, levelCode, levelTitle, number, status, publishedAt, updatedAt,
-                    settings, diagnostic, modules, List.copyOf(assessments));
-        });
+        }
+        return new VersionDocument(versionId, levelId, levelCode, levelTitle, number, status, kind, publishedAt,
+                updatedAt, settings, diagnostic, modules, List.copyOf(assessments));
     }
 
     /** Remplace le contenu d'un brouillon : rien n'est enregistré si une écriture échoue. */
     void save(UUID versionId, Settings settings, Diagnostic diagnostic, List<Module> modules, List<Assessment> assessments) {
         transaction("save draft", connection -> {
-            String levelId;
-            int number;
-            try (var lock = connection.prepareStatement(
-                    "select level_id, number, status from catalogue.track_versions where id = ? for update")) {
-                lock.setObject(1, versionId);
-                try (var rows = lock.executeQuery()) {
-                    if (!rows.next()) throw HttpError.notFound("Version introuvable.");
-                    if (!"draft".equals(rows.getString("status"))) {
-                        throw HttpError.conflict("Cette version est publiée : créez un nouveau brouillon pour la modifier.");
-                    }
-                    levelId = rows.getString("level_id");
-                    number = rows.getInt("number");
-                }
-            }
-            for (String sql : List.of(
-                    "delete from catalogue.version_assessments where version_id = ?",
-                    "delete from catalogue.media_placements where version_id = ?",
-                    "delete from catalogue.activities where version_id = ?",
-                    "delete from catalogue.modules where version_id = ?",
-                    "delete from catalogue.options where lesson_id in (select id from catalogue.lessons where version_id = ?)",
-                    "delete from catalogue.questions where lesson_id in (select id from catalogue.lessons where version_id = ?)",
-                    "update catalogue.track_versions set diagnostic_lesson_id = null where id = ?",
-                    "delete from catalogue.lessons where version_id = ?")) {
-                try (var statement = connection.prepareStatement(sql)) {
-                    statement.setObject(1, versionId);
-                    statement.executeUpdate();
-                }
-            }
-            String prefix = levelId + "-v" + number + "-";
-            String diagnosticLesson = diagnostic == null ? null : prefix + "diagnostic";
-            // Un niveau complet compte des milliers de lignes : chaque table est écrite en un lot (un aller-retour avec
-            // la base), dans l'ordre imposé par les clés étrangères.
-            try (var lessons = connection.prepareStatement("""
-                         insert into catalogue.lessons (id, level_id, title, description, transcript, media_ids, version_id)
-                         values (?, ?, ?, ?, ?, '{}', ?)
-                         """);
-                 var questions = connection.prepareStatement("""
-                         insert into catalogue.questions (lesson_id, id, position, prompt, module_ref, type, explanation, spec)
-                         values (?, ?, ?, ?, ?, ?, ?, ?::jsonb)
-                         """);
-                 var options = connection.prepareStatement("""
-                         insert into catalogue.options (lesson_id, question_id, id, position, label, correct, feedback)
-                         values (?, ?, ?, ?, ?, ?, ?)
-                         """);
-                 var moduleRows = connection.prepareStatement("""
-                         insert into catalogue.modules (version_id, id, position, title, objective, prerequisites, vocabulary)
-                         values (?, ?, ?, ?, ?, ?, ?::jsonb)
-                         """);
-                 var activityRows = connection.prepareStatement("""
-                         insert into catalogue.activities (version_id, id, module_id, position, kind, title,
-                             estimated_minutes, competences, lesson_id, mission)
-                         values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb)
-                         """);
-                 var placementRows = connection.prepareStatement("""
-                         insert into catalogue.media_placements (version_id, activity_id, position, asset_id,
-                             asset_version, usage, alt, caption, transcript_visibility, decorative, question_id, option_id)
-                         values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                         """);
-                 var assessmentRows = connection.prepareStatement("""
-                         insert into catalogue.version_assessments (version_id, kind, title, description, parts)
-                         values (?, ?, ?, ?, ?::jsonb)
-                         """)) {
-                if (diagnostic != null) {
-                    addLesson(lessons, diagnosticLesson, levelId, versionId, diagnostic.title(), diagnostic.description(), "");
-                    addQuestions(questions, options, diagnosticLesson, diagnostic.questions(), true);
-                }
-                int modulePosition = 0;
-                for (Module module : modules) {
-                    moduleRows.setObject(1, versionId);
-                    moduleRows.setString(2, module.id());
-                    moduleRows.setInt(3, ++modulePosition);
-                    moduleRows.setString(4, VersionDocument.text(module.title()));
-                    moduleRows.setString(5, VersionDocument.text(module.objective()));
-                    moduleRows.setArray(6, connection.createArrayOf("text", VersionDocument.nonNull(module.prerequisites()).toArray()));
-                    moduleRows.setString(7, writeJson(vocabulary(module.vocabulary())));
-                    moduleRows.addBatch();
-                    int activityPosition = 0;
-                    for (Activity activity : VersionDocument.nonNull(module.activities())) {
-                        String lessonId = null;
-                        boolean graded = "exercise".equals(activity.kind()) || "assessment".equals(activity.kind());
-                        boolean mission = "mission".equals(activity.kind());
-                        // Une mission a toujours sa leçon : la situation et la consigne lues par l'élève.
-                        if (activity.lesson() != null || graded || mission) {
-                            lessonId = prefix + activity.id();
-                            Lesson lesson = activity.lesson();
-                            addLesson(lessons, lessonId, levelId, versionId,
-                                    lesson == null ? activity.title() : orPlaceholder(lesson.title(), activity.title()),
-                                    lesson == null ? "" : VersionDocument.text(lesson.description()),
-                                    lesson == null ? "" : VersionDocument.text(lesson.transcript()));
-                            if (graded) addQuestions(questions, options, lessonId, activity.questions(), false);
-                        }
-                        activityRows.setObject(1, versionId);
-                        activityRows.setString(2, activity.id());
-                        activityRows.setString(3, module.id());
-                        activityRows.setInt(4, ++activityPosition);
-                        activityRows.setString(5, activity.kind());
-                        activityRows.setString(6, VersionDocument.text(activity.title()));
-                        activityRows.setInt(7, activity.estimatedMinutes());
-                        activityRows.setArray(8, connection.createArrayOf("text", VersionDocument.nonNull(activity.competences()).toArray()));
-                        activityRows.setString(9, lessonId);
-                        activityRows.setString(10, mission && activity.mission() != null
-                                ? writeJson(activity.mission().normalized()) : null);
-                        activityRows.addBatch();
-                        int placementPosition = 0;
-                        for (Placement placement : VersionDocument.nonNull(activity.placements())) {
-                            placementRows.setObject(1, versionId);
-                            placementRows.setString(2, activity.id());
-                            placementRows.setInt(3, ++placementPosition);
-                            placementRows.setString(4, placement.assetId());
-                            placementRows.setInt(5, placement.assetVersion());
-                            placementRows.setString(6, placement.usage());
-                            placementRows.setString(7, placement.decorative() ? "" : VersionDocument.text(placement.alt()));
-                            placementRows.setString(8, blankToNull(placement.caption()));
-                            placementRows.setString(9, placement.transcriptVisibility());
-                            placementRows.setBoolean(10, placement.decorative());
-                            placementRows.setString(11, placement.questionId());
-                            placementRows.setString(12, placement.optionId());
-                            placementRows.addBatch();
-                        }
-                    }
-                }
-                for (Assessment assessment : VersionDocument.nonNull(assessments)) {
-                    assessmentRows.setObject(1, versionId);
-                    assessmentRows.setString(2, assessment.kind());
-                    assessmentRows.setString(3, VersionDocument.text(assessment.title()));
-                    assessmentRows.setString(4, VersionDocument.text(assessment.description()));
-                    assessmentRows.setString(5, write(VersionDocument.nonNull(assessment.parts())));
-                    assessmentRows.addBatch();
-                }
-                for (var batch : List.of(lessons, questions, options, moduleRows, activityRows, placementRows, assessmentRows)) {
-                    batch.executeBatch();
-                }
-            }
-            try (var update = connection.prepareStatement("""
-                    update catalogue.track_versions set expected_competences = ?, success_criteria = ?, pass_percent = ?,
-                        review_minutes = ?, midterm_minutes = ?, final_minutes = ?, diagnostic_lesson_id = ?, updated_at = now()
-                    where id = ?
-                    """)) {
-                update.setArray(1, connection.createArrayOf("text", VersionDocument.nonNull(settings.expectedCompetences()).toArray()));
-                update.setString(2, VersionDocument.text(settings.successCriteria()));
-                update.setInt(3, settings.passPercent());
-                update.setInt(4, settings.reviewMinutes());
-                update.setInt(5, settings.midtermMinutes());
-                update.setInt(6, settings.finalMinutes());
-                update.setString(7, diagnosticLesson);
-                update.setObject(8, versionId);
-                update.executeUpdate();
-            }
+            save(connection, versionId, settings, diagnostic, modules, assessments);
             return null;
         });
     }
 
+    void save(Connection connection, UUID versionId, Settings settings, Diagnostic diagnostic, List<Module> modules,
+              List<Assessment> assessments) throws SQLException {
+        String levelId;
+        int number;
+        String kind;
+        try (var lock = connection.prepareStatement(
+                "select level_id, number, status, kind from catalogue.track_versions where id = ? for update")) {
+            lock.setObject(1, versionId);
+            try (var rows = lock.executeQuery()) {
+                if (!rows.next()) throw HttpError.notFound("Version introuvable.");
+                if (!"draft".equals(rows.getString("status"))) {
+                    throw HttpError.conflict("Cette version est publiée : créez un nouveau brouillon pour la modifier.");
+                }
+                levelId = rows.getString("level_id");
+                number = rows.getInt("number");
+                kind = rows.getString("kind");
+            }
+        }
+        for (String sql : List.of(
+                "delete from catalogue.version_assessments where version_id = ?",
+                "delete from catalogue.media_placements where version_id = ?",
+                "delete from catalogue.activities where version_id = ?",
+                "delete from catalogue.modules where version_id = ?",
+                "delete from catalogue.options where lesson_id in (select id from catalogue.lessons where version_id = ?)",
+                "delete from catalogue.questions where lesson_id in (select id from catalogue.lessons where version_id = ?)",
+                "update catalogue.track_versions set diagnostic_lesson_id = null where id = ?",
+                "delete from catalogue.lessons where version_id = ?")) {
+            try (var statement = connection.prepareStatement(sql)) {
+                statement.setObject(1, versionId);
+                statement.executeUpdate();
+            }
+        }
+        String prefix = lessonPrefix(levelId, kind, number);
+        String diagnosticLesson = diagnostic == null ? null : prefix + "diagnostic";
+        // Un niveau complet compte des milliers de lignes : chaque table est écrite en un lot (un aller-retour avec
+        // la base), dans l'ordre imposé par les clés étrangères.
+        try (var lessons = connection.prepareStatement("""
+                     insert into catalogue.lessons (id, level_id, title, description, transcript, media_ids, version_id)
+                     values (?, ?, ?, ?, ?, '{}', ?)
+                     """);
+             var questions = connection.prepareStatement("""
+                     insert into catalogue.questions (lesson_id, id, position, prompt, module_ref, type, explanation, spec)
+                     values (?, ?, ?, ?, ?, ?, ?, ?::jsonb)
+                     """);
+             var options = connection.prepareStatement("""
+                     insert into catalogue.options (lesson_id, question_id, id, position, label, correct, feedback)
+                     values (?, ?, ?, ?, ?, ?, ?)
+                     """);
+             var moduleRows = connection.prepareStatement("""
+                     insert into catalogue.modules (version_id, id, position, title, objective, prerequisites, vocabulary,
+                         practice)
+                     values (?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb)
+                     """);
+             var activityRows = connection.prepareStatement("""
+                     insert into catalogue.activities (version_id, id, module_id, position, kind, title,
+                         estimated_minutes, competences, lesson_id, mission, practice)
+                     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb)
+                     """);
+             var placementRows = connection.prepareStatement("""
+                     insert into catalogue.media_placements (version_id, activity_id, position, asset_id,
+                         asset_version, usage, alt, caption, transcript_visibility, decorative, question_id, option_id)
+                     values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                     """);
+             var assessmentRows = connection.prepareStatement("""
+                     insert into catalogue.version_assessments (version_id, kind, title, description, parts)
+                     values (?, ?, ?, ?, ?::jsonb)
+                     """)) {
+            if (diagnostic != null) {
+                addLesson(lessons, diagnosticLesson, levelId, versionId, diagnostic.title(), diagnostic.description(), "");
+                addQuestions(questions, options, diagnosticLesson, diagnostic.questions(), true);
+            }
+            int modulePosition = 0;
+            for (Module module : modules) {
+                moduleRows.setObject(1, versionId);
+                moduleRows.setString(2, module.id());
+                moduleRows.setInt(3, ++modulePosition);
+                moduleRows.setString(4, VersionDocument.text(module.title()));
+                moduleRows.setString(5, VersionDocument.text(module.objective()));
+                moduleRows.setArray(6, connection.createArrayOf("text", VersionDocument.nonNull(module.prerequisites()).toArray()));
+                moduleRows.setString(7, writeJson(vocabulary(module.vocabulary())));
+                moduleRows.setString(8, module.practice() == null ? null : writeJson(module.practice().normalized()));
+                moduleRows.addBatch();
+                int activityPosition = 0;
+                for (Activity activity : VersionDocument.nonNull(module.activities())) {
+                    String lessonId = null;
+                    boolean graded = "exercise".equals(activity.kind()) || "assessment".equals(activity.kind());
+                    boolean mission = "mission".equals(activity.kind());
+                    // Une mission a toujours sa leçon : la situation et la consigne lues par l'élève.
+                    if (activity.lesson() != null || graded || mission) {
+                        lessonId = prefix + activity.id();
+                        Lesson lesson = activity.lesson();
+                        addLesson(lessons, lessonId, levelId, versionId,
+                                lesson == null ? activity.title() : orPlaceholder(lesson.title(), activity.title()),
+                                lesson == null ? "" : VersionDocument.text(lesson.description()),
+                                lesson == null ? "" : VersionDocument.text(lesson.transcript()));
+                        if (graded) addQuestions(questions, options, lessonId, activity.questions(), false);
+                    }
+                    activityRows.setObject(1, versionId);
+                    activityRows.setString(2, activity.id());
+                    activityRows.setString(3, module.id());
+                    activityRows.setInt(4, ++activityPosition);
+                    activityRows.setString(5, activity.kind());
+                    activityRows.setString(6, VersionDocument.text(activity.title()));
+                    activityRows.setInt(7, activity.estimatedMinutes());
+                    activityRows.setArray(8, connection.createArrayOf("text", VersionDocument.nonNull(activity.competences()).toArray()));
+                    activityRows.setString(9, lessonId);
+                    activityRows.setString(10, mission && activity.mission() != null
+                            ? writeJson(activity.mission().normalized()) : null);
+                    activityRows.setString(11, activity.practice() == null ? null
+                            : writeJson(activity.practice().normalized()));
+                    activityRows.addBatch();
+                    int placementPosition = 0;
+                    for (Placement placement : VersionDocument.nonNull(activity.placements())) {
+                        placementRows.setObject(1, versionId);
+                        placementRows.setString(2, activity.id());
+                        placementRows.setInt(3, ++placementPosition);
+                        placementRows.setString(4, placement.assetId());
+                        placementRows.setInt(5, placement.assetVersion());
+                        placementRows.setString(6, placement.usage());
+                        placementRows.setString(7, placement.decorative() ? "" : VersionDocument.text(placement.alt()));
+                        placementRows.setString(8, blankToNull(placement.caption()));
+                        placementRows.setString(9, placement.transcriptVisibility());
+                        placementRows.setBoolean(10, placement.decorative());
+                        placementRows.setString(11, placement.questionId());
+                        placementRows.setString(12, placement.optionId());
+                        placementRows.addBatch();
+                    }
+                }
+            }
+            for (Assessment assessment : VersionDocument.nonNull(assessments)) {
+                assessmentRows.setObject(1, versionId);
+                assessmentRows.setString(2, assessment.kind());
+                assessmentRows.setString(3, VersionDocument.text(assessment.title()));
+                assessmentRows.setString(4, VersionDocument.text(assessment.description()));
+                assessmentRows.setString(5, write(VersionDocument.nonNull(assessment.parts())));
+                assessmentRows.addBatch();
+            }
+            for (var batch : List.of(lessons, questions, options, moduleRows, activityRows, placementRows, assessmentRows)) {
+                batch.executeBatch();
+            }
+        }
+        try (var update = connection.prepareStatement("""
+                update catalogue.track_versions set expected_competences = ?, success_criteria = ?, pass_percent = ?,
+                    review_minutes = ?, midterm_minutes = ?, final_minutes = ?, diagnostic_lesson_id = ?, updated_at = now()
+                where id = ?
+                """)) {
+            update.setArray(1, connection.createArrayOf("text", VersionDocument.nonNull(settings.expectedCompetences()).toArray()));
+            update.setString(2, VersionDocument.text(settings.successCriteria()));
+            update.setInt(3, settings.passPercent());
+            update.setInt(4, settings.reviewMinutes());
+            update.setInt(5, settings.midtermMinutes());
+            update.setInt(6, settings.finalMinutes());
+            update.setString(7, diagnosticLesson);
+            update.setObject(8, versionId);
+            update.executeUpdate();
+        }
+    }
+
     /**
-     * Publie un brouillon complet : la version publiée précédente du niveau est retirée des nouvelles attributions.
+     * Publie un brouillon complet : la version publiée précédente du même niveau et du même genre est retirée des
+     * nouvelles attributions. Seule la publication d'un cours rend le niveau « publié » ; une banque d'entraînement ou des
+     * modèles de certification accompagnent un cours publié (409 sinon) et ne touchent jamais au cours ni au niveau.
      * Les versions de médias référencées ont été publiées au préalable par Médias.
      */
     Published publish(UUID versionId, List<MediaRef> media) {
-        return transaction("publish version", connection -> {
-            String levelId;
-            try (var lock = connection.prepareStatement(
-                    "select level_id, status from catalogue.track_versions where id = ? for update")) {
-                lock.setObject(1, versionId);
-                try (var rows = lock.executeQuery()) {
-                    if (!rows.next()) throw HttpError.notFound("Version introuvable.");
-                    if (!"draft".equals(rows.getString("status"))) throw HttpError.conflict("Seul un brouillon se publie.");
-                    levelId = rows.getString("level_id");
+        return transaction("publish version", connection -> publish(connection, versionId, media));
+    }
+
+    Published publish(Connection connection, UUID versionId, List<MediaRef> media) throws SQLException {
+        String levelId;
+        String kind;
+        try (var lock = connection.prepareStatement(
+                "select level_id, status, kind from catalogue.track_versions where id = ? for update")) {
+            lock.setObject(1, versionId);
+            try (var rows = lock.executeQuery()) {
+                if (!rows.next()) throw HttpError.notFound("Version introuvable.");
+                if (!"draft".equals(rows.getString("status"))) throw HttpError.conflict("Seul un brouillon se publie.");
+                levelId = rows.getString("level_id");
+                kind = rows.getString("kind");
+            }
+        }
+        boolean course = VersionDocument.COURSE.equals(kind);
+        // Verrou du niveau : un retrait simultané du cours ne laisse pas une banque publiée sur un niveau sans cours.
+        try (var lock = connection.prepareStatement("select id from catalogue.levels where id = ? for update")) {
+            lock.setString(1, levelId);
+            lock.executeQuery().close();
+        }
+        if (!course) {
+            try (var query = connection.prepareStatement("""
+                    select 1 from catalogue.track_versions
+                    where level_id = ? and kind = 'course' and status = 'published'
+                    """)) {
+                query.setString(1, levelId);
+                try (var rows = query.executeQuery()) {
+                    if (!rows.next()) {
+                        throw HttpError.conflict("Publiez d’abord le cours de ce niveau : une banque d’exercices accompagne"
+                                + " un cours publié.");
+                    }
                 }
             }
-            try (var retire = connection.prepareStatement("""
-                    update catalogue.track_versions set status = 'retired', retired_at = now()
-                    where level_id = ? and status = 'published'
-                    """)) {
-                retire.setString(1, levelId);
-                retire.executeUpdate();
-            }
-            try (var publish = connection.prepareStatement("""
-                    update catalogue.track_versions set status = 'published', published_at = now(), updated_at = now()
-                    where id = ?
-                    """)) {
-                publish.setObject(1, versionId);
-                publish.executeUpdate();
-            }
+        }
+        try (var retire = connection.prepareStatement("""
+                update catalogue.track_versions set status = 'retired', retired_at = now()
+                where level_id = ? and kind = ? and status = 'published'
+                """)) {
+            retire.setString(1, levelId);
+            retire.setString(2, kind);
+            retire.executeUpdate();
+        }
+        try (var publish = connection.prepareStatement("""
+                update catalogue.track_versions set status = 'published', published_at = now(), updated_at = now()
+                where id = ?
+                """)) {
+            publish.setObject(1, versionId);
+            publish.executeUpdate();
+        }
+        if (course) {
             try (var level = connection.prepareStatement("update catalogue.levels set status = 'published' where id = ?")) {
                 level.setString(1, levelId);
                 level.executeUpdate();
             }
-            return new Published(summary(connection, versionId), media);
-        });
+        }
+        return new Published(summary(connection, versionId), media);
     }
 
     /**
      * Retire une version des nouvelles attributions ; les élèves inscrits gardent l'accès à leur version. Le niveau
-     * reflète sa disponibilité : sans autre version publiée, il repasse en brouillon (GET /levels ne le propose plus,
-     * GET /languages le marque non publié) jusqu'à la prochaine publication.
+     * reflète la disponibilité de son cours : au retrait d'un cours sans autre cours publié, il repasse en brouillon
+     * (GET /levels ne le propose plus, GET /languages le marque non publié) jusqu'à la prochaine publication. Retirer une
+     * banque ne change jamais le niveau.
      */
     VersionSummary retire(UUID versionId) {
-        return transaction("retire version", connection -> {
-            String levelId;
-            try (var update = connection.prepareStatement("""
-                    update catalogue.track_versions set status = 'retired', retired_at = now()
-                    where id = ? and status = 'published'
-                    returning level_id
-                    """)) {
-                update.setObject(1, versionId);
-                try (var rows = update.executeQuery()) {
-                    if (!rows.next()) throw HttpError.conflict("Seule une version publiée peut être retirée.");
-                    levelId = rows.getString("level_id");
-                }
+        return transaction("retire version", connection -> retire(connection, versionId));
+    }
+
+    VersionSummary retire(Connection connection, UUID versionId) throws SQLException {
+        String levelId;
+        String kind;
+        try (var update = connection.prepareStatement("""
+                update catalogue.track_versions set status = 'retired', retired_at = now()
+                where id = ? and status = 'published'
+                returning level_id, kind
+                """)) {
+            update.setObject(1, versionId);
+            try (var rows = update.executeQuery()) {
+                if (!rows.next()) throw HttpError.conflict("Seule une version publiée peut être retirée.");
+                levelId = rows.getString("level_id");
+                kind = rows.getString("kind");
             }
+        }
+        if (VersionDocument.COURSE.equals(kind)) {
             try (var level = connection.prepareStatement("""
                     update catalogue.levels l set status = 'draft'
                     where l.id = ? and l.status = 'published'
-                      and not exists (select 1 from catalogue.track_versions v where v.level_id = l.id and v.status = 'published')
+                      and not exists (select 1 from catalogue.track_versions v
+                                      where v.level_id = l.id and v.kind = 'course' and v.status = 'published')
                     """)) {
                 level.setString(1, levelId);
                 level.executeUpdate();
             }
-            return summary(connection, versionId);
-        });
+        }
+        return summary(connection, versionId);
     }
 
     private List<Part> parts(String value) throws SQLException {
@@ -639,7 +750,7 @@ class AuthoringStore {
 
     private VersionSummary summary(Connection connection, UUID versionId) throws SQLException {
         try (var query = connection.prepareStatement("""
-                select id, number, status, published_at, retired_at, updated_at from catalogue.track_versions where id = ?
+                select id, number, status, published_at, retired_at, updated_at, kind from catalogue.track_versions where id = ?
                 """)) {
             query.setObject(1, versionId);
             try (var rows = query.executeQuery()) {
@@ -652,7 +763,7 @@ class AuthoringStore {
     private static VersionSummary summary(java.sql.ResultSet rows) throws SQLException {
         return new VersionSummary(rows.getObject("id", UUID.class), rows.getInt("number"), rows.getString("status"),
                 text(rows.getObject("published_at", OffsetDateTime.class)), text(rows.getObject("retired_at", OffsetDateTime.class)),
-                text(rows.getObject("updated_at", OffsetDateTime.class)));
+                text(rows.getObject("updated_at", OffsetDateTime.class)), rows.getString("kind"));
     }
 
     private static String orPlaceholder(String value, String fallback) {

@@ -34,7 +34,8 @@ class PracticeRulesTest {
              'parts':[
               {'id':'lecture','competence':'lecture','mode':'closed','title':'Lire','instructions':'Lisez.','criteria':[],
                'placements':[],'questions':[
-                {'id':'q1','prompt':'Wie heißt er ?','moduleRef':'hallo','options':[{'id':'a','label':'Tom','correct':true},{'id':'b','label':'Max','correct':false}]},
+                {'id':'q1','type':'choice','prompt':'Wie heißt er ?','moduleRef':'hallo','explanation':'Er sagt : Ich heiße Tom.',
+                 'options':[{'id':'a','label':'Tom','correct':true},{'id':'b','label':'Max','correct':false,'feedback':'Max est son frère.'}]},
                 {'id':'q2','prompt':'Wo wohnt sie ?','moduleRef':null,'options':[{'id':'a','label':'Berlin','correct':false},{'id':'b','label':'Wien','correct':true}]}]},
               {'id':'ecoute','competence':'ecoute','mode':'closed','title':'Écouter','instructions':'Écoutez.','criteria':[],
                'placements':[{'assetId':'a1-bilan-ecoute','assetVersion':2,'usage':'audio','alt':'Dialogue','caption':null,
@@ -112,6 +113,11 @@ class PracticeRulesTest {
         assertFalse(hasField(view.path("definition"), "moduleRef"));
         assertEquals("practice", view.path("mode").asText());
         assertTrue(view.path("result").isNull());
+        assertTrue(view.has("review") && view.path("review").isNull(), "aucun corrigé tant que l'entraînement est en cours");
+        assertFalse(hasField(view, "expected"), "aucune réponse attendue avant la remise");
+        assertFalse(hasField(view, "explanation"), "aucune explication avant la remise");
+        assertFalse(hasField(view, "feedback"), "aucun retour de choix avant la remise");
+        assertFalse(view.toString().contains("Ich heiße Tom") || view.toString().contains("frère"), view.toString());
         assertTrue(view.path("nextAttemptAt").isNull());
         assertTrue(view.path("submittedAt").isNull(), "null explicite, jamais de champ absent");
         assertEquals("https://media/son", view.path("media").path("a1-bilan-ecoute@2").asText());
@@ -133,13 +139,72 @@ class PracticeRulesTest {
         PracticeRules.Scored scored = PracticeRules.score(MIDTERM, open.answers());
         PracticeStore.Attempt submitted = attempt("submitted", open.answers(), PracticeRules.scoresNode(JSON, scored), NOW);
         JsonNode done = JSON.valueToTree(PracticeRules.view(JSON, submitted, Map.of()));
-        assertFalse(hasBooleanField(done, "correct"), "Le résultat ne donne que des totaux par partie et par compétence");
+        assertFalse(hasBooleanField(done, "correct"), "Le corrigé dit juste ou faux par statut, jamais par le champ correct");
+        assertFalse(hasField(done.path("definition"), "explanation"), "La définition reste sans corrigé : il est dans review");
         assertEquals(0, done.path("result").path("parts").path("lecture").path("correct").asInt());
         assertEquals(2, done.path("result").path("parts").path("lecture").path("total").asInt());
         assertEquals(0, done.path("result").path("percent").asInt());
         assertFalse(done.path("result").path("passed").asBoolean());
         assertEquals(NOW.plusHours(12).toString(), done.path("nextAttemptAt").asText());
         assertEquals("b", done.path("answers").path("lecture").path("q1").asText(), "Seules les réponses de l'élève sont rendues");
+    }
+
+    private static final java.util.List<String> CHOICE_REVIEW = java.util.List.of("id", "type", "prompt", "status", "given",
+            "expected", "explanation", "feedback", "notices", "detail");
+
+    private static java.util.List<String> names(JsonNode node) {
+        java.util.List<String> names = new java.util.ArrayList<>();
+        node.fieldNames().forEachRemaining(names::add);
+        return names;
+    }
+
+    @Test
+    void leCorrigéArriveAprèsLaRemiseQuestionParQuestion() {
+        JsonNode answers = json("{'lecture':{'q1':'b'},'ecoute':{'q1':'b','q2':'a'}}");
+        PracticeRules.Scored scored = PracticeRules.score(MIDTERM, answers);
+        PracticeStore.Attempt submitted = attempt("submitted", answers, PracticeRules.scoresNode(JSON, scored), NOW);
+        JsonNode review = JSON.valueToTree(PracticeRules.view(JSON, submitted, Map.of())).path("review");
+
+        assertEquals(java.util.List.of("lecture", "ecoute"), names(review), "une entrée par partie fermée, ni écrit ni oral");
+        JsonNode wrong = review.path("lecture").get(0);
+        assertEquals(CHOICE_REVIEW, names(wrong), "forme « choice » de QuestionReview des exercices");
+        assertEquals("q1", wrong.path("id").asText());
+        assertEquals("choice", wrong.path("type").asText());
+        assertEquals("Wie heißt er ?", wrong.path("prompt").asText());
+        assertEquals("incorrect", wrong.path("status").asText());
+        assertEquals("{\"choice\":\"b\",\"label\":\"Max\"}", wrong.path("given").toString());
+        assertEquals("{\"optionId\":\"a\",\"label\":\"Tom\"}", wrong.path("expected").toString());
+        assertEquals("Er sagt : Ich heiße Tom.", wrong.path("explanation").asText());
+        assertEquals("Max est son frère.", wrong.path("feedback").asText(), "retour de l'option choisie");
+        assertTrue(wrong.path("notices").isArray() && wrong.path("notices").isEmpty());
+        assertTrue(wrong.has("detail") && wrong.path("detail").isNull());
+
+        JsonNode missing = review.path("lecture").get(1);
+        assertEquals(CHOICE_REVIEW, names(missing), "même forme sans réponse");
+        assertEquals("q2", missing.path("id").asText(), "questions dans l'ordre de la définition");
+        assertTrue(missing.has("given") && missing.path("given").isNull(), "sans réponse : given = null");
+        assertEquals("incorrect", missing.path("status").asText());
+        assertEquals("b", missing.path("expected").path("optionId").asText());
+        assertEquals("Wien", missing.path("expected").path("label").asText());
+        assertTrue(missing.path("explanation").isNull(), "pas d'explication rédigée : null");
+        assertTrue(missing.path("feedback").isNull());
+
+        assertEquals("correct", review.path("ecoute").get(0).path("status").asText());
+        assertEquals("correct", review.path("ecoute").get(1).path("status").asText());
+        assertEquals(2, review.path("ecoute").size());
+        assertEquals(new PracticeResource.PartScore(0, 2), scored.parts().get("lecture"), "le corrigé suit le score");
+
+        JsonNode none = PracticeRules.review(JSON, MIDTERM, null);
+        assertEquals(2, none.path("lecture").size(), "remise sans aucune réponse : toutes les questions sont corrigées");
+        assertTrue(none.path("ecoute").get(1).path("given").isNull());
+    }
+
+    @Test
+    void unChoixInconnuDansLaRemiseVautSansRéponse() {
+        JsonNode review = PracticeRules.review(JSON, MIDTERM, json("{'lecture':{'q1':'z','q2':''}}"));
+        assertTrue(review.path("lecture").get(0).path("given").isNull());
+        assertTrue(review.path("lecture").get(1).path("given").isNull());
+        assertEquals("incorrect", review.path("lecture").get(0).path("status").asText());
     }
 
     @Test

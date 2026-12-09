@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, BookOpen, CalendarClock, Check, ClipboardCheck, Flag, PencilLine, RotateCcw, Target, Trophy,
@@ -14,6 +14,8 @@ import { MediaSequence, Transcript } from './study-media';
 import { activityPlacements, ExerciseActivity } from './study-exercise';
 import { LexiconButton } from './study-lexicon';
 import { MissionActivity } from './study-mission';
+import { QuestionAnchorsProvider, QuestionModeButton } from '../exchanges/QuestionAnchors';
+import { ReviewCardsStep } from '../cards/ReviewCardsStep';
 import './learner-session.css';
 
 export { MediaPlacement } from './study-media';
@@ -27,6 +29,8 @@ export interface ActivitySummary { id: string; kind: string; title: string; esti
 export interface SessionSummary {
   id: string;
   position: number;
+  /** Module de la séance (révision de module : cartes du jour de ce module). */
+  moduleId?: string | null;
   title: string;
   dueAt: string;
   status: SessionStatus;
@@ -139,15 +143,17 @@ function ReviewItems({ items }: { items: ReviewItem[] }) {
   );
 }
 
-export function LessonActivity({ activity, onRenew, onComplete, busy, preview = false }: {
-  activity: ActivityDetail; onRenew: () => void; onComplete: () => void; busy: boolean; preview?: boolean;
+/** `intro` : première étape facultative (révision de module : les cartes du jour). */
+export function LessonActivity({ activity, onRenew, onComplete, busy, preview = false, intro }: {
+  activity: ActivityDetail; onRenew: () => void; onComplete: () => void; busy: boolean; preview?: boolean; intro?: ReactNode;
 }) {
   const review = activity.kind === 'review';
   return (
     <div className="study-body">
+      {intro}
       <MediaSequence placements={activityPlacements(activity)} onRenew={onRenew}
         after={activity.transcript ? <Transcript text={activity.transcript} /> : undefined} />
-      {activity.lesson?.description && <LessonContent text={activity.lesson.description} />}
+      {activity.lesson?.description && <LessonContent text={activity.lesson.description} anchors />}
       {review && activity.reviewItems && activity.reviewItems.length > 0 && <ReviewItems items={activity.reviewItems} />}
       <div className={`study-finish${activity.status === 'completed' ? ' is-done' : ''}`}>
         {activity.status === 'completed' ? (
@@ -577,7 +583,13 @@ function ActivityView({ activity, index, total, detail, grades, token, busy, onR
 }) {
   const grade = activity.attemptId ? grades.find((item) => item.id === activity.attemptId) ?? null : null;
   const { icon: Icon, label } = activityKind(activity.kind);
+  // Questions sur le cours (EVO-013) : activité du catalogue (identifiant stable) ; la révision et les évaluations n'en ont pas.
+  const anchored = activity.contentVersionId && activity.contentActivityId && activity.kind !== 'assessment'
+    ? { trackVersionId: activity.contentVersionId, activityId: activity.contentActivityId, title: activity.title } : null;
+  // Révision de module : première étape « Cartes du jour » (EVO-047), ignorable ; la révision se termine comme avant.
+  const cards = activity.kind === 'review' ? <ReviewCardsStep token={token} sessionId={detail.session.id} moduleId={detail.session.moduleId ?? null} /> : undefined;
   return (
+    <QuestionAnchorsProvider token={token} activity={anchored} context="session" sessionId={detail.session.id}>
     <article className="study-activity" aria-labelledby={`activity-${activity.id}`}>
       <header className="study-activity-head">
         <span className={`study-kind is-${activity.kind}`} aria-hidden="true"><Icon size={22} /></span>
@@ -586,11 +598,12 @@ function ActivityView({ activity, index, total, detail, grades, token, busy, onR
           <h2 id={`activity-${activity.id}`} tabIndex={-1} data-study-focus>{activity.title}</h2>
         </div>
         {activity.status === 'completed' && <span className="study-activity-done"><Badge tone="green"><Check size={13} strokeWidth={3} aria-hidden="true" /> Terminée</Badge></span>}
+        {anchored && <span className="study-activity-ask"><QuestionModeButton /></span>}
       </header>
       {activity.kind === 'mission'
         ? <MissionActivity activity={activity} token={token} sessionId={detail.session.id} onSubmitted={onMissionSubmitted} onRenew={onRenew} />
         : activity.kind === 'lesson' || activity.kind === 'review' || !(activity.kind in activityKinds)
-        ? <LessonActivity activity={activity} onRenew={onRenew} busy={busy} onComplete={onComplete} />
+        ? <LessonActivity activity={activity} onRenew={onRenew} busy={busy} onComplete={onComplete} intro={cards} />
         : activity.kind === 'assessment' && activity.questions.length === 0
           ? (
             <div className="study-body">
@@ -601,6 +614,7 @@ function ActivityView({ activity, index, total, detail, grades, token, busy, onR
           : <ExerciseActivity activity={activity} sessionId={detail.session.id} token={token} grade={grade} onRenew={onRenew}
               onSaveState={onSaveState} onGraded={onGraded} />}
     </article>
+    </QuestionAnchorsProvider>
   );
 }
 

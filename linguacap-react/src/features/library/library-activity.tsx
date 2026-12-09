@@ -2,10 +2,12 @@
  * Lecteur d'une activité de la bibliothèque (/espace/bibliotheque/:versionId/:activityId) : mêmes composants que la
  * séance (LessonActivity, ExerciseActivity sans séance, MissionActivity), sommaire du module et passage à l'activité
  * suivante. Un exercice remis affiche son corrigé ; « Refaire l’exercice » ouvre une nouvelle manche.
+ * `LibraryReader` est partagé avec l'espace exercices (`context="practice"`, lot F2) : même lecteur, sans le sommaire ni le
+ * passage d'une activité à l'autre de la bibliothèque. L'élève peut y poser une question sur un élément (EVO-013).
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Check, Flag, LibraryBig, PencilLine, RotateCcw, Target } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, Dumbbell, Flag, LibraryBig, PencilLine, RotateCcw, Target } from 'lucide-react';
 import { Badge } from '../../components/ui';
 import { Callout, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
@@ -14,6 +16,7 @@ import { activityKindLabels, type ActivityKind } from '../../integration/v4';
 import { ExerciseActivity, LessonActivity, MissionActivity, type ActivityDetail, type Grade } from '../pilot/LearnerSession';
 import { errorText } from '../onboarding/onboarding-kit';
 import { activityHref, scorePercent } from './LibraryPage';
+import { QuestionAnchorsProvider, QuestionModeButton } from '../exchanges/QuestionAnchors';
 import '../pilot/learner-session.css';
 import './library.css';
 
@@ -25,8 +28,16 @@ export function LibraryActivityPage({ token }: { token: string }) {
   return <LibraryReader key={`${versionId}/${activityId}`} token={token} versionId={versionId} activityId={activityId} />;
 }
 
-function LibraryReader({ token, versionId, activityId }: { token: string; versionId: string; activityId: string }) {
+/**
+ * Lecteur d'une activité publiée. `context` : `library` (bibliothèque : sommaire du module, activité précédente et
+ * suivante) ou `practice` (espace exercices : le lecteur seul, retour vers `backTo`).
+ */
+export function LibraryReader({ token, versionId, activityId, context = 'library', backTo }: {
+  token: string; versionId: string; activityId: string; context?: 'library' | 'practice'; backTo?: { href: string; label: string };
+}) {
   const navigate = useNavigate();
+  const practice = context === 'practice';
+  const back = backTo ?? (practice ? { href: '/espace/exercices', label: 'Exercices' } : null);
   const toast = useToast();
   const [activity, setActivity] = useState<LibraryActivity | null>(null);
   const [library, setLibrary] = useState<Library | null>(null);
@@ -49,10 +60,11 @@ function LibraryReader({ token, versionId, activityId }: { token: string; versio
 
   // Bibliothèque relue après chaque remise : dernier score et marque « À revoir » à jour dans le sommaire.
   useEffect(() => {
+    if (practice) return;
     let active = true;
     requestApi<Library>('/learning/library', token).then((view) => { if (active) setLibrary(view); }).catch(() => undefined);
     return () => { active = false; };
-  }, [token, libraryReload]);
+  }, [token, libraryReload, practice]);
 
   // Les adresses des supports sont temporaires : relire l'activité les renouvelle.
   const renew = useCallback(() => setReload((value) => value + 1), []);
@@ -63,19 +75,20 @@ function LibraryReader({ token, versionId, activityId }: { token: string; versio
   const previous = module && index > 0 ? module.activities[index - 1] : undefined;
   const next = module && index >= 0 ? module.activities[index + 1] : undefined;
   const item = module?.activities[index];
-  const back = `/espace/bibliotheque?niveau=${activity?.levelCode ?? level?.levelCode ?? ''}${activity?.moduleId ? `&module=${encodeURIComponent(activity.moduleId)}` : ''}`;
+  const backHref = back?.href ?? `/espace/bibliotheque?niveau=${activity?.levelCode ?? level?.levelCode ?? ''}${activity?.moduleId ? `&module=${encodeURIComponent(activity.moduleId)}` : ''}`;
+  const backLabel = back?.label ?? 'Bibliothèque';
 
   if (!activity) {
     return (
-      <div className="study lib-reader">
-        <Link className="study-back" to="/espace/bibliotheque"><ArrowLeft size={16} aria-hidden="true" /> Bibliothèque</Link>
+      <div className={`study lib-reader${practice ? ' is-practice' : ''}`}>
+        <Link className="study-back" to={back?.href ?? '/espace/bibliotheque'}><ArrowLeft size={16} aria-hidden="true" /> {backLabel}</Link>
         {failure ? (
           <section className="study-error" aria-labelledby="lib-error-title">
             <h1 id="lib-error-title">Activité indisponible</h1>
             <p className="inline-message warning" role="alert">{failure}</p>
             <div className="study-error-actions">
               <button className="btn btn-primary" type="button" onClick={renew}>Réessayer</button>
-              <Link className="btn btn-outline" to="/espace/bibliotheque">Retour à la bibliothèque</Link>
+              <Link className="btn btn-outline" to={back?.href ?? '/espace/bibliotheque'}>{practice ? 'Retour aux exercices' : 'Retour à la bibliothèque'}</Link>
             </div>
           </section>
         ) : <><SkeletonCard lines={2} label="Chargement de l’activité…" /><div className="study-layout"><SkeletonCard lines={4} /><SkeletonCard lines={8} /></div></>}
@@ -106,14 +119,17 @@ function LibraryReader({ token, versionId, activityId }: { token: string; versio
   }
 
   return (
-    <div className="study lib-reader lc-enter">
+    <QuestionAnchorsProvider token={token} context={context}
+      activity={{ trackVersionId: activity.trackVersionId, activityId: activity.id, title: activity.title }}>
+    <div className={`study lib-reader lc-enter${practice ? ' is-practice' : ''}`}>
       <header className="study-head">
-        <Link className="study-back" to={back}><ArrowLeft size={16} aria-hidden="true" /> Bibliothèque</Link>
+        <Link className="study-back" to={backHref}><ArrowLeft size={16} aria-hidden="true" /> {backLabel}</Link>
         <div className="study-head-row">
           <div className="study-head-text">
             <div className="study-head-tags">
               <Badge tone="blue">{activity.levelCode}</Badge>
-              <Badge tone="violet"><LibraryBig size={12} aria-hidden="true" /> Accès libre</Badge>
+              {practice ? <Badge tone="violet"><Dumbbell size={12} aria-hidden="true" /> Entraînement</Badge>
+                : <Badge tone="violet"><LibraryBig size={12} aria-hidden="true" /> Accès libre</Badge>}
               {last && <Badge tone={scorePercent(last) >= 70 ? 'green' : 'amber'}>Dernier score {last.correct}/{last.total}</Badge>}
               {toReview && <Badge tone="violet"><Flag size={12} aria-hidden="true" /> À revoir</Badge>}
             </div>
@@ -144,7 +160,7 @@ function LibraryReader({ token, versionId, activityId }: { token: string; versio
               })}
             </ol>
           </nav>
-        ) : <div className="lib-rail-placeholder" aria-hidden="true" />}
+        ) : practice ? null : <div className="lib-rail-placeholder" aria-hidden="true" />}
 
         <div className="study-stage">
           <article className="study-activity" aria-labelledby="library-activity-title">
@@ -155,6 +171,7 @@ function LibraryReader({ token, versionId, activityId }: { token: string; versio
                 {activity.competences.length > 0 && <p className="lib-reader-skills">Compétences : {activity.competences.map((name) => competenceLabels[name] ?? name).join(' · ')}</p>}
               </div>
               {detail.status === 'completed' && <span className="study-activity-done"><Badge tone="green"><Check size={13} strokeWidth={3} aria-hidden="true" /> Terminée</Badge></span>}
+              <span className="study-activity-ask"><QuestionModeButton /></span>
             </header>
             {mission ? (
               <MissionActivity activity={detail} token={token} onRenew={renew}
@@ -178,18 +195,19 @@ function LibraryReader({ token, versionId, activityId }: { token: string; versio
               </div>
             )}
           </article>
-          {!module && library && <Callout tone="info">Cette activité ne figure plus dans la bibliothèque de votre langue.</Callout>}
-          <nav className="study-pager" aria-label="Changer d’activité">
+          {!module && library && !practice && <Callout tone="info">Cette activité ne figure plus dans la bibliothèque de votre langue.</Callout>}
+          {!practice && <nav className="study-pager" aria-label="Changer d’activité">
             {previous && level
               ? <Link className="btn btn-ghost" to={activityHref(level, previous)}><ArrowLeft size={18} aria-hidden="true" /> Précédent</Link>
               : <span />}
             {module && <span className="study-pager-count" aria-hidden="true">{index + 1} / {module.activities.length}</span>}
             {next && level
               ? <Link className={`btn ${detail.status === 'completed' ? 'btn-primary' : 'btn-outline'}`} to={activityHref(level, next)}>Suivant <ArrowRight size={18} aria-hidden="true" /></Link>
-              : <Link className="btn btn-outline" to={back}>Retour au module</Link>}
-          </nav>
+              : <Link className="btn btn-outline" to={backHref}>Retour au module</Link>}
+          </nav>}
         </div>
       </div>
     </div>
+    </QuestionAnchorsProvider>
   );
 }

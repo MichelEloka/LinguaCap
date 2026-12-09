@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { createClient, type Session } from '@supabase/supabase-js';
 import { apiBase, isApiMode, supabaseKey, supabaseUrl } from '../app/config';
+import { forgetAvatarPhotos, rememberAvatarPhotos } from '../design/kit';
+import { mockAuthAccounts, mockAuthEmail, mockPassword, resetMockAuthAccounts, saveMockAuthAccount } from './mock-auth';
 import { levelCodes, type CurrentProfileV2, type LevelCode, type TeacherProfile } from './v2';
 
 /**
@@ -38,37 +40,85 @@ function mockRoleFromEmail(email: string): (typeof mockRoles)[number] {
   return 'eleve-autonome';
 }
 
-/** Session Supabase simulée : jeton « mock-<rôle> », lu par le simulateur pour retrouver le compte. */
-function createMockAuth(): AuthClient {
+const mockAuthError = (code: string, message: string, status = 400) => ({ name: 'AuthApiError', code, message, status });
+
+/**
+ * Session Supabase simulée : jeton « mock-<rôle> », lu par le simulateur pour retrouver le compte. Comptes Auth (adresses,
+ * mots de passe) : mock-auth.ts, sans dépendance, pour que mock-api.ts reste constructible hors de l'application.
+ * Profil (EVO-015) : `updateUser({ email })` met l'adresse en attente (`new_email`) jusqu'à la visite du lien de retour
+ * simulé `/espace/profil?adresse=confirmee` (les deux confirmations à la fois ; Supabase, lui, revient sur `/espace/profil`) ; `updateUser({ password })` applique la règle du
+ * projet (10 caractères, lettres et chiffres). `detached` : client sans session propre, pour vérifier le mot de passe
+ * actuel (voir createReauthClient).
+ */
+function createMockAuth(detached = false): AuthClient {
   const listeners = new Set<(event: string, session: Session | null) => void>();
-  const asked = new URLSearchParams(window.location.search).get('as');
-  if (asked && (mockRoles as readonly string[]).includes(asked)) {
+  const params = new URLSearchParams(window.location.search);
+  // `?reset` repart des données initiales du simulateur : adresses et mots de passe changés compris.
+  if (!detached && params.has('reset')) resetMockAuthAccounts();
+  const asked = params.get('as');
+  if (!detached && asked && (mockRoles as readonly string[]).includes(asked)) {
     window.sessionStorage.setItem(mockRoleKey, asked);
     window.sessionStorage.removeItem(mockSignedOutKey);
   }
   const sessionOf = (role: string | null): Session | null => (role ? {
     access_token: `mock-${role}`, refresh_token: 'simulateur', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600,
-    token_type: 'bearer', user: { id: role, aud: 'authenticated', role: 'authenticated', email: `${role}@simulateur.linguacap`,
+    token_type: 'bearer', user: { id: role, aud: 'authenticated', role: 'authenticated', email: mockAuthEmail(role),
+      ...(mockAuthAccounts()[role]?.newEmail ? { new_email: mockAuthAccounts()[role]?.newEmail } : {}),
       app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() },
   } as Session : null);
   const signedOut = window.sessionStorage.getItem(mockSignedOutKey) === '1';
-  let session = sessionOf(signedOut ? null : window.sessionStorage.getItem(mockRoleKey) ?? 'eleve-autonome');
+  const activeRole = () => window.sessionStorage.getItem(mockRoleKey);
+  let session = detached ? null : sessionOf(signedOut ? null : activeRole() ?? 'eleve-autonome');
   const emit = (event: string) => listeners.forEach((listener) => listener(event, session));
+  const role = () => (session ? session.access_token.slice(5) : null);
+  /** Lien de retour visité : les deux confirmations sont faites, l'adresse change. */
+  const confirmPendingEmail = () => {
+    const current = role();
+    const account = current ? mockAuthAccounts()[current] : undefined;
+    if (!current || !account?.newEmail || new URLSearchParams(window.location.search).get('adresse') !== 'confirmee') return;
+    saveMockAuthAccount(current, { ...account, email: account.newEmail, newEmail: undefined });
+    session = sessionOf(current);
+    emit('USER_UPDATED');
+  };
+  const takenEmails = (except: string) => mockRoles.filter((item) => item !== except).map(mockAuthEmail);
   const auth = {
     onAuthStateChange(listener: (event: string, current: Session | null) => void) {
       listeners.add(listener);
       setTimeout(() => listener('INITIAL_SESSION', session), 0);
       return { data: { subscription: { unsubscribe: () => listeners.delete(listener) } } };
     },
-    async signInWithPassword({ email }: { email: string; password: string }) {
-      const role = mockRoleFromEmail(email);
-      window.sessionStorage.setItem(mockRoleKey, role);
+    async getSession() { return { data: { session }, error: null }; },
+    async getUser() {
+      confirmPendingEmail();
+      return session ? { data: { user: session.user }, error: null } : { data: { user: null }, error: mockAuthError('session_not_found', 'Auth session missing!', 401) };
+    },
+    async refreshSession() {
+      confirmPendingEmail();
+      return { data: { session, user: session?.user ?? null }, error: null };
+    },
+    async signInWithPassword({ email, password }: { email: string; password: string }) {
+      if (detached) {
+        // Vérification du mot de passe actuel : seule l'adresse du compte connecté, avec son mot de passe, est acceptée.
+        const current = activeRole();
+        const account = current ? mockAuthAccounts()[current] : undefined;
+        if (!current || email.trim().toLowerCase() !== mockAuthEmail(current) || password !== (account?.password ?? mockPassword)) {
+          return { data: { session: null, user: null }, error: mockAuthError('invalid_credentials', 'Invalid login credentials') };
+        }
+        session = sessionOf(current);
+        return { data: { session, user: session?.user ?? null }, error: null };
+      }
+      const chosen = mockRoleFromEmail(email);
+      window.sessionStorage.setItem(mockRoleKey, chosen);
       window.sessionStorage.removeItem(mockSignedOutKey);
-      session = sessionOf(role);
+      session = sessionOf(chosen);
       emit('SIGNED_IN');
       return { data: { session, user: session?.user ?? null }, error: null };
     },
-    async signOut() {
+    async signOut(options?: { scope?: 'global' | 'local' | 'others' }) {
+      if (detached || options?.scope === 'others') {
+        if (detached) session = null;
+        return { error: null };
+      }
       window.sessionStorage.removeItem(mockRoleKey);
       window.sessionStorage.setItem(mockSignedOutKey, '1');
       session = null;
@@ -76,12 +126,60 @@ function createMockAuth(): AuthClient {
       return { error: null };
     },
     async resetPasswordForEmail() { return { data: {}, error: null }; },
-    async updateUser() { return { data: { user: session?.user ?? null }, error: null }; },
+    async reauthenticate() { return { data: { user: session?.user ?? null, session }, error: null }; },
+    async updateUser(attributes: { email?: string; password?: string; nonce?: string } = {}) {
+      const current = role();
+      if (!current) return { data: { user: null }, error: mockAuthError('session_not_found', 'Auth session missing!', 401) };
+      const account = mockAuthAccounts()[current] ?? {};
+      if (typeof attributes.email === 'string') {
+        const email = attributes.email.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          return { data: { user: null }, error: mockAuthError('email_address_invalid', 'Unable to validate email address: invalid format') };
+        }
+        if (takenEmails(current).includes(email)) {
+          return { data: { user: null }, error: mockAuthError('email_exists', 'A user with this email address has already been registered', 422) };
+        }
+        saveMockAuthAccount(current, { ...account, newEmail: email === mockAuthEmail(current) ? undefined : email });
+      }
+      if (typeof attributes.password === 'string') {
+        const password = attributes.password;
+        if (password.length < 10 || !/\p{L}/u.test(password) || !/\d/.test(password)) {
+          return { data: { user: null }, error: mockAuthError('weak_password', 'Password should be at least 10 characters and contain letters and digits.', 422) };
+        }
+        if (password === (account.password ?? mockPassword)) {
+          return { data: { user: null }, error: mockAuthError('same_password', 'New password should be different from the old password.', 422) };
+        }
+        saveMockAuthAccount(current, { ...(mockAuthAccounts()[current] ?? {}), password });
+      }
+      session = sessionOf(current);
+      if (!detached) emit('USER_UPDATED');
+      return { data: { user: session?.user ?? null }, error: null };
+    },
   };
   return { auth } as unknown as AuthClient;
 }
 
 export const supabase = createAuthClient();
+
+/**
+ * Client Auth sans persistance ni rafraîchissement, pour vérifier le mot de passe actuel et le changer (page profil) sans
+ * toucher à la session de l'espace : une nouvelle connexion du client principal rechargerait l'espace entier. Sa session,
+ * toute récente, satisfait aussi `secure_password_change` ; la page la ferme aussitôt (signOut, portée locale).
+ */
+export function createReauthClient(): AuthClient | null {
+  if (isMockMode) return createMockAuth(true);
+  if (!isApiMode || !supabaseUrl || !supabaseKey) return null;
+  try {
+    return createClient(supabaseUrl, supabaseKey, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'linguacap-verification' },
+    });
+  } catch {
+    return null;
+  }
+}
+
+// Les photos connues d'une session ne survivent pas à la déconnexion (un autre compte peut se connecter ensuite).
+supabase?.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') forgetAvatarPhotos(); });
 
 /** Rôles des comptes réels. staff : membre de l'équipe (« Équipe »), sans élèves. */
 export type AccountRole = 'learner' | 'teacher' | 'admin' | 'staff';
@@ -96,6 +194,15 @@ export interface Profile {
   languageId?: string | null;
   teacherId?: string | null;
   teacherProfile?: TeacherProfile | null;
+  /**
+   * Profil modifiable (EVO-015, contrat 1.14.0) : adresse vérifiée (copie d'Identités, null si inconnue), présentation
+   * (vide par défaut ; unique pour un professeur, celle de sa carte), photo (identifiant et adresse publique, ou null).
+   * Absents d'une passerelle antérieure : null et chaîne vide.
+   */
+  email?: string | null;
+  bio?: string;
+  photoId?: string | null;
+  photoUrl?: string | null;
 }
 
 /** Profil v2 (GET /me, PUT /me/language, PUT /me/teacher-profile) : les champs de l'incrément valent null s'ils manquent. */
@@ -122,7 +229,7 @@ export async function requestApi<T = unknown>(
 ): Promise<T> {
   if (isMockMode) {
     const { mockRequest } = await import('./mock-api');
-    return mockRequest<T>(path, token, options);
+    return rememberPeople(await mockRequest<T>(path, token, options));
   }
   // Une suppression part sans corps (sauf corps fourni) ; les autres écritures envoient toujours un objet JSON.
   const hasBody = Boolean(options) && (options?.method !== 'DELETE' || options.body !== undefined);
@@ -147,14 +254,72 @@ export async function requestApi<T = unknown>(
     const details: unknown = isJson ? await response.json().catch(() => null) : null;
     const message = typeof details === 'object' && details !== null &&
       'message' in details && typeof details.message === 'string' ? details.message : '';
-    throw new Error(message || `La passerelle API a répondu avec le statut HTTP ${response.status}.`);
+    // Le statut accompagne le message : un écran peut nuancer son texte (409, 422…) sans analyser la phrase.
+    throw Object.assign(new Error(message || `La passerelle API a répondu avec le statut HTTP ${response.status}.`), { status: response.status });
   }
   // Suppression sans contenu (204) : rien à lire.
   if (response.status === 204) return undefined as T;
   if (!isJson) {
     throw new Error('La route est accessible, mais elle ne renvoie pas le contrat JSON attendu.');
   }
-  return response.json();
+  return rememberPeople(await response.json() as T);
+}
+
+/**
+ * Adresse de photo acceptée pour un avatar : Storage public (https), pile locale (http://127.0.0.1) ou image en ligne du
+ * simulateur ; toute autre valeur est ignorée (initiales).
+ */
+export function safePhotoUrl(value: unknown): string | null {
+  if (typeof value !== 'string' || value.length > 4096 && !value.startsWith('data:')) return null;
+  return /^https:\/\/[^\s]+$/.test(value) || /^http:\/\/127\.0\.0\.1[^\s]*$/.test(value)
+    || /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(value) ? value : null;
+}
+
+const personPhotoKey = /^([a-z][A-Za-z]*)PhotoUrl$/;
+const textOf = (value: unknown) => (typeof value === 'string' && value.trim() ? value : undefined);
+
+/**
+ * Photos des personnes présentes dans une réponse, retenues pour les avatars de tout l'espace (`Avatar` du kit) : la photo
+ * n'est connue que si le serveur l'a renvoyée à ce compte, donc seulement des personnes dont il voit déjà le profil.
+ * Formes reconnues : `{ id, displayName|name, photoUrl }` (profils, fiches, interlocuteur d'un fil) et
+ * `{ <x>Id, <x>Name, <x>PhotoUrl }` (`learnerPhotoUrl` d'un fil…). Parcours borné : un gros document coûte peu.
+ */
+function rememberPeople<T>(result: T): T {
+  try {
+    const people: { id: string; name?: string; photoUrl: string | null }[] = [];
+    let budget = 20_000;
+    const visit = (node: unknown, depth: number) => {
+      if (node === null || typeof node !== 'object' || depth > 8 || --budget < 0) return;
+      if (Array.isArray(node)) {
+        for (const item of node) visit(item, depth + 1);
+        return;
+      }
+      const record = node as Record<string, unknown>;
+      for (const [key, value] of Object.entries(record)) {
+        if (key === 'photoUrl') {
+          if (typeof record.id === 'string') people.push({ id: record.id, name: textOf(record.displayName) ?? textOf(record.name), photoUrl: safePhotoUrl(value) });
+        } else {
+          const prefix = personPhotoKey.exec(key)?.[1];
+          const id = prefix ? record[`${prefix}Id`] : undefined;
+          if (typeof id === 'string') people.push({ id, name: textOf(record[`${prefix}Name`]), photoUrl: safePhotoUrl(value) });
+        }
+        if (typeof value === 'object') visit(value, depth + 1);
+      }
+    };
+    visit(result, 0);
+    if (people.length) rememberAvatarPhotos(people);
+  } catch { /* une réponse inattendue ne bloque jamais l'écran */ }
+  return result;
+}
+
+/**
+ * Simulateur seulement : dépôt d'une photo de profil réservée sans adresse de stockage (`uploadUrl` null). Ne fait rien
+ * hors du simulateur ; le module du simulateur n'entre jamais dans un build (même règle que `mockRequest`).
+ */
+export async function mockProfilePhotoUpload(id: string, file: Blob): Promise<void> {
+  if (!isMockMode) return;
+  const { mockUploadProfilePhoto } = await import('./mock-profile');
+  await mockUploadProfilePhoto(id, file);
 }
 
 /**
@@ -231,13 +396,27 @@ export function parseProfile(result: unknown): ProfileV2 {
       permissions: strings(data.permissions).filter((item): item is Permission => permissions.has(item)),
       languageId: nullableString(data.languageId), teacherId: nullableString(data.teacherId),
       teacherProfile: parseTeacherProfile(data.teacherProfile),
+      email: nullableString(data.email), bio: typeof data.bio === 'string' ? data.bio : '',
+      photoId: nullableString(data.photoId), photoUrl: safePhotoUrl(data.photoUrl),
     };
   }
   throw new Error('Le profil renvoyé par Identités ne correspond pas au contrat attendu.');
 }
 
 export async function fetchProfile(token: string): Promise<ProfileV2> {
-  return parseProfile(await requestApi('/me', token));
+  const profile = parseProfile(await requestApi('/me', token));
+  warmAvatarPhotos(profile, token);
+  return profile;
+}
+
+/**
+ * À l'ouverture de l'espace, lit en arrière-plan les profils que ce compte voit déjà (élèves suivis, professeur référent,
+ * comptes pour l'administration) : leurs photos remplacent aussitôt les initiales dans toutes les listes, y compris celles
+ * dont les réponses ne portent pas de photo (files de corrections, contrats, suivi). Une erreur est sans effet.
+ */
+function warmAvatarPhotos(profile: ProfileV2, token: string) {
+  const path = profile.role === 'learner' ? (profile.teacherId ? '/me/teacher' : null) : profile.role === 'admin' ? '/admin/users' : '/learners';
+  if (path) void requestApi(path, token).catch(() => undefined);
 }
 
 /** Session Supabase en cours : chargement, puis connecté ou non. Sans Supabase (démonstration), jamais connecté. */

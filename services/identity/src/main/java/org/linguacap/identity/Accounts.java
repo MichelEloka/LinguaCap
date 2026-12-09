@@ -7,7 +7,10 @@ import java.util.UUID;
 import org.linguacap.common.Actor;
 import org.linguacap.common.HttpError;
 
-/** Compte de l'appelant : activation à la première connexion, refus d'un compte désactivé, dernière activité. */
+/**
+ * Compte de l'appelant : activation à la première connexion, refus d'un compte désactivé, dernière activité, copie
+ * de l'adresse vérifiée (transmise par la passerelle avec /v1/me seulement).
+ */
 @RequestScoped
 class Accounts {
     @Inject Actor actor;
@@ -36,6 +39,11 @@ class Accounts {
         if (account == null) {
             throw HttpError.forbidden("Ce compte ne dispose pas encore d’un accès à LinguaCap.");
         }
+        // Adresse changée dans Supabase Auth (double confirmation) : la copie d'Identités suit dès la requête suivante.
+        if (actor.emailVerified() && AccountRules.validEmail(email) && !email.equals(account.email())) {
+            store.recordEmail(id, email);
+            account = account.withEmail(email);
+        }
         if (!account.active()) {
             throw HttpError.forbidden("Ce compte est désactivé. Contactez l’administration de LinguaCap.");
         }
@@ -56,5 +64,10 @@ class Accounts {
 
     String requestId() {
         return actor.requestId();
+    }
+
+    /** Jeton Supabase de l'utilisateur, s'il a été transmis par la passerelle (sinon vide). */
+    String token() {
+        return actor.token();
     }
 }

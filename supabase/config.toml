@@ -165,7 +165,8 @@ site_url = "http://127.0.0.1:5186"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["http://127.0.0.1:5186/activer-compte", "http://127.0.0.1:5186/reinitialiser"]
+# /espace/profil : confirmation d'un changement d'adresse (EVO-015, lien de l'ancienne et de la nouvelle adresse).
+additional_redirect_urls = ["http://127.0.0.1:5186/activer-compte", "http://127.0.0.1:5186/reinitialiser", "http://127.0.0.1:5186/espace/profil"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.

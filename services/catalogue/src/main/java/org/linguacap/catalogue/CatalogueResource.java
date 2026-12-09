@@ -61,18 +61,25 @@ public class CatalogueResource {
 
     /**
      * Niveaux du catalogue dans l'ordre de leur position (sans position : en dernier, par code). Un niveau est publié
-     * tant qu'il a une version publiée : le retrait de sa dernière version le repasse en brouillon (AuthoringStore).
-     * Les éditeurs voient aussi les brouillons.
+     * tant qu'il a un cours publié : le retrait de son dernier cours le repasse en brouillon, et une banque d'exercices
+     * ne le publie jamais (AuthoringStore, EVO-045). Les éditeurs voient aussi les brouillons.
      */
     @GET
     @Path("/levels")
     public List<Level> levels() {
         boolean admin = isAdmin();
+        try (var connection = dataSource.getConnection()) {
+            return levels(connection, admin);
+        } catch (SQLException error) {
+            throw HttpError.unavailable("Le catalogue est temporairement indisponible.");
+        }
+    }
+
+    static List<Level> levels(Connection connection, boolean editor) throws SQLException {
         String sql = "select " + LEVEL_COLUMNS + " from catalogue.levels"
                 + " where status = 'published' or ? order by position nulls last, code";
-        try (var connection = dataSource.getConnection();
-             var query = connection.prepareStatement(sql)) {
-            query.setBoolean(1, admin);
+        try (var query = connection.prepareStatement(sql)) {
+            query.setBoolean(1, editor);
             try (var rows = query.executeQuery()) {
                 var levels = new ArrayList<Level>();
                 while (rows.next()) {
@@ -80,8 +87,6 @@ public class CatalogueResource {
                 }
                 return levels;
             }
-        } catch (SQLException error) {
-            throw HttpError.unavailable("Le catalogue est temporairement indisponible.");
         }
     }
 

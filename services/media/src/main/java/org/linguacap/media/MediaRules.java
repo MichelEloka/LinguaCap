@@ -5,13 +5,25 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/** Règles des fichiers pédagogiques : types acceptés, tailles maximales et signature du contenu (DEV-051). */
+/**
+ * Règles des fichiers : types acceptés, tailles maximales et signature du contenu des médias pédagogiques (DEV-051),
+ * des productions orales et des photos de profil (EVO-015, métadonnées EXIF lues pour l'orientation).
+ */
 final class MediaRules {
     static final long IMAGE_MAX_BYTES = 5L * 1024 * 1024;
     static final long AUDIO_MAX_BYTES = 15L * 1024 * 1024;
     static final int HEAD_BYTES = 16;
     /** Productions orales des élèves : enregistrement du navigateur (WebM, Ogg, MP4) ou fichier MP3 ou WAV. */
     static final long PRODUCTION_MAX_BYTES = 25L * 1024 * 1024;
+    /**
+     * Photos de profil (EVO-015) : original JPEG ou PNG de 512 Ko au plus, d'au moins 128 pixels de côté, réencodé en
+     * JPEG carré de 256 pixels sans métadonnées. Les dimensions bornées protègent des bombes de décompression.
+     */
+    static final long PHOTO_MAX_BYTES = 512L * 1024;
+    static final int PHOTO_SIZE = 256;
+    static final int PHOTO_MIN_SIDE = 128;
+    static final int PHOTO_MAX_SIDE = 6000;
+    static final long PHOTO_MAX_PIXELS = 36_000_000L;
     private static final Map<String, String> PRODUCTION_EXTENSIONS = Map.of(
             "audio/webm", "webm", "audio/ogg", "ogg", "audio/mp4", "m4a", "audio/mpeg", "mp3", "audio/wav", "wav");
 
@@ -21,7 +33,7 @@ final class MediaRules {
     private static final Map<String, String> EXTENSIONS = Map.of(
             "image/jpeg", "jpg", "image/png", "png", "image/webp", "webp", "audio/mpeg", "mp3", "audio/wav", "wav");
     /** Segments de chemin réservés par les routes de la médiathèque. */
-    private static final Set<String> RESERVED = Set.of("uploads", "publish", "internal", "versions");
+    private static final Set<String> RESERVED = Set.of("uploads", "publish", "internal", "versions", "profile-photo");
 
     private MediaRules() {}
 
@@ -87,6 +99,138 @@ final class MediaRules {
         if (size != declaredSize) return "L’enregistrement reçu ne correspond pas à celui annoncé : relancez l’envoi.";
         if (!declaredMime.equals(detect(head))) return "Le fichier n’est pas un enregistrement audio lisible.";
         return null;
+    }
+
+    /** Extension de l'original d'une photo de profil (JPEG ou PNG), ou null si le type n'est pas accepté. */
+    static String photoExtension(String mimeType) {
+        if ("image/jpeg".equals(mimeType)) return "jpg";
+        if ("image/png".equals(mimeType)) return "png";
+        return null;
+    }
+
+    /** Raison du refus de la réservation d'une photo de profil, ou null. */
+    static String photoReservationRefusal(String mimeType, long size) {
+        if (photoExtension(mimeType) == null) return "Choisissez une photo JPEG ou PNG.";
+        if (size <= 0 || size > PHOTO_MAX_BYTES) return "Une photo de profil pèse 512 Ko au plus.";
+        return null;
+    }
+
+    /**
+     * Raison du refus de la photo reçue (fichier complet), ou null : taille, type réel lu dans les octets. Les
+     * métadonnées (EXIF, position) ne sont pas un motif de refus : la photo est toujours réencodée sans elles.
+     */
+    static String photoRefusal(String declaredMime, long declaredSize, byte[] file) {
+        if (photoExtension(declaredMime) == null) return "Choisissez une photo JPEG ou PNG.";
+        if (file == null || file.length == 0) return "La photo reçue est vide.";
+        if (file.length > PHOTO_MAX_BYTES) return "La photo dépasse 512 Ko.";
+        if (file.length != declaredSize) return "La photo reçue ne correspond pas à celle annoncée : relancez l’envoi.";
+        if (!declaredMime.equals(detect(file))) return "Ce fichier n’est pas une " + label(declaredMime) + ".";
+        return null;
+    }
+
+    /** Vrai si le fichier JPEG ou PNG porte des métadonnées EXIF (segment APP1 Exif, bloc eXIf ou profil brut). */
+    static boolean hasExif(byte[] file) {
+        return exif(file) != null;
+    }
+
+    /**
+     * Orientation EXIF de la photo (1 à 8, 1 par défaut) : les appareils enregistrent l'image telle que captée et
+     * indiquent comment la tourner. Le réencodage l'applique aux pixels avant de retirer les métadonnées.
+     */
+    static int exifOrientation(byte[] file) {
+        byte[] tiff = exif(file);
+        if (tiff == null || tiff.length < 8) return 1;
+        boolean little;
+        if (tiff[0] == 'I' && tiff[1] == 'I') little = true;
+        else if (tiff[0] == 'M' && tiff[1] == 'M') little = false;
+        else return 1;
+        if (unsigned16(tiff, 2, little) != 42) return 1;
+        long ifd = unsigned32(tiff, 4, little);
+        if (ifd < 8 || ifd + 2 > tiff.length) return 1;
+        int count = unsigned16(tiff, (int) ifd, little);
+        for (int index = 0; index < count; index++) {
+            int entry = (int) ifd + 2 + index * 12;
+            if (entry + 12 > tiff.length) return 1;
+            // Étiquette 0x0112 (Orientation), de type SHORT : valeur dans les deux premiers octets du champ.
+            if (unsigned16(tiff, entry, little) == 0x0112 && unsigned16(tiff, entry + 2, little) == 3) {
+                int value = unsigned16(tiff, entry + 8, little);
+                return value >= 1 && value <= 8 ? value : 1;
+            }
+        }
+        return 1;
+    }
+
+    /** Données TIFF du bloc EXIF (après « Exif\0\0 » pour un JPEG), un tableau vide pour un profil brut, ou null. */
+    private static byte[] exif(byte[] file) {
+        if (file == null || file.length < 8) return null;
+        if (starts(file, 0xFF, 0xD8)) return jpegExif(file);
+        if (starts(file, 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A)) return pngExif(file);
+        return null;
+    }
+
+    /** Parcourt les segments du JPEG, y compris ceux placés entre les balayages d'une image progressive. */
+    private static byte[] jpegExif(byte[] file) {
+        int offset = 2;
+        while (offset + 4 <= file.length) {
+            if ((file[offset] & 0xFF) != 0xFF) return null;
+            int marker = file[offset + 1] & 0xFF;
+            if (marker == 0xFF) { offset++; continue; }
+            if (marker == 0xD9) return null;
+            if (marker == 0x01 || marker >= 0xD0 && marker <= 0xD8) { offset += 2; continue; }
+            int length = unsigned16(file, offset + 2, false);
+            if (length < 2 || offset + 2 + length > file.length) return null;
+            int data = offset + 4;
+            if (marker == 0xE1 && length >= 8 && file[data] == 'E' && file[data + 1] == 'x' && file[data + 2] == 'i'
+                    && file[data + 3] == 'f' && file[data + 4] == 0 && file[data + 5] == 0) {
+                return java.util.Arrays.copyOfRange(file, data + 6, offset + 2 + length);
+            }
+            offset += 2 + length;
+            if (marker == 0xDA) {
+                // Données compressées : jusqu'au prochain marqueur qui n'est ni un octet échappé ni une reprise.
+                while (offset + 1 < file.length) {
+                    int next = file[offset + 1] & 0xFF;
+                    if ((file[offset] & 0xFF) == 0xFF && next != 0x00 && !(next >= 0xD0 && next <= 0xD7)) break;
+                    offset++;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static byte[] pngExif(byte[] file) {
+        int offset = 8;
+        while (offset + 12 <= file.length) {
+            long length = unsigned32(file, offset, false);
+            if (length > file.length - offset - 12) return null;
+            String type = new String(file, offset + 4, 4, java.nio.charset.StandardCharsets.US_ASCII);
+            int data = offset + 8;
+            if (type.equals("eXIf")) return java.util.Arrays.copyOfRange(file, data, data + (int) length);
+            // Profil EXIF brut des outils d'image, rangé dans un bloc de texte.
+            if ((type.equals("tEXt") || type.equals("zTXt") || type.equals("iTXt")) && length >= 21) {
+                String keyword = new String(file, data, (int) Math.min(length, 32), java.nio.charset.StandardCharsets.ISO_8859_1);
+                if (keyword.startsWith("Raw profile type exif") || keyword.startsWith("Raw profile type APP1")) {
+                    return new byte[0];
+                }
+            }
+            if (type.equals("IEND")) return null;
+            offset = data + (int) length + 4;
+        }
+        return null;
+    }
+
+    private static int unsigned16(byte[] data, int offset, boolean little) {
+        int first = data[offset] & 0xFF;
+        int second = data[offset + 1] & 0xFF;
+        return little ? first | second << 8 : first << 8 | second;
+    }
+
+    private static long unsigned32(byte[] data, int offset, boolean little) {
+        long value = 0;
+        for (int index = 0; index < 4; index++) {
+            int shift = little ? 8 * index : 8 * (3 - index);
+            value |= (long) (data[offset + index] & 0xFF) << shift;
+        }
+        return value;
     }
 
     static String label(String mimeType) {

@@ -1,0 +1,146 @@
+import { useId, useState, type FormEvent } from 'react';
+import { BookOpenCheck, GraduationCap, PencilLine, UserPlus, Users } from 'lucide-react';
+import { LanguagePicker } from '../../components/LanguagePicker';
+import { Card, Segmented, useToast } from '../../design/kit';
+import { languages as staticLanguages } from '../../domain/languages';
+import { parseProfile, requestApi, type ProfileV2 } from '../../integration/api';
+import { publishedCodes, useLanguages } from '../../integration/languages';
+import {
+  gradingDelayLabels, gradingDelays, levelCodes, levelLabel,
+  type CourseCreationMode, type GradingDelayHours, type LevelCode, type TeacherProfile, type TeacherProfileRequest,
+} from '../../integration/v2';
+import { ChoiceGrid } from '../journey';
+import { profileErrorText } from './profile-model';
+
+/** Préférences d'enseignement modifiables à tout moment (mêmes champs que le questionnaire d'accueil du professeur). */
+export interface TeachingDraft {
+  languages: string[]; levels: LevelCode[]; maxLearners: number | null; gradingDelayHours: GradingDelayHours | null;
+  acceptingNewStudents: boolean | null; courseCreationMode: CourseCreationMode | null;
+}
+
+export function teachingDraftOf(profile: TeacherProfile | null): TeachingDraft {
+  return {
+    languages: profile?.languages ?? [], levels: profile?.levels ?? [], maxLearners: profile?.maxLearners ?? null,
+    gradingDelayHours: profile?.gradingDelayHours ?? null, acceptingNewStudents: profile?.acceptingNewStudents ?? null,
+    courseCreationMode: profile?.courseCreationMode ?? null,
+  };
+}
+
+const delayShort: Record<GradingDelayHours, string> = { 24: '24 h', 48: '48 h', 72: '3 jours', 168: '1 semaine' };
+const learnerPresets = [5, 10, 20, 30];
+
+/**
+ * Carte « Enseignement » du professeur : langues et niveaux enseignés, disponibilité pour de nouveaux élèves, construction
+ * des cours, nombre d'élèves envisagé et délai de correction. PUT /me/teacher-profile sans `bio` : la présentation, unique,
+ * s'enregistre avec l'identité.
+ */
+export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
+  token: string; profile: ProfileV2; draft: TeachingDraft; onDraft: (draft: TeachingDraft) => void; onSaved: (profile: ProfileV2) => void;
+}) {
+  const toast = useToast();
+  const learnersId = useId();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const { languages: catalogue } = useLanguages(token);
+  const saved = teachingDraftOf(profile.teacherProfile ?? null);
+  const dirty = JSON.stringify(saved) !== JSON.stringify(draft);
+  const set = (change: Partial<TeachingDraft>) => onDraft({ ...draft, ...change });
+  // Langues proposées : celles qui sont ouvertes, plus celles déjà choisies (les autres arrivent bientôt).
+  const offered = (catalogue ?? staticLanguages).filter((language) => language.status === 'available' || draft.languages.includes(language.id));
+  const readyLevels = catalogue ? publishedCodes(catalogue.filter((language) => draft.languages.includes(language.id))) : [];
+  const problem = !draft.languages.length ? 'Choisissez au moins une langue.'
+    : !draft.levels.length ? 'Choisissez au moins un niveau.'
+    : draft.acceptingNewStudents === null ? 'Indiquez si vous accueillez de nouveaux élèves.'
+    : draft.courseCreationMode === null ? 'Indiquez qui construit vos cours.' : '';
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || !dirty) return;
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const body: TeacherProfileRequest = {
+        languages: draft.languages, levels: draft.levels, maxLearners: draft.maxLearners, gradingDelayHours: draft.gradingDelayHours,
+        acceptingNewStudents: draft.acceptingNewStudents as boolean, courseCreationMode: draft.courseCreationMode as CourseCreationMode,
+      };
+      const result = parseProfile(await requestApi('/me/teacher-profile', token, { method: 'PUT', body }));
+      // Seules les préférences changent : le reste du profil (photo, présentation, adresse) est gardé tel quel.
+      onSaved({ ...profile, teacherProfile: result.teacherProfile });
+      onDraft(teachingDraftOf(result.teacherProfile));
+      toast('Vos préférences d’enseignement sont enregistrées.');
+    } catch (failure) {
+      setError(profileErrorText(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card title="Enseignement" icon={<GraduationCap size={18} />} className="pf-teaching"
+      description="Vos réponses au questionnaire d’accueil, modifiables à tout moment.">
+      <form className="pf-form" onSubmit={submit} noValidate>
+        <LanguagePicker multiple label="Langues enseignées" languages={offered} value={draft.languages}
+          description="Les autres langues arrivent bientôt sur LinguaCap." onChange={(languages) => set({ languages })} />
+
+        <ChoiceGrid<LevelCode> multiple legend="Niveaux enseignés" layout="tile" columns={3} shortcuts={false} className="pf-levels"
+          value={draft.levels} onChange={(levels) => set({ levels })}
+          options={levelCodes.map((level) => ({
+            value: level, title: <span className="pf-level-code">{level}</span>, description: levelLabel(level).split(' · ')[1],
+            tag: catalogue ? readyLevels.includes(level) ? 'Parcours prêt' : 'Bientôt' : undefined,
+            tagTone: readyLevels.includes(level) ? 'success' : 'neutral',
+          }))} />
+
+        <ChoiceGrid<'yes' | 'no'> legend="Nouveaux élèves" columns={2} shortcuts={false}
+          value={draft.acceptingNewStudents === null ? null : draft.acceptingNewStudents ? 'yes' : 'no'}
+          onChange={(value) => set({ acceptingNewStudents: value === 'yes' })}
+          options={[
+            { value: 'yes', title: 'J’accueille de nouveaux élèves', description: 'Votre carte peut être proposée aux élèves.', icon: <UserPlus /> },
+            { value: 'no', title: 'J’ai déjà mes élèves', description: 'Vous invitez les élèves que vous suivez.', icon: <Users /> },
+          ]} />
+
+        <ChoiceGrid<CourseCreationMode> legend="Construction des cours" columns={2} shortcuts={false}
+          value={draft.courseCreationMode} onChange={(courseCreationMode) => set({ courseCreationMode })}
+          options={[
+            { value: 'self', title: 'Je construis mes cours', description: 'Vous préparez le contenu et la progression.', icon: <PencilLine /> },
+            { value: 'linguacap', title: 'LinguaCap construit mes cours', description: 'Vous partez des cours préparés.', icon: <BookOpenCheck /> },
+          ]} />
+
+        <div className="pf-two">
+          <div className="pf-field">
+            <label htmlFor={learnersId}>Nombre d’élèves envisagé</label>
+            <div className="pf-learners">
+              <input id={learnersId} type="number" inputMode="numeric" min={1} max={500} value={draft.maxLearners ?? ''} placeholder="À préciser"
+                onChange={(event) => {
+                  const value = Math.round(Number(event.target.value));
+                  set({ maxLearners: event.target.value === '' ? null : Math.min(500, Math.max(1, value || 1)) });
+                }} />
+              <div className="pf-chips" role="group" aria-label="Nombres suggérés">
+                {learnerPresets.map((count) => (
+                  <button key={count} type="button" className="kit-chip" aria-pressed={draft.maxLearners === count} onClick={() => set({ maxLearners: count })}>{count}</button>
+                ))}
+                <button type="button" className="kit-chip" aria-pressed={draft.maxLearners === null} onClick={() => set({ maxLearners: null })}>Je ne sais pas</button>
+              </div>
+            </div>
+          </div>
+          <div className="pf-field">
+            <span className="pf-label" id={`${learnersId}-delay`}>Délai de correction</span>
+            <Segmented<`${GradingDelayHours}`> label="Délai de correction" value={(draft.gradingDelayHours ? `${draft.gradingDelayHours}` : '') as `${GradingDelayHours}`}
+              onChange={(value) => set({ gradingDelayHours: Number(value) as GradingDelayHours })}
+              options={gradingDelays.map((delay) => ({ value: `${delay}` as `${GradingDelayHours}`, label: delayShort[delay] }))} />
+            <small>{draft.gradingDelayHours ? `Vos élèves lisent : « Corrige ${gradingDelayLabels[draft.gradingDelayHours].toLowerCase()} ».` : 'Délai affiché à vos élèves sur votre carte.'}</small>
+          </div>
+        </div>
+
+        {error && <p className="inline-message warning" role="alert">{error}</p>}
+        <div className="pf-form-actions">
+          {dirty && <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => { onDraft(saved); setError(''); }}>Annuler les modifications</button>}
+          <button type="submit" className="btn btn-primary" disabled={!dirty || busy}>{busy ? 'Enregistrement…' : 'Enregistrer mes préférences'}</button>
+        </div>
+      </form>
+    </Card>
+  );
+}

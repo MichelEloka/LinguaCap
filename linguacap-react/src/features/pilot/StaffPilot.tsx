@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { Mail, MailCheck, UserCheck, UserPlus } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
-import { useToast } from '../../design/kit';
-import type { Profile } from '../../integration/api';
+import { SkeletonCard, useToast } from '../../design/kit';
+import type { Profile, ProfileV2 } from '../../integration/api';
 import { InvitationsPanel, InviteDialog, UsersPanel } from './AccountsPilot';
 import { CataloguePanel } from './CatalogueEditor';
 import { GradingPanel } from './Exams';
@@ -17,7 +17,13 @@ import { AlertsPage } from './staff-alerts';
 import { ContractsPage, usePendingContracts } from './staff-contracts';
 import { useWorkspaceBadge } from '../workspace/badges';
 import { TeacherOnboarding, useTeacherProfile } from './teacher-onboarding';
+import { useAttention } from '../exchanges/attention';
 import './staff-workspace.css';
+
+const MessagesPage = lazy(() => import('../exchanges/MessagesPage').then((module) => ({ default: module.MessagesPage })));
+const QuestionsPage = lazy(() => import('../exchanges/QuestionsPage').then((module) => ({ default: module.QuestionsPage })));
+const NotificationsPage = lazy(() => import('../exchanges/NotificationBell').then((module) => ({ default: module.NotificationsPage })));
+const ProfilePage = lazy(() => import('../profile/ProfilePage').then((module) => ({ default: module.ProfilePage })));
 
 export type { TrackingAlert, TrackingSummary } from './staff-kit';
 export { goalStatusNames } from './staff-kit';
@@ -67,7 +73,10 @@ function StaffInvitations({ profile, token, teacherLanguages }: { profile: Profi
   );
 }
 
-/** Compteur des contrats à valider sur le lien « Contrats », relu à chaque changement d'écran. */
+/**
+ * Compteur des contrats à valider sur le lien « Contrats », relu à chaque changement d'écran : repli quand le résumé des
+ * notifications ne répond pas (les pastilles viennent sinon de ce résumé, compté en direct).
+ */
 function ContractsBadge({ token, pathname }: { token: string; pathname: string }) {
   const pending = usePendingContracts(token);
   const { reload } = pending;
@@ -80,20 +89,22 @@ function ContractsBadge({ token, pathname }: { token: string; pathname: string }
   return null;
 }
 
-export function StaffPilot({ profile, token }: { profile: Profile; token: string }) {
+export function StaffPilot({ profile, token, onProfileChange }: { profile: Profile; token: string; onProfileChange?: (profile: ProfileV2) => void }) {
   const { pathname } = useLocation();
+  const attention = useAttention();
   const admin = profile.role === 'admin';
   const educator = admin || profile.role === 'teacher';
   const links = staffWorkspaceLinks(profile);
   const allowed = (path: string) => links.some(link => link.path === `/espace/${path}`);
   const teacher = useTeacherProfile(profile, token);
+  const lazyPage = (element: ReactNode) => <Suspense fallback={<div className="staff-page"><SkeletonCard lines={4} label="Chargement…" /></div>}>{element}</Suspense>;
 
   return (
     <div className="staff-workspace">
       {teacher.needsOnboarding && (
         <TeacherOnboarding name={profile.displayName} token={token} initial={teacher.teacherProfile} onDone={teacher.update} />
       )}
-      {educator && <ContractsBadge token={token} pathname={pathname} />}
+      {educator && attention.status === 'error' && <ContractsBadge token={token} pathname={pathname} />}
       <Routes>
         <Route index element={<StaffHome profile={profile} educator={educator} token={token} />} />
         {educator && <>
@@ -108,6 +119,10 @@ export function StaffPilot({ profile, token }: { profile: Profile; token: string
         {allowed('catalogue') && <Route path="catalogue/*" element={<StaffSection title="Catalogue" description="Niveaux d’allemand, versions des parcours et films du Ciné-club."><CataloguePanel token={token} /></StaffSection>} />}
         {allowed('mediatheque') && <Route path="mediatheque" element={<StaffSection title="Médiathèque" description="Images et sons à associer aux activités ; les parcours conservent les versions publiées."><MediaLibraryPanel token={token} /></StaffSection>} />}
         {allowed('corrections') && <Route path="corrections/*" element={<StaffSection title="Corrections" description="Copies d’évaluation, missions et répétitions orales remises, les plus anciennes d’abord."><GradingPanel token={token} /></StaffSection>} />}
+        {allowed('messages') && <Route path="messages" element={lazyPage(<MessagesPage token={token} side="staff" />)} />}
+        {allowed('questions') && <Route path="questions" element={lazyPage(<QuestionsPage token={token} side="staff" />)} />}
+        <Route path="notifications" element={lazyPage(<NotificationsPage token={token} learner={false} />)} />
+        <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />
         <Route path="*" element={<Navigate to="/espace" replace />} />
       </Routes>
     </div>

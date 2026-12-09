@@ -11,6 +11,8 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -121,7 +123,7 @@ public class ContractResource {
             if (effect.applyNow()) paths.applyTerms(connection, pathId, terms, choices);
             return new int[] {number, effect.applyNow() ? 1 : 0};
         });
-        if (outcome[1] == 1) pathResource.reproposeAndValidate(pathId, callerId, days);
+        if (outcome[1] == 1) pathResource.reproposeAndValidate(pathId, callerId, days, "contract");
         ContractRow created = contracts.list(pathId).stream().filter(row -> row.number() == outcome[0]).findFirst()
                 .orElseThrow(() -> HttpError.notFound("Contrat introuvable."));
         return Response.status(Response.Status.CREATED).entity(view(created, party, true)).build();
@@ -152,16 +154,35 @@ public class ContractResource {
         if (!"teacher".equals(role) && !"admin".equals(role)) {
             throw HttpError.forbidden("Les contrats en attente sont réservés aux professeurs et à l’administration.");
         }
-        Map<UUID, String> names = new HashMap<>();
-        for (JsonNode learner : identities.learners(callerId)) {
-            names.put(UUID.fromString(learner.path("id").asText()), learner.path("displayName").asText(""));
-        }
-        List<ContractStore.PendingRow> rows = contracts.pendingForTeacher("admin".equals(role) ? null : names.keySet());
+        EducatorScope scope = educatorScope(callerId, role, false);
+        Map<UUID, String> names = scope.names();
+        List<ContractStore.PendingRow> rows = contracts.pendingForTeacher(scope.learnerIds());
         return rows.stream().map(row -> new PendingContract(row.contract().pathId(), row.learnerId(),
                 names.getOrDefault(row.learnerId(), ""), row.languageId(),
                 view(row.contract(), ContractRules.Party.EDUCATOR, "active".equals(row.pathStatus())),
                 new PendingPath(row.startLevel(), row.targetLevel(), row.targetDate().toString(), row.pathStatus()))).toList();
     }
+
+    /**
+     * Élèves dont l'équipe décide les contrats en attente (pending_teacher), avec leurs noms : ceux du professeur
+     * référent ; pour l'administration, tous (liste des contrats, learnerIds null) ou seulement les élèves sans
+     * professeur référent ({@code unassignedOnly}, compte « À traiter » de la cloche : Q3, pas les contrats des
+     * professeurs). Règle partagée par GET /contracts/pending et la route interne d'attention.
+     */
+    EducatorScope educatorScope(UUID callerId, String role, boolean unassignedOnly) {
+        Map<UUID, String> names = new HashMap<>();
+        List<UUID> unassigned = new ArrayList<>();
+        for (JsonNode learner : identities.learners(callerId)) {
+            UUID id = UUID.fromString(learner.path("id").asText());
+            names.put(id, learner.path("displayName").asText(""));
+            if (!learner.hasNonNull("teacherId")) unassigned.add(id);
+        }
+        if (!"admin".equals(role)) return new EducatorScope(names, names.keySet());
+        return new EducatorScope(names, unassignedOnly ? unassigned : null);
+    }
+
+    /** names : élève → nom affiché ; learnerIds : élèves concernés (null : tous). */
+    record EducatorScope(Map<UUID, String> names, Collection<UUID> learnerIds) {}
 
     private PathResource.PathView decide(UUID pathId, int number, DecisionRequest request, boolean accept) {
         UUID callerId = actor.id();
@@ -189,7 +210,7 @@ public class ContractResource {
             if (decision.apply()) paths.applyTerms(connection, pathId, locked.terms(), choices);
             return decision.apply();
         });
-        if (applied) pathResource.reproposeAndValidate(pathId, callerId, row.terms().availability());
+        if (applied) pathResource.reproposeAndValidate(pathId, callerId, row.terms().availability(), "contract");
         return pathResource.view(paths.byId(pathId), viewer);
     }
 

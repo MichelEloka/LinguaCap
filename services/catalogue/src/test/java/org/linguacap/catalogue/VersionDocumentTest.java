@@ -488,6 +488,198 @@ class VersionDocumentTest {
         assertEquals(List.of("modules[0].vocabulary[0].article", "modules[0].vocabulary[1]"), paths);
     }
 
+    // ----- Genres de version (EVO-045) : cours, banque d'entraînement, modèles de certification -----
+
+    private static List<String> issuePaths(VersionDocument.Checks checks) {
+        return checks.issues().stream().map(VersionDocument.Issue::path).toList();
+    }
+
+    private static int structureStatus(String kind, List<Module> modules) {
+        return assertThrows(WebApplicationException.class, () -> VersionDocument.checkStructure(kind, PracticeBanks.SETTINGS,
+                null, modules, List.of())).getResponse().getStatus();
+    }
+
+    @Test
+    void leGenreEstUnCoursParDefautEtSeContrôle() {
+        assertEquals("course", VersionDocument.kind(null));
+        assertEquals("practice", VersionDocument.kind("practice"));
+        assertEquals("certification", VersionDocument.kind("certification"));
+        assertEquals(400, assertThrows(WebApplicationException.class, () -> VersionDocument.kind("Practice")).getResponse().getStatus());
+        assertEquals(400, assertThrows(WebApplicationException.class, () -> VersionDocument.kind("exam")).getResponse().getStatus());
+        VersionDocument old = new VersionDocument(null, "a1", "A1", "A1", 4, "draft", null, null, SETTINGS, null,
+                List.of(complete()), List.of());
+        assertEquals("course", old.kind(), "un document sans genre est un cours");
+    }
+
+    @Test
+    void unCoursNeChangePasEtNePorteAucuneMetadonneeDEntrainement() {
+        List<Module> course = List.of(complete(), v4());
+        assertEquals(VersionDocument.check(SETTINGS, null, course), VersionDocument.check("course", SETTINGS, null, course, List.of()),
+                "les contrôles d'un cours sont inchangés");
+        assertDoesNotThrow(() -> VersionDocument.checkStructure("course", SETTINGS, null, course, List.of()));
+        assertEquals(400, structureStatus("course", PracticeBanks.practice("a1")), "un cours ne porte pas de type d'exercices");
+        Module taggedActivity = new Module("m", "M", "O", List.of(), List.of(PracticeBanks.series("s", 6,
+                PracticeBanks.tagged(1, "gram:perfekt"))));
+        assertEquals(400, structureStatus("course", List.of(taggedActivity)), "ni d'étiquettes d'entraînement");
+    }
+
+    @Test
+    void uneBanqueEtUnModeleCompletsSontPubliables() {
+        assertDoesNotThrow(() -> VersionDocument.checkStructure("practice", PracticeBanks.SETTINGS, null,
+                PracticeBanks.practice("a1"), List.of()));
+        var practice = VersionDocument.check("practice", PracticeBanks.SETTINGS, null, PracticeBanks.practice("a1"), List.of());
+        assertTrue(practice.publishable(), () -> practice.issues().toString());
+        assertDoesNotThrow(() -> VersionDocument.checkStructure("certification", PracticeBanks.SETTINGS, null,
+                PracticeBanks.certification("a1"), List.of()));
+        var certification = VersionDocument.check("certification", PracticeBanks.SETTINGS, null,
+                PracticeBanks.certification("a1"), List.of());
+        assertTrue(certification.publishable(), () -> certification.issues().toString());
+    }
+
+    @Test
+    void uneBanqueSignaleChaqueManque() {
+        Module noSkill = new Module("a1-x-voc", "Vocabulaire", "Objectif.", List.of(), List.of(
+                PracticeBanks.series("a1-x-voc-01", 5, null),
+                PracticeBanks.series("a1-x-voc-02", 13, PracticeBanks.tagged(2, "thema:wohnen")),
+                new Activity("a1-x-voc-lecon", "lesson", "Leçon", 5, List.of(), new Lesson("Leçon", "Texte.", null), List.of(),
+                        List.of(), null, PracticeBanks.tagged(1, "thema:wohnen"))));
+        Activity ungraded = new Activity("a1-x-ecrit-01", "mission", "Courriel", 15, List.of("expression-ecrite"),
+                new Lesson("Courriel", "Situation.", null), List.of(), List.of(),
+                new Mission(null, new Written("Écrivez.", 1500, 30), List.of("Je salue.", "Je conclus.")),
+                PracticeBanks.tagged(1, "thema:freizeit"));
+        Module duplicate = new Module("a1-x-ecrit", "Production écrite", "Objectif.", List.of(), List.of(ungraded), List.of(),
+                new VersionDocument.ModulePractice("grammaire", null, null, null));
+        List<Module> modules = List.of(noSkill, PracticeBanks.practice("a1").get(0), duplicate);
+        Diagnostic diagnostic = new Diagnostic("Diagnostic", "Situer.", List.of(question("d1", true, false)));
+        var checks = VersionDocument.check("practice", PracticeBanks.SETTINGS, diagnostic, modules,
+                List.of(new VersionDocument.Assessment("midterm", "Bilan", "", List.of())));
+        assertFalse(checks.publishable());
+        List<String> paths = issuePaths(checks);
+        for (String expected : List.of("diagnostic", "assessments", "modules[0].practice.skill",
+                "modules[0].activities[0].questions", "modules[0].activities[0].practice.tags",
+                "modules[0].activities[0].practice.difficulty", "modules[0].activities[1].questions",
+                "modules[0].activities[2].kind", "modules[2].practice.skill", "modules[2].activities[0].mission.criteria")) {
+            assertTrue(paths.contains(expected), "Manque signalé : " + expected + " dans " + paths);
+        }
+        assertTrue(checks.issues().stream().anyMatch(issue -> issue.message().contains("6 à 12 questions")
+                && issue.message().contains("en a 5")), checks.issues()::toString);
+        assertTrue(checks.issues().stream().anyMatch(issue -> issue.message().contains("Deux modules de la banque")));
+    }
+
+    @Test
+    void unModeleDeCertificationSignaleSesEpreuvesIncompletes() {
+        Module model = PracticeBanks.certification("a1").get(0);
+        List<VersionDocument.PracticeSection> sections = List.of(
+                new VersionDocument.PracticeSection("lesen", "Lesen", 120, 6, 90, ""),
+                new VersionDocument.PracticeSection("hoeren", "Hören", 20, 5, null, "Repérez les mots-clés."),
+                new VersionDocument.PracticeSection("schreiben", "", 20, null, null, "Traitez chaque point."));
+        List<Activity> parts = List.of(
+                model.activities().get(0),
+                PracticeBanks.series("a1-c1-lesen-3", 5, PracticeBanks.part("lesen", 3, 5)),
+                PracticeBanks.series("a1-c1-hoeren-1", 5, PracticeBanks.part("hoeren", 1, 5)),
+                PracticeBanks.production("a1-c1-schreiben-1", false, new VersionDocument.ActivityPractice(List.of(), null,
+                        "schreiben", null, null)),
+                PracticeBanks.series("a1-c1-sprechen-1", 5, PracticeBanks.part("sprechen", 1, 5)));
+        Module incomplete = new Module(model.id(), model.title(), model.objective(), List.of(), parts, List.of(),
+                new VersionDocument.ModulePractice("certification", null, 90, sections));
+        var checks = VersionDocument.check("certification", PracticeBanks.SETTINGS, null, List.of(incomplete), List.of());
+        List<String> paths = issuePaths(checks);
+        for (String expected : List.of("modules[0].practice.model", "modules[0].practice.passPercent",
+                "modules[0].practice.sections", "modules[0].practice.sections[0].minutes",
+                "modules[0].practice.sections[0].passPercent", "modules[0].practice.sections[0].strategies",
+                "modules[0].practice.sections[0]", "modules[0].practice.sections[0].maxPoints",
+                "modules[0].practice.sections[2].label", "modules[0].practice.sections[2].maxPoints",
+                "modules[0].activities[3].practice.teil", "modules[0].activities[3].practice.maxPoints",
+                "modules[0].activities[4].practice.section", "modules[0].practice.sections[2]")) {
+            assertTrue(paths.contains(expected), "Manque signalé : " + expected + " dans " + paths);
+        }
+        assertTrue(checks.issues().stream().anyMatch(issue -> issue.message().contains("ajoutez sprechen")), checks.issues()::toString);
+        assertTrue(checks.issues().stream().anyMatch(issue -> issue.message().contains("sans trou")), checks.issues()::toString);
+        assertTrue(checks.issues().stream().anyMatch(issue -> issue.message().contains("compte 6 points, ses parties 10")),
+                checks.issues()::toString);
+    }
+
+    @Test
+    void laStructureBorneLesMetadonneesDEntrainement() {
+        Module practice = PracticeBanks.practice("a1").get(0);
+        Module withSections = new Module(practice.id(), practice.title(), practice.objective(), List.of(), practice.activities(),
+                List.of(), new VersionDocument.ModulePractice("grammaire", 1, 60, List.of()));
+        Module unknownSkill = new Module(practice.id(), practice.title(), practice.objective(), List.of(), practice.activities(),
+                List.of(), new VersionDocument.ModulePractice("dictee", null, null, null));
+        Module badTag = new Module("m", "M", "O", List.of(), List.of(PracticeBanks.series("s", 6, PracticeBanks.tagged(1, "Thema:Wohnen"))),
+                List.of(), new VersionDocument.ModulePractice("grammaire", null, null, null));
+        Module hardest = new Module("m", "M", "O", List.of(), List.of(PracticeBanks.series("s", 6, PracticeBanks.tagged(4, "gram:x"))),
+                List.of(), new VersionDocument.ModulePractice("grammaire", null, null, null));
+        Module sevenTags = new Module("m", "M", "O", List.of(), List.of(PracticeBanks.series("s", 6, PracticeBanks.tagged(1,
+                "gram:a", "gram:b", "gram:c", "gram:d", "gram:e", "gram:f", "gram:g"))), List.of(),
+                new VersionDocument.ModulePractice("grammaire", null, null, null));
+        Module sectionInPractice = new Module("m", "M", "O", List.of(), List.of(PracticeBanks.series("s", 6,
+                PracticeBanks.part("lesen", 1, 5))), List.of(), new VersionDocument.ModulePractice("grammaire", null, null, null));
+        for (Module module : List.of(withSections, unknownSkill, badTag, hardest, sevenTags, sectionInPractice)) {
+            assertEquals(400, structureStatus("practice", List.of(module)), module.toString());
+        }
+        Module model = PracticeBanks.certification("a1").get(0);
+        Module grammarModel = new Module(model.id(), model.title(), model.objective(), List.of(), model.activities(), List.of(),
+                new VersionDocument.ModulePractice("grammaire", 1, 60, model.practice().sections()));
+        Module twice = new Module(model.id(), model.title(), model.objective(), List.of(), model.activities(), List.of(),
+                new VersionDocument.ModulePractice("certification", 1, 60, List.of(model.practice().sections().get(0),
+                        model.practice().sections().get(0))));
+        Module unknownSection = new Module(model.id(), model.title(), model.objective(), List.of(), List.of(
+                PracticeBanks.series("a1-c1-x-1", 5, PracticeBanks.part("muendlich", 1, 5))), List.of(), model.practice());
+        for (Module module : List.of(grammarModel, twice, unknownSection)) {
+            assertEquals(400, structureStatus("certification", List.of(module)), module.toString());
+        }
+        Module draft = new Module("m", "", "", List.of(), List.of(PracticeBanks.series("s", 2, null)), List.of(),
+                new VersionDocument.ModulePractice(null, null, null, null));
+        assertDoesNotThrow(() -> VersionDocument.checkStructure("practice", PracticeBanks.SETTINGS, null, List.of(draft), List.of()),
+                "un brouillon de banque peut rester incomplet");
+    }
+
+    @Test
+    void lesMetadonneesSeLisentStrictementEtGardentLaFormeDuPlan() throws Exception {
+        String module = """
+                {"id": "b1-x-gram", "title": "Grammatik", "objective": "Les notions du B1.", "prerequisites": [],
+                 "vocabulary": [], "practice": {"skill": "grammaire"},
+                 "activities": [{"id": "b1-x-gram-07", "kind": "exercise", "title": "Nebensätze", "estimatedMinutes": 8,
+                   "competences": ["lecture"], "lesson": null, "placements": [], "mission": null,
+                   "practice": {"tags": ["gram:nebensatz", "thema:arbeit"], "difficulty": 2},
+                   "questions": []}]}
+                """;
+        Module read = STRICT.readValue(module, Module.class);
+        assertEquals("grammaire", read.practice().skill());
+        assertEquals(List.of("gram:nebensatz", "thema:arbeit"), read.activities().get(0).practice().tags());
+        JsonNode written = STRICT.valueToTree(read);
+        assertEquals("{\"skill\":\"grammaire\"}", written.path("practice").toString(), "forme du plan : {skill}");
+        assertEquals("{\"tags\":[\"gram:nebensatz\",\"thema:arbeit\"],\"difficulty\":2}",
+                written.path("activities").get(0).path("practice").toString(), "forme du plan : {tags, difficulty}");
+        assertTrue(STRICT.valueToTree(complete()).path("practice").isNull(), "un module de cours garde practice = null");
+        assertThrows(Exception.class, () -> STRICT.readValue(module.replace("\"skill\": \"grammaire\"",
+                "\"skill\": \"grammaire\", \"level\": \"B1\""), Module.class), "champ inconnu refusé");
+
+        JsonNode model = STRICT.valueToTree(PracticeBanks.certification("b1").get(0).practice());
+        assertEquals(List.of("skill", "model", "passPercent", "sections"), iterable(model.fieldNames()));
+        assertEquals(List.of("section", "label", "minutes", "maxPoints", "strategies"),
+                iterable(model.path("sections").get(0).fieldNames()), "seuil d'épreuve absent : celui du modèle");
+        assertEquals(60, model.path("sections").get(3).path("passPercent").asInt());
+
+        AuthoringResource.DraftContent content = STRICT.readValue("""
+                {"settings": {"expectedCompetences": ["lecture"], "successCriteria": "S’entraîner.", "passPercent": 60,
+                              "reviewMinutes": 0, "midtermMinutes": 0, "finalMinutes": 0},
+                 "diagnostic": null, "modules": [], "assessments": [], "kind": "practice"}
+                """, AuthoringResource.DraftContent.class);
+        assertEquals("practice", content.kind(), "un document importé peut annoncer son genre");
+        assertEquals("certification", STRICT.readValue("{\"fromVersionId\": null, \"kind\": \"certification\"}",
+                AuthoringResource.DraftRequest.class).kind());
+        assertNull(STRICT.readValue("{\"fromVersionId\": null}", AuthoringResource.DraftRequest.class).kind());
+    }
+
+    @Test
+    void lesLeconsDUneBanqueOntLeurProprePrefixe() {
+        assertEquals("b1-v3-", AuthoringStore.lessonPrefix("b1", "course", 3));
+        assertEquals("b1-x1-", AuthoringStore.lessonPrefix("b1", "practice", 1));
+        assertEquals("b1-c2-", AuthoringStore.lessonPrefix("b1", "certification", 2));
+    }
+
     private static List<String> iterable(java.util.Iterator<String> names) {
         List<String> list = new java.util.ArrayList<>();
         names.forEachRemaining(list::add);

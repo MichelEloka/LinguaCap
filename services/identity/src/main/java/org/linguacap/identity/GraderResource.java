@@ -33,7 +33,7 @@ public class GraderResource {
         return db.read("read graders", connection -> {
             List<GraderRight> rights = new ArrayList<>();
             try (var query = connection.prepareStatement("""
-                    select p.id, p.display_name, p.teacher_id, r.reviewer_id
+                    select p.id, p.display_name, p.teacher_id, r.reviewer_id, p.photo_url
                     from identity.profiles p
                     left join identity.reviewer_assignments r on r.learner_id = p.id and r.ended_at is null
                     where p.id = any(?) and p.role = 'learner'
@@ -46,8 +46,11 @@ public class GraderResource {
                         boolean canGrade = caller.active() && (caller.is("admin")
                                 || caller.is("teacher") && caller.id().equals(teacherId)
                                 || caller.id().equals(reviewerId) && caller.has("correction"));
-                        rights.add(new GraderRight(rows.getObject("id", UUID.class), rows.getString("display_name"),
-                                teacherId, reviewerId, canGrade));
+                        UUID learnerId = rows.getObject("id", UUID.class);
+                        // La photo n'est donnée qu'à ceux qui voient déjà le profil de l'élève (EVO-015).
+                        String photoUrl = canGrade || caller.id().equals(learnerId) ? rows.getString("photo_url") : null;
+                        rights.add(new GraderRight(learnerId, rows.getString("display_name"),
+                                teacherId, reviewerId, canGrade, photoUrl));
                     }
                 }
             }
@@ -57,5 +60,7 @@ public class GraderResource {
 
     public record LearnerIds(List<UUID> learnerIds) {}
 
-    public record GraderRight(UUID learnerId, String displayName, UUID teacherId, UUID reviewerId, boolean canGrade) {}
+    /** photoUrl : photo de l'élève, seulement pour qui peut le corriger (ou lui-même), sinon null. */
+    public record GraderRight(UUID learnerId, String displayName, UUID teacherId, UUID reviewerId, boolean canGrade,
+                              String photoUrl) {}
 }

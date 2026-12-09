@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.13.0",
+    "version": "1.14.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier."
   },
   "servers": [
@@ -1068,10 +1068,19 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
           "401": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TrackKindQuery"
+          }
+        ],
+        "description": "Sans paramètre, les cours seulement : une banque n’est jamais proposée comme un cours."
       }
     },
     "/media/{mediaId}/versions/{version}": {
@@ -1191,7 +1200,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "409 si la version n’est plus publiée ou n’est pas un cours (« Une banque d’exercices ne s’attribue pas comme un cours. »)."
       }
     },
     "/learning/sessions/{sessionId}": {
@@ -1887,20 +1897,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "additionalProperties": false,
-                "properties": {
-                  "fromVersionId": {
-                    "oneOf": [
-                      {
-                        "$ref": "#/components/schemas/Uuid"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                }
+                "$ref": "#/components/schemas/DraftRequest"
               }
             }
           }
@@ -2009,7 +2006,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "409 aussi pour un contenu d’un autre genre que la version (kind)."
       }
     },
     "/catalogue/versions/{versionId}/checks": {
@@ -2087,7 +2085,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "409 aussi pour une banque (practice, certification) tant que le niveau n’a pas de cours publié."
       }
     },
     "/catalogue/versions/{versionId}/retire": {
@@ -4346,7 +4345,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "409 si la version n’est pas publiée ou n’est pas un cours (banque d’exercices)."
       }
     },
     "/learning/paths/{pathId}/additions/{additionId}/remove": {
@@ -5788,6 +5788,1209 @@
           }
         }
       }
+    },
+    "/messages/threads": {
+      "get": {
+        "operationId": "listMessageThreads",
+        "summary": "Fils de messages : ceux de l’élève, ou la boîte de réception du personnel (référent, correcteur, équipe)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fils, non-lus d’abord",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/messages/threads/{learnerId}/{channel}": {
+      "get": {
+        "operationId": "getMessageThread",
+        "summary": "Messages d’un fil, du plus récent au plus ancien par pages",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/ChannelPath"
+          },
+          {
+            "$ref": "#/components/parameters/BeforeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PageLimitQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fil et page de messages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "sendThreadMessage",
+        "summary": "Écrire dans un fil (élève, titulaire du canal ; équipe : administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/ChannelPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreadMessageRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Envoi déjà reçu (même clientId)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadMessage"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Message envoyé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadMessage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/messages/threads/{learnerId}/{channel}/read": {
+      "post": {
+        "operationId": "readMessageThread",
+        "summary": "Accusé de lecture jusqu’à un message",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/ChannelPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreadReadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Non-lus restants du fil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreadReadResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/questions": {
+      "get": {
+        "operationId": "listCourseQuestions",
+        "summary": "Questions sur le cours : celles d’une activité (toutes versions du niveau), ou la boîte de réception",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TrackVersionIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/ActivityIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/QuestionStatusQuery"
+          },
+          {
+            "$ref": "#/components/parameters/LearnerIdQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Questions, plus récentes d’abord",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseQuestionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "askCourseQuestion",
+        "summary": "Poser une question sur un élément d’une activité (élève)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseQuestionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Question déjà reçue (même clientId)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseQuestion"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Question posée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseQuestion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/questions/{questionId}": {
+      "get": {
+        "operationId": "getCourseQuestion",
+        "summary": "Une question et ses échanges (l’élève, qui y répond, l’administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QuestionIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Question",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseQuestion"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/questions/{questionId}/messages": {
+      "post": {
+        "operationId": "replyCourseQuestion",
+        "summary": "Répondre (personnel : answered) ou relancer (élève : open)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QuestionIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseQuestionReplyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Question mise à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseQuestion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/questions/{questionId}/close": {
+      "post": {
+        "operationId": "closeCourseQuestion",
+        "summary": "Marquer la question comme résolue",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QuestionIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Question close",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseQuestion"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/questions/{questionId}/read": {
+      "post": {
+        "operationId": "readCourseQuestion",
+        "summary": "Marquer la question comme vue par le lecteur",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/QuestionIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Question vue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseQuestion"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/notifications/summary": {
+      "get": {
+        "operationId": "getNotificationSummary",
+        "summary": "Résumé de la cloche : « À traiter » comptés en direct et avis non lus",
+        "responses": {
+          "200": {
+            "description": "Résumé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSummary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "operationId": "listNotifications",
+        "summary": "Avis reçus, plus récents d’abord",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/BeforeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/PageLimitQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page d’avis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/notifications/read": {
+      "post": {
+        "operationId": "readNotifications",
+        "summary": "Marquer des avis, ou tous, comme lus",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationReadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avis non lus restants",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationReadResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/notifications/settings": {
+      "get": {
+        "operationId": "getNotificationSettings",
+        "summary": "Catégories d’avis masquées",
+        "responses": {
+          "200": {
+            "description": "Réglages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateNotificationSettings",
+        "summary": "Masquer ou afficher des catégories d’avis",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotificationSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Réglages enregistrés",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/profile": {
+      "put": {
+        "operationId": "updateMyProfile",
+        "summary": "Modifier son nom, sa présentation et sa photo (tout compte)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profil à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/users/{userId}/photo": {
+      "delete": {
+        "operationId": "removeUserPhoto",
+        "summary": "Retirer la photo d’un compte (administration, modération)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Compte sans photo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/profile-photo": {
+      "post": {
+        "operationId": "reserveProfilePhoto",
+        "summary": "Réserver le dépôt d’une photo de profil (JPEG ou PNG réencodé, 512 Ko, sans métadonnées)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfilePhotoRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Dépôt réservé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfilePhotoReservation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/profile-photo/{photoId}/finalize": {
+      "post": {
+        "operationId": "finalizeProfilePhoto",
+        "summary": "Vérifier le fichier déposé et rendre la photo disponible (422 : fichier non conforme ; 409 : non reçu, expiré ou déjà refusé)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PhotoIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Photo vérifiée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfilePhoto"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/practice": {
+      "get": {
+        "operationId": "getPracticeOverview",
+        "summary": "Espace exercices d’un élève (l’élève ; référent, correcteur désigné ou administration avec learnerId)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LevelCodeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/LearnerIdQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Espace exercices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeOverview"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "level absent : le niveau en cours de l’élève, sinon le plus haut niveau doté d’une banque en dessous, sinon le premier ; 404 pour un niveau demandé sans banque publiée."
+      }
+    },
+    "/learning/practice-recommendations": {
+      "get": {
+        "operationId": "listPracticeRecommendations",
+        "summary": "Séries proposées à un élève (écartées comprises)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Propositions, plus récentes d’abord",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PracticeRecommendation"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "recommendPracticeSeries",
+        "summary": "Proposer une série (référent, correcteur désigné, administration)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeRecommendationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Série proposée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeRecommendation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "Professeur référent, correcteur désigné ou administration : 403 pour tout autre compte, y compris une proposition à soi-même ; 404 si la série n’est pas dans une banque (ou un modèle) publiée de la langue et du niveau ; 409 si une proposition est déjà ouverte sur cette série."
+      }
+    },
+    "/learning/practice-recommendations/{recommendationId}/dismiss": {
+      "post": {
+        "operationId": "dismissPracticeRecommendation",
+        "summary": "Écarter une série proposée (élève)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RecommendationIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proposition écartée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PracticeRecommendation"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/cards": {
+      "get": {
+        "operationId": "getReviewCards",
+        "summary": "Cartes du jour (élève) : page « Mes cartes » ou étape de la révision de module",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CardContextQuery"
+          },
+          {
+            "$ref": "#/components/parameters/SessionIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/CardLimitQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cartes à présenter et bilan du jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardDeck"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "Le jeu se complète à la lecture : Catalogue indisponible, la lecture échoue (503) sans suspendre aucune carte."
+      }
+    },
+    "/learning/cards/summary": {
+      "get": {
+        "operationId": "getReviewCardStats",
+        "summary": "Bilan des cartes (l’élève ; référent, correcteur désigné ou administration avec learnerId)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Bilan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardStats"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/cards/settings": {
+      "get": {
+        "operationId": "getCardSettings",
+        "summary": "Réglages des cartes de l’élève",
+        "responses": {
+          "200": {
+            "description": "Réglages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateCardSettings",
+        "summary": "Modifier les réglages des cartes (élève)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Réglages enregistrés",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/cards/{cardId}/review": {
+      "post": {
+        "operationId": "reviewCard",
+        "summary": "Noter une carte (élève ; 600 révisions par jour du pilote, 409 au-delà)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CardIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CardReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Carte replanifiée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardReviewResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "409 : carte suspendue, plus de 600 révisions dans le jour du pilote, ou clientId déjà servi à une autre carte. 400 : sessionId sans context=session."
+      }
+    },
+    "/learning/cards/{cardId}/suspend": {
+      "post": {
+        "operationId": "suspendCard",
+        "summary": "Ne plus montrer une carte (élève)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CardIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Carte suspendue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardReviewResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/cards/{cardId}/unsuspend": {
+      "post": {
+        "operationId": "unsuspendCard",
+        "summary": "Remettre une carte suspendue dans le jeu (élève)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CardIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Carte rétablie",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CardReviewResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "409 : carte retirée du cours ou du carnet (source disparue, suspended_reason = removed) ; elle ne se réactive pas."
+      }
     }
   },
   "components": {
@@ -6152,6 +7355,151 @@
           "$ref": "#/components/schemas/LevelCode"
         },
         "example": "A1"
+      },
+      "ChannelPath": {
+        "name": "channel",
+        "in": "path",
+        "required": true,
+        "description": "Canal du fil : teacher, reviewer ou team.",
+        "schema": {
+          "$ref": "#/components/schemas/ExchangeChannel"
+        },
+        "example": "teacher"
+      },
+      "QuestionIdPath": {
+        "name": "questionId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "3a9e7c1d-5b2f-4e8a-9c6d-0f1e2d3c4b5a"
+      },
+      "CardIdPath": {
+        "name": "cardId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "6d8f0a2c-4e6b-4c1d-9e3f-5a7b9c1d3e5f"
+      },
+      "PhotoIdPath": {
+        "name": "photoId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "8b0d2f4a-6c8e-4a1b-9d3f-7e9a1c3e5b7d"
+      },
+      "BeforeQuery": {
+        "name": "before",
+        "in": "query",
+        "required": false,
+        "description": "Page plus ancienne : instant UTC (forme toISOString, suffixe Z) renvoyé dans nextBefore.",
+        "schema": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z$"
+        },
+        "example": "2026-11-25T09:30:00.000Z"
+      },
+      "PageLimitQuery": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "description": "Taille de la page, de 1 à 50 (30 par défaut).",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "default": 30
+        },
+        "example": 30
+      },
+      "TrackVersionIdQuery": {
+        "name": "trackVersionId",
+        "in": "query",
+        "required": false,
+        "description": "Version de parcours de l’activité.",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "b1000000-0000-4000-8000-0000000000a1"
+      },
+      "ActivityIdQuery": {
+        "name": "activityId",
+        "in": "query",
+        "required": false,
+        "description": "Identifiant stable de l’activité.",
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "maxLength": 80
+        },
+        "example": "hallo-lektion"
+      },
+      "QuestionStatusQuery": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/CourseQuestionStatus"
+        },
+        "example": "open"
+      },
+      "CardContextQuery": {
+        "name": "context",
+        "in": "query",
+        "required": false,
+        "description": "deck : page « Mes cartes » (par défaut) ; session : révision de module (avec sessionId).",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "deck",
+            "session"
+          ]
+        },
+        "example": "deck"
+      },
+      "SessionIdQuery": {
+        "name": "sessionId",
+        "in": "query",
+        "required": false,
+        "description": "Séance de révision de module.",
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "4f2a6c8e-0b1d-4e3f-8a5c-7d9e1f3a5c7e"
+      },
+      "CardLimitQuery": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "description": "Nombre de cartes servies, de 1 à 50 (20 par défaut pour context=deck, 15 pour context=session).",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "example": 20
+      },
+      "TrackKindQuery": {
+        "name": "kind",
+        "in": "query",
+        "required": false,
+        "description": "Genre des versions publiées : course (par défaut, parcours attribuables), practice ou certification (banques de l’espace exercices). Valeur inconnue : 400.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "course",
+            "practice",
+            "certification"
+          ],
+          "default": "course"
+        },
+        "example": "practice"
       }
     },
     "responses": {
@@ -6233,7 +7581,11 @@
           "permissions",
           "languageId",
           "teacherId",
-          "teacherProfile"
+          "teacherProfile",
+          "email",
+          "bio",
+          "photoId",
+          "photoUrl"
         ],
         "properties": {
           "id": {
@@ -6283,6 +7635,36 @@
               }
             ],
             "description": "Profil du professeur ; null pour les autres rôles."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Adresse vérifiée du compte (copie gardée par Identités d’après la session) ; null si inconnue."
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Présentation (élève : 300 caractères, visible de son professeur et de son correcteur ; professeur : 500, visible de ses élèves) ; vide si absente."
+          },
+          "photoId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Photo de profil associée ; null sans photo."
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
           }
         }
       },
@@ -6293,7 +7675,9 @@
           "displayName",
           "role",
           "teacherId",
-          "languageId"
+          "languageId",
+          "bio",
+          "photoUrl"
         ],
         "properties": {
           "id": {
@@ -6324,6 +7708,18 @@
                 "type": "null"
               }
             ]
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Présentation ; vide si absente."
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
           }
         }
       },
@@ -6459,7 +7855,10 @@
             "type": "string"
           },
           "transcript": {
-            "type": ["string", "null"],
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "Réservée aux éditeurs du catalogue (null pour un élève) : la transcription d'un exercice peut contenir la réponse ; l'élève la reçoit par sa séance ou la bibliothèque, qui appliquent sa visibilité."
           },
           "mediaIds": {
@@ -7354,7 +8753,9 @@
           "permissions",
           "teacherId",
           "reviewerId",
-          "createdAt"
+          "createdAt",
+          "bio",
+          "photoUrl"
         ],
         "properties": {
           "id": {
@@ -7448,6 +8849,18 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Présentation ; vide si absente."
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
           }
         }
       },
@@ -7635,7 +9048,8 @@
           "moduleCount",
           "activityCount",
           "totalMinutes",
-          "languageId"
+          "languageId",
+          "kind"
         ],
         "properties": {
           "versionId": {
@@ -7694,6 +9108,9 @@
           },
           "languageId": {
             "$ref": "#/components/schemas/LanguageId"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TrackKind"
           }
         }
       },
@@ -8930,6 +10347,17 @@
               }
             ],
             "description": "Activité mission seulement."
+          },
+          "practice": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ActivityPractice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Versions practice et certification seulement : étiquettes, difficulté, épreuve et partie."
           }
         }
       },
@@ -8972,6 +10400,17 @@
             },
             "maxItems": 60,
             "description": "Lexique du module."
+          },
+          "practice": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ModulePractice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Versions practice et certification seulement : type d’exercices du module, ou modèle d’épreuves."
           }
         }
       },
@@ -9191,8 +10630,47 @@
               "$ref": "#/components/schemas/VersionAssessment"
             },
             "maxItems": 2
+          },
+          "kind": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TrackKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Facultatif : s’il est présent, il doit être le genre de la version enregistrée (409 sinon)."
           }
         }
+      },
+      "DraftRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fromVersionId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TrackKind"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Genre du brouillon (course par défaut)."
+          }
+        },
+        "description": "kind : course (par défaut), practice ou certification ; une copie (fromVersionId) garde le genre de sa source."
       },
       "VersionDocument": {
         "type": "object",
@@ -9267,6 +10745,10 @@
             "items": {
               "$ref": "#/components/schemas/VersionAssessment"
             }
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TrackKind",
+            "description": "Genre de la version (absent avant 1.14.0 : course)."
           }
         }
       },
@@ -9324,7 +10806,8 @@
         "required": [
           "id",
           "number",
-          "status"
+          "status",
+          "kind"
         ],
         "properties": {
           "id": {
@@ -9358,6 +10841,9 @@
               "string",
               "null"
             ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TrackKind"
           }
         }
       },
@@ -11313,7 +12799,8 @@
           },
           "bio": {
             "type": "string",
-            "maxLength": 500
+            "maxLength": 500,
+            "description": "Absente : la présentation actuelle est gardée."
           },
           "acceptingNewStudents": {
             "type": "boolean"
@@ -11342,7 +12829,8 @@
           "displayName",
           "bio",
           "gradingDelayHours",
-          "languages"
+          "languages",
+          "photoUrl"
         ],
         "properties": {
           "id": {
@@ -11365,6 +12853,13 @@
             "items": {
               "$ref": "#/components/schemas/LanguageId"
             }
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
           }
         }
       },
@@ -11917,7 +13412,8 @@
           "result",
           "startedAt",
           "submittedAt",
-          "nextAttemptAt"
+          "nextAttemptAt",
+          "review"
         ],
         "properties": {
           "id": {
@@ -12059,6 +13555,19 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "review": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/QuestionReview"
+              }
+            },
+            "description": "null tant que l’entraînement est en cours ; après la remise, pour chaque partie fermée, le corrigé question par question (QuestionReview de forme choice : réponse donnée, attendue, explication, retour)."
           }
         },
         "description": "Examen blanc d’entraînement : parties fermées corrigées, aucun corrigé révélé, aucun événement."
@@ -15729,8 +17238,10 @@
             "type": "string",
             "enum": [
               "session",
-              "library"
-            ]
+              "library",
+              "practice"
+            ],
+            "description": "practice : mission d’une version d’entraînement ou de certification (libellé « Entraînement »)."
           },
           "submittedAt": {
             "type": "string",
@@ -17570,6 +19081,2136 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 3000
+          }
+        }
+      },
+      "ExchangeChannel": {
+        "type": "string",
+        "enum": [
+          "teacher",
+          "reviewer",
+          "team"
+        ],
+        "description": "Un fil par élève et par canal : teacher (élève accompagné et son professeur référent), reviewer (élève autonome et son correcteur désigné), team (tout élève et « L’équipe LinguaCap », que tout administrateur lit et où il répond)."
+      },
+      "ExchangeRole": {
+        "type": "string",
+        "enum": [
+          "learner",
+          "teacher",
+          "reviewer",
+          "admin"
+        ],
+        "description": "Rôle de l’auteur dans l’échange."
+      },
+      "ThreadCounterpart": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "photoUrl"
+        ],
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null pour « L’équipe LinguaCap »."
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/ExchangeRole"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
+          }
+        },
+        "description": "Interlocuteur de l’élève dans ce fil (professeur référent, correcteur désigné ou équipe)."
+      },
+      "ThreadLastMessage": {
+        "type": "object",
+        "required": [
+          "id",
+          "authorRole",
+          "preview",
+          "sentAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "authorRole": {
+            "$ref": "#/components/schemas/ExchangeRole"
+          },
+          "preview": {
+            "type": "string",
+            "maxLength": 140
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MessageThread": {
+        "type": "object",
+        "required": [
+          "learnerId",
+          "learnerName",
+          "learnerPhotoUrl",
+          "channel",
+          "title",
+          "counterpart",
+          "lastMessage",
+          "unread",
+          "canWrite",
+          "readOnlyReason"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "learnerName": {
+            "type": "string"
+          },
+          "learnerPhotoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ExchangeChannel"
+          },
+          "title": {
+            "type": "string"
+          },
+          "counterpart": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ThreadCounterpart"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastMessage": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ThreadLastMessage"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unread": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "canWrite": {
+            "type": "boolean"
+          },
+          "readOnlyReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Raison affichée quand le fil est en lecture seule (canal fermé)."
+          }
+        }
+      },
+      "ThreadMessage": {
+        "type": "object",
+        "required": [
+          "id",
+          "authorId",
+          "authorRole",
+          "authorName",
+          "text",
+          "sentAt",
+          "alertId",
+          "mine",
+          "readByOther"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "authorId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "authorRole": {
+            "$ref": "#/components/schemas/ExchangeRole"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "alertId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "readByOther": {
+            "type": "boolean",
+            "description": "Lu par l’autre partie (accusé de lecture)."
+          }
+        }
+      },
+      "ThreadList": {
+        "type": "object",
+        "required": [
+          "threads"
+        ],
+        "properties": {
+          "threads": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageThread"
+            }
+          }
+        }
+      },
+      "ThreadPage": {
+        "type": "object",
+        "required": [
+          "thread",
+          "messages",
+          "nextBefore"
+        ],
+        "properties": {
+          "thread": {
+            "$ref": "#/components/schemas/MessageThread"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ThreadMessage"
+            }
+          },
+          "nextBefore": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Valeur de before pour la page plus ancienne ; null au début du fil."
+          }
+        }
+      },
+      "ThreadMessageRequest": {
+        "type": "object",
+        "required": [
+          "text",
+          "clientId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "Texte seul, sans caractère de contrôle (hors saut de ligne et tabulation)."
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Identifiant choisi par l’interface : un envoi répété renvoie le même message (200)."
+          },
+          "alertId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Professeur référent, canal teacher : alerte à laquelle répond l’encouragement."
+          }
+        }
+      },
+      "ThreadReadRequest": {
+        "type": "object",
+        "required": [
+          "upTo"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "upTo": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Dernier message lu du fil."
+          }
+        }
+      },
+      "ThreadReadResult": {
+        "type": "object",
+        "required": [
+          "unread"
+        ],
+        "properties": {
+          "unread": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "CourseQuestionStatus": {
+        "type": "string",
+        "enum": [
+          "open",
+          "answered",
+          "closed"
+        ]
+      },
+      "CourseQuestionContext": {
+        "type": "string",
+        "enum": [
+          "session",
+          "library",
+          "practice"
+        ]
+      },
+      "CourseQuestionAnchor": {
+        "type": "object",
+        "required": [
+          "kind",
+          "ref",
+          "index",
+          "excerpt"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "activity",
+              "block",
+              "question",
+              "media"
+            ]
+          },
+          "ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 80,
+            "description": "question : id de la question ; media : assetId ; block : « b: » + 8 hexadécimaux du SHA-256 de l’extrait normalisé (calculé par le serveur) ; activity : null."
+          },
+          "index": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 500,
+            "description": "Position du bloc ou du support."
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Extrait figé de l’élément (énoncé, texte du bloc, légende)."
+          }
+        },
+        "description": "Élément cité, rattaché au niveau et à l’activité (identifiant stable entre versions)."
+      },
+      "CourseQuestionAnchorInput": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "activity",
+              "block",
+              "question",
+              "media"
+            ]
+          },
+          "ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 80
+          },
+          "index": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 500
+          },
+          "excerpt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300,
+            "description": "block : texte du bloc, vérifié dans la leçon par le serveur."
+          }
+        }
+      },
+      "CourseQuestionMessage": {
+        "type": "object",
+        "required": [
+          "id",
+          "authorId",
+          "authorRole",
+          "authorName",
+          "text",
+          "sentAt",
+          "mine"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "authorId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "authorRole": {
+            "$ref": "#/components/schemas/ExchangeRole"
+          },
+          "authorName": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mine": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CourseQuestion": {
+        "type": "object",
+        "required": [
+          "id",
+          "learnerId",
+          "learnerName",
+          "levelCode",
+          "trackVersionId",
+          "activityId",
+          "activityTitle",
+          "anchor",
+          "context",
+          "sessionId",
+          "status",
+          "messages",
+          "createdAt",
+          "updatedAt",
+          "unseen",
+          "link",
+          "canReply"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "learnerName": {
+            "type": "string"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "trackVersionId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "activityId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "activityTitle": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "anchor": {
+            "$ref": "#/components/schemas/CourseQuestionAnchor"
+          },
+          "context": {
+            "$ref": "#/components/schemas/CourseQuestionContext"
+          },
+          "sessionId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/CourseQuestionStatus"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CourseQuestionMessage"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "unseen": {
+            "type": "boolean",
+            "description": "Nouveau pour le lecteur (réponse non vue par l’élève, question ou relance non vue par le personnel)."
+          },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Chemin de l’activité dans l’espace."
+          },
+          "canReply": {
+            "type": "boolean",
+            "description": "L’appelant peut répondre, relancer ou clore (l’élève, son professeur référent ou son correcteur désigné ; faux pour l’administration en lecture seule quand un autre répond)."
+          }
+        }
+      },
+      "CourseQuestionRequest": {
+        "type": "object",
+        "required": [
+          "trackVersionId",
+          "activityId",
+          "anchor",
+          "context",
+          "text",
+          "clientId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "trackVersionId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "activityId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 80
+          },
+          "anchor": {
+            "$ref": "#/components/schemas/CourseQuestionAnchorInput"
+          },
+          "context": {
+            "$ref": "#/components/schemas/CourseQuestionContext"
+          },
+          "sessionId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "CourseQuestionList": {
+        "type": "object",
+        "required": [
+          "questions"
+        ],
+        "properties": {
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CourseQuestion"
+            }
+          }
+        }
+      },
+      "CourseQuestionReplyRequest": {
+        "type": "object",
+        "required": [
+          "text",
+          "clientId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        }
+      },
+      "AttentionKind": {
+        "type": "string",
+        "enum": [
+          "contracts",
+          "corrections",
+          "questions",
+          "answers",
+          "messages",
+          "reports"
+        ]
+      },
+      "AttentionItem": {
+        "type": "object",
+        "required": [
+          "kind",
+          "count",
+          "link",
+          "detail"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AttentionKind"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "link": {
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "corrections : { copies, missions, oral } ; null ailleurs."
+          }
+        }
+      },
+      "NotificationSummary": {
+        "type": "object",
+        "required": [
+          "total",
+          "todo",
+          "unreadUpdates",
+          "unavailable",
+          "checkedAt"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "todo": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttentionItem"
+            },
+            "description": "« À traiter », comptés en direct chez chaque service."
+          },
+          "unreadUpdates": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unavailable": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttentionKind"
+            },
+            "description": "Sources injoignables : jamais comptées 0."
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NotificationKind": {
+        "type": "string",
+        "pattern": "^[a-z_]{3,40}$"
+      },
+      "NotificationCategory": {
+        "type": "string",
+        "enum": [
+          "planning",
+          "path",
+          "contract",
+          "grading",
+          "assignment"
+        ],
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*)."
+      },
+      "Notification": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "body",
+          "link",
+          "learnerId",
+          "createdAt",
+          "readAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/NotificationKind"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^/espace(/[A-Za-z0-9._?=&#/-]*)?$"
+          },
+          "learnerId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "readAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "NotificationPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "nextBefore"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            }
+          },
+          "nextBefore": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Valeur de before pour la page plus ancienne ; null à la fin."
+          }
+        }
+      },
+      "NotificationReadRequest": {
+        "type": "object",
+        "required": [],
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "description": "Avis à marquer comme lus ; ceux d’un autre destinataire sont ignorés."
+          },
+          "all": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Tout marquer comme lu."
+          }
+        }
+      },
+      "NotificationReadResult": {
+        "type": "object",
+        "required": [
+          "unreadUpdates"
+        ],
+        "properties": {
+          "unreadUpdates": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "NotificationSettings": {
+        "type": "object",
+        "required": [
+          "muted"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "muted": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/NotificationCategory"
+            },
+            "description": "Catégories d’avis masquées (les « À traiter » ne se masquent pas) ; une catégorie inconnue ou répétée : 400."
+          }
+        }
+      },
+      "ProfileUpdateRequest": {
+        "type": "object",
+        "required": [],
+        "additionalProperties": false,
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "Nom affiché, 2 à 80 caractères hors espaces de bord."
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Présentation : 300 caractères pour un élève, 500 sinon ; vide pour l’effacer."
+          },
+          "photoId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Photo finalisée (POST /media/profile-photo/{id}/finalize) du compte ; null la retire."
+          }
+        },
+        "description": "Une clé absente laisse le champ inchangé ; une clé inconnue est refusée (400). 30 modifications par heure (409)."
+      },
+      "ProfilePhotoRequest": {
+        "type": "object",
+        "required": [
+          "mimeType",
+          "size"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 524288,
+            "description": "Octets, 512 Ko au plus."
+          }
+        }
+      },
+      "ProfilePhotoReservation": {
+        "type": "object",
+        "required": [
+          "id",
+          "uploadUrl",
+          "maxBytes",
+          "expiresAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "uploadUrl": {
+            "type": "string",
+            "description": "Adresse de dépôt signée (Storage), valable quelques minutes."
+          },
+          "maxBytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fin de validité de la réservation ; une photo non finalisée est purgée."
+          }
+        },
+        "description": "Dix réservations par 24 heures (409)."
+      },
+      "ProfilePhoto": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "url"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "available",
+              "rejected",
+              "removed"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Adresse publique une fois disponible."
+          }
+        }
+      },
+      "TrackKind": {
+        "type": "string",
+        "enum": [
+          "course",
+          "practice",
+          "certification"
+        ],
+        "description": "Genre d’une version de parcours : cours, banque d’entraînement ou modèles d’épreuves de type certification."
+      },
+      "PracticeSkill": {
+        "type": "string",
+        "enum": [
+          "vocabulaire",
+          "grammaire",
+          "lecture",
+          "ecoute",
+          "prononciation",
+          "ecrit",
+          "oral"
+        ]
+      },
+      "CertificationSection": {
+        "type": "string",
+        "enum": [
+          "lesen",
+          "hoeren",
+          "schreiben",
+          "sprechen"
+        ]
+      },
+      "ModulePractice": {
+        "type": "object",
+        "required": [
+          "skill"
+        ],
+        "properties": {
+          "skill": {
+            "type": "string",
+            "enum": [
+              "vocabulaire",
+              "grammaire",
+              "lecture",
+              "ecoute",
+              "prononciation",
+              "ecrit",
+              "oral",
+              "certification"
+            ]
+          },
+          "model": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9,
+            "description": "certification : numéro du modèle."
+          },
+          "passPercent": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 80
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeSection"
+            }
+          }
+        },
+        "description": "practice : { skill } ; certification : { skill: \"certification\", model, passPercent, sections }."
+      },
+      "PracticeSection": {
+        "type": "object",
+        "required": [
+          "section",
+          "label",
+          "minutes",
+          "maxPoints",
+          "passPercent"
+        ],
+        "properties": {
+          "section": {
+            "$ref": "#/components/schemas/CertificationSection"
+          },
+          "label": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 90
+          },
+          "maxPoints": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "passPercent": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 80
+          },
+          "strategies": {
+            "type": "string",
+            "description": "Conseils de l’épreuve (absent sans conseil)."
+          }
+        },
+        "description": "Épreuve d’un modèle (lesen, hoeren, schreiben, sprechen) : durée, points, seuil indicatif et stratégies."
+      },
+      "ActivityPractice": {
+        "type": "object",
+        "properties": {
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z]+:[a-z0-9-]+$"
+            },
+            "description": "thema:<module>, gram:<notion>…"
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "section": {
+            "$ref": "#/components/schemas/CertificationSection"
+          },
+          "teil": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9
+          },
+          "maxPoints": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "PracticeLevel": {
+        "type": "object",
+        "required": [
+          "levelCode",
+          "levelTitle",
+          "current",
+          "practiceVersionId",
+          "certificationVersionId"
+        ],
+        "properties": {
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "levelTitle": {
+            "type": "string"
+          },
+          "current": {
+            "type": "boolean",
+            "description": "Niveau en cours du parcours."
+          },
+          "practiceVersionId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "certificationVersionId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "PracticeLastResult": {
+        "type": "object",
+        "required": [
+          "correct",
+          "total",
+          "submittedAt"
+        ],
+        "properties": {
+          "correct": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PracticeMissionState": {
+        "type": "object",
+        "required": [
+          "status",
+          "score",
+          "maxScore"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/MissionStatus"
+          },
+          "score": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "maxScore": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "PracticeSeries": {
+        "type": "object",
+        "required": [
+          "activityId",
+          "title",
+          "kind",
+          "estimatedMinutes",
+          "questionCount",
+          "tags",
+          "difficulty",
+          "lastResult",
+          "toReview",
+          "mission",
+          "proposed"
+        ],
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "exercise",
+              "mission",
+              "lesson"
+            ]
+          },
+          "estimatedMinutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "questionCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "difficulty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          "lastResult": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PracticeLastResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "toReview": {
+            "type": "boolean",
+            "description": "Sous 60 % ou avec des questions à revoir."
+          },
+          "mission": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PracticeMissionState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proposed": {
+            "type": "boolean",
+            "description": "Proposée par le professeur (en cours)."
+          }
+        }
+      },
+      "PracticeSkillView": {
+        "type": "object",
+        "required": [
+          "skill",
+          "group",
+          "label",
+          "moduleId",
+          "seriesCount",
+          "done",
+          "toReview",
+          "averagePercent",
+          "series"
+        ],
+        "properties": {
+          "skill": {
+            "$ref": "#/components/schemas/PracticeSkill"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "comprendre",
+              "langue",
+              "exprimer"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "moduleId": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "seriesCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "done": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "toReview": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "averagePercent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeSeries"
+            }
+          }
+        }
+      },
+      "CertificationPart": {
+        "type": "object",
+        "required": [
+          "activityId",
+          "teil",
+          "title",
+          "kind",
+          "minutes",
+          "maxPoints",
+          "lastResult",
+          "mission"
+        ],
+        "properties": {
+          "activityId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "teil": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "exercise",
+              "mission",
+              "lesson"
+            ]
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lastResult": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PracticeLastResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mission": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PracticeMissionState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "CertificationSectionView": {
+        "type": "object",
+        "required": [
+          "section",
+          "label",
+          "minutes",
+          "maxPoints",
+          "passPercent",
+          "strategies",
+          "parts",
+          "points",
+          "percent",
+          "passed"
+        ],
+        "properties": {
+          "section": {
+            "$ref": "#/components/schemas/CertificationSection"
+          },
+          "label": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxPoints": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passPercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "strategies": {
+            "description": "Conseils de l’épreuve, tels que rédigés dans la banque."
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CertificationPart"
+            }
+          },
+          "points": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Dès que toutes les parties sont faites (écrit et oral : après le retour)."
+          },
+          "percent": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "passed": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      },
+      "CertificationModel": {
+        "type": "object",
+        "required": [
+          "moduleId",
+          "title",
+          "model",
+          "passPercent",
+          "totalMinutes",
+          "sections"
+        ],
+        "properties": {
+          "moduleId": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "title": {
+            "type": "string"
+          },
+          "model": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "passPercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "totalMinutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CertificationSectionView"
+            }
+          }
+        }
+      },
+      "PracticeRecommendationItem": {
+        "type": "object",
+        "required": [
+          "reason",
+          "skill",
+          "activityId",
+          "title",
+          "text"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "review",
+              "weak",
+              "theme",
+              "teacher",
+              "start"
+            ]
+          },
+          "skill": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Type de la série (PracticeSkill) ou certification."
+          },
+          "activityId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "description": "Explication donnée à l’élève."
+          }
+        }
+      },
+      "PracticeOverview": {
+        "type": "object",
+        "required": [
+          "languageId",
+          "levels",
+          "level",
+          "skills",
+          "certification",
+          "recommendations"
+        ],
+        "properties": {
+          "languageId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeLevel"
+            }
+          },
+          "level": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Niveau affiché : paramètre level, sinon le niveau en cours ; null sans banque publiée."
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PracticeSkillView"
+            }
+          },
+          "certification": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "models"
+                ],
+                "properties": {
+                  "models": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/CertificationModel"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recommendations": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/components/schemas/PracticeRecommendationItem"
+            }
+          }
+        },
+        "description": "Espace exercices d’un élève pour un niveau : types, séries, progression, modèles d’épreuves et recommandations."
+      },
+      "PracticeRecommendation": {
+        "type": "object",
+        "required": [
+          "id",
+          "learnerId",
+          "levelCode",
+          "activityId",
+          "recommendedBy",
+          "recommendedByRole",
+          "note",
+          "createdAt",
+          "dismissedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "activityId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "recommendedBy": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "recommendedByRole": {
+            "$ref": "#/components/schemas/FilmRecommendationRole"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dismissedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "PracticeRecommendationRequest": {
+        "type": "object",
+        "required": [
+          "learnerId",
+          "levelCode",
+          "activityId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "activityId": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "maxLength": 80
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          }
+        }
+      },
+      "CardFacet": {
+        "type": "string",
+        "enum": [
+          "meaning",
+          "recall",
+          "gender",
+          "pronunciation"
+        ]
+      },
+      "CardState": {
+        "type": "string",
+        "enum": [
+          "new",
+          "learning",
+          "review",
+          "relearning",
+          "suspended"
+        ]
+      },
+      "CardGrade": {
+        "type": "string",
+        "enum": [
+          "again",
+          "hard",
+          "good",
+          "easy"
+        ]
+      },
+      "CardSummary": {
+        "type": "object",
+        "required": [
+          "due",
+          "newAvailable",
+          "learning",
+          "learned",
+          "total",
+          "reviewedToday",
+          "newToday",
+          "streakDays"
+        ],
+        "properties": {
+          "due": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "newAvailable": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "learning": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "learned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reviewedToday": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "newToday": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "streakDays": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Jours consécutifs du pilote avec au moins une révision, jusqu’à aujourd’hui (ou hier)."
+          }
+        },
+        "description": "learned : intervalle de 21 jours ou plus ; total : cartes actives (hors cartes mises de côté)."
+      },
+      "CardSource": {
+        "type": "object",
+        "required": [
+          "kind",
+          "levelCode",
+          "moduleId",
+          "moduleTitle",
+          "entryId",
+          "wordId"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "lexicon",
+              "word"
+            ]
+          },
+          "levelCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moduleId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "moduleTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entryId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "wordId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ReviewCard": {
+        "type": "object",
+        "required": [
+          "id",
+          "facet",
+          "state",
+          "dueAt",
+          "intervalDays",
+          "source",
+          "word",
+          "article",
+          "plural",
+          "partOfSpeech",
+          "translation",
+          "example",
+          "audio",
+          "next"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "facet": {
+            "$ref": "#/components/schemas/CardFacet"
+          },
+          "state": {
+            "$ref": "#/components/schemas/CardState"
+          },
+          "dueAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "intervalDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+          },
+          "source": {
+            "$ref": "#/components/schemas/CardSource"
+          },
+          "word": {
+            "type": "string"
+          },
+          "article": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "der",
+              "die",
+              "das",
+              null
+            ]
+          },
+          "plural": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "partOfSpeech": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PartOfSpeech"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "translation": {
+            "type": "string"
+          },
+          "example": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "audio": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LexiconAudio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CardOutcomes"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Issue de chaque note (again, hard, good, easy : état, échéance, intervalle), pour l’aperçu des boutons ; null pour une carte suspendue."
+          }
+        }
+      },
+      "CardDeck": {
+        "type": "object",
+        "required": [
+          "day",
+          "summary",
+          "cards"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "description": "Jour du pilote (Paris)."
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CardSummary"
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewCard"
+            },
+            "description": "Cartes à présenter, dans l’ordre."
+          }
+        }
+      },
+      "CardReviewRequest": {
+        "type": "object",
+        "required": [
+          "grade"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "grade": {
+            "$ref": "#/components/schemas/CardGrade"
+          },
+          "durationMs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 600000
+          },
+          "context": {
+            "type": "string",
+            "enum": [
+              "session",
+              "deck"
+            ],
+            "default": "deck",
+            "description": "session : étape de révision d’une séance (avec sessionId) ; deck (défaut) : page « Mes cartes »."
+          },
+          "sessionId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Séance de la révision de module, seulement avec context=session (400 sinon ; 404 pour la séance d’un autre élève)."
+          },
+          "clientId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rend la révision idempotente : rejouée, elle renvoie la carte sans second compte (409 si ce clientId a servi à une autre carte)."
+          }
+        },
+        "description": "Note d’une carte. context et clientId sont facultatifs ; sessionId n’est accepté qu’avec context=session (400 sinon)."
+      },
+      "CardReviewResult": {
+        "type": "object",
+        "required": [
+          "card",
+          "summary"
+        ],
+        "properties": {
+          "card": {
+            "$ref": "#/components/schemas/ReviewCard"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CardSummary"
+          }
+        }
+      },
+      "CardStats": {
+        "type": "object",
+        "required": [
+          "summary",
+          "retention30d",
+          "byLevel"
+        ],
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/CardSummary"
+          },
+          "retention30d": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Part des révisions des 30 derniers jours notées autrement que « À revoir » (0 à 1) ; null sans révision."
+          },
+          "byLevel": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "levelCode",
+                "total",
+                "learned"
+              ],
+              "properties": {
+                "levelCode": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/LevelCode"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "learned": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "description": "levelCode null : mots du carnet sans entrée de lexique."
+          }
+        }
+      },
+      "CardSettings": {
+        "type": "object",
+        "required": [
+          "newPerDay",
+          "maxReviews",
+          "facets"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "newPerDay": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30
+          },
+          "maxReviews": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 200
+          },
+          "facets": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/CardFacet"
+            }
+          }
+        }
+      },
+      "CardOutcome": {
+        "type": "object",
+        "required": [
+          "state",
+          "dueAt",
+          "intervalDays"
+        ],
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/CardState"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "intervalDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 365
+          }
+        },
+        "description": "Issue d’une note : état, prochaine échéance et intervalle (0 pendant les étapes)."
+      },
+      "CardOutcomes": {
+        "type": "object",
+        "required": [
+          "again",
+          "hard",
+          "good",
+          "easy"
+        ],
+        "properties": {
+          "again": {
+            "$ref": "#/components/schemas/CardOutcome"
+          },
+          "hard": {
+            "$ref": "#/components/schemas/CardOutcome"
+          },
+          "good": {
+            "$ref": "#/components/schemas/CardOutcome"
+          },
+          "easy": {
+            "$ref": "#/components/schemas/CardOutcome"
           }
         }
       }

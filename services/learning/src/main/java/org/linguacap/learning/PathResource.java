@@ -402,6 +402,9 @@ public class PathResource {
         if (!"published".equals(track.path("status").asText())) {
             throw HttpError.conflict("Seule une version publiée peut servir à un ajout de cours.");
         }
+        if (!"course".equals(track.path("kind").asText("course"))) {
+            throw HttpError.conflict("Une banque d’exercices ne s’attribue pas comme un cours.");
+        }
         if (track.hasNonNull("languageId") && !path.languageId().equals(track.path("languageId").asText())) {
             throw HttpError.conflict("Cette version n’est pas dans la langue du parcours.");
         }
@@ -546,12 +549,17 @@ public class PathResource {
      * automatiquement si elle tient et respecte l'engagement ; sinon elle reste en attente.
      */
     void reproposeAndValidate(UUID pathId, UUID by, List<Day> days) {
+        reproposeAndValidate(pathId, by, days, null);
+    }
+
+    /** {@code cause} : origine portée par learning.plan_validated (« contract » après une décision sur un contrat). */
+    void reproposeAndValidate(UUID pathId, UUID by, List<Day> days, String cause) {
         PathRow path = paths.byId(pathId);
         if (path == null || !"active".equals(path.status())) return;
         Catalogue catalogue = catalogue(by);
         int number = propose(path, by, days == null || days.isEmpty() ? paths.availability(pathId) : days,
                 from(path), path.targetDate(), catalogue);
-        autoValidate(pathId, number, by);
+        autoValidate(pathId, number, by, cause);
     }
 
     /**
@@ -622,7 +630,7 @@ public class PathResource {
     }
 
     /** Validation automatique d'une proposition qui tient ; un refus laisse la proposition en attente. */
-    private void autoValidate(UUID pathId, int number, UUID by) {
+    private void autoValidate(UUID pathId, int number, UUID by, String cause) {
         PathRow path = paths.byId(pathId);
         RevisionRow revision = paths.revision(pathId, number);
         if (path == null || revision == null) return;
@@ -632,7 +640,7 @@ public class PathResource {
             return;
         }
         try {
-            paths.validate(pathId, number, by);
+            paths.validate(pathId, number, by, cause);
         } catch (WebApplicationException refused) {
             LOG.infof("Automatic plan validation left pending (HTTP %d)", refused.getResponse().getStatus());
         }

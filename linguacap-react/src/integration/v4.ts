@@ -433,7 +433,7 @@ export const missionCommentTemplate = 'Points forts : \nÀ retravailler (2 point
 export type ReviewQueueKind = 'mission' | 'speech';
 export interface ReviewQueueItem {
   kind: ReviewQueueKind; id: string; learnerId: string; learnerName: string; title: string;
-  levelCode: LevelCode | null; context: 'session' | 'library'; submittedAt: string;
+  levelCode: LevelCode | null; context: 'session' | 'library' | 'practice'; submittedAt: string;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

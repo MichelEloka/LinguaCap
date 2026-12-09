@@ -15,10 +15,43 @@ import org.linguacap.common.HttpError;
  * leçons, questions typées avec corrigés, explications et supports, missions. Un brouillon s'enregistre d'un bloc ;
  * la publication exige un document complet. L'ancien format (questions sans type, sans explication ni clé typée,
  * modules sans vocabulaire) reste accepté : une question sans type est une question à choix.
+ * <p>
+ * kind : genre de la version (EVO-045) — cours (course), banque d'entraînement de l'espace exercices (practice) ou
+ * modèles d'épreuves au format des certifications (certification). Une banque porte ses métadonnées d'entraînement
+ * (practice des modules et des activités) et ses propres contrôles de publication ; un cours n'en porte aucune.
  */
 public record VersionDocument(UUID id, String levelId, String levelCode, String levelTitle, int number, String status,
-                              String publishedAt, String updatedAt, Settings settings, Diagnostic diagnostic,
+                              String kind, String publishedAt, String updatedAt, Settings settings, Diagnostic diagnostic,
                               List<Module> modules, List<Assessment> assessments) {
+
+    /** Document d'un cours (forme antérieure aux genres de version). */
+    public VersionDocument(UUID id, String levelId, String levelCode, String levelTitle, int number, String status,
+                           String publishedAt, String updatedAt, Settings settings, Diagnostic diagnostic,
+                           List<Module> modules, List<Assessment> assessments) {
+        this(id, levelId, levelCode, levelTitle, number, status, COURSE, publishedAt, updatedAt, settings, diagnostic,
+                modules, assessments);
+    }
+
+    /** Genres de version : un cours est attribuable ; une banque n'est jamais proposée comme un cours. */
+    static final String COURSE = "course";
+    static final String PRACTICE = "practice";
+    static final String CERTIFICATION = "certification";
+    static final List<String> VERSION_KINDS = List.of(COURSE, PRACTICE, CERTIFICATION);
+    /** Types d'une banque d'entraînement (un module par type), dans l'ordre de l'espace exercices. */
+    static final List<String> PRACTICE_SKILLS = List.of("lecture", "ecoute", "vocabulaire", "grammaire", "prononciation",
+            "ecrit", "oral");
+    /** Épreuves d'un modèle de certification. */
+    static final List<String> SECTIONS = List.of("lesen", "hoeren", "schreiben", "sprechen");
+    /** Étiquette d'une série : thema:<slug>, gram:<slug>. */
+    static final java.util.regex.Pattern TAG = java.util.regex.Pattern.compile("[a-z]+:[a-z0-9]+(-[a-z0-9]+)*");
+    static final int MAX_TAGS = 6;
+    static final int MAX_TAG = 60;
+    static final int MIN_SERIES_QUESTIONS = 6;
+    static final int MAX_SERIES_QUESTIONS = 12;
+    /** Grille d'une production d'entraînement ou de certification : 3 à 5 critères, 20 points. */
+    static final int MIN_PRODUCTION_CRITERIA = 3;
+    static final int MAX_PRODUCTION_CRITERIA = 5;
+    static final int PRODUCTION_POINTS = 20;
 
     static final String ID = "[a-z0-9]+(-[a-z0-9]+)*";
     static final Set<String> KINDS = Set.of("lesson", "exercise", "review", "assessment", "mission");
@@ -54,20 +87,69 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
 
     public record Diagnostic(String title, String description, List<Question> questions) {}
 
-    /** vocabulary : lexique structuré du module (vide dans l'ancien format). */
+    /**
+     * vocabulary : lexique structuré du module (vide dans l'ancien format) ; practice : type d'exercices d'une banque ou
+     * description d'un modèle de certification (null pour un cours).
+     */
     public record Module(String id, String title, String objective, List<String> prerequisites, List<Activity> activities,
-                         List<VocabularyEntry> vocabulary) {
+                         List<VocabularyEntry> vocabulary, ModulePractice practice) {
         public Module(String id, String title, String objective, List<String> prerequisites, List<Activity> activities) {
-            this(id, title, objective, prerequisites, activities, List.of());
+            this(id, title, objective, prerequisites, activities, List.of(), null);
+        }
+
+        public Module(String id, String title, String objective, List<String> prerequisites, List<Activity> activities,
+                      List<VocabularyEntry> vocabulary) {
+            this(id, title, objective, prerequisites, activities, vocabulary, null);
         }
     }
 
-    /** mission : définition d'une activité « mission » (null pour les autres types). */
+    /**
+     * mission : définition d'une activité « mission » (null pour les autres types) ; practice : étiquettes, difficulté et,
+     * pour une partie d'épreuve, son épreuve, son numéro et ses points (null pour un cours).
+     */
     public record Activity(String id, String kind, String title, int estimatedMinutes, List<String> competences,
-                           Lesson lesson, List<Question> questions, List<Placement> placements, Mission mission) {
+                           Lesson lesson, List<Question> questions, List<Placement> placements, Mission mission,
+                           ActivityPractice practice) {
         public Activity(String id, String kind, String title, int estimatedMinutes, List<String> competences,
                         Lesson lesson, List<Question> questions, List<Placement> placements) {
-            this(id, kind, title, estimatedMinutes, competences, lesson, questions, placements, null);
+            this(id, kind, title, estimatedMinutes, competences, lesson, questions, placements, null, null);
+        }
+
+        public Activity(String id, String kind, String title, int estimatedMinutes, List<String> competences,
+                        Lesson lesson, List<Question> questions, List<Placement> placements, Mission mission) {
+            this(id, kind, title, estimatedMinutes, competences, lesson, questions, placements, mission, null);
+        }
+    }
+
+    /**
+     * Métadonnées d'un module de banque : {skill} pour une banque d'entraînement (vocabulaire, grammaire, lecture, ecoute,
+     * prononciation, ecrit, oral) ; {skill: "certification", model, passPercent, sections} pour un modèle d'épreuves.
+     * Les champs absents ne sont pas écrits (forme du plan : {skill} seul pour une banque).
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record ModulePractice(String skill, Integer model, Integer passPercent, List<PracticeSection> sections) {
+        ModulePractice normalized() {
+            return new ModulePractice(skill, model, passPercent, sections == null ? null : sections.stream()
+                    .map(section -> new PracticeSection(section.section(), text(section.label()), section.minutes(),
+                            section.maxPoints(), section.passPercent(), text(section.strategies())))
+                    .toList());
+        }
+    }
+
+    /** Épreuve d'un modèle (lesen, hoeren, schreiben, sprechen) : durée, points, seuil indicatif et stratégies. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record PracticeSection(String section, String label, Integer minutes, Integer maxPoints, Integer passPercent,
+                                  String strategies) {}
+
+    /**
+     * Métadonnées d'une série ou d'une partie d'épreuve : étiquettes (thema:…, gram:…), difficulté (1 découverte,
+     * 2 consolidation, 3 défi) et, pour une partie d'un modèle de certification, son épreuve, son numéro (teil) et ses
+     * points.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record ActivityPractice(List<String> tags, Integer difficulty, String section, Integer teil, Integer maxPoints) {
+        ActivityPractice normalized() {
+            return new ActivityPractice(tags == null ? List.of() : List.copyOf(tags), difficulty, section, teil, maxPoints);
         }
     }
 
@@ -168,6 +250,88 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
     }
 
     static void checkStructure(Settings settings, Diagnostic diagnostic, List<Module> modules, List<Assessment> assessments) {
+        checkStructure(COURSE, settings, diagnostic, modules, assessments);
+    }
+
+    /** Genre demandé (null : cours) ; 400 pour un genre inconnu. */
+    static String kind(String value) {
+        if (value == null) return COURSE;
+        if (!VERSION_KINDS.contains(value)) {
+            throw HttpError.badRequest("Genre de version inconnu : course (cours), practice (entraînement) ou certification.");
+        }
+        return value;
+    }
+
+    /** Structure selon le genre : seules les banques portent des métadonnées d'entraînement, bornées. */
+    static void checkStructure(String kind, Settings settings, Diagnostic diagnostic, List<Module> modules,
+                               List<Assessment> assessments) {
+        checkStructureCommon(settings, diagnostic, modules, assessments);
+        for (Module module : modules) checkPracticeStructure(kind, module);
+    }
+
+    private static void checkPracticeStructure(String kind, Module module) {
+        if (COURSE.equals(kind)) {
+            if (module.practice() != null || nonNull(module.activities()).stream().anyMatch(activity -> activity.practice() != null)) {
+                throw HttpError.badRequest("Seules les banques d’exercices et les modèles de certification portent des"
+                        + " métadonnées d’entraînement (module " + module.id() + ").");
+            }
+            return;
+        }
+        boolean certification = CERTIFICATION.equals(kind);
+        ModulePractice practice = module.practice();
+        if (practice != null) {
+            String skill = practice.skill();
+            if (skill != null && (certification ? !CERTIFICATION.equals(skill) : !PRACTICE_SKILLS.contains(skill))) {
+                throw HttpError.badRequest(certification
+                        ? "Un modèle de certification porte le type « certification » (module " + module.id() + ")."
+                        : "Type d’exercices inconnu dans le module " + module.id() + " : " + String.join(", ", PRACTICE_SKILLS) + ".");
+            }
+            if (!certification && (practice.model() != null || practice.passPercent() != null || practice.sections() != null)) {
+                throw HttpError.badRequest("Un module d’entraînement ne porte que son type (module " + module.id() + ") :"
+                        + " modèle, seuil et épreuves concernent les modèles de certification.");
+            }
+            if (practice.model() != null && (practice.model() < 1 || practice.model() > 9)
+                    || practice.passPercent() != null && (practice.passPercent() < 1 || practice.passPercent() > 100)
+                    || nonNull(practice.sections()).size() > SECTIONS.size()) {
+                throw HttpError.badRequest("Vérifiez le numéro, le seuil et les épreuves du modèle " + module.id() + ".");
+            }
+            Set<String> sections = new HashSet<>();
+            for (PracticeSection section : nonNull(practice.sections())) {
+                if (section == null || !SECTIONS.contains(section.section()) || !sections.add(section.section())
+                        || text(section.label()).length() > 120 || text(section.strategies()).length() > 2000
+                        || section.minutes() != null && (section.minutes() < 1 || section.minutes() > 240)
+                        || section.maxPoints() != null && (section.maxPoints() < 1 || section.maxPoints() > 200)
+                        || section.passPercent() != null && (section.passPercent() < 1 || section.passPercent() > 100)) {
+                    throw HttpError.badRequest("Vérifiez les épreuves du modèle " + module.id() + " : lesen, hoeren,"
+                            + " schreiben, sprechen, une fois chacune, libellé de 120 et stratégies de 2 000 caractères au plus.");
+                }
+            }
+        }
+        for (Activity activity : nonNull(module.activities())) {
+            ActivityPractice meta = activity.practice();
+            if (meta == null) continue;
+            List<String> tags = nonNull(meta.tags());
+            if (tags.size() > MAX_TAGS || tags.stream().anyMatch(tag -> tag == null || tag.length() > MAX_TAG
+                    || !TAG.matcher(tag).matches()) || new HashSet<>(tags).size() != tags.size()
+                    || meta.difficulty() != null && (meta.difficulty() < 1 || meta.difficulty() > 3)) {
+                throw HttpError.badRequest("Vérifiez les étiquettes (6 au plus, thema:… ou gram:…) et la difficulté (1 à 3)"
+                        + " de l’activité " + activity.id() + ".");
+            }
+            if (!certification && (meta.section() != null || meta.teil() != null || meta.maxPoints() != null)) {
+                throw HttpError.badRequest("Épreuve, partie et points concernent les modèles de certification (activité "
+                        + activity.id() + ").");
+            }
+            if (meta.section() != null && !SECTIONS.contains(meta.section())
+                    || meta.teil() != null && (meta.teil() < 1 || meta.teil() > 20)
+                    || meta.maxPoints() != null && (meta.maxPoints() < 1 || meta.maxPoints() > 200)) {
+                throw HttpError.badRequest("Vérifiez l’épreuve, le numéro de partie (1 à 20) et les points (1 à 200) de"
+                        + " l’activité " + activity.id() + ".");
+            }
+        }
+    }
+
+    private static void checkStructureCommon(Settings settings, Diagnostic diagnostic, List<Module> modules,
+                                             List<Assessment> assessments) {
         if (settings == null || modules == null) throw HttpError.badRequest("Le document de version est incomplet.");
         if (modules.size() > 60) throw HttpError.badRequest("Un parcours compte 60 modules au plus.");
         if (!COMPETENCES.containsAll(nonNull(settings.expectedCompetences()))) {
@@ -348,6 +512,181 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
     }
 
     static Checks check(Settings settings, Diagnostic diagnostic, List<Module> modules, List<Assessment> assessments) {
+        return check(COURSE, settings, diagnostic, modules, assessments);
+    }
+
+    /**
+     * Complétude selon le genre : un cours comme avant ; une banque d'entraînement ou un modèle de certification
+     * ajoute ses propres exigences (types, séries de 6 à 12 questions, productions sur grille, épreuves complètes).
+     */
+    static Checks check(String kind, Settings settings, Diagnostic diagnostic, List<Module> modules,
+                        List<Assessment> assessments) {
+        Checks common = checkCommon(settings, diagnostic, modules, assessments);
+        if (COURSE.equals(kind)) return common;
+        List<Issue> issues = new ArrayList<>(common.issues());
+        if (diagnostic != null) issues.add(new Issue("diagnostic", "Une banque d’exercices n’a pas de diagnostic : retirez-le."));
+        if (!nonNull(assessments).isEmpty()) {
+            issues.add(new Issue("assessments", "Une banque d’exercices n’a ni bilan intermédiaire ni examen blanc : retirez-les."));
+        }
+        if (PRACTICE.equals(kind)) checkPracticeBank(modules, issues);
+        else checkCertification(modules, issues);
+        return new Checks(issues.isEmpty(), List.copyOf(issues));
+    }
+
+    /** Banque d'entraînement : un type par module, séries de 6 à 12 questions étiquetées, productions sur grille. */
+    private static void checkPracticeBank(List<Module> modules, List<Issue> issues) {
+        Set<String> skills = new HashSet<>();
+        for (int m = 0; m < modules.size(); m++) {
+            Module module = modules.get(m);
+            String path = "modules[" + m + "]";
+            String skill = module.practice() == null ? null : module.practice().skill();
+            if (skill == null) {
+                issues.add(new Issue(path + ".practice.skill", "Indiquez le type d’exercices du module « " + label(module)
+                        + " » (" + String.join(", ", PRACTICE_SKILLS) + ")."));
+            } else if (!skills.add(skill)) {
+                issues.add(new Issue(path + ".practice.skill", "Deux modules de la banque portent le type « " + skill + " »."));
+            }
+            for (int a = 0; a < nonNull(module.activities()).size(); a++) {
+                Activity activity = module.activities().get(a);
+                String at = path + ".activities[" + a + "]";
+                String name = "« " + (text(activity.title()).isBlank() ? activity.id() : text(activity.title())) + " »";
+                if (!"exercise".equals(activity.kind()) && !"mission".equals(activity.kind())) {
+                    issues.add(new Issue(at + ".kind", "Une banque ne contient que des séries d’exercices et des productions : "
+                            + name + " est de type « " + activity.kind() + " »."));
+                    continue;
+                }
+                if ("exercise".equals(activity.kind())) {
+                    int count = nonNull(activity.questions()).size();
+                    if (count < MIN_SERIES_QUESTIONS || count > MAX_SERIES_QUESTIONS) {
+                        issues.add(new Issue(at + ".questions", "Une série compte " + MIN_SERIES_QUESTIONS + " à "
+                                + MAX_SERIES_QUESTIONS + " questions : " + name + " en a " + count + "."));
+                    }
+                } else {
+                    checkProductionGrid(activity, at, name, issues);
+                }
+                ActivityPractice meta = activity.practice();
+                int tags = meta == null ? 0 : nonNull(meta.tags()).size();
+                if (tags < 1) issues.add(new Issue(at + ".practice.tags", "Étiquetez la série " + name + " (thema:…, gram:…)."));
+                if (meta == null || meta.difficulty() == null) {
+                    issues.add(new Issue(at + ".practice.difficulty", "Indiquez la difficulté de la série " + name
+                            + " (1 découverte, 2 consolidation, 3 défi)."));
+                }
+            }
+        }
+    }
+
+    /**
+     * Modèles de certification : un module par modèle, les quatre épreuves (durée de 5 à 90 min, points, stratégies,
+     * seuil de 50 à 80 %), chaque partie rattachée à une épreuve par une activité, numérotée sans trou, points cohérents.
+     */
+    private static void checkCertification(List<Module> modules, List<Issue> issues) {
+        Set<Integer> models = new HashSet<>();
+        for (int m = 0; m < modules.size(); m++) {
+            Module module = modules.get(m);
+            String path = "modules[" + m + "]";
+            String name = "« " + label(module) + " »";
+            ModulePractice practice = module.practice();
+            if (practice == null || !CERTIFICATION.equals(practice.skill())) {
+                issues.add(new Issue(path + ".practice.skill", "Le module " + name + " doit décrire un modèle de certification."));
+                continue;
+            }
+            if (practice.model() == null) {
+                issues.add(new Issue(path + ".practice.model", "Numérotez le modèle " + name + "."));
+            } else if (!models.add(practice.model())) {
+                issues.add(new Issue(path + ".practice.model", "Deux modules portent le modèle " + practice.model() + "."));
+            }
+            if (practice.passPercent() == null || practice.passPercent() < 50 || practice.passPercent() > 80) {
+                issues.add(new Issue(path + ".practice.passPercent", "Le seuil indicatif du modèle " + name
+                        + " est compris entre 50 et 80 %."));
+            }
+            Map<String, PracticeSection> sections = new java.util.LinkedHashMap<>();
+            nonNull(practice.sections()).forEach(section -> sections.put(section.section(), section));
+            List<String> missing = SECTIONS.stream().filter(section -> !sections.containsKey(section)).toList();
+            if (!missing.isEmpty()) {
+                issues.add(new Issue(path + ".practice.sections", "Le modèle " + name + " comprend les quatre épreuves :"
+                        + " ajoutez " + String.join(", ", missing) + "."));
+            }
+            List<PracticeSection> declared = nonNull(practice.sections());
+            for (int s = 0; s < declared.size(); s++) {
+                PracticeSection section = declared.get(s);
+                String at = path + ".practice.sections[" + s + "]";
+                String title = section.section() + " du modèle " + name;
+                if (text(section.label()).isBlank()) issues.add(new Issue(at + ".label", "Nommez l’épreuve " + title + "."));
+                if (section.minutes() == null || section.minutes() < 5 || section.minutes() > 90) {
+                    issues.add(new Issue(at + ".minutes", "L’épreuve " + title + " dure de 5 à 90 minutes."));
+                }
+                if (section.maxPoints() == null) issues.add(new Issue(at + ".maxPoints", "Indiquez les points de l’épreuve " + title + "."));
+                if (section.passPercent() != null && (section.passPercent() < 50 || section.passPercent() > 80)) {
+                    issues.add(new Issue(at + ".passPercent", "Le seuil de l’épreuve " + title + " est compris entre 50 et 80 %."));
+                }
+                if (text(section.strategies()).isBlank()) {
+                    issues.add(new Issue(at + ".strategies", "Rédigez les stratégies de l’épreuve " + title + "."));
+                }
+            }
+            Map<String, List<Integer>> teile = new java.util.LinkedHashMap<>();
+            Map<String, Integer> points = new HashMap<>();
+            for (int a = 0; a < nonNull(module.activities()).size(); a++) {
+                Activity activity = module.activities().get(a);
+                String at = path + ".activities[" + a + "]";
+                String part = "« " + (text(activity.title()).isBlank() ? activity.id() : text(activity.title())) + " »";
+                if (!"exercise".equals(activity.kind()) && !"mission".equals(activity.kind())) {
+                    issues.add(new Issue(at + ".kind", "Une partie d’épreuve est un exercice ou une production : " + part
+                            + " est de type « " + activity.kind() + " »."));
+                    continue;
+                }
+                if ("mission".equals(activity.kind())) checkProductionGrid(activity, at, part, issues);
+                ActivityPractice meta = activity.practice();
+                if (meta == null || meta.section() == null || !sections.containsKey(meta.section())) {
+                    issues.add(new Issue(at + ".practice.section", "Rattachez la partie " + part + " à une épreuve du modèle."));
+                    continue;
+                }
+                if (meta.teil() == null) issues.add(new Issue(at + ".practice.teil", "Numérotez la partie " + part + "."));
+                else teile.computeIfAbsent(meta.section(), key -> new ArrayList<>()).add(meta.teil());
+                if (meta.maxPoints() == null) issues.add(new Issue(at + ".practice.maxPoints", "Indiquez les points de la partie " + part + "."));
+                else points.merge(meta.section(), meta.maxPoints(), Integer::sum);
+            }
+            for (int s = 0; s < declared.size(); s++) {
+                PracticeSection section = declared.get(s);
+                String at = path + ".practice.sections[" + s + "]";
+                List<Integer> numbers = teile.getOrDefault(section.section(), List.of());
+                if (numbers.isEmpty()) {
+                    issues.add(new Issue(at, "Ajoutez au moins une partie à l’épreuve " + section.section() + " du modèle " + name + "."));
+                    continue;
+                }
+                List<Integer> sorted = numbers.stream().sorted().toList();
+                for (int index = 0; index < sorted.size(); index++) {
+                    if (sorted.get(index) != index + 1) {
+                        issues.add(new Issue(at, "Les parties de l’épreuve " + section.section() + " du modèle " + name
+                                + " sont numérotées de 1 à " + sorted.size() + " sans trou ni doublon."));
+                        break;
+                    }
+                }
+                Integer total = points.get(section.section());
+                if (section.maxPoints() != null && total != null && !total.equals(section.maxPoints())) {
+                    issues.add(new Issue(at + ".maxPoints", "L’épreuve " + section.section() + " du modèle " + name + " compte "
+                            + section.maxPoints() + " points, ses parties " + total + "."));
+                }
+            }
+        }
+    }
+
+    /** Production d'une banque : mission corrigée sur une grille de 3 à 5 critères totalisant 20 points. */
+    private static void checkProductionGrid(Activity activity, String at, String name, List<Issue> issues) {
+        List<Criterion> criteria = activity.mission() == null ? List.of() : activity.mission().criteria();
+        int total = criteria.stream().filter(java.util.Objects::nonNull).mapToInt(Criterion::maxPoints).sum();
+        if (criteria.size() < MIN_PRODUCTION_CRITERIA || criteria.size() > MAX_PRODUCTION_CRITERIA || total != PRODUCTION_POINTS) {
+            issues.add(new Issue(at + ".mission.criteria", "La production " + name + " est corrigée sur une grille de "
+                    + MIN_PRODUCTION_CRITERIA + " à " + MAX_PRODUCTION_CRITERIA + " critères totalisant "
+                    + PRODUCTION_POINTS + " points."));
+        }
+    }
+
+    private static String label(Module module) {
+        return text(module.title()).isBlank() ? module.id() : text(module.title());
+    }
+
+    private static Checks checkCommon(Settings settings, Diagnostic diagnostic, List<Module> modules,
+                                      List<Assessment> assessments) {
         List<Issue> issues = new ArrayList<>();
         if (modules.isEmpty()) issues.add(new Issue("modules", "Ajoutez au moins un module."));
         if (text(settings.successCriteria()).isBlank()) issues.add(new Issue("settings.successCriteria", "Rédigez les critères de réussite."));

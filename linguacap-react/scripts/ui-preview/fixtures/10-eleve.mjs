@@ -1,7 +1,7 @@
 // Espace élève : états complémentaires de l'accueil, du planning, des résultats et des messages, et objectif vu par le
 // professeur. Les réponses de base viennent de 00-core.mjs ; chaque écran ci-dessous remplace certaines routes
 // (page.route est prioritaire sur les routes du contexte) puis recharge la page.
-import { day, enrollment, goal, grades, proposal, sessions, sheet } from './00-core.mjs';
+import { day, enrollment, goal, grades, profiles, proposal, sessions, sheet } from './00-core.mjs';
 
 const iso = (offset) => day(offset).slice(0, 10);
 const monday = (() => { const date = new Date(); date.setDate(date.getDate() - ((date.getDay() + 6) % 7)); return date; })();
@@ -58,6 +58,17 @@ const linkedGrades = grades.map((grade, index) => ({ ...grade, sessionId: sessio
 const pausedSheet = { ...sheet, enrollment: { ...sheet.enrollment, goal: { ...goal, status: 'paused', resumeDate: iso(10), startingPointConfirmedAt: null,
   diagnosticModules: ['a1-hallo', 'a1-zahlen'], diagnosticPrerequisite: null, targetDate: iso(40) } } };
 
+// Messagerie sans aucun échange : les deux fils de l'élève (professeur, équipe) existent, vides.
+const quietThreads = { threads: ['teacher', 'team'].map((channel) => ({
+  learnerId: profiles.learner.id, learnerName: profiles.learner.displayName, learnerPhotoUrl: null, channel,
+  title: channel === 'team' ? 'L’équipe LinguaCap' : profiles.teacher.displayName,
+  counterpart: channel === 'team' ? null : { id: profiles.teacher.id, name: profiles.teacher.displayName, role: 'teacher', photoUrl: null },
+  lastMessage: null, unread: 0, canWrite: true, readOnlyReason: null,
+})) };
+const quietThread = (channel) => ({ thread: quietThreads.threads.find((item) => item.channel === channel), messages: [], nextBefore: null });
+const noMessages = [['**/api/v1/tracking/messages', []], ['**/api/v1/messages/threads', quietThreads],
+  ['**/api/v1/messages/threads/*/teacher*', quietThread('teacher')], ['**/api/v1/messages/threads/*/team*', quietThread('team')]];
+
 const replace = (routes) => async (page) => {
   for (const [pattern, body] of routes) await page.route(pattern, (route) => route.fulfill({ json: body }));
   await page.reload({ waitUntil: 'networkidle' });
@@ -71,7 +82,7 @@ async function openGoalTab(page) {
 
 export const screens = [
   { name: 'eleve-accueil-nouveau', role: 'learner', path: '/espace',
-    setup: replace([['**/api/v1/learning/enrollment', newcomer], ['**/api/v1/assessments/results', []], ['**/api/v1/tracking/messages', []]]) },
+    setup: replace([['**/api/v1/learning/enrollment', newcomer], ['**/api/v1/assessments/results', []], ...noMessages]) },
   { name: 'eleve-planning-proposition', role: 'learner', path: '/espace/planning',
     setup: replace([['**/api/v1/learning/enrollment', proposedEnrollment], ['**/api/v1/learning/enrollments/*/proposal', proposed]]) },
   { name: 'eleve-planning-dispos', role: 'learner', path: '/espace/planning',
@@ -84,7 +95,7 @@ export const screens = [
     } },
   { name: 'eleve-resultats-seances', role: 'learner', path: '/espace/resultats', setup: replace([['**/api/v1/assessments/results', linkedGrades]]) },
   { name: 'eleve-resultats-vide', role: 'learner', path: '/espace/resultats', setup: replace([['**/api/v1/assessments/results', []]]) },
-  { name: 'eleve-messages-vide', role: 'learner', path: '/espace/messages', setup: replace([['**/api/v1/tracking/messages', []]]) },
+  { name: 'eleve-messages-vide', role: 'learner', path: '/espace/messages', setup: replace(noMessages) },
   { name: 'prof-fiche-pause', role: 'teacher', path: '/espace/eleves/u-l1?onglet=objectif',
     setup: async (page) => { await replace([['**/api/v1/tracking/learners/**', pausedSheet]])(page); await openGoalTab(page); } },
 ];

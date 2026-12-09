@@ -2,13 +2,15 @@ import { createPortal } from 'react-dom';
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { SkeletonCard } from '../../design/kit';
-import { requestApi } from '../../integration/api';
+import { requestApi, type Profile, type ProfileV2 } from '../../integration/api';
 import type { OnboardingState, PathView } from '../../integration/v2';
 import { useWorkspaceBadge } from '../workspace/badges';
 import { ExamPage } from './Exams';
 import { SessionPage } from './LearnerSession';
 import { LearnerDashboard } from './LearnerDashboard';
 import { DiagnosticPage } from './study-diagnostic';
+import { useAttention } from '../exchanges/attention';
+import { CardsBadge } from '../cards/CardsBadge';
 
 const LearnerOnboarding = lazy(() => import('../onboarding/LearnerOnboarding').then((module) => ({ default: module.LearnerOnboarding })));
 const LearnerContractPage = lazy(() => import('./learner-contract').then((module) => ({ default: module.LearnerContractPage })));
@@ -17,6 +19,13 @@ const LibraryActivityPage = lazy(() => import('../library/library-activity').the
 const PracticeExamPage = lazy(() => import('../library/practice-exam').then((module) => ({ default: module.PracticeExamPage })));
 const SequencePage = lazy(() => import('../cine/SequencePage').then((module) => ({ default: module.SequencePage })));
 const WordsPage = lazy(() => import('../cine/WordsPage').then((module) => ({ default: module.WordsPage })));
+// P2 : messagerie, questions sur le cours, notifications, espace exercices, cartes de révision et profil.
+const MessagesPage = lazy(() => import('../exchanges/MessagesPage').then((module) => ({ default: module.MessagesPage })));
+const QuestionsPage = lazy(() => import('../exchanges/QuestionsPage').then((module) => ({ default: module.QuestionsPage })));
+const NotificationsPage = lazy(() => import('../exchanges/NotificationBell').then((module) => ({ default: module.NotificationsPage })));
+const PracticePage = lazy(() => import('../practice/PracticePage').then((module) => ({ default: module.PracticePage })));
+const CardsPage = lazy(() => import('../cards/CardsPage').then((module) => ({ default: module.CardsPage })));
+const ProfilePage = lazy(() => import('../profile/ProfilePage').then((module) => ({ default: module.ProfilePage })));
 
 /** `unavailable` : la route d'accueil ne répond pas (service antérieur à l'incrément) ; l'espace reste alors ouvert. */
 type Onboarding = OnboardingState | 'unavailable' | null;
@@ -39,7 +48,10 @@ function OnboardingCover() {
   );
 }
 
-/** Pastille sur « Mon contrat » quand le professeur attend la réponse de l'élève ; relue à chaque changement d'écran. */
+/**
+ * Pastille sur « Mon contrat » quand le professeur attend la réponse de l'élève ; relue à chaque changement d'écran. Repli
+ * quand le résumé des notifications ne répond pas (la pastille vient sinon de ce résumé, compté en direct).
+ */
 function ContractBadge({ token }: { token: string }) {
   const { pathname } = useLocation();
   const [count, setCount] = useState<number>();
@@ -55,8 +67,11 @@ function ContractBadge({ token }: { token: string }) {
   return null;
 }
 
-export function LearnerPilot({ token, name }: { token: string; name: string }) {
+export function LearnerPilot({ token, name, profile, onProfileChange }: {
+  token: string; name: string; profile?: Profile; onProfileChange?: (profile: ProfileV2) => void;
+}) {
   const [onboarding, setOnboarding] = useState<Onboarding>(null);
+  const attention = useAttention();
 
   const reload = useCallback(async () => {
     try {
@@ -72,7 +87,8 @@ export function LearnerPilot({ token, name }: { token: string; name: string }) {
   useEffect(() => { void reload(); }, [reload]);
 
   // Tant que l'accueil n'est pas terminé, l'accueil du jour, le planning et le contrat mènent à l'accueil en étapes ;
-  // la bibliothèque (Ciné-club compris), le carnet de mots, les résultats et les messages restent ouverts.
+  // la bibliothèque (Ciné-club compris), le carnet de mots, les exercices, les cartes, les résultats, les messages, les
+  // questions, les notifications et le profil restent ouverts.
   const guarded = (element: ReactNode) => {
     if (onboarding === null) return <Waiting label="Chargement de votre espace…" />;
     if (onboarding !== 'unavailable' && !onboarding.completed) return <Navigate to="/espace/accueil" replace />;
@@ -82,7 +98,8 @@ export function LearnerPilot({ token, name }: { token: string; name: string }) {
 
   return (
     <>
-    {onboarding !== null && onboarding !== 'unavailable' && onboarding.completed && <ContractBadge token={token} />}
+    {onboarding !== null && onboarding !== 'unavailable' && onboarding.completed && attention.status === 'error' && <ContractBadge token={token} />}
+    <CardsBadge token={token} />
     <Routes>
       <Route index element={guarded(<LearnerDashboard token={token} name={name} view="home" />)} />
       <Route path="planning" element={guarded(<LearnerDashboard token={token} name={name} view="planning" />)} />
@@ -98,7 +115,12 @@ export function LearnerPilot({ token, name }: { token: string; name: string }) {
       <Route path="cine/:filmId/:sequenceId" element={lazyPage(<SequencePage token={token} />)} />
       <Route path="mots" element={lazyPage(<WordsPage token={token} />)} />
       <Route path="resultats" element={<LearnerDashboard token={token} name={name} view="results" />} />
-      <Route path="messages" element={<LearnerDashboard token={token} name={name} view="messages" />} />
+      <Route path="messages" element={lazyPage(<MessagesPage token={token} side="learner" />)} />
+      <Route path="questions" element={lazyPage(<QuestionsPage token={token} side="learner" />)} />
+      <Route path="notifications" element={lazyPage(<NotificationsPage token={token} learner />)} />
+      <Route path="exercices/*" element={lazyPage(<PracticePage token={token} />)} />
+      <Route path="cartes" element={lazyPage(<CardsPage token={token} />)} />
+      {profile && <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />}
       <Route path="seance/:sessionId" element={<SessionPage token={token} />} />
       <Route path="diagnostic" element={<DiagnosticPage token={token} />} />
       <Route path="evaluation/:enrollmentId/:kind" element={<ExamPage token={token} />} />

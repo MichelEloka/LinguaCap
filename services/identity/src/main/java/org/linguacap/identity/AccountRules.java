@@ -27,12 +27,27 @@ final class AccountRules {
             "ko", "tr", "pl");
     static final Set<Integer> GRADING_DELAYS = Set.of(24, 48, 72, 168);
     static final int MAX_BIO_LENGTH = 500;
+    /** Présentation facultative d'un élève, visible de son professeur et de son correcteur (EVO-015). */
+    static final int LEARNER_BIO_LENGTH = 300;
+    static final int MIN_NAME_LENGTH = 2;
+    static final int MAX_NAME_LENGTH = 80;
+    /** Modifications du profil (nom, présentation, photo, questionnaire du professeur) par compte et par heure. */
+    static final int PROFILE_CHANGES_PER_HOUR = 30;
     private static final Pattern EMAIL = Pattern.compile("[^\\s@]+@[^\\s@]+\\.[^\\s@]+");
+    /** Adresse publique d'une photo servie par Médias (même règle que la contrainte de identity.profiles). */
+    private static final Pattern PHOTO_URL = Pattern.compile(
+            "https://\\S+|http://(127\\.0\\.0\\.1|localhost)(:[0-9]{1,5})?/\\S*");
 
     private AccountRules() {}
 
     static String normalizeEmail(String email) {
         return email == null ? "" : email.strip().toLowerCase(Locale.ROOT);
+    }
+
+    /** Adresse normalisée valide (forme et longueur), par exemple celle recopiée de Supabase Auth. */
+    static boolean validEmail(String normalized) {
+        return normalized != null && normalized.length() >= 3 && normalized.length() <= 254
+                && EMAIL.matcher(normalized).matches();
     }
 
     /** Valide les champs d'une invitation et renvoie l'adresse normalisée. */
@@ -200,6 +215,102 @@ final class AccountRules {
             throw HttpError.conflict("Le professeur référent n’enseigne pas cette langue.");
         }
         return code;
+    }
+
+    /**
+     * Modification du profil par son titulaire : null pour un champ inchangé. photoChange vrai avec photoId null retire
+     * la photo.
+     */
+    record ProfileUpdate(String displayName, String bio, boolean photoChange, UUID photoId) {
+        boolean isEmpty() {
+            return displayName == null && bio == null && !photoChange;
+        }
+
+        /** Noms des champs modifiés, pour l'événement (jamais leur contenu). */
+        List<String> fields() {
+            List<String> fields = new java.util.ArrayList<>();
+            if (displayName != null) fields.add("displayName");
+            if (bio != null) fields.add("bio");
+            if (photoChange) fields.add("photo");
+            return List.copyOf(fields);
+        }
+    }
+
+    /**
+     * Nom affiché : espaces de bord retirés, espaces intérieurs réduits à un seul, 2 à 80 caractères dont au moins une
+     * lettre ; caractères de contrôle et d'inversion du sens d'écriture refusés.
+     */
+    static String checkDisplayName(String displayName) {
+        String name = displayName == null ? "" : displayName.replaceAll("[\\s\\p{Z}]+", " ").strip();
+        if (name.isEmpty()) throw HttpError.badRequest("Indiquez votre nom.");
+        if (name.codePoints().anyMatch(AccountRules::forbiddenCharacter)) {
+            throw HttpError.badRequest("Le nom affiché contient des caractères non autorisés.");
+        }
+        int length = name.codePointCount(0, name.length());
+        if (length < MIN_NAME_LENGTH || length > MAX_NAME_LENGTH) {
+            throw HttpError.badRequest("Le nom affiché doit contenir entre " + MIN_NAME_LENGTH + " et "
+                    + MAX_NAME_LENGTH + " caractères.");
+        }
+        if (name.codePoints().noneMatch(Character::isLetter)) {
+            throw HttpError.badRequest("Le nom affiché doit contenir au moins une lettre.");
+        }
+        return name;
+    }
+
+    /** Longueur maximale de la présentation : 300 caractères pour un élève, 500 pour l'équipe. */
+    static int bioLimit(String role) {
+        return "learner".equals(role) ? LEARNER_BIO_LENGTH : MAX_BIO_LENGTH;
+    }
+
+    /**
+     * Présentation : facultative (null ou vide l'efface), fins de ligne unifiées, espaces de fin de ligne retirés,
+     * deux lignes vides consécutives au plus ; seuls les retours à la ligne et tabulations sont admis parmi les
+     * caractères de contrôle.
+     */
+    static String checkBio(String role, String bio) {
+        if (bio == null) return "";
+        String text = bio.replace("\r\n", "\n").replace('\r', '\n')
+                .replaceAll("[ \\t\\u00A0]+\\n", "\n").replaceAll("\\n{3,}", "\n\n").strip();
+        if (text.codePoints().anyMatch(point -> point != '\n' && point != '\t' && forbiddenCharacter(point))) {
+            throw HttpError.badRequest("La présentation contient des caractères non autorisés.");
+        }
+        int limit = bioLimit(role);
+        if (text.codePointCount(0, text.length()) > limit) {
+            throw HttpError.badRequest("La présentation doit tenir en " + limit + " caractères.");
+        }
+        return text;
+    }
+
+    /**
+     * Valide une modification du profil et ne garde que ce qui change réellement (un envoi identique ne compte pas
+     * dans le débit et ne produit aucun événement).
+     */
+    static ProfileUpdate checkProfileUpdate(Account caller, ProfileUpdate requested) {
+        String name = requested.displayName() == null ? null : checkDisplayName(requested.displayName());
+        if (name != null && name.equals(caller.displayName())) name = null;
+        String bio = requested.bio() == null ? null : checkBio(caller.role(), requested.bio());
+        if (bio != null && bio.equals(caller.bio())) bio = null;
+        boolean photoChange = requested.photoChange() && !Objects.equals(requested.photoId(), caller.photoId());
+        return new ProfileUpdate(name, bio, photoChange, photoChange ? requested.photoId() : null);
+    }
+
+    /** Débit des modifications du profil : 409 au-delà de 30 par heure. */
+    static void checkProfileRate(int changesLastHour) {
+        if (changesLastHour >= PROFILE_CHANGES_PER_HOUR) {
+            throw HttpError.conflict("Vous avez modifié votre profil " + PROFILE_CHANGES_PER_HOUR
+                    + " fois en une heure : réessayez un peu plus tard.");
+        }
+    }
+
+    /** Adresse publique de photo acceptée (https, ou Supabase local en recette). */
+    static boolean validPhotoUrl(String url) {
+        return url != null && url.length() <= 2048 && PHOTO_URL.matcher(url).matches();
+    }
+
+    /** Caractère de contrôle, de format invisible ou de commande bidirectionnelle (usurpation d'affichage). */
+    private static boolean forbiddenCharacter(int point) {
+        return Character.isISOControl(point) || point >= 0x202A && point <= 0x202E || point >= 0x2066 && point <= 0x2069
+                || point == 0x200E || point == 0x200F || point == 0x061C || point == 0xFEFF;
     }
 
     /** Valide le questionnaire d'accueil du professeur et renvoie ses réponses normalisées. */

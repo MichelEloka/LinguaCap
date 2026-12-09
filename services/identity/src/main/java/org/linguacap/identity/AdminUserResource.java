@@ -2,6 +2,7 @@ package org.linguacap.identity;
 
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
@@ -18,6 +19,7 @@ import org.linguacap.common.HttpError;
 public class AdminUserResource {
     @Inject Accounts accounts;
     @Inject IdentityStore store;
+    @Inject ProfilePhotos photos;
 
     @GET
     public List<AdminUser> list() {
@@ -79,6 +81,23 @@ public class AdminUserResource {
         return store.user(id);
     }
 
+    /**
+     * Retire la photo d'un compte (modération, EVO-015) : Médias la retire et efface son fichier, puis le profil ne la
+     * montre plus à personne. Sans photo, rien ne change.
+     */
+    @DELETE
+    @Path("/{id}/photo")
+    public AdminUserDetail removePhoto(@PathParam("id") UUID id) {
+        Account caller = accounts.requireAdmin();
+        Account target = store.findAccount(id);
+        if (target == null) throw HttpError.notFound("Compte introuvable.");
+        if (target.photoId() != null) {
+            photos.setCurrent(caller.id(), id, null, accounts.token(), accounts.requestId());
+            store.removePhoto(caller.id(), id, accounts.requestId());
+        }
+        return store.user(id);
+    }
+
     private static <T> T required(T change) {
         if (change == null) throw HttpError.badRequest("Un objet JSON est attendu.");
         return change;
@@ -90,11 +109,15 @@ public class AdminUserResource {
     public record TeacherChange(UUID teacherId) {}
     public record ReviewerChange(UUID reviewerId) {}
 
-    /** languageId : langue apprise par un élève (null pour l'équipe et pour un élève autonome qui ne l'a pas choisie). */
+    /**
+     * languageId : langue apprise par un élève (null pour l'équipe et pour un élève autonome qui ne l'a pas choisie).
+     * email : adresse vérifiée recopiée de Supabase Auth, à défaut celle de l'invitation acceptée. bio et photoUrl :
+     * présentation et photo du compte (modération).
+     */
     public record AdminUser(UUID id, String displayName, String email, String role, String status,
                             List<String> permissions, UUID teacherId, String teacherName, String languageId,
                             UUID reviewerId, String reviewerName, String invitedAt, String activatedAt,
-                            String lastSeenAt, String createdAt, String disabledAt) {}
+                            String lastSeenAt, String createdAt, String disabledAt, String bio, String photoUrl) {}
 
     public record Assignment(UUID personId, String personName, UUID assignedBy, String assignedByName,
                              String startedAt, String endedAt) {}

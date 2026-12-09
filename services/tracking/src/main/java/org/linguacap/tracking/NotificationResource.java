@@ -1,0 +1,213 @@
+package org.linguacap.tracking;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.WebApplicationException;
+import jakarta.ws.rs.core.MediaType;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import org.jboss.logging.Logger;
+import org.linguacap.common.HttpError;
+import org.linguacap.common.RequestLog;
+import org.linguacap.tracking.ExchangeDirectory.Learner;
+import org.linguacap.tracking.ExchangeRules.Caller;
+import org.linguacap.tracking.ExchangeStore.AvisRow;
+
+/**
+ * Centre de notifications (EVO-011). Le résumé {@code GET /notifications/summary} compte les « À traiter » en direct à
+ * chaque lecture, chez leur propriétaire : messages non lus et questions dans Suivi, contrats à décider chez
+ * Apprentissage, remises à corriger chez Évaluations (appels parallèles, 2 s) ; une source injoignable est signalée,
+ * jamais comptée 0. Aucun compte ne dépend du traitement périodique. Les avis (faits passés) sont importés à la lecture
+ * (NotificationFeed) puis servis ici, hors catégories masquées.
+ */
+@Path("/v1/notifications")
+@Produces(MediaType.APPLICATION_JSON)
+public class NotificationResource {
+    private static final Logger LOG = Logger.getLogger(NotificationResource.class);
+    /** Attente maximale de l'import des avis par une lecture (le passage continue ensuite en arrière-plan). */
+    static final Duration FEED_WAIT = Duration.ofMillis(1500);
+
+    @Inject ExchangeDirectory directory;
+    @Inject ExchangeStore store;
+    @Inject AttentionClient attention;
+    @Inject NotificationFeed feed;
+
+    @GET
+    @Path("/summary")
+    public Summary summary() {
+        Caller caller = directory.caller();
+        long deadline = System.nanoTime() + AttentionClient.TIMEOUT.toNanos();
+        String requestId = RequestLog.active();
+        boolean staffCorrections = caller.teacher() || caller.admin() || caller.correction();
+        CompletableFuture<JsonNode> contracts = caller.learner() || caller.teacher() || caller.admin()
+                ? attention.contracts(caller.id(), requestId) : null;
+        CompletableFuture<JsonNode> corrections = !caller.learner() && staffCorrections
+                ? attention.corrections(caller.id(), requestId) : null;
+
+        List<Todo> todo = new ArrayList<>();
+        List<String> unavailable = new ArrayList<>();
+        Map<String, Integer> local = new LinkedHashMap<>();
+        try {
+            local = caller.learner() ? learnerCounts(caller) : staffCounts(caller);
+        } catch (WebApplicationException error) {
+            LOG.warnf("Exchange counts unavailable (HTTP %d)", error.getResponse().getStatus());
+            if (caller.learner()) unavailable.addAll(List.of("messages", "answers"));
+            else unavailable.addAll(List.of("questions", "messages"));
+        }
+        feed.refresh(FEED_WAIT);
+        List<String> muted = store.muted(caller.id());
+        int unreadUpdates = store.unreadAvis(caller.id(), muted);
+
+        if (contracts != null) {
+            int count = AttentionClient.count(AttentionClient.await(contracts, deadline, "learning"), "contractsToDecide");
+            if (count < 0) unavailable.add("contracts");
+            else add(todo, "contracts", count, caller.learner() ? "/espace/contrat" : "/espace/contrats", null);
+        }
+        if (corrections != null) {
+            JsonNode body = AttentionClient.await(corrections, deadline, "assessment");
+            int copies = AttentionClient.count(body, "copies");
+            int missions = AttentionClient.count(body, "missions");
+            int oral = AttentionClient.count(body, "oral");
+            if (copies < 0 || missions < 0 || oral < 0) {
+                unavailable.add("corrections");
+            } else {
+                Map<String, Integer> detail = new LinkedHashMap<>();
+                detail.put("copies", copies);
+                detail.put("missions", missions);
+                detail.put("oral", oral);
+                add(todo, "corrections", copies + missions + oral, "/espace/corrections", detail);
+            }
+        }
+        if (caller.learner()) {
+            add(todo, "answers", local.getOrDefault("answers", 0), "/espace/questions", null);
+        } else {
+            add(todo, "questions", local.getOrDefault("questions", 0), "/espace/questions", null);
+        }
+        add(todo, "messages", local.getOrDefault("messages", 0), "/espace/messages", null);
+        int total = unreadUpdates + todo.stream().mapToInt(Todo::count).sum();
+        return new Summary(total, todo, unreadUpdates, unavailable, Instant.now().toString());
+    }
+
+    /** Avis du compte, les plus récents d'abord (hors catégories masquées) ; nextBefore : page plus ancienne. */
+    @GET
+    public Page items(@QueryParam("before") String beforeValue, @QueryParam("limit") Integer limitValue) {
+        Caller caller = directory.caller();
+        var before = ExchangeRules.before(beforeValue);
+        int limit = ExchangeRules.limit(limitValue);
+        if (before == null) feed.refresh(FEED_WAIT);
+        List<AvisRow> rows = store.avis(caller.id(), store.muted(caller.id()), before, limit + 1);
+        boolean more = rows.size() > limit;
+        List<AvisRow> page = more ? rows.subList(0, limit) : rows;
+        List<Item> items = page.stream().map(row -> new Item(row.id(), row.kind(), row.title(), row.body(), row.link(),
+                row.learnerId(), MessageResource.instant(row.createdAt()), MessageResource.instant(row.readAt()))).toList();
+        return new Page(items, more && !page.isEmpty() ? MessageResource.instant(page.get(page.size() - 1).createdAt()) : null);
+    }
+
+    /** Avis lus : les identifiants donnés (100 au plus ; ceux d'un autre destinataire sont ignorés) ou tous. */
+    @POST
+    @Path("/read")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public ReadResult read(ReadRequest request) {
+        Caller caller = directory.caller();
+        boolean all = request != null && Boolean.TRUE.equals(request.all());
+        List<UUID> ids = new ArrayList<>();
+        if (request != null && request.ids() != null) {
+            if (request.ids().size() > 100) throw HttpError.badRequest("100 avis au plus à la fois.");
+            for (String id : request.ids()) ids.add(ExchangeRules.uuid(id, "Identifiant d’avis invalide."));
+        }
+        if (!all && ids.isEmpty()) throw HttpError.badRequest("Indiquez les avis lus (ids) ou tous (all).");
+        return new ReadResult(store.markAvisRead(caller.id(), ids, all, store.muted(caller.id())));
+    }
+
+    @GET
+    @Path("/settings")
+    public Settings settings() {
+        return new Settings(store.muted(directory.caller().id()));
+    }
+
+    @PUT
+    @Path("/settings")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Settings saveSettings(Settings request) {
+        Caller caller = directory.caller();
+        List<String> muted = ExchangeRules.muted(request == null ? null : request.muted());
+        return new Settings(store.saveMuted(caller.id(), muted));
+    }
+
+    // --- Comptes en direct du Suivi -------------------------------------------------------------------------------
+
+    /** Élève : messages du personnel non lus (tous ses fils) et réponses non vues à ses questions. */
+    private Map<String, Integer> learnerCounts(Caller caller) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        counts.put("messages", store.unread(List.of(caller.id()), null, caller.id(), true));
+        counts.put("answers", store.unseenAnswers(caller.id()));
+        return counts;
+    }
+
+    /**
+     * Personnel : messages des élèves non lus dans ses fils (professeur référent : fils « teacher » de ses élèves ;
+     * correcteur désigné : fils « reviewer » ; administration : fils de l'équipe) et questions ouvertes auxquelles il
+     * répond (administration : élèves autonomes sans correcteur, Q8).
+     */
+    private Map<String, Integer> staffCounts(Caller caller) {
+        int messages = 0;
+        int questions = 0;
+        if (caller.teacher()) {
+            Set<UUID> learners = directory.roster().keySet();
+            messages += store.unread(learners, ExchangeRules.TEACHER, caller.id(), false);
+            questions += store.openQuestions(learners);
+        }
+        if (caller.correction()) {
+            Set<UUID> reviewed = directory.reviewed().keySet();
+            messages += store.unread(reviewed, ExchangeRules.REVIEWER, caller.id(), false);
+            questions += store.openQuestions(reviewed);
+        }
+        if (caller.admin()) {
+            messages += store.unread(null, ExchangeRules.TEAM, caller.id(), false);
+            List<UUID> asking = store.learnersWithOpenQuestions();
+            List<UUID> orphans = new ArrayList<>();
+            for (Learner learner : directory.learners(asking).values()) {
+                if (ExchangeRules.ADMIN.equals(ExchangeRules.responder(learner.team()))) orphans.add(learner.id());
+            }
+            questions += store.openQuestions(orphans);
+        }
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        counts.put("messages", messages);
+        counts.put("questions", questions);
+        return counts;
+    }
+
+    /** « À traiter » : une ligne par genre ayant au moins un élément. */
+    private static void add(List<Todo> todo, String kind, int count, String link, Map<String, Integer> detail) {
+        if (count > 0) todo.add(new Todo(kind, count, link, detail));
+    }
+
+    public record Todo(String kind, int count, String link, Map<String, Integer> detail) {}
+
+    public record Summary(int total, List<Todo> todo, int unreadUpdates, List<String> unavailable, String checkedAt) {}
+
+    public record Item(UUID id, String kind, String title, String body, String link, UUID learnerId, String createdAt,
+                       String readAt) {}
+
+    public record Page(List<Item> items, String nextBefore) {}
+
+    public record ReadRequest(List<String> ids, Boolean all) {}
+
+    public record ReadResult(int unreadUpdates) {}
+
+    public record Settings(List<String> muted) {}
+}

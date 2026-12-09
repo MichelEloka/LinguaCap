@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { Bell, Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, UserRound, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Avatar } from '../../design/kit';
@@ -18,12 +18,19 @@ export interface WorkspaceLink {
 
 const COLLAPSED_KEY = 'linguacap.sidebar.collapsed';
 
+/** Écrans hors de la barre latérale (séance, évaluation, profil…) : nommés quand même dans le fil d'Ariane. */
+const otherScreens: [RegExp, string][] = [
+  [/\/seance\//, 'Séance'], [/\/evaluation\//, 'Évaluation'], [/\/diagnostic/, 'Diagnostic'], [/\/cine\//, 'Ciné-club'],
+  [/^\/espace\/profil/, 'Mon profil'], [/^\/espace\/notifications/, 'Notifications'], [/^\/espace\/questions/, 'Mes questions'],
+];
+
 /**
- * Cadre de l'application connectée : barre latérale repliable (bureau), barre supérieure avec le menu du compte,
- * barre de navigation en bas de l'écran (mobile) et panneau « Plus » pour les sections suivantes.
- * Le logo ramène à la page principale de l'espace ; la page vitrine n'est accessible qu'après déconnexion.
+ * Cadre de l'application connectée : barre latérale repliable (bureau), barre supérieure avec la cloche des notifications
+ * (`bell`) et le menu du compte (« Mon profil », déconnexion), barre de navigation en bas de l'écran (mobile) et panneau
+ * « Plus » pour les sections suivantes. Le logo ramène à la page principale de l'espace ; la page vitrine n'est
+ * accessible qu'après déconnexion. `photoUrl` : photo du compte (sinon ses initiales).
  */
-export function WorkspaceFrame({ links, title, name, children, onSignOut, signingOut, demo }: {
+export function WorkspaceFrame({ links, title, name, children, onSignOut, signingOut, demo, bell, photoUrl, profileHref }: {
   links: WorkspaceLink[];
   title: string;
   name?: string;
@@ -31,6 +38,11 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   onSignOut?: () => void;
   signingOut?: boolean;
   demo?: boolean;
+  /** Cloche des notifications (EVO-011), entre le fil d'Ariane et le menu du compte. */
+  bell?: ReactNode;
+  photoUrl?: string | null;
+  /** Page « Mon profil » (EVO-015), proposée dans le menu du compte. */
+  profileHref?: string;
 }) {
   const { pathname } = useLocation();
   const badges = useWorkspaceBadges();
@@ -53,8 +65,8 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   const active = links.find(({ path, end }) => pathname === path || (!end && pathname.startsWith(path + '/')));
   const mobileCount = links.length > 5 ? 4 : links.length;
   // Écrans hors de la navigation (séance, évaluation, diagnostic) : le fil d'Ariane les nomme quand même.
-  const screen = active?.label ?? (/\/seance\//.test(pathname) ? 'Séance' : /\/evaluation\//.test(pathname) ? 'Évaluation'
-    : /\/diagnostic/.test(pathname) ? 'Diagnostic' : /\/cine\//.test(pathname) ? 'Ciné-club' : undefined);
+  const screen = active?.label ?? otherScreens.find(([pattern]) => pattern.test(pathname))?.[1];
+  const avatar = (size: number) => <Avatar name={name ?? ''} size={size} src={photoUrl ?? undefined} />;
 
   useEffect(() => { localStorage.setItem(COLLAPSED_KEY, collapsed ? '1' : '0'); }, [collapsed]);
   useEffect(() => { setMenuOpen(false); }, [pathname]);
@@ -98,7 +110,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
     </div>
   ) : name && (
     <div className="ws-account">
-      <Avatar name={name} size={36} />
+      {profileHref ? <Link to={profileHref} className="ws-account-link" aria-label={`Mon profil, ${name}`} onClick={() => setMoreAt(null)}>{avatar(36)}</Link> : avatar(36)}
       <div className="ws-account-text"><strong>{name}</strong><small>{title}</small></div>
       {onSignOut && <button className="ws-icon-button" type="button" onClick={onSignOut} disabled={signingOut} title="Se déconnecter" aria-label="Se déconnecter">
         <LogOut size={18} aria-hidden="true" /></button>}
@@ -142,17 +154,22 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
           <Link to={home} className="ws-top-brand" aria-label="LinguaCap, page principale"><img src="/favicon.svg" alt="" /></Link>
           <div className="ws-crumb"><span>{title}</span>{screen && <strong>{screen}</strong>}</div>
           {demo ? <span className="ws-demo-chip"><i /> Démonstration</span> : name && (
-            <div className="ws-menu" ref={menu}>
-              <button type="button" className="ws-menu-button" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}
-                aria-label={`Compte de ${name}`}>
-                <Avatar name={name} size={34} />
-              </button>
-              {menuOpen && (
-                <div className="ws-menu-panel" role="menu">
-                  <div className="ws-menu-head"><Avatar name={name} size={40} /><div><strong>{name}</strong><small>{title}</small></div></div>
-                  {onSignOut && <button type="button" role="menuitem" onClick={onSignOut} disabled={signingOut}><LogOut size={17} aria-hidden="true" /> Se déconnecter</button>}
-                </div>
-              )}
+            <div className="ws-top-actions">
+              {bell}
+              <div className="ws-menu" ref={menu}>
+                <button type="button" className="ws-menu-button" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}
+                  aria-label={`Compte de ${name}`}>
+                  {avatar(34)}
+                </button>
+                {menuOpen && (
+                  <div className="ws-menu-panel" role="menu">
+                    <div className="ws-menu-head">{avatar(40)}<div><strong>{name}</strong><small>{title}</small></div></div>
+                    {profileHref && <Link role="menuitem" to={profileHref}><UserRound size={17} aria-hidden="true" /> Mon profil</Link>}
+                    {bell && <Link role="menuitem" to="/espace/notifications"><Bell size={17} aria-hidden="true" /> Notifications</Link>}
+                    {onSignOut && <button type="button" role="menuitem" className="is-danger" onClick={onSignOut} disabled={signingOut}><LogOut size={17} aria-hidden="true" /> Se déconnecter</button>}
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </header>

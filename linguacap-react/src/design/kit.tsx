@@ -3,7 +3,7 @@
  * Card, Tabs, Segmented, Drawer (panneau latéral), useToast, Avatar, ProgressRing, Callout, Skeleton, Toolbar,
  * SearchField, Chip, SplitView, ListItem, Steps, Timeline, Bars, Sparkline, Facts et AudioPlayer.
  */
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Info, Lightbulb, Pause, Play, RotateCcw, Search, X } from 'lucide-react';
@@ -142,9 +142,70 @@ export function initialsOf(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() || '·';
 }
 
-export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
+/**
+ * Photos connues des personnes, par identifiant et par nom affiché, remplies par `requestApi` à partir des réponses de l'API
+ * (seulement les personnes dont ce compte voit déjà le profil) et vidées à la déconnexion. Un nom porté par plusieurs
+ * personnes connues ne désigne aucune photo : l'avatar garde ses initiales plutôt que de risquer une confusion.
+ */
+const avatarPhotos = { byId: new Map<string, string | null>(), byName: new Map<string, Set<string>>() };
+const avatarListeners = new Set<() => void>();
+const avatarNameKey = (name: string) => name.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('fr');
+
+export function rememberAvatarPhotos(people: readonly { id: string; name?: string | null; photoUrl: string | null }[]) {
+  let changed = false;
+  for (const person of people) {
+    if (!avatarPhotos.byId.has(person.id) || avatarPhotos.byId.get(person.id) !== person.photoUrl) {
+      avatarPhotos.byId.set(person.id, person.photoUrl);
+      changed = true;
+    }
+    const key = person.name ? avatarNameKey(person.name) : '';
+    if (key) {
+      const ids = avatarPhotos.byName.get(key) ?? new Set<string>();
+      if (!ids.has(person.id)) {
+        ids.add(person.id);
+        avatarPhotos.byName.set(key, ids);
+        changed = true;
+      }
+    }
+  }
+  if (changed) avatarListeners.forEach((listener) => listener());
+}
+
+export function forgetAvatarPhotos() {
+  if (!avatarPhotos.byId.size && !avatarPhotos.byName.size) return;
+  avatarPhotos.byId.clear();
+  avatarPhotos.byName.clear();
+  avatarListeners.forEach((listener) => listener());
+}
+
+function knownPhoto(id: string | undefined, name: string): string | null {
+  if (id) return avatarPhotos.byId.get(id) ?? null;
+  const ids = avatarPhotos.byName.get(avatarNameKey(name));
+  return ids?.size === 1 ? avatarPhotos.byId.get([...ids][0]) ?? null : null;
+}
+const subscribeAvatarPhotos = (listener: () => void) => {
+  avatarListeners.add(listener);
+  return () => { avatarListeners.delete(listener); };
+};
+
+/**
+ * Avatar : la photo de la personne, sinon ses initiales sur une couleur stable. `src` impose une photo (`null` : jamais de
+ * photo, pour un personnage de leçon par exemple) ; sans `src`, la photo connue de la personne (`id`, sinon nom affiché).
+ * Une photo illisible retombe sur les initiales.
+ */
+export function Avatar({ name, size = 36, src, id }: { name: string; size?: number; src?: string | null; id?: string }) {
+  const known = useSyncExternalStore(subscribeAvatarPhotos, () => knownPhoto(id, name), () => null);
+  const photo = src === undefined ? known : src;
+  const [broken, setBroken] = useState<string | null>(null);
+  const shown = photo && photo !== broken ? photo : null;
   const color = avatarColors[[...name].reduce((sum, char) => sum + char.charCodeAt(0), 0) % avatarColors.length];
-  return <span className="kit-avatar" aria-hidden="true" style={{ width: size, height: size, fontSize: size * .38, background: color }}>{initialsOf(name)}</span>;
+  return (
+    <span className={`kit-avatar${shown ? ' has-photo' : ''}`} aria-hidden="true"
+      style={{ width: size, height: size, fontSize: size * .38, background: shown ? 'var(--canvas)' : color, overflow: 'hidden' }}>
+      {shown ? <img src={shown} alt="" width={size} height={size} decoding="async" draggable={false} onError={() => setBroken(shown)}
+        style={{ display: 'block', width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} /> : initialsOf(name)}
+    </span>
+  );
 }
 
 export function ProgressRing({ value, size = 64, stroke = 7, color = 'var(--brand)', label, children }: {

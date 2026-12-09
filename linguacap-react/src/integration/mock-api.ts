@@ -26,6 +26,13 @@
  *   chacun (questions choix, trous, ordre, paires) ; carnet de mots, recommandations des professeurs, vue /learning/cine
  *   et éditeur (GET|PUT /catalogue/films, publication, retrait). Léa a fait la séquence A1 n° 1 (4/5), noté quatre mots
  *   et reçu de Marie Weber la proposition de la séquence A1 n° 2.
+ * - P2 « Pédagogie et Échanges » : les routes des échanges (mock-exchanges.ts), de l'espace exercices (mock-practice.ts), des
+ *   cartes de révision (mock-cards.ts) et du profil (mock-profile.ts) vivent dans leurs modules. Chacun exporte `routes`
+ *   (tableau de `Route`, ou fonction qui le renvoie), importe d'ici l'état et les aides exportées, et range ses données dans
+ *   `extensionState(clé, init)` (recopiées avec l'état). Les modules sont chargés à la première requête, après ce fichier :
+ *   ils peuvent lire `IDS` ou `state()` dès leur chargement. Leurs routes passent avant celles d'ici : une route peut
+ *   compléter une réponse existante par `next()` (par exemple `GET /me` avec la photo) et lire une autre route sous le même
+ *   compte par `request(chemin)` (par exemple les files de corrections pour la cloche).
  */
 import type {
   Addition, AdditionCreated, AdditionRemoved, CompetenceScore, Contract, ContractProposer, ContractStatus, ContractTerms,
@@ -64,18 +71,18 @@ const staticLanguages: MockLanguage[] = ([
 ] as const).map(([id, name, nativeName, status], index) => ({ id, name, nativeName, status: status ?? 'coming_soon', position: index + 1 }));
 const findLanguage = (id: string | null | undefined) => (id ? staticLanguages.find((language) => language.id === id) : undefined);
 
-type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-type Role = 'learner' | 'teacher' | 'admin' | 'staff';
-type Permission = 'catalogue' | 'correction';
-type Json = Record<string, unknown>;
+export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+export type Role = 'learner' | 'teacher' | 'admin' | 'staff';
+export type Permission = 'catalogue' | 'correction';
+export type Json = Record<string, unknown>;
 
-class HttpError extends Error {
+export class HttpError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) { super(message); }
 }
-const invalid = (message: string) => new HttpError(400, 'INVALID_INPUT', message);
-const forbidden = (message = 'Cette action n’est pas autorisée pour votre profil.') => new HttpError(403, 'FORBIDDEN', message);
-const notFound = (message = 'Élément introuvable.') => new HttpError(404, 'NOT_FOUND', message);
-const conflict = (message: string) => new HttpError(409, 'CONFLICT', message);
+export const invalid = (message: string) => new HttpError(400, 'INVALID_INPUT', message);
+export const forbidden = (message = 'Cette action n’est pas autorisée pour votre profil.') => new HttpError(403, 'FORBIDDEN', message);
+export const notFound = (message = 'Élément introuvable.') => new HttpError(404, 'NOT_FOUND', message);
+export const conflict = (message: string) => new HttpError(409, 'CONFLICT', message);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Dates (jours locaux « AAAA-MM-JJ »)
@@ -88,8 +95,8 @@ function parseDate(iso: string) {
   return new Date(year, month - 1, day);
 }
 // Jour du pilote, comme le serveur (fuseau de Paris), quel que soit le fuseau du navigateur.
-const today = () => pilotToday();
-function addDays(iso: string, days: number) {
+export const today = () => pilotToday();
+export function addDays(iso: string, days: number) {
   const date = parseDate(iso);
   date.setDate(date.getDate() + days);
   return isoDate(date);
@@ -102,7 +109,7 @@ function at(iso: string, hour: number) {
   date.setHours(hour, 0, 0, 0);
   return date.toISOString();
 }
-const now = () => new Date().toISOString();
+export const now = () => new Date().toISOString();
 const inHours = (iso: string, hours: number) => new Date(new Date(iso).getTime() + hours * 3_600_000).toISOString();
 const isDate = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
   && isoDate(parseDate(value)) === value;
@@ -110,8 +117,8 @@ const longDate = (iso: string) => new Intl.DateTimeFormat('fr-FR', { day: 'numer
 const longMoment = (iso: string) => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
   .format(new Date(iso));
 
-const fixedId = (n: number) => `00000000-0000-4000-8000-${n.toString(16).padStart(12, '0')}`;
-const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID()
+export const fixedId = (n: number) => `00000000-0000-4000-8000-${n.toString(16).padStart(12, '0')}`;
+export const newId = () => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID()
   : `${Date.now().toString(16).padStart(8, '0').slice(-8)}-0000-4000-8000-${Math.random().toString(16).slice(2, 14).padEnd(12, '0')}`);
 const shortHex = (id: string) => id.replace(/-/g, '').slice(0, 6);
 function shuffle<T>(items: T[]): T[] {
@@ -151,11 +158,11 @@ function silentAudioUrl(seconds = 1): string | null {
 // Contenus (extraits des vrais modules A1 et A2, voir la fin du fichier)
 // ---------------------------------------------------------------------------------------------------------------------
 
-interface MockModule {
+export interface MockModule {
   id: string; title: string; objective: string; prerequisites: string[];
   activities: [string, 'lesson' | 'exercise' | 'mission', string, number, string[]][];
 }
-interface MockLevelContent {
+export interface MockLevelContent {
   code: LevelCode; settings: { reviewMinutes: number; midtermMinutes: number; finalMinutes: number; passPercent: number }; modules: MockModule[];
 }
 interface MockQuestion { id: string; prompt: string; options: { id: string; text: string }[]; answer: string }
@@ -171,7 +178,7 @@ interface MockVocabulary {
 }
 
 /** Versions publiées, par niveau : un niveau est ouvert si et seulement s'il en a une (comme le catalogue). */
-const VERSIONS: Record<string, { id: string; number: number; publishedAt: string }> = {
+export const VERSIONS: Record<string, { id: string; number: number; publishedAt: string }> = {
   A1: { id: 'b1000000-0000-4000-8000-0000000000a1', number: 2, publishedAt: '2026-11-12T09:00:00.000Z' },
   A2: { id: 'b1000000-0000-4000-8000-0000000000a2', number: 2, publishedAt: '2026-11-12T09:00:00.000Z' },
   B1: { id: 'b1000000-0000-4000-8000-0000000000b1', number: 1, publishedAt: '2026-11-24T09:00:00.000Z' },
@@ -190,19 +197,19 @@ const LEVELS_META: LevelMeta[] = [
 const MIDTERM = 'bilan-intermediaire';
 const FINAL = 'examen-blanc';
 const levelMeta = (code: string) => LEVELS_META.find((level) => level.code === code);
-const levelTitle = (code: string) => levelMeta(code)?.title ?? `Allemand ${code}`;
+export const levelTitle = (code: string) => levelMeta(code)?.title ?? `Allemand ${code}`;
 /** Niveaux du catalogue dans l'ordre de leur position. */
 const catalogueLevels = () => [...LEVELS_META].sort((a, b) => a.position - b.position);
 const prerequisiteOf = (code: string): LevelCode | null => levelMeta(code)?.prerequisite ?? null;
 
-function levelContent(code: string): MockLevelContent | undefined {
+export function levelContent(code: string): MockLevelContent | undefined {
   return CONTENT.find((level) => level.code === code);
 }
-function versionLevel(versionId: string): MockLevelContent | undefined {
+export function versionLevel(versionId: string): MockLevelContent | undefined {
   const code = Object.entries(VERSIONS).find(([, version]) => version.id === versionId)?.[0];
   return code ? levelContent(code) : undefined;
 }
-function findActivity(level: MockLevelContent, activityId: string) {
+export function findActivity(level: MockLevelContent, activityId: string) {
   for (const module of level.modules) {
     const found = module.activities.find(([id]) => id === activityId);
     if (found) return { module, activity: found };
@@ -217,7 +224,7 @@ function plannedMinutes(code: string): number {
   return activities + level.modules.length * level.settings.reviewMinutes + level.settings.midtermMinutes + level.settings.finalMinutes;
 }
 /** Niveaux ouverts (une version publiée), dans l'ordre du catalogue. */
-const publishedLevels = (): LevelCode[] => catalogueLevels().filter((level) => VERSIONS[level.code]).map((level) => level.code);
+export const publishedLevels = (): LevelCode[] => catalogueLevels().filter((level) => VERSIONS[level.code]).map((level) => level.code);
 const rankOf = (code: string) => ['A0', ...levelCodes].indexOf(code as StartLevel);
 /** Cibles autorisées : niveaux publiés consécutifs au-dessus du niveau de départ. */
 function allowedTargets(start: StartLevel): LevelCode[] {
@@ -234,11 +241,11 @@ const levelsBetween = (start: StartLevel, target: LevelCode) => levelCodes.filte
 // État
 // ---------------------------------------------------------------------------------------------------------------------
 
-interface UserRec {
+export interface UserRec {
   id: string; displayName: string; email: string; role: Role; permissions: Permission[]; teacherId: string | null; reviewerId: string | null;
   languageId: string | null; teacherProfile: TeacherProfile | null; status: 'active' | 'disabled'; createdAt: string; lastSeenAt: string | null;
 }
-interface InvitationRec {
+export interface InvitationRec {
   id: string; email: string; displayName: string; role: Role; teacherId: string | null; languageId: string | null; invitedBy: string;
   status: 'pending' | 'accepted' | 'expired' | 'cancelled'; sendCount: number; createdAt: string; lastSentAt: string | null; expiresAt: string;
   acceptedAt: string | null; cancelledAt: string | null;
@@ -250,30 +257,30 @@ interface TierRec {
   code: LevelCode; title: string; passPercent: number; minCompetencePercent: number; status: PlacementTier['status'];
   correct: number | null; total: number | null; percent: number | null; competences: PlacementTier['competences'];
 }
-interface PlacementRec {
+export interface PlacementRec {
   id: string; learnerId: string; languageId: string; testId: string | null; testNumber: number | null; status: PlacementAttemptStatus;
   currentTier: LevelCode | null; tiers: TierRec[]; questions: PlacementQuestionRec[]; savedAnswers: Record<string, string>;
   submitKeys: Record<string, string>; declaredBeginner: boolean; placedLevel: StartLevel | null; startedAt: string; completedAt: string | null;
 }
-interface StepRec {
+export interface StepRec {
   id: string; position: number; levelCode: LevelCode; trackVersionId: string; trackVersionNumber: number; status: PathStep['status'];
   enrollmentId: string | null; goalStatus: string | null; activatedAt: string | null; completedAt: string | null; finalDecision: PathStep['finalDecision'];
 }
-interface LiveSession {
+export interface LiveSession {
   id: string; enrollmentId: string; stepPosition: number; levelCode: LevelCode; date: string; slot: number; dueAt: string; moduleId: string;
   title: string; items: PlanItem[]; completedAt: string | null;
 }
-interface ContractRec {
+export interface ContractRec {
   number: number; status: ContractStatus; proposedBy: ContractProposer; proposerId: string | null; terms: ContractTerms; note: string | null;
   createdAt: string; decidedAt: string | null; decidedBy: string | null; decisionNote: string | null;
 }
-interface AdditionRec {
+export interface AdditionRec {
   id: string; stepLevel: LevelCode; sourceTrackVersionId: string; sourceLevelCode: LevelCode; moduleId: string; activityId: string | null;
   title: string; minutes: number; placement: 'next' | 'end_of_level'; note: string | null; addedBy: string; addedAt: string;
   removedAt: string | null; removedBy: string | null;
 }
-interface ProgressRec { status: 'started' | 'completed'; completedAt: string | null; state: Json; attemptId?: string | null }
-interface PathRec {
+export interface ProgressRec { status: 'started' | 'completed'; completedAt: string | null; state: Json; attemptId?: string | null }
+export interface PathRec {
   id: string; learnerId: string; languageId: string; status: PathStatus; startLevel: StartLevel; targetLevel: LevelCode; startDate: string;
   targetDate: string; initialTargetDate: string; weeklyMinutes: number; placementAttemptId: string | null;
   origin: PathView['origin']; paused: boolean; pausedAt: string | null; resumeDate: string | null; validatedRevision: number;
@@ -281,22 +288,22 @@ interface PathRec {
   validatedPlan: PathProposal | null; liveSessions: LiveSession[]; contracts: ContractRec[]; additions: AdditionRec[];
   progress: Record<string, ProgressRec>; createdBy: string; createdAt: string; endedAt: string | null;
 }
-interface PracticeRec {
+export interface PracticeRec {
   id: string; learnerId: string; trackVersionId: string; levelCode: LevelCode; kind: ExamKind; status: 'in_progress' | 'submitted';
   answers: Record<string, Record<string, string>>; submitKeys: string[]; result: PracticeView['result']; startedAt: string; submittedAt: string | null;
 }
-interface GradeRec {
+export interface GradeRec {
   id: string; learnerId: string; lessonId: string; activityId: string | null; sessionId: string | null; correct: number; total: number; submittedAt: string;
   /** V4 : remise typée (/assessments/exercises), clé de remise, manche, corrigé figé, répétitions en attente et questions à revoir. */
   typed?: boolean; key?: string; roundId?: string; review?: QuestionReview[]; pending?: number; flagged?: string[];
 }
-interface SpeechRec {
+export interface SpeechRec {
   id: string; learnerId: string; lessonId: string; questionId: string; roundId: string; sessionId: string | null; activityId: string | null;
   attempt: number; mode: SpeechMode; transcript: string | null; score: number | null; threshold: number; passed: boolean;
   reviewStatus: SpeechReviewStatus; comment: string | null; recording: RecordingRef | null; uploads: Record<string, string>;
   quizAttemptId: string | null; reviewedBy: string | null; reviewedAt: string | null; submittedAt: string | null; createdAt: string;
 }
-interface MissionRec {
+export interface MissionRec {
   id: string; learnerId: string; trackVersionId: string; levelCode: LevelCode; moduleId: string; activityId: string; lessonId: string;
   sessionId: string | null; sessionActivityId: string | null; number: number; status: MissionStatus; title: string; definition: MissionSnapshot;
   text: string; checklist: number[]; recording: RecordingRef | null; uploads: Record<string, string>;
@@ -305,14 +312,14 @@ interface MissionRec {
   /** Retour sur grille (niveaux B) : points par critère, score et total ; null sans grille ou avant le retour. */
   points: Record<string, number> | null; score: number | null; maxScore: number | null;
 }
-interface ExamRec {
+export interface ExamRec {
   id: string; enrollmentId: string; learnerId: string; levelCode: LevelCode; kind: ExamKind; number: number; status: 'in_progress' | 'submitted' | 'graded';
   answers: Record<string, Record<string, string>>; texts: Record<string, string>; startedAt: string; submittedAt: string | null; dueAt: string | null;
   submitKeys: string[]; result: Json | null;
 }
-interface MessageRec { id: string; learnerId: string; authorId: string; text: string; sentAt: string }
+export interface MessageRec { id: string; learnerId: string; authorId: string; text: string; sentAt: string }
 interface TeacherResponseRec { teacherId: string; date: string; accepting: boolean; mode: CourseCreationMode }
-interface State {
+export interface State {
   version: number; users: UserRec[]; invitations: InvitationRec[]; placementTests: PlacementTestDocument[]; placements: PlacementRec[];
   paths: PathRec[]; practice: PracticeRec[]; grades: GradeRec[]; exams: ExamRec[]; messages: MessageRec[];
   teacherResponses?: TeacherResponseRec[];
@@ -321,9 +328,11 @@ interface State {
   catalogueDrafts?: Json[];
   /** Ciné-club : films du catalogue (documents d'import), carnet de mots et recommandations des professeurs. */
   films: FilmRec[]; words: WordRec[]; filmRecommendations: RecommendationRec[];
+  /** Données des modules d'extension (P2), par clé : voir `extensionState`. */
+  extensions?: Record<string, unknown>;
 }
-interface FilmRec { document: FilmDocument; status: FilmStatus; updatedAt: string; publishedAt: string | null }
-interface WordRec {
+export interface FilmRec { document: FilmDocument; status: FilmStatus; updatedAt: string; publishedAt: string | null }
+export interface WordRec {
   id: string; learnerId: string; languageId: string; word: string; note: string; sourceKind: WordSourceKind; sourceId: string | null;
   createdAt: string; updatedAt: string;
 }
@@ -335,7 +344,7 @@ type RecommendationRec = FilmRecommendation;
  */
 const STATE_VERSION = 5;
 const STORAGE_KEY = 'linguacap-mock-state';
-const IDS = {
+export const IDS = {
   autonome: fixedId(0x101), suivi: fixedId(0x102), yanis: fixedId(0x103), awa: fixedId(0x104), parcours: fixedId(0x105),
   weber: fixedId(0x201), braun: fixedId(0x202), morel: fixedId(0x301), richter: fixedId(0x401),
   test: 'c1000000-0000-4000-8000-000000000001',
@@ -348,7 +357,7 @@ export const mockAccounts: Record<string, string> = {
 
 let current: State | null = null;
 
-function state(): State {
+export function state(): State {
   if (current) return current;
   if (typeof window !== 'undefined') {
     const params = new URLSearchParams(window.location.search);
@@ -370,39 +379,49 @@ function save() {
     try { window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(current)); } catch { /* stockage plein : l'état reste en mémoire */ }
   }
 }
+/**
+ * Données d'un module d'extension (mock-exchanges, mock-practice, mock-cards, mock-profile), créées par `init` au premier
+ * accès et recopiées avec l'état (sessionStorage) ; `?reset` les efface comme le reste. Une clé par module.
+ */
+export function extensionState<T>(key: string, init: () => T): T {
+  const data = state();
+  data.extensions ??= {};
+  if (!(key in data.extensions)) data.extensions[key] = init();
+  return data.extensions[key] as T;
+}
 
-const userById = (id: string) => state().users.find((user) => user.id === id);
-function learnerById(id: string) {
+export const userById = (id: string) => state().users.find((user) => user.id === id);
+export function learnerById(id: string) {
   const user = userById(id);
   if (!user || user.role !== 'learner') throw notFound('Élève introuvable.');
   return user;
 }
-const isReferent = (actor: UserRec, learner: UserRec) => actor.role === 'admin' || (actor.role === 'teacher' && learner.teacherId === actor.id);
-const canRead = (actor: UserRec, learner: UserRec) => actor.id === learner.id || isReferent(actor, learner);
-function readable(actor: UserRec, learnerId: string) {
+export const isReferent = (actor: UserRec, learner: UserRec) => actor.role === 'admin' || (actor.role === 'teacher' && learner.teacherId === actor.id);
+export const canRead = (actor: UserRec, learner: UserRec) => actor.id === learner.id || isReferent(actor, learner);
+export function readable(actor: UserRec, learnerId: string) {
   const learner = learnerById(learnerId);
   if (!canRead(actor, learner)) throw forbidden('Cet élève n’est pas suivi par votre compte.');
   return learner;
 }
 /** Élève visé par une lecture : l'élève connecté, ou ?learnerId= pour son professeur ou l'administration. */
-function targetLearner(actor: UserRec, query: URLSearchParams) {
+export function targetLearner(actor: UserRec, query: URLSearchParams) {
   const learnerId = query.get('learnerId');
   if (learnerId) return readable(actor, learnerId);
   if (actor.role !== 'learner') throw invalid('Précisez l’élève consulté (learnerId).');
   return actor;
 }
-const requireLearner = (actor: UserRec) => { if (actor.role !== 'learner') throw forbidden('Cette action est réservée aux élèves.'); };
-const canEditCatalogue = (actor: UserRec) => actor.role === 'admin' || actor.permissions.includes('catalogue');
+export const requireLearner = (actor: UserRec) => { if (actor.role !== 'learner') throw forbidden('Cette action est réservée aux élèves.'); };
+export const canEditCatalogue = (actor: UserRec) => actor.role === 'admin' || actor.permissions.includes('catalogue');
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Profils
 // ---------------------------------------------------------------------------------------------------------------------
 
-function profileOf(user: UserRec): CurrentProfileV2 {
+export function profileOf(user: UserRec): CurrentProfileV2 {
   return { id: user.id, displayName: user.displayName, role: user.role, permissions: user.permissions, languageId: user.languageId,
     teacherId: user.teacherId, teacherProfile: user.teacherProfile };
 }
-const learnerRow = (user: UserRec) => ({ id: user.id, displayName: user.displayName, role: user.role, teacherId: user.teacherId, languageId: user.languageId });
+export const learnerRow = (user: UserRec) => ({ id: user.id, displayName: user.displayName, role: user.role, teacherId: user.teacherId, languageId: user.languageId });
 
 function chooseLanguage(actor: UserRec, body: Json) {
   requireLearner(actor);
@@ -2611,7 +2630,7 @@ function practiceView(attempt: PracticeRec): PracticeView {
   const audio = silentAudioUrl();
   return {
     id: attempt.id, learnerId: attempt.learnerId, trackVersionId: attempt.trackVersionId, levelCode: attempt.levelCode, kind: attempt.kind, mode: 'practice',
-    status: attempt.status, definition: { title: examTitle(attempt.kind, attempt.levelCode), description: 'Entraînement libre : seules les parties fermées sont corrigées, sans révéler les bonnes réponses.',
+    status: attempt.status, definition: { title: examTitle(attempt.kind, attempt.levelCode), description: 'Entraînement libre : les parties fermées sont notées, puis corrigées question par question après la remise.',
       levelCode: attempt.levelCode, passPercent: levelContent(attempt.levelCode)?.settings.passPercent ?? 60, parts },
     answers: attempt.answers,
     media: Object.fromEntries(parts.flatMap((part) => part.placements).map((placement) => [`${placement.assetId}@${placement.assetVersion}`, audio ?? ''])),
@@ -3193,13 +3212,21 @@ function cineAnswers(lessonId: string, questions: DraftQuestionV4[], wrong: stri
 // Routage
 // ---------------------------------------------------------------------------------------------------------------------
 
-interface Context { actor: UserRec; body: Json; query: URLSearchParams; key: string | undefined; params: string[] }
-type Handler = (context: Context) => unknown;
-const UUID = '([0-9a-fA-F-]{36})';
-const SLUG = '([a-z0-9][a-z0-9-]{0,79})';
-const ANY = '([^/]+)';
+export interface Context {
+  actor: UserRec; body: Json; query: URLSearchParams; key: string | undefined; params: string[];
+  /** Réponse de la route suivante qui correspond (celle d'ici après une extension) : pour la compléter. */
+  next: () => unknown;
+  /** Lit une autre route sous le même compte (sans délai simulé) ; ses erreurs sont des `HttpError`. */
+  request: <T = unknown>(path: string, options?: { method: Method; body?: unknown }) => Promise<T>;
+}
+/** Une route peut répondre de façon synchrone ou par une promesse. */
+export type Handler = (context: Context) => unknown;
+export type Route = [Method, RegExp, Handler];
+export const UUID = '([0-9a-fA-F-]{36})';
+export const SLUG = '([a-z0-9][a-z0-9-]{0,79})';
+export const ANY = '([^/]+)';
 
-const routes: [Method, RegExp, Handler][] = [
+const routes: Route[] = [
   // Profil et langues
   ['GET', /^\/me$/, ({ actor }) => profileOf(actor)],
   ['PUT', /^\/me\/language$/, ({ actor, body }) => chooseLanguage(actor, body)],
@@ -3462,6 +3489,58 @@ function actorOf(token: string | undefined): UserRec {
   return user;
 }
 
+const isRoute = (value: unknown): value is Route => Array.isArray(value) && value.length === 3 && typeof value[0] === 'string'
+  && value[1] instanceof RegExp && typeof value[2] === 'function';
+/** Routes exportées par un module d'extension : `routes` (ou toute exportation `…Routes`), tableau ou fonction qui le renvoie. */
+function routesOf(name: string, module: Record<string, unknown>): Route[] {
+  const found = Object.entries(module).filter(([key]) => /^routes$|Routes$/.test(key)).flatMap(([key, value]) => {
+    const list = typeof value === 'function' ? (value as () => unknown)() : value;
+    if (Array.isArray(list) && list.every(isRoute)) return list;
+    console.error(`[simulateur] ${name} : l'exportation « ${key} » n'est pas une liste de routes [méthode, motif, traitement].`);
+    return [];
+  });
+  return found;
+}
+let extensionRoutes: Promise<Route[]> | null = null;
+/**
+ * Modules d'extension P2, chargés une fois à la première requête (après ce fichier, qu'ils importent : aucune dépendance
+ * circulaire au chargement). Un module en erreur est signalé dans la console et ignoré ; les autres restent servis.
+ */
+function loadExtensions(): Promise<Route[]> {
+  const load = (name: string, module: Promise<Record<string, unknown>>) => module.then((loaded) => routesOf(name, loaded), (error: unknown) => {
+    console.error(`[simulateur] ${name} n'a pas pu être chargé :`, error);
+    return [] as Route[];
+  });
+  extensionRoutes ??= Promise.all([
+    load('mock-exchanges', import('./mock-exchanges')), load('mock-practice', import('./mock-practice')),
+    load('mock-cards', import('./mock-cards')), load('mock-profile', import('./mock-profile')),
+  ]).then((lists) => lists.flat());
+  return extensionRoutes;
+}
+
+/** Corps d'une réponse : une route peut renvoyer `{ status, body }` pour un code particulier. */
+const payloadOf = (result: unknown) => (typeof result === 'object' && result !== null && 'status' in result && 'body' in result
+  && typeof (result as { status: unknown }).status === 'number' && Object.keys(result).length === 2 ? (result as { body: unknown }).body : result);
+
+/** Traite une requête : routes des extensions d'abord, puis celles d'ici ; `next()` passe à la suivante qui correspond. */
+async function dispatch(method: Method, path: string, token: string | undefined, body: Json, key: string | undefined): Promise<unknown> {
+  const url = new URL(path, 'http://simulateur.local');
+  const matching = [...await loadExtensions(), ...routes].filter(([verb, pattern]) => verb === method && pattern.test(url.pathname));
+  if (!matching.length) throw notFound(`Route non simulée : ${method} ${url.pathname}.`);
+  // /health et /public/languages se lisent sans session (comme la passerelle).
+  const actor = url.pathname === '/health' || url.pathname === '/public/languages' ? (undefined as unknown as UserRec) : actorOf(token);
+  if (method !== 'GET' && (typeof body !== 'object' || body === null || Array.isArray(body))) throw invalid('Un objet JSON est attendu.');
+  const request = async <T,>(other: string, options?: { method: Method; body?: unknown }) =>
+    structuredClone(payloadOf(await dispatch(options?.method ?? 'GET', other, token, (options?.body ?? {}) as Json, undefined)) ?? null) as T;
+  const run = (index: number): unknown => {
+    const route = matching[index];
+    if (!route) throw notFound(`Route non simulée : ${method} ${url.pathname}.`);
+    const params = (route[1].exec(url.pathname) ?? []).slice(1);
+    return route[2]({ actor, body, query: url.searchParams, key, params, next: () => run(index + 1), request });
+  };
+  return run(0);
+}
+
 /** Remplace requestApi en mode simulateur : même signature, mêmes erreurs (Error avec le message de l'API). */
 export async function mockRequest<T>(path: string, token?: string,
   options?: { method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown; idempotencyKey?: string }): Promise<T> {
@@ -3469,18 +3548,9 @@ export async function mockRequest<T>(path: string, token?: string,
   const method: Method = options?.method ?? 'GET';
   const url = new URL(path, 'http://simulateur.local');
   try {
-    const route = routes.find(([verb, pattern]) => verb === method && pattern.test(url.pathname));
-    if (!route) throw notFound(`Route non simulée : ${method} ${url.pathname}.`);
-    // /health et /public/languages se lisent sans session (comme la passerelle).
-    const actor = url.pathname === '/health' || url.pathname === '/public/languages' ? (undefined as unknown as UserRec) : actorOf(token);
-    const body = (options ? options.body ?? {} : {}) as Json;
-    if (method !== 'GET' && (typeof body !== 'object' || body === null || Array.isArray(body))) throw invalid('Un objet JSON est attendu.');
-    const params = (route[1].exec(url.pathname) ?? []).slice(1);
-    const result = route[2]({ actor, body, query: url.searchParams, key: options?.idempotencyKey, params });
+    const result = await dispatch(method, path, token, (options ? options.body ?? {} : {}) as Json, options?.idempotencyKey);
     if (method !== 'GET') save();
-    const payload = typeof result === 'object' && result !== null && 'status' in result && 'body' in result
-      && typeof (result as { status: unknown }).status === 'number' && Object.keys(result).length === 2 ? (result as { body: unknown }).body : result;
-    return structuredClone(payload ?? null) as T;
+    return structuredClone(payloadOf(result) ?? null) as T;
   } catch (error) {
     if (error instanceof HttpError) {
       if (error.status === 401 && token) window.dispatchEvent(new Event('linguacap:session-expired'));

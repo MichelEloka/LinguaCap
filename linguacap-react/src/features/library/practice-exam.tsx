@@ -1,23 +1,27 @@
 /**
  * Entraînement libre au bilan intermédiaire (/espace/bibliotheque/entrainement/:attemptId) : parties fermées notées,
- * écrit et oral en auto-entraînement, sauvegarde automatique, remise et score par partie et par compétence, sans corrigé.
- * Aucun lien avec le contrat ni avec la correction par un professeur.
+ * écrit et oral en auto-entraînement, sauvegarde automatique, remise, score par partie et par compétence, puis corrigé
+ * question par question avec les explications (décision du 25 novembre : `review`, servi après la remise seulement ;
+ * l'examen blanc du parcours reste sans corrigé). Aucun lien avec le contrat ni avec la correction par un professeur.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowLeft, BookOpen, Check, CheckCircle2, ClipboardCheck, CloudCheck, Dumbbell, EyeOff, Headphones, Hourglass,
-  LoaderCircle, Mic, PenLine, RotateCcw, Send, Target,
+  AlertTriangle, ArrowLeft, BookOpen, Check, CheckCircle2, ClipboardCheck, CloudCheck, Dumbbell, Headphones, Hourglass, ListChecks,
+  LoaderCircle, Lock, Mic, PenLine, RotateCcw, Send, Target, X,
 } from 'lucide-react';
 import { Badge, Dialog } from '../../components/ui';
-import { AudioPlayer, Callout, Facts, ProgressRing, SkeletonCard, useToast } from '../../design/kit';
+import { AudioPlayer, Callout, Facts, ProgressRing, Segmented, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
+import type { PracticeExamReview, PracticeViewReview } from '../../integration/practice';
 import { competenceLabels, examKindLabels, type PracticePart, type PracticeView } from '../../integration/v2';
 import { BilingualText, germanOf } from '../pilot/bilingual';
 import { LessonContent } from '../pilot/LessonContent';
 import { QuestionCard } from '../pilot/study-question';
+import { ReviewCard } from '../pilot/study-review';
 import { errorText, momentText } from '../onboarding/onboarding-kit';
 import './library.css';
+import '../practice/practice.css';
 
 type SaveStatus = 'idle' | 'pending' | 'saving' | 'saved' | 'error';
 const partIcons: Record<string, typeof BookOpen> = { lecture: BookOpen, ecoute: Headphones, 'expression-ecrite': PenLine, 'expression-orale': Mic };
@@ -45,12 +49,62 @@ function PartMedia({ part, exam }: { part: PracticePart; exam: PracticeView }) {
 }
 
 const closedParts = (exam: PracticeView) => exam.definition.parts.filter((part) => part.mode === 'closed' && !part.selfPractice);
+/** Vue de l'entraînement avec son corrigé (contrat 1.14.0) ; un service antérieur ne sert pas `review`. */
+type ExamView = PracticeView & Partial<PracticeViewReview>;
+
+/**
+ * Corrigé après la remise : partie par partie (repliable), réponse donnée, réponse attendue, explication et retour du
+ * choix ; filtre « À corriger » pour revoir seulement les erreurs.
+ */
+function ExamCorrection({ exam, review }: { exam: ExamView; review: PracticeExamReview }) {
+  const [filter, setFilter] = useState<'all' | 'wrong'>('all');
+  const parts = closedParts(exam).filter((part) => (review[part.id] ?? []).length > 0);
+  const all = parts.flatMap((part) => review[part.id] ?? []);
+  const right = all.filter((item) => item.status === 'correct').length;
+  if (!all.length) return null;
+  return (
+    <section className="kit-card px-correction" aria-labelledby="px-correction-title">
+      <header className="px-correction-head">
+        <span className="px-correction-icon" aria-hidden="true"><ListChecks size={19} /></span>
+        <div className="px-correction-titles">
+          <h2 id="px-correction-title" className="px-card-title">Corrigé question par question</h2>
+          <p><span className="px-count is-right"><Check size={12} strokeWidth={3} aria-hidden="true" /> {right} juste{right > 1 ? 's' : ''}</span>
+            {all.length - right > 0 && <span className="px-count is-wrong"><X size={12} strokeWidth={3} aria-hidden="true" /> {all.length - right} à corriger</span>}</p>
+        </div>
+        {all.length - right > 0 && <Segmented<'all' | 'wrong'> label="Questions affichées" value={filter} onChange={setFilter}
+          options={[{ value: 'all', label: 'Toutes' }, { value: 'wrong', label: 'À corriger' }]} />}
+      </header>
+      {parts.map((part, index) => {
+        const items = review[part.id] ?? [];
+        const shown = filter === 'wrong' ? items.filter((item) => item.status !== 'correct') : items;
+        const Icon = partIcons[part.competence] ?? BookOpen;
+        const good = items.filter((item) => item.status === 'correct').length;
+        return (
+          <details key={part.id} className="px-correction-part" open={index === 0 || filter === 'wrong'}>
+            <summary>
+              <span className={`px-pill-icon is-${part.competence}`} aria-hidden="true"><Icon size={14} /></span>
+              <span className="px-correction-part-title"><small>Partie {exam.definition.parts.indexOf(part) + 1} · {competenceLabels[part.competence] ?? part.competence}</small>{part.title}</span>
+              <span className={`px-pill-count${good === items.length ? ' is-full' : ''}`}>{good}/{items.length}</span>
+            </summary>
+            <div className="px-correction-list">
+              {/* Les liens des médias sont servis aussi après la remise : le document se relit avec le corrigé. */}
+              {shown.length > 0 && <PartMedia part={part} exam={exam} />}
+              {shown.length
+                ? shown.map((item) => <ReviewCard key={item.id} review={item} index={Math.max(0, part.questions.findIndex((question) => question.id === item.id))} />)
+                : <p className="px-correction-empty"><CheckCircle2 size={16} aria-hidden="true" /> Aucune erreur dans cette partie.</p>}
+            </div>
+          </details>
+        );
+      })}
+    </section>
+  );
+}
 
 export function PracticeExamPage({ token }: { token: string }) {
   const { attemptId = '' } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
-  const [exam, setExam] = useState<PracticeView | null>(null);
+  const [exam, setExam] = useState<ExamView | null>(null);
   const [loadError, setLoadError] = useState('');
   const [error, setError] = useState('');
   const [save, setSave] = useState<SaveStatus>('idle');
@@ -65,7 +119,7 @@ export function PracticeExamPage({ token }: { token: string }) {
   useEffect(() => {
     let active = true;
     setLoadError('');
-    requestApi<PracticeView>(`/assessments/practice/${id}`, token)
+    requestApi<ExamView>(`/assessments/practice/${id}`, token)
       .then((view) => { if (active) setExam(view); })
       .catch((failure: unknown) => { if (active) setLoadError(errorText(failure)); });
     return () => { active = false; };
@@ -104,9 +158,9 @@ export function PracticeExamPage({ token }: { token: string }) {
     submitKey.current ??= crypto.randomUUID();
     try {
       await requestApi(`/assessments/practice/${id}/answers`, token, { method: 'PUT', body: { answers: exam.answers } });
-      setExam(await requestApi<PracticeView>(`/assessments/practice/${id}/submit`, token, { method: 'POST', body: {}, idempotencyKey: submitKey.current }));
+      setExam(await requestApi<ExamView>(`/assessments/practice/${id}/submit`, token, { method: 'POST', body: {}, idempotencyKey: submitKey.current }));
       submitKey.current = null;
-      toast('Entraînement remis : voici votre score.');
+      toast('Entraînement remis : voici votre score et le corrigé.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (failure) {
       setError(errorText(failure));
@@ -120,7 +174,7 @@ export function PracticeExamPage({ token }: { token: string }) {
     setBusy(true);
     setError('');
     try {
-      const view = await requestApi<PracticeView>('/assessments/practice', token, { method: 'POST', body: { trackVersionId: exam.trackVersionId, kind: 'midterm' } });
+      const view = await requestApi<ExamView>('/assessments/practice', token, { method: 'POST', body: { trackVersionId: exam.trackVersionId, kind: 'midterm' } });
       navigate(`/espace/bibliotheque/entrainement/${encodeURIComponent(view.id)}`);
       setExam(view);
     } catch (failure) {
@@ -169,7 +223,9 @@ export function PracticeExamPage({ token }: { token: string }) {
           {exam.definition.description && <p className="px-hero-desc"><BilingualText text={exam.definition.description} /></p>}
           <div className="px-hero-badges">
             <Badge tone={exam.status === 'submitted' ? 'green' : 'blue'}>{exam.status === 'submitted' ? 'Remis' : 'En cours'}</Badge>
-            <Badge tone="violet"><EyeOff size={12} aria-hidden="true" /> Sans corrigé détaillé</Badge>
+            {exam.status === 'submitted' && exam.review
+              ? <Badge tone="violet"><ListChecks size={12} aria-hidden="true" /> Corrigé disponible</Badge>
+              : <Badge tone="violet"><Lock size={12} aria-hidden="true" /> Corrigé après la remise</Badge>}
             <Badge tone="neutral">Ne compte pas pour votre parcours</Badge>
           </div>
         </div>
@@ -237,9 +293,9 @@ export function PracticeExamPage({ token }: { token: string }) {
               </ul>
             </section>
           </div>
-          <Callout tone="info" title="Pourquoi les réponses ne sont-elles pas affichées ?">
-            Le même bilan vous attend dans votre parcours : sans corrigé, l’entraînement reste un vrai test de ce que vous savez. Vos scores par partie indiquent quoi revoir.
-          </Callout>
+          {exam.review
+            ? <ExamCorrection exam={exam} review={exam.review} />
+            : <Callout tone="info" title="Corrigé indisponible pour le moment">Vos scores par partie indiquent quoi revoir ; le corrigé détaillé s’affichera ici dès que le service le proposera.</Callout>}
         </div>
       ) : (
         <div className="px-sheet">
@@ -320,7 +376,7 @@ export function PracticeExamPage({ token }: { token: string }) {
           <div className="px-confirm">
             {missing.length
               ? <Callout tone="warning" title={`${missing.length} question${missing.length > 1 ? 's' : ''} sans réponse`}>Une question sans réponse compte comme une erreur.</Callout>
-              : <Callout tone="success" title="Toutes les questions ont une réponse">Votre score s’affichera tout de suite.</Callout>}
+              : <Callout tone="success" title="Toutes les questions ont une réponse">Votre score et le corrigé s’afficheront tout de suite.</Callout>}
             <p className="muted"><Target size={14} aria-hidden="true" /> Après la remise, un nouvel essai sera possible au bout de 12 heures.</p>
             <div className="px-confirm-actions">
               <button type="button" className="btn btn-ghost" onClick={() => setConfirming(false)}><ClipboardCheck size={16} aria-hidden="true" /> Continuer</button>

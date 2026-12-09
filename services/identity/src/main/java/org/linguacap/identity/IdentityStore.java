@@ -30,6 +30,7 @@ import org.linguacap.identity.IdentityResource.TeacherProfileRequest;
 class IdentityStore {
     private static final String ACCOUNT = """
             select p.id, p.display_name, p.role, p.teacher_id, p.status, p.last_seen_at, p.language_id,
+                   p.email, p.bio, p.photo_id, p.photo_url,
                    coalesce(array_agg(pe.permission order by pe.permission)
                             filter (where pe.permission is not null), '{}') as permissions
             from identity.profiles p
@@ -41,7 +42,8 @@ class IdentityStore {
     private static final String ADMIN_USERS = """
             select p.id, p.display_name, p.role, p.status, p.teacher_id, t.display_name as teacher_name, p.language_id,
                    r.reviewer_id, rp.display_name as reviewer_name, p.created_at, p.last_seen_at, p.disabled_at,
-                   i.email, i.created_at as invited_at, i.accepted_at as activated_at,
+                   coalesce(p.email, i.email) as email, p.bio, p.photo_url,
+                   i.created_at as invited_at, i.accepted_at as activated_at,
                    coalesce(array_agg(pe.permission order by pe.permission)
                             filter (where pe.permission is not null), '{}') as permissions
             from identity.profiles p
@@ -113,7 +115,8 @@ class IdentityStore {
             }
             db.setActor(connection, invitedBy);
             try (PreparedStatement insert = connection.prepareStatement("""
-                    insert into identity.profiles (id, display_name, role, teacher_id, language_id) values (?, ?, ?, ?, ?)
+                    insert into identity.profiles (id, display_name, role, teacher_id, language_id, email)
+                    values (?, ?, ?, ?, ?, ?)
                     on conflict (id) do nothing
                     """)) {
                 insert.setObject(1, id);
@@ -121,6 +124,7 @@ class IdentityStore {
                 insert.setString(3, role);
                 insert.setObject(4, teacherId);
                 insert.setString(5, languageId);
+                insert.setString(6, verifiedEmail);
                 insert.executeUpdate();
             }
             try (PreparedStatement accept = connection.prepareStatement("""
@@ -143,7 +147,7 @@ class IdentityStore {
 
     List<Profile> learners(UUID teacherId) {
         String sql = """
-                select id, display_name, role, teacher_id, language_id
+                select id, display_name, role, teacher_id, language_id, bio, photo_url
                 from identity.profiles
                 where role = 'learner'
                 """ + (teacherId == null ? "" : " and teacher_id = ?") + " order by display_name, id";
@@ -155,7 +159,7 @@ class IdentityStore {
                     while (rows.next()) {
                         learners.add(new Profile(rows.getObject("id", UUID.class), rows.getString("display_name"),
                                 rows.getString("role"), rows.getObject("teacher_id", UUID.class),
-                                rows.getString("language_id")));
+                                rows.getString("language_id"), rows.getString("bio"), rows.getString("photo_url")));
                     }
                     return learners;
                 }
@@ -367,6 +371,110 @@ class IdentityStore {
         });
     }
 
+    /**
+     * Recopie l'adresse vérifiée par Supabase Auth (après une double confirmation de changement). L'adresse n'est
+     * pas portée par un événement : elle reste dans Identités, pour la liste de l'administration.
+     */
+    void recordEmail(UUID id, String verifiedEmail) {
+        db.read("record verified email", connection -> {
+            try (PreparedStatement update = connection.prepareStatement("""
+                    update identity.profiles set email = lower(btrim(?))
+                    where id = ? and email is distinct from lower(btrim(?))
+                    """)) {
+                update.setString(1, verifiedEmail);
+                update.setObject(2, id);
+                update.setString(3, verifiedEmail);
+                return update.executeUpdate();
+            }
+        });
+    }
+
+    /**
+     * Modifications du profil faites par le titulaire pendant la dernière heure (profil et questionnaire du
+     * professeur) ; un retrait de photo par l'administration ne compte pas.
+     */
+    int profileChanges(UUID id) {
+        return db.read("count profile changes", connection -> {
+            try (PreparedStatement count = connection.prepareStatement("""
+                    select count(*) from identity.outbox_events
+                    where type in ('identity.profile_updated', 'identity.teacher_profile_updated')
+                          and subject_id = ? and occurred_at > now() - interval '1 hour'
+                          and not coalesce((data ->> 'moderation')::boolean, false)
+                    """)) {
+                count.setString(1, id.toString());
+                try (ResultSet rows = count.executeQuery()) {
+                    rows.next();
+                    return rows.getInt(1);
+                }
+            }
+        });
+    }
+
+    /**
+     * Enregistre la modification du profil (valeurs déjà validées par AccountRules.checkProfileUpdate) ; la photo est
+     * celle que Médias a vérifiée et associée. La présentation d'un professeur est aussi celle de son questionnaire.
+     */
+    void updateProfile(UUID callerId, UUID targetId, AccountRules.ProfileUpdate update, String photoUrl,
+                       String requestId) {
+        db.transaction("update profile", connection -> {
+            Account target = lock(connection, targetId);
+            try (PreparedStatement statement = connection.prepareStatement("""
+                    update identity.profiles
+                    set display_name = coalesce(?, display_name), bio = coalesce(?, bio),
+                        photo_id = case when ? then ? else photo_id end,
+                        photo_url = case when ? then ? else photo_url end,
+                        updated_at = now()
+                    where id = ?
+                    """)) {
+                statement.setString(1, update.displayName());
+                statement.setString(2, update.bio());
+                statement.setBoolean(3, update.photoChange());
+                statement.setObject(4, update.photoId(), Types.OTHER);
+                statement.setBoolean(5, update.photoChange());
+                statement.setString(6, update.photoChange() ? photoUrl : null);
+                statement.setObject(7, targetId);
+                statement.executeUpdate();
+            }
+            if (update.bio() != null && target.is("teacher")) {
+                try (PreparedStatement teaching = connection.prepareStatement(
+                        "update identity.teacher_profiles set bio = ?, updated_at = now() where profile_id = ?")) {
+                    teaching.setString(1, update.bio());
+                    teaching.setObject(2, targetId);
+                    teaching.executeUpdate();
+                }
+            }
+            Map<String, Object> data = new HashMap<>();
+            data.put("fields", update.fields());
+            data.put("by", callerId.toString());
+            if (update.photoChange()) data.put("photo", update.photoId() == null ? "removed" : "changed");
+            db.record(connection, "identity.profile_updated", "account", targetId,
+                    target.is("learner") ? targetId : null, requestId, data);
+            return null;
+        });
+    }
+
+    /** Retrait de la photo par l'administration (modération), après son retrait chez Médias. */
+    void removePhoto(UUID adminId, UUID targetId, String requestId) {
+        db.transaction("remove profile photo", connection -> {
+            Account target = lock(connection, targetId);
+            if (target.photoId() == null) return null;
+            try (PreparedStatement statement = connection.prepareStatement("""
+                    update identity.profiles set photo_id = null, photo_url = null, updated_at = now() where id = ?
+                    """)) {
+                statement.setObject(1, targetId);
+                statement.executeUpdate();
+            }
+            Map<String, Object> data = new HashMap<>();
+            data.put("fields", List.of("photo"));
+            data.put("photo", "removed");
+            data.put("by", adminId.toString());
+            data.put("moderation", true);
+            db.record(connection, "identity.profile_updated", "account", targetId,
+                    target.is("learner") ? targetId : null, requestId, data);
+            return null;
+        });
+    }
+
     /** Profil enseignant, ou null tant que le professeur n'a pas rempli son questionnaire d'accueil. */
     TeacherProfile teacherProfile(UUID teacherId) {
         return db.read("read teacher profile", connection -> teacherProfile(connection, teacherId));
@@ -465,6 +573,15 @@ class IdentityStore {
                 languages.free();
                 levels.free();
             }
+            // Présentation unique : celle du questionnaire est aussi celle de la page « Mon profil ».
+            try (PreparedStatement bio = connection.prepareStatement("""
+                    update identity.profiles set bio = ?, updated_at = now() where id = ? and bio is distinct from ?
+                    """)) {
+                bio.setString(1, profile.bio());
+                bio.setObject(2, teacherId);
+                bio.setString(3, profile.bio());
+                bio.executeUpdate();
+            }
             Map<String, Object> data = new HashMap<>();
             data.put("languages", profile.languages());
             data.put("levels", profile.levels());
@@ -498,7 +615,8 @@ class IdentityStore {
                 return new Account(rows.getObject("id", UUID.class), rows.getString("display_name"),
                         rows.getString("role"), rows.getObject("teacher_id", UUID.class), rows.getString("status"),
                         rows.getObject("last_seen_at", OffsetDateTime.class), Set.copyOf(texts(rows.getArray("permissions"))),
-                        rows.getString("language_id"));
+                        rows.getString("language_id"), rows.getString("email"), rows.getString("bio"),
+                        rows.getObject("photo_id", UUID.class), rows.getString("photo_url"));
             }
         }
     }
@@ -604,7 +722,8 @@ class IdentityStore {
                 text(rows.getObject("activated_at", OffsetDateTime.class)),
                 text(rows.getObject("last_seen_at", OffsetDateTime.class)),
                 text(rows.getObject("created_at", OffsetDateTime.class)),
-                text(rows.getObject("disabled_at", OffsetDateTime.class)));
+                text(rows.getObject("disabled_at", OffsetDateTime.class)),
+                rows.getString("bio"), rows.getString("photo_url"));
     }
 
     private static List<String> texts(Array array) throws SQLException {

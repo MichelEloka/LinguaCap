@@ -17,12 +17,14 @@ import java.util.Set;
 import java.util.UUID;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.linguacap.common.HttpError;
+import org.linguacap.identity.AccountRules.ProfileUpdate;
 
 @Path("/v1")
 @Produces(MediaType.APPLICATION_JSON)
 public class IdentityResource {
     @Inject Accounts accounts;
     @Inject IdentityStore store;
+    @Inject ProfilePhotos photos;
     @Inject ObjectMapper json;
 
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de")
@@ -55,9 +57,68 @@ public class IdentityResource {
         if (!caller.is("teacher")) {
             throw HttpError.forbidden("Le profil enseignant est réservé aux professeurs.");
         }
-        store.saveTeacherProfile(caller.id(), AccountRules.checkTeacherProfile(teacherProfileRequest(body), open()),
-                accounts.requestId());
-        return current(caller);
+        TeacherProfileRequest request = teacherProfileRequest(body);
+        // Sans clé « bio », la présentation (commune avec « Mon profil ») reste celle enregistrée.
+        if (!body.has("bio")) {
+            request = new TeacherProfileRequest(request.languages(), request.levels(), request.maxLearners(),
+                    request.gradingDelayHours(), caller.bio(), request.acceptingNewStudents(), request.courseCreationMode());
+        }
+        TeacherProfileRequest checked = AccountRules.checkTeacherProfile(request, open());
+        AccountRules.checkProfileRate(store.profileChanges(caller.id()));
+        store.saveTeacherProfile(caller.id(), checked, accounts.requestId());
+        return current(store.findAccount(caller.id()));
+    }
+
+    /**
+     * Profil de l'appelant (EVO-015) : nom affiché, présentation et photo, chaque clé facultative (absente :
+     * inchangée). photoId null retire la photo ; un identifiant associe une photo finalisée par Médias. L'adresse
+     * e-mail et le mot de passe ne passent jamais par ce service : ils se changent dans Supabase Auth.
+     */
+    @PUT
+    @Path("/me/profile")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public CurrentProfile profile(JsonNode body) {
+        Account caller = accounts.current();
+        ProfileUpdate update = AccountRules.checkProfileUpdate(caller, profileRequest(body));
+        if (update.isEmpty()) return current(caller);
+        AccountRules.checkProfileRate(store.profileChanges(caller.id()));
+        String photoUrl = update.photoChange()
+                ? photos.setCurrent(caller.id(), caller.id(), update.photoId(), accounts.token(), accounts.requestId())
+                : caller.photoUrl();
+        store.updateProfile(caller.id(), caller.id(), update, photoUrl, accounts.requestId());
+        return current(store.findAccount(caller.id()));
+    }
+
+    private static final Set<String> PROFILE_FIELDS = Set.of("displayName", "bio", "photoId");
+
+    private static ProfileUpdate profileRequest(JsonNode body) {
+        if (body == null || !body.isObject()) throw HttpError.badRequest("Le profil doit être un objet JSON.");
+        body.fieldNames().forEachRemaining(field -> {
+            if (!PROFILE_FIELDS.contains(field)) throw HttpError.badRequest("Champ de profil inconnu : " + field + ".");
+        });
+        String displayName = null;
+        if (body.has("displayName")) {
+            JsonNode value = body.get("displayName");
+            if (!value.isTextual() && !value.isNull()) throw HttpError.badRequest("Indiquez votre nom.");
+            displayName = value.isNull() ? "" : value.asText();
+        }
+        String bio = null;
+        if (body.has("bio")) {
+            JsonNode value = body.get("bio");
+            if (!value.isTextual() && !value.isNull()) throw HttpError.badRequest("La présentation doit être un texte.");
+            bio = value.isNull() ? "" : value.asText();
+        }
+        UUID photoId = null;
+        if (body.has("photoId") && !body.get("photoId").isNull()) {
+            JsonNode value = body.get("photoId");
+            try {
+                if (!value.isTextual()) throw new IllegalArgumentException();
+                photoId = UUID.fromString(value.asText());
+            } catch (IllegalArgumentException error) {
+                throw HttpError.badRequest("Photo invalide.");
+            }
+        }
+        return new ProfileUpdate(displayName, bio, body.has("photoId"), photoId);
     }
 
     private TeacherProfileRequest teacherProfileRequest(JsonNode body) {
@@ -89,7 +150,7 @@ public class IdentityResource {
         TeacherProfile profile = store.teacherProfile(teacher.id());
         if (profile == null) profile = TeacherProfile.EMPTY;
         return json.valueToTree(new TeacherCard(teacher.id(), teacher.displayName(), profile.bio(),
-                profile.gradingDelayHours(), profile.languages()));
+                profile.gradingDelayHours(), profile.languages(), teacher.photoUrl()));
     }
 
     @GET
@@ -126,17 +187,25 @@ public class IdentityResource {
         }
         return new CurrentProfile(account.id(), account.displayName(), account.role(),
                 account.permissions().stream().sorted().toList(), account.languageId(),
-                account.is("learner") ? account.teacherId() : null, teacherProfile);
+                account.is("learner") ? account.teacherId() : null, teacherProfile,
+                account.email(), account.bio(), account.photoId(), account.photoUrl());
     }
 
     private Set<String> open() {
         return AccountRules.openLanguages(openLanguages);
     }
 
+    /**
+     * email : adresse vérifiée (copie de Supabase Auth) ; bio : présentation ; photoId et photoUrl : photo associée,
+     * ou null.
+     */
     public record CurrentProfile(UUID id, String displayName, String role, List<String> permissions,
-                                 String languageId, UUID teacherId, TeacherProfile teacherProfile) {}
+                                 String languageId, UUID teacherId, TeacherProfile teacherProfile,
+                                 String email, String bio, UUID photoId, String photoUrl) {}
 
-    public record Profile(UUID id, String displayName, String role, UUID teacherId, String languageId) {}
+    /** Profil d'un élève vu par son professeur, l'administration ou lui-même : présentation et photo comprises. */
+    public record Profile(UUID id, String displayName, String role, UUID teacherId, String languageId, String bio,
+                          String photoUrl) {}
 
     public record LanguageChoice(String languageId) {}
 
@@ -153,5 +222,5 @@ public class IdentityResource {
     }
 
     public record TeacherCard(UUID id, String displayName, String bio, Integer gradingDelayHours,
-                              List<String> languages) {}
+                              List<String> languages, String photoUrl) {}
 }

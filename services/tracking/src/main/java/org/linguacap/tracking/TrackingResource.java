@@ -42,6 +42,7 @@ public class TrackingResource {
     @Inject ServiceClient services;
     @Inject AgroalDataSource dataSource;
     @Inject ObjectMapper mapper;
+    @Inject ExchangeStore exchanges;
 
     @ConfigProperty(name = "lingua.services.identity")
     String identityUrl;
@@ -127,25 +128,7 @@ public class TrackingResource {
         } else {
             throw HttpError.forbidden("Ce compte ne peut pas consulter les messages.");
         }
-        String sql = """
-                SELECT id, learner_id, author_id, text, sent_at, alert_id, resumed_at
-                FROM tracking.encouragements
-                WHERE learner_id = ?
-                ORDER BY sent_at DESC, id DESC
-                """;
-        try (var connection = dataSource.getConnection();
-             var statement = connection.prepareStatement(sql)) {
-            statement.setObject(1, learnerId);
-            try (var rows = statement.executeQuery()) {
-                List<Message> messages = new ArrayList<>();
-                while (rows.next()) {
-                    messages.add(readMessage(rows));
-                }
-                return messages;
-            }
-        } catch (SQLException ignored) {
-            throw HttpError.unavailable("Les encouragements de cet élève sont indisponibles.");
-        }
+        return messagesFor(learnerId);
     }
 
     @POST
@@ -162,54 +145,10 @@ public class TrackingResource {
         UUID learnerId = readLearnerId(request.learnerId());
         identities.learner(callerId, learnerId);
         UUID alertId = request.alertId() == null ? null : readLearnerId(request.alertId());
-        String text = request.text().strip();
-        if (text.isEmpty() || text.codePointCount(0, text.length()) > 500
-                || text.codePoints().anyMatch(c -> Character.isISOControl(c) && c != '\n' && c != '\t')) {
-            throw HttpError.badRequest("L’encouragement doit contenir entre 1 et 500 caractères de texte.");
-        }
-        String sql = """
-                INSERT INTO tracking.encouragements (learner_id, author_id, text, alert_id, enrollment_id)
-                VALUES (?, ?, ?, ?, (SELECT enrollment_id FROM tracking.alerts WHERE id = ?))
-                RETURNING id, learner_id, author_id, text, sent_at, alert_id, resumed_at
-                """;
-        try (var connection = dataSource.getConnection()) {
-            connection.setAutoCommit(false);
-            try {
-                if (alertId != null) {
-                    try (var alert = connection.prepareStatement("""
-                            UPDATE tracking.alerts SET encouraged_at = coalesce(encouraged_at, now()), updated_at = now()
-                            WHERE id = ? AND learner_id = ? AND status <> 'closed'
-                            """)) {
-                        alert.setObject(1, alertId);
-                        alert.setObject(2, learnerId);
-                        if (alert.executeUpdate() == 0) throw HttpError.notFound("Cette alerte est close ou ne concerne pas cet élève.");
-                    }
-                }
-                try (var statement = connection.prepareStatement(sql)) {
-                    statement.setObject(1, learnerId);
-                    statement.setObject(2, callerId);
-                    statement.setString(3, text);
-                    statement.setObject(4, alertId);
-                    statement.setObject(5, alertId);
-                    try (var rows = statement.executeQuery()) {
-                        if (rows.next()) {
-                            Message message = readMessage(rows);
-                            connection.commit();
-                            return message;
-                        }
-                    }
-                }
-                connection.rollback();
-            } catch (SQLException | RuntimeException error) {
-                connection.rollback();
-                throw error;
-            } finally {
-                connection.setAutoCommit(true);
-            }
-        } catch (SQLException ignored) {
-            throw HttpError.unavailable("L’encouragement n’a pas pu être envoyé.");
-        }
-        throw HttpError.unavailable("L’encouragement n’a pas pu être envoyé.");
+        String text = ExchangeRules.text(request.text(), ExchangeRules.ENCOURAGEMENT_MAX, "L’encouragement");
+        // Même fil que la messagerie (canal teacher, auteur professeur) : débit de 20 messages par 10 minutes.
+        return message(exchanges.send(learnerId, ExchangeRules.TEACHER, callerId, ExchangeRules.TEACHER, text, null,
+                alertId).message());
     }
 
     /**
@@ -432,35 +371,18 @@ public class TrackingResource {
         return value == null ? null : value.toString();
     }
 
+    /**
+     * Encouragements d'un élève (forme inchangée) : messages du personnel du canal « teacher », les plus récents d'abord ;
+     * les messages de l'élève et des autres canaux de la messagerie (EVO-012) n'y figurent pas.
+     */
     private List<Message> messagesFor(UUID learnerId) {
-        String sql = """
-                SELECT id, learner_id, author_id, text, sent_at, alert_id, resumed_at
-                FROM tracking.encouragements
-                WHERE learner_id = ?
-                ORDER BY sent_at DESC, id DESC
-                """;
-        try (var connection = dataSource.getConnection();
-             var statement = connection.prepareStatement(sql)) {
-            statement.setObject(1, learnerId);
-            try (var rows = statement.executeQuery()) {
-                List<Message> messages = new ArrayList<>();
-                while (rows.next()) {
-                    messages.add(readMessage(rows));
-                }
-                return messages;
-            }
-        } catch (SQLException ignored) {
-            throw HttpError.unavailable("Les encouragements de cet élève sont indisponibles.");
-        }
+        return exchanges.encouragements(learnerId).stream().map(TrackingResource::message).toList();
     }
 
-    private static Message readMessage(ResultSet row) throws SQLException {
-        return new Message(row.getObject("id", UUID.class).toString(),
-                row.getObject("learner_id", UUID.class).toString(),
-                row.getObject("author_id", UUID.class).toString(), row.getString("text"),
-                row.getObject("sent_at", OffsetDateTime.class).toString(),
-                row.getObject("alert_id") == null ? null : row.getObject("alert_id", UUID.class).toString(),
-                row.getObject("resumed_at") == null ? null : row.getObject("resumed_at", OffsetDateTime.class).toString());
+    private static Message message(ExchangeStore.MessageRow row) {
+        return new Message(row.id().toString(), row.learnerId().toString(), row.authorId().toString(), row.text(),
+                row.sentAt().toString(), row.alertId() == null ? null : row.alertId().toString(),
+                row.resumedAt() == null ? null : row.resumedAt().toString());
     }
 
     private static boolean isEducator(String role) {

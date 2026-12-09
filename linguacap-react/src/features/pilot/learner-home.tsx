@@ -1,8 +1,11 @@
-/** Accueil « Aujourd’hui » de l'élève : prochaine séance, objectif, semaine, séances à faire, résultats et dernier message. */
+/**
+ * Accueil « Aujourd’hui » de l'élève : prochaine séance, objectif, cartes du jour et recommandation d'exercices (P2),
+ * semaine, séances à faire, résultats et derniers messages de chaque fil.
+ */
 import { useState } from 'react';
 import {
   ArrowRight, BookOpen, CalendarClock, CalendarDays, CalendarRange, ChartNoAxesCombined, Check, ClipboardCheck, Clock, Handshake, LibraryBig,
-  ListChecks, MessageCircle, PencilLine, Play, Target,
+  ListChecks, MessageCircle, PencilLine, Play, Reply, Target,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../../components/ui';
@@ -13,13 +16,19 @@ import { LevelMark, levelName, longDate, ofLanguage, shortDate } from '../onboar
 import { diagnosticOffered, goalStatus, paceLabel, showDate, type PlannedEnrollment } from './GoalPanel';
 import { sessionStatus, type Grade, type SessionSummary } from './LearnerSession';
 import {
-  addDays, CalendarLegend, capitalize, daysFromToday, formatClock, formatMonthDay, localDate, relativeDay, relativeMoment, sameDay,
+  addDays, CalendarLegend, capitalize, daysFromToday, formatClock, formatMonthDay, localDate, relativeDay, sameDay,
   startOfWeek, WeekGrid, WeekPager,
 } from './learner-calendar';
 import {
   activityIcons, byDate, doneActivities, EmptyArt, EmptyScene, gradeTitle, JourneyRail, NightDecor, pathProgress, plural, scoreColor, scoreOf, SessionRow,
-  stationState, statusTone, TeacherAvatar, type JourneyStation, type LearnerMessage,
+  stationState, statusTone, type JourneyStation,
 } from './learner-common';
+import { threadHref, threadKey, type Thread } from '../../integration/exchanges';
+import { ThreadAvatar } from '../exchanges/ThreadView';
+import { shortMoment } from '../exchanges/common';
+import { CardsTodayCard } from '../cards/CardsTodayCard';
+import { PracticeRecoCard } from '../practice/PracticeRecoCard';
+import '../exchanges/home.css';
 
 function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment | null; next?: SessionSummary; path: PathView | null }) {
   const sessions = enrollment?.sessions ?? [];
@@ -265,22 +274,35 @@ function ResultsPreview({ results, sessions }: { results: Grade[]; sessions: Ses
   );
 }
 
-function MessagePreview({ messages }: { messages: LearnerMessage[] }) {
-  const last = byDate(messages, (message) => message.sentAt).at(-1);
+/** Derniers messages de chaque fil (professeur, correcteur, équipe) et « Répondre ». */
+function MessagePreview({ threads }: { threads: Thread[] | null }) {
+  const active = (threads ?? []).filter((thread) => thread.lastMessage)
+    .sort((a, b) => (b.lastMessage?.sentAt ?? '').localeCompare(a.lastMessage?.sentAt ?? ''));
+  const unread = active.reduce((sum, thread) => sum + thread.unread, 0);
   return (
-    <Card className="ld-area-message" title="Dernier message" icon={<MessageCircle size={19} />}
-      action={messages.length ? <Badge tone="blue">{messages.length}</Badge> : undefined}>
-      {last ? (
-        <div className="ld-message-preview">
-          <TeacherAvatar size={36} />
-          <div className="ld-bubble">
-            <span className="ld-bubble-author">Votre professeur</span>
-            <p>{last.text}</p>
-            <time dateTime={last.sentAt}>{relativeMoment(last.sentAt)}</time>
-          </div>
-        </div>
-      ) : <EmptyScene art="messages" compact title="Aucun message pour le moment" description="Les encouragements de votre professeur arriveront ici." />}
-      {last && <Link className="text-link ld-card-link" to="/espace/messages">Toute la discussion <ArrowRight size={15} aria-hidden="true" /></Link>}
+    <Card className="ld-area-message ld-message-card" title="Derniers messages" icon={<MessageCircle size={19} />}
+      action={unread ? <Badge tone="blue">{unread} non lu{unread > 1 ? 's' : ''}</Badge> : undefined}>
+      {active.length ? (
+        <ul className="ld-thread-previews">
+          {active.slice(0, 3).map((thread) => {
+            const last = thread.lastMessage;
+            if (!last) return null;
+            const own = last.authorRole === 'learner';
+            return (
+              <li key={threadKey(thread.learnerId, thread.channel)} className={thread.unread ? 'is-unread' : undefined}>
+                <ThreadAvatar thread={thread} side="learner" size={36} />
+                <div className="ld-thread-preview">
+                  <span className="ld-thread-preview-top"><strong>{thread.title}</strong><time dateTime={last.sentAt}>{shortMoment(last.sentAt)}</time></span>
+                  <p>{own ? 'Vous : ' : ''}{last.preview}</p>
+                  <Link className="ld-thread-reply" to={threadHref(thread.learnerId, thread.channel)} aria-label={`Répondre à ${thread.title}`}>
+                    <Reply size={14} aria-hidden="true" /> Répondre</Link>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : <EmptyScene art="messages" compact title="Aucun message pour le moment" description="Écrivez à votre professeur ou à l’équipe : la réponse arrivera ici." />}
+      <Link className="text-link ld-card-link" to="/espace/messages">{active.length ? 'Tous les messages' : 'Écrire un message'} <ArrowRight size={15} aria-hidden="true" /></Link>
     </Card>
   );
 }
@@ -330,8 +352,8 @@ function ContractBanner({ path }: { path: PathView }) {
   );
 }
 
-export function HomeView({ enrollment, results, messages, path = null }: {
-  enrollment: PlannedEnrollment | null; results: Grade[]; messages: LearnerMessage[]; path?: PathView | null;
+export function HomeView({ token, enrollment, results, threads, path = null }: {
+  token: string; enrollment: PlannedEnrollment | null; results: Grade[]; threads: Thread[] | null; path?: PathView | null;
 }) {
   const sessions = enrollment?.sessions ?? [];
   const next = sessions.find((session) => session.status !== 'completed');
@@ -352,10 +374,15 @@ export function HomeView({ enrollment, results, messages, path = null }: {
       <div className="ld-home-grid lc-stagger">
         <NextSession enrollment={enrollment} next={next} path={path} />
         <GoalCard enrollment={enrollment} path={path} />
+        {/* Cartes du jour (EVO-047) et recommandation d'exercices (EVO-045) : la zone disparaît si les deux sont vides. */}
+        <div className="ld-area-extras ld-home-extras">
+          <div className="ld-home-extra"><CardsTodayCard token={token} /></div>
+          <div className="ld-home-extra"><PracticeRecoCard token={token} /></div>
+        </div>
         <TodoCard sessions={sessions} />
         <WeekCard sessions={sessions} />
         <ResultsPreview results={results} sessions={sessions} />
-        <MessagePreview messages={messages} />
+        <MessagePreview threads={threads} />
         <LibraryCard path={path} />
       </div>
     </div>

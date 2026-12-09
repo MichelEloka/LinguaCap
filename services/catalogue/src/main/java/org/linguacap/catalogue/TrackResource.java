@@ -10,6 +10,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import java.sql.Array;
 import java.sql.Connection;
@@ -30,6 +31,8 @@ import org.linguacap.common.HttpError;
 /**
  * Parcours versionnés : langue → niveau → version → modules → activités (DEV-025).
  * Les versions publiées sont attribuables. Une version retirée reste lisible pour les élèves déjà inscrits.
+ * Genres (EVO-045) : GET /tracks ne liste que les cours, sauf demande explicite d'Apprentissage (?kind=practice ou
+ * certification, espace exercices) ; les routes internes servent tout genre publié ou retiré et indiquent le genre.
  */
 @Path("/v1")
 @Produces(MediaType.APPLICATION_JSON)
@@ -40,13 +43,27 @@ public class TrackResource {
     @Inject Actor actor;
     @Inject ObjectMapper json;
 
-    /** Versions publiées, proposées à l'attribution par un professeur ou l'administration. */
+    /**
+     * Versions publiées. Sans paramètre : les cours seulement, proposés à l'attribution par un professeur ou
+     * l'administration (une banque n'est jamais proposée comme un cours). ?kind=practice ou certification : banques
+     * publiées, lues par Apprentissage pour l'espace exercices.
+     */
     @GET
     @Path("/tracks")
-    public List<TrackSummary> tracks() {
+    public List<TrackSummary> tracks(@QueryParam("kind") String kind) {
         actor.id();
+        String requested = VersionDocument.kind(kind);
+        try (var connection = dataSource.getConnection()) {
+            return tracks(connection, requested);
+        } catch (SQLException error) {
+            throw HttpError.unavailable("Les parcours sont temporairement indisponibles.");
+        }
+    }
+
+    /** Versions publiées d'un genre, par langue puis position du niveau. */
+    static List<TrackSummary> tracks(Connection connection, String kind) throws SQLException {
         String sql = """
-                select v.id, v.number, v.published_at, l.id as level_id, l.code, l.title, lang.name as language,
+                select v.id, v.number, v.published_at, v.kind, l.id as level_id, l.code, l.title, lang.name as language,
                        lang.id as language_id, prereq.code as prerequisite, v.success_criteria,
                        (select count(*) from catalogue.modules m where m.version_id = v.id) as modules,
                        (select count(*) from catalogue.activities a where a.version_id = v.id) as activities,
@@ -55,23 +72,23 @@ public class TrackResource {
                 join catalogue.levels l on l.id = v.level_id
                 join catalogue.languages lang on lang.id = l.language_id
                 left join catalogue.levels prereq on prereq.id = l.prerequisite_level_id
-                where v.status = 'published'
+                where v.status = 'published' and v.kind = ?
                 order by lang.name, l.position nulls last, l.code
                 """;
-        try (var connection = dataSource.getConnection();
-             var query = connection.prepareStatement(sql);
-             var rows = query.executeQuery()) {
-            List<TrackSummary> tracks = new ArrayList<>();
-            while (rows.next()) {
-                tracks.add(new TrackSummary(rows.getObject("id", UUID.class), rows.getString("level_id"),
-                        rows.getString("code"), rows.getString("title"), rows.getString("language"),
-                        rows.getInt("number"), text(rows.getObject("published_at", OffsetDateTime.class)),
-                        rows.getInt("modules"), rows.getInt("activities"), rows.getInt("minutes"),
-                        rows.getString("prerequisite"), rows.getString("success_criteria"), rows.getString("language_id")));
+        try (var query = connection.prepareStatement(sql)) {
+            query.setString(1, kind);
+            try (var rows = query.executeQuery()) {
+                List<TrackSummary> tracks = new ArrayList<>();
+                while (rows.next()) {
+                    tracks.add(new TrackSummary(rows.getObject("id", UUID.class), rows.getString("level_id"),
+                            rows.getString("code"), rows.getString("title"), rows.getString("language"),
+                            rows.getInt("number"), text(rows.getObject("published_at", OffsetDateTime.class)),
+                            rows.getInt("modules"), rows.getInt("activities"), rows.getInt("minutes"),
+                            rows.getString("prerequisite"), rows.getString("success_criteria"), rows.getString("language_id"),
+                            rows.getString("kind")));
+                }
+                return tracks;
             }
-            return tracks;
-        } catch (SQLException error) {
-            throw HttpError.unavailable("Les parcours sont temporairement indisponibles.");
         }
     }
 
@@ -81,38 +98,64 @@ public class TrackResource {
     public Track track(@PathParam("versionId") UUID versionId) {
         actor.id();
         try (var connection = dataSource.getConnection()) {
-            Track header = header(connection, versionId);
-            Map<String, TrackModule> modules = new LinkedHashMap<>();
-            try (var query = connection.prepareStatement("""
-                    select id, position, title, objective, prerequisites, jsonb_array_length(vocabulary) as vocabulary_count
-                    from catalogue.modules where version_id = ? order by position
-                    """)) {
-                query.setObject(1, versionId);
-                try (var rows = query.executeQuery()) {
-                    while (rows.next()) {
-                        modules.put(rows.getString("id"), new TrackModule(rows.getString("id"), rows.getInt("position"),
-                                rows.getString("title"), rows.getString("objective"), texts(rows.getArray("prerequisites")),
-                                new ArrayList<>(), rows.getInt("vocabulary_count")));
-                    }
-                }
-            }
-            try (var query = connection.prepareStatement("""
-                    select module_id, id, position, kind, title, estimated_minutes, competences, lesson_id
-                    from catalogue.activities where version_id = ? order by position
-                    """)) {
-                query.setObject(1, versionId);
-                try (var rows = query.executeQuery()) {
-                    while (rows.next()) {
-                        modules.get(rows.getString("module_id")).activities().add(activity(rows));
-                    }
-                }
-            }
-            return new Track(header.versionId(), header.levelId(), header.levelCode(), header.levelTitle(),
-                    header.number(), header.status(), List.copyOf(modules.values()), header.planning(), header.languageId(),
-                    header.assessmentKinds());
-        } catch (SQLException error) {
+            return track(connection, json, versionId);
+        } catch (JsonProcessingException | SQLException error) {
             throw HttpError.unavailable("Le parcours est temporairement indisponible.");
         }
+    }
+
+    /**
+     * Version publiée ou retirée de tout genre : modules (métadonnées d'entraînement comprises), activités avec leur
+     * nombre de questions ; 404 pour un brouillon ou une version inconnue.
+     */
+    static Track track(Connection connection, ObjectMapper json, UUID versionId) throws SQLException, JsonProcessingException {
+        Track header = header(connection, versionId);
+        Map<String, TrackModule> modules = new LinkedHashMap<>();
+        try (var query = connection.prepareStatement("""
+                select id, position, title, objective, prerequisites, jsonb_array_length(vocabulary) as vocabulary_count,
+                       practice::text as practice
+                from catalogue.modules where version_id = ? order by position
+                """)) {
+            query.setObject(1, versionId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    modules.put(rows.getString("id"), new TrackModule(rows.getString("id"), rows.getInt("position"),
+                            rows.getString("title"), rows.getString("objective"), texts(rows.getArray("prerequisites")),
+                            new ArrayList<>(), rows.getInt("vocabulary_count"), tree(json, rows.getString("practice"))));
+                }
+            }
+        }
+        Map<String, Integer> counts = questionCounts(connection, versionId);
+        try (var query = connection.prepareStatement("""
+                select module_id, id, position, kind, title, estimated_minutes, competences, lesson_id,
+                       practice::text as practice
+                from catalogue.activities where version_id = ? order by position
+                """)) {
+            query.setObject(1, versionId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    modules.get(rows.getString("module_id")).activities().add(activity(rows, json, counts));
+                }
+            }
+        }
+        return new Track(header.versionId(), header.levelId(), header.levelCode(), header.levelTitle(),
+                header.number(), header.status(), List.copyOf(modules.values()), header.planning(), header.languageId(),
+                header.assessmentKinds(), header.kind());
+    }
+
+    /** Nombre de questions de chaque leçon de la version (clé : leçon). */
+    private static Map<String, Integer> questionCounts(Connection connection, UUID versionId) throws SQLException {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        try (var query = connection.prepareStatement("""
+                select q.lesson_id, count(*) from catalogue.questions q join catalogue.lessons l on l.id = q.lesson_id
+                where l.version_id = ? group by q.lesson_id
+                """)) {
+            query.setObject(1, versionId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) counts.put(rows.getString(1), rows.getInt(2));
+            }
+        }
+        return counts;
     }
 
     /**
@@ -133,7 +176,7 @@ public class TrackResource {
             Mission mission;
             try (var query = connection.prepareStatement("""
                     select module_id, id, position, kind, title, estimated_minutes, competences, lesson_id,
-                           mission::text as mission
+                           mission::text as mission, practice::text as practice
                     from catalogue.activities where version_id = ? and id = ?
                     """)) {
                 query.setObject(1, versionId);
@@ -141,7 +184,7 @@ public class TrackResource {
                 try (var rows = query.executeQuery()) {
                     if (!rows.next()) throw HttpError.notFound("Activité introuvable dans ce parcours.");
                     moduleId = rows.getString("module_id");
-                    activity = activity(rows);
+                    activity = activity(rows, json, questionCounts(connection, versionId));
                     String stored = rows.getString("mission");
                     mission = stored == null ? null : json.readValue(stored, Mission.class);
                 }
@@ -180,7 +223,8 @@ public class TrackResource {
                     }
                 }
             }
-            return new ActivityContent(moduleId, activity, lesson, questions, placements, header.levelCode(), mission);
+            return new ActivityContent(moduleId, activity, lesson, questions, placements, header.levelCode(), mission,
+                    header.kind());
         } catch (JsonProcessingException | SQLException error) {
             throw HttpError.unavailable("L’activité est temporairement indisponible.");
         }
@@ -271,9 +315,9 @@ public class TrackResource {
         }
     }
 
-    private Track header(Connection connection, UUID versionId) throws SQLException {
+    private static Track header(Connection connection, UUID versionId) throws SQLException {
         try (var query = connection.prepareStatement("""
-                select v.id, v.number, v.status, l.id as level_id, l.code, l.title, prereq.code as prerequisite,
+                select v.id, v.number, v.status, v.kind, l.id as level_id, l.code, l.title, prereq.code as prerequisite,
                        v.expected_competences, v.success_criteria, v.pass_percent, v.review_minutes,
                        v.midterm_minutes, v.final_minutes, v.diagnostic_lesson_id, l.language_id,
                        array(select x.kind from catalogue.version_assessments x where x.version_id = v.id
@@ -291,15 +335,25 @@ public class TrackResource {
                                 rows.getString("success_criteria"), rows.getInt("pass_percent"),
                                 rows.getInt("review_minutes"), rows.getInt("midterm_minutes"),
                                 rows.getInt("final_minutes"), rows.getString("diagnostic_lesson_id")),
-                        rows.getString("language_id"), texts(rows.getArray("assessment_kinds")));
+                        rows.getString("language_id"), texts(rows.getArray("assessment_kinds")), rows.getString("kind"));
             }
         }
     }
 
-    private static TrackActivity activity(ResultSet rows) throws SQLException {
-        return new TrackActivity(rows.getString("id"), rows.getInt("position"), rows.getString("kind"),
+    private static TrackActivity activity(ResultSet rows, ObjectMapper json, Map<String, Integer> counts)
+            throws SQLException, JsonProcessingException {
+        String lessonId = rows.getString("lesson_id");
+        String kind = rows.getString("kind");
+        boolean graded = "exercise".equals(kind) || "assessment".equals(kind);
+        return new TrackActivity(rows.getString("id"), rows.getInt("position"), kind,
                 rows.getString("title"), rows.getInt("estimated_minutes"), texts(rows.getArray("competences")),
-                rows.getString("lesson_id"));
+                lessonId, tree(json, rows.getString("practice")),
+                graded && lessonId != null ? counts.getOrDefault(lessonId, 0) : 0);
+    }
+
+    /** Métadonnées d'entraînement enregistrées (jsonb), ou null pour un cours. */
+    private static JsonNode tree(ObjectMapper json, String value) throws JsonProcessingException {
+        return value == null ? null : json.readTree(value);
     }
 
     private static List<String> texts(Array array) throws SQLException {
@@ -317,28 +371,39 @@ public class TrackResource {
         return value == null ? null : value.toString();
     }
 
-    /** languageId : code de la langue du parcours (language reste son nom affiché). */
+    /** languageId : code de la langue du parcours (language reste son nom affiché) ; kind : genre de la version. */
     public record TrackSummary(UUID versionId, String levelId, String levelCode, String levelTitle, String language,
                                int number, String publishedAt, int moduleCount, int activityCount, int totalMinutes,
-                               String prerequisiteLevelCode, String successCriteria, String languageId) {}
+                               String prerequisiteLevelCode, String successCriteria, String languageId, String kind) {}
 
     /** Données de planification publiées avec la version : prérequis, critères, durées des révisions et évaluations. */
     public record Planning(String prerequisiteLevelCode, List<String> expectedCompetences, String successCriteria,
                            int passPercent, int reviewMinutes, int midtermMinutes, int finalMinutes,
                            String diagnosticLessonId) {}
 
-    /** assessmentKinds : évaluations définies dans la version (midterm, final), dans l'ordre du parcours. */
+    /**
+     * assessmentKinds : évaluations définies dans la version (midterm, final), dans l'ordre du parcours ; kind : genre
+     * de la version (course, practice, certification).
+     */
     public record Track(UUID versionId, String levelId, String levelCode, String levelTitle, int number, String status,
-                        List<TrackModule> modules, Planning planning, String languageId, List<String> assessmentKinds) {}
+                        List<TrackModule> modules, Planning planning, String languageId, List<String> assessmentKinds,
+                        String kind) {}
 
     public record Diagnostic(String lessonId, String title, String description, List<View> questions) {}
 
-    /** vocabularyCount : nombre d'entrées du vocabulaire du module. */
+    /**
+     * vocabularyCount : nombre d'entrées du vocabulaire du module ; practice : type d'exercices d'une banque ({skill}) ou
+     * description d'un modèle de certification ({skill, model, passPercent, sections}), null pour un cours.
+     */
     public record TrackModule(String id, int position, String title, String objective, List<String> prerequisites,
-                              List<TrackActivity> activities, int vocabularyCount) {}
+                              List<TrackActivity> activities, int vocabularyCount, JsonNode practice) {}
 
+    /**
+     * practice : {tags, difficulty, section?, teil?, maxPoints?} d'une série ou d'une partie d'épreuve, null pour un
+     * cours ; questionCount : nombre de questions d'un exercice ou d'une évaluation (0 sinon).
+     */
     public record TrackActivity(String id, int position, String kind, String title, int estimatedMinutes,
-                                List<String> competences, String lessonId) {}
+                                List<String> competences, String lessonId, JsonNode practice, int questionCount) {}
 
     public record LessonContent(String id, String title, String description, String transcript) {}
 
@@ -351,10 +416,12 @@ public class TrackResource {
 
     /**
      * Activité servie à Apprentissage et Évaluations : questions en vues élève (aucun corrigé), mission d'une
-     * activité « mission » (null sinon) et niveau de la version.
+     * activité « mission » (null sinon), niveau et genre de la version (versionKind : course, practice, certification ;
+     * Évaluations range une production d'une banque dans la file « Entraînement »).
      */
     public record ActivityContent(String moduleId, TrackActivity activity, LessonContent lesson,
-                                  List<View> questions, List<Placement> placements, String levelCode, Mission mission) {}
+                                  List<View> questions, List<Placement> placements, String levelCode, Mission mission,
+                                  String versionKind) {}
 
     /** Vocabulaire d'un module : son de chaque entrée en segment {assetId, assetVersion, start, end} ou null. */
     public record ModuleVocabulary(UUID versionId, String levelCode, String moduleId, String moduleTitle,

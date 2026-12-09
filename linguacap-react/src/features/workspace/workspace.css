@@ -71,7 +71,11 @@
 .ws-demo-chip { display: inline-flex; align-items: center; gap: .45rem; margin-left: auto; padding: .35rem .7rem; border-radius: var(--r-full);
   background: var(--accent-50); color: #8a5300; font-size: var(--text-xs); font-weight: 800; }
 .ws-demo-chip i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
-.ws-menu { position: relative; margin-left: auto; }
+/* Actions de la barre du haut : cloche des notifications puis menu du compte. */
+.ws-top-actions { display: flex; align-items: center; gap: .4rem; margin-left: auto; }
+.ws-menu { position: relative; }
+.ws-account-link { display: grid; border-radius: 50%; transition: box-shadow var(--t-fast) ease; }
+.ws-account-link:hover { box-shadow: 0 0 0 3px var(--brand-100); }
 .ws-menu-button { display: grid; place-items: center; border-radius: 50%; transition: box-shadow var(--t-fast) ease; }
 .ws-menu-button:hover, .ws-menu-button[aria-expanded="true"] { box-shadow: 0 0 0 3px var(--brand-100); }
 .ws-menu-panel { position: absolute; right: 0; top: calc(100% + .5rem); width: 250px; padding: .4rem; background: var(--surface); border: 1px solid var(--line);
@@ -80,8 +84,10 @@
 .ws-menu-head div { display: grid; min-width: 0; }
 .ws-menu-head strong { font-size: var(--text-md); }
 .ws-menu-head small { color: var(--muted); font-size: var(--text-xs); }
-.ws-menu-panel button { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .6rem; border-radius: var(--r-sm); font-weight: 600; color: var(--ink-2); }
-.ws-menu-panel button:hover { background: var(--canvas); color: var(--danger); }
+.ws-menu-panel :is(button, a) { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 40px; padding: .6rem; border-radius: var(--r-sm);
+  font-weight: 600; color: var(--ink-2); }
+.ws-menu-panel :is(button, a):hover { background: var(--canvas); color: var(--brand-700); }
+.ws-menu-panel button.is-danger:hover { color: var(--danger); }
 .ws-content { flex: 1; width: 100%; max-width: 1920px; margin: 0 auto; padding: clamp(1rem, 2.5vw, 1.75rem) clamp(1rem, 2.6vw, 2.5rem) 3rem;
   animation: lc-fade-up var(--t-slow) var(--ease) both; }
 .ws-tabbar, .ws-scrim { display: none; }

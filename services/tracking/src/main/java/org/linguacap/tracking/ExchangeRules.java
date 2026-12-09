@@ -1,0 +1,418 @@
+package org.linguacap.tracking;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.text.Normalizer;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.HexFormat;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
+import java.util.regex.Pattern;
+import org.linguacap.common.HttpError;
+
+/**
+ * Règles des échanges (EVO-011, EVO-012, EVO-013), sans accès à la base ni aux services : qui lit et écrit quel fil,
+ * qui répond à une question, textes, débits, ancres d'une question et liens.
+ *
+ * <p>Messagerie encadrée (Q4) : élève ↔ professeur référent (canal {@code teacher}) ; élève autonome ↔ correcteur
+ * désigné ({@code reviewer}) ; tout élève ↔ « L'équipe LinguaCap » ({@code team}, tout administrateur lit et répond) ;
+ * jamais élève ↔ élève ni professeur ↔ professeur. L'administration lit les autres fils sans y écrire. Un fil dont le
+ * canal est fermé (élève devenu autonome, correcteur retiré) reste lisible par l'élève, sans écriture.
+ *
+ * <p>Questions (Q8) : le professeur référent répond aux questions de l'élève accompagné, le correcteur désigné à celles
+ * de l'élève autonome, l'administration à celles de l'élève autonome sans correcteur ; l'administration les lit toutes.
+ */
+final class ExchangeRules {
+    static final String TEACHER = "teacher";
+    static final String REVIEWER = "reviewer";
+    static final String TEAM = "team";
+    static final List<String> CHANNELS = List.of(TEACHER, REVIEWER, TEAM);
+
+    static final String LEARNER = "learner";
+    static final String ADMIN = "admin";
+
+    /** Message d'un fil : 2 000 caractères ; ancien encouragement (POST /tracking/messages) : 500. */
+    static final int MESSAGE_MAX = 2000;
+    static final int ENCOURAGEMENT_MAX = 500;
+    /** Question de l'élève et relance : 1 000 caractères ; réponse du personnel : 2 000. */
+    static final int QUESTION_MAX = 1000;
+    static final int ANSWER_MAX = 2000;
+    static final int PREVIEW = 140;
+    static final int EXCERPT_MAX = 300;
+    static final int TITLE_MAX = 160;
+
+    /** Débits : 20 messages par auteur et par 10 minutes ; 30 questions par élève et par jour (Paris) ; 5 ouvertes par élément. */
+    static final int MESSAGES_PER_WINDOW = 20;
+    static final int MESSAGE_WINDOW_MINUTES = 10;
+    static final int QUESTIONS_PER_DAY = 30;
+    static final int OPEN_PER_ELEMENT = 5;
+
+    static final String TEAM_NAME = "L’équipe LinguaCap";
+    static final ZoneId PILOT_ZONE = ZoneId.of("Europe/Paris");
+
+    /**
+     * Catégories d'avis, masquables dans les réglages (les « À traiter » ne se masquent pas). Le genre d'un avis est
+     * {@code <catégorie>_<précision>} : planning_updated, path_course_added, contract_accepted, grading_mission…
+     */
+    static final List<String> AVIS_KINDS = List.of("planning", "path", "contract", "grading", "assignment");
+
+    static final Set<String> CONTEXTS = Set.of("session", "library", "practice");
+    static final Set<String> ANCHOR_KINDS = Set.of("activity", "block", "question", "media");
+    static final Set<String> QUESTION_STATUSES = Set.of("open", "answered", "closed");
+
+    private static final Pattern ACTIVITY_ID = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
+    private static final Pattern QUESTION_REF = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_-]{0,39}");
+    private static final Pattern ASSET_REF = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]{0,79}");
+    /** Marqueurs de traduction des niveaux B (format 5) : « [fr] » et « [fr?] ». */
+    private static final Pattern GLOSS_MARK = Pattern.compile("\\[fr\\??]", Pattern.CASE_INSENSITIVE);
+    private static final Pattern NON_WORD = Pattern.compile("[^\\p{L}\\p{N}]+");
+    private static final Pattern SPACES = Pattern.compile("\\s+");
+
+    private ExchangeRules() {}
+
+    /** Appelant : identifiant, rôle chez Identités (learner, teacher, staff, admin) et permission Correction. */
+    record Caller(UUID id, String role, boolean correction) {
+        boolean learner() {
+            return LEARNER.equals(role);
+        }
+
+        boolean admin() {
+            return ADMIN.equals(role);
+        }
+
+        boolean teacher() {
+            return TEACHER.equals(role);
+        }
+
+        boolean staff() {
+            return !learner();
+        }
+    }
+
+    /** Équipe d'un élève selon Identités : professeur référent, correcteur désigné, droit de correction de l'appelant. */
+    record Team(UUID learnerId, UUID teacherId, UUID reviewerId, boolean canGrade) {}
+
+    /**
+     * Accès d'un appelant à un fil : lecture, écriture, rôle d'auteur de ses messages, raison de la lecture seule et
+     * participation (l'accusé de lecture et les non-lus ne concernent que les participants).
+     */
+    record Access(boolean write, String authorRole, String readOnlyReason, boolean participant) {}
+
+    /** Canal reçu dans l'adresse : teacher, reviewer ou team (400 sinon). */
+    static String channel(String value) {
+        if (value == null || !CHANNELS.contains(value)) {
+            throw HttpError.badRequest("Canal inconnu : choisissez teacher, reviewer ou team.");
+        }
+        return value;
+    }
+
+    /** Canal ouvert pour l'élève : professeur référent, correcteur désigné, ou équipe (toujours). */
+    static boolean open(Team team, String channel) {
+        return switch (channel) {
+            case TEACHER -> team.teacherId() != null;
+            case REVIEWER -> team.reviewerId() != null && team.teacherId() == null;
+            default -> true;
+        };
+    }
+
+    /** Accès au fil d'un élève et d'un canal ; 403 pour un tiers (autre élève, autre professeur, compte sans droit). */
+    static Access thread(Caller caller, Team team, String channel) {
+        if (caller.id().equals(team.learnerId())) {
+            boolean open = open(team, channel);
+            return new Access(open, LEARNER, open ? null : closedReason(channel), true);
+        }
+        if (caller.learner()) throw HttpError.forbidden("Ces messages appartiennent à un autre élève.");
+        switch (channel) {
+            case TEACHER -> {
+                if (caller.teacher() && caller.id().equals(team.teacherId())) return new Access(true, TEACHER, null, true);
+            }
+            case REVIEWER -> {
+                if (caller.id().equals(team.reviewerId()) && team.teacherId() == null && team.canGrade()) {
+                    return new Access(true, REVIEWER, null, true);
+                }
+            }
+            default -> {
+                if (caller.admin()) return new Access(true, ADMIN, null, true);
+            }
+        }
+        if (caller.admin()) return new Access(false, ADMIN, "L’administration consulte ce fil sans y écrire.", false);
+        throw HttpError.forbidden(switch (channel) {
+            case TEACHER -> "Ce fil est réservé à l’élève et à son professeur référent.";
+            case REVIEWER -> "Ce fil est réservé à l’élève et à son correcteur désigné.";
+            default -> "Ce fil est réservé à l’élève et à l’équipe LinguaCap.";
+        });
+    }
+
+    /** Écriture refusée (403) avec la raison de la lecture seule. */
+    static void requireWrite(Access access) {
+        if (!access.write()) {
+            throw HttpError.forbidden(access.readOnlyReason() == null ? "Vous ne pouvez pas écrire dans ce fil."
+                    : access.readOnlyReason());
+        }
+    }
+
+    private static String closedReason(String channel) {
+        return switch (channel) {
+            case TEACHER -> "Vous n’êtes plus accompagné par un professeur référent : cet échange reste consultable.";
+            case REVIEWER -> "Vous n’avez plus de correcteur désigné : cet échange reste consultable.";
+            default -> null;
+        };
+    }
+
+    /** Titre d'un fil : du point de vue de l'élève (son interlocuteur) ou du personnel (le canal). */
+    static String title(String channel, boolean learnerView) {
+        return switch (channel) {
+            case TEACHER -> learnerView ? "Votre professeur" : "Professeur référent";
+            case REVIEWER -> learnerView ? "Votre correcteur" : "Correcteur";
+            default -> learnerView ? TEAM_NAME : "Équipe LinguaCap";
+        };
+    }
+
+    /** Côté d'un message : l'élève, ou l'équipe pédagogique (professeur, correcteur, administration). */
+    static boolean learnerSide(String authorRole) {
+        return LEARNER.equals(authorRole);
+    }
+
+    /** Qui répond aux questions de l'élève : teacher, reviewer ou admin (Q8). */
+    static String responder(Team team) {
+        if (team.teacherId() != null) return TEACHER;
+        if (team.reviewerId() != null) return REVIEWER;
+        return ADMIN;
+    }
+
+    /**
+     * Place de l'appelant vis-à-vis des questions d'un élève : learner (l'élève lui-même), le rôle d'auteur de la personne
+     * qui répond (teacher, reviewer, admin), ou reader (administration en lecture) ; 403 pour un tiers.
+     */
+    static String questionRole(Caller caller, Team team) {
+        if (caller.id().equals(team.learnerId())) return LEARNER;
+        if (caller.learner()) throw HttpError.forbidden("Cette question appartient à un autre élève.");
+        String responder = responder(team);
+        if (TEACHER.equals(responder) && caller.teacher() && caller.id().equals(team.teacherId())) return TEACHER;
+        if (REVIEWER.equals(responder) && caller.id().equals(team.reviewerId()) && team.canGrade()) return REVIEWER;
+        if (caller.admin()) return ADMIN.equals(responder) ? ADMIN : "reader";
+        throw HttpError.forbidden("Seuls l’élève, son professeur référent ou son correcteur désigné et l’administration"
+                + " accèdent à ses questions.");
+    }
+
+    /**
+     * Texte d'un message, d'une question ou d'une réponse : sans espaces de bord, de 1 à {@code max} caractères, sans
+     * caractère de contrôle (hors saut de ligne et tabulation).
+     */
+    static String text(String raw, int max, String what) {
+        String text = raw == null ? "" : raw.strip();
+        if (text.isEmpty() || text.codePointCount(0, text.length()) > max
+                || text.codePoints().anyMatch(c -> Character.isISOControl(c) && c != '\n' && c != '\t')) {
+            throw HttpError.badRequest(what + " doit contenir entre 1 et " + thousands(max) + " caractères de texte.");
+        }
+        return text;
+    }
+
+    private static String thousands(int value) {
+        return value >= 1000 ? value / 1000 + " " + String.format("%03d", value % 1000) : Integer.toString(value);
+    }
+
+    /** Aperçu d'un message : espaces réduits, 140 caractères au plus (points de suspension si coupé). */
+    static String preview(String text) {
+        String flat = SPACES.matcher(text == null ? "" : text).replaceAll(" ").strip();
+        return truncate(flat, PREVIEW);
+    }
+
+    /** Coupe un texte à {@code max} caractères (points de code) avec « … », sans séparer une paire de substitution. */
+    static String truncate(String text, int max) {
+        if (text == null) return "";
+        if (text.codePointCount(0, text.length()) <= max) return text;
+        int end = text.offsetByCodePoints(0, max - 1);
+        return text.substring(0, end).stripTrailing() + "…";
+    }
+
+    /** Coupe un texte à {@code max} caractères (points de code), sans ajout. */
+    static String clip(String text, int max) {
+        if (text == null) return "";
+        if (text.codePointCount(0, text.length()) <= max) return text;
+        return text.substring(0, text.offsetByCodePoints(0, max));
+    }
+
+    /** Identifiant d'envoi de l'interface (UUID) : obligatoire. */
+    static UUID clientId(String value) {
+        UUID id = uuidOrNull(value);
+        if (id == null) throw HttpError.badRequest("Identifiant d’envoi (clientId) manquant ou invalide.");
+        return id;
+    }
+
+    static UUID uuid(String value, String message) {
+        UUID id = uuidOrNull(value);
+        if (id == null) throw HttpError.badRequest(message);
+        return id;
+    }
+
+    static UUID uuidOrNull(String value) {
+        if (value == null) return null;
+        try {
+            UUID id = UUID.fromString(value);
+            return id.toString().equalsIgnoreCase(value) ? id : null;
+        } catch (IllegalArgumentException error) {
+            return null;
+        }
+    }
+
+    /** Débit dépassé : 409 avec un message explicite. */
+    static void checkRate(int recent, int limit, String message) {
+        if (recent >= limit) throw HttpError.conflict(message);
+    }
+
+    /** Début du jour du pilote (Paris) contenant cet instant : borne du débit quotidien des questions. */
+    static OffsetDateTime dayStart(OffsetDateTime now) {
+        return now.atZoneSameInstant(PILOT_ZONE).toLocalDate().atStartOfDay(PILOT_ZONE).toOffsetDateTime();
+    }
+
+    static String activityId(String value) {
+        if (value == null || value.length() > 80 || !ACTIVITY_ID.matcher(value).matches()) {
+            throw HttpError.badRequest("Identifiant d’activité invalide.");
+        }
+        return value;
+    }
+
+    static String context(String value) {
+        if (value == null || !CONTEXTS.contains(value)) {
+            throw HttpError.badRequest("Contexte inconnu : séance (session), bibliothèque (library) ou exercices (practice).");
+        }
+        return value;
+    }
+
+    static String status(String value) {
+        if (value != null && !QUESTION_STATUSES.contains(value)) {
+            throw HttpError.badRequest("État inconnu : open, answered ou closed.");
+        }
+        return value;
+    }
+
+    /** Ancre d'une question : élément cité (kind, ref, index) et extrait figé. */
+    record Anchor(String kind, String ref, Integer index, String excerpt) {}
+
+    /**
+     * Ancre vérifiée contre le contenu de l'activité lu au catalogue (route interne, sans corrigé) : l'activité entière,
+     * une question (identifiant existant, extrait = énoncé), un support (identifiant de média placé dans l'activité,
+     * position, extrait = texte alternatif ou légende) ou un bloc de texte (extrait présent dans le texte de la leçon,
+     * empreinte calculée ici). 400 si l'élément cité n'existe pas.
+     *
+     * @param title   titre de l'activité (extrait de l'ancre « activity »)
+     * @param content contenu de l'activité : lesson.description, questions [{ id, prompt }], placements
+     *                [{ position, assetId, alt, caption }]
+     */
+    static Anchor anchor(String kind, String ref, Integer index, String excerpt, String title, JsonNode content) {
+        if (kind == null || !ANCHOR_KINDS.contains(kind)) {
+            throw HttpError.badRequest("Élément cité inconnu : activité, bloc, question ou support.");
+        }
+        if (index != null && (index < 0 || index > 500)) throw HttpError.badRequest("Position de l’élément invalide.");
+        switch (kind) {
+            case "activity" -> {
+                return new Anchor(kind, null, null, clip(title, EXCERPT_MAX));
+            }
+            case "question" -> {
+                if (ref == null || !QUESTION_REF.matcher(ref).matches()) throw HttpError.badRequest("Question citée invalide.");
+                for (JsonNode question : content.path("questions")) {
+                    if (ref.equals(question.path("id").asText())) {
+                        return new Anchor(kind, ref, index, clip(question.path("prompt").asText("").strip(), EXCERPT_MAX));
+                    }
+                }
+                throw HttpError.badRequest("Cette question ne figure pas dans l’activité.");
+            }
+            case "media" -> {
+                if (ref == null || !ASSET_REF.matcher(ref).matches()) throw HttpError.badRequest("Support cité invalide.");
+                JsonNode found = null;
+                for (JsonNode placement : content.path("placements")) {
+                    if (!ref.equals(placement.path("assetId").asText())) continue;
+                    if (found == null || index != null && index == placement.path("position").asInt(-1)) found = placement;
+                }
+                if (found == null) throw HttpError.badRequest("Ce support ne figure pas dans l’activité.");
+                String label = found.path("alt").asText("").strip();
+                if (label.isEmpty()) label = found.path("caption").asText("").strip();
+                return new Anchor(kind, ref, found.path("position").asInt(), clip(label, EXCERPT_MAX));
+            }
+            default -> {
+                if (index == null) throw HttpError.badRequest("Indiquez la position du bloc cité.");
+                String quoted = clip(excerpt == null ? "" : excerpt.strip(), EXCERPT_MAX);
+                String description = content.path("lesson").path("description").asText("");
+                if (!inText(quoted, description)) {
+                    throw HttpError.badRequest("L’extrait cité ne figure pas dans le texte de cette activité.");
+                }
+                return new Anchor(kind, blockRef(quoted), index, quoted);
+            }
+        }
+    }
+
+    /**
+     * Forme normalisée d'un extrait de bloc, base de son empreinte (la même que celle de l'interface) : NFC, espaces de
+     * bord retirés, suites d'espaces réduites à une, minuscules.
+     */
+    static String normalize(String excerpt) {
+        String text = Normalizer.normalize(excerpt == null ? "" : excerpt, Normalizer.Form.NFC);
+        return SPACES.matcher(text.strip()).replaceAll(" ").toLowerCase(Locale.ROOT);
+    }
+
+    /** Empreinte d'un bloc : « b: » et les 8 premiers caractères hexadécimaux du SHA-256 de l'extrait normalisé. */
+    static String blockRef(String excerpt) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(normalize(excerpt).getBytes(StandardCharsets.UTF_8));
+            return "b:" + HexFormat.of().formatHex(digest).substring(0, 8);
+        } catch (NoSuchAlgorithmException error) {
+            throw new IllegalStateException("SHA-256 indisponible", error);
+        }
+    }
+
+    /**
+     * L'extrait figure-t-il dans le texte de la leçon ? Comparaison tolérante à la mise en forme de l'interface (puces,
+     * répliques « Nom : texte », paires « allemand — français », marqueurs [fr]) : les deux textes sont réduits à leurs
+     * mots (lettres et chiffres, NFC, minuscules) ; l'extrait doit commencer sur un début de mot du texte (sa fin peut
+     * être coupée à 300 caractères).
+     */
+    static boolean inText(String excerpt, String text) {
+        String words = words(excerpt);
+        if (words.isEmpty()) return false;
+        return (" " + words(GLOSS_MARK.matcher(text == null ? "" : text).replaceAll(" ")) + " ").contains(" " + words);
+    }
+
+    private static String words(String text) {
+        String normalized = Normalizer.normalize(text == null ? "" : text, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
+        return NON_WORD.matcher(normalized).replaceAll(" ").strip();
+    }
+
+    /** Chemin de l'activité dans l'espace de l'élève : sa séance, sinon la lecture de la bibliothèque. */
+    static String link(String context, UUID sessionId, UUID versionId, String activityId) {
+        if ("session".equals(context) && sessionId != null) return "/espace/seance/" + sessionId;
+        return "/espace/bibliotheque/" + versionId + "/" + activityId;
+    }
+
+    /** Catégories d'avis masquées : liste sans doublon de catégories connues (400 sinon). */
+    static List<String> muted(List<String> values) {
+        if (values == null) throw HttpError.badRequest("Indiquez les catégories masquées (muted).");
+        if (values.size() > AVIS_KINDS.size() || values.stream().anyMatch(kind -> !AVIS_KINDS.contains(kind))
+                || values.stream().distinct().count() != values.size()) {
+            throw HttpError.badRequest("Catégories d’avis inconnues : planning, path, contract, grading ou assignment.");
+        }
+        return AVIS_KINDS.stream().filter(values::contains).toList();
+    }
+
+    /** Taille d'une page de messages ou d'avis : 1 à 50 (30 par défaut). */
+    static int limit(Integer value) {
+        if (value == null) return 30;
+        if (value < 1 || value > 50) throw HttpError.badRequest("Le nombre d’éléments demandés va de 1 à 50.");
+        return value;
+    }
+
+    /** Borne « avant » d'une page (date ISO), ou null. */
+    static OffsetDateTime before(String value) {
+        if (value == null || value.isBlank()) return null;
+        try {
+            return OffsetDateTime.parse(value);
+        } catch (java.time.format.DateTimeParseException error) {
+            throw HttpError.badRequest("Date « before » invalide : utilisez le format ISO 8601.");
+        }
+    }
+}
