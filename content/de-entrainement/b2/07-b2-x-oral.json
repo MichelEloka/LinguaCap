@@ -1,0 +1,868 @@
+{
+  "id": "b2-x-oral",
+  "title": "Sprechen · Production orale",
+  "objective": "S’exprimer à l’oral au niveau B2 : présenter un exposé structuré de quatre minutes et répondre à une question, rapporter deux avis entendus puis prendre position de façon argumentée et nuancée.",
+  "prerequisites": [],
+  "audioProfile": "b2-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/b2/oral.mjs",
+  "practice": {
+    "skill": "oral"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b2-x-oral-01",
+      "kind": "mission",
+      "title": "Vortrag: Noten in der Grundschule abschaffen?",
+      "estimatedMinutes": 25,
+      "lesson": {
+        "title": "Vortrag: Noten in der Grundschule abschaffen?",
+        "description": "SITUATION\n[fr?] La situation\nIn Ihrem Deutschkurs hält jede Person einen Vortrag von etwa vier Minuten. Ihr Thema: „Sollten Grundschulen auf Noten verzichten?“ Nach dem Vortrag stellt Ihnen die Kursleiterin, Frau Wendt, eine Frage. [fr?] Dans votre cours d’allemand, chacun présente un exposé d’environ quatre minutes. Votre sujet : « Les écoles primaires devraient-elles renoncer aux notes ? » Ensuite, la professeure, Mme Wendt, vous pose une question.\n\nIHR VORTRAG\n[fr?] Votre exposé\n1. Einleitung: Nennen Sie das Thema und stellen Sie die Gliederung vor. [fr?] Introduction : présentez le sujet et le plan.\n2. Beschreiben Sie, wie Leistungen in Ihrem Herkunftsland bewertet werden. [fr?] Décrivez comment les résultats sont évalués dans votre pays d’origine.\n3. Erläutern Sie Vor- und Nachteile von Noten für Kinder, Eltern und Lehrkräfte. [fr?] Exposez les avantages et inconvénients des notes pour les enfants, les parents et les enseignants.\n4. Nehmen Sie Stellung und begründen Sie Ihre Meinung mit Beispielen. [fr?] Prenez position et justifiez votre avis par des exemples.\n5. Schluss: Fassen Sie zusammen und bedanken Sie sich. [fr?] Conclusion : résumez et remerciez.\n\nDIE FRAGE\n[fr?] La question\nHören Sie sich vor der Aufnahme die Frage von Frau Wendt an. Beantworten Sie sie am Ende Ihres Vortrags in einigen Sätzen. [fr?] Écoutez la question de Mme Wendt avant d’enregistrer. Répondez-y en quelques phrases à la fin de votre exposé.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Ich spreche heute über die Frage, ob …\n• Mein Vortrag gliedert sich in drei Teile: Zunächst …, anschließend …, zum Schluss …\n• In meinem Herkunftsland erfolgt die Bewertung in der Grundschule …\n• Für die Abschaffung der Noten spricht vor allem, dass …\n• Gegen eine Abschaffung lässt sich einwenden, dass …\n• Damit komme ich zum Schluss: …\n\nVORBEREITUNG\n[fr?] Préparation\n1. Bereiten Sie sich etwa zehn Minuten vor: Überlegen Sie sich zu jedem Punkt zwei oder drei Stichpunkte. [fr?] Préparez-vous une dizaine de minutes : deux ou trois mots-clés par point.\n2. Sprechen Sie frei und lesen Sie keinen ausformulierten Text ab. [fr?] Parlez librement, sans lire un texte rédigé.\n3. Hören Sie sich Ihre Aufnahme an und prüfen Sie sie mit der Checkliste. [fr?] Réécoutez votre enregistrement et vérifiez-le avec la liste.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-oral-01-frage",
+          "caption": "Die Frage von Frau Wendt",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Halten Sie Ihren Vortrag (etwa vier Minuten) und folgen Sie den fünf Punkten. Beantworten Sie am Ende die Frage von Frau Wendt. [fr?] Présentez votre exposé (environ quatre minutes) en suivant les cinq points, puis répondez à la question de Mme Wendt.",
+          "maxSeconds": 300
+        },
+        "written": null,
+        "checklist": [
+          "Einleitung mit Thema und Gliederung [fr?] Introduction avec le sujet et le plan",
+          "Alle fünf Teile, klar miteinander verbunden [fr?] Les cinq parties, bien enchaînées",
+          "Nominalisierungen: die Bewertung, die Abschaffung der Noten [fr?] Nominalisations : die Bewertung, die Abschaffung der Noten",
+          "Begründete Meinung mit Beispielen [fr?] Avis justifié, avec des exemples",
+          "Schluss und Antwort auf die Frage [fr?] Conclusion et réponse à la question"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: alle fünf Teile in etwa vier Minuten, begründete Meinung, Antwort auf die Frage [fr?] Tâche : les cinq parties en quatre minutes environ, avis justifié, réponse à la question",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:bildung",
+          "gram:nominalisierung"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b2-x-oral-02",
+      "kind": "mission",
+      "title": "Stellung nehmen: Tempo 30 in der ganzen Stadt?",
+      "estimatedMinutes": 20,
+      "lesson": {
+        "title": "Stellung nehmen: Tempo 30 in der ganzen Stadt?",
+        "description": "SITUATION\n[fr?] La situation\nIhre Stadt prüft, ob künftig auf fast allen Straßen Tempo 30 gelten soll, um Lärm und Abgase zu verringern. Ein Lokalsender hat dazu eine Umfrage gemacht. Der Sender bittet seine Hörerinnen und Hörer, ihre Meinung als Sprachnachricht zu schicken. [fr?] Votre ville étudie la limitation à 30 km/h sur presque toutes les rues pour réduire le bruit et les gaz d’échappement. Une radio locale a interrogé des passants et invite ses auditeurs à envoyer leur avis par message vocal.\n\nIHRE STELLUNGNAHME\n[fr?] Votre prise de position\n1. Hören Sie die Umfrage und geben Sie die beiden Meinungen kurz wieder. [fr?] Écoutez le micro-trottoir et rapportez brièvement les deux avis.\n2. Nehmen Sie Stellung: Was spricht für Tempo 30, was dagegen? [fr?] Prenez position : qu’est-ce qui plaide pour et contre la limitation ?\n3. Vergleichen Sie mit der Situation in Ihrem Herkunftsland oder in Ihrer Stadt. [fr?] Comparez avec la situation dans votre pays ou votre ville.\n4. Schlagen Sie eine Lösung vor, die möglichst viele überzeugen könnte. [fr?] Proposez une solution qui pourrait convaincre le plus grand nombre.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Herr Vogt meint, er brauche für jede Fahrt länger.\n• Frau Brandl dagegen ist der Ansicht, langsamere Autos seien sicherer.\n• Ich kann beide Seiten verstehen, halte aber … für überzeugender.\n• Entscheidend ist für mich, dass …\n• Bei uns in … gilt in Wohngebieten …\n• Ein möglicher Kompromiss wäre, …\n\nVORBEREITUNG\n[fr?] Préparation\n1. Bereiten Sie sich etwa zehn Minuten vor: Überlegen Sie sich zu jedem Punkt zwei oder drei Stichpunkte. [fr?] Préparez-vous une dizaine de minutes : deux ou trois mots-clés par point.\n2. Sprechen Sie frei und lesen Sie keinen ausformulierten Text ab. [fr?] Parlez librement, sans lire un texte rédigé.\n3. Hören Sie sich Ihre Aufnahme an und prüfen Sie sie mit der Checkliste. [fr?] Réécoutez votre enregistrement et vérifiez-le avec la liste.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-oral-02-umfrage",
+          "caption": "Die Umfrage des Lokalsenders",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Nehmen Sie Ihre Sprachnachricht für den Sender auf (etwa zweieinhalb Minuten). Geben Sie die beiden Meinungen wieder, nehmen Sie begründet Stellung, vergleichen Sie und schlagen Sie eine Lösung vor. [fr?] Enregistrez votre message pour la radio (environ deux minutes et demie) : les deux avis, votre position justifiée, une comparaison et une solution.",
+          "maxSeconds": 180
+        },
+        "written": null,
+        "checklist": [
+          "Beide Meinungen kurz und genau wiedergegeben [fr?] Les deux avis résumés brièvement et fidèlement",
+          "Meine Position mit mindestens zwei Gründen [fr?] Ma position avec au moins deux raisons",
+          "Redewiedergabe im Konjunktiv I: er brauche, sie seien [fr?] Discours rapporté au subjonctif I : er brauche, sie seien",
+          "Vergleich oder eigenes Beispiel [fr?] Comparaison ou exemple personnel",
+          "Vorschlag und kurzes Fazit [fr?] Proposition et brève conclusion"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: Wiedergabe beider Meinungen, begründete Position, Vergleich, Vorschlag [fr?] Tâche : les deux avis rapportés, position justifiée, comparaison, proposition",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt",
+          "gram:konjunktiv1-redewiedergabe"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-oral-03",
+      "kind": "mission",
+      "title": "Stellung nehmen: nach Feierabend nicht erreichbar?",
+      "estimatedMinutes": 20,
+      "lesson": {
+        "title": "Stellung nehmen: nach Feierabend nicht erreichbar?",
+        "description": "SITUATION\n[fr?] La situation\nSie hören einen Podcast über Gesundheit am Arbeitsplatz. Es geht um die Frage, ob Firmen ihren Beschäftigten verbieten sollten, abends und am Wochenende dienstliche E-Mails zu lesen. Am Ende der Folge können Hörerinnen und Hörer eine Sprachnachricht schicken. [fr?] Vous écoutez un podcast sur la santé au travail : les entreprises devraient-elles interdire à leurs salariés de lire leurs courriels professionnels le soir et le week-end ? À la fin de l’épisode, les auditeurs peuvent envoyer un message vocal.\n\nIHRE STELLUNGNAHME\n[fr?] Votre prise de position\n1. Fassen Sie die Positionen von Frau Hartmann und Herrn Kowalski kurz zusammen. [fr?] Résumez brièvement les positions de Mme Hartmann et de M. Kowalski.\n2. Nehmen Sie Stellung und begründen Sie Ihre Meinung. [fr?] Prenez position et justifiez votre avis.\n3. Berichten Sie, wie Sie selbst Arbeit oder Studium und Freizeit trennen. [fr?] Racontez comment vous séparez vous-même travail ou études et temps libre.\n4. Schlagen Sie eine Regel vor, die an Ihrem Arbeitsplatz oder in Ihrer Ausbildung passen würde. [fr?] Proposez une règle adaptée à votre lieu de travail ou à votre formation.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Frau Hartmann ist davon überzeugt, dass ständige Erreichbarkeit krank macht.\n• Herr Kowalski hält dagegen, jeder sei selbst für seine Grenzen verantwortlich.\n• Ich bin mir nicht sicher, ob man allen dieselbe Regel vorschreiben kann.\n• Viele sind abhängig von ihrem Diensthandy, ohne es zu merken.\n• Ich persönlich bin froh über …\n• Eine sinnvolle Regel wäre zum Beispiel, dass …\n\nVORBEREITUNG\n[fr?] Préparation\n1. Bereiten Sie sich etwa zehn Minuten vor: Überlegen Sie sich zu jedem Punkt zwei oder drei Stichpunkte. [fr?] Préparez-vous une dizaine de minutes : deux ou trois mots-clés par point.\n2. Sprechen Sie frei und lesen Sie keinen ausformulierten Text ab. [fr?] Parlez librement, sans lire un texte rédigé.\n3. Hören Sie sich Ihre Aufnahme an und prüfen Sie sie mit der Checkliste. [fr?] Réécoutez votre enregistrement et vérifiez-le avec la liste.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-oral-03-podcast",
+          "caption": "Der Ausschnitt aus dem Podcast",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Nehmen Sie Ihre Sprachnachricht für den Podcast auf (etwa zweieinhalb Minuten). Fassen Sie beide Positionen zusammen, nehmen Sie Stellung, berichten Sie von Ihren Erfahrungen und schlagen Sie eine Regel vor. [fr?] Enregistrez votre message pour le podcast (environ deux minutes et demie) : les deux positions, votre avis, votre expérience et une règle.",
+          "maxSeconds": 180
+        },
+        "written": null,
+        "checklist": [
+          "Beide Meinungen kurz und genau wiedergegeben [fr?] Les deux avis résumés brièvement et fidèlement",
+          "Meine Position mit mindestens zwei Gründen [fr?] Ma position avec au moins deux raisons",
+          "Adjektive mit Präposition: abhängig von, verantwortlich für, froh über [fr?] Adjectifs à préposition : abhängig von, verantwortlich für, froh über",
+          "Vergleich oder eigenes Beispiel [fr?] Comparaison ou exemple personnel",
+          "Vorschlag und kurzes Fazit [fr?] Proposition et brève conclusion"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: Wiedergabe beider Meinungen, begründete Position, Vergleich, Vorschlag [fr?] Tâche : les deux avis rapportés, position justifiée, comparaison, proposition",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:adjektive-mit-praepositionen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-oral-04",
+      "kind": "mission",
+      "title": "Vortrag: Bürgerräte – sollen ausgeloste Menschen mitreden?",
+      "estimatedMinutes": 25,
+      "lesson": {
+        "title": "Vortrag: Bürgerräte – sollen ausgeloste Menschen mitreden?",
+        "description": "SITUATION\n[fr?] La situation\nDie Stadt überlegt, einen Bürgerrat einzurichten: Vierzig zufällig ausgeloste Einwohnerinnen und Einwohner sollen Empfehlungen zur Verkehrsplanung erarbeiten. Im Stadtteilzentrum findet dazu ein Diskussionsabend statt. Sie halten den Einführungsvortrag. Danach stellt Ihnen der Moderator, Herr Brückner, eine Frage. [fr?] La ville envisage de créer une assemblée citoyenne : quarante habitants tirés au sort formuleraient des recommandations sur les transports. Une soirée-débat a lieu au centre de quartier et vous présentez l’exposé d’ouverture. Ensuite, l’animateur, M. Brückner, vous pose une question.\n\nIHR VORTRAG\n[fr?] Votre exposé\n1. Einleitung: Nennen Sie das Thema und stellen Sie die Gliederung vor. [fr?] Introduction : présentez le sujet et le plan.\n2. Erklären Sie, was ein Bürgerrat ist und wie er arbeitet. [fr?] Expliquez ce qu’est une assemblée citoyenne et comment elle fonctionne.\n3. Erläutern Sie Chancen und Grenzen dieses Modells. [fr?] Exposez les chances et les limites de ce modèle.\n4. Berichten Sie, wie sich Bürgerinnen und Bürger in Ihrem Herkunftsland beteiligen können. [fr?] Racontez comment les citoyens peuvent participer dans votre pays d’origine.\n5. Schluss: Sagen Sie Ihre Meinung und eröffnen Sie die Diskussion. [fr?] Conclusion : donnez votre avis et ouvrez le débat.\n\nDIE FRAGE\n[fr?] La question\nHören Sie sich vor der Aufnahme die Frage von Herrn Brückner an. Beantworten Sie sie am Ende Ihres Vortrags in einigen Sätzen. [fr?] Écoutez la question de M. Brückner avant d’enregistrer. Répondez-y en quelques phrases à la fin de votre exposé.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Ich möchte Ihnen heute ein Modell vorstellen, über das zurzeit viel gesprochen wird.\n• Ein Bürgerrat ist ein Gremium, in dem ausgeloste Menschen gemeinsam Empfehlungen erarbeiten.\n• Wer ausgelost wird, kann teilnehmen, muss aber nicht.\n• Was mich an diesem Modell überzeugt, ist …\n• Einerseits …, andererseits …\n• Ich komme zum Schluss und freue mich auf die Diskussion.\n\nVORBEREITUNG\n[fr?] Préparation\n1. Bereiten Sie sich etwa zehn Minuten vor: Überlegen Sie sich zu jedem Punkt zwei oder drei Stichpunkte. [fr?] Préparez-vous une dizaine de minutes : deux ou trois mots-clés par point.\n2. Sprechen Sie frei und lesen Sie keinen ausformulierten Text ab. [fr?] Parlez librement, sans lire un texte rédigé.\n3. Hören Sie sich Ihre Aufnahme an und prüfen Sie sie mit der Checkliste. [fr?] Réécoutez votre enregistrement et vérifiez-le avec la liste.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-oral-04-frage",
+          "caption": "Die Frage von Herrn Brückner",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Halten Sie den Einführungsvortrag (etwa vier Minuten) und folgen Sie den fünf Punkten. Beantworten Sie am Ende die Frage von Herrn Brückner. [fr?] Présentez l’exposé d’ouverture (environ quatre minutes) en suivant les cinq points, puis répondez à la question de M. Brückner.",
+          "maxSeconds": 300
+        },
+        "written": null,
+        "checklist": [
+          "Einleitung mit Thema und Gliederung [fr?] Introduction avec le sujet et le plan",
+          "Alle fünf Teile, klar miteinander verbunden [fr?] Les cinq parties, bien enchaînées",
+          "Relativsätze mit wer und was: Wer ausgelost wird, … [fr?] Relatives avec wer et was : Wer ausgelost wird, …",
+          "Begründete Meinung mit Beispielen [fr?] Avis justifié, avec des exemples",
+          "Schluss und Antwort auf die Frage [fr?] Conclusion et réponse à la question"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: alle fünf Teile in etwa vier Minuten, begründete Meinung, Antwort auf die Frage [fr?] Tâche : les cinq parties en quatre minutes environ, avis justifié, réponse à la question",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft",
+          "gram:relativsaetze-wer-was"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-oral-05",
+      "kind": "mission",
+      "title": "Stellung nehmen: eine Prämie für den Wohnungstausch?",
+      "estimatedMinutes": 20,
+      "lesson": {
+        "title": "Stellung nehmen: eine Prämie für den Wohnungstausch?",
+        "description": "SITUATION\n[fr?] La situation\nIhre Stadt hat ein neues Programm gestartet: Wer in einer Wohnung lebt, die für den eigenen Haushalt zu groß geworden ist, und in eine kleinere zieht, bekommt eine Umzugsprämie. Eine Radiosendung hat dazu Hörerinnen und Hörer befragt. Sie möchten sich ebenfalls mit einer Sprachnachricht äußern. [fr?] Votre ville a lancé un programme : qui quitte un logement devenu trop grand pour son foyer et s’installe dans un plus petit reçoit une prime. Une émission de radio a interrogé des auditeurs ; vous voulez vous aussi donner votre avis par message vocal.\n\nDAS INFORMATIONSBLATT\n[fr?] La fiche d’information\nUmzugsprämie: Tauschen Sie Ihre Wohnung! · Wohnungsamt der Stadt\nWer? Mieterinnen und Mieter mit mehr als 40 m² pro Person · Was? Umzug in eine kleinere Wohnung im selben Viertel\nPrämie: 2.000 Euro und Hilfe beim Umzug · Miete: pro Quadratmeter nicht höher als bisher\nDie frei werdenden Wohnungen werden an Familien vermietet.\n\nIHRE STELLUNGNAHME\n[fr?] Votre prise de position\n1. Erklären Sie kurz das Programm der Stadt. [fr?] Expliquez brièvement le programme de la ville.\n2. Geben Sie die beiden Meinungen aus der Sendung wieder. [fr?] Rapportez les deux avis de l’émission.\n3. Nehmen Sie Stellung: Ist das Programm fair und sinnvoll? [fr?] Prenez position : le programme est-il juste et utile ?\n4. Nennen Sie weitere Ideen, wie Familien leichter eine passende Wohnung finden könnten. [fr?] Proposez d’autres idées pour que les familles trouvent plus facilement un logement adapté.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Die von der Stadt angebotene Prämie soll große Wohnungen für Familien frei machen.\n• Frau Scholz will ihre seit vierzig Jahren bewohnte Wohnung nicht verlassen.\n• Herr Aksoy betont, dass niemand gezwungen werden soll.\n• Ich halte das Programm grundsätzlich für sinnvoll, allerdings …\n• Man darf nicht unterschätzen, wie wichtig …\n• Eine weitere Möglichkeit wäre, …\n\nVORBEREITUNG\n[fr?] Préparation\n1. Bereiten Sie sich etwa zehn Minuten vor: Überlegen Sie sich zu jedem Punkt zwei oder drei Stichpunkte. [fr?] Préparez-vous une dizaine de minutes : deux ou trois mots-clés par point.\n2. Sprechen Sie frei und lesen Sie keinen ausformulierten Text ab. [fr?] Parlez librement, sans lire un texte rédigé.\n3. Hören Sie sich Ihre Aufnahme an und prüfen Sie sie mit der Checkliste. [fr?] Réécoutez votre enregistrement et vérifiez-le avec la liste.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-oral-05-infoblatt",
+          "caption": "Das Informationsblatt der Stadt",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-oral-05-sendung",
+          "caption": "Die Radiosendung",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Nehmen Sie Ihre Sprachnachricht für die Sendung auf (etwa zweieinhalb Minuten). Erklären Sie das Programm, geben Sie die beiden Meinungen wieder, nehmen Sie Stellung und nennen Sie weitere Ideen. [fr?] Enregistrez votre message pour l’émission (environ deux minutes et demie) : le programme, les deux avis, votre position et d’autres idées.",
+          "maxSeconds": 180
+        },
+        "written": null,
+        "checklist": [
+          "Beide Meinungen kurz und genau wiedergegeben [fr?] Les deux avis résumés brièvement et fidèlement",
+          "Meine Position mit mindestens zwei Gründen [fr?] Ma position avec au moins deux raisons",
+          "Partizipialattribute: die angebotene Prämie, die frei werdende Wohnung [fr?] Participes épithètes : die angebotene Prämie, die frei werdende Wohnung",
+          "Vergleich oder eigenes Beispiel [fr?] Comparaison ou exemple personnel",
+          "Vorschlag und kurzes Fazit [fr?] Proposition et brève conclusion"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: Programm erklärt, beide Meinungen wiedergegeben, begründete Position, weitere Ideen [fr?] Tâche : programme expliqué, deux avis rapportés, position justifiée, autres idées",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "gram:partizipialattribut"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-oral-06",
+      "kind": "mission",
+      "title": "Vortrag mit Grafik: Bildschirmzeit in der Freizeit",
+      "estimatedMinutes": 25,
+      "lesson": {
+        "title": "Vortrag mit Grafik: Bildschirmzeit in der Freizeit",
+        "description": "SITUATION\n[fr?] La situation\nSie besuchen an der Volkshochschule ein Seminar zur Medienkompetenz. Alle Teilnehmenden stellen eine Grafik vor und sprechen etwa vier Minuten über das Thema. Danach stellt Ihnen die Seminarleiterin, Frau Lehmann, eine Frage. [fr?] Vous suivez un séminaire sur l’éducation aux médias à l’université populaire. Chaque participant présente un graphique et parle environ quatre minutes du sujet. Ensuite, l’animatrice, Mme Lehmann, vous pose une question.\n\nDIE GRAFIK\n[fr?] Le graphique\nBildschirmzeit in der Freizeit pro Tag, nach Altersgruppen (Beispielwerte, keine Statistik): vor fünf Jahren und heute\n14 bis 19 Jahre: 3,5 Std. → 5,2 Std. · 20 bis 39 Jahre: 3,1 Std. → 4,3 Std. · 40 bis 59 Jahre: 2,4 Std. → 3 Std. · ab 60 Jahre: 2 Std. → 2,2 Std.\n\nIHR VORTRAG\n[fr?] Votre exposé\n1. Einleitung: Nennen Sie das Thema und stellen Sie die Gliederung vor. [fr?] Introduction : présentez le sujet et le plan.\n2. Beschreiben Sie die Grafik: Was fällt besonders auf? [fr?] Décrivez le graphique : qu’est-ce qui frappe le plus ?\n3. Nennen Sie mögliche Gründe für diese Entwicklung. [fr?] Avancez des raisons possibles de cette évolution.\n4. Erläutern Sie positive und negative Folgen und berichten Sie von Ihren eigenen Gewohnheiten. [fr?] Exposez les conséquences positives et négatives et parlez de vos propres habitudes.\n5. Schluss: Sagen Sie Ihre Meinung und geben Sie einen Tipp für einen bewussteren Umgang. [fr?] Conclusion : donnez votre avis et un conseil pour un usage plus réfléchi.\n\nDIE FRAGE\n[fr?] La question\nHören Sie sich vor der Aufnahme die Frage von Frau Lehmann an. Beantworten Sie sie am Ende Ihres Vortrags in einigen Sätzen. [fr?] Écoutez la question de Mme Lehmann avant d’enregistrer. Répondez-y en quelques phrases à la fin de votre exposé.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Die Grafik zeigt die tägliche Bildschirmzeit in der Freizeit, aufgeteilt nach Altersgruppen.\n• Auffällig ist der starke Anstieg bei den Jugendlichen: von dreieinhalb auf über fünf Stunden.\n• Bei den über Sechzigjährigen ist kaum eine Veränderung zu erkennen.\n• Ein Grund für diese Entwicklung dürfte … sein.\n• Die Folgen reichen von … bis …\n• Abschließend möchte ich Ihnen einen Tipp geben: …\n\nVORBEREITUNG\n[fr?] Préparation\n1. Bereiten Sie sich etwa zehn Minuten vor: Überlegen Sie sich zu jedem Punkt zwei oder drei Stichpunkte. [fr?] Préparez-vous une dizaine de minutes : deux ou trois mots-clés par point.\n2. Sprechen Sie frei und lesen Sie keinen ausformulierten Text ab. [fr?] Parlez librement, sans lire un texte rédigé.\n3. Hören Sie sich Ihre Aufnahme an und prüfen Sie sie mit der Checkliste. [fr?] Réécoutez votre enregistrement et vérifiez-le avec la liste.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-oral-06-grafik",
+          "caption": "Die Grafik",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-oral-06-frage",
+          "caption": "Die Frage von Frau Lehmann",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Halten Sie Ihren Vortrag (etwa vier Minuten): Beschreiben Sie die Grafik, erklären Sie die Entwicklung und folgen Sie den fünf Punkten. Beantworten Sie am Ende die Frage von Frau Lehmann. [fr?] Présentez votre exposé (environ quatre minutes) : décrivez et expliquez le graphique en suivant les cinq points, puis répondez à la question de Mme Lehmann.",
+          "maxSeconds": 300
+        },
+        "written": null,
+        "checklist": [
+          "Einleitung mit Thema und Gliederung [fr?] Introduction avec le sujet et le plan",
+          "Alle fünf Teile, klar miteinander verbunden [fr?] Les cinq parties, bien enchaînées",
+          "Grafik genau beschrieben: der Anstieg, die Veränderung, im Vergleich zu [fr?] Graphique décrit précisément : der Anstieg, die Veränderung, im Vergleich zu",
+          "Begründete Meinung mit Beispielen [fr?] Avis justifié, avec des exemples",
+          "Schluss und Antwort auf die Frage [fr?] Conclusion et réponse à la question"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: Grafik beschrieben und erklärt, Folgen, eigene Gewohnheiten, Meinung, Antwort auf die Frage [fr?] Tâche : graphique décrit et expliqué, conséquences, habitudes, avis, réponse à la question",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:medien",
+          "gram:nominalstil"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-oral-07",
+      "kind": "mission",
+      "title": "Stellung nehmen: Bibliotheken auch sonntags öffnen?",
+      "estimatedMinutes": 20,
+      "lesson": {
+        "title": "Stellung nehmen: Bibliotheken auch sonntags öffnen?",
+        "description": "SITUATION\n[fr?] La situation\nIhre Stadtbibliothek ist sonntags geschlossen. Der Kulturausschuss diskutiert, ob sie künftig auch am Sonntag öffnen soll. Ein Lokalsender hat zwei Fachleute befragt. Sie schicken dem Sender Ihre Meinung als Sprachnachricht. [fr?] Votre bibliothèque municipale est fermée le dimanche. La commission culturelle se demande si elle devrait ouvrir aussi ce jour-là. Une radio locale a interrogé deux spécialistes ; vous envoyez votre avis par message vocal.\n\nIHRE STELLUNGNAHME\n[fr?] Votre prise de position\n1. Geben Sie die Meinungen von Frau Roth und Herrn Engel kurz wieder. [fr?] Rapportez brièvement les avis de Mme Roth et de M. Engel.\n2. Nehmen Sie Stellung und wägen Sie die Argumente ab. [fr?] Prenez position en pesant les arguments.\n3. Berichten Sie, welche Rolle Bibliotheken in Ihrem Leben oder in Ihrem Herkunftsland spielen. [fr?] Racontez quel rôle les bibliothèques jouent dans votre vie ou dans votre pays.\n4. Machen Sie einen Vorschlag, der beide Seiten berücksichtigt. [fr?] Faites une proposition qui tienne compte des deux parties.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Frau Roth zufolge könnte die Bibliothek sonntags ein Treffpunkt für alle sein.\n• Herr Engel gibt zu bedenken, dass dann Beschäftigte am Wochenende arbeiten müssten.\n• Bisher ist die Bibliothek ausgerechnet dann geschlossen, wenn …\n• Für mich überwiegen die Vorteile, sofern …\n• In meinem Herkunftsland sind Bibliotheken …\n• Wie wäre es, wenn die Bibliothek nur nachmittags geöffnet wäre?\n\nVORBEREITUNG\n[fr?] Préparation\n1. Bereiten Sie sich etwa zehn Minuten vor: Überlegen Sie sich zu jedem Punkt zwei oder drei Stichpunkte. [fr?] Préparez-vous une dizaine de minutes : deux ou trois mots-clés par point.\n2. Sprechen Sie frei und lesen Sie keinen ausformulierten Text ab. [fr?] Parlez librement, sans lire un texte rédigé.\n3. Hören Sie sich Ihre Aufnahme an und prüfen Sie sie mit der Checkliste. [fr?] Réécoutez votre enregistrement et vérifiez-le avec la liste.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-oral-07-beitrag",
+          "caption": "Der Radiobeitrag",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Nehmen Sie Ihre Sprachnachricht für den Sender auf (etwa zweieinhalb Minuten). Geben Sie beide Meinungen wieder, wägen Sie ab, berichten Sie von Ihren Erfahrungen und machen Sie einen Vorschlag. [fr?] Enregistrez votre message pour la radio (environ deux minutes et demie) : les deux avis, votre pesée des arguments, votre expérience et une proposition.",
+          "maxSeconds": 180
+        },
+        "written": null,
+        "checklist": [
+          "Beide Meinungen kurz und genau wiedergegeben [fr?] Les deux avis résumés brièvement et fidèlement",
+          "Meine Position mit mindestens zwei Gründen [fr?] Ma position avec au moins deux raisons",
+          "Zustandspassiv: ist geschlossen, wäre geöffnet [fr?] Passif d’état : ist geschlossen, wäre geöffnet",
+          "Vergleich oder eigenes Beispiel [fr?] Comparaison ou exemple personnel",
+          "Vorschlag und kurzes Fazit [fr?] Proposition et brève conclusion"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: Wiedergabe beider Meinungen, begründete Position, Vergleich, Vorschlag [fr?] Tâche : les deux avis rapportés, position justifiée, comparaison, proposition",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kultur",
+          "gram:zustandspassiv"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-oral-08",
+      "kind": "mission",
+      "title": "Vortrag: Leihen statt kaufen?",
+      "estimatedMinutes": 25,
+      "lesson": {
+        "title": "Vortrag: Leihen statt kaufen?",
+        "description": "SITUATION\n[fr?] La situation\nIhr Betrieb veranstaltet eine Woche der Nachhaltigkeit. In der Mittagspause halten Kolleginnen und Kollegen kurze Vorträge. Ihr Thema: „Leihen statt kaufen – eine Idee mit Zukunft?“ Danach stellt Ihnen Ihr Kollege Herr Krämer eine Frage. [fr?] Votre entreprise organise une semaine du développement durable ; à la pause de midi, des collègues présentent de courts exposés. Votre sujet : « Emprunter plutôt qu’acheter, une idée d’avenir ? » Ensuite, votre collègue M. Krämer vous pose une question.\n\nIHR VORTRAG\n[fr?] Votre exposé\n1. Einleitung: Nennen Sie das Thema und stellen Sie die Gliederung vor. [fr?] Introduction : présentez le sujet et le plan.\n2. Stellen Sie Beispiele vor: Werkzeug, Kleidung, Autos oder Bücher leihen und tauschen. [fr?] Présentez des exemples : emprunter ou échanger des outils, des vêtements, des voitures, des livres.\n3. Erläutern Sie die Vorteile für Umwelt und Geldbeutel, aber auch die Grenzen. [fr?] Exposez les avantages pour l’environnement et le porte-monnaie, mais aussi les limites.\n4. Berichten Sie von eigenen Erfahrungen oder von der Situation in Ihrem Herkunftsland. [fr?] Parlez de votre expérience ou de la situation dans votre pays d’origine.\n5. Schluss: Sagen Sie Ihre Meinung und machen Sie einen Vorschlag für den Betrieb. [fr?] Conclusion : donnez votre avis et faites une proposition pour l’entreprise.\n\nDIE FRAGE\n[fr?] La question\nHören Sie sich vor der Aufnahme die Frage von Herrn Krämer an. Beantworten Sie sie am Ende Ihres Vortrags in einigen Sätzen. [fr?] Écoutez la question de M. Krämer avant d’enregistrer. Répondez-y en quelques phrases à la fin de votre exposé.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Indem man Dinge leiht, statt sie zu kaufen, spart man Geld und Ressourcen.\n• Viele Geräte liegen die meiste Zeit ungenutzt im Keller, sodass sich ein Kauf kaum lohnt.\n• Das Angebot ist oft so klein, dass …\n• Bei uns in … ist es üblich, …\n• Mein Vorschlag für unseren Betrieb wäre, …\n• Vielen Dank für Ihre Aufmerksamkeit. Ich freue mich auf Ihre Fragen.\n\nVORBEREITUNG\n[fr?] Préparation\n1. Bereiten Sie sich etwa zehn Minuten vor: Überlegen Sie sich zu jedem Punkt zwei oder drei Stichpunkte. [fr?] Préparez-vous une dizaine de minutes : deux ou trois mots-clés par point.\n2. Sprechen Sie frei und lesen Sie keinen ausformulierten Text ab. [fr?] Parlez librement, sans lire un texte rédigé.\n3. Hören Sie sich Ihre Aufnahme an und prüfen Sie sie mit der Checkliste. [fr?] Réécoutez votre enregistrement et vérifiez-le avec la liste.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-oral-08-frage",
+          "caption": "Die Frage von Herrn Krämer",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Halten Sie Ihren Vortrag (etwa vier Minuten) und folgen Sie den fünf Punkten. Beantworten Sie am Ende die Frage von Herrn Krämer. [fr?] Présentez votre exposé (environ quatre minutes) en suivant les cinq points, puis répondez à la question de M. Krämer.",
+          "maxSeconds": 300
+        },
+        "written": null,
+        "checklist": [
+          "Einleitung mit Thema und Gliederung [fr?] Introduction avec le sujet et le plan",
+          "Alle fünf Teile, klar miteinander verbunden [fr?] Les cinq parties, bien enchaînées",
+          "Mittel und Folge: indem, sodass, so … dass [fr?] Moyen et conséquence : indem, sodass, so … dass",
+          "Begründete Meinung mit Beispielen [fr?] Avis justifié, avec des exemples",
+          "Schluss und Antwort auf die Frage [fr?] Conclusion et réponse à la question"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: alle fünf Teile in etwa vier Minuten, begründete Meinung, Antwort auf die Frage [fr?] Tâche : les cinq parties en quatre minutes environ, avis justifié, réponse à la question",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wirtschaft",
+          "gram:indem-sodass"
+        ],
+        "difficulty": 3
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "b2-x-oral-01-frage",
+      "kind": "audio",
+      "title": "La question de Mme Wendt",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Vielen Dank für Ihren Vortrag! Angenommen, die Noten werden tatsächlich abgeschafft: Wie sollten Lehrkräfte den Eltern dann zeigen, wo ihr Kind steht?",
+          "name": "Frau Wendt"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-oral-02-umfrage",
+      "kind": "audio",
+      "title": "Le micro-trottoir de la radio locale",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Stadt prüft, ob künftig auf fast allen Straßen Tempo dreißig gelten soll. So sollen Lärm und Abgase sinken und die Straßen sicherer werden. Wir haben Passantinnen und Passanten gefragt, was sie davon halten.",
+          "name": "Moderatorin"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann2",
+          "text": "Ich fahre seit zwanzig Jahren Taxi. Wenn überall Tempo dreißig gilt, brauche ich für jede Fahrt länger, und am Ende zahlt die Kundschaft mehr. Außerdem stehen die Autos dann noch länger im Stau, und das ist auch nicht gut für die Luft.",
+          "name": "Herr Vogt"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau3",
+          "text": "Ich finde die Idee super. Meine Kinder fahren mit dem Rad zur Schule, und bei Tempo fünfzig habe ich jeden Tag Angst. Langsamere Autos sind leiser, und es passieren weniger schwere Unfälle.",
+          "name": "Frau Brandl"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-oral-03-podcast",
+      "kind": "audio",
+      "title": "L’extrait du podcast",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Immer mehr Beschäftigte lesen auch abends und am Wochenende dienstliche E-Mails. Manche Firmen leiten deshalb nach Feierabend keine Nachrichten mehr weiter. Ist das eine gute Idee? Dazu zwei Stimmen.",
+          "name": "Moderator"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich bin Ärztin, und in meiner Praxis sehe ich immer mehr Menschen, die schlecht schlafen, weil sie abends noch ihre Mails lesen. Wer ständig erreichbar ist, kann sich nicht richtig erholen. Klare Regeln schützen die Gesundheit.",
+          "name": "Frau Hartmann"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann3",
+          "text": "Ein starres Verbot passt nicht zu jedem. In meiner kleinen Firma holen einige ihre Kinder nachmittags ab und arbeiten lieber abends weiter. Wichtig ist, dass jeder selbst für seine Grenzen verantwortlich ist.",
+          "name": "Herr Kowalski"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-oral-04-frage",
+      "kind": "audio",
+      "title": "La question de M. Brückner",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Danke für Ihren Vortrag! Was passiert eigentlich, wenn der Gemeinderat die Empfehlungen des Bürgerrats einfach ignoriert? Wäre die ganze Arbeit dann nicht umsonst?",
+          "name": "Herr Brückner"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-oral-05-infoblatt",
+      "kind": "image",
+      "title": "La fiche d’information sur la prime",
+      "alt": "Une fiche du service du logement : prime de 2 000 euros et aide au déménagement pour qui occupe plus de 40 m² par personne et emménage dans un logement plus petit du même quartier.",
+      "image": {
+        "layout": "document",
+        "title": "Umzugsprämie: Tauschen Sie Ihre Wohnung!",
+        "subtitle": "Wohnungsamt der Stadt · Informationsblatt",
+        "icon": "key",
+        "rows": [
+          [
+            "Wer?",
+            "Mieterinnen und Mieter mit mehr als 40 m² pro Person"
+          ],
+          [
+            "Was?",
+            "Umzug in eine kleinere Wohnung im selben Viertel"
+          ],
+          [
+            "Prämie",
+            "2.000 Euro und Hilfe beim Umzug"
+          ],
+          [
+            "Miete",
+            "pro Quadratmeter nicht höher als bisher"
+          ]
+        ],
+        "lines": [
+          {
+            "text": "Die frei werdenden Wohnungen werden an Familien vermietet.",
+            "icon": "users"
+          }
+        ]
+      }
+    },
+    {
+      "key": "b2-x-oral-05-sendung",
+      "kind": "audio",
+      "title": "L’émission de radio",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Stadt zahlt eine Prämie, wenn Menschen aus einer großen Wohnung in eine kleinere ziehen. Was halten unsere Hörerinnen und Hörer davon?",
+          "name": "Moderatorin"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau",
+          "text": "Ich bin vierundsiebzig und wohne seit über vierzig Jahren in meiner Vierzimmerwohnung. Ja, für mich allein ist sie eigentlich zu groß. Aber hier habe ich meine Nachbarn, meinen Bäcker und meine Erinnerungen. Das kann man mit zweitausend Euro nicht bezahlen.",
+          "name": "Frau Scholz"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann3",
+          "text": "Wir sind zu fünft in drei Zimmern, und seit zwei Jahren finden wir keine größere Wohnung. Natürlich soll niemand gezwungen werden. Aber wer freiwillig tauscht, hilft Familien wie uns enorm.",
+          "name": "Herr Aksoy"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-oral-06-grafik",
+      "kind": "image",
+      "title": "Le graphique sur le temps d’écran",
+      "alt": "Un graphique en barres groupées : temps d’écran quotidien de loisir par tranche d’âge, il y a cinq ans et aujourd’hui ; forte hausse chez les 14-19 ans (de 3,5 à 5,2 heures), presque aucune après 60 ans.",
+      "image": {
+        "layout": "chart",
+        "title": "Bildschirmzeit in der Freizeit pro Tag",
+        "unit": "Stunden",
+        "source": "Beispielwerte, keine Statistik",
+        "series": [
+          "vor fünf Jahren",
+          "heute"
+        ],
+        "bars": [
+          {
+            "label": "14 bis 19 Jahre",
+            "values": [
+              3.5,
+              5.2
+            ]
+          },
+          {
+            "label": "20 bis 39 Jahre",
+            "values": [
+              3.1,
+              4.3
+            ]
+          },
+          {
+            "label": "40 bis 59 Jahre",
+            "values": [
+              2.4,
+              3
+            ]
+          },
+          {
+            "label": "ab 60 Jahre",
+            "values": [
+              2,
+              2.2
+            ]
+          }
+        ],
+        "highlight": 0
+      }
+    },
+    {
+      "key": "b2-x-oral-06-frage",
+      "kind": "audio",
+      "title": "La question de Mme Lehmann",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Vielen Dank! Eine Frage noch: Sollten Eltern die Bildschirmzeit ihrer Kinder begrenzen, und wenn ja, wie?",
+          "name": "Frau Lehmann"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-oral-07-beitrag",
+      "kind": "audio",
+      "title": "Le reportage de la radio locale",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Soll die Stadtbibliothek künftig auch sonntags öffnen? Darüber berät der Kulturausschuss. Wir haben zwei Fachleute gefragt.",
+          "name": "Moderator"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau2",
+          "text": "Am Sonntag haben die meisten Menschen frei. Genau dann könnte die Bibliothek ein Treffpunkt für alle sein: für Familien, für Studierende, für ältere Menschen, die sonst allein zu Hause sitzen. Viele Städte in anderen Ländern machen das schon lange.",
+          "name": "Frau Roth"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann",
+          "text": "Der Sonntag ist für die Beschäftigten ein wichtiger freier Tag. Wenn die Bibliothek sonntags geöffnet ist, müssen Kolleginnen und Kollegen am Wochenende arbeiten. Und ich fürchte, die Stadt will am Ende nur Personal sparen und Automaten einsetzen.",
+          "name": "Herr Engel"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-oral-08-frage",
+      "kind": "audio",
+      "title": "La question de M. Krämer",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Klingt überzeugend! Aber Hand aufs Herz: Würden Sie selbst auf ein eigenes Auto verzichten?",
+          "name": "Herr Krämer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ]
+}

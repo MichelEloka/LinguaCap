@@ -1,0 +1,2335 @@
+{
+  "id": "a2-x-lect",
+  "title": "Lesen · Compréhension écrite",
+  "objective": "Comprendre des documents courants de 80 à 160 mots (courriels, messages, forum, règlement, lettre officielle, annonce, programme, article) : idée générale, informations précises, raisons et intentions de l’auteur.",
+  "prerequisites": [],
+  "audioProfile": "a2-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/a2/lect.mjs",
+  "practice": {
+    "skill": "lecture"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "a2-x-lect-01",
+      "kind": "exercise",
+      "title": "Des nouvelles de vacances",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Des nouvelles de vacances",
+        "description": "Tobias est en vacances. Il écrit à son amie Jana. Lisez son courriel, puis répondez aux questions.\n\nLiebe Jana,\nviele Grüße von der Insel Rügen! Ich bin am Samstag mit dem Zug angekommen. Die Fahrt hat sechs Stunden gedauert, aber das war kein Problem: Ich habe viel gelesen. Unsere Ferienwohnung liegt direkt am Meer, nur zwei Minuten vom Strand.\nAm Sonntag war das Wetter leider schlecht, deshalb sind wir ins Museum gegangen. Gestern hat endlich die Sonne geschienen, und wir sind mit dem Fahrrad nach Binz gefahren. Das Wasser war noch kalt, nur 17 Grad! Trotzdem bin ich geschwommen.\nMorgen machen wir eine Schifffahrt, und am Freitag fahre ich zurück nach Dresden. Wollen wir uns am Wochenende treffen? Dann zeige ich dir meine Fotos.\nLiebe Grüße\nTobias",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Pourquoi Tobias écrit-il à Jana ?",
+          "explanation": "Tobias raconte son voyage (arrivée, météo, sorties) puis propose : « Wollen wir uns am Wochenende treffen? ». Il rentre à Dresde vendredi : il n’invite pas Jana sur l’île.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Pour l’inviter à venir sur l’île de Rügen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Pour lui demander des conseils de voyage.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Pour raconter ses vacances et la revoir.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Tobias ist mit dem Auto nach Rügen gefahren.",
+          "explanation": "« Ich bin am Samstag mit dem Zug angekommen » : il est venu en train (der Zug), pas en voiture.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Pourquoi sont-ils allés au musée dimanche ?",
+          "explanation": "« Am Sonntag war das Wetter leider schlecht, deshalb sind wir ins Museum gegangen » : deshalb (c’est pourquoi) introduit la conséquence du mauvais temps.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Parce qu’il faisait mauvais.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Parce que la plage était fermée.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Parce que Jana aime les musées.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Das Wasser war kalt, aber Tobias ist geschwommen.",
+          "explanation": "« Das Wasser war noch kalt, nur 17 Grad! Trotzdem bin ich geschwommen. » : trotzdem veut dire « quand même ». schwimmen forme son Perfekt avec sein.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Que fait Tobias demain ?",
+          "explanation": "« Morgen machen wir eine Schifffahrt » : die Schifffahrt, une sortie en bateau. Il rentre à Dresde vendredi ; Binz et le musée, c’était hier et dimanche (au Perfekt).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Il rentre en train à Dresde.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Il fait une sortie en bateau.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Il retourne à Binz à vélo.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Il visite le musée de l’île.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Que propose Tobias pour le week-end ?",
+          "explanation": "« Wollen wir uns am Wochenende treffen? Dann zeige ich dir meine Fotos. » : il propose de se voir le week-end, après son retour à Dresde vendredi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Repartir une semaine à la mer.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Aller nager avec Jana à Dresde.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Rester sur l’île jusqu’à dimanche.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Voir Jana et lui montrer ses photos.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "usage": "illustration",
+          "caption": "Die Kreideküste auf Rügen",
+          "media": "a2-x-lect-01-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "gram:perfekt-haben-sein"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a2-x-lect-02",
+      "kind": "exercise",
+      "title": "Un forum : mal au dos au bureau",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Un forum : mal au dos au bureau",
+        "description": "Mara demande des conseils sur un forum de santé. Lisez les messages, puis répondez aux questions.\n\nFORUM: RÜCKENSCHMERZEN IM BÜRO\nMara_K: Hallo zusammen! Ich arbeite seit drei Monaten im Büro und sitze acht Stunden am Computer. Jetzt habe ich oft Rückenschmerzen, besonders am Abend. Mein Arzt sagt, ich soll mich mehr bewegen. Aber wie? Ich habe so wenig Zeit. Habt ihr Tipps?\nJonas: Das Problem kenne ich! Ich fahre jetzt jeden Tag mit dem Fahrrad ins Büro, das sind nur 20 Minuten. Und in der Mittagspause gehe ich eine Runde spazieren. Seitdem geht es mir viel besser.\nFrau Weber: Als Physiotherapeutin sage ich: Stehen Sie jede Stunde kurz auf! Der Bildschirm soll direkt vor Ihren Augen stehen, nicht zu tief. Und bitte nehmen Sie nicht jeden Tag Tabletten gegen die Schmerzen!\nMara_K: Danke! Ab Montag nehme ich auch das Fahrrad. Und mein Handy erinnert mich jetzt jede Stunde: aufstehen!",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Quel est le problème de Mara ?",
+          "explanation": "« Jetzt habe ich oft Rückenschmerzen » : der Rücken, le dos ; die Schmerzen, la douleur. Elle a du travail (« seit drei Monaten im Büro ») ; elle manque de temps pour bouger, pas pour dormir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Elle ne trouve pas de travail.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Elle a souvent mal au dos.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Elle n’a pas le temps de dormir.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "match",
+          "prompt": "Qui dit quoi ? Associez.",
+          "explanation": "Mara écrit « Ich habe so wenig Zeit » ; Jonas : « in der Mittagspause gehe ich eine Runde spazieren » ; Frau Weber : « Stehen Sie jede Stunde kurz auf! ».",
+          "pairs": [
+            {
+              "left": "Mara",
+              "right": "Ich habe wenig Zeit für Bewegung."
+            },
+            {
+              "left": "Jonas",
+              "right": "Mittags gehe ich spazieren."
+            },
+            {
+              "left": "Frau Weber",
+              "right": "Machen Sie jede Stunde eine kurze Pause."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Jonas hatte das gleiche Problem wie Mara.",
+          "explanation": "Jonas commence par « Das Problem kenne ich! » : il a eu lui aussi mal au dos, et depuis qu’il bouge plus, « geht es mir viel besser ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Selon Frau Weber, où doit se trouver l’écran ?",
+          "explanation": "« Der Bildschirm soll direkt vor Ihren Augen stehen, nicht zu tief » : devant les yeux et pas trop bas. sollen exprime ici un conseil.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Juste devant les yeux.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Plus bas que les yeux.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Loin du bureau.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Frau Weber ist Ärztin.",
+          "explanation": "Elle écrit « Als Physiotherapeutin sage ich » : elle est kinésithérapeute. Le médecin (« Mein Arzt ») est celui de Mara, qui ne participe pas au forum.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Que va faire Mara à partir de lundi ?",
+          "explanation": "« Ab Montag nehme ich auch das Fahrrad » et son téléphone lui rappelle chaque heure « aufstehen! » (se lever). Elle suit les conseils de Jonas et de Frau Weber.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Prendre des comprimés chaque jour.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Consulter une kinésithérapeute.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Venir à vélo et se lever chaque heure.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-lect-02-forum",
+          "caption": "Forum: Rückenschmerzen im Büro",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:modaux-muessen-sollen-duerfen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-lect-03",
+      "kind": "exercise",
+      "title": "Le règlement de l’immeuble",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Le règlement de l’immeuble",
+        "description": "Vous venez d’emménager. Ce règlement est affiché dans l’entrée. Lisez-le, puis répondez aux questions.\n\nHAUSORDNUNG – LINDENSTRASSE 14\nLiebe Mieterinnen und Mieter, für ein gutes Zusammenleben im Haus gelten diese Regeln:\n• Ruhe: Von 22 bis 7 Uhr und am Sonntag müssen alle leise sein. Musik und Fernseher bitte nicht zu laut!\n• Müll: Bitte trennen Sie den Müll. Papier kommt in die blaue Tonne, Glas bringen Sie zum Container an der Ecke.\n• Fahrräder: Fahrräder dürfen nicht im Treppenhaus stehen. Stellen Sie sie bitte in den Keller.\n• Grillen: Auf dem Balkon darf man nicht grillen. Im Garten ist Grillen bis 22 Uhr erlaubt.\n• Haustiere: Katzen und kleine Hunde sind erlaubt. Bitte sprechen Sie vorher mit der Hausverwaltung.\n• Waschküche: Die Waschmaschinen im Keller können Sie täglich von 8 bis 20 Uhr benutzen.\nVielen Dank! Ihre Hausverwaltung",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "À qui s’adresse ce document ?",
+          "explanation": "« Liebe Mieterinnen und Mieter » : der Mieter, le locataire. La gérance (die Hausverwaltung) écrit à tous les habitants de l’immeuble, Lindenstraße 14.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Aux voisins de la rue.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Aux nouveaux propriétaires.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Aux locataires de l’immeuble.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Am Sonntag darf man laut Musik hören.",
+          "explanation": "« Von 22 bis 7 Uhr und am Sonntag müssen alle leise sein » : le dimanche, il faut être silencieux toute la journée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Où faut-il mettre son vélo ?",
+          "explanation": "« Fahrräder dürfen nicht im Treppenhaus stehen. Stellen Sie sie bitte in den Keller. » : der Keller, la cave ; das Treppenhaus, la cage d’escalier, est interdite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Dans l’escalier.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Dans la cave.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Dans le jardin.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Im Garten darf man grillen.",
+          "explanation": "« Im Garten ist Grillen bis 22 Uhr erlaubt » : c’est permis au jardin jusqu’à 22 h. Sur le balcon, en revanche, c’est interdit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Vous voulez prendre un petit chien. Que devez-vous faire ?",
+          "explanation": "« Katzen und kleine Hunde sind erlaubt. Bitte sprechen Sie vorher mit der Hausverwaltung. » : les petits chiens sont permis, mais il faut d’abord (vorher) en parler à la gérance.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Rien : les chiens sont interdits.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Demander l’accord des voisins.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Payer un loyer plus élevé.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Parler d’abord à la gérance.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Où va quoi ? Associez.",
+          "explanation": "Le papier va dans la poubelle bleue, le verre au conteneur du coin de la rue, les vélos à la cave. Le linge (die Wäsche) se lave dans les machines de la buanderie, à la cave.",
+          "pairs": [
+            {
+              "left": "das Papier",
+              "right": "in die blaue Tonne"
+            },
+            {
+              "left": "das Glas",
+              "right": "zum Container an der Ecke"
+            },
+            {
+              "left": "das Fahrrad",
+              "right": "in den Keller"
+            },
+            {
+              "left": "die Wäsche",
+              "right": "in die Waschmaschine im Keller"
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-lect-03-hausordnung",
+          "caption": "Hausordnung im Eingang",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "gram:modaux-muessen-sollen-duerfen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-lect-04",
+      "kind": "exercise",
+      "title": "Une lettre du service des habitants",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Une lettre du service des habitants",
+        "description": "Mme Haddad vient d’emménager. Elle reçoit une lettre du service des habitants de sa ville. Lisez-la, puis répondez aux questions.\n\nBÜRGERAMT NEUSTADT\nSehr geehrte Frau Haddad,\nvielen Dank für Ihre Anfrage. Ihr Termin für die Anmeldung Ihrer neuen Wohnung ist am Dienstag, 14. März, um 9.30 Uhr in Zimmer 3.08 im dritten Stock. Bitte kommen Sie pünktlich: Wenn Sie zu spät kommen, müssen Sie einen neuen Termin machen.\nBitte bringen Sie diese Unterlagen mit:\n• Ihren Reisepass oder Ihren Personalausweis\n• die Bestätigung von Ihrem Vermieter (er muss sie unterschreiben)\n• wenn Sie Ihren Mann auch anmelden möchten: seinen Pass und Ihre Heiratsurkunde\nDie Anmeldung ist kostenlos. Haben Sie am 14. März keine Zeit? Dann sagen Sie den Termin bitte bis Montag, 12 Uhr, ab.\nMit freundlichen Grüßen\nIhr Bürgeramt",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Pourquoi le Bürgeramt écrit-il à Mme Haddad ?",
+          "explanation": "La lettre donne « Ihr Termin für die Anmeldung » : la date et le lieu de son rendez-vous pour déclarer son nouveau domicile. La déclaration est gratuite (« kostenlos ») : on ne lui réclame pas d’argent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Pour lui réclamer de l’argent.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Pour confirmer son rendez-vous.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Pour lui proposer un logement.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Quand et où a lieu le rendez-vous ?",
+          "explanation": "« am Dienstag, 14. März, um 9.30 Uhr in Zimmer 3.08 im dritten Stock ». Lundi 12 h est seulement la limite pour annuler.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Lundi à 12 h, bureau 3.08",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mardi à 9 h 30, au rez-de-chaussée",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Mardi à 12 h, au troisième étage",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Mardi à 9 h 30, bureau 3.08",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Frau Haddad kann auch eine halbe Stunde später kommen.",
+          "explanation": "« Bitte kommen Sie pünktlich: Wenn Sie zu spät kommen, müssen Sie einen neuen Termin machen. » : en retard, elle perd son rendez-vous.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Complétez avec les mots de la lettre.",
+          "text": "Frau Haddad bringt ihren Reisepass oder ihren [[1]] mit. Ihr [[2]] muss eine Bestätigung unterschreiben.",
+          "explanation": "Les papiers demandés : « Ihren Reisepass oder Ihren Personalausweis » (la carte d’identité) et « die Bestätigung von Ihrem Vermieter » : le propriétaire (der Vermieter) signe une attestation de logement.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Personalausweis",
+                "Ausweis"
+              ],
+              "size": 16,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Vermieter"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Frau Haddad muss für die Anmeldung nichts bezahlen.",
+          "explanation": "« Die Anmeldung ist kostenlos » : kostenlos veut dire gratuit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Mme Haddad ne peut pas venir le 14 mars. Que doit-elle faire ?",
+          "explanation": "« Haben Sie am 14. März keine Zeit? Dann sagen Sie den Termin bitte bis Montag, 12 Uhr, ab. » : absagen (séparable), annuler. La lettre ne propose pas d’envoi par la poste.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Annuler le rendez-vous avant lundi midi.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Venir le lundi à 12 h.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Envoyer ses papiers par la poste.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-lect-04-buergeramt",
+          "caption": "Brief vom Bürgeramt",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:demarches",
+          "gram:registre-du-sie"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a2-x-lect-05",
+      "kind": "exercise",
+      "title": "Des messages : le chauffage en panne",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Des messages : le chauffage en panne",
+        "description": "Mme Lehmann écrit au concierge de son immeuble, M. Yılmaz. Lisez leurs messages, puis répondez aux questions.\n\nNACHRICHTEN\nFrau Lehmann: Guten Morgen, Herr Yılmaz! In meiner Wohnung ist es sehr kalt, weil die Heizung seit gestern Abend nicht mehr funktioniert. Können Sie heute vorbeikommen?\nHerr Yılmaz: Guten Morgen, Frau Lehmann. Das tut mir leid! Heute Vormittag muss ich in die Goethestraße, aber um 14 Uhr kann ich kommen. Sind Sie dann zu Hause?\nFrau Lehmann: Leider nicht, ich arbeite bis 17 Uhr. Meine Nachbarin, Frau Ito, hat einen Schlüssel. Sie wohnt im Erdgeschoss.\nHerr Yılmaz: Gut, dann hole ich den Schlüssel bei Frau Ito. Ich glaube, dass ein Teil kaputt ist. Vielleicht muss ich ein neues bestellen.\nFrau Lehmann: Hoffentlich geht es schnell! Bis dahin heize ich mit einem kleinen Elektroofen. Vielen Dank!",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Pourquoi Mme Lehmann écrit-elle ?",
+          "explanation": "« … weil die Heizung seit gestern Abend nicht mehr funktioniert » : le chauffage (die Heizung) est en panne. Avec weil, le verbe conjugué va à la fin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Son chauffage ne marche plus.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Elle a perdu sa clé.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sa voisine fait trop de bruit.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "In der Wohnung von Frau Lehmann ist es kalt.",
+          "explanation": "« In meiner Wohnung ist es sehr kalt » : sans chauffage depuis hier soir, il fait très froid chez elle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Quand le concierge peut-il venir ?",
+          "explanation": "« Heute Vormittag muss ich in die Goethestraße, aber um 14 Uhr kann ich kommen. » Le matin, il travaille ailleurs ; 17 h est l’heure où Mme Lehmann finit son travail.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ce matin.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "À 17 heures.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "À 14 heures.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Frau Lehmann ist um 14 Uhr zu Hause.",
+          "explanation": "À la question « Sind Sie dann zu Hause? », elle répond « Leider nicht, ich arbeite bis 17 Uhr » : à 14 h, elle n’est pas chez elle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Comment le concierge va-t-il entrer dans l’appartement ?",
+          "explanation": "« Meine Nachbarin, Frau Ito, hat einen Schlüssel » ; le concierge répond « dann hole ich den Schlüssel bei Frau Ito ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mme Lehmann laisse la porte ouverte.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Il prend la clé chez la voisine.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Il a sa propre clé.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Pourquoi la réparation peut-elle prendre du temps ?",
+          "explanation": "« Ich glaube, dass ein Teil kaputt ist. Vielleicht muss ich ein neues bestellen. » : une pièce (das Teil) est cassée et il faut peut-être en commander (bestellen) une neuve. Après dass, le verbe va aussi à la fin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Le concierge part en vacances.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mme Ito n’est pas chez elle.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Le chauffage est trop vieux.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Il faut peut-être commander une pièce.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-lect-05-heizung",
+          "caption": "Nachrichten an den Hausmeister",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reparations",
+          "gram:weil-dass-verbe-final"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a2-x-lect-06",
+      "kind": "exercise",
+      "title": "Une offre d’emploi dans un café",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Une offre d’emploi dans un café",
+        "description": "Vous cherchez un travail à temps partiel. Lisez cette annonce, puis répondez aux questions.\n\nCAFÉ KRANICH SUCHT VERSTÄRKUNG!\nWir suchen ab 1. September eine freundliche Servicekraft (m/w/d) für 20 Stunden pro Woche.\nIhre Aufgaben:\n• Sie bedienen unsere Gäste und kassieren.\n• Sie machen Kaffee und kleine Speisen.\n• Am Abend räumen Sie zusammen mit dem Team auf.\nDas wünschen wir uns:\n• Sie haben schon in einem Café oder Restaurant gearbeitet.\n• Sie sprechen gut Deutsch und ein bisschen Englisch, denn wir haben viele Touristen.\n• Sie können auch am Wochenende arbeiten.\nWir bieten: 14 Euro pro Stunde, ein nettes Team und kostenloses Essen in der Pause.\nInteressiert? Schicken Sie bis zum 31. Juli Ihren Lebenslauf an Frau Albers, oder kommen Sie einfach vorbei: Marktplatz 7.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Que cherche le Café Kranich ?",
+          "explanation": "« eine Servicekraft (m/w/d) für 20 Stunden pro Woche » : une personne pour le service, homme, femme ou autre (m/w/d), à mi-temps. Elle sert les clients et encaisse.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Un cuisinier à plein temps pour le soir.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Un ou une stagiaire pour l’été.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Un serveur ou une serveuse à temps partiel.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Die Stelle ist für 40 Stunden pro Woche.",
+          "explanation": "L’annonce parle de « 20 Stunden pro Woche », vingt heures par semaine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Pourquoi faut-il parler un peu anglais ?",
+          "explanation": "« … ein bisschen Englisch, denn wir haben viele Touristen » : denn (car) donne la raison. Rien n’est dit sur l’équipe ni sur Frau Albers.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Parce que l’équipe est internationale.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Parce qu’il y a beaucoup de touristes.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Parce que la cheffe ne parle pas allemand.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Man muss auch samstags oder sonntags arbeiten können.",
+          "explanation": "« Sie können auch am Wochenende arbeiten » fait partie de ce que le café souhaite : le week-end, c’est le samedi et le dimanche.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Qu’offre le café à ses employés ?",
+          "explanation": "« Wir bieten: 14 Euro pro Stunde, ein nettes Team und kostenloses Essen in der Pause » : le repas de la pause est gratuit. Le salaire est de 14 euros, pas de 20 (20, c’est le nombre d’heures).",
+          "options": [
+            {
+              "id": "a",
+              "label": "20 euros de l’heure.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Un abonnement de bus gratuit.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Cinq semaines de vacances.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Un repas gratuit pendant la pause.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Comment peut-on poser sa candidature ?",
+          "explanation": "« Schicken Sie … Ihren Lebenslauf an Frau Albers, oder kommen Sie einfach vorbei » : der Lebenslauf, le CV ; vorbeikommen, passer. Le téléphone n’est pas mentionné.",
+          "options": [
+            {
+              "id": "a",
+              "label": "En envoyant son CV ou en passant au café.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "En téléphonant à Mme Albers le soir.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "En remplissant un formulaire en ligne.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-lect-06-stelle",
+          "caption": "Stellenanzeige",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-lect-07",
+      "kind": "exercise",
+      "title": "Un blog : au travail à vélo",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Un blog : au travail à vélo",
+        "description": "Markus raconte sur son blog pourquoi il va au travail à vélo. Lisez son texte, puis répondez aux questions.\n\nWARUM ICH MIT DEM RAD ZUR ARBEIT FAHRE\n\n(A) Seit einem Jahr fahre ich jeden Tag mit dem Fahrrad zur Arbeit. Mein Büro ist elf Kilometer von meiner Wohnung entfernt, deshalb brauche ich ungefähr 40 Minuten.\n\n(B) Früher bin ich mit dem Auto gefahren. Aber ich habe oft im Stau gestanden, und das Parken in der Stadt war sehr teuer. Jetzt spare ich jeden Monat fast 150 Euro.\n\n(C) Natürlich regnet es manchmal. Trotzdem fahre ich fast immer, denn ich habe eine gute Regenjacke. Nur bei Schnee und Eis nehme ich die S-Bahn.\n\n(D) Und das Beste: Ich fühle mich viel fitter. Am Morgen bin ich wacher, und am Abend schlafe ich besser. Meine Kollegin Petra möchte jetzt auch mit dem Rad kommen.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Associez chaque paragraphe à son titre.",
+          "explanation": "A décrit le trajet (11 km, 40 minutes) ; B l’économie (fast 150 Euro) ; C la pluie (« Trotzdem fahre ich fast immer ») ; D la forme (fitter, wacher).",
+          "pairs": [
+            {
+              "left": "Absatz A",
+              "right": "Der Weg zur Arbeit"
+            },
+            {
+              "left": "Absatz B",
+              "right": "Weniger Kosten"
+            },
+            {
+              "left": "Absatz C",
+              "right": "Auch bei schlechtem Wetter"
+            },
+            {
+              "left": "Absatz D",
+              "right": "Mehr Energie"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Markus braucht ungefähr 40 Minuten bis zum Büro.",
+          "explanation": "« … deshalb brauche ich ungefähr 40 Minuten » : ungefähr, environ.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Pourquoi Markus a-t-il arrêté de prendre la voiture ?",
+          "explanation": "« Ich habe oft im Stau gestanden, und das Parken … war sehr teuer » : der Stau, l’embouteillage. Le bureau est à 11 km : ce n’est pas tout près.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sa voiture était souvent en panne.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Son bureau est près de chez lui.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Les bouchons et le prix du parking.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Bei Regen fährt Markus mit der S-Bahn.",
+          "explanation": "Quand il pleut, il prend quand même son vélo (« Trotzdem fahre ich fast immer »). Il prend la S-Bahn seulement quand il neige ou qu’il y a du verglas (Schnee und Eis).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Combien Markus économise-t-il ?",
+          "explanation": "« Jetzt spare ich jeden Monat fast 150 Euro » : fast veut dire « presque », donc un peu moins de 150 euros. 40, ce sont les minutes du trajet.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Environ 40 euros par semaine.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Presque 150 euros par mois.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Plus de 150 euros par mois.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Quel effet le vélo a-t-il sur Markus ?",
+          "explanation": "« Ich fühle mich viel fitter … am Abend schlafe ich besser » : il se sent en forme et dort mieux. Le texte ne dit pas qu’il arrive plus tôt.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Il est plus en forme et dort mieux.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Il dort moins bien la nuit.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Il arrive plus tôt au bureau.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "usage": "illustration",
+          "caption": "Fahrradständer in der Stadt",
+          "media": "a2-x-lect-07-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:connecteurs",
+          "gram:connecteurs-weil-denn-deshalb-trotzdem"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-lect-08",
+      "kind": "exercise",
+      "title": "Un courriel à une amie d’école",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Un courriel à une amie d’école",
+        "description": "Anja écrit à Carla, une amie qu’elle n’a pas vue depuis longtemps. Lisez son courriel, puis répondez aux questions.\n\nLiebe Carla,\nwie geht es dir? Ich habe gestern unser altes Klassenfoto gefunden und sofort an dich gedacht! Wir haben uns seit fast zehn Jahren nicht gesehen. Weißt du noch? Wir haben zusammen im Schulchor gesungen.\nIch wohne jetzt in Bern und arbeite als Krankenpflegerin in einem Kinderspital. Seit zwei Jahren bin ich verheiratet. Mein Mann heißt Luca, er kommt aus dem Tessin. Wir haben noch keine Kinder, aber eine Katze, Minou.\nNächsten Monat besuche ich meine Eltern in Konstanz. Wohnst du noch dort? Hast du Lust auf einen Kaffee? Ich freue mich auf deine Antwort!\nViele liebe Grüße\ndeine Anja",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Pourquoi Anja écrit-elle à Carla ?",
+          "explanation": "Une vieille photo de classe lui a fait penser à Carla, qu’elle n’a pas vue depuis presque dix ans. Elle est déjà mariée depuis deux ans : ce n’est pas une invitation à un mariage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Pour l’inviter à son mariage à Berne.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Pour lui envoyer une photo de son chat.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Pour reprendre contact avec elle.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Anja hat ein altes Foto gefunden.",
+          "explanation": "« Ich habe gestern unser altes Klassenfoto gefunden » : c’est cette photo de classe qui lui a fait penser à Carla.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Qu’ont fait Anja et Carla ensemble autrefois ?",
+          "explanation": "« Wir haben zusammen im Schulchor gesungen » : elles chantaient dans la chorale de l’école (der Schulchor). Anja travaille aujourd’hui à l’hôpital, seule.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Elles ont travaillé à l’hôpital.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Elles ont chanté dans la chorale.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Elles ont habité à Berne.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Que fait Anja aujourd’hui ?",
+          "explanation": "« Ich … arbeite als Krankenpflegerin in einem Kinderspital » : la Krankenpflegerin est une infirmière ; Kinderspital est le mot suisse pour un hôpital pour enfants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Elle est infirmière dans un hôpital pour enfants.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Elle est professeure de musique à Berne.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Elle travaille avec son mari au Tessin.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Anja hat zwei Kinder.",
+          "explanation": "« Wir haben noch keine Kinder, aber eine Katze » : Anja et son mari Luca n’ont pas encore d’enfants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Que propose Anja ?",
+          "explanation": "Anja va chez ses parents à Constance le mois prochain ; elle demande si Carla y habite encore et propose : « Hast du Lust auf einen Kaffee? ». Ce sont les parents d’Anja, pas ceux de Carla.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Que Carla vienne la voir à Berne.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "D’aller voir les parents de Carla.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "De chanter de nouveau ensemble.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "De prendre un café à Constance.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen",
+          "gram:verbes-pronominaux"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a2-x-lect-09",
+      "kind": "exercise",
+      "title": "Le programme d’un centre de quartier",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Le programme d’un centre de quartier",
+        "description": "Un centre de quartier présente ses activités du mois. Lisez le programme, puis répondez aux questions.\n\nNACHBARSCHAFTSTREFF AM KANAL – PROGRAMM IM NOVEMBER\nSie interessieren sich für Sprachen, Musik oder Computer? Dann kommen Sie zu uns! Alle Angebote sind kostenlos.\n• Montag, 18 Uhr: Sprachcafé. Sie sprechen mit Nachbarn aus vielen Ländern über Alltag, Arbeit und Familie.\n• Dienstag, 10 Uhr: Computerhilfe für Senioren. Junge Freiwillige helfen Ihnen bei Problemen mit dem Handy oder mit E-Mails. Bitte melden Sie sich vorher an.\n• Mittwoch, 16 Uhr: Hausaufgabenhilfe für Kinder von 8 bis 12 Jahren.\n• Donnerstag, 19 Uhr: Chor „Kanalstimmen“. Sie müssen keine Noten lesen können. Sie brauchen nur Lust auf Musik!\n• Samstag, 14 Uhr: Reparatur-Café. Bringen Sie Ihre kaputten Lampen, Toaster oder Fahrräder mit!\nWir freuen uns auf Sie!",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Qu’est-ce que ce document ?",
+          "explanation": "Le titre « Nachbarschaftstreff … Programm im November » annonce le programme d’un lieu de rencontre du quartier, et « Alle Angebote sind kostenlos » : tout est gratuit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Le programme gratuit d’un centre de quartier.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "L’emploi du temps d’une école de musique.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "La liste des cours payants d’une université.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "match",
+          "prompt": "Associez chaque personne à l’activité qui lui convient.",
+          "explanation": "Mardi : aide informatique pour les seniors (Handy) ; lundi : café des langues ; samedi : café réparation (kaputte Lampen) ; mercredi : aide aux devoirs pour les enfants de 8 à 12 ans.",
+          "pairs": [
+            {
+              "left": "M. Brandl, 74 ans, ne comprend pas son nouveau téléphone",
+              "right": "Dienstag, 10 Uhr"
+            },
+            {
+              "left": "Leyla veut parler allemand avec des voisins",
+              "right": "Montag, 18 Uhr"
+            },
+            {
+              "left": "La lampe de Tim ne marche plus",
+              "right": "Samstag, 14 Uhr"
+            },
+            {
+              "left": "Paula, 9 ans, a des devoirs difficiles",
+              "right": "Mittwoch, 16 Uhr"
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Für den Chor muss man Noten lesen können.",
+          "explanation": "« Sie müssen keine Noten lesen können » : nicht müssen / kein … müssen veut dire « ne pas être obligé de ». Il suffit d’aimer la musique.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Für die Computerhilfe muss man sich vorher anmelden.",
+          "explanation": "Pour l’aide informatique, le programme précise « Bitte melden Sie sich vorher an » : sich anmelden, s’inscrire.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Combien coûtent les activités ?",
+          "explanation": "« Alle Angebote sind kostenlos » : toutes les activités sont gratuites, le chœur aussi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Cinq euros chacune.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Seul le chœur est payant.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Rien : tout est gratuit.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Qui aide les personnes âgées avec leur téléphone ?",
+          "explanation": "« Junge Freiwillige helfen Ihnen bei Problemen mit dem Handy » : der / die Freiwillige, le ou la bénévole. helfen se construit avec le datif et bei.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Des enfants du quartier.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "De jeunes bénévoles.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Les membres du chœur.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-lect-09-programm",
+          "caption": "Programm des Nachbarschaftstreffs",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:verbes-prepositions",
+          "gram:verbes-prepositions-cas"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a2-x-lect-10",
+      "kind": "exercise",
+      "title": "Le journal de l’école : une journée verte",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Le journal de l’école : une journée verte",
+        "description": "Lisez cet article du journal d’une école, puis répondez aux questions.\n\nEIN TAG FÜR DIE UMWELT\n\nAm letzten Freitag hatten die Schülerinnen und Schüler der Gesamtschule am Lindenpark keinen normalen Unterricht: Die ganze Schule hat ihren ersten Umwelttag gefeiert.\n\nDie Klassen 5 und 6 haben im Stadtpark Müll gesammelt. Am Ende waren es 34 Säcke! Die Klassen 7 und 8 haben im Schulgarten Bäume gepflanzt.\n\nDie älteren Schüler haben einen Flohmarkt organisiert. Dort konnte man alte Bücher, Spiele und Kleidung kaufen. So sind 620 Euro zusammengekommen. Das Geld bekommt ein Tierheim in der Stadt.\n\nDie Direktorin, Frau Okonkwo, war sehr zufrieden: „Nächstes Jahr machen wir das wieder!“ Viele Schüler wünschen sich aber mehr: Sie möchten, dass die Kantine weniger Plastik benutzt.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "De quoi parle l’article ?",
+          "explanation": "Le titre « Ein Tag für die Umwelt » et la première phrase parlent du premier « Umwelttag » de l’école : une journée pour l’environnement, sans cours normaux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "D’une fête de fin d’année avec les parents.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "D’une journée de l’environnement à l’école.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "D’un nouveau parc construit près de l’école.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Der Umwelttag war der erste an dieser Schule.",
+          "explanation": "« Die ganze Schule hat ihren ersten Umwelttag gefeiert » : c’était la première fois. La directrice veut d’ailleurs recommencer l’an prochain.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Qu’ont fait les classes 7 et 8 ?",
+          "explanation": "« Die Klassen 7 und 8 haben im Schulgarten Bäume gepflanzt » : ils ont planté des arbres dans le jardin de l’école. Les classes 5 et 6 ont ramassé les déchets.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ils ont ramassé des déchets au parc.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ils ont organisé un marché.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ils ont planté des arbres à l’école.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Que va devenir l’argent du marché aux puces ?",
+          "explanation": "« Das Geld bekommt ein Tierheim in der Stadt » : das Tierheim, le refuge pour animaux, reçoit les 620 euros.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Il est donné à un refuge pour animaux.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Il sert à acheter d’autres arbres.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Il paie la prochaine journée.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Die Schüler haben 34 Bäume gepflanzt.",
+          "explanation": "34, c’est le nombre de sacs de déchets ramassés au parc (« 34 Säcke »). Le texte ne dit pas combien d’arbres ont été plantés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Que demandent beaucoup d’élèves ?",
+          "explanation": "« Sie möchten, dass die Kantine weniger Plastik benutzt » : ils veulent moins de plastique à la cantine. C’est la directrice qui veut refaire la journée l’an prochain.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Plus de journées sans cours.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Un deuxième marché aux puces.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Plus d’arbres dans la cour.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Moins de plastique à la cantine.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-lect-10-schulzeitung",
+          "caption": "Aus der Schulzeitung",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kultur",
+          "gram:perfekt-haben-sein"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-lect-11",
+      "kind": "exercise",
+      "title": "Des visites guidées à Berlin",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Des visites guidées à Berlin",
+        "description": "Vous passez quelques jours à Berlin. Lisez cette offre de visites guidées, puis répondez aux questions.\n\nSTADTFÜHRUNGEN IN BERLIN\nLernen Sie Berlin mit unseren Stadtführerinnen und Stadtführern kennen! Alle Touren beginnen am Brandenburger Tor.\n• Tour 1: Mauer und Geschichte: täglich, 10 Uhr, 3 Stunden, zu Fuß, 15 Euro\n• Tour 2: Berlin mit dem Fahrrad: Dienstag bis Sonntag, 11 Uhr, 4 Stunden, 28 Euro mit Fahrrad\n• Tour 3: Berlin am Abend: Freitag und Samstag, 20 Uhr, 2 Stunden, mit dem Schiff auf der Spree, 22 Euro\n• Tour 4: Kreuzberg für Kinder: Samstag und Sonntag, 14 Uhr, 90 Minuten, Kinder 5 Euro, Erwachsene 10 Euro\nStudenten bekommen 20 Prozent Rabatt. Die Fahrradtour ist die längste, aber auch die beliebteste Tour. Bei Regen gibt es keine Fahrradtour; Sie bekommen dann Ihr Geld zurück. Bitte reservieren Sie mindestens einen Tag vorher.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Vous êtes à Berlin un lundi matin et vous aimez marcher. Quelle visite choisissez-vous ?",
+          "explanation": "Le Tour 1 a lieu « täglich, 10 Uhr » (tous les jours) et se fait « zu Fuß », à pied. Le Tour 2 commence le mardi et le Tour 4 n’a lieu que le week-end.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Tour 1",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Tour 2",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Tour 4",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Quelle visite dure le plus longtemps ?",
+          "explanation": "« Die Fahrradtour ist die längste » : la plus longue, avec 4 heures. Le superlatif se forme avec am … -sten ou die … -ste.",
+          "options": [
+            {
+              "id": "a",
+              "label": "La visite du soir en bateau",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "La visite du mur",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "La visite à vélo",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Combien paie une famille de deux adultes et un enfant pour « Kreuzberg für Kinder » ?",
+          "explanation": "Pour le Tour 4 : « Kinder 5 Euro, Erwachsene 10 Euro ». Deux adultes (2 × 10) et un enfant (5) : 25 euros.",
+          "options": [
+            {
+              "id": "a",
+              "label": "15 euros",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "25 euros",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "30 euros",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "20 euros",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Die Abendtour gibt es auch am Sonntag.",
+          "explanation": "Le Tour 3 « Berlin am Abend » a lieu « Freitag und Samstag, 20 Uhr » : pas le dimanche.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wenn es regnet, bekommt man für die Fahrradtour sein Geld zurück.",
+          "explanation": "« Bei Regen gibt es keine Fahrradtour; Sie bekommen dann Ihr Geld zurück. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Que faut-il faire avant la visite ?",
+          "explanation": "« Bitte reservieren Sie mindestens einen Tag vorher » : au moins (mindestens) un jour avant. Le vélo est compris dans le prix du Tour 2 (« mit Fahrrad »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Acheter son billet sur place.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Montrer sa carte d’étudiant.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Apporter son propre vélo.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Réserver au moins la veille.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-lect-11-touren",
+          "caption": "Stadtführungen in Berlin",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:berlin",
+          "gram:comparatif-superlatif"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a2-x-lect-12",
+      "kind": "exercise",
+      "title": "Échanger une veste commandée",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Échanger une veste commandée",
+        "description": "Samir Benali a commandé une veste sur Internet. Lisez son courriel et la réponse du magasin, puis répondez aux questions.\n\nBESTELLUNG 4471: JACKE ZU KLEIN\nSehr geehrte Damen und Herren,\nletzte Woche habe ich bei Ihnen eine blaue Winterjacke in Größe M bestellt. Leider ist die Jacke zu klein, und die Farbe ist auch dunkler als auf dem Foto. Ich möchte sie gern gegen eine größere Jacke in Größe L umtauschen, am liebsten in Grau. Ist das möglich?\nMit freundlichen Grüßen\nSamir Benali\n\nANTWORT VOM KUNDENSERVICE\nSehr geehrter Herr Benali,\nvielen Dank für Ihre Nachricht. Die graue Jacke in Größe L haben wir leider nicht mehr. Wir können Ihnen die Jacke aber in Schwarz oder in Dunkelgrün schicken. Sie können die Jacke auch zurückschicken, dann bekommen Sie Ihr Geld zurück. Die Rücksendung ist für Sie kostenlos. Bitte antworten Sie uns bis Freitag.\nFreundliche Grüße\nIhr Kundenservice",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Pourquoi Samir Benali écrit-il ?",
+          "explanation": "« Ich möchte sie gern gegen eine größere Jacke … umtauschen » : umtauschen, échanger. Il a bien reçu la veste, puisqu’il dit qu’elle est trop petite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Il n’a pas reçu sa commande.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Il veut échanger une veste.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Il veut une deuxième veste.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Herr Benali hat die Jacke schon bekommen.",
+          "explanation": "Il a commandé la veste la semaine dernière et constate « Leider ist die Jacke zu klein » : il l’a donc reçue et essayée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Qu’est-ce qui ne lui plaît pas non plus ?",
+          "explanation": "« … und die Farbe ist auch dunkler als auf dem Foto » : dunkler als, plus foncé que (comparatif + als).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Le prix est plus élevé que prévu.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "La veste est arrivée en retard.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "La couleur est plus foncée que sur la photo.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Quelle veste voudrait-il recevoir ?",
+          "explanation": "« … gegen eine größere Jacke in Größe L …, am liebsten in Grau » : une veste plus grande, en L, de préférence grise.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Une veste bleue en taille L",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Une veste noire en taille M",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Une veste grise en taille M",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Une veste grise en taille L",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Der Shop hat die graue Jacke noch in Größe L.",
+          "explanation": "« Die graue Jacke in Größe L haben wir leider nicht mehr. » Remarquez la terminaison de l’adjectif après l’article défini : die graue Jacke.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Que propose le magasin ?",
+          "explanation": "Le magasin propose la veste en noir ou en vert foncé, ou bien de la renvoyer gratuitement pour être remboursé (« dann bekommen Sie Ihr Geld zurück »). Il ne parle ni de réduction ni de nouveau stock.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Une autre couleur ou le remboursement.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Une réduction sur la veste bleue.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "D’attendre les nouvelles vestes grises.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "usage": "illustration",
+          "caption": "Jacken in vielen Farben",
+          "media": "a2-x-lect-12-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:einkaufen",
+          "gram:adjektivendungen"
+        ],
+        "difficulty": 3
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "a2-x-lect-02-forum",
+      "kind": "image",
+      "title": "Forum : mal au dos au bureau",
+      "alt": "Un fil de forum : Mara a mal au dos au bureau et manque de temps ; Jonas va au travail à vélo et se promène à midi ; une kinésithérapeute conseille de se lever chaque heure et de bien placer l’écran ; Mara prendra le vélo dès lundi.",
+      "image": {
+        "layout": "forum",
+        "title": "Forum: Rückenschmerzen im Büro",
+        "icon": "heart-pulse",
+        "posts": [
+          {
+            "author": "Mara_K",
+            "date": "Montag",
+            "text": "Hallo zusammen! Ich arbeite seit drei Monaten im Büro und sitze acht Stunden am Computer. Jetzt habe ich oft Rückenschmerzen, besonders am Abend. Mein Arzt sagt, ich soll mich mehr bewegen. Aber wie? Ich habe so wenig Zeit. Habt ihr Tipps?"
+          },
+          {
+            "author": "Jonas",
+            "date": "Montag",
+            "text": "Das Problem kenne ich! Ich fahre jetzt jeden Tag mit dem Fahrrad ins Büro, das sind nur 20 Minuten. Und in der Mittagspause gehe ich eine Runde spazieren. Seitdem geht es mir viel besser."
+          },
+          {
+            "author": "Frau Weber",
+            "date": "Dienstag",
+            "text": "Als Physiotherapeutin sage ich: Stehen Sie jede Stunde kurz auf! Der Bildschirm soll direkt vor Ihren Augen stehen, nicht zu tief. Und bitte nehmen Sie nicht jeden Tag Tabletten gegen die Schmerzen!"
+          },
+          {
+            "author": "Mara_K",
+            "date": "Dienstag",
+            "text": "Danke! Ab Montag nehme ich auch das Fahrrad. Und mein Handy erinnert mich jetzt jede Stunde: aufstehen!"
+          }
+        ]
+      }
+    },
+    {
+      "key": "a2-x-lect-03-hausordnung",
+      "kind": "image",
+      "title": "Règlement de l’immeuble",
+      "alt": "Le règlement affiché dans l’entrée : silence de 22 h à 7 h et le dimanche, tri des déchets, vélos à la cave, barbecue au jardin seulement, petits animaux après accord de la gérance, buanderie de 8 h à 20 h.",
+      "image": {
+        "layout": "document",
+        "title": "Hausordnung",
+        "subtitle": "Lindenstraße 14",
+        "icon": "house",
+        "size": 24,
+        "lines": [
+          {
+            "icon": "moon",
+            "text": "Ruhe: Von 22 bis 7 Uhr und am Sonntag müssen alle leise sein. Musik und Fernseher bitte nicht zu laut!"
+          },
+          {
+            "icon": "recycle",
+            "text": "Müll: Bitte trennen Sie den Müll. Papier kommt in die blaue Tonne, Glas bringen Sie zum Container an der Ecke."
+          },
+          {
+            "icon": "bike",
+            "text": "Fahrräder: Fahrräder dürfen nicht im Treppenhaus stehen. Stellen Sie sie bitte in den Keller."
+          },
+          {
+            "icon": "flame",
+            "text": "Grillen: Auf dem Balkon darf man nicht grillen. Im Garten ist Grillen bis 22 Uhr erlaubt."
+          },
+          {
+            "icon": "dog",
+            "text": "Haustiere: Katzen und kleine Hunde sind erlaubt. Bitte sprechen Sie vorher mit der Hausverwaltung."
+          },
+          {
+            "icon": "washing-machine",
+            "text": "Waschküche: Die Waschmaschinen im Keller können Sie täglich von 8 bis 20 Uhr benutzen."
+          }
+        ]
+      }
+    },
+    {
+      "key": "a2-x-lect-04-buergeramt",
+      "kind": "image",
+      "title": "Lettre du Bürgeramt",
+      "alt": "Une lettre du service des habitants : rendez-vous de Mme Haddad le mardi 14 mars à 9 h 30, bureau 3.08 ; papiers à apporter ; déclaration gratuite ; annulation possible jusqu’au lundi midi.",
+      "image": {
+        "layout": "document",
+        "title": "Bürgeramt Neustadt",
+        "subtitle": "Ihr Termin zur Anmeldung",
+        "icon": "landmark",
+        "size": 24,
+        "meta": [
+          [
+            "An",
+            "Frau Haddad"
+          ]
+        ],
+        "rows": [
+          [
+            "Termin",
+            "Dienstag, 14. März, 9.30 Uhr"
+          ],
+          [
+            "Ort",
+            "Zimmer 3.08, dritter Stock"
+          ],
+          [
+            "Kosten",
+            "kostenlos"
+          ]
+        ],
+        "lines": [
+          {
+            "icon": "clipboard-list",
+            "text": "Mitbringen: Reisepass oder Personalausweis, Bestätigung vom Vermieter (mit Unterschrift)"
+          },
+          {
+            "icon": "clock",
+            "text": "Bitte pünktlich kommen! Absagen bis Montag, 12 Uhr."
+          }
+        ]
+      }
+    },
+    {
+      "key": "a2-x-lect-05-heizung",
+      "kind": "image",
+      "title": "Messages au concierge",
+      "alt": "Des messages entre Mme Lehmann et le concierge : le chauffage est en panne depuis hier soir ; le concierge viendra à 14 h et prendra la clé chez la voisine, Mme Ito ; une pièce est peut-être à commander.",
+      "image": {
+        "layout": "messages",
+        "title": "Herr Yılmaz (Hausmeister)",
+        "icon": "wrench",
+        "size": 23,
+        "messages": [
+          {
+            "from": "Frau Lehmann",
+            "time": "7:45",
+            "text": "Guten Morgen, Herr Yılmaz! In meiner Wohnung ist es sehr kalt, weil die Heizung seit gestern Abend nicht mehr funktioniert. Können Sie heute vorbeikommen?",
+            "side": "right"
+          },
+          {
+            "from": "Herr Yılmaz",
+            "time": "8:10",
+            "text": "Guten Morgen, Frau Lehmann. Das tut mir leid! Heute Vormittag muss ich in die Goethestraße, aber um 14 Uhr kann ich kommen. Sind Sie dann zu Hause?",
+            "side": "left"
+          },
+          {
+            "from": "Frau Lehmann",
+            "time": "8:15",
+            "text": "Leider nicht, ich arbeite bis 17 Uhr. Meine Nachbarin, Frau Ito, hat einen Schlüssel. Sie wohnt im Erdgeschoss.",
+            "side": "right"
+          },
+          {
+            "from": "Herr Yılmaz",
+            "time": "8:20",
+            "text": "Gut, dann hole ich den Schlüssel bei Frau Ito. Ich glaube, dass ein Teil kaputt ist. Vielleicht muss ich ein neues bestellen.",
+            "side": "left"
+          },
+          {
+            "from": "Frau Lehmann",
+            "time": "8:22",
+            "text": "Hoffentlich geht es schnell! Bis dahin heize ich mit einem kleinen Elektroofen. Vielen Dank!",
+            "side": "right"
+          }
+        ]
+      }
+    },
+    {
+      "key": "a2-x-lect-06-stelle",
+      "kind": "image",
+      "title": "Offre d’emploi du Café Kranich",
+      "alt": "Une offre d’emploi : le Café Kranich cherche une personne pour le service, 20 heures par semaine dès le 1er septembre ; expérience, allemand et un peu d’anglais, travail le week-end ; 14 euros de l’heure et repas gratuit.",
+      "image": {
+        "layout": "document",
+        "title": "Café Kranich sucht Verstärkung!",
+        "subtitle": "Servicekraft (m/w/d), 20 Stunden pro Woche",
+        "icon": "utensils",
+        "size": 23,
+        "rows": [
+          [
+            "Ab",
+            "1. September"
+          ],
+          [
+            "Aufgaben",
+            "bedienen, kassieren, Kaffee machen, aufräumen"
+          ],
+          [
+            "Wir wünschen",
+            "Erfahrung, gutes Deutsch, etwas Englisch, Wochenende"
+          ],
+          [
+            "Wir bieten",
+            "14 Euro pro Stunde, Essen in der Pause"
+          ]
+        ],
+        "footer": "Lebenslauf bis 31. Juli an Frau Albers, oder einfach vorbeikommen: Marktplatz 7"
+      }
+    },
+    {
+      "key": "a2-x-lect-09-programm",
+      "kind": "image",
+      "title": "Programme du centre de quartier",
+      "alt": "Le programme gratuit de novembre d’un centre de quartier : café des langues lundi, aide informatique pour seniors mardi, aide aux devoirs mercredi, chorale jeudi, café réparation samedi.",
+      "image": {
+        "layout": "table",
+        "title": "Nachbarschaftstreff am Kanal",
+        "subtitle": "Programm im November · alles kostenlos",
+        "icon": "calendar",
+        "columns": [
+          "Tag",
+          "Uhrzeit",
+          "Angebot"
+        ],
+        "rows": [
+          [
+            "Montag",
+            "18 Uhr",
+            "Sprachcafé"
+          ],
+          [
+            "Dienstag",
+            "10 Uhr",
+            "Computerhilfe für Senioren (bitte anmelden)"
+          ],
+          [
+            "Mittwoch",
+            "16 Uhr",
+            "Hausaufgabenhilfe (8–12 Jahre)"
+          ],
+          [
+            "Donnerstag",
+            "19 Uhr",
+            "Chor „Kanalstimmen“"
+          ],
+          [
+            "Samstag",
+            "14 Uhr",
+            "Reparatur-Café"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "a2-x-lect-10-schulzeitung",
+      "kind": "image",
+      "title": "Article du journal de l’école",
+      "alt": "Un article du journal de l’école : la première journée de l’environnement, les déchets ramassés au parc, les arbres plantés, un marché aux puces au profit d’un refuge pour animaux.",
+      "image": {
+        "layout": "article",
+        "kicker": "Schulzeitung",
+        "title": "Ein Tag für die Umwelt",
+        "icon": "leaf",
+        "lead": "Am letzten Freitag hatten die Schülerinnen und Schüler der Gesamtschule am Lindenpark keinen normalen Unterricht: Die ganze Schule hat ihren ersten Umwelttag gefeiert.",
+        "paragraphs": [
+          "Die Klassen 5 und 6 haben im Stadtpark Müll gesammelt. Am Ende waren es 34 Säcke! Die Klassen 7 und 8 haben im Schulgarten Bäume gepflanzt.",
+          "Die älteren Schüler haben einen Flohmarkt organisiert. Dort konnte man alte Bücher, Spiele und Kleidung kaufen. So sind 620 Euro zusammengekommen. Das Geld bekommt ein Tierheim in der Stadt.",
+          "Die Direktorin, Frau Okonkwo, war sehr zufrieden: „Nächstes Jahr machen wir das wieder!“ Viele Schüler wünschen sich aber mehr: Sie möchten, dass die Kantine weniger Plastik benutzt."
+        ]
+      }
+    },
+    {
+      "key": "a2-x-lect-11-touren",
+      "kind": "image",
+      "title": "Offre de visites guidées",
+      "alt": "Un tableau de quatre visites guidées de Berlin, avec jours, heures, durée et prix ; départ à la porte de Brandebourg, réduction pour les étudiants, réservation la veille au plus tard.",
+      "image": {
+        "layout": "table",
+        "title": "Stadtführungen in Berlin",
+        "subtitle": "Treffpunkt: Brandenburger Tor",
+        "icon": "map-pin",
+        "size": 22,
+        "columns": [
+          "Tour",
+          "Wann?",
+          "Dauer",
+          "Preis"
+        ],
+        "rows": [
+          [
+            "Tour 1: Mauer und Geschichte",
+            "täglich, 10 Uhr",
+            "3 Stunden, zu Fuß",
+            "15 Euro"
+          ],
+          [
+            "Tour 2: Berlin mit dem Fahrrad",
+            "Dienstag bis Sonntag, 11 Uhr",
+            "4 Stunden",
+            "28 Euro mit Fahrrad"
+          ],
+          [
+            "Tour 3: Berlin am Abend",
+            "Freitag und Samstag, 20 Uhr",
+            "2 Stunden, mit dem Schiff auf der Spree",
+            "22 Euro"
+          ],
+          [
+            "Tour 4: Kreuzberg für Kinder",
+            "Samstag und Sonntag, 14 Uhr",
+            "90 Minuten",
+            "Kinder 5 Euro, Erwachsene 10 Euro"
+          ]
+        ],
+        "footer": "Studenten: 20 % Rabatt · Reservierung mindestens einen Tag vorher"
+      }
+    },
+    {
+      "key": "a2-x-lect-01-foto",
+      "kind": "image",
+      "title": "Les falaises de craie de Rügen",
+      "alt": "Vue d’en haut sur une côte de falaises blanches de craie couvertes de forêt, avec une étroite plage de galets et la mer calme, en automne.",
+      "photo": {
+        "file": "libre/commons/a2-ruegen.jpg"
+      },
+      "credit": "Chpagenkopf, Wikimedia Commons",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kreideküste_Rügen_15.jpg"
+    },
+    {
+      "key": "a2-x-lect-07-foto",
+      "kind": "image",
+      "title": "Des vélos garés en ville",
+      "alt": "Un passage pavé le long d’un bâtiment en pierre et en briques : quelques vélos garés contre le mur et une rangée d’arceaux à vélos vides.",
+      "photo": {
+        "file": "libre/commons/a2-fahrradstaender.jpg",
+        "crop": [
+          0,
+          0.25,
+          0.56,
+          0.6
+        ]
+      },
+      "credit": "Catatine, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:HAL-Unibibliothek_AugustBebel50_Fahrräder.JPG"
+    },
+    {
+      "key": "a2-x-lect-12-foto",
+      "kind": "image",
+      "title": "Un portant de vestes",
+      "alt": "Un portant à roulettes chargé de vestes et de manteaux d’hiver de plusieurs couleurs : noir, gris, beige, rouge, vert.",
+      "photo": {
+        "file": "libre/commons/a2-jacken.jpg",
+        "crop": [
+          0,
+          0.24,
+          1,
+          0.5
+        ]
+      },
+      "credit": "BrillLyle, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:WikiDay_2015_-_Coat_Rack.jpg"
+    }
+  ]
+}

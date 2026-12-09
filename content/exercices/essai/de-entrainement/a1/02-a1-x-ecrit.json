@@ -1,0 +1,70 @@
+{
+  "id": "a1-x-ecrit",
+  "title": "Schreiben · Production écrite",
+  "objective": "Écrire un court message personnel pour répondre à une invitation.",
+  "prerequisites": [],
+  "audioProfile": "a1-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/_essai/a1/ecrit.mjs",
+  "practice": {
+    "skill": "ecrit"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "a1-x-ecrit-01",
+      "kind": "mission",
+      "title": "Répondre à une invitation",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Répondre à une invitation",
+        "description": "Votre amie Mia vous invite au cinéma samedi soir. Vous ne pouvez pas : vous travaillez ce soir-là. Vous lui répondez par un court message.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Écrivez un message d’environ 30 mots : remerciez Mia, dites que vous ne pouvez pas venir et pourquoi, puis proposez un autre jour et une heure.",
+          "maxChars": 600,
+          "minWords": 20
+        },
+        "checklist": [
+          "Je commence par « Liebe Mia » et je termine par une salutation.",
+          "Je dis que je ne peux pas venir et pourquoi.",
+          "Je propose un autre jour et une heure."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : remerciement, refus avec sa raison, autre jour et heure, salutation et formule finale",
+            "maxPoints": 8
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : mots simples et justes pour la situation",
+            "maxPoints": 6
+          },
+          {
+            "id": "strukturen",
+            "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 6
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:freizeit"
+        ],
+        "difficulty": 1
+      }
+    }
+  ],
+  "media": []
+}

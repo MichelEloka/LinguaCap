@@ -1,7 +1,8 @@
 // Profils de niveau des contenus (plan « Cours B1 et B2 complets », §3.4) : règles de construction et de contrôle propres
 // à chaque niveau, lues par build-v4.mjs, build-b.mjs, build-common.mjs et check-content.mjs. Les valeurs A1 et A2 sont
 // celles de la V4 (format 4), déplacées sans changement ; B1 et B2 décrivent le format 5. Un niveau sans profil (C1, C2)
-// reçoit le profil B2, avec un avertissement. Règles du B2 : content/b/README.md, section « Profil B2 ».
+// reçoit le profil B2, avec un avertissement. Règles du B2 : content/b/README.md, section « Profil B2 ». Le bloc bank de
+// chaque profil règle les banques de l'espace exercices (format 6, build-exercices.mjs, content/exercices/README.md).
 
 /** Identifiant de niveau de parcours : a1 … c2 (échelle CECRL, minuscules). */
 export const LEVEL_ID = /^[abc][12]$/;
@@ -80,6 +81,44 @@ const V4 = {
   choiceBalance: { rankShare: 0.5, lengthRatio: null, longestShare: null },
 };
 
+/**
+ * Banques de l'espace exercices (format 6, plan P2 §7.6 et annexe « Banques », build-exercices.mjs) : règles communes
+ * à tous les niveaux. Les volumes, longueurs, durées d'écoute, bornes des productions et la structure des épreuves de
+ * certification sont propres à chaque niveau (bank, plus bas). Les cours (formats 4 et 5) ne lisent pas ce bloc.
+ */
+const BANK = {
+  /** Questions d'une série d'entraînement et d'une partie fermée de certification. */
+  questions: [6, 12],
+  certificationQuestions: [3, 15],
+  /** Durées (minutes) : série corrigée, production d'entraînement, partie et épreuve de certification. */
+  seriesMinutes: [4, 16],
+  productionMinutes: [8, 40],
+  partMinutes: [2, 75],
+  sectionMinutes: [5, 90],
+  /** Étiquettes d'une série (thema:, gram:, laut:) et difficulté (1 découverte, 2 consolidation, 3 défi). */
+  tags: [1, 6],
+  difficulty: [1, 3],
+  /** Grille d'une production : 3 à 5 critères, 20 points ; seuil de réussite d'un modèle et d'une épreuve. */
+  criteria: [3, 5],
+  criteriaPoints: 20,
+  passPercent: [50, 80],
+  /** Place de la bonne réponse dans une série (annexe §1 : position dominante signalée au-delà de 40 %). */
+  choiceBalance: { rankShare: 0.4, lengthRatio: 1.35, longestShare: 0.45 },
+  /** Volumes atteints à 90 % au moins (avertissement en dessous). */
+  volumeShare: 0.9,
+};
+/** Volumes de la vague 1 (annexe §4) : séries et questions par type, tâches des productions. */
+const volumes = (voc, gram, lect, ecout, pron, tasks) => ({
+  voc: { series: voc, questions: voc * 10 }, gram: { series: gram, questions: gram * 10 },
+  lect: { series: lect, questions: lect * 6 }, ecout: { series: ecout + 2, questions: (ecout + 2) * 6 },
+  pron: { series: pron, questions: pron * 8 }, ecrit: { tasks }, oral: { tasks },
+});
+/** Structure des épreuves de certification (annexe §5) : parties, items (épreuves fermées), durée en minutes. */
+const exam = (lesen, hoeren, schreiben, sprechen) => ({
+  lesen: { parts: lesen[0], items: lesen[1], minutes: lesen[2] }, hoeren: { parts: hoeren[0], items: hoeren[1], minutes: hoeren[2] },
+  schreiben: { parts: schreiben[0], minutes: schreiben[1] }, sprechen: { parts: sprechen[0], minutes: sprechen[1] },
+});
+
 const B = {
   ...V4,
   format: 5,
@@ -105,6 +144,10 @@ export const PROFILES = {
     rate: { lengthScaleMin: 1.3, nativeTempoMax: 0.88 },
     build: { ...V4.build, questionProfile: 'a1-debut', missionMinWords: 25 },
     budget: { min: 2200, max: 2300 },
+    // Banque A1 : textes de 40 à 90 mots, écoutes de 20 à 60 s, productions courtes (message de 30 mots environ).
+    bank: { ...BANK, audioProfile: 'a1-suite', volumes: volumes(14, 14, 10, 10, 8, 6), reading: [40, 90], listening: [20, 60],
+      missions: { oralSeconds: [30, 120], maxChars: [200, 800], minWords: [5, 40] },
+      certification: exam([3, 15, 25], [3, 15, 20], [2, 20], [3, 15]) },
   },
   a2: {
     ...V4,
@@ -112,6 +155,9 @@ export const PROFILES = {
     build: { ...V4.build, missionMinWords: 40 },
     budget: { min: 2050, max: 2200 },
     prerequisiteLevelId: 'a1',
+    bank: { ...BANK, audioProfile: 'a2-suite', volumes: volumes(16, 16, 12, 12, 8, 8), reading: [80, 160], listening: [30, 90],
+      missions: { oralSeconds: [45, 180], maxChars: [300, 1200], minWords: [20, 70] },
+      certification: exam([4, 20, 30], [4, 20, 30], [2, 30], [3, 15]) },
   },
   b1: {
     ...B,
@@ -132,6 +178,9 @@ export const PROFILES = {
     prerequisiteLevelId: 'a2',
     // Texte principal de 250 à 400 mots (B1 livré : 269 à 388 mots hors consignes).
     reading: { suffixes: ['-lesen'], words: [250, 400] },
+    bank: { ...BANK, audioProfile: 'b1-suite', volumes: volumes(16, 18, 12, 12, 6, 8), reading: [200, 400], listening: [60, 120],
+      missions: { oralSeconds: [60, 240], maxChars: [600, 2000], minWords: [50, 150] },
+      certification: exam([5, 30, 65], [4, 30, 40], [3, 60], [3, 15]) },
   },
   // B2 (phase 2, lot S5), réglé d'après le B1 livré (thème 128–130 min en 10 activités, atelier 116–118 min en 8,
   // explications de 57 à 317 caractères, écoutes de 94 à 137 s, 16 à 18 caractères prononcés par seconde) et le gabarit
@@ -173,6 +222,9 @@ export const PROFILES = {
     // Leçons du B1 : bonne réponse au même rang dans 43 % des choice au plus, jamais plus de 1,35 fois plus longue que le
     // plus long distracteur, et la plus longue des options dans une proportion proche du hasard (45 % au plus).
     choiceBalance: { rankShare: 0.43, lengthRatio: 1.35, longestShare: 0.45 },
+    bank: { ...BANK, audioProfile: 'b2-suite', volumes: volumes(16, 18, 12, 12, 6, 8), reading: [350, 600], listening: [120, 180],
+      missions: { oralSeconds: [90, 300], maxChars: [1200, 3000], minWords: [100, 250] },
+      certification: exam([5, 30, 65], [4, 30, 40], [2, 75], [2, 15]) },
   },
 };
 

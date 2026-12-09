@@ -1,0 +1,28 @@
+{
+  "items": {
+    "a1-c1-hoeren-1-dialog": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "20e1a102e5e7f5a4ebbc4f64fe80a70f2f4f1070a471c97ffc8fcfb70ef983a5",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 32.993,
+      "sha256": "1f0a6f92d69f20a1dbc5f61cae5a2f6ec3245b16d1b42df9ae232134e26dffad",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-c1-sprechen-1-fragen": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "bacdcb59682cb4e40cd80e3f30d326c9f3a964402100a06a15043f78597f14e9",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 19.54,
+      "sha256": "e3b909d7f4fab06a2e77010a1241030e9260857a97caa3afd1a58611cf7dcd82",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    }
+  },
+  "renderer": "Piper V3 · Thorsten et Kerstin et voix de voices.json"
+}

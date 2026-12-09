@@ -1,0 +1,11 @@
+{
+  "description": "Origine et licence des ressources des banques d’entraînement LinguaCap (A1).",
+  "sources": [
+    {
+      "name": "Exercices LinguaCap",
+      "author": "LinguaCap",
+      "license": "Contenus originaux LinguaCap",
+      "used": "Textes, dialogues, consignes, questions, explications et productions des banques d’entraînement (A1)."
+    }
+  ]
+}

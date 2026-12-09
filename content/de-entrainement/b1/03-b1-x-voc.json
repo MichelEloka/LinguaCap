@@ -1,0 +1,4360 @@
+{
+  "id": "b1-x-voc",
+  "title": "Wortschatz · Vocabulaire",
+  "objective": "Élargir le vocabulaire du cours B1 (nouveau départ, logement, santé, travail, formation, transports, achats, relations, médias, environnement, engagement, culture) et le réemployer : collocations, familles de mots, verbes à préposition et registres de langue.",
+  "prerequisites": [],
+  "audioProfile": "b1-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/b1/voc.mjs",
+  "practice": {
+    "skill": "vocabulaire"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b1-x-voc-01",
+      "kind": "exercise",
+      "title": "Nouveau départ : déménager et s’installer",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Nouveau départ : déménager et s’installer",
+        "description": "Lernen Sie Wörter rund um einen Neuanfang: umziehen, ankommen, sich eingewöhnen. [fr] Apprenez les mots d’un nouveau départ : déménager, arriver, s’habituer.\n\nWORTSCHATZ\n[fr] À retenir\n• der Umzug (le déménagement) · umziehen (déménager) · sich anmelden (déclarer son domicile)\n• sich gewöhnen an + accusatif : Ich habe mich an das Wetter gewöhnt.\n• eine Entscheidung treffen (prendre une décision) · Anschluss finden (nouer des contacts)",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Was bedeutet das? Ordnen Sie zu. [fr] Que signifient ces mots ? Associez.",
+          "explanation": "Wir sind nach Leipzig umgezogen. Ich habe meine alte Stelle gekündigt. Ich vermisse meine Freunde (ils me manquent). In der neuen Stadt finde ich mich schon gut zurecht. Beim Bürgeramt melde ich mich an.",
+          "pairs": [
+            {
+              "left": "umziehen",
+              "right": "déménager"
+            },
+            {
+              "left": "kündigen",
+              "right": "démissionner, résilier"
+            },
+            {
+              "left": "vermissen",
+              "right": "regretter l’absence de"
+            },
+            {
+              "left": "sich zurechtfinden",
+              "right": "s’y retrouver, s’orienter"
+            },
+            {
+              "left": "sich anmelden",
+              "right": "déclarer son domicile"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was bedeutet „Heimweh haben“? [fr] Que signifie « Heimweh haben » ?",
+          "explanation": "Heimweh haben : avoir le mal du pays (das Heim : le foyer, das Weh : la douleur). Son contraire est das Fernweh, l’envie de partir loin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "sein Zuhause und seine Heimat vermissen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "keine Lust haben, nach Hause zu gehen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Schmerzen haben, weil man krank ist",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie die Präposition. [fr] Complétez avec la préposition.",
+          "text": "Am Anfang war alles neu, aber ich habe mich schnell [[1]] das kalte Wetter gewöhnt.",
+          "explanation": "sich gewöhnen an + accusatif : s’habituer à. Ich habe mich an das Wetter gewöhnt. On dit aussi : Ich bin an das Wetter gewöhnt.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "an"
+              ],
+              "size": 3,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Lina kennt in der neuen Stadt noch niemanden. Sie möchte … [fr] Lina ne connaît encore personne dans la nouvelle ville. Elle voudrait …",
+          "explanation": "Anschluss finden : nouer des contacts, se faire des amis. Attention : den Anschluss verpassen signifie rater sa correspondance (en train) ; eine Stelle kündigen, quitter un emploi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "einen Anschluss verpassen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "schnell Anschluss finden.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "eine neue Stelle kündigen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Der Umzug nach Hamburg war ein … in meinem Leben: Danach war alles anders.“ [fr] Quel mot convient ? « Le déménagement à Hambourg a été un … dans ma vie : ensuite, tout a changé. »",
+          "explanation": "der Wendepunkt : le tournant (wenden : tourner). Après un tournant, tout est différent. der Treffpunkt est le point de rendez-vous, der Zeitpunkt le moment.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Treffpunkt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Zeitpunkt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wendepunkt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Nach langem Überlegen hat Jonas eine Entscheidung …“ [fr] Quel verbe convient ? « Après une longue réflexion, Jonas a … une décision. »",
+          "explanation": "eine Entscheidung treffen : prendre une décision. Le français « prendre » pousse vers genommen, mais l’allemand dit treffen (treffen, traf, hat getroffen).",
+          "options": [
+            {
+              "id": "a",
+              "label": "gemacht",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "getroffen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "genommen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "match",
+          "prompt": "Welches Wort passt zu welchem Satz? Ordnen Sie zu. [fr] Quel mot va avec quelle phrase ? Associez.",
+          "explanation": "das Heimweh (le mal du pays), die Herausforderung (le défi), der Umzug (le déménagement), die Erfahrung (l’expérience : Erfahrungen sammeln).",
+          "pairs": [
+            {
+              "left": "Ich vermisse meine Familie und meine Freunde.",
+              "right": "das Heimweh"
+            },
+            {
+              "left": "Eine neue Sprache, ein neuer Job: Das ist nicht leicht!",
+              "right": "die Herausforderung"
+            },
+            {
+              "left": "Ich packe Kisten und bringe die Möbel in die neue Wohnung.",
+              "right": "der Umzug"
+            },
+            {
+              "left": "In einem Jahr im Ausland habe ich viel gelernt.",
+              "right": "die Erfahrung"
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Welcher Satz passt zu „sich zurechtfinden“? [fr] Quelle phrase illustre « sich zurechtfinden » ?",
+          "explanation": "sich zurechtfinden : se repérer, s’y retrouver dans un lieu nouveau. Connaître le chemin du travail et du supermarché, c’est s’y retrouver. Résilier un bail se dit einen Mietvertrag kündigen.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nach zwei Wochen kenne ich den Weg zur Arbeit und zum Supermarkt.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Nach zwei Wochen habe ich meinen alten Mietvertrag endlich gekündigt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nach zwei Wochen fahre ich jedes Wochenende zu meinen Eltern.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: damals, seitdem. [fr] Complétez avec : damals, seitdem.",
+          "text": "Vor drei Jahren bin ich nach Leipzig gezogen. [[1]] hatte ich keine Arbeit. Dann habe ich eine Stelle gefunden, und [[2]] geht es mir viel besser.",
+          "explanation": "damals : à l’époque, à ce moment du passé (avec un temps du passé). seitdem : depuis (ce moment-là jusqu’à aujourd’hui), avec le présent : seitdem geht es mir besser.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Damals"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "seitdem"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „In der ersten Zeit war alles fremd, aber inzwischen habe ich mich gut …“ [fr] Quel verbe convient ? « Au début, tout m’était étranger, mais entre-temps je me suis bien … »",
+          "explanation": "sich eingewöhnen : s’habituer, s’acclimater à un nouvel environnement. sich anmelden signifie s’inscrire ou déclarer son domicile ; sich verändern, changer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "angemeldet",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "verändert",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "eingewöhnt",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:neuanfang"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b1-x-voc-02",
+      "kind": "exercise",
+      "title": "Dans l’immeuble : lieux, règlement et voisins",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Dans l’immeuble : lieux, règlement et voisins",
+        "description": "Lernen Sie die Wörter für das Leben im Mietshaus. [fr] Apprenez les mots de la vie dans un immeuble locatif.\n\nWORTSCHATZ\n[fr] À retenir\n• die Hausordnung (le règlement intérieur) · die Hausverwaltung (la régie) · der Hausmeister (le gardien)\n• das Treppenhaus (la cage d’escalier) · der Flur (le couloir) · der Hof (la cour) · der Fahrradkeller (le local à vélos)\n• Rücksicht nehmen auf + accusatif (avoir des égards pour) · sich einigen auf + accusatif (se mettre d’accord sur)",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Wo ist das im Haus? Ordnen Sie zu. [fr] Où est-ce dans l’immeuble ? Associez.",
+          "explanation": "das Treppenhaus : la cage d’escalier ; der Fahrradkeller : le local à vélos (au sous-sol) ; der Hof : la cour ; der Flur : le couloir, l’entrée de l’appartement.",
+          "pairs": [
+            {
+              "left": "Hier geht man die Treppe hinauf und hinunter.",
+              "right": "das Treppenhaus"
+            },
+            {
+              "left": "Hier stehen die Fahrräder der Bewohner.",
+              "right": "der Fahrradkeller"
+            },
+            {
+              "left": "Hier spielen die Kinder hinter dem Haus.",
+              "right": "der Hof"
+            },
+            {
+              "left": "Von hier geht man in alle Zimmer der Wohnung.",
+              "right": "der Flur"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer ist im Haus für kleine Reparaturen und die Mülltonnen zuständig? [fr] Qui est responsable des petites réparations et des poubelles dans l’immeuble ?",
+          "explanation": "der Hausmeister (le gardien, le concierge) répare les petites choses et sort les poubelles. Les locataires (die Mieter) et les habitants (die Bewohner) doivent seulement respecter le règlement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Mieter",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "der Hausmeister",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "der Bewohner",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was bedeutet „Ruhezeit“ in der Hausordnung? [fr] Que signifie « Ruhezeit » dans le règlement intérieur ?",
+          "explanation": "die Ruhezeit : les heures de calme, souvent de 22 à 6 heures et à midi. Pendant ce temps, pas de musique forte ni de travaux bruyants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Stunden, in denen man leise sein soll.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Stunden, in denen der Hausmeister Pause hat.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Stunden, in denen man Müll wegbringen darf.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Ergänzen Sie mit der richtigen Form von: abstellen, freihalten, stören. [fr] Complétez avec la bonne forme de : abstellen, freihalten, stören.",
+          "text": "Liebe Bewohner, bitte [[1]] Sie Ihre Fahrräder im Fahrradkeller ab. Das Treppenhaus müssen wir für die Feuerwehr [[2]]. Und denken Sie an die Nachbarn: Laute Musik nach 22 Uhr [[3]] alle.",
+          "explanation": "abstellen (déposer, garer) est séparable : Stellen Sie Ihr Fahrrad ab. freihalten (laisser libre) reste à l’infinitif après müssen. stören (déranger) : le sujet est « laute Musik », donc stört.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "stellen"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "freihalten",
+                "frei halten"
+              ],
+              "size": 12,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "stört"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Ihr Nachbar macht jeden Abend laute Musik. Was sagen Sie höflich? [fr] Votre voisin met de la musique forte tous les soirs. Que dites-vous poliment ?",
+          "explanation": "Rücksicht nehmen (auf + accusatif) : faire attention aux autres, avoir des égards. « Könnten Sie bitte … ? » reste poli. Les deux autres phrases sont des ordres.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie müssen jetzt sofort Ihre Musik leiser machen!",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Hören Sie doch einfach mit dieser Musik auf!",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Könnten Sie bitte abends etwas Rücksicht nehmen?",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was ist ein „Aushang“? [fr] Qu’est-ce qu’un « Aushang » ?",
+          "explanation": "der Aushang : l’avis affiché (aushängen : afficher), par exemple pour annoncer des travaux. Le local à vélos est der Fahrradkeller ; le bail, der Mietvertrag.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ein Zettel mit Informationen im Treppenhaus",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "ein Raum unter dem Haus für Fahrräder",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ein Vertrag zwischen dem Mieter und dem Vermieter",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "match",
+          "prompt": "Was bedeuten die Sätze? Ordnen Sie zu. [fr] Que signifient les phrases ? Associez.",
+          "explanation": "tropfen : goutter ; klemmen : coincer, être bloqué ; der Schimmel : la moisissure. Pour signaler le problème à la régie : Ich möchte einen Schaden melden.",
+          "pairs": [
+            {
+              "left": "Der Wasserhahn tropft.",
+              "right": "Le robinet goutte."
+            },
+            {
+              "left": "Die Tür klemmt.",
+              "right": "La porte coince."
+            },
+            {
+              "left": "Die Heizung ist kaputt.",
+              "right": "Le chauffage est en panne."
+            },
+            {
+              "left": "Im Bad ist Schimmel.",
+              "right": "Il y a de la moisissure dans la salle de bains."
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Wer kümmert sich um den Mietvertrag, die Nebenkosten und große Reparaturen? [fr] Qui s’occupe du bail, des charges et des grosses réparations ?",
+          "explanation": "die Hausverwaltung (la régie, le gestionnaire) gère l’immeuble pour le propriétaire : contrats, charges, grosses réparations. Le Hausmeister fait les petites réparations sur place.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Hausmeister",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die Hausverwaltung",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "der Bewohner",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie die Präposition. [fr] Complétez avec la préposition.",
+          "text": "Wir haben uns endlich [[1]] einen Putzplan für das Treppenhaus geeinigt.",
+          "explanation": "sich einigen auf + accusatif : se mettre d’accord sur. Wir haben uns auf einen Plan geeinigt. der Putzplan : le planning de ménage.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "auf"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „In der … steht, dass man im Hof nicht grillen darf.“ [fr] Quel mot convient ? « Dans le …, il est écrit qu’on n’a pas le droit de faire des grillades dans la cour. »",
+          "explanation": "die Hausordnung (le règlement intérieur) est le document qui fixe les règles : heures de calme, poubelles, cour. La Hausverwaltung est la régie qui le fait respecter.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Hausverwaltung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mülltrennung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Hausordnung",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b1-x-voc-03",
+      "kind": "exercise",
+      "title": "Santé : chez le médecin et à la pharmacie",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Santé : chez le médecin et à la pharmacie",
+        "description": "Lernen Sie die Wörter für den Arztbesuch und die Apotheke. [fr] Apprenez les mots de la consultation et de la pharmacie.\n\nWORTSCHATZ\n[fr] À retenir\n• das Rezept (l’ordonnance) · die Überweisung (la lettre pour un spécialiste) · die Krankschreibung (l’arrêt de travail)\n• sich krankmelden (se déclarer malade) · ein Medikament einnehmen (prendre un médicament)\n• die Beschwerden (les troubles, les symptômes) · die Nebenwirkung (l’effet secondaire)",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Welches Dokument ist das? Ordnen Sie zu. [fr] De quel document s’agit-il ? Associez.",
+          "explanation": "die Überweisung : le courrier pour consulter un spécialiste (der Facharzt) ; das Rezept : l’ordonnance ; die Krankschreibung : l’arrêt de travail ; die Versichertenkarte : la carte d’assurance maladie.",
+          "pairs": [
+            {
+              "left": "die Überweisung",
+              "right": "Damit geht man zu einem Facharzt."
+            },
+            {
+              "left": "das Rezept",
+              "right": "Damit bekommt man ein Medikament in der Apotheke."
+            },
+            {
+              "left": "die Krankschreibung",
+              "right": "Die bekommt der Arbeitgeber, wenn man krank ist."
+            },
+            {
+              "left": "die Versichertenkarte",
+              "right": "Die zeigt man am Empfang der Praxis."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was bedeutet „nüchtern“? „Kommen Sie morgen nüchtern zur Blutabnahme.“ [fr] Que signifie « nüchtern » dans la phrase « Kommen Sie morgen nüchtern zur Blutabnahme » ?",
+          "explanation": "nüchtern : à jeun, sans avoir mangé, par exemple pour une prise de sang (die Blutabnahme). Le mot signifie aussi « sobre », qui n’a pas bu d’alcool.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ohne vorher etwas zu essen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "mit der Versichertenkarte",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "pünktlich und ohne Termin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie mit der richtigen Form von: verschreiben, einnehmen, sich schonen. [fr] Complétez avec la bonne forme de : verschreiben, einnehmen, sich schonen.",
+          "text": "Die Ärztin hat mir ein Medikament [[1]]. Ich soll es dreimal am Tag nach dem Essen [[2]] und mich ein paar Tage [[3]].",
+          "explanation": "verschreiben (prescrire), participe passé verschrieben ; einnehmen (prendre un médicament) et sich schonen (se ménager) restent à l’infinitif après soll.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "verschrieben"
+              ],
+              "size": 13,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "einnehmen"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "schonen"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Lesen Sie vor der Einnahme die Packungsbeilage. Dort stehen auch mögliche …“ [fr] Quel mot convient ? « Avant de prendre le médicament, lisez la notice. Elle indique aussi les … possibles. »",
+          "explanation": "die Nebenwirkung : l’effet secondaire (neben : à côté). die Packungsbeilage est la notice. Les Beschwerden sont les troubles du patient, pas ceux du médicament.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Untersuchungen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nebenwirkungen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Beschwerden",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Tim hat Fieber und kann zwei Tage nicht arbeiten. Was muss er morgens tun? [fr] Tim a de la fièvre et ne peut pas travailler pendant deux jours. Que doit-il faire le matin ?",
+          "explanation": "sich krankmelden : se déclarer malade auprès de son employeur, dès le premier jour. Ensuite, le médecin établit une Krankschreibung. sich bewerben, c’est poser sa candidature.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er muss sich beim Arbeitgeber entschuldigen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er muss sich beim Arbeitgeber bewerben.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er muss sich beim Arbeitgeber krankmelden.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Was bedeutet das? Ordnen Sie zu. [fr] Que signifient ces mots ? Associez.",
+          "explanation": "Die Grippe ist ansteckend. Nach der Krankheit muss ich mich erholen. Zur Vorsorge geht man einmal im Jahr zum Arzt. Die Sprechstunde ist von 8 bis 12 Uhr. Er hustet seit drei Tagen.",
+          "pairs": [
+            {
+              "left": "ansteckend",
+              "right": "contagieux"
+            },
+            {
+              "left": "sich erholen",
+              "right": "se rétablir"
+            },
+            {
+              "left": "die Vorsorge",
+              "right": "la prévention"
+            },
+            {
+              "left": "die Sprechstunde",
+              "right": "les heures de consultation"
+            },
+            {
+              "left": "husten",
+              "right": "tousser"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Welcher Rat passt zu einer starken Erkältung? [fr] Quel conseil convient pour un gros rhume ?",
+          "explanation": "Avec un rhume (die Erkältung), on conseille de boire et de se reposer (sich ausruhen). Le sport intense et les fêtes fatiguent le système immunitaire (das Immunsystem).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Du solltest jeden Tag zwei Stunden joggen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Du solltest viel trinken und dich ausruhen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Du solltest heute Abend lange feiern gehen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Bilden Sie das Nomen aus dem Verb. [fr] Formez le nom à partir du verbe.",
+          "text": "sich bewegen → die [[1]] · sich ernähren → die [[2]] · sich erkälten → die [[3]]",
+          "explanation": "Le suffixe -ung forme des noms féminins : die Bewegung (l’activité physique), die Ernährung (l’alimentation), die Erkältung (le rhume). Gesunde Ernährung und viel Bewegung stärken das Immunsystem.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Bewegung"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Ernährung"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Erkältung"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Die Ärztin fragt: „Was fehlt Ihnen? Welche … haben Sie?“ – „Kopfschmerzen und Husten.“ Welches Wort passt? [fr] La médecin demande : « Qu’est-ce qui ne va pas ? Quels … avez-vous ? » – « Des maux de tête et de la toux. » Quel mot convient ?",
+          "explanation": "die Beschwerden (pluriel) : les troubles, les symptômes. « Was fehlt Ihnen? » : qu’est-ce qui ne va pas ? Au singulier, die Beschwerde signifie aussi « la plainte, la réclamation ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sprechstunden",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Krankschreibungen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Beschwerden",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Was ist eine Vorsorgeuntersuchung? [fr] Qu’est-ce qu’une « Vorsorgeuntersuchung » ?",
+          "explanation": "die Vorsorgeuntersuchung : l’examen de prévention, de dépistage. On le fait sans être malade, pour découvrir tôt un problème (vorsorgen : prévenir).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man lässt sich untersuchen, obwohl man nicht krank ist.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Man bekommt ein Rezept für ein starkes Medikament.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man meldet sich beim Arbeitgeber krank.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b1-x-voc-04",
+      "kind": "exercise",
+      "title": "Emploi : annonce, candidature, entretien",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Emploi : annonce, candidature, entretien",
+        "description": "Lernen Sie die Wörter für die Stellensuche. [fr] Apprenez les mots de la recherche d’emploi.\n\nWORTSCHATZ\n[fr] À retenir\n• die Stellenanzeige (l’offre d’emploi) · die Bewerbung (la candidature) · der Lebenslauf (le CV)\n• sich bewerben um + accusatif (die Stelle) · sich bewerben als (Verkäufer)\n• Erfahrung sammeln (acquérir de l’expérience) · einen Termin vereinbaren (convenir d’un rendez-vous)",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Was bedeutet das? Ordnen Sie zu. [fr] Que signifient ces mots ? Associez.",
+          "explanation": "Pour une candidature (die Bewerbung), on envoie le Lebenslauf et les Zeugnisse. Après l’entretien (das Vorstellungsgespräch), on parle du salaire (das Gehalt) et de la période d’essai (die Probezeit).",
+          "pairs": [
+            {
+              "left": "der Lebenslauf",
+              "right": "le CV"
+            },
+            {
+              "left": "das Zeugnis",
+              "right": "le certificat de travail"
+            },
+            {
+              "left": "das Gehalt",
+              "right": "le salaire"
+            },
+            {
+              "left": "die Probezeit",
+              "right": "la période d’essai"
+            },
+            {
+              "left": "das Vorstellungsgespräch",
+              "right": "l’entretien d’embauche"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was bedeutet „in Teilzeit arbeiten“? [fr] Que signifie « in Teilzeit arbeiten » ?",
+          "explanation": "in Teilzeit : à temps partiel (par exemple 20 heures par semaine) ; in Vollzeit : à temps plein. Un emploi limité dans le temps est befristet (à durée déterminée).",
+          "options": [
+            {
+              "id": "a",
+              "label": "weniger Stunden arbeiten als üblich",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "nur am Wochenende und nachts arbeiten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "für kurze Zeit in einer Firma arbeiten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "In der Anzeige steht: „Sie sind belastbar.“ Was bedeutet das? [fr] L’annonce dit : « Sie sind belastbar. » Qu’est-ce que cela signifie ?",
+          "explanation": "belastbar : résistant au stress, capable de supporter une forte charge de travail. Être toujours ponctuel et sérieux se dit zuverlässig.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie können schwere Kisten tragen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie arbeiten auch unter Stress gut.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie sind immer pünktlich und genau.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Ergänzen Sie die Präpositionen. [fr] Complétez avec les prépositions.",
+          "text": "Ich bewerbe mich [[1]] die Stelle als Lagerist und bereite mich gerade [[2]] das Vorstellungsgespräch vor.",
+          "explanation": "sich bewerben um + accusatif (die Stelle), ou als + métier (der Lagerist : le magasinier). sich vorbereiten auf + accusatif : se préparer à.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "um"
+              ],
+              "size": 3,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "auf"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Im Praktikum möchte ich vor allem Erfahrung …“ [fr] Quel verbe convient ? « Pendant le stage, je voudrais surtout … de l’expérience. »",
+          "explanation": "Erfahrung sammeln : acquérir de l’expérience (sammeln : rassembler, collectionner). On dit eine Entscheidung treffen et eine Prüfung bestehen.",
+          "options": [
+            {
+              "id": "a",
+              "label": "treffen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "bestehen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sammeln",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was passiert in der Einarbeitung? [fr] Que se passe-t-il pendant la « Einarbeitung » ?",
+          "explanation": "die Einarbeitung : la période de formation au poste (sich einarbeiten). Elle commence après la signature du contrat, souvent pendant la période d’essai.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man lernt die Aufgaben am neuen Arbeitsplatz kennen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Firma schreibt eine Stellenanzeige in die Zeitung.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Der Chef und die Bewerberin sprechen über das Gehalt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "match",
+          "prompt": "Welche Eigenschaft passt? Ordnen Sie zu. [fr] Quelle qualité convient ? Associez.",
+          "explanation": "Qualités fréquentes dans les annonces : zuverlässig (fiable), teamfähig (qui sait travailler en équipe), kreativ (créatif), belastbar (résistant au stress).",
+          "pairs": [
+            {
+              "left": "Er kommt nie zu spät und hält immer sein Wort.",
+              "right": "zuverlässig"
+            },
+            {
+              "left": "Sie arbeitet gern mit anderen zusammen.",
+              "right": "teamfähig"
+            },
+            {
+              "left": "Er hat viele Ideen und findet neue Lösungen.",
+              "right": "kreativ"
+            },
+            {
+              "left": "Sie bleibt auch bei viel Arbeit ruhig.",
+              "right": "belastbar"
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Sie haben morgen ein Vorstellungsgespräch, sind aber krank. Was schreiben Sie? [fr] Vous avez un entretien d’embauche demain, mais vous êtes malade. Qu’écrivez-vous ?",
+          "explanation": "einen Termin vereinbaren : convenir d’un rendez-vous ; avec « Könnten wir bitte … ? », la demande est polie. « Bis bald, liebe Grüße » est trop familier ; la troisième phrase retire la candidature.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ich kann morgen nicht. Bis bald, liebe Grüße!",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Könnten wir bitte einen neuen Termin vereinbaren?",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ich habe leider keine Zeit mehr für diese Stelle.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Arbeitgeber, Gehalt, Kenntnisse. [fr] Complétez avec : Arbeitgeber, Gehalt, Kenntnisse.",
+          "text": "Für diese Stelle brauchen Sie gute [[1]] in Englisch. Ihr [[2]] bietet Ihnen ein gutes [[3]] und flexible Arbeitszeiten.",
+          "explanation": "die Kenntnisse (pluriel) : les connaissances ; der Arbeitgeber : l’employeur (der Arbeitnehmer : le salarié) ; das Gehalt : le salaire.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Kenntnisse"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Arbeitgeber"
+              ],
+              "size": 12,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Gehalt"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Sagen Sie uns bitte bis Freitag …, ob Sie die Stelle annehmen.“ [fr] Quel mot convient ? « Dites-nous d’ici vendredi si vous acceptez le poste. »",
+          "explanation": "jemandem Bescheid sagen (ou geben) : prévenir quelqu’un, lui donner une réponse. On dit Auskunft geben (renseigner), pas Auskunft sagen.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Auskunft",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Meinung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bescheid",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b1-x-voc-05",
+      "kind": "exercise",
+      "title": "Formation : cours, inscription, certificat",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Formation : cours, inscription, certificat",
+        "description": "Lernen Sie die Wörter für Kurse und Weiterbildung. [fr] Apprenez les mots des cours et de la formation continue.\n\nWORTSCHATZ\n[fr] À retenir\n• die Weiterbildung (la formation continue) · die Kursgebühr (les frais d’inscription) · die Anmeldefrist (le délai d’inscription)\n• eine Prüfung bestehen (réussir un examen) · ein Ziel erreichen (atteindre un objectif) · Fortschritte machen (progresser)\n• das Zertifikat (avec examen) · die Teilnahmebestätigung (l’attestation de participation)",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Was bedeuten die Wörter? Ordnen Sie zu. [fr] Que signifient les mots ? Associez.",
+          "explanation": "die Kursgebühr : les frais de cours ; die Anmeldefrist : le délai d’inscription ; die Ermäßigung : la réduction ; der Bildungsurlaub : le congé de formation, payé par l’employeur.",
+          "pairs": [
+            {
+              "left": "die Kursgebühr",
+              "right": "das Geld, das ein Kurs kostet"
+            },
+            {
+              "left": "die Anmeldefrist",
+              "right": "die Zeit, in der man sich anmelden kann"
+            },
+            {
+              "left": "die Ermäßigung",
+              "right": "ein günstigerer Preis, zum Beispiel für Studenten"
+            },
+            {
+              "left": "der Bildungsurlaub",
+              "right": "freie Tage für eine Weiterbildung"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was ist ein Präsenzkurs? [fr] Qu’est-ce qu’un « Präsenzkurs » ?",
+          "explanation": "der Präsenzkurs : le cours en présentiel, dans une salle (die Präsenz : la présence). Son contraire est der Onlinekurs. Un cours gratuit est kostenlos.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ein Kurs, bei dem alle im selben Raum sind",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "ein Kurs, den man am Computer zu Hause macht",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ein Kurs, für den man nichts bezahlen muss",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie das Partizip II von: bestehen, erreichen, machen. [fr] Complétez avec le participe passé de : bestehen, erreichen, machen.",
+          "text": "Nach sechs Monaten hat Amira große Fortschritte [[1]]. Im Juni hat sie die B1-Prüfung [[2]] und so ihr Ziel [[3]].",
+          "explanation": "Fortschritte machen (progresser), eine Prüfung bestehen (réussir un examen : bestanden), ein Ziel erreichen (atteindre un objectif). « Passer un examen » se dit eine Prüfung machen.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "gemacht"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "bestanden"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "erreicht"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "„Ich habe mir für das neue Jahr vorgenommen, jeden Tag zu lesen.“ Was bedeutet „sich vornehmen“? [fr] Que signifie « sich vornehmen » dans cette phrase ?",
+          "explanation": "sich etwas vornehmen : prendre une résolution, se fixer un objectif. vorlesen signifie lire à voix haute pour quelqu’un.",
+          "options": [
+            {
+              "id": "a",
+              "label": "etwas schnell vergessen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "etwas fest planen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "etwas laut vorlesen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Gute Englischkenntnisse sind eine … für diesen Kurs.“ [fr] Quel mot convient ? « De bonnes connaissances en anglais sont une … pour ce cours. »",
+          "explanation": "die Voraussetzung : la condition préalable, le prérequis. die Ermäßigung est la réduction de prix ; die Bestätigung, la confirmation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ermäßigung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Bestätigung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Voraussetzung",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Welches Verb passt zu welchem Nomen? Ordnen Sie zu. [fr] Quel verbe va avec quel nom ? Associez.",
+          "explanation": "sich für einen Kurs anmelden (s’inscrire à) ; an + datif teilnehmen (participer à) ; eine Anzahlung leisten (verser un acompte) ; einen Antrag stellen (déposer une demande).",
+          "pairs": [
+            {
+              "left": "sich für einen Kurs",
+              "right": "anmelden"
+            },
+            {
+              "left": "an einer Lerngruppe",
+              "right": "teilnehmen"
+            },
+            {
+              "left": "eine Anzahlung",
+              "right": "leisten"
+            },
+            {
+              "left": "einen Antrag auf Bildungsurlaub",
+              "right": "stellen"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Im Prospekt steht: „Das Lehrbuch ist im Preis enthalten.“ Was bedeutet das? [fr] La brochure dit : « Das Lehrbuch ist im Preis enthalten. » Qu’est-ce que cela signifie ?",
+          "explanation": "im Preis enthalten sein : être compris dans le prix. Le manuel (das Lehrbuch) ne coûte rien de plus. Son contraire : Das Buch kostet extra.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man muss das Buch nicht extra bezahlen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Man muss das Buch vor dem Kurs kaufen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man bekommt das Buch erst nach dem Kurs.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: kostenlos, regelmäßig. [fr] Complétez avec : kostenlos, regelmäßig.",
+          "text": "Die Lerngruppe in der Bibliothek ist [[1]], man muss nichts bezahlen. Wir treffen uns [[2]], jeden Dienstag um 18 Uhr.",
+          "explanation": "kostenlos : gratuit (die Kosten : les frais, -los : sans). regelmäßig : régulièrement, à intervalles fixes (die Regel : la règle).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "kostenlos"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "regelmäßig"
+              ],
+              "size": 11,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Was bekommt man am Ende eines Kurses ohne Prüfung? [fr] Que reçoit-on à la fin d’un cours sans examen ?",
+          "explanation": "die Teilnahmebestätigung : l’attestation de participation, sans note. Avec un examen réussi, on reçoit un Zertifikat. La Anmeldebestätigung confirme l’inscription, au début.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine Anmeldebestätigung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "eine Teilnahmebestätigung",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "eine Anzahlung",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Bildung hört nach der Schule nicht auf: Man spricht von … Lernen.“ [fr] Quel mot convient ? « La formation ne s’arrête pas après l’école : on parle d’apprentissage tout au long de la vie. »",
+          "explanation": "das lebenslange Lernen : la formation tout au long de la vie. Après von, datif sans article : von lebenslangem Lernen (terminaison -em).",
+          "options": [
+            {
+              "id": "a",
+              "label": "regelmäßigem",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "kostenlosem",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "lebenslangem",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lernen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-voc-06",
+      "kind": "exercise",
+      "title": "Transports : retards, suppressions, correspondances",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Transports : retards, suppressions, correspondances",
+        "description": "Lernen Sie die Wörter für Probleme unterwegs. [fr] Apprenez les mots des imprévus en voyage.\n\nWORTSCHATZ\n[fr] À retenir\n• die Verspätung (le retard) · ausfallen (être supprimé) · den Anschluss verpassen (rater la correspondance)\n• der Ersatzbus (le bus de remplacement) · die Durchsage (l’annonce) · der Bahnsteig (le quai)\n• wegen einer Störung (à cause d’une panne) : wegen + génitif",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Was bedeutet das? Ordnen Sie zu. [fr] Que signifient ces mots ? Associez.",
+          "explanation": "Achtung, eine Durchsage! Der Zug fährt heute von Bahnsteig 4. Wegen einer Baustelle auf der Strecke nimmt der Bus einen Umweg.",
+          "pairs": [
+            {
+              "left": "die Durchsage",
+              "right": "l’annonce au haut-parleur"
+            },
+            {
+              "left": "der Bahnsteig",
+              "right": "le quai"
+            },
+            {
+              "left": "der Umweg",
+              "right": "le détour"
+            },
+            {
+              "left": "die Strecke",
+              "right": "le trajet, la ligne"
+            },
+            {
+              "left": "die Baustelle",
+              "right": "le chantier"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Durchsage: „Der Zug nach Kassel fällt heute aus.“ Was bedeutet das? [fr] Annonce : « Der Zug nach Kassel fällt heute aus. » Qu’est-ce que cela signifie ?",
+          "explanation": "ausfallen : être supprimé, ne pas avoir lieu (der Ausfall). Un retard se dit die Verspätung : Der Zug hat Verspätung, er kommt später an.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Der Zug fährt heute nicht.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Der Zug kommt später an.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Der Zug hält heute nicht in Kassel.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Anschluss, umsteigen, Verspätung. [fr] Complétez avec : Anschluss, umsteigen, Verspätung.",
+          "text": "Mein Zug hatte zwanzig Minuten [[1]]. Deshalb habe ich in Fulda den [[2]] verpasst und musste zweimal [[3]].",
+          "explanation": "Verspätung haben (avoir du retard) ; den Anschluss verpassen (rater la correspondance) ; umsteigen (changer de train), à l’infinitif après musste.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Verspätung"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Anschluss"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "umsteigen"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was ist ein Pendler? [fr] Qu’est-ce qu’un « Pendler » ?",
+          "explanation": "der Pendler, die Pendlerin : personne qui fait chaque jour la navette entre son domicile et son travail (pendeln). Le contrôleur s’appelle der Zugbegleiter.",
+          "options": [
+            {
+              "id": "a",
+              "label": "jemand, der oft im Stau steht und deshalb zu spät zur Arbeit kommt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "jemand, der täglich zwischen Wohnort und Arbeitsort fährt",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "jemand, der im Zug die Fahrkarten kontrolliert",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Wegen Bauarbeiten fahren zwischen Erfurt und Gotha keine Züge. Bitte nehmen Sie den …“ [fr] Quel mot convient ? « En raison de travaux, aucun train ne circule entre Erfurt et Gotha. Veuillez prendre le … »",
+          "explanation": "der Ersatzbus : le bus de remplacement, pendant les travaux (der Schienenersatzverkehr). Comme aucun train ne circule, il n’y a pas de correspondance (Anschluss) à prendre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bahnsteig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anschluss",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ersatzbus",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Was passt zusammen? Ordnen Sie zu. [fr] Qu’est-ce qui va ensemble ? Associez.",
+          "explanation": "wegen + génitif : wegen einer Störung (à cause d’une panne). der Stau : l’embouteillage. die Monatskarte : l’abonnement mensuel. Les droits des voyageurs (die Fahrgastrechte) prévoient un remboursement partiel après une heure de retard.",
+          "pairs": [
+            {
+              "left": "Wegen einer Störung",
+              "right": "fallen heute viele Züge aus."
+            },
+            {
+              "left": "Auf der Autobahn",
+              "right": "gibt es jeden Morgen Stau."
+            },
+            {
+              "left": "Mit einer Monatskarte",
+              "right": "fährt man günstiger."
+            },
+            {
+              "left": "Bei mehr als einer Stunde Verspätung",
+              "right": "bekommt man Geld zurück."
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "„Die Monatskarte gilt auch für die S-Bahn.“ Was bedeutet das? [fr] « Die Monatskarte gilt auch für die S-Bahn. » Qu’est-ce que cela signifie ?",
+          "explanation": "gelten (gilt, galt, hat gegolten) : être valable. Das Ticket gilt bis Mitternacht. L’adjectif correspondant est gültig.",
+          "options": [
+            {
+              "id": "a",
+              "label": "In der S-Bahn ist sie teurer als sonst.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "In der S-Bahn kann man sie nur am Wochenende nutzen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man kann sie auch in der S-Bahn benutzen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Sie fahren mit zwei Kollegen jeden Tag in einem Auto zur Arbeit. Das ist eine … [fr] Vous allez au travail tous les jours dans une seule voiture avec deux collègues. C’est un …",
+          "explanation": "die Fahrgemeinschaft : le covoiturage, plusieurs personnes partagent une voiture. die Verbindung est une liaison, un itinéraire en train.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Fahrgemeinschaft",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Monatskarte",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Verbindung",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: knapp, rechtzeitig. [fr] Complétez avec : knapp, rechtzeitig.",
+          "text": "Der Ersatzbus braucht 40 Minuten. Das wird [[1]], aber vielleicht kommen wir noch [[2]] zum Konzert.",
+          "explanation": "knapp : juste (il reste peu de temps). Das wird knapp ! : ça va être juste ! rechtzeitig : à temps.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "knapp"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "rechtzeitig"
+              ],
+              "size": 12,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Ihr Zug hatte zwei Stunden Verspätung. Was können Sie tun? [fr] Votre train avait deux heures de retard. Que pouvez-vous faire ?",
+          "explanation": "einen Antrag stellen : faire une demande officielle, ici auf Erstattung (de remboursement). C’est un des droits des voyageurs (die Fahrgastrechte).",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine neue Monatskarte für die S-Bahn kaufen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "einen Antrag auf Erstattung stellen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "eine Durchsage am Bahnsteig machen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:unterwegs",
+          "gram:genitiv-praepositionen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-voc-07",
+      "kind": "exercise",
+      "title": "Achats : réclamer, échanger, se faire rembourser",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Achats : réclamer, échanger, se faire rembourser",
+        "description": "Lernen Sie die Wörter für Reklamationen. [fr] Apprenez les mots des réclamations.\n\nWORTSCHATZ\n[fr] À retenir\n• reklamieren (faire une réclamation) · umtauschen (échanger) · erstatten (rembourser)\n• der Kassenbon (le ticket de caisse) · die Garantie (la garantie) · der Gutschein (le bon d’achat)\n• etwas reparieren lassen : faire réparer quelque chose par quelqu’un",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Was bedeutet das? Ordnen Sie zu. [fr] Que signifient ces mots ? Associez.",
+          "explanation": "Ohne Kassenbon ist kein Umtausch möglich. Die Lieferung kommt in drei Tagen, die Versandkosten übernehmen wir. Statt Geld bekommen Sie einen Gutschein.",
+          "pairs": [
+            {
+              "left": "der Kassenbon",
+              "right": "le ticket de caisse"
+            },
+            {
+              "left": "der Gutschein",
+              "right": "le bon d’achat"
+            },
+            {
+              "left": "die Versandkosten",
+              "right": "les frais de port"
+            },
+            {
+              "left": "der Umtausch",
+              "right": "l’échange"
+            },
+            {
+              "left": "die Lieferung",
+              "right": "la livraison"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Ihr Wasserkocher ist nach einer Woche kaputtgegangen. Was sagen Sie im Geschäft? [fr] Votre bouilloire est tombée en panne au bout d’une semaine. Que dites-vous au magasin ?",
+          "explanation": "reklamieren : faire une réclamation pour un produit défectueux (die Reklamation). bestellen signifie commander ; verschenken, offrir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ich möchte das Gerät bestellen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ich möchte das Gerät verschenken.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ich möchte das Gerät reklamieren.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: erstatten, umtauschen, zurückschicken. [fr] Complétez avec : erstatten, umtauschen, zurückschicken.",
+          "text": "Die Jacke ist zu klein. Ich möchte sie gegen Größe L [[1]]. Wenn das nicht geht, möchte ich sie [[2]], und der Händler soll mir den Kaufpreis [[3]].",
+          "explanation": "etwas gegen etwas umtauschen : échanger contre ; zurückschicken : renvoyer (par la poste) ; den Kaufpreis erstatten : rembourser le prix d’achat (die Rückerstattung).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "umtauschen"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "zurückschicken",
+                "zurückgeben"
+              ],
+              "size": 15,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "erstatten"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Der Online-Shop schreibt: „Die Versandkosten übernehmen wir.“ Was bedeutet das? [fr] La boutique en ligne écrit : « Die Versandkosten übernehmen wir. » Qu’est-ce que cela signifie ?",
+          "explanation": "übernehmen : prendre en charge. Les frais d’envoi (die Versandkosten) sont payés par l’entreprise, pas par le client.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Firma bezahlt den Versand.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie bezahlen den Versand selbst.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Der Versand dauert etwas länger.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Auf das Gerät haben Sie zwei Jahre …“ [fr] Quel mot convient ? « Cet appareil a deux ans de … »",
+          "explanation": "die Garantie : la garantie. Pendant la garantie (ou la Gewährleistung légale de deux ans), le vendeur répare ou remplace un produit défectueux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Rechnung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Garantie",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Lieferung",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Was ist das Problem? Ordnen Sie zu. [fr] Quel est le problème ? Associez.",
+          "explanation": "beschädigt : endommagé (der Kratzer : la rayure) ; fehlen : manquer ; defekt : en panne, qui ne fonctionne plus ; die Rechnung : la facture.",
+          "pairs": [
+            {
+              "left": "Der Karton ist nass, und die Lampe hat Kratzer.",
+              "right": "Die Ware ist beschädigt."
+            },
+            {
+              "left": "Im Paket sind fünf statt sechs Gläser.",
+              "right": "Ein Teil fehlt."
+            },
+            {
+              "left": "Der Drucker druckt seit gestern nichts mehr.",
+              "right": "Das Gerät ist defekt."
+            },
+            {
+              "left": "Ich habe 89 Euro statt 69 Euro bezahlt.",
+              "right": "Die Rechnung ist falsch."
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Ergänzen Sie die Präposition. [fr] Complétez avec la préposition.",
+          "text": "Ich bin [[1]] der Reparatur sehr zufrieden.",
+          "explanation": "zufrieden sein mit + datif : être satisfait de. Le français « de » fait penser à von, mais on dit mit : Ich bin mit der Reparatur zufrieden.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "mit"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Der Kundenservice schreibt: „Bitte drucken Sie das Rücksendeetikett aus.“ Was macht man damit? [fr] Le service client écrit : « Bitte drucken Sie das Rücksendeetikett aus. » Qu’en fait-on ?",
+          "explanation": "das Rücksendeetikett : l’étiquette de retour, à coller (kleben) sur le colis renvoyé. Ce qui sert à payer au magasin est un Gutschein.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man klebt es auf das Paket.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Man bezahlt damit im Geschäft.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man zeigt es an der Kasse.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Der Händler sagt: „Wir lassen das Handy in unserer Werkstatt prüfen.“ Wer prüft das Handy? [fr] Le vendeur dit : « Wir lassen das Handy in unserer Werkstatt prüfen. » Qui vérifie le téléphone ?",
+          "explanation": "etwas machen lassen : faire faire quelque chose par quelqu’un d’autre. Ce n’est pas le vendeur qui vérifie le téléphone, mais un technicien de l’atelier (die Werkstatt).",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Kunde selbst",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ein Techniker der Werkstatt",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "die Verkäuferin im Laden",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Wir können Ihnen das Geld nicht zurückgeben, aber wir bieten Ihnen einen … über 50 Euro an.“ [fr] Quel mot convient ? « Nous ne pouvons pas vous rendre l’argent, mais nous vous proposons un … de 50 euros. »",
+          "explanation": "der Gutschein : le bon d’achat, à utiliser dans le magasin. der Kassenbon est le ticket de caisse ; der Mangel, le défaut d’un produit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kassenbon",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mangel",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Gutschein",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:konsum",
+          "gram:lassen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-voc-08",
+      "kind": "exercise",
+      "title": "Relations : sentiments et verbes pronominaux",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Relations : sentiments et verbes pronominaux",
+        "description": "Lernen Sie Wörter für Gefühle und Beziehungen. [fr] Apprenez les mots des sentiments et des relations.\n\nWORTSCHATZ\n[fr] À retenir\n• sich streiten (se disputer) · sich versöhnen (se réconcilier) · sich entschuldigen bei (s’excuser auprès de)\n• sich verlassen auf + accusatif (compter sur) ≠ jemanden verlassen (quitter quelqu’un)\n• enttäuscht (déçu) · erleichtert (soulagé) · stolz (fier) · eifersüchtig (jaloux)",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Wie fühlt sich die Person? Ordnen Sie zu. [fr] Comment la personne se sent-elle ? Associez.",
+          "explanation": "erleichtert : soulagé (une peur disparaît) ; enttäuscht : déçu ; stolz : fier (de quelqu’un) ; eifersüchtig : jaloux.",
+          "pairs": [
+            {
+              "left": "Der Arzt sagt: „Es ist nichts Schlimmes.“",
+              "right": "erleichtert"
+            },
+            {
+              "left": "Mein bester Freund hat meinen Geburtstag vergessen.",
+              "right": "enttäuscht"
+            },
+            {
+              "left": "Meine Tochter hat heute ihr erstes Konzert gegeben.",
+              "right": "stolz"
+            },
+            {
+              "left": "Mein Freund tanzt den ganzen Abend mit einer anderen Frau.",
+              "right": "eifersüchtig"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "fill",
+          "prompt": "Ergänzen Sie das Reflexivpronomen. [fr] Complétez avec le pronom réfléchi.",
+          "text": "Gestern haben Tom und ich [[1]] gestritten. Heute habe ich [[2]] bei ihm entschuldigt. Er hat [[3]] sehr darüber gefreut.",
+          "explanation": "Tom und ich = wir → uns ; ich → mich ; er → sich. sich streiten (se disputer), sich entschuldigen bei (s’excuser auprès de), sich freuen über (se réjouir de).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "uns"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "mich"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "sich"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was bedeutet „sich auf jemanden verlassen“? [fr] Que signifie « sich auf jemanden verlassen » ?",
+          "explanation": "sich auf jemanden verlassen : compter sur quelqu’un, lui faire confiance. Sans « sich … auf », jemanden verlassen signifie quitter quelqu’un.",
+          "options": [
+            {
+              "id": "a",
+              "label": "jemandem vertrauen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "jemanden allein lassen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sich von jemandem trennen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Kannst du dich am Wochenende um meine Katze …?“ [fr] Quel verbe convient ? « Tu peux t’… de mon chat ce week-end ? »",
+          "explanation": "sich kümmern um + accusatif : s’occuper de. sich melden (donner des nouvelles) et sich ärgern über (s’énerver contre) ne se construisent pas avec um.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ärgern",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "kümmern",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "melden",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "match",
+          "prompt": "Welche Präposition passt? Ordnen Sie zu. [fr] Quelle préposition convient ? Associez.",
+          "explanation": "sich bedanken für (remercier pour), sich ärgern über (s’énerver de), Angst haben vor + datif (avoir peur de), sich verabreden mit (prendre rendez-vous avec).",
+          "pairs": [
+            {
+              "left": "sich bedanken",
+              "right": "für"
+            },
+            {
+              "left": "sich ärgern",
+              "right": "über"
+            },
+            {
+              "left": "Angst haben",
+              "right": "vor"
+            },
+            {
+              "left": "sich verabreden",
+              "right": "mit"
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Lena ist nachtragend. Was bedeutet das? [fr] Lena est « nachtragend ». Qu’est-ce que cela signifie ?",
+          "explanation": "nachtragend : rancunier, qui garde longtemps rancune. Le verbe tragen (porter) ne doit pas tromper.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hört anderen immer gut zu.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie trägt gern die Sachen von anderen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie vergisst einen Streit lange nicht.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Ihre Freundin erzählt von einem Problem. Sie hören zu und sagen: „Das kann ich gut …“ [fr] Votre amie vous parle d’un problème. Vous l’écoutez et dites : « Je … très bien. »",
+          "explanation": "Das kann ich gut nachvollziehen : je comprends très bien (ce que tu ressens). wiedergutmachen signifie réparer une faute ; vorschlagen, proposer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "nachvollziehen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "wiedergutmachen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "vorschlagen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Missverständnis, Vertrauen, Vorwürfe. [fr] Complétez avec : Missverständnis, Vertrauen, Vorwürfe.",
+          "text": "Es war nur ein [[1]]: Ich hatte deine Nachricht falsch verstanden. Ich will dir keine [[2]] mehr machen, denn [[3]] ist für mich das Wichtigste in einer Freundschaft.",
+          "explanation": "das Missverständnis : le malentendu (missverstehen) ; jemandem Vorwürfe machen : faire des reproches à quelqu’un ; das Vertrauen : la confiance.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Missverständnis"
+              ],
+              "size": 16,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Vorwürfe"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Vertrauen"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Sie haben einen Fehler gemacht. Welcher Satz ist eine Entschuldigung? [fr] Vous avez fait une erreur. Quelle phrase est une excuse ?",
+          "explanation": "« Das war nicht so gemeint » (ce n’était pas mon intention) et « Es tut mir leid » servent à s’excuser. « Kopf hoch! » encourage ; « Das ist ja toll! » félicite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das ist ja toll! Ich freue mich so für dich.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das war nicht so gemeint. Es tut mir leid.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Kopf hoch! Das wird schon wieder gut.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Nach dem Streit haben wir lange geredet und uns am Ende …: Jetzt sind wir wieder Freunde.“ [fr] Quel verbe convient ? « Après la dispute, nous avons longuement parlé et, à la fin, nous nous sommes … : nous sommes de nouveau amis. »",
+          "explanation": "sich versöhnen : se réconcilier (die Versöhnung). sich streiten est le contraire ; sich verlassen auf signifie compter sur quelqu’un.",
+          "options": [
+            {
+              "id": "a",
+              "label": "gestritten",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "verlassen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "versöhnt",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen",
+          "gram:reflexive-verben"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-voc-09",
+      "kind": "exercise",
+      "title": "Médias : sources, rumeurs et vérification",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Médias : sources, rumeurs et vérification",
+        "description": "Lernen Sie Wörter für Nachrichten und soziale Medien. [fr] Apprenez les mots de l’information et des réseaux sociaux.\n\nWORTSCHATZ\n[fr] À retenir\n• die Quelle (la source) · das Gerücht (la rumeur) · die Tatsache (le fait) · die Falschmeldung (la fausse information)\n• bestätigen (confirmer) ≠ behaupten (affirmer sans preuve) · überprüfen (vérifier)\n• laut + datif : laut einer Umfrage (d’après un sondage) · angeblich (soi-disant)",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Was bedeutet das? Ordnen Sie zu. [fr] Que signifient ces mots ? Associez.",
+          "explanation": "Die Schlagzeile war groß, aber die Quelle war unklar: Es war nur ein Gerücht, also eine Falschmeldung. Ein Beitrag in sozialen Medien hatte sie verbreitet.",
+          "pairs": [
+            {
+              "left": "die Schlagzeile",
+              "right": "le gros titre"
+            },
+            {
+              "left": "das Gerücht",
+              "right": "la rumeur"
+            },
+            {
+              "left": "die Quelle",
+              "right": "la source"
+            },
+            {
+              "left": "die Falschmeldung",
+              "right": "la fausse information"
+            },
+            {
+              "left": "der Beitrag",
+              "right": "la contribution, le post"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was ist eine Tatsache? [fr] Qu’est-ce qu’une « Tatsache » ?",
+          "explanation": "die Tatsache : le fait (vérifiable, beweisen : prouver). Ce qu’une personne pense est une Meinung (opinion) ; ce que tout le monde raconte sans preuve, un Gerücht (rumeur).",
+          "options": [
+            {
+              "id": "a",
+              "label": "etwas, das wirklich passiert ist und das man beweisen kann",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "etwas, das eine Person denkt und gut findet",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "etwas, das viele Leute erzählen, aber niemand weiß",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "„Angeblich schließt das Schwimmbad im Sommer.“ Was bedeutet „angeblich“? [fr] « Angeblich schließt das Schwimmbad im Sommer. » Que signifie « angeblich » ?",
+          "explanation": "angeblich : soi-disant, paraît-il : l’information n’est pas vérifiée. Une information confirmée est bestätigt.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das ist sicher und von der Stadt bestätigt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man sagt das, aber es ist nicht sicher.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Das Schwimmbad hat es schon lange geplant.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Ergänzen Sie mit der richtigen Form von: verbreiten, überprüfen, veröffentlichen. [fr] Complétez avec la bonne forme de : verbreiten, überprüfen, veröffentlichen.",
+          "text": "Bevor eine Zeitung einen Artikel [[1]], muss sie die Informationen [[2]]. In sozialen Medien [[3]] sich Gerüchte oft sehr schnell.",
+          "explanation": "veröffentlichen (publier) : verbe à la fin après bevor, sujet « eine Zeitung » → veröffentlicht. überprüfen (vérifier) : infinitif après muss. sich verbreiten (se répandre) : sujet pluriel « Gerüchte ».",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "veröffentlicht"
+              ],
+              "size": 15,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "überprüfen"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "verbreiten"
+              ],
+              "size": 11,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Die Polizei hat die Meldung inzwischen …: Es gab wirklich einen Unfall.“ [fr] Quel verbe convient ? « La police a entre-temps … l’information : il y a vraiment eu un accident. »",
+          "explanation": "bestätigen : confirmer. behaupten signifie affirmer (sans preuve) ; teilen, partager (un message).",
+          "options": [
+            {
+              "id": "a",
+              "label": "behauptet",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "geteilt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "bestätigt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Was bedeutet das? Ordnen Sie die Verben zu. [fr] Que signifient ces verbes ? Associez.",
+          "explanation": "weiterleiten : transférer ; behaupten : affirmer, prétendre ; richtigstellen : rectifier ; berichten über : rendre compte de, faire un reportage sur (das Ereignis : l’événement).",
+          "pairs": [
+            {
+              "left": "weiterleiten",
+              "right": "eine Nachricht an andere Personen schicken"
+            },
+            {
+              "left": "behaupten",
+              "right": "etwas sagen, ohne es zu beweisen"
+            },
+            {
+              "left": "richtigstellen",
+              "right": "einen Fehler in einer Information korrigieren"
+            },
+            {
+              "left": "berichten",
+              "right": "über ein Ereignis informieren"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Welche Quelle ist am glaubwürdigsten? [fr] Quelle source est la plus crédible ?",
+          "explanation": "glaubwürdig : crédible. Un communiqué officiel (die Mitteilung der Pressestelle : du service de presse) indique qui parle ; un message anonyme ou d’un expéditeur inconnu (der Absender), non.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ein anonymer Beitrag in einem Forum",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die Mitteilung der Pressestelle der Stadt",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "eine Nachricht von einem unbekannten Absender",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "„Laut einer Umfrage lesen viele junge Leute keine Zeitung mehr.“ Was bedeutet „laut“ hier? [fr] Que signifie « laut » dans la phrase « Laut einer Umfrage lesen viele junge Leute keine Zeitung mehr » ?",
+          "explanation": "laut + datif : selon, d’après (une source). Laut einer Umfrage : d’après un sondage. Rien à voir ici avec l’adjectif laut (bruyant, fort).",
+          "options": [
+            {
+              "id": "a",
+              "label": "so steht es in",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "mit lauter Stimme",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "im Gegensatz zu",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: widersprechen, zustimmen. [fr] Complétez avec : widersprechen, zustimmen.",
+          "text": "Ich bin nicht deiner Meinung, da muss ich dir [[1]]. Aber in einem Punkt kann ich dir [[2]]: Man sollte Quellen immer prüfen.",
+          "explanation": "jemandem widersprechen (contredire quelqu’un) et jemandem zustimmen (être d’accord avec quelqu’un) se construisent avec le datif : dir.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "widersprechen"
+              ],
+              "size": 14,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "zustimmen"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Was ist ein Abonnement? [fr] Qu’est-ce qu’un « Abonnement » ?",
+          "explanation": "das Abonnement : l’abonnement, on reçoit régulièrement un journal ou un service contre paiement. On peut le kündigen (résilier).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man kauft eine Zeitung einmal am Kiosk.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man schreibt einen Leserbrief an die Zeitung.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man bekommt eine Zeitung regelmäßig gegen Geld.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:medien"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-voc-10",
+      "kind": "exercise",
+      "title": "Environnement : trier, économiser, partager",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Environnement : trier, économiser, partager",
+        "description": "Lernen Sie Wörter für Umwelt und Nachhaltigkeit. [fr] Apprenez les mots de l’environnement et du développement durable.\n\nWORTSCHATZ\n[fr] À retenir\n• den Müll trennen (trier les déchets) · die Biotonne · der Restmüll · das Pfand (la consigne)\n• nachhaltig (durable) · umweltfreundlich (écologique) · der Verbrauch (la consommation)\n• je + comparatif …, desto + comparatif … : Je weniger Verpackung, desto weniger Müll.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Wohin gehört der Müll? Ordnen Sie zu. [fr] Où vont les déchets ? Associez.",
+          "explanation": "die Biotonne : déchets organiques (die Kartoffelschalen : les épluchures de pommes de terre) ; der gelbe Sack : emballages ; die Papiertonne : papier ; la Mehrwegflasche (bouteille réutilisable) retourne au magasin.",
+          "pairs": [
+            {
+              "left": "Kartoffelschalen",
+              "right": "in die Biotonne"
+            },
+            {
+              "left": "eine leere Joghurtverpackung",
+              "right": "in den gelben Sack"
+            },
+            {
+              "left": "alte Zeitungen",
+              "right": "in die Papiertonne"
+            },
+            {
+              "left": "eine leere Mehrwegflasche",
+              "right": "zurück in den Laden"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was ist Pfand? [fr] Qu’est-ce que « das Pfand » ?",
+          "explanation": "das Pfand : la consigne. On paie quelques centimes en plus et on les récupère en rapportant la bouteille (die Pfandflasche).",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine Tonne für Flaschen, die man wegwerfen will",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Geld, das man für leere Flaschen zurückbekommt",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "eine Verpackung aus Glas, die man selbst mitbringt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Bilden Sie das Gegenteil. [fr] Formez le contraire.",
+          "text": "der Vorteil ↔ der [[1]] · Energie verbrauchen ↔ Energie [[2]] · ein Lastenrad kaufen ↔ ein Lastenrad für einen Tag [[3]]",
+          "explanation": "der Nachteil (l’inconvénient) ; Energie sparen (économiser l’énergie) ; ausleihen (emprunter) un vélo cargo (das Lastenrad) au lieu de l’acheter.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Nachteil"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "sparen"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "ausleihen",
+                "leihen"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was bedeutet „nachhaltig“? [fr] Que signifie « nachhaltig » ?",
+          "explanation": "nachhaltig : durable, qui préserve les ressources pour l’avenir (die Nachhaltigkeit). umweltfreundlich (écologique) en est proche.",
+          "options": [
+            {
+              "id": "a",
+              "label": "so, dass auch später noch genug für alle da ist",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "so, dass man nachher noch lange darüber spricht",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "so, dass alles schnell, billig und bequem geht",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welche Präposition passt? „Die Bürgerinitiative setzt sich … mehr Radwege im Stadtteil ein.“ [fr] Quelle préposition convient ? « Le collectif de citoyens s’engage … davantage de pistes cyclables dans le quartier. »",
+          "explanation": "sich einsetzen für + accusatif : s’engager pour, défendre. die Bürgerinitiative : le collectif de citoyens.",
+          "options": [
+            {
+              "id": "a",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "auf",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "für",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Am Sonntag entscheiden alle Bewohner: Soll es einen Gemeinschaftsgarten geben? Sie … [fr] Dimanche, tous les habitants décident s’il doit y avoir un jardin partagé. Ils …",
+          "explanation": "abstimmen über + accusatif : voter sur. Chaque habitant donne sa voix (die Stimme). sich beschweren über signifie se plaindre de.",
+          "options": [
+            {
+              "id": "a",
+              "label": "beschweren sich über den Garten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "stimmen über den Garten ab.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "ärgern sich über den Garten.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "match",
+          "prompt": "Was bedeutet das? Ordnen Sie zu. [fr] Que signifient ces mots ? Associez.",
+          "explanation": "Noms composés : le dernier mot donne le genre et le sens de base. Mehrweg + die Flasche, Lasten + das Rad, Bürger + die Initiative, Gemeinschaft(s) + der Garten.",
+          "pairs": [
+            {
+              "left": "die Mehrwegflasche",
+              "right": "la bouteille réutilisable"
+            },
+            {
+              "left": "das Lastenrad",
+              "right": "le vélo cargo"
+            },
+            {
+              "left": "die Bürgerinitiative",
+              "right": "le collectif de citoyens"
+            },
+            {
+              "left": "der Gemeinschaftsgarten",
+              "right": "le jardin partagé"
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: je, desto. [fr] Complétez avec : je, desto.",
+          "text": "[[1]] weniger Verpackung wir kaufen, [[2]] weniger Müll müssen wir wegwerfen.",
+          "explanation": "je + comparatif (verbe à la fin), desto + comparatif + verbe conjugué : plus …, plus … (ici : moins …, moins …). umso est aussi correct à la place de desto.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Je"
+              ],
+              "size": 3,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "desto",
+                "umso"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Eine Grafik zeigt: 50 Prozent des Mülls sind Restmüll. Das ist … [fr] Un graphique montre : 50 % des déchets sont des ordures ménagères. C’est …",
+          "explanation": "50 % = die Hälfte (la moitié) ; ein Viertel = 25 % ; ein Drittel ≈ 33 %. der Anteil : la part (Der Anteil liegt bei 50 Prozent).",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Hälfte.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "ein Viertel.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ein Drittel.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Unser … an Strom ist im Winter viel höher als im Sommer.“ [fr] Quel mot convient ? « Notre … d’électricité est beaucoup plus élevée en hiver qu’en été. »",
+          "explanation": "der Verbrauch (la consommation), de verbrauchen : Der Stromverbrauch steigt im Winter. der Vorschlag est la proposition ; der Anteil, la part.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Vorschlag",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anteil",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Verbrauch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt",
+          "gram:je-desto"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-voc-11",
+      "kind": "exercise",
+      "title": "S’engager : associations et bénévolat",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "S’engager : associations et bénévolat",
+        "description": "Lernen Sie Wörter für Ehrenamt und Vereine. [fr] Apprenez les mots du bénévolat et des associations.\n\nWORTSCHATZ\n[fr] À retenir\n• das Ehrenamt (le bénévolat) · ehrenamtlich (bénévole) · der Verein (l’association) · das Mitglied (le membre)\n• sich engagieren für + accusatif · teilnehmen an + datif · einem Verein beitreten (adhérer)\n• sowohl … als auch · weder … noch · entweder … oder · nicht nur …, sondern auch",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Was bedeutet das? Ordnen Sie zu. [fr] Que signifient ces mots ? Associez.",
+          "explanation": "Im Verein zahlt jedes Mitglied einen Mitgliedsbeitrag. Ein Ehrenamt bedeutet Verantwortung. Beim Bürgeramt meldet man sich an. Ein Freiwilligendienst dauert oft ein Jahr.",
+          "pairs": [
+            {
+              "left": "das Ehrenamt",
+              "right": "le bénévolat"
+            },
+            {
+              "left": "der Mitgliedsbeitrag",
+              "right": "la cotisation"
+            },
+            {
+              "left": "das Bürgeramt",
+              "right": "le service des citoyens de la mairie"
+            },
+            {
+              "left": "der Freiwilligendienst",
+              "right": "le service volontaire"
+            },
+            {
+              "left": "die Verantwortung",
+              "right": "la responsabilité"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was bedeutet „ehrenamtlich arbeiten“? [fr] Que signifie « ehrenamtlich arbeiten » ?",
+          "explanation": "ehrenamtlich : bénévole, sans salaire (die Ehre : l’honneur). Le mot Amt fait penser à une administration, mais il désigne ici une fonction bénévole.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ohne Bezahlung für andere arbeiten",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "in einem Amt bei der Stadt arbeiten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "nur an Feiertagen arbeiten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie die Präpositionen. [fr] Complétez avec les prépositions.",
+          "text": "Mein Bruder engagiert sich [[1]] den Umweltschutz und nimmt jede Woche [[2]] einem Treffen der Gruppe teil.",
+          "explanation": "sich engagieren für + accusatif (den Umweltschutz : la protection de l’environnement) ; teilnehmen an + datif (einem Treffen).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "für"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "an"
+              ],
+              "size": 3,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was bedeutet „einem Verein beitreten“? [fr] Que signifie « einem Verein beitreten » ?",
+          "explanation": "beitreten + datif : adhérer, devenir membre. austreten (aus) est le contraire ; gründen signifie fonder.",
+          "options": [
+            {
+              "id": "a",
+              "label": "einen Verein gründen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mitglied werden",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "aus einem Verein austreten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Eine Kollegin ist krank, und Sie arbeiten heute für sie. Sie … [fr] Une collègue est malade et vous travaillez à sa place aujourd’hui. Vous …",
+          "explanation": "einspringen (für + accusatif) : remplacer quelqu’un au pied levé. Bescheid geben signifie prévenir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "treten ihr bei.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "geben ihr Bescheid.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "springen für sie ein.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Was passt zusammen? Ordnen Sie zu. [fr] Qu’est-ce qui va ensemble ? Associez.",
+          "explanation": "sowohl … als auch (aussi bien … que), weder … noch (ni … ni), entweder … oder (soit … soit), nicht nur …, sondern auch (non seulement …, mais aussi).",
+          "pairs": [
+            {
+              "left": "sowohl",
+              "right": "als auch"
+            },
+            {
+              "left": "weder",
+              "right": "noch"
+            },
+            {
+              "left": "entweder",
+              "right": "oder"
+            },
+            {
+              "left": "nicht nur",
+              "right": "sondern auch"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: weder, noch. [fr] Complétez avec : weder, noch.",
+          "text": "Für die Hausaufgabenhilfe braucht man [[1]] eine Ausbildung [[2]] viel Erfahrung. Wichtig ist nur, dass man zuverlässig ist.",
+          "explanation": "weder … noch : ni … ni. « Wichtig ist nur … » montre qu’aucune des deux conditions n’est demandée. die Hausaufgabenhilfe : l’aide aux devoirs.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "weder"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "noch"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Welches Dokument braucht man oft für ein Ehrenamt mit Kindern? [fr] Quel document faut-il souvent pour être bénévole auprès d’enfants ?",
+          "explanation": "das Führungszeugnis : l’extrait de casier judiciaire, demandé au Bürgeramt. C’est souvent une condition (Voraussetzung) pour travailler avec des enfants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ein Führungszeugnis",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "einen Mitgliedsausweis",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "eine Krankschreibung",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "„Ich stehe ab März jeden Montag zur Verfügung.“ Was bedeutet das? [fr] « Ich stehe ab März jeden Montag zur Verfügung. » Qu’est-ce que cela signifie ?",
+          "explanation": "zur Verfügung stehen : être disponible. La personne propose son aide le lundi. erreichbar : joignable.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ich muss ab März montags immer lange arbeiten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ich habe montags Zeit und kann helfen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ich bin montags nicht erreichbar.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Vielen Dank für Ihre schnelle …! Wir melden uns bald.“ [fr] Quel mot convient ? « Merci beaucoup pour votre … rapide ! Nous vous recontactons bientôt. »",
+          "explanation": "die Rückmeldung : la réponse, le retour. On remercie quelqu’un d’avoir répondu vite. die Voraussetzung est une condition ; die Verantwortung, la responsabilité.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Voraussetzung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Verantwortung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Rückmeldung",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft",
+          "gram:zweiteilige-konnektoren"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-voc-12",
+      "kind": "exercise",
+      "title": "Sorties : spectacles, expositions et fêtes",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Sorties : spectacles, expositions et fêtes",
+        "description": "Lernen Sie Wörter für Kultur und Feste. [fr] Apprenez les mots des sorties culturelles et des fêtes.\n\nWORTSCHATZ\n[fr] À retenir\n• die Ausstellung (l’exposition) · die Aufführung (la représentation) · die Führung (la visite guidée)\n• stattfinden (avoir lieu) · sich lohnen (valoir la peine) · ausverkauft (complet)\n• der Brauch (la coutume) · der Feiertag (le jour férié) · sich verkleiden (se déguiser)",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Was bedeutet das? Ordnen Sie zu. [fr] Que signifient ces mots ? Associez.",
+          "explanation": "Auf der Bühne stehen die Schauspieler, das Publikum klatscht. Der Eintritt kostet zwölf Euro. In der Zeitung steht eine gute Kritik. Das Osterfeuer ist ein alter Brauch.",
+          "pairs": [
+            {
+              "left": "die Bühne",
+              "right": "la scène"
+            },
+            {
+              "left": "das Publikum",
+              "right": "le public"
+            },
+            {
+              "left": "die Kritik",
+              "right": "la critique"
+            },
+            {
+              "left": "der Eintritt",
+              "right": "l’entrée (le prix)"
+            },
+            {
+              "left": "der Brauch",
+              "right": "la coutume"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "An der Kasse hängt ein Schild: „Ausverkauft“. Was bedeutet das? [fr] À la caisse, un panneau indique « Ausverkauft ». Qu’est-ce que cela signifie ?",
+          "explanation": "ausverkauft : complet, il n’y a plus de billets. Une représentation annulée fällt aus ; un prix réduit est ermäßigt.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es gibt keine Karten mehr.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Karten sind heute billiger.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Vorstellung fällt heute aus.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Das Stadtfest … jedes Jahr im August auf dem Marktplatz …“ [fr] Quel verbe convient ? « La fête de la ville … chaque année en août sur la place du marché. »",
+          "explanation": "stattfinden : avoir lieu, verbe séparable : Das Fest findet im August statt. teilnehmen (participer) demande une personne comme sujet ; ausgeben signifie dépenser.",
+          "options": [
+            {
+              "id": "a",
+              "label": "nimmt … teil",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "gibt … aus",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "findet … statt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Ergänzen Sie das Adjektiv, wenn nötig mit Endung. [fr] Complétez avec l’adjectif, avec une terminaison si nécessaire.",
+          "text": "Für Schüler gibt es [[1]] Karten (ermäßigt). Die Ausstellung ist sehr [[2]] (empfehlenswert).",
+          "explanation": "ermäßigte Karten : pluriel sans article, terminaison -e. Après sein (attribut), l’adjectif ne prend pas de terminaison : Die Ausstellung ist empfehlenswert (à recommander).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "ermäßigte"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "empfehlenswert"
+              ],
+              "size": 15,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Nach der Aufführung hat das Publikum lange …“ [fr] Quel verbe convient ? « Après la représentation, le public a longtemps … »",
+          "explanation": "klatschen : applaudir (der Applaus). sich lohnen (valoir la peine) est pronominal ; stattfinden (avoir lieu) ne se dit pas d’un public.",
+          "options": [
+            {
+              "id": "a",
+              "label": "gelohnt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "geklatscht",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "stattgefunden",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Was macht man da? Ordnen Sie zu. [fr] Que fait-on ce jour-là ? Associez.",
+          "explanation": "An Karneval (ou Fasching) on se déguise (sich verkleiden) et on regarde le défilé (der Umzug). An Silvester (le 31 décembre), on trinque (anstoßen) à minuit. An Ostern, les enfants cherchent des œufs.",
+          "pairs": [
+            {
+              "left": "an Karneval",
+              "right": "sich verkleiden"
+            },
+            {
+              "left": "an Silvester",
+              "right": "um Mitternacht anstoßen"
+            },
+            {
+              "left": "an Ostern",
+              "right": "Eier suchen"
+            },
+            {
+              "left": "am Geburtstag",
+              "right": "Kerzen ausblasen"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Was ist eine Führung im Museum? [fr] Qu’est-ce qu’une « Führung » au musée ?",
+          "explanation": "die Führung : la visite guidée (führen : guider). « Ein Künstler stellt seine Bilder aus » décrit une exposition (die Ausstellung).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine Person zeigt einer Gruppe die Ausstellung.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Man kauft vorher eine Eintrittskarte an der Kasse.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Künstler stellt seine Bilder aus.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "„Der Film lohnt sich.“ Was bedeutet das? [fr] « Der Film lohnt sich. » Qu’est-ce que cela signifie ?",
+          "explanation": "sich lohnen : valoir la peine. Der Film lohnt sich : il vaut le coup, on le recommande (empfehlenswert).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er ist sehr teuer.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man sollte ihn sehen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Er läuft nur noch heute.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Brauch, Feiertag, Veranstaltungskalender. [fr] Complétez avec : Brauch, Feiertag, Veranstaltungskalender.",
+          "text": "Der 3. Oktober ist in Deutschland ein [[1]]. Im [[2]] der Stadt steht, welche Feste es an diesem Tag gibt. Ein alter [[3]] in unserem Dorf ist das Feuer am Osterabend.",
+          "explanation": "der Feiertag : le jour férié ; der Veranstaltungskalender : l’agenda des manifestations (die Veranstaltung) ; der Brauch (pluriel die Bräuche) : la coutume.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Feiertag"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Veranstaltungskalender"
+              ],
+              "size": 23,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Brauch"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Morgen ist die erste … des neuen Theaterstücks.“ [fr] Quel mot convient ? « Demain a lieu la première … de la nouvelle pièce de théâtre. »",
+          "explanation": "die Aufführung (ou die Vorstellung) : la représentation d’une pièce. die Ausstellung est une exposition ; die Bühne, la scène.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ausstellung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Bühne",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Aufführung",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kultur"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-voc-13",
+      "kind": "exercise",
+      "title": "Familles de mots : du verbe et de l’adjectif au nom",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Familles de mots : du verbe et de l’adjectif au nom",
+        "description": "Bilden Sie Nomen aus Verben und Adjektiven. [fr] Formez des noms à partir de verbes et d’adjectifs.\n\nWORTSCHATZ\n[fr] À retenir\n• -ung (verbe → nom féminin) : entscheiden → die Entscheidung\n• -heit, -keit (adjectif → nom féminin) : frei → die Freiheit ; möglich → die Möglichkeit (-keit après -lich, -ig, -bar)\n• -er (la personne) : lesen → der Leser · das + infinitif (l’action) : das Lesen",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "fill",
+          "prompt": "Bilden Sie das Nomen aus dem Verb. [fr] Formez le nom à partir du verbe.",
+          "text": "entscheiden → die [[1]] · meinen → die [[2]] · veröffentlichen → die [[3]]",
+          "explanation": "-ung forme des noms féminins d’action sur le radical du verbe : die Entscheidung (la décision), die Meinung (l’opinion), die Veröffentlichung (la publication).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Entscheidung"
+              ],
+              "size": 13,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Meinung"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Veröffentlichung"
+              ],
+              "size": 17,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "fill",
+          "prompt": "Bilden Sie das Nomen aus dem Adjektiv. [fr] Formez le nom à partir de l’adjectif.",
+          "text": "frei → die [[1]] · möglich → die [[2]] · sicher → die [[3]]",
+          "explanation": "-heit et -keit forment des noms féminins à partir d’adjectifs. -keit après -lich, -ig, -bar, -sam : die Möglichkeit ; sinon souvent -heit : die Freiheit, die Sicherheit.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Freiheit"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Möglichkeit"
+              ],
+              "size": 12,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Sicherheit"
+              ],
+              "size": 11,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welches Nomen gehört zu „glaubwürdig“? [fr] Quel nom correspond à « glaubwürdig » ?",
+          "explanation": "Après -ig, on ajoute -keit : glaubwürdig → die Glaubwürdigkeit (la crédibilité). De même : pünktlich → die Pünktlichkeit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Glaubwürdigkeit",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "die Glaubwürdigheit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "die Glaubwürdung",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welcher Artikel passt zu allen drei Wörtern? „… Meldung“, „… Freiheit“, „… Möglichkeit“ [fr] Quel article convient aux trois mots « Meldung », « Freiheit », « Möglichkeit » ?",
+          "explanation": "Les noms en -ung, -heit et -keit sont toujours féminins, avec un pluriel en -en : die Meldung, die Meldungen.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "das",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "match",
+          "prompt": "Welches Nomen gehört zu welchem Verb? Ordnen Sie zu. [fr] Quel nom correspond à quel verbe ? Associez.",
+          "explanation": "Beaucoup de noms masculins sont formés sur le radical, sans suffixe : der Bericht (le compte rendu), der Beitrag (la contribution), der Vorschlag, der Verkauf. sich beschweren donne die Beschwerde.",
+          "pairs": [
+            {
+              "left": "berichten",
+              "right": "der Bericht"
+            },
+            {
+              "left": "beitragen",
+              "right": "der Beitrag"
+            },
+            {
+              "left": "vorschlagen",
+              "right": "der Vorschlag"
+            },
+            {
+              "left": "sich beschweren",
+              "right": "die Beschwerde"
+            },
+            {
+              "left": "verkaufen",
+              "right": "der Verkauf"
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welcher Satz bedeutet dasselbe? „Nach dem Umzug haben wir ein Fest gemacht.“ [fr] Quelle phrase a le même sens ? « Après le déménagement, nous avons fait une fête. »",
+          "explanation": "nach + datif + nom (nach dem Umzug) correspond à une subordonnée avec nachdem, au plus-que-parfait. Le style nominal est fréquent dans les articles : nach der Veröffentlichung.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bevor wir umgezogen sind, haben wir ein Fest gemacht.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil wir umgezogen sind, haben wir ein Fest gemacht.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nachdem wir umgezogen waren, haben wir ein Fest gemacht.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Ergänzen Sie das passende Nomen. [fr] Complétez avec le nom qui convient.",
+          "text": "Die Stadt hat mitgeteilt: Das Schwimmbad bleibt offen. Die [[1]] kam gestern per E-Mail. Viele haben sich gefreut, und ihre [[2]] war groß.",
+          "explanation": "mitteilen → die Mitteilung (le communiqué) ; sich freuen → die Freude (la joie).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Mitteilung"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Freude"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Welches Nomen passt? „Beim … von Nachrichten sollte man vorsichtig sein.“ [fr] Quel nom convient ? « Il faut être prudent quand on partage des informations. »",
+          "explanation": "das + infinitif forme un nom neutre d’action : das Teilen (le fait de partager) ; bei + dem = beim. die Teilung (la division) est féminin : on dirait bei der Teilung.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Teilen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Teilung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Teil",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "match",
+          "prompt": "Welches Nomen gehört zu welchem Adjektiv? Ordnen Sie zu. [fr] Quel nom correspond à quel adjectif ? Associez.",
+          "explanation": "die Krankheit (la maladie), die Ehrlichkeit (l’honnêteté), die Schwierigkeit (la difficulté), die Wahrheit (la vérité). Cas particulier : neu → die Neuigkeit (la nouvelle).",
+          "pairs": [
+            {
+              "left": "krank",
+              "right": "die Krankheit"
+            },
+            {
+              "left": "ehrlich",
+              "right": "die Ehrlichkeit"
+            },
+            {
+              "left": "schwierig",
+              "right": "die Schwierigkeit"
+            },
+            {
+              "left": "neu",
+              "right": "die Neuigkeit"
+            },
+            {
+              "left": "wahr",
+              "right": "die Wahrheit"
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welches Wort bezeichnet eine Person? [fr] Quel mot désigne une personne ?",
+          "explanation": "-er forme le nom de la personne qui fait l’action : der Leser (le lecteur), die Leserin. die Lesung est une lecture publique ; das Lesen, l’action de lire.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Lesung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "das Lesen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "der Leser",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:medien",
+          "gram:nominalisierung"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b1-x-voc-14",
+      "kind": "exercise",
+      "title": "Verbes à préposition et pronoms adverbiaux",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Verbes à préposition et pronoms adverbiaux",
+        "description": "Lernen Sie Verben immer mit ihrer Präposition. [fr] Apprenez toujours les verbes avec leur préposition.\n\nWORTSCHATZ\n[fr] À retenir\n• warten auf + accusatif · denken an + accusatif · träumen von + datif · teilnehmen an + datif\n• une chose : Worauf wartest du? – Ich warte darauf. (r devant voyelle : wo-r-auf, da-r-auf)\n• une personne : Auf wen wartest du? – Ich warte auf ihn.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Welche Präposition und welcher Kasus passen? Ordnen Sie zu. [fr] Quelle préposition et quel cas conviennent ? Associez.",
+          "explanation": "sich interessieren für + acc. (s’intéresser à), träumen von (rêver de), warten auf + acc. (attendre), teilnehmen an + dat. (participer à), sich erinnern an + acc. (se souvenir de). Avec an, le cas dépend du verbe.",
+          "pairs": [
+            {
+              "left": "sich interessieren",
+              "right": "für + Akkusativ"
+            },
+            {
+              "left": "träumen",
+              "right": "von + Dativ"
+            },
+            {
+              "left": "warten",
+              "right": "auf + Akkusativ"
+            },
+            {
+              "left": "teilnehmen",
+              "right": "an + Dativ"
+            },
+            {
+              "left": "sich erinnern",
+              "right": "an + Akkusativ"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "fill",
+          "prompt": "Ergänzen Sie die Präpositionen. [fr] Complétez avec les prépositions.",
+          "text": "Ich denke oft [[1]] meine Großmutter. Sie hat immer gut [[2]] mich gesorgt.",
+          "explanation": "denken an + accusatif (penser à) ; sorgen für + accusatif (prendre soin de). Attention : sich Sorgen machen um signifie « s’inquiéter pour ».",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "an"
+              ],
+              "size": 3,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "für"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welches Fragewort passt? „… wartest du? – Auf den Bus.“ [fr] Quel mot interrogatif convient ? « … attends-tu ? – Le bus. »",
+          "explanation": "Pour une chose, la question se forme avec wo(r) + préposition : Worauf wartest du? Pour une personne : Auf wen wartest du? – Auf meine Schwester.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Worauf",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Auf wen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wofür",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Erinnerst du dich an den Urlaub in Kroatien? – Ja, ich erinnere mich gern …“ [fr] Quel mot convient ? « Tu te souviens des vacances en Croatie ? – Oui, je m’en souviens volontiers. »",
+          "explanation": "Pour reprendre une chose après une préposition, on emploie da(r) + préposition : sich erinnern an den Urlaub → sich daran erinnern. an ihn reprendrait une personne (an meinen Opa).",
+          "options": [
+            {
+              "id": "a",
+              "label": "an ihn",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "daran",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "davon",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Ergänzen Sie mit da(r) + Präposition. [fr] Complétez avec da(r) + préposition.",
+          "text": "„Hast du schon von meinem neuen Job gehört?“ – „Nein, erzähl mir [[1]]!“ – „Ich fange am Montag an. Ich habe lange [[2]] gewartet!“",
+          "explanation": "erzählen von (ou über) → davon, darüber ; warten auf → darauf. Le r s’ajoute devant une voyelle : da + auf = darauf.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "davon",
+                "darüber"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "darauf"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welche Präposition passt? „Wir haben lange … das Problem diskutiert.“ [fr] Quelle préposition convient ? « Nous avons longtemps discuté du problème. »",
+          "explanation": "diskutieren über + accusatif : discuter de. Le français « de » pousse vers von, mais on dit über : Wir diskutieren über das Problem.",
+          "options": [
+            {
+              "id": "a",
+              "label": "von",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "über",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Welche Frage passt zur Antwort „Ich interessiere mich für Fotografie.“? [fr] Quelle question correspond à la réponse « Ich interessiere mich für Fotografie » ?",
+          "explanation": "sich interessieren für + accusatif ; pour une chose, wo + für = wofür. Für wen demande une personne ; woran ne va pas avec ce verbe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Für wen interessierst du dich?",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wofür interessierst du dich?",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Woran interessierst du dich?",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "match",
+          "prompt": "Was bedeutet das? Ordnen Sie zu. [fr] Que signifient ces mots ? Associez.",
+          "explanation": "Ces verbes pronominaux s’apprennent avec leur préposition : Ich bewerbe mich um die Stelle. Wir unterhalten uns über den Film. Sie verabschiedet sich von den Gästen.",
+          "pairs": [
+            {
+              "left": "sich bewerben um",
+              "right": "poser sa candidature à"
+            },
+            {
+              "left": "sich beschweren über",
+              "right": "se plaindre de"
+            },
+            {
+              "left": "sich unterhalten über",
+              "right": "parler de, discuter de"
+            },
+            {
+              "left": "sich verabschieden von",
+              "right": "prendre congé de"
+            },
+            {
+              "left": "sich bedanken für",
+              "right": "remercier pour"
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie das Fragewort mit wo(r) + Präposition. [fr] Complétez avec le mot interrogatif wo(r) + préposition.",
+          "text": "[[1]] ärgerst du dich? – Über den Lärm von nebenan. [[2]] denkst du gerade? – An unseren Urlaub.",
+          "explanation": "sich ärgern über → worüber ; denken an → woran (r devant voyelle).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Worüber"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Woran"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welcher Satz ist richtig? [fr] Quelle phrase est correcte ?",
+          "explanation": "warten auf → darauf, qui annonce ici une subordonnée avec dass : Ich warte darauf, dass du anrufst. dafür et daran ne vont pas avec warten.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ich warte schon lange dafür, dass du anrufst.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ich warte schon lange daran, dass du anrufst.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ich warte schon lange darauf, dass du anrufst.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen",
+          "gram:verben-mit-praepositionen",
+          "gram:da-wo-pronominaladverb"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b1-x-voc-15",
+      "kind": "exercise",
+      "title": "Registres : formel ou familier ?",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Registres : formel ou familier ?",
+        "description": "Wählen Sie die passende Sprache: formell oder informell. [fr] Choisissez le registre qui convient : formel ou familier.\n\nWORTSCHATZ\n[fr] À retenir\n• formel : Sehr geehrte Frau …, / Sehr geehrte Damen und Herren, … Mit freundlichen Grüßen\n• familier : Liebe Anna, / Hallo Tom, … Viele Grüße, Liebe Grüße\n• demande polie : Könnten Sie …? · Wäre es möglich, …? · Ich hätte gern …",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Formell oder informell? Ordnen Sie die Formulierungen mit derselben Funktion zu. [fr] Formel ou familier ? Associez les formules qui ont la même fonction.",
+          "explanation": "Lettre officielle : Sehr geehrte … et Sie, formule finale Mit freundlichen Grüßen. Entre amis : Liebe, Lieber … et du, formule finale Viele Grüße ou Liebe Grüße.",
+          "pairs": [
+            {
+              "left": "Sehr geehrte Frau Berger,",
+              "right": "Liebe Anna,"
+            },
+            {
+              "left": "Mit freundlichen Grüßen",
+              "right": "Viele Grüße"
+            },
+            {
+              "left": "Könnten Sie mir bitte helfen?",
+              "right": "Kannst du mir mal helfen?"
+            },
+            {
+              "left": "Ich bedanke mich für Ihre Hilfe.",
+              "right": "Danke dir!"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Sie schreiben an eine Firma und kennen den Namen der Person nicht. Wie beginnen Sie? [fr] Vous écrivez à une entreprise sans connaître le nom de la personne. Comment commencez-vous ?",
+          "explanation": "Sehr geehrte Damen und Herren, : formule standard quand on ne connaît pas le nom. « Liebe Damen und Herren » mélange deux registres ; « Hallo liebes Team » est trop familier pour une première lettre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Liebe Damen und Herren,",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sehr geehrte Damen und Herren,",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Hallo liebes Team der Firma,",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Bitte ist am höflichsten? [fr] Quelle demande est la plus polie ?",
+          "explanation": "Le Konjunktiv II (Könnten Sie …?) avec bitte est la forme la plus polie. L’impératif et müssen sonnent comme des ordres. die Unterlagen : les documents.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Könnten Sie mir bitte die Unterlagen schicken?",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Schicken Sie mir die Unterlagen, und zwar sofort.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie müssen mir die Unterlagen heute noch schicken.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Ergänzen Sie die höfliche Form: hätte, wäre, würde. [fr] Complétez avec la forme polie : hätte, wäre, würde.",
+          "text": "Ich [[1]] gern einen Termin am Freitag. [[2]] es möglich, den Termin auf 10 Uhr zu legen? Ich [[3]] mich über eine kurze Antwort freuen.",
+          "explanation": "Ich hätte gern … (je voudrais), Wäre es möglich, … zu …? (serait-il possible de…), Ich würde mich über … freuen (je serais heureux de…) : trois formules polies au Konjunktiv II.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "hätte"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Wäre"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "würde"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welches Verb ist umgangssprachlich? [fr] Quel verbe est familier ?",
+          "explanation": "kriegen est familier (Ich hab’s gekriegt) ; bekommen est neutre ; erhalten est soutenu, fréquent dans les lettres : Ich habe Ihre E-Mail erhalten.",
+          "options": [
+            {
+              "id": "a",
+              "label": "bekommen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "erhalten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "kriegen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Welches Wort ist formeller? Ordnen Sie zu. [fr] Quel mot est plus soutenu ? Associez.",
+          "explanation": "Dans une lettre formelle : jemandem etwas mitteilen (communiquer), etwas zusenden (envoyer), jemanden unterstützen (soutenir), sich erkundigen nach (se renseigner sur), erwerben (acquérir).",
+          "pairs": [
+            {
+              "left": "sagen",
+              "right": "mitteilen"
+            },
+            {
+              "left": "schicken",
+              "right": "zusenden"
+            },
+            {
+              "left": "helfen",
+              "right": "unterstützen"
+            },
+            {
+              "left": "fragen",
+              "right": "sich erkundigen"
+            },
+            {
+              "left": "kaufen",
+              "right": "erwerben"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Sie schreiben eine Reklamation an einen Online-Shop. Welcher Satz passt am Ende? [fr] Vous écrivez une réclamation à une boutique en ligne. Quelle phrase convient à la fin ?",
+          "explanation": "Dans une réclamation, on vouvoie et on fixe poliment un délai : Ich bitte Sie um … (je vous prie de…). Le tutoiement (schreib, melde dich) ne convient pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ich bitte Sie um eine Antwort bis zum 15. Mai.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Schreib mir bitte so schnell wie möglich zurück, ja?",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Melde dich, wenn du Zeit hast!",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Welche Formulierung passt in einen formellen Brief? [fr] Quelle formulation convient dans une lettre formelle ?",
+          "explanation": "« Ich möchte mich über … beschweren » est neutre et poli. « echt total daneben » (vraiment nul) est familier ; « Was soll das? » est agressif.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Lieferung war echt total daneben, ehrlich gesagt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ich möchte mich über die Lieferung beschweren.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Was soll das mit der Lieferung?",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Anhang, Betreff, im Voraus. [fr] Complétez avec : Anhang, Betreff, im Voraus.",
+          "text": "[[1]]: Bewerbung als Verkäufer. … Meinen Lebenslauf und meine Zeugnisse finden Sie im [[2]]. Vielen Dank [[3]] für Ihre Antwort!",
+          "explanation": "der Betreff : l’objet du courriel ; im Anhang : en pièce jointe ; vielen Dank im Voraus : merci d’avance.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Betreff"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Anhang"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "im Voraus"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Ihr Kollege schreibt: „Hast du kurz Zeit?“ Welche Antwort ist zu formell? [fr] Votre collègue écrit : « Hast du kurz Zeit? » Quelle réponse est trop formelle ?",
+          "explanation": "« Gern stehe ich Ihnen zur Verfügung » (je suis à votre disposition) est une formule de lettre officielle avec Sie : trop formelle entre collègues qui se tutoient.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Klar, was gibt’s?",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ja, gleich! Worum geht es?",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Gern stehe ich Ihnen zur Verfügung.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "gram:konjunktiv2-hoeflichkeit"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b1-x-voc-16",
+      "kind": "exercise",
+      "title": "Collocations : le bon verbe avec le nom",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Collocations : le bon verbe avec le nom",
+        "description": "Lernen Sie Nomen und Verb zusammen. [fr] Apprenez le nom et le verbe ensemble.\n\nWORTSCHATZ\n[fr] À retenir\n• eine Frage stellen (poser une question) · einen Rat geben (donner un conseil) · einen Fehler machen (faire une faute)\n• Zeit verbringen (passer du temps) · eine Präsentation halten (faire un exposé) · Mut machen (encourager)\n• eine Rolle spielen (être important) · nicht in Frage kommen (être hors de question)",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Welches Verb passt zu welchem Nomen? Ordnen Sie zu. [fr] Quel verbe va avec quel nom ? Associez.",
+          "explanation": "eine Frage stellen (poser une question), Verantwortung übernehmen (prendre des responsabilités), ein Gespräch führen (mener un entretien), Platz nehmen (s’asseoir), Sport treiben (faire du sport).",
+          "pairs": [
+            {
+              "left": "eine Frage",
+              "right": "stellen"
+            },
+            {
+              "left": "Verantwortung",
+              "right": "übernehmen"
+            },
+            {
+              "left": "ein Gespräch",
+              "right": "führen"
+            },
+            {
+              "left": "Platz",
+              "right": "nehmen"
+            },
+            {
+              "left": "Sport",
+              "right": "treiben"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welche Präposition passt? „Unsere Lehrerin legt großen Wert … eine gute Aussprache.“ [fr] Quelle préposition convient ? « Notre professeure attache une grande importance à une bonne prononciation. »",
+          "explanation": "Wert legen auf + accusatif : attacher de l’importance à. Le français « à » ne se traduit pas ici par an.",
+          "options": [
+            {
+              "id": "a",
+              "label": "auf",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "für",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie das passende Verb im Partizip II. [fr] Complétez avec le participe passé du verbe qui convient.",
+          "text": "Vor der Prüfung habe ich viele Fragen [[1]]. Die Kursleiterin hat mir einen guten Rat [[2]], und am Ende habe ich nur zwei kleine Fehler [[3]].",
+          "explanation": "eine Frage stellen (poser une question), einen Rat geben (donner un conseil), einen Fehler machen (faire une faute).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "gestellt"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "gegeben"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "gemacht"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Am Wochenende … ich viel Zeit mit meinen Kindern.“ [fr] Quel verbe convient ? « Le week-end, je … beaucoup de temps avec mes enfants. »",
+          "explanation": "Zeit verbringen : passer du temps (avec quelqu’un). verbrauchen signifie consommer (Energie verbrauchen) ; vergessen, oublier.",
+          "options": [
+            {
+              "id": "a",
+              "label": "verbrauche",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "verbringe",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "vergesse",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "„Diese Stelle kommt für mich nicht in Frage.“ Was bedeutet das? [fr] « Diese Stelle kommt für mich nicht in Frage. » Qu’est-ce que cela signifie ?",
+          "explanation": "nicht in Frage kommen : être hors de question. Le mot Frage trompe : il ne s’agit pas de poser une question.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ich habe eine Frage zu dieser Stelle.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ich weiß noch nicht genau, ob ich die Stelle will.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ich nehme diese Stelle auf keinen Fall an.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Welches Verb passt? Ordnen Sie zu. [fr] Quel verbe convient ? Associez.",
+          "explanation": "einen Vertrag unterschreiben (signer un contrat), eine Lösung finden (trouver une solution), Kontakt aufnehmen (prendre contact), Erste Hilfe leisten (porter les premiers secours), Abschied nehmen (faire ses adieux).",
+          "pairs": [
+            {
+              "left": "einen Vertrag",
+              "right": "unterschreiben"
+            },
+            {
+              "left": "eine Lösung",
+              "right": "finden"
+            },
+            {
+              "left": "Kontakt",
+              "right": "aufnehmen"
+            },
+            {
+              "left": "Erste Hilfe",
+              "right": "leisten"
+            },
+            {
+              "left": "Abschied",
+              "right": "nehmen"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Welches Nomen passt? „Die Kursleiterin hat uns … gemacht: Ihr schafft die Prüfung!“ [fr] Quel nom convient ? « La formatrice nous a … : vous allez réussir l’examen ! »",
+          "explanation": "jemandem Mut machen : encourager quelqu’un, lui donner du courage. Angst machen (faire peur) et Sorgen machen (inquiéter) ne vont pas avec la suite positive.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mut",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Angst",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sorgen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: machen, nehmen, setzen. [fr] Complétez avec : machen, nehmen, setzen.",
+          "text": "Darf ich einen Vorschlag [[1]]? Wir [[2]] uns ein konkretes Ziel und [[3]] uns jeden Abend eine halbe Stunde Zeit zum Lernen.",
+          "explanation": "einen Vorschlag machen (faire une proposition), sich ein Ziel setzen (se fixer un objectif), sich Zeit nehmen (prendre le temps).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "machen"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "setzen"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "nehmen"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Jeder Teilnehmer muss im Kurs eine kurze Präsentation …“ [fr] Quel verbe convient ? « Chaque participant doit faire un court exposé pendant le cours. »",
+          "explanation": "eine Präsentation halten, comme eine Rede halten (faire un discours). führen va avec ein Gespräch ; treiben avec Sport.",
+          "options": [
+            {
+              "id": "a",
+              "label": "treiben",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "halten",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "führen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "„Pünktlichkeit spielt in unserer Firma eine große Rolle.“ Was bedeutet das? [fr] « Pünktlichkeit spielt in unserer Firma eine große Rolle. » Qu’est-ce que cela signifie ?",
+          "explanation": "eine (große) Rolle spielen : jouer un (grand) rôle, être important. Rien à voir avec le théâtre, malgré le verbe spielen.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wir spielen oft zusammen Theater.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Pünktlichkeit ist nicht so wichtig.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Pünktlichkeit ist sehr wichtig.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lernen"
+        ],
+        "difficulty": 3
+      }
+    }
+  ],
+  "media": []
+}

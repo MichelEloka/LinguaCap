@@ -1,0 +1,2285 @@
+{
+  "id": "a2-x-pron",
+  "title": "Aussprache · Prononciation",
+  "objective": "Consolider la prononciation de l’A2 : lire la durée des voyelles dans l’orthographe, entendre le tréma du pluriel, le r vocalisé, les consonnes finales assourdies, pf, z, qu, ng et nk, puis placer l’accent de mot et l’accent de phrase.",
+  "prerequisites": [],
+  "audioProfile": "a2-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/a2/pron.mjs",
+  "practice": {
+    "skill": "prononciation"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "a2-x-pron-01",
+      "kind": "exercise",
+      "title": "Voyelles longues et brèves : lire la durée dans l’orthographe",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Voyelles longues et brèves : lire la durée dans l’orthographe",
+        "description": "Écoutez chaque mot et choisissez celui que vous entendez, répondez à la question sur l’orthographe, puis répétez les phrases à voix haute : écoutez chaque modèle autant de fois que nécessaire.\n\nRAPPEL\n• L’orthographe annonce la durée de la voyelle accentuée. Longue : h muet (Wohnung, nehmen), voyelle double (Saal, Meer), ie (Miete), ou une seule consonne en fin de syllabe (Flur, Hof).\n• Brève : consonne double (Keller, Hütte, denn), ck ou tz (Ecke, Platz), ou plusieurs consonnes (Wand, Licht).\n• La voyelle brève est aussi plus ouverte : le e bref de denn ressemble à « è », le e long de den est un « é » tenu.\n• Les petits mots changent de sens avec la durée : den (le) et denn (car), wen (qui) et wenn (si, quand), ihn (le) et in (dans).",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « Hütte » (la cabane, le refuge) : ü bref, coupé net par tt. Dans Hüte (les chapeaux), le ü est long ; Hut (le chapeau) a un « ou » long.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Hüte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Hut",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Hütte",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « Rate » (la mensualité) : a long devant un seul t. Ratte (le rat) a un a bref, coupé par tt ; Rente (la retraite) a un e.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ratte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Rate",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Rente",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Quel mot a une voyelle accentuée brève ?",
+          "explanation": "Dans Keller (la cave), la consonne double ll annonce un e bref. Flur (le couloir) a un u long devant une seule consonne ; Saal (la salle) a un a long, noté par la voyelle double.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Keller",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "der Flur",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "der Saal",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Die Wohnung hat einen langen Flur.",
+          "accept": [
+            "Die Wohnung hat einen langen Flur."
+          ],
+          "explanation": "Wohnung : o long, le h est muet. langen : a bref, puis le son ng. Flur : « ou » long et tenu ; le r final s’entend à peine.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Im Keller stehen zwei Fahrräder.",
+          "accept": [
+            "Im Keller stehen zwei Fahrräder.",
+            "Im Keller stehen 2 Fahrräder."
+          ],
+          "explanation": "Keller : e bref, coupé par ll. stehen : e long. Fahrräder : a long (h muet), puis ä long, un « è » tenu ; le premier r s’entend à peine, le second se prononce comme un r français.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich nehme ihn, denn er ist billig.",
+          "accept": [
+            "Ich nehme ihn, denn er ist billig."
+          ],
+          "explanation": "nehme et ihn : voyelles longues, le h est muet. denn : e bref et ouvert, coupé par nn. billig : i bref, et -ig se dit comme dans ich.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Wann kommt der Techniker? Wen soll ich anrufen?",
+          "accept": [
+            "Wann kommt der Techniker? Wen soll ich anrufen?"
+          ],
+          "explanation": "wann : a bref, coupé par nn. wen (qui) : e long, « véén ». Ne le confondez pas avec wenn (si, quand), au e bref.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Der Saal ist groß und hell.",
+          "accept": [
+            "Der Saal ist groß und hell."
+          ],
+          "explanation": "Saal : a long, noté par la voyelle double. groß : o long et fermé, comme dans « beau ». hell : e bref et ouvert, coupé par ll.",
+          "voice": "sprecherin",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-pron-01-huette",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-01-rate",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-01-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-01-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-01-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-01-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-01-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:vokallaenge",
+          "thema:wohnen"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a2-x-pron-02",
+      "kind": "exercise",
+      "title": "Le tréma du pluriel : Zahn, Zähne ; Mutter, Mütter",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Le tréma du pluriel : Zahn, Zähne ; Mutter, Mütter",
+        "description": "Écoutez et complétez avec la voyelle entendue, associez chaque singulier à son pluriel, puis répétez les phrases à voix haute : écoutez chaque modèle autant de fois que nécessaire.\n\nRAPPEL\n• Beaucoup de pluriels prennent un tréma : le son de la voyelle change. der Zahn → die Zähne, der Fuß → die Füße, der Kopf → die Köpfe, das Haus → die Häuser.\n• a devient ä (« è »), o devient ö (« eu »), u devient ü (le « u » français) et au devient äu (« oï »).\n• Parfois, seul le tréma marque le pluriel : die Mutter → die Mütter, der Bruder → die Brüder, die Tochter → die Töchter. Écoutez bien la voyelle.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "fill",
+          "prompt": "Écoutez et complétez avec la voyelle entendue.",
+          "text": "die M[[1]]tter",
+          "explanation": "On entend « die Mütter » (les mères) : ü, le u français. Au singulier, die Mutter se dit avec « ou ». L’article die ne distingue pas les deux : seule la voyelle compte.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "ü"
+              ],
+              "size": 3,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "fill",
+          "prompt": "Écoutez et complétez avec la voyelle entendue.",
+          "text": "die T[[1]]chter",
+          "explanation": "On entend « die Tochter » (la fille), au singulier : o bref, sans l’arrondi de « eu ». Le pluriel die Töchter aurait un ö, le « eu » de « peur ».",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "o"
+              ],
+              "size": 3,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "match",
+          "prompt": "Associez chaque singulier à son pluriel.",
+          "explanation": "a devient ä (« è »), u devient ü (le u français), o devient ö (« eu ») et au devient äu (« oï ») ; une terminaison -e ou -er s’ajoute souvent au tréma.",
+          "pairs": [
+            {
+              "left": "der Zahn",
+              "right": "die Zähne"
+            },
+            {
+              "left": "der Fuß",
+              "right": "die Füße"
+            },
+            {
+              "left": "der Kopf",
+              "right": "die Köpfe"
+            },
+            {
+              "left": "das Haus",
+              "right": "die Häuser"
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Mir tun die Füße weh.",
+          "accept": [
+            "Mir tun die Füße weh."
+          ],
+          "explanation": "Füße : ü long, le u français, puis ß, un s dur. weh : e long, le h est muet. Au singulier, Fuß se dit avec « ou ».",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Der Zahnarzt sagt, meine Zähne sind gesund.",
+          "accept": [
+            "Der Zahnarzt sagt, meine Zähne sind gesund."
+          ],
+          "explanation": "Zahn : a long ; Zähne : ä long, un « è » tenu. Le z se dit « ts » dans les deux mots, et le s de sagt et de sind est doux, comme un z français.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "In der Praxis arbeiten drei Ärzte.",
+          "accept": [
+            "In der Praxis arbeiten drei Ärzte.",
+            "In der Praxis arbeiten 3 Ärzte."
+          ],
+          "explanation": "Ärzte : ä se dit « è », puis rzt : le r s’entend à peine, et l’on enchaîne « tst ». Au singulier, Arzt garde un a.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Die Häuser am Fluss sind sehr alt.",
+          "accept": [
+            "Die Häuser am Fluss sind sehr alt."
+          ],
+          "explanation": "Häuser : äu se dit « oï », comme eu ; au singulier, Haus se dit « aou ». Fluss : u bref. alt : attaquez le a nettement, sans liaison.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Meine Brüder wohnen in zwei Städten.",
+          "accept": [
+            "Meine Brüder wohnen in zwei Städten.",
+            "Meine Brüder wohnen in 2 Städten."
+          ],
+          "explanation": "Brüder : ü long, le u français ; au singulier, Bruder se dit avec « ou ». Städten : ä bref, « è », puis tt.",
+          "voice": "sprecher",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-pron-02-muetter",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-02-tochter",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-02-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-02-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-02-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-02-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-02-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:umlaute",
+          "thema:gesundheit",
+          "thema:beziehungen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-pron-03",
+      "kind": "exercise",
+      "title": "Le r : rot, vier, Lehrer",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Le r : rot, vier, Lehrer",
+        "description": "Écoutez chaque mot et choisissez celui que vous entendez, répondez à la question sur le r, puis répétez les phrases à voix haute : écoutez chaque modèle autant de fois que nécessaire.\n\nRAPPEL\n• Devant une voyelle, le r allemand ressemble au r français, au fond de la gorge : rot, Brot, Reise, fahren.\n• Après une voyelle longue, en fin de mot ou devant une consonne, il devient une sorte de « a » très bref : vier ≈ « fia », Uhr ≈ « oua », hier ≈ « hia ».\n• La terminaison -er se dit comme un a bref et léger : Lehrer ≈ « léra », Mutter ≈ « mouta ». Ne dites ni « èr » ni « eu ».\n• Comparez la fin des mots : bitte (un e léger, comme dans « le ») et bitter (un a bref) ; Messe et Messer.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « bitter » (amer) : la fin -er se dit comme un a bref. bitte (s’il vous plaît) finit par un e léger, comme dans « le » ; Bitten (des demandes) finit par -en.",
+          "options": [
+            {
+              "id": "a",
+              "label": "bitte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "bitter",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Bitten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « Messer » (le couteau) : -er se dit comme un a bref. Messe (le salon, la foire) finit par un e léger ; messen (mesurer) par -en.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Messer",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Messe",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "messen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Dans quel mot le r se prononce-t-il comme le r français ?",
+          "explanation": "Dans Brot, le r précède la voyelle : on le prononce comme en français. Dans vier et Uhr, il suit une voyelle longue en fin de mot et devient un a très bref.",
+          "options": [
+            {
+              "id": "a",
+              "label": "vier",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Brot",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Mein Bruder ist Lehrer.",
+          "accept": [
+            "Mein Bruder ist Lehrer."
+          ],
+          "explanation": "Bruder et Lehrer finissent par -er : dites un a bref, sans « èr ». Le r de Bruder, juste après b, se prononce comme un r français.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich fahre um vier Uhr nach Hause.",
+          "accept": [
+            "Ich fahre um vier Uhr nach Hause.",
+            "Ich fahre um 4 Uhr nach Hause."
+          ],
+          "explanation": "fahre : r devant une voyelle, comme en français. vier et Uhr : le r final devient un a très bref, « fia », « oua ».",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Der Techniker repariert die Heizung.",
+          "accept": [
+            "Der Techniker repariert die Heizung."
+          ],
+          "explanation": "Techniker : -er final, un a bref. repariert : les r de re- et de -ri- se prononcent comme en français, celui de -iert s’entend à peine. Heizung : z se dit « ts ».",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Wir brauchen morgen früh einen Fahrer.",
+          "accept": [
+            "Wir brauchen morgen früh einen Fahrer."
+          ],
+          "explanation": "brauchen et früh : r après une consonne, comme en français. morgen : r léger, presque effacé. Fahrer : -er final, un a bref.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Der Vermieter erklärt es immer wieder.",
+          "accept": [
+            "Der Vermieter erklärt es immer wieder."
+          ],
+          "explanation": "Vermieter, immer, wieder : trois finales en -er, avec un a bref. ver- et er- : le r s’entend à peine, « fèa », « èa ».",
+          "voice": "sprecherin",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-pron-03-bitter",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-03-messer",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-03-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-03-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-03-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-03-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-03-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:r-laut",
+          "thema:arbeit"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-pron-04",
+      "kind": "exercise",
+      "title": "b, d, g en fin de mot : Tag, Hund, gelb",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "b, d, g en fin de mot : Tag, Hund, gelb",
+        "description": "Écoutez et complétez, répondez aux questions sur la fin des mots, puis répétez les phrases à voix haute : écoutez chaque modèle autant de fois que nécessaire.\n\nRAPPEL\n• En fin de mot, b, d et g perdent leur voix : on dit p, t et k. der Tag ≈ « taak », der Hund ≈ « hount », gelb ≈ « gèlp », der Flug ≈ « flouk ».\n• C’est aussi le cas en fin de syllabe : die Abfahrt ≈ « apfaat ».\n• Quand une voyelle suit, la voix revient : die Tage, die Hunde, gelbe.\n• Les mots en -ig finissent par le ch de ich : billig, ruhig, wichtig, zwanzig. Dans le sud de l’Allemagne et en Autriche, on entend aussi « -ik ».\n• Rad (la roue, le vélo) et Rat (le conseil) se prononcent donc de la même façon.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "fill",
+          "prompt": "Écoutez, puis complétez la dernière lettre du mot (il veut dire « jaune »).",
+          "text": "gel[[1]]",
+          "explanation": "On entend « gèlp », mais on écrit gelb : en fin de mot, b se prononce p. La forme longue le confirme : das gelbe Auto, où le b se fait entendre.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "b"
+              ],
+              "size": 3,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Quels deux mots se prononcent de la même façon ?",
+          "explanation": "En fin de mot, d se prononce t : Rad (la roue, le vélo) et Rat (le conseil) se disent tous deux « raat ». Au pluriel, Räder retrouve un d sonore ; Rate (la mensualité) a une syllabe de plus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Rad et Räder",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Rad et Rat",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Rat et Rate",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Comment se prononce la fin de billig en allemand standard ?",
+          "explanation": "En allemand standard, -ig final se dit comme le ch de ich : billig ≈ « bilich ». Dans le sud de l’Allemagne et en Autriche, on entend aussi « bilik ». Le ch de Buch, au fond de la bouche, ne vient jamais après i.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Comme le g de gut",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Comme le ch de Buch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Comme le ch de ich",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Der Zug fährt jeden Tag.",
+          "accept": [
+            "Der Zug fährt jeden Tag."
+          ],
+          "explanation": "Zug et Tag finissent par un g qui se dit k : « tsouk », « taak ». Dans jeden, le d est entre deux voyelles : il reste sonore.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Unser Flug war billig.",
+          "accept": [
+            "Unser Flug war billig."
+          ],
+          "explanation": "Flug : « flouk », g final sourd. billig : -ig se dit comme dans ich. unser : -er final, un a bref.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Das Kind spielt mit dem Hund.",
+          "accept": [
+            "Das Kind spielt mit dem Hund."
+          ],
+          "explanation": "Kind et Hund finissent par un d qui se dit t : « kint », « hount ». Au pluriel, Kinder et Hunde, le d redevient sonore.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Die Tage am Meer waren ruhig.",
+          "accept": [
+            "Die Tage am Meer waren ruhig."
+          ],
+          "explanation": "Tage : le g, suivi d’une voyelle, reste sonore, contrairement à Tag. Meer : e long, r final à peine audible. ruhig : -ig comme dans ich.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Wir sind ab Montag eine Woche weg.",
+          "accept": [
+            "Wir sind ab Montag eine Woche weg."
+          ],
+          "explanation": "ab se dit « ap », weg « vèk », et Montag finit par « -taak » : en fin de mot, b et g perdent leur voix. eine Woche : attaquez nettement le e de eine.",
+          "voice": "sprecher",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-pron-04-gelb",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-04-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-04-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-04-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-04-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-04-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:auslautverhaertung",
+          "laut:ich-ach",
+          "thema:reisen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-pron-05",
+      "kind": "exercise",
+      "title": "pf, z et qu : Kopf, Platz, bequem",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "pf, z et qu : Kopf, Platz, bequem",
+        "description": "Écoutez chaque mot et choisissez celui que vous entendez, répondez à la question sur qu, puis répétez les phrases à voix haute : écoutez chaque modèle autant de fois que nécessaire.\n\nRAPPEL\n• pf : fermez les lèvres pour un p, puis ouvrez-les directement sur un f, les dents posées sur la lèvre du bas. Les deux sons s’entendent, en un seul geste : Apfel, Kopf, Pflaster.\n• Sans le p, le mot change : das Pferd (le cheval) et er fährt (il conduit).\n• z, tz et -tion se disent « ts » : Zahn, Platz, jetzt, Information.\n• qu se dit « kv » : bequem, die Quittung.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « Pferd » (le cheval) : les lèvres se ferment pour p, puis le f suit aussitôt. fährt (il conduit) commence par f seul ; Wert (la valeur) par un son v.",
+          "options": [
+            {
+              "id": "a",
+              "label": "fährt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Pferd",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Wert",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « Kurs » (le cours) : le mot finit par un s simple. kurz (court) finit par « ts » ; Kurse (les cours) a une syllabe de plus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kurs",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "kurz",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Kurse",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Comment se prononce qu dans bequem ?",
+          "explanation": "qu se dit « kv » : bequem ≈ « békvém », Quittung ≈ « kvitoung ». Le u se prononce comme un v : ni « w » comme dans « quoi », ni muet comme dans « qui ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "« kw », comme dans « quoi »",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "« k », comme dans « qui »",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "« kv »",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich habe Kopfschmerzen.",
+          "accept": [
+            "Ich habe Kopfschmerzen."
+          ],
+          "explanation": "Kopfschmerzen : pf (lèvres fermées, puis f), sch, puis « ts » dans -schmerzen. Ne supprimez ni le p ni le t.",
+          "voice": "sprecherin",
+          "threshold": 80
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich trinke gern Apfelsaft mit Wasser.",
+          "accept": [
+            "Ich trinke gern Apfelsaft mit Wasser."
+          ],
+          "explanation": "Apfelsaft : pf au milieu du mot, puis un s doux. L’accent tombe sur AP-. Wasser : w se dit comme le v français.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Der Platz ist jetzt frei.",
+          "accept": [
+            "Der Platz ist jetzt frei."
+          ],
+          "explanation": "Platz et jetzt finissent par « ts » : la langue touche les dents, puis l’air siffle. frei : r après f, comme en français.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Haben Sie die Quittung noch?",
+          "accept": [
+            "Haben Sie die Quittung noch?"
+          ],
+          "explanation": "Quittung : « kvitoung », qu se dit kv et -ung sans g audible. Question fermée : la voix monte à la fin.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Der Sessel ist sehr bequem.",
+          "accept": [
+            "Der Sessel ist sehr bequem."
+          ],
+          "explanation": "bequem : « békvém », accent sur -quem. Sessel : le s du début est doux, comme un z français ; ss au milieu est dur.",
+          "voice": "sprecherin",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-pron-05-pferd",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-05-kurs",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-05-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-05-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-05-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-05-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-05-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:pf-ts",
+          "thema:gesundheit",
+          "thema:einkaufen"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a2-x-pron-06",
+      "kind": "exercise",
+      "title": "ng et nk : Zeitung, Bank, danke",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "ng et nk : Zeitung, Bank, danke",
+        "description": "Écoutez chaque mot et choisissez celui que vous entendez, répondez à la question sur ng, puis répétez les phrases à voix haute : écoutez chaque modèle autant de fois que nécessaire.\n\nRAPPEL\n• ng note un seul son : le dos de la langue touche le fond du palais et l’air passe par le nez, comme dans « parking » prononcé à l’anglaise. On n’entend pas de g à la fin : die Zeitung, lang, singen.\n• Ce n’est pas une voyelle nasale française : lang ne se dit pas « lan », et Wohnung se dit « vo-noung ».\n• nk se dit ng, puis k : die Bank, danke, trinken.\n• Dans un mot composé, n et g peuvent appartenir à deux parties : der Ein|gang (n, puis g).",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « singen » (chanter) : ng est un seul son, sans g ni k. sinken (couler) contient nk, avec un k bien net ; Sinne (les sens) a un n simple.",
+          "options": [
+            {
+              "id": "a",
+              "label": "sinken",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sinne",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "singen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « Bank » (la banque, le banc) : ng, puis k. Band (le ruban, le volume d’une série) finit par n et t ; bang (inquiet) finit par ng, sans k.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Band",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Bank",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "bang",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Dans quel mot entend-on un n, puis un g séparés ?",
+          "explanation": "Eingang (l’entrée) est formé de ein et de Gang : on dit n, puis g. Dans Zeitung et lang, ng est un seul son, sans g.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eingang",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Zeitung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "lang",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich lese jeden Morgen die Zeitung.",
+          "accept": [
+            "Ich lese jeden Morgen die Zeitung."
+          ],
+          "explanation": "Zeitung : la fin -ung se dit « oung », sans g audible ; z se dit « ts ». jeden : j se dit comme le y de « yaourt ».",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Vielen Dank, das ist sehr freundlich.",
+          "accept": [
+            "Vielen Dank, das ist sehr freundlich."
+          ],
+          "explanation": "Dank : n devient ng devant k, puis le k s’entend nettement. freundlich : eu se dit « oï », et -lich finit par le ch de ich.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Die Bank ist gleich neben dem Eingang.",
+          "accept": [
+            "Die Bank ist gleich neben dem Eingang."
+          ],
+          "explanation": "Bank : ng, puis k. Eingang : ein, puis Gang ; à la fin, ng sans g. L’accent du mot tombe sur EIN.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Wie lange dauert die Anmeldung?",
+          "accept": [
+            "Wie lange dauert die Anmeldung?"
+          ],
+          "explanation": "lange et Anmeldung : ng, un seul son nasal, sans g. Anmeldung est accentué sur AN. Question en W : la voix descend à la fin.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Möchten Sie etwas trinken?",
+          "accept": [
+            "Möchten Sie etwas trinken?"
+          ],
+          "explanation": "trinken : ng, puis un k bien net. Question fermée : la voix monte à la fin. Möchten : ö bref, le « eu » de « peur ».",
+          "voice": "sprecher",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-pron-06-singen",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-06-bank",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-06-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-06-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-06-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-06-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-06-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:ng-nk",
+          "thema:demarches",
+          "thema:einkaufen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-pron-07",
+      "kind": "exercise",
+      "title": "Accent de mot : anrufen, bezahlen, Kühlschrank",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Accent de mot : anrufen, bezahlen, Kühlschrank",
+        "description": "Répondez aux questions sur l’accent de mot, puis répétez les phrases à voix haute en appuyant sur la bonne syllabe : écoutez chaque modèle autant de fois que nécessaire.\n\nRAPPEL\n• Verbes séparables : l’accent tombe sur la particule, même détachée à la fin. ANrufen, EINkaufen, MITbringen ; Ich rufe Sie morgen AN.\n• Préfixes inséparables (be-, ge-, er-, ver-, ent-, zer-) : jamais accentués. beZAHlen, verSTEhen, erZÄHlen.\n• Mots composés : l’accent principal tombe sur le premier mot. die HAUStür, der KÜHLschrank, die FAHRkarte.\n• Mots d’origine étrangère : l’accent tombe souvent vers la fin. repaRIEren, InformaTION, kaPUTT.\n• La syllabe accentuée est plus longue et plus forte ; les autres restent courtes et légères.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Où tombe l’accent dans einkaufen ?",
+          "explanation": "einkaufen est un verbe séparable : l’accent tombe sur la particule, EIN-kaufen. Même détachée, elle reste accentuée : Ich kaufe heute EIN.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sur ein-",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sur -kau-",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sur -fen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Où tombe l’accent dans bezahlen ?",
+          "explanation": "be- est un préfixe inséparable, jamais accentué : be-ZAH-len. Accentuer be-, c’est appliquer à tort la règle des verbes séparables.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sur be-",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sur -zah-",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sur -len",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Quel mot porte l’accent sur sa première partie ?",
+          "explanation": "Kühlschrank (le réfrigérateur) est un mot composé : l’accent principal tombe sur le premier mot, KÜHL-schrank. verstehen a un préfixe inaccentué (ver-STE-hen) ; reparieren, d’origine latine, est accentué sur -RIE-.",
+          "options": [
+            {
+              "id": "a",
+              "label": "verstehen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "reparieren",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "der Kühlschrank",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich rufe Sie morgen an.",
+          "accept": [
+            "Ich rufe Sie morgen an."
+          ],
+          "explanation": "La particule an, détachée à la fin, garde l’accent du verbe anrufen : prononcez-la nettement, sans laisser la voix s’éteindre avant elle.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Können Sie das bitte wiederholen?",
+          "accept": [
+            "Können Sie das bitte wiederholen?"
+          ],
+          "explanation": "wiederholen (répéter) est inséparable : l’accent tombe sur -HO-, wie-der-HO-len. Question fermée polie : la voix monte légèrement à la fin.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Bringen Sie bitte Ihren Ausweis mit.",
+          "accept": [
+            "Bringen Sie bitte Ihren Ausweis mit."
+          ],
+          "explanation": "mitbringen est séparable : la particule mit, détachée à la fin, garde son accent de mot ; ne l’avalez pas. L’accent principal de la phrase tombe sur AUSweis, composé accentué sur son premier mot.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich verstehe die Rechnung nicht.",
+          "accept": [
+            "Ich verstehe die Rechnung nicht."
+          ],
+          "explanation": "verstehe : ver- reste léger, l’accent tombe sur -STE-. Rechnung : accent sur RECH, avec le ch de ich.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Der Kühlschrank in der Küche ist kaputt.",
+          "accept": [
+            "Der Kühlschrank in der Küche ist kaputt."
+          ],
+          "explanation": "Kühlschrank : accent sur KÜHL, avec un ü long. kaputt est accentué sur la fin : ka-PUTT, avec un u bref.",
+          "voice": "sprecherin",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-pron-07-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-07-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-07-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-07-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-07-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:wortakzent",
+          "gram:verbes-separables",
+          "thema:reparations"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-pron-08",
+      "kind": "exercise",
+      "title": "Accent de phrase et mélodie : mettre en relief, vérifier, demander poliment",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Accent de phrase et mélodie : mettre en relief, vérifier, demander poliment",
+        "description": "Répondez aux questions sur l’accent de phrase et la mélodie, puis répétez les phrases à voix haute : écoutez chaque modèle autant de fois que nécessaire.\n\nRAPPEL\n• Dans une phrase, un mot porte l’accent principal : l’information nouvelle ou importante. Wann kommt der Zug? – Der Zug kommt um SIEben.\n• Pour corriger ou opposer, on accentue les mots qui changent : Nicht am MONtag, am DIENStag!\n• Question avec un mot en W : la voix descend à la fin. Question fermée (oui ou non) : elle monte.\n• Pour vérifier ce qu’on a compris, on reprend le mot avec une voix qui monte nettement : Um acht?",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "« Wann kommt der Zug? – Der Zug kommt um sieben. » Pourquoi accentue-t-on sieben ?",
+          "explanation": "sieben répond à la question wann : c’est l’information nouvelle, donc accentuée. Sa place en fin de phrase n’y est pour rien : dans « Um sieben kommt der Zug », l’accent reste sur sieben.",
+          "options": [
+            {
+              "id": "a",
+              "label": "C’est le dernier mot de la phrase",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "C’est l’information demandée",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "C’est un nombre",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Vous corrigez : « Nein, ich wohne in Köln, nicht in Bonn. » Quel mot porte l’accent principal ?",
+          "explanation": "On oppose deux villes : l’accent principal tombe sur Köln, le mot qui corrige l’information ; Bonn reçoit un second accent, plus faible. wohne et nicht restent sans accent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Köln",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "wohne",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "nicht",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Vous vérifiez une heure entendue : « Um acht? » Que fait la voix à la fin ?",
+          "explanation": "Pour vérifier un mot entendu, on le reprend en question : la voix monte nettement, comme pour une question fermée. Si elle descendait, « Um acht. » sonnerait comme une affirmation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Elle descend",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Elle reste plate",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Elle monte nettement",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Wann fährt der nächste Bus?",
+          "accept": [
+            "Wann fährt der nächste Bus?"
+          ],
+          "explanation": "Question en W : la voix descend à la fin. L’accent principal tombe sur Bus, l’information qui compte. nächste : ä long et ch de ich.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Haben Sie noch ein Zimmer frei?",
+          "accept": [
+            "Haben Sie noch ein Zimmer frei?"
+          ],
+          "explanation": "Question fermée : la voix monte sur frei. L’accent principal tombe sur ZIMmer ; z se dit « ts ».",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich komme nicht heute, ich komme morgen.",
+          "accept": [
+            "Ich komme nicht heute, ich komme morgen."
+          ],
+          "explanation": "On oppose deux jours : accentuez HEUte et MORgen. Les autres mots restent courts et légers.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Könnten Sie mir bitte helfen?",
+          "accept": [
+            "Könnten Sie mir bitte helfen?"
+          ],
+          "explanation": "Demande polie : un ton doux et régulier, l’accent principal sur HELfen. Könnten : ö bref, le « eu » de « peur ».",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Um acht Uhr? Das ist zu früh für mich.",
+          "accept": [
+            "Um acht Uhr? Das ist zu früh für mich.",
+            "Um 8 Uhr? Das ist zu früh für mich."
+          ],
+          "explanation": "Um acht Uhr? : vous vérifiez l’heure, la voix monte. Dans la phrase suivante, l’accent tombe sur FRÜH et la voix descend à la fin.",
+          "voice": "sprecher",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-pron-08-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-08-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-08-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-08-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-pron-08-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:satzakzent",
+          "laut:satzmelodie",
+          "gram:demande-polie-koennte-waere",
+          "thema:reisen"
+        ],
+        "difficulty": 3
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "a2-x-pron-01-huette",
+      "kind": "audio",
+      "title": "Mot à reconnaître : voyelle longue ou brève",
+      "audioProfile": "a2-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Hütte"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-01-rate",
+      "kind": "audio",
+      "title": "Mot à reconnaître : voyelle longue ou brève",
+      "audioProfile": "a2-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Rate"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-02-muetter",
+      "kind": "audio",
+      "title": "Mot à compléter : singulier ou pluriel",
+      "audioProfile": "a2-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "die Mütter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-02-tochter",
+      "kind": "audio",
+      "title": "Mot à compléter : singulier ou pluriel",
+      "audioProfile": "a2-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "die Tochter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-03-bitter",
+      "kind": "audio",
+      "title": "Mot à reconnaître : fin en -e, -er ou -en",
+      "audioProfile": "a2-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "bitter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-03-messer",
+      "kind": "audio",
+      "title": "Mot à reconnaître : fin en -e, -er ou -en",
+      "audioProfile": "a2-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Messer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-04-gelb",
+      "kind": "audio",
+      "title": "Mot à compléter : la consonne finale",
+      "audioProfile": "a2-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "gelb"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-05-pferd",
+      "kind": "audio",
+      "title": "Mot à reconnaître : pf, f ou w",
+      "audioProfile": "a2-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Pferd"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-05-kurs",
+      "kind": "audio",
+      "title": "Mot à reconnaître : s ou z en fin de mot",
+      "audioProfile": "a2-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Kurs"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-06-singen",
+      "kind": "audio",
+      "title": "Mot à reconnaître : ng, nk ou n",
+      "audioProfile": "a2-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "singen"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-06-bank",
+      "kind": "audio",
+      "title": "Mot à reconnaître : ng, nk ou nd",
+      "audioProfile": "a2-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Bank"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-01-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Voyelles longues et brèves : lire la durée dans l’orthographe",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Wohnung hat einen langen Flur."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-01-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Voyelles longues et brèves : lire la durée dans l’orthographe",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Im Keller stehen zwei Fahrräder."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-01-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Voyelles longues et brèves : lire la durée dans l’orthographe",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich nehme ihn, denn er ist billig."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-01-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Voyelles longues et brèves : lire la durée dans l’orthographe",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wann kommt der Techniker? Wen soll ich anrufen?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-01-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Voyelles longues et brèves : lire la durée dans l’orthographe",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Der Saal ist groß und hell."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-02-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Le tréma du pluriel : Zahn, Zähne ; Mutter, Mütter",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Mir tun die Füße weh."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-02-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Le tréma du pluriel : Zahn, Zähne ; Mutter, Mütter",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Der Zahnarzt sagt, meine Zähne sind gesund."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-02-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Le tréma du pluriel : Zahn, Zähne ; Mutter, Mütter",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "In der Praxis arbeiten drei Ärzte."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-02-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Le tréma du pluriel : Zahn, Zähne ; Mutter, Mütter",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Häuser am Fluss sind sehr alt."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-02-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Le tréma du pluriel : Zahn, Zähne ; Mutter, Mütter",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Meine Brüder wohnen in zwei Städten."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-03-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Le r : rot, vier, Lehrer",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Mein Bruder ist Lehrer."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-03-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Le r : rot, vier, Lehrer",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ich fahre um vier Uhr nach Hause."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-03-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Le r : rot, vier, Lehrer",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Der Techniker repariert die Heizung."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-03-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Le r : rot, vier, Lehrer",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wir brauchen morgen früh einen Fahrer."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-03-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Le r : rot, vier, Lehrer",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Der Vermieter erklärt es immer wieder."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-04-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · b, d, g en fin de mot : Tag, Hund, gelb",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Der Zug fährt jeden Tag."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-04-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · b, d, g en fin de mot : Tag, Hund, gelb",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Unser Flug war billig."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-04-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · b, d, g en fin de mot : Tag, Hund, gelb",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Das Kind spielt mit dem Hund."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-04-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · b, d, g en fin de mot : Tag, Hund, gelb",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Tage am Meer waren ruhig."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-04-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · b, d, g en fin de mot : Tag, Hund, gelb",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wir sind ab Montag eine Woche weg."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-05-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · pf, z et qu : Kopf, Platz, bequem",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich habe Kopfschmerzen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-05-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · pf, z et qu : Kopf, Platz, bequem",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ich trinke gern Apfelsaft mit Wasser."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-05-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · pf, z et qu : Kopf, Platz, bequem",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Der Platz ist jetzt frei."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-05-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · pf, z et qu : Kopf, Platz, bequem",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Haben Sie die Quittung noch?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-05-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · pf, z et qu : Kopf, Platz, bequem",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Der Sessel ist sehr bequem."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-06-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · ng et nk : Zeitung, Bank, danke",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ich lese jeden Morgen die Zeitung."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-06-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · ng et nk : Zeitung, Bank, danke",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Vielen Dank, das ist sehr freundlich."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-06-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · ng et nk : Zeitung, Bank, danke",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Die Bank ist gleich neben dem Eingang."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-06-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · ng et nk : Zeitung, Bank, danke",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Wie lange dauert die Anmeldung?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-06-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · ng et nk : Zeitung, Bank, danke",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Möchten Sie etwas trinken?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-07-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Accent de mot : anrufen, bezahlen, Kühlschrank",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich rufe Sie morgen an."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-07-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Accent de mot : anrufen, bezahlen, Kühlschrank",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Können Sie das bitte wiederholen?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-07-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Accent de mot : anrufen, bezahlen, Kühlschrank",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Bringen Sie bitte Ihren Ausweis mit."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-07-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Accent de mot : anrufen, bezahlen, Kühlschrank",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ich verstehe die Rechnung nicht."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-07-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Accent de mot : anrufen, bezahlen, Kühlschrank",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Der Kühlschrank in der Küche ist kaputt."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-08-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Accent de phrase et mélodie : mettre en relief, vérifier, demander poliment",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wann fährt der nächste Bus?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-08-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Accent de phrase et mélodie : mettre en relief, vérifier, demander poliment",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Haben Sie noch ein Zimmer frei?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-08-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Accent de phrase et mélodie : mettre en relief, vérifier, demander poliment",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ich komme nicht heute, ich komme morgen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-08-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Accent de phrase et mélodie : mettre en relief, vérifier, demander poliment",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Könnten Sie mir bitte helfen?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-pron-08-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Accent de phrase et mélodie : mettre en relief, vérifier, demander poliment",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Um acht Uhr? Das ist zu früh für mich."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ]
+}

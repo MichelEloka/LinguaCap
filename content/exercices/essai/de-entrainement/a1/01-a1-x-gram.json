@@ -1,0 +1,295 @@
+{
+  "id": "a1-x-gram",
+  "title": "Grammatik · Grammaire",
+  "objective": "Employer les formes du présent de heißen, kommen et sein, et choisir entre nicht et kein.",
+  "prerequisites": [],
+  "audioProfile": "a1-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/_essai/a1/gram.mjs",
+  "practice": {
+    "skill": "grammaire"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "a1-x-gram-01",
+      "kind": "exercise",
+      "title": "heißen, kommen, sein au présent",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "heißen, kommen, sein au présent",
+        "description": "Complétez avec la bonne forme du verbe.\n\nRAPPEL\nich heiße, du heißt, er/sie heißt, Sie heißen\nich komme, du kommst, er/sie kommt, Sie kommen\nich bin, du bist, er/sie ist, wir sind, Sie sind",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "fill",
+          "prompt": "Complétez avec heißen.",
+          "text": "Wie [[1]] du?",
+          "explanation": "Avec du, le verbe se termine en -st ; après ß, on ajoute seulement -t : du heißt.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "heißt"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "fill",
+          "prompt": "Complétez avec kommen.",
+          "text": "Ich [[1]] aus Frankreich.",
+          "explanation": "Avec ich, la terminaison du présent est -e : ich komme.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "komme"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Complétez avec sein.",
+          "text": "Das [[1]] Frau Müller.",
+          "explanation": "Das ist… présente une personne : sein à la 3e personne du singulier, ist.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "ist"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Choisissez la bonne forme : « Woher … Sie ? »",
+          "explanation": "Avec Sie (politesse), le verbe a la forme de l’infinitif : Woher kommen Sie ? « kommt » va avec er, sie ou ihr, « kommst » avec du.",
+          "options": [
+            {
+              "id": "a",
+              "label": "kommt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "kommen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "kommst",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre.",
+          "answers": [
+            [
+              "Wie",
+              "heißen",
+              "Sie",
+              "bitte?"
+            ]
+          ],
+          "explanation": "Dans une question avec un mot interrogatif (wie), le verbe vient en deuxième position, puis le sujet : Wie heißen Sie bitte ?"
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Associez le pronom et la forme de sein.",
+          "explanation": "Présent de sein : ich bin, du bist, er/sie/es ist, wir sind, ihr seid, sie/Sie sind.",
+          "pairs": [
+            {
+              "left": "ich",
+              "right": "bin"
+            },
+            {
+              "left": "du",
+              "right": "bist"
+            },
+            {
+              "left": "er",
+              "right": "ist"
+            },
+            {
+              "left": "wir",
+              "right": "sind"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:hallo",
+          "gram:heissen-kommen-sein"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-gram-02",
+      "kind": "exercise",
+      "title": "nicht ou kein",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "nicht ou kein",
+        "description": "Choisissez nicht ou kein.\n\nRAPPEL\nkein nie un nom employé avec ein ou sans article : Ich trinke Kaffee. → Ich trinke keinen Kaffee.\nnicht nie le reste : un verbe, un adjectif, gern, un nom avec der, die, das.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "« Ich trinke … Kaffee. »",
+          "explanation": "Kaffee est un nom sans article : on le nie avec kein. Il est masculin et complément d’objet (accusatif) : keinen Kaffee.",
+          "options": [
+            {
+              "id": "a",
+              "label": "nicht",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "keinen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "kein",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "« Das Brot ist … frisch. »",
+          "explanation": "frisch est un adjectif : on le nie avec nicht. kein ne nie qu’un nom.",
+          "options": [
+            {
+              "id": "a",
+              "label": "nicht",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "kein",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "keine",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Complétez avec kein à la bonne forme.",
+          "text": "Wir haben heute [[1]] Milch.",
+          "explanation": "Milch est féminin (die Milch) ; à l’accusatif féminin, kein devient keine.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "keine"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Complétez avec nicht ou kein.",
+          "text": "Ich esse [[1]] gern Fisch.",
+          "explanation": "gern se nie avec nicht : Ich esse nicht gern Fisch (je n’aime pas le poisson).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "nicht"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre.",
+          "answers": [
+            [
+              "Ich",
+              "habe",
+              "keinen",
+              "Hunger."
+            ]
+          ],
+          "explanation": "Hunger (der Hunger) est un nom sans article : la négation est keinen, à l’accusatif masculin, devant le nom."
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Quelle phrase est correcte ?",
+          "explanation": "Tee est masculin (der Tee) et, après sein, au nominatif : kein Tee. « keine » est la forme du féminin, « keinen » celle de l’accusatif.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das ist keine Tee.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das ist keinen Tee.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Das ist kein Tee.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:essen",
+          "gram:negation-nicht-kein"
+        ],
+        "difficulty": 2
+      }
+    }
+  ],
+  "media": []
+}

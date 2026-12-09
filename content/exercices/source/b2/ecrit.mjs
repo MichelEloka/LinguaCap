@@ -1,0 +1,386 @@
+// Banque B2 · production écrite (lot R6) : huit textes de 150 à 250 mots corrigés sur la grille B2 : cinq contributions
+// argumentées (forum, prise de position, courrier des lecteurs) et trois lettres formelles (réclamation, candidature,
+// médiation). Consignes en allemand, aide française repliée (aide(), [fr?]) ; chaque document est aussi déclaré en image.
+import { GRILLES, adapte, aide, image, lignes, paragraphes, support } from '../../lib.mjs';
+
+/** Bloc titré : intertitre allemand, son aide repliée, puis les lignes. */
+const bloc = (titre, traduction, ...contenu) => lignes(titre, `[fr?] ${traduction}`, ...contenu);
+const puces = (items) => items.map(([de, fr]) => `• ${aide(de, fr)}`);
+const formules = (items) => items.map((item) => `• ${item}`);
+const etapes = (items) => items.map(([de, fr], index) => `${index + 1}. ${aide(de, fr)}`);
+
+const DEMARCHE = bloc('SO GEHEN SIE VOR', 'Démarche', ...etapes([
+  ['Planen (5 Minuten): Sammeln Sie Ihre Argumente und Beispiele und legen Sie die Reihenfolge fest.',
+    'Planifier (5 minutes) : rassemblez arguments et exemples, puis fixez l’ordre.'],
+  ['Schreiben (20 Minuten): Gliedern Sie Ihren Text in Absätze und verbinden Sie die Gedanken mit Konnektoren.',
+    'Écrire (20 minutes) : faites des paragraphes et reliez les idées par des connecteurs.'],
+  ['Prüfen (5 Minuten): Lesen Sie Ihren Text mit der Checkliste. Achten Sie auf Verbstellung, Endungen und Kommas.',
+    'Vérifier (5 minutes) : relisez avec la liste ; attention à la place du verbe, aux terminaisons et aux virgules.'],
+]));
+
+/** Énoncé : situation, document (texte accessible, aussi rendu en image), points à traiter, formules, démarche. */
+const tache = ({ situation, document, points, titrePoints = ['IHR BEITRAG', 'Votre contribution'], redemittel }) => paragraphes(
+  bloc('SITUATION', 'La situation', aide(...situation)),
+  document,
+  bloc(...titrePoints, ...puces(points)),
+  bloc('REDEMITTEL', 'Formules utiles', ...formules(redemittel)),
+  DEMARCHE,
+);
+
+/** Fil de forum : le même texte dans la description et dans l'image. */
+const forum = (titre, sousTitre, posts) => ({
+  texte: bloc('DIE BEITRÄGE', 'Les contributions', `„${titre}“`, ...posts.map((post) => `${post.author}: ${post.text}`)),
+  image: { layout: 'forum', title: titre, subtitle: sousTitre, posts },
+});
+
+const FORUM_ARBEIT = forum('Vier-Tage-Woche bei vollem Lohn – ein Modell für alle?', 'Leserforum · Wirtschaftsmagazin', [
+  { author: 'Sandra_HB', date: 'gestern, 18:40', text: 'Seit unser Betrieb die Vier-Tage-Woche eingeführt hat, sind wir weniger gestresst und seltener krank. '
+    + 'Die Arbeit schaffen wir trotzdem, weil wir konzentrierter arbeiten und überflüssige Besprechungen gestrichen haben.' },
+  { author: 'Kai_Backstube', date: 'heute, 07:15', text: 'In meiner Bäckerei funktioniert das nicht. Die Kundschaft will auch freitags frische '
+    + 'Brötchen. Ich müsste zusätzliche Leute einstellen, aber Fachkräfte findet man ohnehin kaum.' },
+]);
+const FORUM_SCHULE = forum('Handyverbot auf dem ganzen Schulgelände?', 'Elternplattform · Forum der Schulgemeinschaft', [
+  { author: 'M. Albers, Lehrer', date: 'Montag, 16:20', text: 'In den Pausen starren viele nur noch auf ihr Handy, statt miteinander zu reden '
+    + 'oder sich zu bewegen. Seit eine Nachbarschule ein Verbot eingeführt hat, gibt es dort deutlich weniger Streit in Chatgruppen.' },
+  { author: 'Leonie, 10. Klasse', date: 'Montag, 19:05', text: 'Ein Verbot ist keine Lösung. Wir sollten lernen, vernünftig mit dem Handy '
+    + 'umzugehen, und das lernt man nicht, wenn es den ganzen Tag im Schließfach liegt. Außerdem müssen manche nach der Schule ihre Eltern erreichen.' },
+]);
+const FORUM_KI = forum('Künstliche Intelligenz im Alltag – Erleichterung oder Risiko?', 'Leserforum · Wissenschaftsmagazin', [
+  { author: 'Thomas W.', date: 'gestern, 21:10', text: 'Ich lasse mir von einem KI-Programm E-Mails formulieren und Texte übersetzen. Das spart '
+    + 'mir jeden Tag fast eine Stunde. Wer solche Werkzeuge nicht nutzt, dürfte im Beruf bald Nachteile haben.' },
+  { author: 'Elif S.', date: 'heute, 09:32', text: 'Mich beunruhigt, dass wir nicht wissen, was mit unseren Daten passiert. Außerdem machen '
+    + 'solche Programme Fehler, die man leicht übersieht. Wer nicht mehr selbst denkt, wird abhängig.' },
+]);
+
+export default {
+  type: 'ecrit',
+  objective: 'Écrire au niveau B2 un texte structuré de 150 à 250 mots : contribution argumentée à une discussion (forum, '
+    + 'prise de position, courrier des lecteurs) ou lettre formelle (réclamation, candidature, médiation), dans le registre adapté.',
+  series: [
+    {
+      id: 'b2-x-ecrit-01', kind: 'mission', title: 'Forumsbeitrag: Vier-Tage-Woche für alle?', tags: ['thema:arbeitswelt', 'gram:konzessiv-auch-wenn'],
+      difficulty: 1, estimatedMinutes: 30,
+      lesson: { description: tache({
+        situation: ['Auf dem Onlineportal eines Wirtschaftsmagazins wird diskutiert, ob die Vier-Tage-Woche bei vollem Lohn für alle Beschäftigten eingeführt werden sollte. Sie möchten sich mit einem eigenen Beitrag an der Diskussion beteiligen.',
+          'Sur le site d’un magazine économique, on débat de la semaine de quatre jours à salaire égal pour tous les salariés. Vous voulez participer à la discussion.'],
+        document: FORUM_ARBEIT.texte,
+        points: [['Gehen Sie auf die Beiträge von Sandra und Kai ein.', 'Réagissez aux contributions de Sandra et de Kai.'],
+          ['Erläutern Sie Vorteile für die Beschäftigten und mögliche Folgen für die Betriebe.', 'Exposez les avantages pour les salariés et les conséquences possibles pour les entreprises.'],
+          ['Nennen Sie ein Beispiel aus Ihrem Berufsleben oder aus Ihrem Herkunftsland.', 'Donnez un exemple tiré de votre vie professionnelle ou de votre pays d’origine.'],
+          ['Nehmen Sie Stellung und schließen Sie mit einem Fazit.', 'Prenez position et concluez.']],
+        redemittel: ['Sandra hat sicher recht, wenn sie schreibt, dass …', 'Kais Einwand kann ich gut nachvollziehen, allerdings …',
+          'Auch wenn die Vier-Tage-Woche viele Vorteile hat, darf man nicht vergessen, dass …',
+          'Selbst wenn nicht jede Branche mitmachen kann, …', 'In meinem Herkunftsland ist es üblich, dass …',
+          'Alles in allem bin ich der Meinung, dass …'],
+      }) },
+      placements: [support('b2-x-ecrit-01-forum', { caption: 'Das Leserforum' })],
+      mission: {
+        oral: null,
+        written: { prompt: aide('Schreiben Sie einen Forumsbeitrag (150 bis 250 Wörter). Gehen Sie auf die Beiträge von Sandra und Kai ein, erläutern Sie Vor- und Nachteile der Vier-Tage-Woche, nennen Sie ein Beispiel und nehmen Sie begründet Stellung.',
+          'Écrivez une contribution (150 à 250 mots) : réagissez aux deux messages, exposez le pour et le contre, donnez un exemple et prenez position en la justifiant.'),
+        maxChars: 2400, minWords: 150 },
+        checklist: [aide('Einleitung: Thema und meine Position', 'Introduction : le sujet et ma position'),
+          aide('Bezug auf Sandra und auf Kai', 'Référence à Sandra et à Kai'),
+          aide('Vor- und Nachteile mit einem Beispiel', 'Avantages, inconvénients et un exemple'),
+          aide('Einräumen: auch wenn, selbst wenn, zwar … aber', 'Concéder : auch wenn, selbst wenn, zwar … aber'),
+          aide('Fazit, Absätze, 150 bis 250 Wörter', 'Conclusion, paragraphes, 150 à 250 mots')],
+        criteria: adapte(GRILLES.b2.ecrit, { aufgabe: aide('Aufgabe: Bezug auf beide Beiträge, Vor- und Nachteile, Beispiel, begründete Stellungnahme',
+          'Tâche : réaction aux deux avis, pour et contre, exemple, position argumentée') }),
+      },
+    },
+    {
+      id: 'b2-x-ecrit-02', kind: 'mission', title: 'Beschwerde: eine fehlerhafte Nebenkostenabrechnung', tags: ['thema:wohnen', 'gram:genitivpraepositionen'],
+      difficulty: 2, estimatedMinutes: 30,
+      lesson: { description: tache({
+        situation: ['Sie wohnen seit zwei Jahren in einer 62 Quadratmeter großen Mietwohnung in der Ahornstraße 9. Zum Haus gehört kein Garten, nur ein gepflasterter Hof. Die Hausverwaltung Seidel hat Ihnen die Nebenkostenabrechnung für das vergangene Jahr geschickt: Sie sollen 486 Euro nachzahlen. Beim Lesen fallen Ihnen zwei Fehler auf.',
+          'Vous habitez depuis deux ans un appartement de 62 m², Ahornstraße 9 ; l’immeuble n’a pas de jardin, seulement une cour pavée. Le gestionnaire vous a envoyé le décompte des charges de l’an dernier : vous devez payer 486 euros de plus. Vous remarquez deux erreurs.'],
+        document: bloc('DIE ABRECHNUNG', 'Le décompte des charges',
+          'Hausverwaltung Seidel · Nebenkostenabrechnung, 1. Januar bis 31. Dezember · Ahornstraße 9, 2. Stock links',
+          'Wohnfläche: 82 m² · Heizung und Warmwasser: 1.140,00 € · Wasser und Abwasser: 328,00 € · Müllabfuhr: 168,00 € · Gartenpflege: 214,00 € · Hausreinigung: 196,00 €',
+          'Summe: 2.046,00 € · Vorauszahlungen: 1.560,00 € · Nachzahlung: 486,00 €, zahlbar bis zum 31. Januar'),
+        titrePoints: ['IHR SCHREIBEN', 'Votre lettre'],
+        points: [['Beziehen Sie sich auf die Abrechnung und nennen Sie Ihre Wohnung.', 'Faites référence au décompte et précisez votre logement.'],
+          ['Beschreiben Sie die beiden Fehler genau.', 'Décrivez précisément les deux erreurs.'],
+          ['Erklären Sie, warum Sie den Betrag vorerst nicht überweisen.', 'Expliquez pourquoi vous ne virez pas la somme pour l’instant.'],
+          ['Fordern Sie eine korrigierte Abrechnung und Einsicht in die Belege.', 'Demandez un décompte corrigé et l’accès aux justificatifs.'],
+          ['Setzen Sie eine angemessene Frist.', 'Fixez un délai raisonnable.']],
+        redemittel: ['Betreff: Nebenkostenabrechnung für die Wohnung Ahornstraße 9, 2. Stock links', 'Sehr geehrte Frau Lorenz,',
+          'bei der Prüfung der Abrechnung sind mir zwei Fehler aufgefallen.', 'Laut Mietvertrag beträgt die Wohnfläche lediglich 62 Quadratmeter.',
+          'Aufgrund dieser Fehler werde ich den Betrag zunächst nicht überweisen.',
+          'Ich bitte Sie daher, mir bis zum … eine korrigierte Abrechnung zuzusenden.', 'Mit freundlichen Grüßen'],
+      }) },
+      placements: [support('b2-x-ecrit-02-abrechnung', { caption: 'Die Nebenkostenabrechnung' })],
+      mission: {
+        oral: null,
+        written: { prompt: aide('Schreiben Sie an Frau Lorenz von der Hausverwaltung Seidel (150 bis 250 Wörter). Beschreiben Sie die beiden Fehler, erklären Sie Ihr Vorgehen, fordern Sie eine korrigierte Abrechnung sowie Einsicht in die Belege und setzen Sie eine Frist. Schreiben Sie sachlich und formell.',
+          'Écrivez à Mme Lorenz (150 à 250 mots) : les deux erreurs, ce que vous faites, votre demande (décompte corrigé, justificatifs) et un délai, sur un ton objectif et formel.'),
+        maxChars: 2400, minWords: 150 },
+        checklist: [aide('Betreff, formelle Anrede, Bezug auf die Abrechnung', 'Objet, formule d’appel, référence au décompte'),
+          aide('Beide Fehler genau beschrieben', 'Les deux erreurs décrites précisément'),
+          aide('Forderung: korrigierte Abrechnung, Belege, Frist', 'Demande : décompte corrigé, justificatifs, délai'),
+          aide('Sachlicher Ton: aufgrund, laut, wegen', 'Ton objectif : aufgrund, laut, wegen'),
+          aide('Grußformel, 150 bis 250 Wörter', 'Formule finale, 150 à 250 mots')],
+        criteria: adapte(GRILLES.b2.ecrit, { aufgabe: aide('Aufgabe: Bezug, beide Fehler, Forderung mit Frist, sachlich-formelles Register',
+          'Tâche : référence, deux erreurs, demande avec délai, registre formel et objectif') }),
+      },
+    },
+    {
+      id: 'b2-x-ecrit-03', kind: 'mission', title: 'Forumsbeitrag: Handyverbot an der Schule?', tags: ['thema:bildung', 'gram:je-desto-umso'],
+      difficulty: 2, estimatedMinutes: 30,
+      lesson: { description: tache({
+        situation: ['Die Schulkonferenz eines Gymnasiums berät, ob Smartphones auf dem ganzen Schulgelände verboten werden sollen, auch in den Pausen. Ihre Tochter besucht die achte Klasse dieser Schule. Auf der Elternplattform möchten Sie sich an der Diskussion beteiligen.',
+          'Le conseil d’établissement d’un lycée examine l’interdiction des smartphones dans toute l’école, y compris aux récréations. Votre fille est en quatrième dans cet établissement. Vous voulez participer à la discussion sur la plateforme des parents.'],
+        document: FORUM_SCHULE.texte,
+        points: [['Gehen Sie auf die Beiträge von Herrn Albers und Leonie ein.', 'Réagissez aux contributions de M. Albers et de Leonie.'],
+          ['Wägen Sie Vor- und Nachteile eines Verbots ab.', 'Pesez le pour et le contre d’une interdiction.'],
+          ['Schildern Sie Erfahrungen aus Ihrer Familie oder aus der Schulzeit in Ihrem Herkunftsland.', 'Racontez des expériences de votre famille ou de votre scolarité dans votre pays.'],
+          ['Machen Sie einen Kompromissvorschlag und ziehen Sie ein Fazit.', 'Proposez un compromis et concluez.']],
+        redemittel: ['Ich habe die Diskussion mit großem Interesse verfolgt.', 'Herr Albers spricht ein wichtiges Problem an: …',
+          'Leonies Argument, dass …, überzeugt mich nur teilweise.', 'Je mehr Zeit Kinder am Bildschirm verbringen, desto weniger bewegen sie sich.',
+          'Als Kompromiss schlage ich vor, dass …', 'Abschließend möchte ich betonen, dass …'],
+      }) },
+      placements: [support('b2-x-ecrit-03-forum', { caption: 'Das Forum der Elternplattform' })],
+      mission: {
+        oral: null,
+        written: { prompt: aide('Schreiben Sie einen Forumsbeitrag (150 bis 250 Wörter). Gehen Sie auf die beiden Beiträge ein, wägen Sie Vor- und Nachteile eines Handyverbots ab, berichten Sie von Ihren Erfahrungen und schlagen Sie einen Kompromiss vor.',
+          'Écrivez une contribution (150 à 250 mots) : réaction aux deux messages, pour et contre, vos expériences et une proposition de compromis.'),
+        maxChars: 2400, minWords: 150 },
+        checklist: [aide('Bezug auf Herrn Albers und auf Leonie', 'Référence à M. Albers et à Leonie'),
+          aide('Argumente dafür und dagegen, sinnvoll geordnet', 'Arguments pour et contre, dans un ordre logique'),
+          aide('Ein eigenes Beispiel', 'Un exemple personnel'),
+          aide('Mindestens ein Satz mit je … desto oder umso', 'Au moins une phrase avec je … desto ou umso'),
+          aide('Kompromissvorschlag und Fazit', 'Proposition de compromis et conclusion')],
+        criteria: adapte(GRILLES.b2.ecrit, { aufgabe: aide('Aufgabe: Bezug auf beide Beiträge, Abwägung, Erfahrung, Kompromissvorschlag',
+          'Tâche : réaction aux deux avis, pour et contre, expérience, compromis') }),
+      },
+    },
+    {
+      id: 'b2-x-ecrit-04', kind: 'mission', title: 'Stellungnahme: Straßenlaternen nachts ausschalten?', tags: ['thema:umwelt', 'gram:passiversatz'],
+      difficulty: 2, estimatedMinutes: 30,
+      lesson: { description: tache({
+        situation: ['Ihre Gemeinde muss Energie und Geld sparen. Der Gemeinderat schlägt deshalb vor, die Straßenbeleuchtung in den Wohngebieten nachts für vier Stunden auszuschalten. Auf dem Beteiligungsportal der Gemeinde können Bürgerinnen und Bürger dazu Stellung nehmen.',
+          'Votre commune doit économiser de l’énergie et de l’argent. Le conseil municipal propose donc d’éteindre l’éclairage public des quartiers résidentiels quatre heures par nuit. Les habitants peuvent donner leur avis sur le portail participatif de la commune.'],
+        document: bloc('DIE MITTEILUNG', 'L’avis de la commune',
+          'Nachtabschaltung der Straßenbeleuchtung · Mitteilung des Gemeinderats',
+          'Geplant: Licht aus von 1 bis 5 Uhr in allen Wohngebieten, ab dem 1. März.',
+          'Ausnahmen: Hauptstraßen, Kreuzungen und der Bahnhof.',
+          'Erwartete Einsparung: etwa 40.000 Euro und 120 Tonnen Kohlendioxid pro Jahr.',
+          'Ihre Meinung ist gefragt: Stellungnahmen bis zum 31. Januar über das Beteiligungsportal.'),
+        titrePoints: ['IHRE STELLUNGNAHME', 'Votre prise de position'],
+        points: [['Sagen Sie, wer Sie sind und warum Sie das Vorhaben betrifft.', 'Dites qui vous êtes et en quoi le projet vous concerne.'],
+          ['Erläutern Sie die möglichen Vorteile für die Umwelt und die Gemeindekasse.', 'Exposez les avantages possibles pour l’environnement et le budget communal.'],
+          ['Gehen Sie auf mögliche Probleme ein, zum Beispiel die Sicherheit auf dem Heimweg.', 'Abordez les problèmes possibles, par exemple la sécurité sur le chemin du retour.'],
+          ['Nehmen Sie Stellung und machen Sie einen konkreten Vorschlag.', 'Prenez position et faites une proposition concrète.']],
+        redemittel: ['Zu dem geplanten Vorhaben möchte ich wie folgt Stellung nehmen.',
+          'Als Anwohnerin, die oft spät von der Arbeit kommt, bin ich direkt davon betroffen.', 'Die Einsparungen sind nicht zu unterschätzen.',
+          'Allerdings lässt sich nicht ausschließen, dass …', 'Eine denkbare Alternative wären Leuchten mit Bewegungsmeldern.',
+          'Ich würde es begrüßen, wenn der Gemeinderat …'],
+      }) },
+      placements: [support('b2-x-ecrit-04-mitteilung', { caption: 'Die Mitteilung des Gemeinderats' })],
+      mission: {
+        oral: null,
+        written: { prompt: aide('Schreiben Sie Ihre Stellungnahme für das Beteiligungsportal (150 bis 250 Wörter). Stellen Sie sich kurz vor, wägen Sie Vorteile und Probleme der Nachtabschaltung ab, nehmen Sie Stellung und machen Sie einen konkreten Vorschlag.',
+          'Rédigez votre prise de position (150 à 250 mots) : présentez-vous, pesez avantages et problèmes, donnez votre avis et faites une proposition concrète.'),
+        maxChars: 2400, minWords: 150 },
+        checklist: [aide('Wer bin ich, und warum betrifft mich das Vorhaben?', 'Qui suis-je et en quoi le projet me concerne-t-il ?'),
+          aide('Vorteile und Probleme abgewogen', 'Avantages et problèmes mis en balance'),
+          aide('Ein konkreter Vorschlag', 'Une proposition concrète'),
+          aide('Passiversatz: lässt sich …, ist … zu …, -bar', 'Équivalents du passif : lässt sich …, ist … zu …, -bar'),
+          aide('Sachlicher Stil, 150 bis 250 Wörter', 'Style objectif, 150 à 250 mots')],
+        criteria: adapte(GRILLES.b2.ecrit, { aufgabe: aide('Aufgabe: Betroffenheit, Vorteile und Probleme, begründete Stellungnahme, konkreter Vorschlag',
+          'Tâche : en quoi je suis concerné, pour et contre, avis justifié, proposition') }),
+      },
+    },
+    {
+      id: 'b2-x-ecrit-05', kind: 'mission', title: 'Leserbrief: Werbeverbot für Süßigkeiten?', tags: ['thema:wirtschaft', 'gram:konjunktiv1-redewiedergabe'],
+      difficulty: 3, estimatedMinutes: 30,
+      lesson: { description: tache({
+        situation: ['In einer Familienzeitschrift haben Sie einen Artikel über Werbung für Süßigkeiten gelesen. Sie möchten der Redaktion einen Leserbrief schreiben.',
+          'Dans un magazine familial, vous avez lu un article sur la publicité pour les sucreries. Vous voulez écrire au courrier des lecteurs.'],
+        document: bloc('DER ARTIKEL', 'L’article',
+          'Kinderärzte fordern Werbeverbot für Süßigkeiten',
+          'Werbung für stark zuckerhaltige Lebensmittel soll im Fernsehen und im Internet nicht mehr zu Zeiten laufen, in denen viele Kinder zuschauen. Die Hersteller lehnen den Vorschlag ab.',
+          'Nach Angaben eines Verbands von Kinderärzten sieht ein Kind im Grundschulalter jeden Tag mehr als zehn Werbespots für Süßwaren, Limonaden oder Fast Food. „Kinder können Werbung noch nicht kritisch einschätzen“, erklärt die Kinderärztin Miriam Kessler. „Ein Verbot würde Eltern helfen, gesunde Gewohnheiten durchzusetzen.“',
+          'Ein Sprecher der Lebensmittelhersteller hält dagegen: Für die Ernährung seien in erster Linie die Eltern verantwortlich. Ein Verbot gefährde außerdem Arbeitsplätze in der Werbebranche.'),
+        titrePoints: ['IHR LESERBRIEF', 'Votre lettre de lecteur'],
+        points: [['Beziehen Sie sich auf den Artikel.', 'Faites référence à l’article.'],
+          ['Geben Sie die beiden Positionen kurz wieder.', 'Résumez brièvement les deux positions.'],
+          ['Nehmen Sie Stellung: Ist ein Verbot sinnvoll? Begründen Sie Ihre Meinung.', 'Prenez position : une interdiction est-elle utile ? Justifiez.'],
+          ['Berichten Sie von eigenen Beobachtungen, zum Beispiel aus Ihrem Herkunftsland.', 'Rapportez vos observations, par exemple dans votre pays d’origine.'],
+          ['Nennen Sie weitere Maßnahmen, die Kindern helfen könnten.', 'Proposez d’autres mesures qui pourraient aider les enfants.']],
+        redemittel: ['Sehr geehrte Damen und Herren,', 'mit großem Interesse habe ich Ihren Artikel über … gelesen.',
+          'Die Ärzte fordern, Werbung für Süßigkeiten im Kinderprogramm zu verbieten.',
+          'Die Hersteller argumentieren, für die Ernährung seien vor allem die Eltern verantwortlich.',
+          'Diesem Argument kann ich mich nur bedingt anschließen, denn …', 'Mit freundlichen Grüßen'],
+      }) },
+      placements: [support('b2-x-ecrit-05-artikel', { caption: 'Der Artikel' })],
+      mission: {
+        oral: null,
+        written: { prompt: aide('Schreiben Sie einen Leserbrief an die Redaktion (150 bis 250 Wörter). Geben Sie die beiden Positionen aus dem Artikel wieder, nehmen Sie begründet Stellung, berichten Sie von eigenen Beobachtungen und schlagen Sie weitere Maßnahmen vor.',
+          'Écrivez une lettre de lecteur (150 à 250 mots) : les deux positions de l’article, votre avis justifié, vos observations et d’autres mesures.'),
+        maxChars: 2400, minWords: 150 },
+        checklist: [aide('Anrede und Bezug auf den Artikel', 'Formule d’appel et référence à l’article'),
+          aide('Beide Positionen wiedergegeben, auch im Konjunktiv I', 'Les deux positions rapportées, aussi au subjonctif I'),
+          aide('Meine Meinung mit Gründen und einer Beobachtung', 'Mon avis avec des raisons et une observation'),
+          aide('Weitere Maßnahmen vorgeschlagen', 'D’autres mesures proposées'),
+          aide('Grußformel, 150 bis 250 Wörter', 'Formule finale, 150 à 250 mots')],
+        criteria: adapte(GRILLES.b2.ecrit, { aufgabe: aide('Aufgabe: Bezug, Wiedergabe beider Positionen, begründete Meinung, Beobachtung, Vorschläge',
+          'Tâche : référence, les deux positions, avis justifié, observation, propositions') }),
+      },
+    },
+    {
+      id: 'b2-x-ecrit-06', kind: 'mission', title: 'Bewerbung: ein Stipendium für einen Auslandsaufenthalt', tags: ['thema:lebenswege', 'gram:nomen-verb-verbindungen'],
+      difficulty: 2, estimatedMinutes: 30,
+      lesson: { description: tache({
+        situation: ['Sie studieren oder machen eine Ausbildung und möchten einige Monate im Ausland verbringen. Die Margarethe-Vollmer-Stiftung vergibt Stipendien für Auslandsaufenthalte. Sie bewerben sich mit einem Motivationsschreiben.',
+          'Vous faites des études ou une formation et voulez passer quelques mois à l’étranger. Une fondation accorde des bourses pour des séjours à l’étranger. Vous posez votre candidature avec une lettre de motivation.'],
+        document: bloc('DIE AUSSCHREIBUNG', 'L’appel à candidatures',
+          'Margarethe-Vollmer-Stiftung · Stipendien für Auslandsaufenthalte',
+          'Für wen? Studierende und Auszubildende bis 30 Jahre · Dauer: drei bis sechs Monate · Förderung: bis zu 900 Euro im Monat',
+          'Im Motivationsschreiben erwarten wir: Ihre Ziele, die Wahl des Gastlandes und Ihr Engagement nach der Rückkehr.',
+          'Bewerbungsschluss: 15. März · Motivationsschreiben und Lebenslauf per E-Mail'),
+        titrePoints: ['IHR MOTIVATIONSSCHREIBEN', 'Votre lettre de motivation'],
+        points: [['Stellen Sie sich vor: Studium oder Ausbildung, bisheriger Werdegang.', 'Présentez-vous : études ou formation, parcours.'],
+          ['Erklären Sie, wohin Sie gehen möchten und warum.', 'Expliquez où vous voulez aller et pourquoi.'],
+          ['Beschreiben Sie, was Sie dort lernen möchten.', 'Décrivez ce que vous voulez y apprendre.'],
+          ['Zeigen Sie, wie Sie sich nach Ihrer Rückkehr engagieren möchten.', 'Montrez comment vous voulez vous engager à votre retour.'],
+          ['Bitten Sie um die Berücksichtigung Ihrer Bewerbung.', 'Demandez que votre candidature soit prise en considération.']],
+        redemittel: ['Sehr geehrte Damen und Herren,', 'hiermit bewerbe ich mich um ein Stipendium für einen Aufenthalt in …',
+          'Bereits während meiner Ausbildung habe ich Erfahrungen in … gesammelt.', 'Ein Aufenthalt in … würde es mir ermöglichen, …',
+          'Nach meiner Rückkehr möchte ich einen Beitrag dazu leisten, dass …',
+          'Über die Gelegenheit zu einem persönlichen Gespräch würde ich mich sehr freuen.', 'Mit freundlichen Grüßen'],
+      }) },
+      placements: [support('b2-x-ecrit-06-ausschreibung', { caption: 'Die Ausschreibung der Stiftung' })],
+      mission: {
+        oral: null,
+        written: { prompt: aide('Schreiben Sie Ihr Motivationsschreiben an die Stiftung (150 bis 250 Wörter). Gehen Sie auf alle drei Erwartungen der Ausschreibung ein: Ihre Ziele, die Wahl des Gastlandes und Ihr Engagement nach der Rückkehr.',
+          'Écrivez votre lettre de motivation (150 à 250 mots) en répondant aux trois attentes de l’appel : vos objectifs, le choix du pays et votre engagement au retour.'),
+        maxChars: 2400, minWords: 150 },
+        checklist: [aide('Betreff, Anrede, Bezug auf die Ausschreibung', 'Objet, formule d’appel, référence à l’appel'),
+          aide('Ziele, Gastland und Engagement: alle drei Erwartungen', 'Objectifs, pays, engagement : les trois attentes'),
+          aide('Nomen-Verb-Verbindungen: Erfahrungen sammeln, einen Beitrag leisten', 'Locutions : Erfahrungen sammeln, einen Beitrag leisten'),
+          aide('Überzeugend, aber nicht übertrieben', 'Convaincant sans exagérer'),
+          aide('Schluss mit Bitte, Grußformel, 150 bis 250 Wörter', 'Fin avec une demande, formule finale, 150 à 250 mots')],
+        criteria: adapte(GRILLES.b2.ecrit, { aufgabe: aide('Aufgabe: Vorstellung, Ziele, Wahl des Gastlandes, Engagement, Bitte, formelles Register',
+          'Tâche : présentation, objectifs, choix du pays, engagement, demande, registre formel') }),
+      },
+    },
+    {
+      id: 'b2-x-ecrit-07', kind: 'mission', title: 'Forumsbeitrag: künstliche Intelligenz im Alltag', tags: ['thema:wissenschaft', 'gram:modalverben-subjektiv'],
+      difficulty: 3, estimatedMinutes: 30,
+      lesson: { description: tache({
+        situation: ['Ein Wissenschaftsmagazin fragt seine Leserinnen und Leser, ob künstliche Intelligenz den Alltag erleichtert oder eher Risiken mit sich bringt. Sie möchten im Forum des Magazins einen Beitrag schreiben.',
+          'Un magazine scientifique demande à ses lecteurs si l’intelligence artificielle facilite la vie quotidienne ou comporte plutôt des risques. Vous voulez écrire une contribution sur son forum.'],
+        document: FORUM_KI.texte,
+        points: [['Gehen Sie auf die Beiträge von Thomas und Elif ein.', 'Réagissez aux contributions de Thomas et d’Elif.'],
+          ['Nennen Sie Bereiche, in denen solche Programme das Leben erleichtern.', 'Citez des domaines où ces programmes facilitent la vie.'],
+          ['Erläutern Sie Risiken, zum Beispiel für den Datenschutz oder das Lernen.', 'Exposez des risques, par exemple pour la protection des données ou l’apprentissage.'],
+          ['Schildern Sie, wie Sie selbst mit solchen Programmen umgehen.', 'Décrivez votre propre usage de ces programmes.'],
+          ['Nehmen Sie Stellung und äußern Sie eine Vermutung über die Zukunft.', 'Prenez position et formulez une hypothèse sur l’avenir.']],
+        redemittel: ['Die Frage, ob …, wird zurzeit lebhaft diskutiert.', 'Thomas spricht einen wichtigen Punkt an: …',
+          'Elifs Sorge teile ich, denn …', 'In zehn Jahren dürfte künstliche Intelligenz aus dem Alltag nicht mehr wegzudenken sein.',
+          'Das muss nicht unbedingt ein Nachteil sein.', 'Meiner Ansicht nach kommt es vor allem darauf an, wie …'],
+      }) },
+      placements: [support('b2-x-ecrit-07-forum', { caption: 'Das Leserforum' })],
+      mission: {
+        oral: null,
+        written: { prompt: aide('Schreiben Sie einen Forumsbeitrag (150 bis 250 Wörter). Gehen Sie auf Thomas und Elif ein, erläutern Sie Chancen und Risiken, beschreiben Sie Ihren eigenen Umgang mit solchen Programmen und wagen Sie eine Prognose.',
+          'Écrivez une contribution (150 à 250 mots) : réaction à Thomas et Elif, chances et risques, votre propre usage et une prévision.'),
+        maxChars: 2400, minWords: 150 },
+        checklist: [aide('Bezug auf Thomas und auf Elif', 'Référence à Thomas et à Elif'),
+          aide('Chancen und Risiken mit Beispielen', 'Chances et risques avec des exemples'),
+          aide('Mein eigener Umgang mit solchen Programmen', 'Mon propre usage de ces programmes'),
+          aide('Vermutung mit dürfte, könnte oder wird … wohl', 'Hypothèse avec dürfte, könnte ou wird … wohl'),
+          aide('Fazit, Absätze, 150 bis 250 Wörter', 'Conclusion, paragraphes, 150 à 250 mots')],
+        criteria: adapte(GRILLES.b2.ecrit, { aufgabe: aide('Aufgabe: Bezug auf beide Beiträge, Chancen und Risiken, eigene Erfahrung, Stellungnahme mit Prognose',
+          'Tâche : réaction aux deux avis, chances et risques, expérience, position et prévision') }),
+      },
+    },
+    {
+      id: 'b2-x-ecrit-08', kind: 'mission', title: 'Schreiben an den Vorstand: Streit um die Hallenzeiten', tags: ['thema:zusammenleben', 'gram:diplomatie-konjunktiv2'],
+      difficulty: 3, estimatedMinutes: 30,
+      lesson: { description: tache({
+        situation: ['Sie leiten ehrenamtlich die Volleyballabteilung des Turn- und Sportvereins Am Lindenhof. Der Vorstand hat beschlossen, dass ab Januar die Kinderturngruppe die Halle am Donnerstagabend nutzt, genau dann, wenn Ihre Mannschaft seit Jahren trainiert. Im Vereinschat ist ein heftiger Streit entstanden. Sie wissen: Montags und mittwochs ist die Halle ab 20 Uhr frei.',
+          'Vous êtes responsable bénévole de la section volley d’un club sportif. Le bureau a décidé qu’à partir de janvier, le groupe de gymnastique pour enfants utiliserait la salle le jeudi soir, au moment où votre équipe s’entraîne depuis des années. Une vive dispute a éclaté sur la messagerie du club. Vous savez que la salle est libre le lundi et le mercredi à partir de 20 heures.'],
+        document: bloc('AUS DEM VEREINSCHAT', 'Extrait de la messagerie du club',
+          'Carsten (Turnen): Unsere Kindergruppe wächst, wir brauchen endlich eine feste Hallenzeit. Donnerstag um 18 Uhr ist ideal für die Familien.',
+          'Mia (Volleyball): Und wir? Wir trainieren seit zehn Jahren donnerstags! Ohne Training können wir die Saison vergessen.',
+          'Carsten (Turnen): Kinder sind ja wohl wichtiger als eure Punktspiele.',
+          'Mia (Volleyball): Das ist echt unfair. So kann man doch nicht miteinander reden!'),
+        titrePoints: ['IHR SCHREIBEN', 'Votre lettre'],
+        points: [['Beziehen Sie sich auf den Beschluss und auf den Streit im Chat.', 'Faites référence à la décision et à la dispute sur la messagerie.'],
+          ['Erklären Sie sachlich die Situation Ihrer Abteilung.', 'Expliquez objectivement la situation de votre section.'],
+          ['Zeigen Sie Verständnis für die Kinderturngruppe.', 'Montrez de la compréhension pour le groupe des enfants.'],
+          ['Machen Sie einen Kompromissvorschlag.', 'Proposez un compromis.'],
+          ['Bitten Sie um ein gemeinsames Gespräch.', 'Demandez une rencontre avec toutes les parties.']],
+        redemittel: ['Liebe Vorstandsmitglieder,', 'ich wende mich an Sie wegen des Beschlusses zu den Hallenzeiten.',
+          'Ich bedauere sehr, dass die Diskussion im Chat so unsachlich geworden ist.',
+          'Selbstverständlich verstehe ich, dass die Kinder eine feste Zeit brauchen.', 'Wäre es denkbar, dass …? Ich könnte mir gut vorstellen, …',
+          'Ich würde mich freuen, wenn wir uns bald zu einem Gespräch zusammensetzen könnten.', 'Mit sportlichen Grüßen'],
+      }) },
+      placements: [support('b2-x-ecrit-08-chat', { caption: 'Der Vereinschat' })],
+      mission: {
+        oral: null,
+        written: { prompt: aide('Schreiben Sie an den Vorstand (150 bis 250 Wörter). Beziehen Sie sich auf den Beschluss und den Streit, erklären Sie die Lage Ihrer Abteilung, zeigen Sie Verständnis für die andere Seite, schlagen Sie einen Kompromiss vor und bitten Sie um ein Gespräch. Bleiben Sie diplomatisch.',
+          'Écrivez au bureau (150 à 250 mots) : la décision et la dispute, la situation de votre section, de la compréhension pour l’autre groupe, un compromis et une demande de rencontre, avec diplomatie.'),
+        maxChars: 2400, minWords: 150 },
+        checklist: [aide('Anrede und Bezug auf Beschluss und Streit', 'Formule d’appel, référence à la décision et à la dispute'),
+          aide('Lage meiner Abteilung sachlich erklärt', 'Situation de ma section expliquée objectivement'),
+          aide('Verständnis für die andere Seite', 'Compréhension pour l’autre groupe'),
+          aide('Diplomatisch: wäre es denkbar, ich würde vorschlagen', 'Diplomatie : wäre es denkbar, ich würde vorschlagen'),
+          aide('Kompromiss, Bitte um ein Gespräch, Grußformel', 'Compromis, demande de rencontre, formule finale')],
+        criteria: adapte(GRILLES.b2.ecrit, { aufgabe: aide('Aufgabe: Bezug, Lage der Abteilung, Verständnis, Kompromiss, Bitte um ein Gespräch, diplomatischer Ton',
+          'Tâche : référence, situation, compréhension, compromis, rencontre, diplomatie') }),
+      },
+    },
+  ],
+  media: [
+    image('b2-x-ecrit-01-forum', 'Forum : la semaine de quatre jours', 'Le forum d’un magazine économique : Sandra raconte que son entreprise '
+      + 'est passée à la semaine de quatre jours avec moins de stress ; Kai, boulanger, explique que ce n’est pas possible chez lui.',
+    FORUM_ARBEIT.image),
+    image('b2-x-ecrit-02-abrechnung', 'Le décompte des charges', 'Un décompte de charges : surface indiquée 82 m², six postes de dépenses dont '
+      + '214 euros d’entretien du jardin, 1 560 euros d’avances et 486 euros à payer en plus.', {
+      layout: 'document', title: 'Nebenkostenabrechnung', subtitle: 'Hausverwaltung Seidel · Ahornstraße 9, 2. Stock links', icon: 'receipt',
+      meta: [['Zeitraum', '1. Januar bis 31. Dezember']],
+      rows: [['Wohnfläche', '82 m²'], ['Heizung und Warmwasser', '1.140,00 €'], ['Wasser und Abwasser', '328,00 €'], ['Müllabfuhr', '168,00 €'],
+        ['Gartenpflege', '214,00 €'], ['Hausreinigung', '196,00 €'], ['Summe', '2.046,00 €'], ['Vorauszahlungen', '1.560,00 €'],
+        ['Nachzahlung', '486,00 €']],
+      lines: [{ text: 'Bitte überweisen Sie die Nachzahlung bis zum 31. Januar.', icon: 'info' }],
+      footer: 'Ihre Ansprechpartnerin: Frau Lorenz',
+    }),
+    image('b2-x-ecrit-03-forum', 'Forum : interdire le portable à l’école', 'Le forum des parents d’un lycée : M. Albers, enseignant, '
+      + 'défend l’interdiction ; Leonie, élève, préfère apprendre à bien utiliser son téléphone.', FORUM_SCHULE.image),
+    image('b2-x-ecrit-04-mitteilung', 'L’avis du conseil municipal', 'Un avis officiel : éclairage public éteint de 1 h à 5 h dans les quartiers '
+      + 'résidentiels à partir du 1er mars, sauf grands axes, carrefours et gare ; 40 000 euros et 120 tonnes de CO2 économisés par an.', {
+      layout: 'document', title: 'Nachtabschaltung der Straßenbeleuchtung', subtitle: 'Mitteilung des Gemeinderats', icon: 'lightbulb-off',
+      rows: [['Geplant', 'Licht aus von 1 bis 5 Uhr in allen Wohngebieten'], ['Beginn', '1. März'], ['Ausnahmen', 'Hauptstraßen, Kreuzungen, Bahnhof'],
+        ['Einsparung', 'etwa 40.000 Euro und 120 Tonnen Kohlendioxid pro Jahr']],
+      lines: [{ text: 'Ihre Meinung ist gefragt: Stellungnahmen bis zum 31. Januar über das Beteiligungsportal.', icon: 'megaphone' }],
+    }),
+    image('b2-x-ecrit-05-artikel', 'L’article sur la publicité pour les sucreries', 'Un article de presse : des pédiatres demandent '
+      + 'd’interdire la publicité pour les sucreries aux heures où les enfants regardent ; les fabricants refusent.', {
+      layout: 'article', kicker: 'Ernährung', title: 'Kinderärzte fordern Werbeverbot für Süßigkeiten', icon: 'candy',
+      lead: 'Werbung für stark zuckerhaltige Lebensmittel soll im Fernsehen und im Internet nicht mehr zu Zeiten laufen, in denen viele Kinder zuschauen. Die Hersteller lehnen den Vorschlag ab.',
+      paragraphs: ['Nach Angaben eines Verbands von Kinderärzten sieht ein Kind im Grundschulalter jeden Tag mehr als zehn Werbespots für Süßwaren, Limonaden oder Fast Food. „Kinder können Werbung noch nicht kritisch einschätzen“, erklärt die Kinderärztin Miriam Kessler. „Ein Verbot würde Eltern helfen, gesunde Gewohnheiten durchzusetzen.“',
+        'Ein Sprecher der Lebensmittelhersteller hält dagegen: Für die Ernährung seien in erster Linie die Eltern verantwortlich. Ein Verbot gefährde außerdem Arbeitsplätze in der Werbebranche.'],
+    }),
+    image('b2-x-ecrit-06-ausschreibung', 'L’appel à candidatures de la fondation', 'Un appel à candidatures : bourses de trois à six mois pour '
+      + 'étudiants et apprentis jusqu’à 30 ans, jusqu’à 900 euros par mois, date limite le 15 mars.', {
+      layout: 'document', title: 'Stipendien für Auslandsaufenthalte', subtitle: 'Margarethe-Vollmer-Stiftung · Ausschreibung', icon: 'graduation-cap',
+      rows: [['Für wen?', 'Studierende und Auszubildende bis 30 Jahre'], ['Dauer', 'drei bis sechs Monate'], ['Förderung', 'bis zu 900 Euro im Monat'],
+        ['Unterlagen', 'Motivationsschreiben und Lebenslauf']],
+      lines: [{ text: 'Im Motivationsschreiben erwarten wir: Ihre Ziele, die Wahl des Gastlandes und Ihr Engagement nach der Rückkehr.', icon: 'info' }],
+      footer: 'Bewerbungsschluss: 15. März',
+    }),
+    image('b2-x-ecrit-07-forum', 'Forum : l’intelligence artificielle au quotidien', 'Le forum d’un magazine scientifique : Thomas gagne une '
+      + 'heure par jour grâce à un programme d’IA ; Elif s’inquiète pour ses données et craint la dépendance.', FORUM_KI.image),
+    image('b2-x-ecrit-08-chat', 'La messagerie du club', 'Quatre messages d’une dispute : Carsten veut le jeudi à 18 heures pour la '
+      + 'gymnastique des enfants ; Mia rappelle que le volley s’entraîne ce jour-là depuis dix ans.', {
+      layout: 'messages', title: 'Vereinschat · Turn- und Sportverein Am Lindenhof',
+      messages: [{ from: 'Carsten (Turnen)', time: '19:02', text: 'Unsere Kindergruppe wächst, wir brauchen endlich eine feste Hallenzeit. Donnerstag um 18 Uhr ist ideal für die Familien.', side: 'left' },
+        { from: 'Mia (Volleyball)', time: '19:10', text: 'Und wir? Wir trainieren seit zehn Jahren donnerstags! Ohne Training können wir die Saison vergessen.', side: 'right' },
+        { from: 'Carsten (Turnen)', time: '19:14', text: 'Kinder sind ja wohl wichtiger als eure Punktspiele.', side: 'left' },
+        { from: 'Mia (Volleyball)', time: '19:16', text: 'Das ist echt unfair. So kann man doch nicht miteinander reden!', side: 'right' }],
+    }),
+  ],
+};

@@ -1,0 +1,658 @@
+{
+  "id": "a2-x-ecrit",
+  "title": "Schreiben · Production écrite",
+  "objective": "Écrire des courriels et des invitations de 40 à 60 mots au niveau A2 : raconter au passé, inviter, répondre, se renseigner, réserver, s’excuser, réclamer et conseiller, en reliant ses idées et en respectant le registre.",
+  "prerequisites": [],
+  "audioProfile": "a2-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/a2/ecrit.mjs",
+  "practice": {
+    "skill": "ecrit"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "a2-x-ecrit-01",
+      "kind": "mission",
+      "title": "Raconter son week-end à une amie",
+      "estimatedMinutes": 15,
+      "lesson": {
+        "title": "Raconter son week-end à une amie",
+        "description": "Vous avez passé le week-end à la montagne avec votre frère. Votre amie Clara vous écrit. Vous lui répondez par courriel.\n\nLE MESSAGE DE CLARA\nHallo! Wie geht’s dir? Du warst am Wochenende mit deinem Bruder in den Bergen, oder? Wie war’s? Erzähl mal! Ich bin ab Montag wieder in der Stadt. Liebe Grüße, Clara\n\nÀ FAIRE\n• Dites comment vous êtes partis et quand.\n• Racontez deux choses que vous avez faites.\n• Dites ce qui était bien et ce qui était moins bien.\n• Proposez à Clara un jour pour vous voir.\n\nPHRASES UTILES\n• Liebe Clara, danke für deine Nachricht!\n• Wir sind am Freitagabend mit dem Zug nach Garmisch gefahren.\n• Am Samstag sind wir sechs Stunden gewandert, und am Abend haben wir gegrillt.\n• Das Wetter war super, aber die Hütte war ein bisschen laut.\n• Zuerst … dann … danach … am Ende …\n• Hast du am Mittwoch Zeit? Dann erzähle ich dir alles. Liebe Grüße, …",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Écrivez à Clara un courriel de 40 à 60 mots : le voyage, deux activités, un point positif et un point négatif, et une proposition de rendez-vous.",
+          "maxChars": 900,
+          "minWords": 40
+        },
+        "checklist": [
+          "Je commence par « Liebe Clara, » et je termine par une salutation.",
+          "Je raconte deux activités au Perfekt, avec le participe à la fin de la phrase.",
+          "Avec les verbes de déplacement, j’emploie « sein » : wir sind gefahren, wir sind gewandert.",
+          "Je relie mes phrases avec zuerst, dann, aber.",
+          "Je propose un jour pour nous voir."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : le voyage, deux activités, un point positif et un point négatif, proposition de rendez-vous ; registre « du »",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen",
+          "gram:perfekt-haben-sein"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a2-x-ecrit-02",
+      "kind": "mission",
+      "title": "Inviter des collègues dans son nouveau logement",
+      "estimatedMinutes": 18,
+      "lesson": {
+        "title": "Inviter des collègues dans son nouveau logement",
+        "description": "Vous avez emménagé dans un nouvel appartement et vous faites une fête samedi 21 septembre, à partir de 18 heures. Vous invitez vos collègues par courriel. Ils ne connaissent pas votre quartier : vous expliquez le chemin depuis la gare centrale.\n\nLE TRAJET\n• Hauptbahnhof : tramway (Straßenbahn) ligne 4, direction Zoo, quatre arrêts\n• Arrêt Rosenplatz : à pied, traverser le pont, puis la deuxième rue à gauche\n• Lindenweg 8, troisième étage\n\nÀ FAIRE\n• Dites pourquoi vous faites une fête et invitez vos collègues.\n• Donnez le jour, la date et l’heure.\n• Expliquez le chemin depuis la gare.\n• Dites ce que vous préparez et ce qu’ils peuvent apporter.\n• Demandez une réponse avant une date.\n\nPHRASES UTILES\n• Liebe Kolleginnen und Kollegen,\n• Ich bin umgezogen und möchte meine neue Wohnung mit euch feiern.\n• Die Party ist am Samstag, dem 21. September, ab 18 Uhr.\n• Nehmt am Hauptbahnhof die Straßenbahn Linie 4 bis zur Haltestelle Rosenplatz.\n• Geht dann über die Brücke und nehmt die zweite Straße links.\n• Ich mache Salate und Getränke, bringt gern einen Nachtisch mit.\n• Sagt mir bitte bis Mittwoch Bescheid, ob ihr kommt.\n• Ich freue mich auf euch!",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "a2-x-ecrit-02-weg",
+          "caption": "Le trajet de la gare à votre logement",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Écrivez à vos collègues une invitation de 40 à 60 mots : l’occasion, le jour et l’heure, le chemin depuis la gare, ce que chacun apporte, et une réponse demandée avant une date.",
+          "maxChars": 1000,
+          "minWords": 40
+        },
+        "checklist": [
+          "Je donne l’occasion, le jour, la date et l’heure.",
+          "J’explique le chemin en deux ou trois étapes (bis zur, über die, links).",
+          "Avec « ihr », j’écris nehmt, geht, bringt, sagt.",
+          "Je demande une réponse avant une date précise.",
+          "Je commence par une formule d’appel et je termine par une formule finale."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : occasion, date et heure, chemin depuis la gare, ce qu’il faut apporter, réponse demandée ; registre « ihr »",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "gram:itineraire-datif"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-ecrit-03",
+      "kind": "mission",
+      "title": "Répondre à l’invitation d’une collègue",
+      "estimatedMinutes": 15,
+      "lesson": {
+        "title": "Répondre à l’invitation d’une collègue",
+        "description": "Votre collègue Sabine organise une fête d’été pour l’équipe. Vous venez avec plaisir, mais vous arriverez plus tard. Vous lui répondez par courriel.\n\nL’INVITATION DE SABINE\nLiebe alle, am Freitag, dem 12. Juli, grillen wir ab 17 Uhr im Garten hinter dem Büro. Die Getränke bezahlt die Firma. Wer kann einen Salat oder einen Kuchen mitbringen? Bitte antwortet mir bis Montag. Sabine\n\nÀ FAIRE\n• Remerciez et acceptez l’invitation.\n• Dites à quelle heure vous arrivez et pourquoi.\n• Dites ce que vous apportez.\n• Posez une question (venir avec un membre de votre famille, se garer…).\n\nPHRASES UTILES\n• Liebe Sabine, vielen Dank für die Einladung! Ich komme sehr gern.\n• Ich komme aber erst um 18 Uhr, weil ich bis halb sechs einen Termin habe.\n• Ich bringe einen Nudelsalat mit.\n• Darf ich meinen Sohn mitbringen? Er ist zehn Jahre alt.\n• Gibt es dort Parkplätze?\n• Bis Freitag! Viele Grüße, …",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "a2-x-ecrit-03-einladung",
+          "caption": "L’invitation de Sabine",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Répondez à Sabine par un courriel de 40 à 60 mots : remerciez, acceptez, dites quand vous arrivez et pourquoi, ce que vous apportez, puis posez une question.",
+          "maxChars": 900,
+          "minWords": 40
+        },
+        "checklist": [
+          "Je remercie et j’accepte l’invitation.",
+          "J’explique mon retard avec « weil » et le verbe à la fin de la phrase.",
+          "Je dis ce que j’apporte.",
+          "Je pose une question claire.",
+          "Je termine par une formule finale."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : remerciement, acceptation, heure d’arrivée et raison, ce que vous apportez, une question ; registre « du »",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "gram:weil-dass-verbe-final"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a2-x-ecrit-04",
+      "kind": "mission",
+      "title": "Se renseigner sur un atelier photo",
+      "estimatedMinutes": 18,
+      "lesson": {
+        "title": "Se renseigner sur un atelier photo",
+        "description": "Le centre culturel de votre ville propose un atelier de photo le samedi. Il vous intéresse, mais l’annonce ne dit pas tout, et vous êtes en vacances le jour du premier cours. Vous écrivez à la responsable, Frau Albrecht.\n\nL’ANNONCE\nFotokurs für Anfängerinnen und Anfänger · Kulturzentrum am Markt\nab 5. Oktober, samstags von 10 bis 13 Uhr, sechs Termine\nAnmeldung und Fragen: Frau Albrecht\n\nÀ FAIRE\n• Présentez-vous et dites pourquoi l’atelier vous intéresse.\n• Demandez le prix.\n• Demandez si vous avez besoin de votre propre appareil photo.\n• Expliquez votre absence le 5 octobre et demandez si vous pouvez commencer une semaine plus tard.\n\nPHRASES UTILES\n• Sehr geehrte Frau Albrecht,\n• ich habe Ihre Anzeige gelesen und interessiere mich sehr für den Fotokurs.\n• Ich fotografiere gern, aber bis jetzt nur mit dem Handy.\n• Könnten Sie mir bitte sagen, wie viel der Kurs kostet?\n• Ich möchte auch wissen, ob ich eine eigene Kamera brauche.\n• Am 5. Oktober bin ich leider im Urlaub. Kann ich auch eine Woche später anfangen?\n• Vielen Dank für Ihre Antwort. Mit freundlichen Grüßen",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "a2-x-ecrit-04-anzeige",
+          "caption": "L’annonce du centre culturel",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Écrivez à Frau Albrecht un courriel de 40 à 60 mots : présentez-vous et dites ce qui vous intéresse, puis posez vos trois questions (prix, appareil photo, début plus tard).",
+          "maxChars": 1000,
+          "minWords": 40
+        },
+        "checklist": [
+          "J’écris « Sehr geehrte Frau Albrecht, » et je termine par « Mit freundlichen Grüßen ».",
+          "J’emploie « sich interessieren für » pour dire ce qui m’intéresse.",
+          "Je pose au moins deux questions indirectes (ob, wie viel, wann) avec le verbe à la fin.",
+          "J’explique pourquoi je ne suis pas là le 5 octobre.",
+          "J’emploie « Sie » et « Ihr » partout."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : présentation et intérêt, trois demandes d’information (prix, matériel, début), formules formelles ; registre « Sie »",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:verbes-prepositions",
+          "gram:question-indirecte"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-ecrit-05",
+      "kind": "mission",
+      "title": "Réserver une chambre pour la famille",
+      "estimatedMinutes": 18,
+      "lesson": {
+        "title": "Réserver une chambre pour la famille",
+        "description": "Du 3 au 7 août, vous partez au bord de la mer Baltique avec votre famille : deux adultes et deux enfants de 6 et 10 ans. Vous avez trouvé la pension « Haus Seeblick » sur Internet. Vous écrivez pour réserver.\n\nÀ FAIRE\n• Donnez les dates et le nombre de personnes.\n• Dites quelle chambre vous voulez.\n• Posez deux questions (petit-déjeuner, location de vélos, parking…).\n• Demandez le prix et une confirmation.\n\nPHRASES UTILES\n• Sehr geehrte Damen und Herren,\n• ich möchte vom 3. bis 7. August ein Familienzimmer für zwei Erwachsene und zwei Kinder reservieren.\n• Hätten Sie ein Zimmer mit Balkon?\n• Könnten Sie mir sagen, ab wann es Frühstück gibt?\n• Kann man bei Ihnen Fahrräder leihen?\n• Wie viel kostet das Zimmer pro Nacht?\n• Ich freue mich auf Ihre Antwort. Mit freundlichen Grüßen",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Écrivez à la pension un courriel de 40 à 60 mots : dates, personnes, chambre souhaitée, deux questions, puis le prix et une confirmation.",
+          "maxChars": 1000,
+          "minWords": 40
+        },
+        "checklist": [
+          "Je donne les dates et le nombre de personnes.",
+          "Je fais mes demandes avec « Hätten Sie … ? » ou « Könnten Sie … ? ».",
+          "Je pose deux questions précises.",
+          "Je demande le prix et une confirmation.",
+          "J’emploie des formules formelles au début et à la fin."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : dates, personnes, chambre souhaitée, deux questions, prix et confirmation ; formules et registre formels",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "gram:demande-polie-koennte-waere"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-ecrit-06",
+      "kind": "mission",
+      "title": "Prévenir son équipe après une blessure",
+      "estimatedMinutes": 15,
+      "lesson": {
+        "title": "Prévenir son équipe après une blessure",
+        "description": "Vous jouez au basket dans une équipe de loisir. Mardi, à l’entraînement, vous vous êtes fait mal au pied. Le médecin a dit : pas de sport pendant trois semaines, du repos et de la glace. Samedi, l’équipe a un match important. Vous écrivez au groupe de l’équipe.\n\nÀ FAIRE\n• Racontez ce qui s’est passé.\n• Dites ce que le médecin a conseillé.\n• Expliquez que vous ne pouvez pas jouer samedi.\n• Proposez de l’aide d’une autre façon et souhaitez bonne chance.\n\nPHRASES UTILES\n• Hallo Leute, leider habe ich schlechte Nachrichten.\n• Beim Training am Dienstag bin ich falsch gelandet, jetzt tut mir der Fuß weh.\n• Ich war gestern beim Arzt. Er sagt, ich darf drei Wochen keinen Sport machen.\n• Ich soll den Fuß kühlen und viel liegen.\n• Deshalb kann ich am Samstag leider nicht spielen.\n• Aber ich komme zum Spiel und fahre gern zwei von euch mit dem Auto.\n• Viel Glück! Eure Lina / Euer Tom",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Écrivez au groupe de l’équipe un message de 40 à 60 mots : ce qui s’est passé, les conseils du médecin, votre absence samedi, une proposition d’aide et un encouragement.",
+          "maxChars": 900,
+          "minWords": 40
+        },
+        "checklist": [
+          "Je raconte ce qui s’est passé au Perfekt.",
+          "Je rapporte les conseils du médecin avec « ich soll » et « ich darf nicht / keinen ».",
+          "Après « deshalb », le verbe vient tout de suite : « Deshalb kann ich … ».",
+          "Je propose mon aide et je souhaite bonne chance."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : ce qui s’est passé, conseils du médecin, absence au match, proposition d’aide, encouragement ; registre « ihr »",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:modaux-muessen-sollen-duerfen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-ecrit-07",
+      "kind": "mission",
+      "title": "Réclamer un colis jamais reçu",
+      "estimatedMinutes": 20,
+      "lesson": {
+        "title": "Réclamer un colis jamais reçu",
+        "description": "Le 2 mars, vous avez commandé une lampe de bureau sur une boutique en ligne. Sur le site, on lit « livré le 14 mars », mais vous n’avez rien reçu : le colis n’est ni dans votre boîte aux lettres ni chez vos voisins. Vous écrivez au service client.\n\nLA CONFIRMATION DE COMMANDE\nBestellnummer: 48-2231 · bestellt am 2. März\nArtikel: Schreibtischlampe, weiß · Preis: 39,90 €\nStatus: zugestellt am 14. März\n\nÀ FAIRE\n• Donnez la date, le numéro et l’article de la commande.\n• Expliquez le problème.\n• Dites ce que vous avez déjà fait.\n• Dites ce que vous demandez : un nouvel envoi ou le remboursement.\n\nPHRASES UTILES\n• Sehr geehrte Damen und Herren,\n• am 2. März habe ich bei Ihnen eine Schreibtischlampe bestellt (Bestellnummer 48-2231).\n• Auf Ihrer Internetseite steht „zugestellt am 14. März“, aber ich habe das Paket nicht bekommen.\n• Ich habe meine Nachbarn gefragt. Trotzdem habe ich das Paket nicht gefunden.\n• Könnten Sie mir die Lampe bitte noch einmal schicken? Sonst möchte ich mein Geld zurück.\n• Bitte antworten Sie mir bis Freitag. Mit freundlichen Grüßen",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "a2-x-ecrit-07-bestellung",
+          "caption": "La confirmation de commande",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Écrivez au service client un courriel de 40 à 60 mots : la commande (date, numéro, article), le problème, ce que vous avez fait, et la solution que vous demandez.",
+          "maxChars": 1000,
+          "minWords": 40
+        },
+        "checklist": [
+          "Je donne la date, le numéro de commande et l’article.",
+          "J’explique le problème avec « aber ».",
+          "J’emploie « trotzdem » ou « deshalb » avec le verbe juste après.",
+          "Je demande une solution claire et je donne un délai.",
+          "Je commence et je termine par des formules formelles."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : commande (date, numéro, article), problème, démarches faites, solution demandée ; formules formelles",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:einkaufen",
+          "gram:connecteurs-weil-denn-deshalb-trotzdem"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a2-x-ecrit-08",
+      "kind": "mission",
+      "title": "Conseiller une amie qui visite Berlin",
+      "estimatedMinutes": 20,
+      "lesson": {
+        "title": "Conseiller une amie qui visite Berlin",
+        "description": "Vous habitez à Berlin. Votre amie Sofia, de Lyon, vient trois jours en mai et vous demande des conseils.\n\nLE MESSAGE DE SOFIA\nHallo! Ich komme im Mai für drei Tage nach Berlin. Was soll ich unbedingt sehen? Und wie komme ich am besten vom Flughafen in die Stadt? Hast du auch mal Zeit für mich? Liebe Grüße, Sofia\n\nÀ FAIRE\n• Dites votre joie de la voir.\n• Conseillez deux lieux et dites pourquoi.\n• Expliquez comment aller de l’aéroport en ville.\n• Proposez un moment et une activité ensemble.\n\nPHRASES UTILES\n• Liebe Sofia, wie schön, dass du nach Berlin kommst!\n• Du musst unbedingt auf den Fernsehturm gehen: Dort ist die Aussicht am schönsten.\n• Die Museumsinsel finde ich noch interessanter als …\n• Vom Flughafen nimmst du am besten den Zug. Er ist schneller und billiger als ein Taxi.\n• Am Samstag habe ich Zeit: Wir könnten zusammen an der Spree spazieren gehen.\n• Ich freue mich auf dich! Liebe Grüße, …",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Répondez à Sofia par un courriel de 40 à 60 mots : deux lieux conseillés avec une raison, le trajet depuis l’aéroport et une proposition pour vous voir.",
+          "maxChars": 900,
+          "minWords": 40
+        },
+        "checklist": [
+          "Je conseille deux lieux et je donne une raison pour chacun.",
+          "J’emploie un comparatif (schneller als) et un superlatif (am schönsten).",
+          "J’explique le trajet depuis l’aéroport.",
+          "Je propose un jour et une activité.",
+          "Je commence et je termine par une salutation amicale."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : deux lieux conseillés avec une raison, trajet depuis l’aéroport, proposition de rencontre ; registre « du »",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:berlin",
+          "gram:comparatif-superlatif"
+        ],
+        "difficulty": 3
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "a2-x-ecrit-02-weg",
+      "kind": "image",
+      "title": "Le trajet de la gare au Lindenweg",
+      "alt": "Un trajet en trois étapes : de la gare centrale, tramway ligne 4 jusqu’à l’arrêt Rosenplatz (quatre arrêts), puis cinq minutes à pied jusqu’au Lindenweg 8 : traverser le pont, deuxième rue à gauche.",
+      "image": {
+        "layout": "route",
+        "title": "Vom Hauptbahnhof zum Lindenweg 8",
+        "steps": [
+          {
+            "icon": "train-front",
+            "label": "Hauptbahnhof"
+          },
+          {
+            "icon": "tram-front",
+            "label": "Rosenplatz",
+            "sub": "vier Stationen"
+          },
+          {
+            "icon": "house",
+            "label": "Lindenweg 8",
+            "sub": "dritter Stock"
+          }
+        ],
+        "links": [
+          {
+            "icon": "tram-front",
+            "label": "Linie 4"
+          },
+          {
+            "icon": "footprints",
+            "label": "5 Minuten"
+          }
+        ],
+        "note": "Über die Brücke, dann die zweite Straße links",
+        "noteIcon": "map-pin"
+      }
+    },
+    {
+      "key": "a2-x-ecrit-03-einladung",
+      "kind": "image",
+      "title": "Invitation à la fête d’été de l’équipe",
+      "alt": "Une invitation de Sabine : fête d’été de l’équipe le vendredi 12 juillet à partir de 17 heures dans le jardin derrière le bureau ; salade ou gâteau à apporter, réponse avant lundi.",
+      "image": {
+        "layout": "document",
+        "title": "Sommerfest unseres Teams",
+        "subtitle": "Einladung von Sabine",
+        "icon": "party-popper",
+        "lines": [
+          {
+            "text": "Freitag, 12. Juli, ab 17 Uhr",
+            "icon": "calendar"
+          },
+          {
+            "text": "Im Garten hinter dem Büro",
+            "icon": "map-pin"
+          },
+          {
+            "text": "Getränke bezahlt die Firma",
+            "icon": "cup-soda"
+          },
+          {
+            "text": "Wer bringt einen Salat oder einen Kuchen mit?",
+            "icon": "salad"
+          },
+          {
+            "text": "Bitte antwortet bis Montag!",
+            "icon": "mail"
+          }
+        ]
+      }
+    },
+    {
+      "key": "a2-x-ecrit-04-anzeige",
+      "kind": "image",
+      "title": "Annonce de l’atelier photo",
+      "alt": "Une annonce du centre culturel : cours de photo pour débutants à partir du 5 octobre, le samedi de 10 h à 13 h, six séances ; inscription et questions auprès de Frau Albrecht. Le prix n’est pas indiqué.",
+      "image": {
+        "layout": "document",
+        "title": "Fotokurs für Anfängerinnen und Anfänger",
+        "subtitle": "Kulturzentrum am Markt",
+        "icon": "camera",
+        "lines": [
+          {
+            "text": "ab 5. Oktober",
+            "icon": "calendar"
+          },
+          {
+            "text": "samstags, 10 bis 13 Uhr · sechs Termine",
+            "icon": "clock"
+          },
+          {
+            "text": "Anmeldung und Fragen: Frau Albrecht",
+            "icon": "mail"
+          }
+        ]
+      }
+    },
+    {
+      "key": "a2-x-ecrit-07-bestellung",
+      "kind": "image",
+      "title": "Confirmation de commande",
+      "alt": "Une confirmation de commande : numéro 48-2231, commandé le 2 mars, lampe de bureau blanche à 39,90 euros, statut « livré le 14 mars ».",
+      "image": {
+        "layout": "document",
+        "title": "Ihre Bestellung",
+        "subtitle": "Bestellnummer 48-2231",
+        "icon": "package-check",
+        "rows": [
+          [
+            "Bestellt am",
+            "2. März"
+          ],
+          [
+            "Artikel",
+            "Schreibtischlampe, weiß"
+          ],
+          [
+            "Preis",
+            "39,90 €"
+          ],
+          [
+            "Status",
+            "zugestellt am 14. März"
+          ]
+        ]
+      }
+    }
+  ]
+}

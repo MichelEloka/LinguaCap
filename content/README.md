@@ -1,6 +1,6 @@
 # Contenus pédagogiques LinguaCap
 
-Ce dossier contient les parcours d’allemand **A1**, **A2** et **B1** (B2 en préparation) et le **test de niveau** au format source. L’importeur les publie dans le catalogue par l’API de la plateforme : niveau du catalogue aligné, médias déposés dans la médiathèque, puis brouillon enregistré, contrôlé et publié.
+Ce dossier contient les parcours d’allemand **A1**, **A2**, **B1** et **B2**, le **test de niveau**, les films du **Ciné-club** et les **banques de l’espace exercices** au format source. L’importeur les publie dans le catalogue par l’API de la plateforme : niveau du catalogue aligné, médias déposés dans la médiathèque, puis brouillon enregistré, contrôlé et publié.
 
 La **V4** est le contenu officiel A1/A2 (`content/de/{a1,a2}`, format 4) : questions typées avec explications, missions remises au professeur, lexique structuré par module, voix A1 ralenties. Les **niveaux B** (`content/de/b1`, format 5) ajoutent les consignes bilingues (`[fr]`, `[fr?]`), la grille de critères des missions et le bloc `catalogue` du niveau ; ils sont écrits en format natif dans `content/b` (guide : [`b/README.md`](b/README.md)). Tout `content/de/<niveau>` est **généré** : on ne le modifie pas à la main, mais ses sources. Un niveau est disponible dès que `content/de/<niveau>/level.json` existe (a1 … c2) : construction, sons, images, contrôles et import le prennent sans modification du code ; ses règles viennent de `infra/content/level-profiles.mjs`.
 
@@ -18,6 +18,13 @@ content/
   b/                         niveaux B : lib.mjs (aides), README.md (guide de rédaction)
     source/b1/               un module complet par fichier, _level.mjs, _evaluations.mjs, _media.mjs
     libre/registre.json      registre des fichiers téléchargés sous licence libre (empreinte, auteur, licence, URL)
+  exercices/                 banques de l’espace exercices (format 6) : lib.mjs, README.md (guide de rédaction)
+    source/<niveau>/         un fichier par type (voc, gram, lect, ecout, pron, ecrit, oral), certification-<n>.mjs, _level.mjs, _media.mjs
+    source/_essai/a1/        banque d’essai de la recette
+    essai/                   banque d’essai construite (sons et images versionnés)
+    libre/registre.json      registre des fichiers libres des banques
+  de-entrainement/           sortie : banques d’entraînement (versions de genre practice), même organisation que de/
+  de-certification/          sortie : modèles d’épreuves de type certification (genre certification)
   de/                        sortie : contenus importés dans le catalogue
     a1/level.json            format 4, réglages, budget de durée, diagnostic, bilan, examen blanc
     a1/NN-<module>.json      un fichier par module : vocabulaire, activités, médias
@@ -288,6 +295,26 @@ export default {
 **Contrôle** : `node infra/content/check-content.mjs --films` (ou `content/de/cine`, ou un fichier) : clés connues du catalogue seulement ; vidéo de la liste autorisée, chaîne, cours et crédit conformes ; adresse de la vidéo ; bornes, durées, ordre, recouvrement ; contexte bilingue et questions d'anticipation ; mots-clés ; questions (types, une bonne réponse, trous, ordres, paires, explications) ; consignes hors application ; citations de plus de 12 mots ; équilibre des choix ; taille du document. Sans `--films`, le contrôle des niveaux est inchangé.
 
 **Import** : `node infra/content/import-content.mjs --dry-run --films [--film <id>]` (documents, tailles, bornes approchées), puis `… --api … --films [--publish]` : `PUT /catalogue/films/{id}` (création ou remplacement, statut conservé), publication si demandée et si le film est complet. Idempotent : un film déjà à jour n'est pas réécrit. Un film **modifié dans l'éditeur** depuis le dernier import (bornes ajustées) n'est pas écrasé : l'import s'arrête, sauf `--force`.
+
+## Banques de l’espace exercices (format 6)
+
+L’espace exercices (EVO-045) s’appuie sur des **banques** hors parcours, importées comme des versions de parcours d’un autre genre : `practice` (séries d’entraînement classées par type) et `certification` (modèles d’épreuves de type certification). Elles s’écrivent dans `exercices/source/<niveau>` (guide : [`exercices/README.md`](exercices/README.md), plan P2 §7.6 et annexe « Banques ») et se construisent dans deux racines, chacune avec son dossier `media` (sons, images, manifestes, `credits.json`) :
+
+```bash
+node infra/content/build-exercices.mjs [--level b1] [--kind entrainement|certification]           # 1. de-entrainement et de-certification, crédits
+node infra/content/build-exercices.mjs --level b1 --only gram --out target/x-preview-r2             #    aperçu partiel d’un fichier (refusé à l’import)
+MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/repo" -v "$(pwd -W)/target/linguacap-piper-voices-v3:/voices:ro" -w /repo   linguacap-tts-v3 python -B infra/content/tts/synthesize-v3.py --content /repo/content/de-entrainement   # 2. sons (puis de-certification)
+PLAYWRIGHT_CHANNEL=msedge node infra/content/render-images.mjs --bank entrainement                 # 3. images (--bank certification ; --content <racine> pour un aperçu)
+node infra/content/check-content.mjs --strict --content content/de-entrainement                    # 4. contrôles (puis de-certification)
+node infra/content/expected-transcripts.mjs target/expected-x.json --bank entrainement             # 5. textes attendus, puis reconnaissance vocale (check_audio.py sur content/de-entrainement/media/audio)
+node infra/content/import-content.mjs --dry-run --bank entrainement                                # 6. fichiers présents, document < 2 Mo (puis --bank certification)
+node infra/content/import-content.mjs --api … --supabase … --publishable-key … --email … --bank entrainement [--level a1] [--publish]
+```
+
+- **Format 6** : format 5 (consignes bilingues, grilles), plus `level.json` `format: 6`, `kind` (`practice` ou `certification`), `bank` (titre et description), `tags` (listes fermées des étiquettes), réglages sans bilan ni examen blanc, aucun diagnostic ni bloc `catalogue` ; modules sans prérequis ni lexique, avec `practice` : `{ skill }` (`vocabulaire`, `grammaire`, `lecture`, `ecoute`, `prononciation`, `ecrit`, `oral`) ou `{ skill: "certification", model, passPercent, sections: [{ section, label, minutes, maxPoints, passPercent, strategies }] }` ; activités avec `practice` : `{ tags, difficulty }` et, pour une partie d’épreuve, `{ section, teil, maxPoints }`. Identifiants : module `<niveau>-x-<type>` ou `<niveau>-c-modell-<n>`, activité `<niveau>-x-<type>-<nn>` ou `<niveau>-c<n>-<épreuve>-<teil>` (stables : les résultats y sont rattachés). A1 et A2 : consignes en français, sans marqueur.
+- **Construction** (`build-exercices.mjs`) : normalisation partagée avec les cours (`build-common.mjs`), sons des dictées et répétitions `<activité>-<question>` (Kerstin et Thorsten), transcription d’une écoute après la réponse, compétences déduites du type ou de l’épreuve, points des épreuves, attribution des textes libres (`credits` d’une série), crédits de chaque racine. Profil audio de la banque : `a1-suite` (A1 ralenti, dictées et répétitions `a1-debut`), `a2-suite`, `b1-suite`, `b2-suite`.
+- **Contrôle** (`check-content.mjs --content <racine>`) : genre cohérent avec la racine, identifiants, métadonnées, étiquettes des listes fermées, séries de 6 à 12 questions et de 4 à 16 minutes, productions sur grille de 3 à 5 critères et 20 points dans les bornes du niveau (`level-profiles.mjs`, bloc `bank`), quatre épreuves par modèle, parties numérotées sans trou, points et durées cohérents, stratégies, volumes de l’annexe (avertis sous 90 %), longueurs des textes et des écoutes, place et longueur des bonnes réponses (vrai ou faux à deux choix admis), questions et mots en double, explications, marqueurs du niveau, sons (débit du profil), images, crédits et taille du document d’import.
+- **Import** (`--bank entrainement|certification`) : le niveau du catalogue doit exister et n’est pas modifié ; médias déposés comme pour les cours ; brouillon du genre repris ou créé (`POST /catalogue/levels/{niveau}/versions` `{ kind }`), document enregistré avec son `kind`, publié si `--publish` (le catalogue refuse tant que le niveau n’a pas de cours publié). L’import des cours ne voit plus que les versions de genre `course`. La banque d’essai (`exercices/essai`, `essai: true`) ne s’importe que sur une pile locale (recette : `importContent({ bank: 'entrainement', base: ESSAI_DIRS.entrainement, … })`).
 
 ## Vérifier et importer
 

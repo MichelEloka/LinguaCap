@@ -1,0 +1,1619 @@
+{
+  "id": "b2-x-pron",
+  "title": "Aussprache · Prononciation",
+  "objective": "Parler avec fluidité au B2 : réductions et enchaînements de la langue courante sans liaison à la française, groupes de consonnes, accent des verbes à particule, des composés et des mots savants, accent de contraste et particules modales, pauses et mélodie des phrases longues, nombres et mots techniques.",
+  "prerequisites": [],
+  "audioProfile": "b2-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/b2/pron.mjs",
+  "practice": {
+    "skill": "prononciation"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b2-x-pron-01",
+      "kind": "exercise",
+      "title": "Reduktionen im Alltag: Endsilben und Verschleifungen",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Reduktionen im Alltag: Endsilben und Verschleifungen",
+        "description": "Beantworten Sie die Fragen. Sprechen Sie dann die Sätze flüssig nach: Verbinden Sie die Wörter, aber lassen Sie keines weg. [fr?] Répondez aux questions, puis répétez les phrases avec fluidité : enchaînez les mots sans en supprimer aucun.\n\nREGELN\n[fr?] Règles\n• In flüssiger Rede wird die Endung „-en“ oft verkürzt: „haben“ klingt wie „habm“, „gesehen“ wie „gesehn“, „morgen“ wie „morgn“. [fr?] À débit naturel, la terminaison -en s’abrège : « habm », « gesehn », « morgn ».\n• Kurze Wörter verschmelzen: „geht es“ wird zu „geht’s“, „hast du“ zu „haste“, „eine“ zu „’ne“. [fr?] Les petits mots fusionnent : « geht’s », « haste », « ’ne ».\n• Anders als im Französischen gibt es keine Bindung über die Wortgrenze: Vor einem Vokal setzt man neu an, zum Beispiel „mit | einem“. [fr?] Contrairement au français, pas de liaison : devant une voyelle, on repart avec un petit coup de glotte (« mit | einem »).\n• Unbetonte Wörter wie „es“, „ein“ oder „mal“ werden kurz und leise, die betonten Silben bleiben deutlich. [fr?] Les mots inaccentués deviennent brefs et faibles ; les syllabes accentuées restent nettes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wie klingt „haben“ meistens, wenn man schnell und natürlich spricht? [fr?] Comment sonne le plus souvent « haben » à débit rapide et naturel ?",
+          "explanation": "In flüssiger Rede fällt das „e“ der Endung „-en“ oft weg. Nach „b“ oder „p“ wird das „n“ zu „m“: „habm“. Die Betonung bleibt auf „ha-“. Ein deutliches „e“ klingt hier wie vorgelesen. [fr?] À débit naturel, le e de -en tombe ; après b ou p, le n devient m : « habm ». C’est l’allemand courant, pas un relâchement. L’accent reste sur « ha- » ; un e bien prononcé sonne comme une lecture.",
+          "options": [
+            {
+              "id": "a",
+              "label": "wie „habm“: Das „e“ der Endung fällt weg.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "mit deutlichem „e“ wie in „Bett“",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "mit Betonung auf „-ben“",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was bedeutet „Haste mal ’ne Minute?“ in der Alltagssprache? [fr?] Que signifie « Haste mal ’ne Minute? » en langue familière ?",
+          "explanation": "„Haste“ steht für „hast du“, „’ne“ für „eine“. Solche Verschleifungen hört man im Alltag ständig, besonders mit „du“ und mit dem Artikel „ein“. Geschrieben werden sie nur in sehr informellen Texten. [fr?] « Haste » = « hast du », « ’ne » = « eine », comme « t’as » pour « tu as » en français familier. Il faut les comprendre à l’oral ; à l’écrit, on garde les formes complètes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Hattest du eine Minute?",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Hast du mal eine Minute?",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Hast du mal einen Moment Zeit gehabt?",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Wir haben uns lange nicht gesehen, wie geht es dir denn so?",
+          "accept": [
+            "Wir haben uns lange nicht gesehen, wie geht es dir denn so?"
+          ],
+          "explanation": "„haben“ klingt wie „habm“, „gesehen“ wie „gesehn“, „geht es“ wie „geht’s“. Sprechen Sie ohne Pause bis zum Komma und betonen Sie „lange“. „denn“ und „so“ bleiben leicht und unbetont. [fr?] « habm », « gesehn », « geht’s » : enchaînez jusqu’à la virgule, accent sur « lange ». « denn so » reste léger. Le r de « dir » se fond en un petit « a ».",
+          "voice": "sprecherin",
+          "threshold": 70
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Können wir die Besprechung auf morgen verschieben? Ich schaffe es heute nicht mehr.",
+          "accept": [
+            "Können wir die Besprechung auf morgen verschieben? Ich schaffe es heute nicht mehr."
+          ],
+          "explanation": "„Können wir“ klingt fast wie „Könn’ wir“, „morgen“ wie „morgn“. Das „ch“ in „Besprechung“ und „nicht“ ist der weiche Laut von „ich“. Am Ende jedes Satzes fällt die Stimme. [fr?] « Können wir » se rapproche de « könn’ wir », « morgen » de « morgn ». ch de « Besprechung », « nicht » : souffle doux contre le palais. « verschieben » : accent sur « -schie- ». La voix descend à la fin de chaque phrase.",
+          "voice": "sprecher",
+          "threshold": 70
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Ich hätte gern noch ein Glas Wasser, wenn es keine Umstände macht.",
+          "accept": [
+            "Ich hätte gern noch ein Glas Wasser, wenn es keine Umstände macht."
+          ],
+          "explanation": "„hätte“ mit kurzem, offenem „ä“, „gern“ mit vokalisiertem „r“. „wenn es“ klingt fast wie „wenn’s“. „Umstände“: neu ansetzen vor „U“, ohne Bindung an „keine“. Die Stimme bleibt freundlich und fällt am Ende. [fr?] « hätte » : è bref et ouvert. « gern » : le r se fond en un léger « a ». « wenn es » se lie presque en « wenn’s ». « keine | Umstände » : petit coup de glotte, pas de liaison. Ton aimable, voix descendante.",
+          "voice": "sprecherin",
+          "threshold": 70
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Die Kollegen haben sich beschwert, weil die Arbeitszeiten ständig geändert werden.",
+          "accept": [
+            "Die Kollegen haben sich beschwert, weil die Arbeitszeiten ständig geändert werden."
+          ],
+          "explanation": "„haben sich“ klingt fast wie „habm sich“. In „beschwert“ und „geändert“ ist das „r“ vokalisiert. „ständig“ endet wie „ich“. Betont sind „beschwert“ und „ständig“. [fr?] « haben sich » : « habm sich ». « beschwert », « geändert » : r final vocalisé. « ständig » : -ig se dit comme ich. Accents sur « beschwert » et « ständig ». « Arbeitszeiten » : z = « ts ».",
+          "voice": "sprecher",
+          "threshold": 70
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Am Wochenende haben wir einfach mal nichts gemacht und das Wetter genossen.",
+          "accept": [
+            "Am Wochenende haben wir einfach mal nichts gemacht und das Wetter genossen."
+          ],
+          "explanation": "„Am“ und „einfach“ beginnen mit einem neuen Einsatz, ohne Bindung an das Wort davor. „haben wir“ wird kurz, „mal“ bleibt unbetont, betont ist „nichts“. „genossen“: kurzes „o“ vor „ss“. [fr?] « Am », « einfach » : coup de glotte, pas de liaison avec « wir ». « haben wir » s’abrège, « mal » reste faible ; accent sur « nichts ». « genossen » : o bref devant ss.",
+          "voice": "sprecherin",
+          "threshold": 70
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Wenn du willst, können wir nachher noch kurz beim Bäcker vorbeigehen.",
+          "accept": [
+            "Wenn du willst, können wir nachher noch kurz beim Bäcker vorbeigehen."
+          ],
+          "explanation": "„du“ wird kurz und leise, „können wir“ klingt fast wie „könn’ wir“. „vorbeigehen“ ist auf „-bei-“ betont. „Bäcker“ endet auf ein schwaches „a“, das „r“ ist vokalisiert. [fr?] « du » bref et faible, « könn’ wir ». « vorbeigehen » : accent sur « -bei- ». « nachher » : ch du fond de la bouche après a. « Bäcker » : la fin -er se dit comme un « a » léger.",
+          "voice": "sprecher",
+          "threshold": 70
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-pron-01-q3",
+          "usage": "audio",
+          "questionId": "q3",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-01-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-01-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-01-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-01-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-01-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:rhythmus",
+          "thema:arbeitswelt"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-pron-02",
+      "kind": "exercise",
+      "title": "Konsonantenhäufungen sicher sprechen",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Konsonantenhäufungen sicher sprechen",
+        "description": "Beantworten Sie die Fragen und sprechen Sie dann die Sätze nach. Sprechen Sie alle Konsonanten, ohne ein „e“ einzuschieben. [fr?] Répondez aux questions, puis répétez les phrases. Prononcez toutes les consonnes sans glisser de « e » entre elles.\n\nREGELN\n[fr?] Règles\n• Deutsch erlaubt lange Konsonantengruppen: „Herbst“, „kämpfst“, „Arztpraxis“. Schieben Sie kein „e“ dazwischen. [fr?] L’allemand admet de longs groupes de consonnes. Ne glissez pas de « e » : « Herbst », pas « Herbeste ».\n• Am Silbenende sind „b“, „d“ und „g“ stimmlos: „Herbst“ klingt wie „Herpst“, „Betrieb“ wie „Betriep“. [fr?] En fin de syllabe, b, d et g s’assourdissent : « Herpst », « Betriep ».\n• Lange Komposita gliedert man nach Wortteilen: „Wirtschafts|wachstum“, „Forschungs|ergebnisse“. Vor einem Vokal setzt man neu an. [fr?] Découpez les mots composés en leurs éléments ; devant une voyelle, on repart avec un coup de glotte.\n• „pf“ ist ein einziger Laut: Lippen schließen, dann mit „f“ öffnen. „z“ klingt immer wie „ts“, „st“ und „sp“ am Wortanfang wie „scht“ und „schp“. [fr?] pf : lèvres fermées puis ouverture sur f, en un seul son. z se dit toujours « ts » ; st et sp en début de mot, « cht » et « chp ».",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wie spricht man „Herbststurm“ richtig aus? [fr?] Comment prononce-t-on correctement « Herbststurm » ?",
+          "explanation": "Alle Konsonanten bleiben: „Herbst“ mit stimmlosem „p“ und „st“, dann „Sturm“ mit „scht“ am Wortanfang. Ein eingeschobenes „e“ fügt Silben hinzu, die es im Wort nicht gibt. [fr?] Toutes les consonnes restent : « Herbst » avec un p sourd et st, puis « Sturm » avec « cht » au début du second mot. Un e ajouté crée des syllabes en trop, une erreur typique des francophones.",
+          "options": [
+            {
+              "id": "a",
+              "label": "„Herbe-sturm“: mit kurzem „e“ zwischen den Konsonanten",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "„Herb-sturm“: ohne das „st“ in der Mitte",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "„Herpst-schturm“: alle Konsonanten, ohne „e“",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wo liegt die Grenze zwischen den Wortteilen in „Wirtschaftswachstum“? [fr?] Où passe la limite entre les éléments de « Wirtschaftswachstum » ?",
+          "explanation": "Das Fugen-s gehört zum ersten Teil: „Wirtschafts|wachstum“. So spricht man zwei bekannte Wörter nacheinander. „chs“ in „wachs-“ klingt wie „ks“. [fr?] Le s de liaison appartient au premier élément : « Wirtschafts | wachstum ». On enchaîne alors deux mots connus. Dans « wachs- », chs se dit « ks ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wirtschaft | swachstum",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wirtschafts | wachstum",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Wirt | schaftswachstum",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Im Herbst gibt es in der Arztpraxis immer besonders viele Termine.",
+          "accept": [
+            "Im Herbst gibt es in der Arztpraxis immer besonders viele Termine."
+          ],
+          "explanation": "„Herbst“ klingt wie „Herpst“, ohne „e“ vor dem „st“. In „Arztpraxis“ folgen die Konsonanten direkt aufeinander: Das „r“ nach „a“ ist vokalisiert, „z“ klingt wie „ts“. „besonders“ ist auf „-son-“ betont. [fr?] « Herbst » = « Herpst », sans e ajouté. « Arztpraxis » : r vocalisé après a, puis « tstpr » d’un seul trait. « besonders » : accent sur « -son- ». « Termine » : accent sur « -mi- ».",
+          "voice": "sprecher",
+          "threshold": 70
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Du kämpfst seit Wochen für dein Projekt, das verdient wirklich Respekt.",
+          "accept": [
+            "Du kämpfst seit Wochen für dein Projekt, das verdient wirklich Respekt."
+          ],
+          "explanation": "„kämpfst“: Lippen für „m“ und „p“ schließen, mit „f“ öffnen, dann „st“. „Projekt“ und „Respekt“ sind auf der letzten Silbe betont und enden mit einem harten „kt“. „seit“ beginnt mit einem stimmhaften „s“. [fr?] « kämpfst » : lèvres fermées pour m et p, ouverture sur f, puis st, sans voyelle ajoutée. « Projekt », « Respekt » : accent final, -kt bien net. « seit » commence par un s sonore, comme le z français.",
+          "voice": "sprecherin",
+          "threshold": 70
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Das Wirtschaftswachstum war im letzten Quartal schwächer als erwartet.",
+          "accept": [
+            "Das Wirtschaftswachstum war im letzten Quartal schwächer als erwartet."
+          ],
+          "explanation": "Gliedern Sie: „Wirtschafts|wachs|tum“, „chs“ klingt wie „ks“. „Quartal“ beginnt mit „kw“ und ist auf „-tal“ betont. „schwächer“: „schw“, kurzes „ä“, dann der weiche Laut von „ich“. [fr?] « Wirtschafts|wachs|tum » : chs = « ks ». « Quartal » : qu = « kv », accent sur « -tal ». « schwächer » : schw, è bref, puis le ch doux de ich. « erwartet » : accent sur « -war- ».",
+          "voice": "sprecher",
+          "threshold": 70
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Die Forschungsergebnisse zeigen deutlich, dass Pflichtfächer nicht immer die beste Lösung sind.",
+          "accept": [
+            "Die Forschungsergebnisse zeigen deutlich, dass Pflichtfächer nicht immer die beste Lösung sind."
+          ],
+          "explanation": "„Forschungs|ergebnisse“: Vor „er-“ setzt man neu an, ohne Bindung. „Pflichtfächer“ beginnt mit „pf“ und hat zweimal den weichen Laut von „ich“. „zeigen“: „z“ wie „ts“. [fr?] « Forschungs|ergebnisse » : coup de glotte devant « er- », pas de liaison. « Pflichtfächer » : pf, puis deux fois le ch doux de ich. « zeigen » : z = « ts ». « Lösung » : ö long, lèvres arrondies.",
+          "voice": "sprecherin",
+          "threshold": 70
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Nach dem Sturm mussten die Feuerwehrleute stundenlang Bäume von der Straße räumen.",
+          "accept": [
+            "Nach dem Sturm mussten die Feuerwehrleute stundenlang Bäume von der Straße räumen."
+          ],
+          "explanation": "„Sturm“ und „stundenlang“ beginnen mit „scht“, „Straße“ mit „schtr“. „Feuerwehrleute“ hat zweimal „eu“, „Bäume“ und „räumen“ haben „äu“: Beide klingen wie „oi“. [fr?] « Sturm », « stundenlang » : st initial = « cht » ; « Straße » : « chtr ». eu et äu se disent « oï » : « Feuerwehrleute », « Bäume », « räumen ». « Nach » : ch du fond de la bouche.",
+          "voice": "sprecher",
+          "threshold": 70
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "In einem Rechtsstaat entscheiden unabhängige Gerichte und nicht die Regierung.",
+          "accept": [
+            "In einem Rechtsstaat entscheiden unabhängige Gerichte und nicht die Regierung."
+          ],
+          "explanation": "„Rechtsstaat“: erst „rechts“, dann „schtaat“ mit langem „a“. „unabhängige“ ist auf „un-“ betont, vor dem „e“ hört man ein „g“. „Regierung“ ist auf „-gie-“ betont, „Gerichte“ auf „-rich-“. [fr?] « Rechtsstaat » : « rechts » puis « chtaat », a long. « unabhängige » : accent sur « un- », -ig- devant voyelle avec g sonore. « Regierung » : accent sur « -gie- » ; « Gerichte » : sur « -rich- ».",
+          "voice": "sprecherin",
+          "threshold": 70
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-pron-02-q3",
+          "usage": "audio",
+          "questionId": "q3",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-02-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-02-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-02-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-02-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-02-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:pf-ts",
+          "laut:s-laute",
+          "laut:rhythmus",
+          "thema:wirtschaft"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-pron-03",
+      "kind": "exercise",
+      "title": "Wortakzent: Präfixverben, Komposita und Fremdwörter",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Wortakzent: Präfixverben, Komposita und Fremdwörter",
+        "description": "Beantworten Sie die Fragen und sprechen Sie dann die Sätze nach. Achten Sie auf die betonte Silbe jedes langen Wortes. [fr?] Répondez aux questions, puis répétez les phrases. Repérez la syllabe accentuée de chaque mot long.\n\nREGELN\n[fr?] Règles\n• Trennbare Verben sind auf der Partikel betont: „DURCHlesen“, „ANrufen“. Untrennbare Vorsilben wie „be-“, „ver-“ und „er-“ sind nie betont: „verÄNdern“. [fr?] Verbes séparables : accent sur la particule. Préfixes inséparables (be-, ver-, er-) : jamais accentués.\n• Einige Verben gibt es in beiden Formen, mit anderer Bedeutung: „UMfahren“ und „umFAHren“, „ÜBERsetzen“ und „überSETZen“. [fr?] Certains verbes existent sous les deux formes, avec un sens différent : l’accent change le sens.\n• Komposita sind auf dem ersten Teil betont: „HOCHschule“, „KRANkenhaus“. Ausnahmen: „JahrHUNdert“, „JahrZEHNT“. [fr?] Les composés portent l’accent sur le premier élément, sauf exceptions.\n• Viele Fremdwörter sind wie im Französischen am Ende betont: „UniversiTÄT“, „PhilosoPHIE“. Aber: „InforMAtik“, „PRAKtikum“. [fr?] Beaucoup de mots savants ont l’accent final, comme en français, mais pas tous.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "„Der Lieferwagen hat beinahe einen Radfahrer umgefahren.“ Welche Silbe ist in „umgefahren“ betont? [fr?] Quelle syllabe de « umgefahren » est accentuée ?",
+          "explanation": "Hier ist „umfahren“ trennbar: jemanden zu Boden fahren. Die Partikel ist betont, das Partizip hat „ge“: „UMgefahren“. Das untrennbare „umFAHren“ (um etwas herumfahren) hat im Partizip kein „ge“. [fr?] Ici, « umfahren » est séparable (renverser) : accent sur la particule, participe en ge : « UMgefahren ». L’inséparable « umFAHren » (contourner) n’a pas de ge : « Wir haben den Stau umfahren ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "„um-“",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "„-ge-“",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "„-fah-“",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "In welchem Satz ist „übersetzen“ auf „-set-“ betont? [fr?] Dans quelle phrase « übersetzen » est-il accentué sur « -set- » ?",
+          "explanation": "Untrennbares „überSETZen“ heißt: einen Text in eine andere Sprache bringen. Trennbares „ÜBERsetzen“ heißt: ans andere Ufer bringen oder fahren. Es ist auf „über-“ betont, die Partikel steht getrennt oder das Partizip hat „ge“. [fr?] Inséparable « überSETZen » : traduire. Séparable « ÜBERsetzen » : faire passer sur l’autre rive, accent sur « über- », particule détachée ou participe en ge (« übergesetzt »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Fähre setzt uns ans andere Ufer über.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wir sind mit dem Boot übergesetzt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie übersetzt den Vertrag ins Englische.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welches Kompositum ist nicht auf dem ersten Teil betont? [fr?] Quel mot composé n’est pas accentué sur son premier élément ?",
+          "explanation": "Komposita sind meist auf dem ersten Teil betont: „KRANkenhaus“, „BÜRgermeister“. „Jahrhundert“ und „Jahrzehnt“ sind Ausnahmen: „JahrHUNdert“, „JahrZEHNT“. [fr?] Les composés portent l’accent sur leur premier élément, sauf quelques exceptions courantes : « JahrHUNdert », « JahrZEHNT ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Krankenhaus",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "das Jahrhundert",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "der Bürgermeister",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Die Studierenden sollen den Artikel bis Montag gründlich durchlesen.",
+          "accept": [
+            "Die Studierenden sollen den Artikel bis Montag gründlich durchlesen."
+          ],
+          "explanation": "„durchlesen“ ist trennbar und auf „durch-“ betont. „Artikel“ ist auf „-ti-“ betont, „Studierenden“ auf „-die-“. „gründlich“: kurzes „ü“, dann der weiche Laut von „ich“. [fr?] « durchlesen » : séparable, accent sur « durch- ». « Artikel » : accent sur « -ti- », pas sur la fin comme en français. « Studierenden » : accent sur « -die- ». « gründlich » : ü bref, -lich avec le ch doux.",
+          "voice": "sprecherin",
+          "threshold": 70
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Im letzten Jahrzehnt hat sich die Hochschullandschaft stark verändert.",
+          "accept": [
+            "Im letzten Jahrzehnt hat sich die Hochschullandschaft stark verändert."
+          ],
+          "explanation": "„Jahrzehnt“ ist auf „-zehnt“ betont, „Hochschullandschaft“ auf „Hoch-“. Bei „verändert“ ist die Vorsilbe „ver-“ unbetont, betont ist „-än-“, mit neuem Einsatz davor. [fr?] « Jahrzehnt » : accent sur « -zehnt » (exception). « Hochschullandschaft » : accent sur « Hoch- ». « verändert » : ver- inaccentué, accent sur « -än- », précédé d’un petit coup de glotte.",
+          "voice": "sprecher",
+          "threshold": 70
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Die Bibliothek der Universität bietet jetzt auch Kurse zu Philosophie und Informatik an.",
+          "accept": [
+            "Die Bibliothek der Universität bietet jetzt auch Kurse zu Philosophie und Informatik an."
+          ],
+          "explanation": "„Bibliothek“, „Universität“ und „Philosophie“ sind auf der letzten Silbe betont. „Informatik“ ist dagegen auf „-ma-“ betont. „bietet … an“: Die Partikel „an“ am Satzende deutlich sprechen. [fr?] Accent final, comme en français : « Bibliothek », « Universität », « Philosophie ». Mais « Informatik » : accent sur « -ma- ». « bietet … an » : verbe séparable, prononcez nettement la particule finale.",
+          "voice": "sprecherin",
+          "threshold": 70
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Wer ein Praktikum im Ausland absolviert, verbessert seine Chancen erheblich.",
+          "accept": [
+            "Wer ein Praktikum im Ausland absolviert, verbessert seine Chancen erheblich."
+          ],
+          "explanation": "„Praktikum“ ist auf der ersten Silbe betont, „absolviert“ auf „-viert“, „Ausland“ auf „Aus-“. Bei „verbessert“ und „erheblich“ sind „ver-“ und „er-“ unbetont. [fr?] « Praktikum » : accent initial. « absolviert » : accent sur « -viert ». « Ausland » : sur « Aus- ». « verbessert », « erheblich » : préfixes inaccentués, accent sur la syllabe suivante.",
+          "voice": "sprecher",
+          "threshold": 70
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Ihre Ergebnisse hat die Forscherin in einer internationalen Zeitschrift veröffentlicht.",
+          "accept": [
+            "Ihre Ergebnisse hat die Forscherin in einer internationalen Zeitschrift veröffentlicht."
+          ],
+          "explanation": "„Ergebnisse“ ist auf „-geb-“ betont, „veröffentlicht“ auf „-öf-“, mit neuem Einsatz nach „ver-“. „internationalen“ ist auf „-na-“ vor der Endung betont, „Zeitschrift“ auf „Zeit-“. [fr?] « Ergebnisse » : accent sur « -geb- ». « veröffentlicht » : accent sur « -öf- », petit coup de glotte après « ver- ». « internationalen » : accent sur « -na- » de « -nalen ». « Zeitschrift » : sur « Zeit- ».",
+          "voice": "sprecherin",
+          "threshold": 70
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-pron-03-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-03-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-03-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-03-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-03-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:wortakzent",
+          "thema:bildung"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-pron-04",
+      "kind": "exercise",
+      "title": "Satzakzent und Modalpartikeln im Gespräch",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Satzakzent und Modalpartikeln im Gespräch",
+        "description": "Beantworten Sie die Fragen und sprechen Sie dann die Sätze nach. Betonen Sie die wichtigen Wörter und lassen Sie die Partikeln leicht. [fr?] Répondez aux questions, puis répétez les phrases. Accentuez les mots importants, gardez les particules légères.\n\nREGELN\n[fr?] Règles\n• Der Satzakzent liegt auf der neuen oder wichtigen Information. Ein Kontrast „nicht …, sondern …“ betont beide Gegensätze. [fr?] L’accent de phrase marque l’information nouvelle ou importante ; dans une opposition, les deux éléments opposés.\n• Modalpartikeln wie „doch“, „mal“, „ja“ und „eben“ sind meist unbetont. Sie machen eine Aussage freundlicher oder zeigen eine Haltung. [fr?] Les particules modales sont le plus souvent inaccentuées ; elles adoucissent ou nuancent.\n• Als Antwort auf eine verneinte Frage ist „Doch!“ betont: Es widerspricht. [fr?] En réponse à une question négative, « Doch ! » est accentué : c’est le « si ! » français.\n• Im Deutschen markiert die Stimme den Kontrast. Die Wortstellung bleibt oft gleich. [fr?] L’allemand marque le contraste par la voix, là où le français dit « c’est moi qui… ».",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "„Kommst du nicht mit?“ – „Doch, ich komme mit!“ Ist „doch“ hier betont? [fr?] Le « doch » de cette réponse est-il accentué ?",
+          "explanation": "Als Antwort auf eine verneinte Frage widerspricht „doch“ und trägt den Akzent: „DOCH, ich komme mit!“ Als Modalpartikel mitten im Satz bleibt es dagegen unbetont: „Das ist doch kein Problem.“ [fr?] En réponse à une question négative, « doch » contredit, comme le « si » français, et porte l’accent. Particule à l’intérieur de la phrase, il reste inaccentué.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nein, „doch“ ist hier eine unbetonte Partikel.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ja, denn es widerspricht einer verneinten Frage.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Nein, betont ist immer nur das Verb.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "„Das habe nicht ich entschieden, sondern die Geschäftsführung.“ Welche Wörter tragen den Hauptakzent? [fr?] Quels mots portent l’accent principal ?",
+          "explanation": "Bei „nicht …, sondern …“ tragen die beiden Gegensätze den Akzent: „nicht ICH …, sondern die GeSCHÄFTSführung.“ Die Wortstellung bleibt normal, nur die Stimme zeigt den Kontrast. [fr?] Dans une opposition nicht … sondern, l’accent marque les deux éléments opposés. Le français dirait « ce n’est pas moi qui ai décidé » ; l’allemand souligne par la voix.",
+          "options": [
+            {
+              "id": "a",
+              "label": "„habe“ und „entschieden“",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "„nicht“ und „sondern“",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "„ich“ und „Geschäftsführung“",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Rolle spielt „mal“ in „Kannst du mal das Fenster zumachen?“ [fr?] Quel rôle joue « mal » dans cette demande ?",
+          "explanation": "„mal“ ist hier eine Modalpartikel: Es macht die Bitte weicher. Es bleibt kurz und unbetont, der Akzent liegt auf „Fenster“. [fr?] « mal » adoucit la demande, comme « tu peux fermer la fenêtre, s’il te plaît ? ». Il reste bref et inaccentué ; l’accent tombe sur « Fenster ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es macht die Bitte freundlicher und bleibt unbetont.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Es bedeutet „einmal“ und trägt den Satzakzent.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Es drückt Ungeduld aus und wird stark betont.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Das ist doch kein Problem, wir finden bestimmt eine Lösung.",
+          "accept": [
+            "Das ist doch kein Problem, wir finden bestimmt eine Lösung."
+          ],
+          "explanation": "„doch“ ist hier Modalpartikel und bleibt unbetont. Betont sind „Problem“ und „Lösung“. „bestimmt“ ist auf „-stimmt“ betont. Die Stimme fällt am Satzende. [fr?] « doch » rassure (« voyons ») et reste inaccentué. Accents sur « Problem » (-blem) et « Lösung ». « bestimmt » : accent sur « -stimmt ». Voix descendante à la fin.",
+          "voice": "sprecher",
+          "threshold": 70
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Doch, ich habe dich gestern angerufen, aber du hast dich nicht gemeldet.",
+          "accept": [
+            "Doch, ich habe dich gestern angerufen, aber du hast dich nicht gemeldet."
+          ],
+          "explanation": "Hier widerspricht „Doch“: stark betont, danach eine kurze Pause. „angerufen“ ist auf „an-“ betont, „gemeldet“ auf „-mel-“. Am Satzende fällt die Stimme. [fr?] « Doch » contredit : accent fort, petite pause. « angerufen » : accent sur « an- ». « gemeldet » : sur « -mel- ». La voix descend à la fin.",
+          "voice": "sprecherin",
+          "threshold": 70
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Nicht die Lautstärke stört mich, sondern dass niemand Bescheid gesagt hat.",
+          "accept": [
+            "Nicht die Lautstärke stört mich, sondern dass niemand Bescheid gesagt hat."
+          ],
+          "explanation": "Kontrast: „Nicht die LAUTstärke …, sondern dass NIEmand Bescheid gesagt hat.“ Nach „mich“ eine kurze Pause mit leicht steigender Stimme, am Ende fällt sie. [fr?] Opposition : accents sur « Lautstärke » et « niemand ». Petite pause après « mich », voix légèrement montante, puis descente à la fin. « stört » : ö long, lèvres arrondies.",
+          "voice": "sprecher",
+          "threshold": 70
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Lass uns doch erst mal in Ruhe darüber reden, bevor wir entscheiden.",
+          "accept": [
+            "Lass uns doch erst mal in Ruhe darüber reden, bevor wir entscheiden."
+          ],
+          "explanation": "„doch“ und „mal“ sind hier unbetonte Partikeln und werden schnell gesprochen. Betont sind „Ruhe“ und „entscheiden“. „darüber“ ist auf „-rü-“ betont. [fr?] « doch », « mal » : particules inaccentuées, dites vite ; elles rendent la proposition plus douce. Accents sur « Ruhe » et « entscheiden ». « darüber » : accent sur « -rü- ».",
+          "voice": "sprecherin",
+          "threshold": 70
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Ich verstehe Ihren Ärger, aber so können wir das Problem nicht lösen.",
+          "accept": [
+            "Ich verstehe Ihren Ärger, aber so können wir das Problem nicht lösen."
+          ],
+          "explanation": "Betont sind „Ärger“ und „so“: „…, aber SO können wir das Problem nicht lösen.“ „Ärger“ beginnt mit neuem Einsatz, ohne Bindung an „Ihren“. Sprechen Sie ruhig und gleichmäßig. [fr?] Accent sur « Ärger », puis sur « so » (de cette façon-là). « Ihren | Ärger » : coup de glotte, pas de liaison à la française. Ton calme et posé.",
+          "voice": "sprecher",
+          "threshold": 70
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-pron-04-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-04-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-04-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-04-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-04-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:satzakzent",
+          "gram:modalpartikeln",
+          "thema:zusammenleben"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-pron-05",
+      "kind": "exercise",
+      "title": "Satzmelodie und Pausen in langen Sätzen",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Satzmelodie und Pausen in langen Sätzen",
+        "description": "Beantworten Sie die Fragen und sprechen Sie dann die Sätze nach. Gliedern Sie lange Sätze mit kurzen Pausen. [fr?] Répondez aux questions, puis répétez les phrases. Découpez les phrases longues par de courtes pauses.\n\nREGELN\n[fr?] Règles\n• Ein eingeschobener Nebensatz steht zwischen zwei kurzen Pausen. Innerhalb einer Wortgruppe macht man keine Pause. [fr?] Une subordonnée insérée est encadrée de deux courtes pauses ; pas de pause à l’intérieur d’un groupe.\n• Ein Einschub wie „wie die Studie zeigt“ wird etwas leiser und schneller gesprochen. [fr?] Une incise se dit un peu plus bas et plus vite, comme une parenthèse.\n• Vor einem Komma steigt die Stimme leicht oder bleibt in der Schwebe: Der Satz geht weiter. Erst am Ende fällt sie. [fr?] Devant une virgule, la voix monte légèrement ou reste suspendue ; elle ne tombe qu’à la fin.\n• Eine Rückfrage mit „also“ oder „dass“ endet mit steigender Stimme, wie eine Ja-Nein-Frage. [fr?] Une question de vérification se termine sur une voix montante.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "„Viele Nutzer, die täglich soziale Medien verwenden, prüfen ihre Quellen kaum.“ Wo macht man kurze Pausen? [fr?] Où fait-on de courtes pauses dans cette phrase ?",
+          "explanation": "Der Relativsatz in der Mitte steht zwischen zwei kurzen Pausen: „Viele Nutzer | die täglich soziale Medien verwenden | prüfen ihre Quellen kaum.“ Die Kommas zeigen die Pausen. [fr?] La relative insérée est encadrée de deux courtes pauses, là où sont les virgules. Ne coupez pas à l’intérieur d’un groupe de mots.",
+          "options": [
+            {
+              "id": "a",
+              "label": "nach „täglich“ und nach „Medien“",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "nach „Nutzer“ und nach „verwenden“",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "nur nach „prüfen“",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie spricht man einen Einschub wie „wie die Studie zeigt“? [fr?] Comment prononce-t-on une incise comme « wie die Studie zeigt » ?",
+          "explanation": "Ein Einschub wird etwas leiser und schneller gesprochen, mit kurzen Pausen davor und danach. Danach setzt die Stimme wieder auf der Höhe des Hauptsatzes an. [fr?] Une incise se dit un peu plus bas et plus vite, entre deux pauses, comme une parenthèse ; puis la voix reprend au niveau de la phrase principale.",
+          "options": [
+            {
+              "id": "a",
+              "label": "lauter und langsamer als der Rest des Satzes",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "mit steigender Melodie wie eine Ja-Nein-Frage",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "etwas leiser und schneller, zwischen zwei Pausen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "„Sie meinen also, dass die Zeitung die Zahlen falsch interpretiert hat?“ Welche Melodie passt? [fr?] Quelle mélodie convient à cette question ?",
+          "explanation": "Mit einer Rückfrage prüfen Sie, ob Sie richtig verstanden haben. Obwohl der Satz mit „dass“ weitergeht, steigt die Stimme am Ende wie bei einer Ja-Nein-Frage. [fr?] Question de vérification (« si je comprends bien… ? ») : malgré la subordonnée, la voix monte à la fin, comme dans une question fermée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "steigend am Ende, denn Sie fragen nach",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "fallend am Ende, wie bei einer W-Frage",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "gleichbleibend, ohne Veränderung",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Viele Nutzer, die täglich soziale Medien verwenden, prüfen ihre Quellen kaum.",
+          "accept": [
+            "Viele Nutzer, die täglich soziale Medien verwenden, prüfen ihre Quellen kaum."
+          ],
+          "explanation": "Kurze Pausen nach „Nutzer“ und nach „verwenden“. Im Relativsatz bleibt die Stimme in der Schwebe, am Satzende fällt sie deutlich. „prüfen“: langes „ü“ mit runden Lippen. [fr?] Pauses après « Nutzer » et « verwenden » ; dans la relative, la voix reste suspendue, elle tombe nettement à la fin. « prüfen » : ü long, lèvres arrondies. « soziale » : s sonore, z = « ts ».",
+          "voice": "sprecherin",
+          "threshold": 70
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Die Zahl der Abonnenten ist, wie die Studie zeigt, in fünf Jahren deutlich gesunken.",
+          "accept": [
+            "Die Zahl der Abonnenten ist, wie die Studie zeigt, in fünf Jahren deutlich gesunken.",
+            "Die Zahl der Abonnenten ist, wie die Studie zeigt, in 5 Jahren deutlich gesunken."
+          ],
+          "explanation": "Der Einschub „wie die Studie zeigt“ wird leiser und schneller gesprochen, zwischen zwei kurzen Pausen. Danach geht der Hauptsatz auf derselben Höhe weiter, erst am Ende fällt die Stimme. [fr?] L’incise « wie die Studie zeigt » : plus bas, plus vite, entre deux pauses. Puis la phrase reprend au même niveau et ne descend qu’à la fin. « Abonnenten » : accent sur « -nen- ».",
+          "voice": "sprecher",
+          "threshold": 70
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Sie meinen also, dass die Zeitung die Zahlen falsch interpretiert hat?",
+          "accept": [
+            "Sie meinen also, dass die Zeitung die Zahlen falsch interpretiert hat?"
+          ],
+          "explanation": "Eine Rückfrage: Die Stimme steigt am Ende. „also“ ist kurz und unbetont, „Zeitung“ und „falsch“ tragen Akzente. „interpretiert“ ist auf „-tiert“ betont. [fr?] Question de vérification : voix montante sur la fin. « also » bref et inaccentué ; accents sur « Zeitung » et « falsch ». « interpretiert » : accent sur « -tiert ».",
+          "voice": "sprecherin",
+          "threshold": 70
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Obwohl die Nachricht schnell geteilt wurde, hat niemand die Quelle überprüft.",
+          "accept": [
+            "Obwohl die Nachricht schnell geteilt wurde, hat niemand die Quelle überprüft."
+          ],
+          "explanation": "Der Nebensatz endet auf „wurde“ mit leicht steigender Stimme, dann eine kurze Pause. Im Hauptsatz fällt die Stimme bis „überprüft“, das auf „-prüft“ betont ist. [fr?] Subordonnée en tête : voix légèrement montante et courte pause après « wurde », puis descente jusqu’à « überprüft » (accent sur « -prüft »). « Nachricht » : deux ch, celui du fond après a, le doux après i.",
+          "voice": "sprecher",
+          "threshold": 70
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Erstens fehlen Belege, zweitens ist die Quelle unklar, und drittens widerspricht sich der Artikel selbst.",
+          "accept": [
+            "Erstens fehlen Belege, zweitens ist die Quelle unklar, und drittens widerspricht sich der Artikel selbst."
+          ],
+          "explanation": "Bei einer Aufzählung steigt die Stimme vor jedem Komma leicht: Es geht weiter. Erst nach „selbst“ fällt sie. „widerspricht“ ist auf „-spricht“ betont. [fr?] Énumération : la voix remonte légèrement à chaque virgule (« ce n’est pas fini ») et ne descend qu’après « selbst ». Marquez « erstens », « zweitens », « drittens ». « widerspricht » : accent sur « -spricht ».",
+          "voice": "sprecherin",
+          "threshold": 70
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-pron-05-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-05-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-05-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-05-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-05-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:satzmelodie",
+          "laut:rhythmus",
+          "thema:medien"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-pron-06",
+      "kind": "exercise",
+      "title": "Schwierige Laute in Fachwörtern und Zahlen",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Schwierige Laute in Fachwörtern und Zahlen",
+        "description": "Hören Sie und wählen Sie die richtige Antwort. Sprechen Sie dann die Sätze nach. [fr?] Écoutez et choisissez la bonne réponse, puis répétez les phrases.\n\nREGELN\n[fr?] Règles\n• „ö“ und „ü“ unterscheiden Wörter: „Förderung“ ist etwas anderes als „Forderung“. Die Lippen bleiben rund, die Zunge vorne. [fr?] ö et ü distinguent des mots : lèvres arrondies, langue en avant.\n• Nach einem Vokal ist das „r“ oft vokalisiert: „Natur“, „erneuerbar“. Die Endung „-er“ klingt wie ein schwaches „a“. [fr?] Après une voyelle, le r se vocalise souvent ; la fin -er se dit comme un « a » léger.\n• Bei Zahlen nennt man die Einer vor den Zehnern: „vierundzwanzig“. Das Komma liest man mit: „vierundzwanzig Komma acht“. [fr?] Dans les nombres, les unités précèdent les dizaines ; la virgule se lit.\n• Jahreszahlen bis 1999 liest man in Hunderten: „neunzehnhundertneunzig“, ab 2000 mit „zweitausend“. [fr?] Années : en centaines jusqu’à 1999, avec « zweitausend » à partir de 2000.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Hören Sie den Satz. Um wie viel ist der Anteil gestiegen? [fr?] Écoutez la phrase. De combien la part a-t-elle augmenté ?",
+          "explanation": "Man hört „zwölf Komma fünf Prozent“, also 12,5 %. „zwölf“ hat ein kurzes „ö“ und beginnt mit „ts“, „fünf“ hat ein kurzes „ü“. [fr?] On entend « zwölf Komma fünf », 12,5 : la virgule décimale se lit, comme en français. « zwölf » : ö bref, lèvres arrondies, z = « ts ». « fünf » : ü bref.",
+          "options": [
+            {
+              "id": "a",
+              "label": "um 2,5 %",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "um 12,15 %",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "um 12,5 %",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Hören Sie und wählen Sie das Wort, das Sie hören. [fr?] Écoutez et choisissez le mot entendu.",
+          "explanation": "Man hört „Förderung“ mit „ö“: die Unterstützung, zum Beispiel mit Geld. „Forderung“ mit „o“ ist ein Anspruch, den man stellt. „Fütterung“ hat ein „ü“. [fr?] « Förderung » (le soutien, la subvention) : ö, lèvres arrondies, langue en avant. « Forderung » (la revendication) : o. « Fütterung » (le nourrissage des animaux) : ü bref.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Forderung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Förderung",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Fütterung",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "„Seit 1990 ist der Ausstoß gesunken.“ Wie liest man die Jahreszahl? [fr?] Comment lit-on l’année dans cette phrase ?",
+          "explanation": "Jahreszahlen bis 1999 liest man in Hunderten: „neunzehnhundertneunzig“. Ab 2000 sagt man „zweitausend…“, zum Beispiel „zweitausendzwanzig“. [fr?] Années jusqu’à 1999 : en centaines, « dix-neuf cent quatre-vingt-dix ». À partir de 2000 : « zweitausend… ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "neunzehnhundertneunzig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "eintausendneunhundertneunzig",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "neunzehn neunzig",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Die Bürgerbeteiligung bei der Förderung erneuerbarer Energien ist deutlich gewachsen.",
+          "accept": [
+            "Die Bürgerbeteiligung bei der Förderung erneuerbarer Energien ist deutlich gewachsen."
+          ],
+          "explanation": "„Bürgerbeteiligung“: „ü“ mit runden Lippen, „-ger“ endet auf ein schwaches „a“. „erneuerbarer“: „eu“ wie „oi“, das „r“ ist vokalisiert. „gewachsen“: „chs“ wie „ks“. [fr?] « Bürgerbeteiligung » : ü arrondi, « -ger » finit sur un léger « a ». « erneuerbarer » : eu = « oï », r vocalisés. « Förderung » : ö bref. « gewachsen » : chs = « ks ».",
+          "voice": "sprecherin",
+          "threshold": 70
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Der Fachkräftemangel betrifft vor allem kleinere Betriebe in ländlichen Regionen.",
+          "accept": [
+            "Der Fachkräftemangel betrifft vor allem kleinere Betriebe in ländlichen Regionen."
+          ],
+          "explanation": "„Fachkräfte“: „ch“ hinten nach „a“, dann „kr“ ohne „e“ dazwischen. „ländlichen“: weicher Laut von „ich“. „Regionen“: „g“ wie in „gut“, betont auf „-o-“. [fr?] « Fachkräfte » : ch du fond de la bouche après a, puis kr sans voyelle ajoutée. « ländlichen » : ch doux. « Regionen » : g dur comme dans « gâteau », pas comme dans « région ».",
+          "voice": "sprecher",
+          "threshold": 70
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Im Jahr zweitausendzwanzig lag der Anteil bei vierundzwanzig Komma acht Prozent.",
+          "accept": [
+            "Im Jahr zweitausendzwanzig lag der Anteil bei vierundzwanzig Komma acht Prozent.",
+            "Im Jahr 2020 lag der Anteil bei 24,8 Prozent.",
+            "Im Jahr 2020 lag der Anteil bei 24,8 %.",
+            "Im Jahr 2020 lag der Anteil bei 24 Komma 8 Prozent."
+          ],
+          "explanation": "Lesen Sie die Zahlen flüssig: „zweitausendzwanzig“, „vierundzwanzig Komma acht“. „z“ klingt immer wie „ts“, „acht“ hat den hinteren Laut von „ach“. „Prozent“ ist auf „-zent“ betont. [fr?] « zwanzig », « zwei » : z = « ts ». « vierundzwanzig » : les unités avant les dizaines, en un seul mot. « acht » : ch du fond de la bouche. « Prozent » : accent sur « -zent ».",
+          "voice": "sprecherin",
+          "threshold": 70
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Die Wissenschaftler fordern mehr Forschung zu den Folgen des Klimawandels.",
+          "accept": [
+            "Die Wissenschaftler fordern mehr Forschung zu den Folgen des Klimawandels."
+          ],
+          "explanation": "„fordern“ mit „o“, nicht mit „ö“ wie „Förderung“. „Forschung“ und „Folgen“: kurzes, offenes „o“. „Klimawandels“ ist auf „Kli-“ betont, „w“ klingt wie das französische „v“. [fr?] « fordern » : o, pas ö comme dans « Förderung ». « Forschung », « Folgen » : o bref et ouvert. « Klimawandels » : accent sur « Kli- », w = « v ». « Wissenschaftler » : accent sur « Wis- ».",
+          "voice": "sprecher",
+          "threshold": 70
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr?] Écoutez, puis répétez à voix haute.",
+          "text": "Wer die Natur schützen möchte, sollte öfter auf das Auto verzichten.",
+          "accept": [
+            "Wer die Natur schützen möchte, sollte öfter auf das Auto verzichten."
+          ],
+          "explanation": "„Natur“ ist auf „-tur“ betont, das „r“ am Ende ist vokalisiert. „schützen“: kurzes „ü“, „tz“ wie „ts“. „möchte“ und „öfter“ mit „ö“. „verzichten“ ist auf „-zich-“ betont. [fr?] « Natur » : accent final, r vocalisé. « schützen » : ü bref, tz = « ts ». « möchte », « öfter » : ö, lèvres arrondies. « verzichten » : accent sur « -zich- », ch doux.",
+          "voice": "sprecherin",
+          "threshold": 70
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-pron-06-anteil",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-06-foerderung",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-06-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-06-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-06-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-06-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-pron-06-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:umlaute",
+          "laut:r-laut",
+          "laut:ich-ach",
+          "laut:zahlen",
+          "thema:umwelt"
+        ],
+        "difficulty": 2
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "b2-x-pron-06-anteil",
+      "kind": "audio",
+      "title": "Phrase à écouter : un pourcentage",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Der Anteil ist um zwölf Komma fünf Prozent gestiegen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-06-foerderung",
+      "kind": "audio",
+      "title": "Mot à reconnaître : voyelle arrondie",
+      "audioProfile": "b2-lexique",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Förderung"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-01-q3",
+      "kind": "audio",
+      "title": "Modèle à répéter q3 · Reduktionen im Alltag: Endsilben und Verschleifungen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Wir haben uns lange nicht gesehen, wie geht es dir denn so?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-01-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Reduktionen im Alltag: Endsilben und Verschleifungen",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Können wir die Besprechung auf morgen verschieben? Ich schaffe es heute nicht mehr."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-01-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Reduktionen im Alltag: Endsilben und Verschleifungen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich hätte gern noch ein Glas Wasser, wenn es keine Umstände macht."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-01-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Reduktionen im Alltag: Endsilben und Verschleifungen",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Die Kollegen haben sich beschwert, weil die Arbeitszeiten ständig geändert werden."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-01-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Reduktionen im Alltag: Endsilben und Verschleifungen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Am Wochenende haben wir einfach mal nichts gemacht und das Wetter genossen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-01-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Reduktionen im Alltag: Endsilben und Verschleifungen",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wenn du willst, können wir nachher noch kurz beim Bäcker vorbeigehen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-02-q3",
+      "kind": "audio",
+      "title": "Modèle à répéter q3 · Konsonantenhäufungen sicher sprechen",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Im Herbst gibt es in der Arztpraxis immer besonders viele Termine."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-02-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Konsonantenhäufungen sicher sprechen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Du kämpfst seit Wochen für dein Projekt, das verdient wirklich Respekt."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-02-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Konsonantenhäufungen sicher sprechen",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Das Wirtschaftswachstum war im letzten Quartal schwächer als erwartet."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-02-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Konsonantenhäufungen sicher sprechen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Forschungsergebnisse zeigen deutlich, dass Pflichtfächer nicht immer die beste Lösung sind."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-02-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Konsonantenhäufungen sicher sprechen",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Nach dem Sturm mussten die Feuerwehrleute stundenlang Bäume von der Straße räumen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-02-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Konsonantenhäufungen sicher sprechen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "In einem Rechtsstaat entscheiden unabhängige Gerichte und nicht die Regierung."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-03-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Wortakzent: Präfixverben, Komposita und Fremdwörter",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Studierenden sollen den Artikel bis Montag gründlich durchlesen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-03-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Wortakzent: Präfixverben, Komposita und Fremdwörter",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Im letzten Jahrzehnt hat sich die Hochschullandschaft stark verändert."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-03-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Wortakzent: Präfixverben, Komposita und Fremdwörter",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Bibliothek der Universität bietet jetzt auch Kurse zu Philosophie und Informatik an."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-03-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Wortakzent: Präfixverben, Komposita und Fremdwörter",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wer ein Praktikum im Ausland absolviert, verbessert seine Chancen erheblich."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-03-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Wortakzent: Präfixverben, Komposita und Fremdwörter",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ihre Ergebnisse hat die Forscherin in einer internationalen Zeitschrift veröffentlicht."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-04-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Satzakzent und Modalpartikeln im Gespräch",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Das ist doch kein Problem, wir finden bestimmt eine Lösung."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-04-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Satzakzent und Modalpartikeln im Gespräch",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Doch, ich habe dich gestern angerufen, aber du hast dich nicht gemeldet."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-04-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Satzakzent und Modalpartikeln im Gespräch",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Nicht die Lautstärke stört mich, sondern dass niemand Bescheid gesagt hat."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-04-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Satzakzent und Modalpartikeln im Gespräch",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Lass uns doch erst mal in Ruhe darüber reden, bevor wir entscheiden."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-04-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Satzakzent und Modalpartikeln im Gespräch",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ich verstehe Ihren Ärger, aber so können wir das Problem nicht lösen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-05-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Satzmelodie und Pausen in langen Sätzen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Viele Nutzer, die täglich soziale Medien verwenden, prüfen ihre Quellen kaum."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-05-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Satzmelodie und Pausen in langen Sätzen",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Die Zahl der Abonnenten ist, wie die Studie zeigt, in fünf Jahren deutlich gesunken."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-05-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Satzmelodie und Pausen in langen Sätzen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Sie meinen also, dass die Zeitung die Zahlen falsch interpretiert hat?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-05-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Satzmelodie und Pausen in langen Sätzen",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Obwohl die Nachricht schnell geteilt wurde, hat niemand die Quelle überprüft."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-05-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Satzmelodie und Pausen in langen Sätzen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Erstens fehlen Belege, zweitens ist die Quelle unklar, und drittens widerspricht sich der Artikel selbst."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-06-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Schwierige Laute in Fachwörtern und Zahlen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Bürgerbeteiligung bei der Förderung erneuerbarer Energien ist deutlich gewachsen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-06-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Schwierige Laute in Fachwörtern und Zahlen",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Der Fachkräftemangel betrifft vor allem kleinere Betriebe in ländlichen Regionen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-06-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Schwierige Laute in Fachwörtern und Zahlen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Im Jahr zweitausendzwanzig lag der Anteil bei vierundzwanzig Komma acht Prozent."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-06-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Schwierige Laute in Fachwörtern und Zahlen",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Die Wissenschaftler fordern mehr Forschung zu den Folgen des Klimawandels."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-pron-06-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Schwierige Laute in Fachwörtern und Zahlen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Wer die Natur schützen möchte, sollte öfter auf das Auto verzichten."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ]
+}

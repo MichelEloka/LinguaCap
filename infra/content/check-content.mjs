@@ -14,6 +14,15 @@
 //   erreurs pour tous les modules ; sans --strict, elles ne le sont que pour les modules dotés d'une couche pédagogique
 //   (V4) ou construits à partir d'une source native (niveaux B).
 //   --level-only : level.json seul (diagnostic, évaluations, médias, bloc catalogue), sans relire les modules.
+// Banques de l'espace exercices (format 6, build-exercices.mjs, content/exercices/README.md) :
+//   node infra/content/check-content.mjs --strict --content content/de-entrainement [a1 …]   une racine de banque
+//   node infra/content/check-content.mjs --strict target/x-preview/de-certification/b1       un niveau d'une banque
+//   genre (kind) cohérent avec la racine, identifiants, métadonnées practice des modules et des activités, étiquettes des
+//   listes fermées, séries de 6 à 12 questions et de 4 à 16 min, productions à grille (3 à 5 critères, 20 points) et
+//   bornes du niveau, épreuves de certification (quatre, parties sans trou, points et durées cohérents, stratégies),
+//   volumes de l'annexe (avertis sous 90 %), longueurs des textes et des écoutes, place et longueur des bonnes réponses,
+//   questions en double, sons, images, crédits et taille du document (2 Mo, alerte à 85 %). Les règles des cours ne
+//   changent pas.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -24,6 +33,7 @@ import {
 } from './content-lib.mjs';
 import { MAX_BODY, buildDocument } from './import-content.mjs';
 import { PROFILES, isAtelier, profileOf } from './level-profiles.mjs';
+import { SECTION_ORDER, TYPES } from '../../content/exercices/lib.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const icons = new Set(readFileSync(join(root, 'infra/content/icons.txt'), 'utf8').split(/\r?\n/).filter(Boolean));
@@ -94,7 +104,7 @@ const FRENCH_TITLE = /^(?:Mise en route|Comprendre|Découvrir|Retenir|À retenir
 /** Consigne française en tête de ligne d'une description (au B2, l'aide française suit « [fr?] »). */
 const FRENCH_INSTRUCTION = /^(?:Lisez|Écoutez|Complétez|Choisissez|Répondez|Associez|Remettez|Écrivez|Répétez|Cochez|Relisez|Observez|Comparez|Reformulez|Résumez|Présentez|Expliquez|Soulignez|Retrouvez)(?!\p{L})/u;
 /** Choix vrai / faux / non mentionné : libellés fixes, hors des contrôles de longueur des distracteurs. */
-const TRUE_FALSE = /^(?:richtig|falsch|steht nicht im text|nicht gesagt|wird nicht gesagt|das wird nicht gesagt)\b/i;
+const TRUE_FALSE = /^(?:richtig|falsch|steht nicht im text|nicht gesagt|wird nicht gesagt|das wird nicht gesagt|vrai|faux|non mentionné)(?!\p{L})/iu;
 const listed = (ids, max = 6) => (ids.length <= max ? ids.join(', ') : `${ids.slice(0, max).join(', ')}… (${ids.length})`);
 
 /**
@@ -105,7 +115,7 @@ let mediaRoot = join(root, 'content/de/media');
 const mediaFile = (kind, name) => [join(mediaRoot, kind, name), join(root, 'content/de/media', kind, name)].find(existsSync);
 
 function checkQuestions(where, questions, { min, max, moduleRefs, typed = false, format = 3, enforced = false, profile = NEUTRAL,
-  activityId = '' }) {
+  activityId = '', trueFalse = false }) {
   if (!Array.isArray(questions) || questions.length < min || questions.length > max) {
     fail(where, `${min} à ${max} questions attendues`);
     return;
@@ -146,7 +156,9 @@ function checkQuestions(where, questions, { min, max, moduleRefs, typed = false,
       return;
     }
     const options = question.options ?? [];
-    if (options.length < 3 || options.length > 4) fail(at, '3 ou 4 choix attendus');
+    // Banques (format 6) : « Richtig » / « Falsch » seuls, comme aux épreuves de certification.
+    const binary = trueFalse && options.length === 2 && options.every((option) => TRUE_FALSE.test(text(option?.label)));
+    if ((options.length < 3 && !binary) || options.length > 4) fail(at, trueFalse ? '3 ou 4 choix attendus (2 pour Richtig / Falsch)' : '3 ou 4 choix attendus');
     const optionIds = new Set();
     for (const option of options) {
       if (!ID.test(option?.id ?? '') || optionIds.has(option.id)) fail(at, `choix « ${option?.id} » invalide ou en double`);
@@ -185,7 +197,8 @@ const GERMAN_INSTRUCTION = /^(Lesen|Hören|Schreiben|Sprechen|Ergänzen|Ordnen|M
 /** Champs où un marqueur est permis (chemins sans indices) ; l'explication seulement au B2 (aide repliée). */
 const GLOSS_FIELDS = {
   module: new Set(['activities.questions.prompt', 'activities.lesson.description', 'activities.mission.oral.prompt',
-    'activities.mission.written.prompt', 'activities.mission.checklist', 'activities.mission.criteria.label']),
+    'activities.mission.written.prompt', 'activities.mission.checklist', 'activities.mission.criteria.label',
+    'practice.sections.strategies']),
   level: new Set(['diagnostic.description', 'diagnostic.questions.prompt', 'assessments.description', 'assessments.parts.instructions',
     'assessments.parts.questions.prompt', 'assessments.parts.criteria.label']),
   explanation: new Set(['activities.questions.explanation', 'diagnostic.questions.explanation', 'assessments.parts.questions.explanation']),
@@ -279,6 +292,11 @@ function checkMarkers(where, value, { format, profile, scope }) {
       }
       if (format < 5) {
         fail(label, `marqueur de consigne bilingue ([fr], [fr?]) réservé au format 5 (${path})`);
+        return;
+      }
+      if (profile.markers === 'none') {
+        // Banques A1 et A2 (format 6) : consignes, rappels et explications en français, sans marqueur.
+        fail(label, `marqueur de consigne bilingue ([fr], [fr?]) interdit en ${String(profile.levelId ?? '').toUpperCase()} : consignes en français (${path})`);
         return;
       }
       const allowed = GLOSS_FIELDS[scope].has(path) || (profile.markers === 'fold' && GLOSS_FIELDS.explanation.has(path));
@@ -640,7 +658,7 @@ function checkLibre(at, item, file) {
   if (!/^https:\/\/\S+$/.test(text(item.sourceUrl))) fail(at, 'un média téléchargé indique l’adresse de sa source (sourceUrl, https://…)');
   const entry = registry.get(file);
   if (!entry) {
-    fail(at, `${file} absent du registre content/b/libre/registre.json`);
+    fail(at, `${file} absent des registres (content/b/libre/registre.json, content/exercices/libre/registre.json)`);
     return;
   }
   if (entry.license !== item.license) fail(at, `licence « ${item.license} » différente de celle du registre (« ${entry.license} »)`);
@@ -799,7 +817,11 @@ function checkCriteria(at, mission, profile, enforced) {
   }
   if (profile.missions.criteria !== 'required') return;
   const total = criteria.reduce((sum, criterion) => sum + (Number.isInteger(criterion?.maxPoints) ? criterion.maxPoints : 0), 0);
-  if (criteria.length < 4 || criteria.length > 5) need(at, `grille de 4 critères (écrit) ou 5 (oral) attendue (actuellement ${criteria.length})`, enforced);
+  // Banques (format 6) : 3 à 5 critères (profil missions.criteriaCount) ; cours B : 4 (écrit) ou 5 (oral).
+  const count = profile.missions.criteriaCount;
+  if (count && (criteria.length < count[0] || criteria.length > count[1])) {
+    need(at, `grille de ${count[0]} à ${count[1]} critères attendue (actuellement ${criteria.length})`, enforced);
+  } else if (!count && (criteria.length < 4 || criteria.length > 5)) need(at, `grille de 4 critères (écrit) ou 5 (oral) attendue (actuellement ${criteria.length})`, enforced);
   if (total !== 20) need(at, `grille notée sur 20 points (actuellement ${total})`, enforced);
   if (mission.oral && !mission.written && !ids.has('aussprache')) warn(at, 'grille d’oral sans critère de prononciation (aussprache)');
 }
@@ -1257,6 +1279,10 @@ function checkLevel(directory) {
   const level = JSON.parse(readFileSync(levelFile, 'utf8'));
   const where = `${basename(directory)}/level.json`;
   const format = levelFormat(level);
+  if (format >= 6) {
+    checkBankLevel(directory, level);
+    return;
+  }
   mediaRoot = join(directory, '..', 'media');
   const entries = level.modules ?? [];
   const profile = profileOf(level.levelId, { warn: (message) => warn(where, message) }) ?? NEUTRAL;
@@ -1468,6 +1494,411 @@ function checkLevelV4(where, level, modules, context) {
   } catch (error) {
     fail(where, `document d’import impossible à construire : ${error.message}`);
   }
+}
+
+// --- Banques de l'espace exercices (format 6, EVO-045) -----------------------------------------------------------------
+// Une racine par genre de version du catalogue (content/de-entrainement : practice ; content/de-certification :
+// certification), un niveau par dossier, un module par type ou par modèle. Règles du profil du niveau, bloc bank.
+const BANK_KINDS = { practice: 'de-entrainement', certification: 'de-certification' };
+const SKILL_OF_TYPE = Object.fromEntries(Object.entries(TYPES).map(([type, meta]) => [type, meta.skill]));
+const PRODUCTION_TYPES = new Set(['ecrit', 'oral']);
+/** Clé de comparaison d'une question (doublons) et réponse attendue (mots en double dans une série). */
+const questionKey = (question) => normalized([question.prompt, question.text, ...(question.options ?? []).map((option) => option.label),
+  JSON.stringify(question.answers ?? question.pairs ?? question.accept ?? question.blanks?.map((blank) => blank.accept) ?? '')].join(' | '));
+function answerOf(question) {
+  switch (questionType(question)) {
+    case 'choice': {
+      const right = (question.options ?? []).find((option) => option.correct === true);
+      return right && !TRUE_FALSE.test(text(right.label)) ? normalized(right.label) : null;
+    }
+    case 'fill': return normalized((question.blanks ?? []).map((blank) => blank.accept?.[0] ?? '').join(' '));
+    case 'order': return normalized((question.answers?.[0] ?? []).join(' '));
+    case 'dictation': return normalized(question.accept?.[0]);
+    case 'speak': return normalized(question.text);
+    default: return null;
+  }
+}
+
+/** Réglages d'une banque : compétences, critères, seuil ; ni diagnostic, ni bilan, ni examen blanc, ni médias de niveau. */
+function checkBankSettings(where, level) {
+  const settings = level.settings ?? {};
+  if (COMPETENCES.some((competence) => !(settings.expectedCompetences ?? []).includes(competence))) fail(where, 'les quatre compétences sont attendues');
+  sized(where, settings.successCriteria, 20, 2000, 'les critères de réussite (settings.successCriteria)');
+  if (!(settings.passPercent >= 50 && settings.passPercent <= 80)) fail(where, 'seuil de réussite de 50 à 80 %');
+  for (const field of ['reviewMinutes', 'midtermMinutes', 'finalMinutes']) {
+    if (settings[field] !== 0) fail(where, `${field} : 0 pour une banque (ni révision, ni bilan, ni examen blanc)`);
+  }
+  if (level.diagnostic) fail(where, 'une banque n’a pas de diagnostic');
+  if ((level.assessments ?? []).length) fail(where, 'une banque n’a ni bilan ni examen blanc (assessments vide)');
+  if ((level.media ?? []).length) fail(where, 'les médias d’une banque sont portés par ses modules (media du niveau vide)');
+  if (level.catalogue) fail(where, 'une banque ne modifie pas le niveau du catalogue (pas de bloc catalogue)');
+  sized(`${where} › bank`, level.bank?.title, 3, 120, 'le titre de la banque');
+  if (typeof level.bank?.description !== 'string' || level.bank.description.length > 2000) fail(`${where} › bank`, 'description de 2 000 caractères au plus');
+}
+
+/**
+ * Métadonnées practice d'une activité : étiquettes (1 à 6, 0 à 6 pour une partie de certification) des listes fermées de
+ * level.json, difficulté 1 à 3 ; pour une partie, épreuve et numéro conformes à l'identifiant, points.
+ */
+function checkActivityPractice(at, activity, context) {
+  const { bank, kind, closed } = context;
+  const practice = activity.practice;
+  if (!isObject(practice)) {
+    fail(at, 'practice { tags, difficulty } attendu (build-exercices.mjs)');
+    return;
+  }
+  const [fewest, most] = kind === 'certification' ? [0, bank.tags[1]] : bank.tags;
+  const tags = practice.tags;
+  if (!Array.isArray(tags) || tags.length < fewest || tags.length > most || new Set(tags).size !== tags.length) {
+    fail(at, `practice.tags : ${fewest} à ${most} étiquettes sans doublon`);
+  }
+  for (const tag of Array.isArray(tags) ? tags : []) {
+    const [prefix, slug, extra] = String(tag).split(':');
+    if (extra !== undefined || !closed[prefix] || !Object.hasOwn(closed[prefix], slug ?? '')) {
+      fail(at, `étiquette « ${tag} » hors des listes fermées (thema:, gram: de _level.mjs ; laut: de content/exercices/lib.mjs)`);
+    }
+  }
+  if (!Number.isInteger(practice.difficulty) || practice.difficulty < bank.difficulty[0] || practice.difficulty > bank.difficulty[1]) {
+    fail(at, `practice.difficulty : ${bank.difficulty[0]} à ${bank.difficulty[1]}`);
+  }
+  if (kind !== 'certification') {
+    for (const key of ['section', 'teil', 'maxPoints']) if (practice[key] !== undefined) fail(at, `practice.${key} réservé aux parties de certification`);
+    return;
+  }
+  const found = /-c\d-([a-z]+)-(\d+)$/.exec(activity.id ?? '') ?? [];
+  if (practice.section !== found[1] || practice.teil !== Number(found[2])) fail(at, `practice.section et practice.teil doivent reprendre l’identifiant (${found[1]}, ${found[2]})`);
+  if (!Number.isInteger(practice.maxPoints) || practice.maxPoints < 1 || practice.maxPoints > 100) fail(at, 'practice.maxPoints : points de la partie (1 à 100)');
+  else if (activity.kind === 'exercise' && practice.maxPoints !== (activity.questions ?? []).length) {
+    fail(at, `practice.maxPoints ${practice.maxPoints} : un point par item (${(activity.questions ?? []).length})`);
+  }
+}
+
+/** Place et longueur des bonnes réponses d'une série (hors vrai ou faux), équilibre des vrais et des faux. */
+function checkBankChoices(at, questions, balance) {
+  const choices = questions.filter((question) => questionType(question) === 'choice');
+  const binary = choices.filter((question) => (question.options ?? []).some((option) => TRUE_FALSE.test(text(option.label))));
+  const open = choices.filter((question) => !binary.includes(question));
+  const ranks = open.map((question) => (question.options ?? []).findIndex((option) => option.correct === true)).filter((rank) => rank >= 0);
+  const counts = ranks.reduce((total, rank) => ({ ...total, [rank]: (total[rank] ?? 0) + 1 }), {});
+  const [rank, count] = Object.entries(counts).sort(([, left], [, right]) => right - left)[0] ?? [];
+  if (ranks.length >= 4 && count > ranks.length * balance.rankShare) {
+    warn(at, `bonne réponse en position ${'abcd'[rank]} dans ${count} questions à choix sur ${ranks.length} (${Math.round(balance.rankShare * 100)} % au plus) : varier sa place`);
+  }
+  const answers = binary.map((question) => text((question.options ?? []).find((option) => option.correct === true)?.label).toLowerCase());
+  const most = Math.max(0, ...Object.values(answers.reduce((total, answer) => ({ ...total, [answer]: (total[answer] ?? 0) + 1 }), {})));
+  if (answers.length >= 4 && most > answers.length * 0.75) warn(at, `vrai ou faux : la même réponse dans ${most} affirmations sur ${answers.length} : varier`);
+  const lengths = open.map((question) => {
+    const right = (question.options ?? []).find((option) => option.correct === true);
+    const others = (question.options ?? []).filter((option) => option !== right).map((option) => text(option.label).length);
+    if (!right || !others.length) return null;
+    const length = text(right.label).length;
+    const longest = Math.max(...others);
+    return { id: question.id, tooLong: length > longest * balance.lengthRatio && length - longest > 8, longest: length > longest };
+  }).filter(Boolean);
+  const tooLong = lengths.filter((item) => item.tooLong).map((item) => item.id);
+  if (tooLong.length) warn(at, `bonne réponse plus de ${decimal(balance.lengthRatio)} fois plus longue que le plus long distracteur : ${listed(tooLong)}`);
+  const longest = lengths.filter((item) => item.longest).length;
+  if (lengths.length >= 6 && longest > lengths.length * balance.longestShare) {
+    warn(at, `bonne réponse strictement la plus longue dans ${longest} questions à choix sur ${lengths.length} (${Math.round(balance.longestShare * 100)} % au plus) : allonger des distracteurs`);
+  }
+}
+
+/** Une activité d'une banque : forme, durée, compétences, métadonnées, questions ou mission, textes, supports, longueurs. */
+function checkBankActivity(at, activity, module, context, used) {
+  const { profile, bank, kind, levelId, type } = context;
+  const enforced = true;
+  const lesson = activity.lesson ?? {};
+  const questions = activity.questions ?? [];
+  const section = activity.practice?.section;
+  const pattern = kind === 'certification'
+    ? new RegExp(`^${levelId}-c${module.practice?.model}-(${SECTION_ORDER.join('|')})-\\d+$`) : new RegExp(`^${module.id}-\\d{2}$`);
+  if (!pattern.test(activity.id ?? '') || activity.id.length > 40) {
+    fail(at, kind === 'certification' ? `identifiant ${levelId}-c<n>-<épreuve>-<teil> attendu` : `identifiant ${module.id}-NN attendu (deux chiffres)`);
+  }
+  if (context.activityIds.has(activity.id)) fail(at, 'identifiant d’activité en double dans le niveau');
+  context.activityIds.add(activity.id);
+  const production = kind === 'certification' ? ['schreiben', 'sprechen'].includes(section) : PRODUCTION_TYPES.has(type);
+  const expectedKind = production ? 'mission' : 'exercise';
+  if (activity.kind !== expectedKind) fail(at, `kind ${expectedKind} attendu (${kind === 'certification' ? `épreuve ${section}` : `type ${type}`})`);
+  sized(at, activity.title, 3, 120, 'le titre');
+  sized(at, lesson.title, 3, 120, 'le titre de la leçon');
+  sized(at, lesson.description, profile.description[0], profile.description[1], 'le texte affiché');
+  const [shortest, longest] = kind === 'certification' ? bank.partMinutes : production ? bank.productionMinutes : bank.seriesMinutes;
+  if (!Number.isInteger(activity.estimatedMinutes) || activity.estimatedMinutes < shortest || activity.estimatedMinutes > longest) {
+    fail(at, `durée de ${shortest} à ${longest} minutes (actuellement ${activity.estimatedMinutes})`);
+  }
+  context.minutes += Number.isInteger(activity.estimatedMinutes) ? activity.estimatedMinutes : 0;
+  if (!Array.isArray(activity.competences) || activity.competences.length === 0
+      || activity.competences.some((competence) => !COMPETENCES.includes(competence))) {
+    fail(at, 'compétences invalides');
+  }
+  for (const competence of activity.competences ?? []) context.coverage[competence] = (context.coverage[competence] ?? 0) + 1;
+  checkActivityPractice(at, activity, context);
+  if (activity.kind === 'exercise') {
+    const [fewest, most] = kind === 'certification' ? bank.certificationQuestions : bank.questions;
+    checkQuestions(at, questions, { min: fewest, max: most, typed: true, format: 6, enforced, profile, activityId: activity.id ?? '', trueFalse: true });
+    context.questions += questions.length;
+    checkBankChoices(at, questions, bank.choiceBalance);
+    // Questions en double dans la série (erreur) ou dans la banque (avertissement) ; même réponse attendue deux fois.
+    const keys = new Set();
+    const answers = new Map();
+    for (const question of questions) {
+      const key = questionKey(question);
+      if (keys.has(key)) fail(`${at} › question ${question.id}`, 'question en double dans la série');
+      keys.add(key);
+      const elsewhere = context.questionKeys.get(key);
+      if (elsewhere && elsewhere !== activity.id) warn(`${at} › question ${question.id}`, `question identique dans ${elsewhere}`);
+      else context.questionKeys.set(key, activity.id);
+      // Mots en double : tout le vocabulaire, ailleurs les phrases dictées ou répétées (une grammaire reprend nicht, weil…).
+      const answer = type === 'voc' || ['dictation', 'speak'].includes(question.type) ? answerOf(question) : null;
+      if (answer && answers.has(answer)) warn(`${at} › question ${question.id}`, `même réponse attendue que ${answers.get(answer)} (« ${clipText(answer, 40)} ») : mot en double dans la série`);
+      else if (answer) answers.set(answer, question.id);
+    }
+  } else if (questions.length) fail(at, 'une production n’a pas de questions');
+  if (activity.kind === 'mission') {
+    if (production && kind !== 'certification' && type === 'ecrit' && !activity.mission?.written) fail(at, 'une production écrite a une partie écrite (mission.written)');
+    if (production && kind !== 'certification' && type === 'oral' && !activity.mission?.oral) fail(at, 'une production orale a une partie orale (mission.oral)');
+    if (section === 'schreiben' && !activity.mission?.written) fail(at, 'une partie Schreiben a une partie écrite (mission.written)');
+    if (section === 'sprechen' && !activity.mission?.oral) fail(at, 'une partie Sprechen a une partie orale (mission.oral)');
+    checkMission(at, activity, enforced, context.missionProfile);
+  } else if (activity.mission !== undefined && activity.mission !== null) fail(at, 'seule une production porte une mission');
+  // Textes affichés : pas de corrigé annoncé, aucune consigne hors application (français et allemand).
+  const shown = `${activity.title ?? ''}\n${lesson.title ?? ''}\n${lesson.description ?? ''}`;
+  const announce = ANNOUNCES_CORRECTION.exec(shown);
+  if (announce) fail(at, `le texte annonce un corrigé (« ${announce[0].trim()} ») : la correction s’affiche après la remise`);
+  const offApp = OFF_APP.exec(`${lesson.description ?? ''}\n${JSON.stringify(activity.mission ?? '')}\n${questions.map((question) => question.prompt).join('\n')}`);
+  if (offApp) warn(at, `consigne hors application (« ${offApp[0]} ») : à réécrire pour l’application`);
+  const instructionLines = String(lesson.description ?? '').split('\n').filter((line) => hasMarker(line) || DOCUMENT_INSTRUCTION.test(line.trim()));
+  const german = GERMAN_OFF_APP.exec([...instructionLines, ...questions.map((question) => question.prompt), activity.mission?.oral?.prompt,
+    activity.mission?.written?.prompt, ...(activity.mission?.checklist ?? [])].map(germanPart).join('\n'));
+  if (german) need(at, `consigne hors application (« ${german[0]} ») : « Überlegen Sie sich Stichwörter », « Achten Sie auf … »`, enforced);
+  if (profile.format >= 5) checkActivityB(at, activity, profile, context.keys, enforced);
+  checkQuestionSupports(at, activity);
+  checkPlacements(at, activity.placements, questions, context.keys, used);
+  const audio = (activity.placements ?? []).filter((placement) => placement.usage === 'audio');
+  if (activity.competences?.includes('ecoute') && audio.length === 0) fail(at, 'une activité d’écoute a un son');
+  const speakSupports = new Set(questions.filter((question) => question.type === 'speak').map((question) => question.id));
+  if (activity.kind === 'exercise' && activity.competences?.includes('ecoute')
+      && audio.some((placement) => placement.transcriptVisibility === 'on_demand' && !speakSupports.has(placement.questionId))) {
+    warn(at, 'la transcription d’un exercice d’écoute s’affiche plutôt après la réponse (after_answer)');
+  }
+  // Longueurs du niveau : texte à lire (lect) et écoute principale (ecout, hors séries de dictées).
+  if (type === 'lect') {
+    const count = documentWords(lesson.description);
+    const [low, high] = bank.reading;
+    const illustrated = (activity.placements ?? []).some((placement) => placement.usage === 'illustration' && !placement.decorative);
+    if ((count < low || count > high) && !(illustrated && count < low)) warn(at, `texte d’environ ${count} mots hors consignes : ${low} à ${high} attendus à ce niveau`);
+  }
+  if (type === 'ecout' && !questions.every((question) => question.type === 'dictation')) {
+    const sounds = audio.filter((placement) => !placement.questionId).map((placement) => context.keys.get(placement.media)).filter(Boolean).map(soundSeconds);
+    if (sounds.length && sounds.every(Boolean)) {
+      const seconds = Math.round(sounds.reduce((total, sound) => total + sound.seconds, 0));
+      const [low, high] = bank.listening;
+      const how = sounds.some((sound) => sound.estimated) ? 'estimée d’après le script' : 'mesurée';
+      if (seconds < low || seconds > high) warn(at, `écoute de ${seconds} s (${how}) : ${low} à ${high} s attendues à ce niveau`);
+    }
+  }
+}
+
+/** Métadonnées practice d'un modèle de certification : quatre épreuves dans l'ordre, durées, points, seuils, stratégies. */
+function checkModelPractice(where, module, context) {
+  const { bank, levelId } = context;
+  const practice = module.practice ?? {};
+  const model = Number(/-c-modell-([1-9])$/.exec(module.id ?? '')?.[1]);
+  if (practice.skill !== 'certification') fail(where, 'practice.skill : certification');
+  if (practice.model !== model) fail(where, `practice.model : ${model} attendu (identifiant du module)`);
+  if (!(practice.passPercent >= bank.passPercent[0] && practice.passPercent <= bank.passPercent[1])) {
+    fail(where, `practice.passPercent : ${bank.passPercent[0]} à ${bank.passPercent[1]}`);
+  }
+  const sections = Array.isArray(practice.sections) ? practice.sections : [];
+  if (sections.map((section) => section?.section).join(',') !== SECTION_ORDER.join(',')) {
+    // Aperçu partiel d'un modèle en cours d'écriture : épreuves manquantes signalées sans bloquer.
+    (context.partial ? warn : fail)(where, `practice.sections : les quatre épreuves dans l’ordre ${SECTION_ORDER.join(', ')} (actuellement ${sections.map((section) => section?.section).join(', ') || 'aucune'})`);
+  }
+  const structure = bank.certification ?? {};
+  for (const section of sections) {
+    const at = `${where} › ${section?.section}`;
+    const parts = (module.activities ?? []).filter((activity) => activity.practice?.section === section?.section);
+    sized(at, section?.label, 3, 120, 'le libellé');
+    const [low, high] = bank.sectionMinutes;
+    if (!Number.isInteger(section?.minutes) || section.minutes < low || section.minutes > high) fail(at, `minutes : ${low} à ${high}`);
+    if (!(section?.passPercent >= bank.passPercent[0] && section?.passPercent <= bank.passPercent[1])) fail(at, `passPercent : ${bank.passPercent[0]} à ${bank.passPercent[1]}`);
+    sized(at, section?.strategies, 20, 2000, 'les stratégies');
+    if (!parts.length) {
+      fail(at, 'aucune partie : chaque épreuve compte au moins une partie (activité)');
+      continue;
+    }
+    const numbers = parts.map((activity) => activity.practice?.teil).sort((left, right) => left - right);
+    if (numbers.some((teil, index) => teil !== index + 1)) fail(at, `parties numérotées 1 à ${parts.length} sans trou (actuellement ${numbers.join(', ')})`);
+    const points = parts.reduce((total, activity) => total + (Number.isInteger(activity.practice?.maxPoints) ? activity.practice.maxPoints : 0), 0);
+    if (section?.maxPoints !== points) fail(at, `maxPoints ${section?.maxPoints} : somme des parties ${points} attendue`);
+    const minutes = parts.reduce((total, activity) => total + (activity.estimatedMinutes ?? 0), 0);
+    if (Number.isInteger(section?.minutes) && Math.abs(minutes - section.minutes) > Math.max(3, section.minutes * 0.2)) {
+      warn(at, `durée des parties ${minutes} min pour une épreuve de ${section.minutes} min : à rapprocher`);
+    }
+    const expected = structure[section?.section];
+    if (expected && !context.essai) {
+      if (parts.length !== expected.parts) warn(at, `${parts.length} partie(s) : ${expected.parts} attendue(s) au ${levelId.toUpperCase()} (annexe §5)`);
+      const items = parts.reduce((total, activity) => total + (activity.questions ?? []).length, 0);
+      if (expected.items && (items < expected.items * 0.7 || items > expected.items * 1.3)) warn(at, `${items} items : environ ${expected.items} attendus au ${levelId.toUpperCase()}`);
+      if (Number.isInteger(section?.minutes) && Math.abs(section.minutes - expected.minutes) > expected.minutes * 0.25) {
+        warn(at, `épreuve de ${section.minutes} min : environ ${expected.minutes} au ${levelId.toUpperCase()}`);
+      }
+    }
+  }
+}
+
+/** Un module d'une banque : identifiant, métadonnées, médias, marqueurs, activités, médias inutilisés. */
+function checkBankModule(file, module, context) {
+  const where = `${basename(dirname(file))}/${basename(file)}`;
+  const { kind, levelId } = context;
+  const type = kind === 'practice' ? /^[abc][12]-x-([a-z]+)$/.exec(module.id ?? '')?.[1] : null;
+  if (kind === 'practice' && (!module.id?.startsWith(`${levelId}-x-`) || !SKILL_OF_TYPE[type])) {
+    fail(where, `identifiant ${levelId}-x-<type> attendu (${Object.keys(TYPES).join(', ')})`);
+  }
+  if (kind === 'certification' && !new RegExp(`^${levelId}-c-modell-[1-9]$`).test(module.id ?? '')) fail(where, `identifiant ${levelId}-c-modell-<n> attendu`);
+  if (context.moduleIds.has(module.id)) fail(where, `module « ${module.id} » en double`);
+  sized(where, module.title, 3, 120, 'le titre');
+  sized(where, module.objective, 10, 500, 'l’objectif');
+  if (!Array.isArray(module.sources) || module.sources.length === 0) fail(where, 'indiquer au moins une source');
+  if ((module.prerequisites ?? []).length) fail(where, 'un module de banque n’a pas de prérequis');
+  if ((module.vocabulary ?? []).length) fail(where, 'un module de banque n’a pas de lexique (les cartes viennent des cours)');
+  if (kind === 'practice') {
+    if (module.practice?.skill !== SKILL_OF_TYPE[type]) fail(where, `practice.skill : « ${SKILL_OF_TYPE[type]} » attendu pour le type ${type}`);
+    for (const key of Object.keys(module.practice ?? {})) if (key !== 'skill') fail(where, `practice.${key} réservé aux modèles de certification`);
+  } else checkModelPractice(where, module, context);
+  checkMedia(where, module.media, context.keys, context.profile);
+  checkMarkers(where, module, { format: 6, profile: context.profile, scope: 'module' });
+  const activities = module.activities ?? [];
+  if (!activities.length) fail(where, 'au moins une série ou une partie attendue');
+  const used = new Set();
+  context.type = type;
+  for (const activity of activities) checkBankActivity(`${where} › ${activity?.id}`, activity, module, context, used);
+  for (const item of module.media ?? []) if (!used.has(item.key)) fail(`${where} › média ${item.key}`, 'jamais utilisé');
+  context.moduleIds.add(module.id);
+  context.activities += activities.length;
+  return type;
+}
+
+/** Sons d'une banque d'après son manifeste : débit du niveau, fichiers pas encore générés. */
+function checkBankSounds(where, sounds, profile, code) {
+  const audioDirectory = join(mediaRoot, 'audio');
+  const manifest = audioManifest(audioDirectory);
+  if (!Object.keys(manifest).length) {
+    if (sounds.length) warn(where, `manifeste audio absent (${join(audioDirectory, 'manifest-v3.json')}) : sons et débit non contrôlés`);
+    return manifest;
+  }
+  const rate = profile.rate;
+  let missing = 0;
+  for (const media of sounds) {
+    const entry = manifest[media.key];
+    if (!entry || !existsSync(join(audioDirectory, `${media.key}.mp3`))) {
+      missing++;
+      continue;
+    }
+    const at = `${where} › son ${media.key}`;
+    if (rate?.lengthScaleMin !== undefined && media.script && !(entry.lengthScale >= rate.lengthScaleMin)) {
+      fail(at, `débit ${code} trop rapide (lengthScale ${entry.lengthScale}, ${decimal(rate.lengthScaleMin.toFixed(2))} au moins)`);
+    }
+    if (rate?.lengthScale && media.script && !(entry.lengthScale >= rate.lengthScale[0] && entry.lengthScale <= rate.lengthScale[1])) {
+      fail(at, `débit ${code} hors de la fourchette (lengthScale ${entry.lengthScale}, ${decimal(rate.lengthScale[0].toFixed(2))} à ${decimal(rate.lengthScale[1].toFixed(2))})`);
+    }
+  }
+  if (missing) warn(where, `${missing} son(s) pas encore générés (synthesize-v3.py --content …)`);
+  return manifest;
+}
+
+/** Niveau d'une banque (format 6) : genre, réglages, modules, volumes ou structure, sons, images, crédits, taille. */
+function checkBankLevel(directory, level) {
+  const rootName = basename(dirname(directory));
+  const where = `${rootName}/${basename(directory)}/level.json`;
+  mediaRoot = join(directory, '..', 'media');
+  const profile = profileOf(level.levelId, { warn: (message) => warn(where, message) }) ?? PROFILES.b2;
+  const bank = profile.bank;
+  const kind = level.kind;
+  const partial = level.partial === true;
+  const essai = level.essai === true;
+  if (!LEVEL_ID.test(level.levelId ?? '') || level.levelId !== basename(directory)) fail(where, `levelId attendu : nom du dossier (${basename(directory)})`);
+  if (level.format !== 6) fail(where, `format 6 attendu (actuellement ${level.format})`);
+  if (!BANK_KINDS[kind]) {
+    fail(where, `kind « ${kind} » : practice ou certification attendu au format 6`);
+    return;
+  }
+  const expected = Object.entries(BANK_KINDS).find(([, folder]) => rootName === folder)?.[0];
+  if (expected && expected !== kind) fail(where, `kind « ${kind} » dans ${rootName} : ${expected} attendu`);
+  else if (!expected) warn(where, `racine « ${rootName} » : ${Object.values(BANK_KINDS).join(' ou ')} attendue (genre non vérifié)`);
+  checkBankSettings(where, level);
+  const closed = { thema: level.tags?.thema ?? {}, gram: level.tags?.gram ?? {}, laut: level.tags?.laut ?? {} };
+  if (!Object.keys(closed.thema).length || !Object.keys(closed.gram).length) fail(where, 'tags : listes fermées thema et gram attendues (_level.mjs)');
+  const missionProfile = { ...profile, missions: { ...bank.missions, criteria: 'required', perAtelier: null, criteriaCount: bank.criteria } };
+  const context = { moduleIds: new Set(), activityIds: new Set(), keys: new Map(), coverage: {}, minutes: 0, activities: 0, questions: 0,
+    format: 6, levelId: level.levelId, profile, bank, kind, closed, essai, partial, missionProfile, questionKeys: new Map() };
+  const modules = [];
+  const counts = new Map();
+  for (const entry of level.modules ?? []) {
+    const file = join(directory, entry.file ?? '');
+    if (!existsSync(file)) {
+      fail(where, `module ${entry.file} introuvable`);
+      continue;
+    }
+    const module = JSON.parse(readFileSync(file, 'utf8'));
+    if (module.id !== entry.id) fail(where, `le fichier ${entry.file} doit contenir le module ${entry.id}`);
+    const before = { activities: context.activities, questions: context.questions };
+    const type = checkBankModule(file, module, context);
+    const missions = (module.activities ?? []).filter((activity) => activity.kind === 'mission').length;
+    if (type) counts.set(type, { series: context.activities - before.activities - missions, questions: context.questions - before.questions, tasks: missions });
+    modules.push(module);
+  }
+  if (!modules.length) fail(where, 'aucun module');
+  const code = String(level.levelId ?? '').toUpperCase();
+  // Volumes de l'annexe §4 (entraînement) : avertissement sous 90 %, sauf aperçu partiel et banque d'essai.
+  if (kind === 'practice' && !partial && !essai) {
+    for (const [type, target] of Object.entries(bank.volumes)) {
+      const found = counts.get(type) ?? { series: 0, questions: 0, tasks: 0 };
+      if (target.tasks !== undefined && found.tasks < target.tasks * bank.volumeShare) warn(where, `${type} : ${found.tasks} production(s) sur ${target.tasks} prévues au ${code}`);
+      if (target.series !== undefined && found.series < target.series * bank.volumeShare) warn(where, `${type} : ${found.series} série(s) sur ${target.series} prévues au ${code}`);
+      if (target.questions !== undefined && found.questions < target.questions * bank.volumeShare) warn(where, `${type} : ${found.questions} questions sur ${target.questions} prévues au ${code}`);
+    }
+  }
+  if (kind === 'certification' && !partial && !essai && modules.length < 2) warn(where, `${modules.length} modèle(s) : 2 prévus au ${code} (annexe §5)`);
+  const sounds = [...context.keys.values()].filter((item) => item.kind === 'audio');
+  const manifest = checkBankSounds(where, sounds, profile, code);
+  const images = [...context.keys.values()].filter((item) => item.kind === 'image');
+  const missingImages = images.filter((item) => !existsSync(join(mediaRoot, 'images', `${item.key}.${item.photo ? 'jpg' : 'png'}`))).length;
+  if (missingImages) warn(where, `${missingImages} image(s) pas encore rendues (render-images.mjs --content …)`);
+  // Crédits de la racine : chaque fichier libre employé y figure (build-exercices.mjs les compose).
+  const creditsFile = join(mediaRoot, 'credits.json');
+  const libreFiles = [...context.keys.values()].map((item) => item.photo?.file ?? item.native?.file).filter(isLibre);
+  const textFiles = modules.flatMap((module) => module.activities ?? []).flatMap((activity) => activity.credits ?? []);
+  for (const file of textFiles) {
+    const entry = registry.get(file);
+    if (!entry) fail(where, `texte ${file} absent des registres (content/exercices/libre/registre.json)`);
+    else if (!['CC0', 'Domaine public', 'CC BY 2.0 FR', 'CC BY 2.5', 'CC BY 3.0', 'CC BY 4.0'].includes(entry.license)) {
+      fail(where, `texte ${file} : licence « ${entry.license} » non admise pour un texte (CC BY-SA réservé aux médias)`);
+    }
+  }
+  if (!existsSync(creditsFile)) warn(where, `crédits absents (${creditsFile}) : build-exercices.mjs les compose`);
+  else {
+    const credited = new Set((JSON.parse(readFileSync(creditsFile, 'utf8')).sources ?? []).map((source) => source.file).filter(Boolean));
+    const absent = [...new Set([...libreFiles, ...textFiles])].filter((file) => !credited.has(file));
+    if (absent.length) fail(where, `crédits incomplets (${listed(absent)}) : reconstruire avec build-exercices.mjs`);
+  }
+  if (!partial) {
+    const assets = new Map([...context.keys.keys()].map((key) => [key, { assetId: `a-${key}`.slice(0, 60), version: 1 }]));
+    try {
+      const size = Buffer.byteLength(JSON.stringify(buildDocument({ ...level, modules }, assets, { manifest })));
+      if (size > MAX_BODY) fail(where, `document d’import de ${(size / 1024).toFixed(0)} Ko : 2 Mo au plus`);
+      else if (size > MAX_BODY * 0.85) warn(where, `document d’import de ${(size / 1024).toFixed(0)} Ko, proche de la limite de 2 Mo`);
+      console.log(`${code} · ${kind === 'practice' ? 'entraînement' : 'certification'} · document d’import ${(size / 1024).toFixed(0)} Ko`);
+    } catch (error) {
+      fail(where, `document d’import impossible à construire : ${error.message}`);
+    }
+  }
+  const missions = modules.flatMap((module) => module.activities ?? []).filter((activity) => activity.kind === 'mission').length;
+  const unit = kind === 'practice' ? `${modules.length} type(s) · ${context.activities - missions} série(s)` : `${modules.length} modèle(s) · ${context.activities} partie(s)`;
+  console.log(`${code} · ${kind === 'practice' ? 'entraînement' : 'certification'}${partial ? ' (aperçu partiel)' : ''}${essai ? ' (essai)' : ''} · ${unit} · `
+    + `${context.questions} questions · ${missions} production(s) · ${context.minutes} min · ${sounds.length} sons · ${images.length} images · `
+    + `compétences ${COMPETENCES.map((competence) => `${competence} ${context.coverage[competence] ?? 0}`).join(', ')}`);
 }
 
 const TIER_CODES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -1846,8 +2277,17 @@ const isFilmDocument = (path) => {
 // film donné en argument est contrôlé de la même façon. Sans argument, le contrôle des niveaux est inchangé.
 const levelOnly = process.argv.includes('--level-only');
 const filmsOnly = process.argv.includes('--films');
-const targets = process.argv.slice(2).filter((argument) => !['--level-only', '--strict', '--films'].includes(argument));
-if (filmsOnly && targets.length === 0) {
+// --content <racine> : niveaux d'une autre racine (banques content/de-entrainement, content/de-certification, aperçus),
+// tous ou ceux nommés ensuite (a1, b1…).
+const contentIndex = process.argv.indexOf('--content');
+const contentRoot = contentIndex >= 0 ? resolve(process.argv[contentIndex + 1] ?? '') : null;
+const targets = process.argv.slice(2).filter((argument, index) => !['--level-only', '--strict', '--films', '--content'].includes(argument)
+  && (contentIndex < 0 || index + 2 !== contentIndex + 1));
+if (contentRoot) {
+  const levels = availableLevels(contentRoot).filter((levelId) => !targets.length || targets.includes(levelId));
+  if (!levels.length) fail(contentRoot, 'aucun niveau (dossier a1 … c2 avec level.json) à contrôler');
+  for (const levelId of levels) checkLevel(join(contentRoot, levelId));
+} else if (filmsOnly && targets.length === 0) {
   for (const directory of filmDirectories()) checkFilms(directory);
 } else if (targets.length === 0) {
   for (const level of availableLevels()) {

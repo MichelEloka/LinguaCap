@@ -1,0 +1,2342 @@
+{
+  "id": "a2-c-modell-1",
+  "title": "Modell 1 · Wohnen und Arbeiten",
+  "objective": "Modèle 1 « Wohnen und Arbeiten » : s’entraîner aux quatre épreuves d’une certification de niveau A2 (Lesen, Hören, Schreiben, Sprechen), avec durées, barème et seuil indicatifs. Préparer une certification (format de type Goethe-Zertifikat, telc, ÖSD). LinguaCap n’est affilié à aucun organisme certificateur.",
+  "prerequisites": [],
+  "audioProfile": "a2-suite",
+  "sources": [
+    "Épreuves originales LinguaCap, au format public des certifications (aucun sujet officiel repris)."
+  ],
+  "layer": "content/exercices/source/a2/certification-1.mjs",
+  "practice": {
+    "skill": "certification",
+    "model": 1,
+    "passPercent": 60,
+    "sections": [
+      {
+        "section": "lesen",
+        "label": "Lesen · Compréhension écrite",
+        "minutes": 30,
+        "maxPoints": 20,
+        "passPercent": 60,
+        "strategies": "• Lisez d’abord les questions et les trois réponses, puis le texte : vous lisez alors avec un but précis.\n• Les questions suivent en général l’ordre du texte ; repérez les mots-clés (noms, dates, nombres) et lisez attentivement la phrase qui les contient.\n• Méfiez-vous des réponses qui reprennent un mot du texte : elles changent souvent un détail (qui, quand, combien).\n• Teil 4 : lisez d’abord les six annonces en entier ; pour une personne, aucune annonce ne convient.\n• Gérez le temps : environ 7 à 8 minutes par partie, et 2 minutes à la fin pour vérifier."
+      },
+      {
+        "section": "hoeren",
+        "label": "Hören · Compréhension orale",
+        "minutes": 30,
+        "maxPoints": 20,
+        "passPercent": 60,
+        "strategies": "• Avant chaque écoute, lisez la question et les réponses ; demandez-vous ce qui les distingue (une heure, un lieu, une personne).\n• À l’examen, les parties 1, 3 et 4 s’entendent deux fois, la partie 2 une seule fois : dans l’application, essayez de répondre après une écoute, puis vérifiez.\n• Les distracteurs sont souvent dans le texte : on entend « nicht um neun, sondern um elf ». Repérez nicht … sondern, aber, doch.\n• Teil 2 : lisez les noms et les tâches avant d’écouter ; chaque personne apparaît dans l’ordre du dialogue.\n• Teil 4 : les affirmations suivent l’ordre de l’interview ; une affirmation vraie reprend le sens, pas forcément les mêmes mots."
+      },
+      {
+        "section": "schreiben",
+        "label": "Schreiben · Production écrite",
+        "minutes": 30,
+        "maxPoints": 20,
+        "passPercent": 60,
+        "strategies": "• Lisez la consigne deux fois et traitez les trois points, dans l’ordre : chacun rapporte des points.\n• Choisissez le bon registre : du et Liebe … / Hallo … pour un ami ; Sie et Sehr geehrte Frau … / Mit freundlichen Grüßen pour une administration.\n• Reliez vos phrases : und, aber, denn, deshalb, weil (verbe à la fin) ; une phrase de début et une phrase de fin.\n• Gérez le temps : environ 12 minutes pour le message court, 18 minutes pour le courriel, dont 3 minutes pour relire.\n• Formules utiles : Leider kann ich nicht …, Könnten Sie bitte …?, Ich würde gern …, Vielen Dank im Voraus."
+      },
+      {
+        "section": "sprechen",
+        "label": "Sprechen · Production orale",
+        "minutes": 15,
+        "maxPoints": 20,
+        "passPercent": 60,
+        "strategies": "• Teil 1 : avec chaque carte, posez une vraie question (« Wo wohnst du? », « Was machst du am Wochenende? ») ; répondez aux questions en deux phrases.\n• Teil 2 : servez-vous des quatre mots-clés comme d’un plan ; racontez avec des exemples et le Perfekt (« Letztes Jahr bin ich … umgezogen »).\n• Teil 3 : proposez (« Wollen wir …? », « Hast du um … Zeit? »), refusez avec une raison (« Da kann ich nicht, da habe ich … ») et mettez-vous d’accord.\n• Formules utiles : Wie bitte? Kannst du das noch einmal sagen? · Das ist eine gute Idee. · Einverstanden!\n• Dans l’application : écoutez d’abord le son en entier, puis enregistrez votre réponse en une seule fois, sans lire un texte écrit."
+      }
+    ]
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "a2-c1-lesen-1",
+      "kind": "exercise",
+      "title": "Teil 1 · Ein Zeitungsartikel",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 1 · Ein Zeitungsartikel",
+        "description": "Lisez l’article de journal, puis choisissez la bonne réponse : a, b ou c.\n\nEIN GARTEN FÜR ALLE\nLeipzig.\n\nFrüher war der Hof hinter dem Haus in der Kantstraße grau und leer. Heute wachsen dort Tomaten, Salat und Blumen. Die Idee hatte Sandra Vogel (34). „Ich wohne seit drei Jahren hier, aber ich habe meine Nachbarn kaum gekannt“, erzählt sie. Im letzten Frühling hat sie einen Zettel an die Haustür gehängt: Wer möchte mitmachen? Zwölf Nachbarn haben sich gemeldet.\n\nJetzt arbeiten sie jeden Samstagvormittag zusammen im Garten. Die Hausverwaltung hat die Erde und das Wasser bezahlt, die Pflanzen haben die Nachbarn selbst gekauft. Im August feiern alle zusammen ein Gartenfest. „Wir sind jetzt fast wie eine große Familie“, sagt Herbert Lang (71). „Und unsere Tomaten schmecken viel besser als die aus dem Supermarkt.“",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wie war der Hof früher?",
+          "explanation": "Première phrase : « Früher war der Hof … grau und leer. » Les fleurs, c’est aujourd’hui.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Grau und leer",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Voller Blumen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Parkplatz für Autos",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Warum hatte Sandra Vogel die Idee für den Garten?",
+          "explanation": "Elle raconte : « Ich wohne seit drei Jahren hier, aber ich habe meine Nachbarn kaum gekannt. » Le jardin devait rapprocher les voisins.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie wollte billiges Gemüse.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie kannte ihre Nachbarn kaum.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie hatte keinen Balkon.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wann arbeiten die Nachbarn zusammen im Garten?",
+          "explanation": "« Jetzt arbeiten sie jeden Samstagvormittag zusammen im Garten. » En août, ils font la fête du jardin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Jeden Abend",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Im August",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Samstagvormittag",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer hat die Pflanzen bezahlt?",
+          "explanation": "« … die Pflanzen haben die Nachbarn selbst gekauft. » La gérance a payé la terre et l’eau, pas les plantes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Hausverwaltung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Nachbarn",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sandra Vogel allein",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was sagt Herbert Lang?",
+          "explanation": "« Wir sind jetzt fast wie eine große Familie. » Il dit aussi que leurs tomates sont meilleures que celles du supermarché, et non l’inverse.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Nachbarn sind jetzt fast wie eine Familie.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Tomaten aus dem Supermarkt sind besser.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er hat keine Zeit für den Garten.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-c1-lesen-1-artikel",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "thema:beziehungen"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 1,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c1-lesen-2",
+      "kind": "exercise",
+      "title": "Teil 2 · Im Möbelhaus",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Teil 2 · Im Möbelhaus",
+        "description": "Vous êtes dans le magasin de meubles « Wohnwelt ». Lisez le panneau d’orientation et les situations 1 à 5. Où allez-vous ? Choisissez a, b ou c.\n\nWOHNWELT · WEGWEISER\n3. Stock: Büro: Schreibtische, Bürostühle, Lampen für den Schreibtisch · Restaurant\n2. Stock: Schlafzimmer: Betten, Schränke · Kinderzimmer: Kinderbetten, Spielsachen\n1. Stock: Wohnzimmer: Sofas, Sessel, Regale, Fernsehtische\nErdgeschoss: Information · Kundenservice: Umtausch und Reklamation · Lieferservice · Küchen\nUntergeschoss: Teppiche, Vorhänge, Spiegel · Kasse für Abholer",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Sie möchten einen neuen Schreibtisch für Ihr Arbeitszimmer kaufen.",
+          "explanation": "Les bureaux et chaises de bureau sont au 3e étage (« Büro: Schreibtische, Bürostühle »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Erdgeschoss",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "1. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "3. Stock",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Ihr neues Regal ist kaputt. Sie möchten es umtauschen.",
+          "explanation": "Pour un échange, on va au service clients, au rez-de-chaussée (« Kundenservice: Umtausch und Reklamation »). Les étagères sont au 1er étage, mais on n’y échange rien.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Erdgeschoss",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "1. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Untergeschoss",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Ihr Sohn ist sechs Jahre alt. Er braucht ein neues Bett.",
+          "explanation": "Les lits, y compris les lits d’enfants, sont au 2e étage (« Kinderzimmer: Kinderbetten »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "1. Stock",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "2. Stock",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "3. Stock",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Sie suchen einen Teppich für Ihr Wohnzimmer.",
+          "explanation": "Les tapis sont au sous-sol (« Teppiche, Vorhänge, Spiegel »). Le 1er étage s’appelle « Wohnzimmer », mais on n’y vend pas de tapis.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Untergeschoss",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "1. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "2. Stock",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Sie haben Hunger und möchten etwas essen.",
+          "explanation": "Le restaurant est au 3e étage, avec le rayon bureau.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Erdgeschoss",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "2. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "3. Stock",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-c1-lesen-2-wegweiser",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "thema:einkaufen"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 2,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c1-lesen-3",
+      "kind": "exercise",
+      "title": "Teil 3 · Eine E-Mail",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 3 · Eine E-Mail",
+        "description": "Lisez le courriel de Tobias à Johanna, puis choisissez la bonne réponse : a, b ou c.\n\nLiebe Johanna,\nvielen Dank für deine Nachricht! Entschuldige, dass ich erst jetzt antworte. Die letzten Wochen waren sehr anstrengend: Im Oktober habe ich eine neue Stelle bei einer Firma in Stuttgart angefangen. Die Arbeit gefällt mir gut und meine Kollegen sind sehr nett. Aber ich muss jeden Tag eine Stunde mit dem Zug fahren, und das ist mir zu viel. Deshalb suche ich jetzt eine Wohnung in Stuttgart, am liebsten mit zwei Zimmern und nicht zu teuer. Das ist nicht leicht! Am Wochenende habe ich drei Wohnungen angesehen, aber sie waren alle zu klein oder zu dunkel.\nAm 15. November habe ich Geburtstag. Ich möchte nicht groß feiern, aber vielleicht gehen wir zusammen essen? Hast du am Samstag, dem 16., Zeit? Ich lade dich ein!\nViele Grüße\nTobias",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was hat Tobias im Oktober gemacht?",
+          "explanation": "« Im Oktober habe ich eine neue Stelle … angefangen. » Il cherche encore un appartement à Stuttgart : il n’a pas encore déménagé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er hat eine neue Arbeit begonnen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er ist nach Stuttgart umgezogen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er hat eine Wohnung gekauft.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was findet Tobias nicht gut?",
+          "explanation": "Le travail et les collègues lui plaisent ; mais il fait une heure de train chaque jour, « und das ist mir zu viel ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Seine neuen Kollegen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Den langen Weg zur Arbeit",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Seine Arbeit in Stuttgart",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was für eine Wohnung sucht Tobias?",
+          "explanation": "« … am liebsten mit zwei Zimmern und nicht zu teuer ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Zwei Zimmer, nicht zu teuer",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Drei Zimmer mit Garten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Zimmer am Bahnhof",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie waren die Wohnungen vom Wochenende?",
+          "explanation": "« … aber sie waren alle zu klein oder zu dunkel. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Zu teuer und zu weit weg",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Zu laut und zu alt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Zu klein oder zu dunkel",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was möchte Tobias am 16. November machen?",
+          "explanation": "Il ne veut pas faire une grande fête : « vielleicht gehen wir zusammen essen? Hast du am Samstag, dem 16., Zeit? »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine große Party feiern",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mit Johanna essen gehen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Eine Wohnung ansehen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "thema:wohnen"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 3,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c1-lesen-4",
+      "kind": "exercise",
+      "title": "Teil 4 · Anzeigen",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Teil 4 · Anzeigen",
+        "description": "Cinq personnes cherchent quelque chose. Lisez les six annonces A à F. Quelle annonce convient à chaque personne ? Pour une personne, aucune annonce ne convient : choisissez alors « Keine Anzeige ».\n\nANZEIGE A\nDeutsch für den Beruf (B1): Bewerbung, Telefon, E-Mails. Dienstag und Donnerstag, 18 bis 20.30 Uhr, im Bürgerhaus Süd.\n\nANZEIGE B\nSozialkaufhaus „Zweite Chance“: Wir holen gut erhaltene Möbel kostenlos bei Ihnen ab und verkaufen sie günstig weiter.\n\nANZEIGE C\nLieferservice sucht Fahrer/-in für Samstag und Sonntag. Sie brauchen einen Führerschein (Auto). Gute Bezahlung!\n\nANZEIGE D\nWG-Zimmer frei: 18 m², hell, mit Balkon, 520 Euro mit Nebenkosten, ab 1. Dezember. Wir sind drei Studentinnen.\n\nANZEIGE E\nUmzüge und Transporte – schnell und günstig! Wir tragen auch schwere Möbel und bauen Schränke und Betten wieder auf.\n\nANZEIGE F\nReparatur-Café: Jeden ersten Samstag im Monat reparieren wir zusammen Lampen, Radios und Fahrräder. Kaffee gratis!",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Malik möchte am Wochenende Geld verdienen. Er hat einen Führerschein.",
+          "explanation": "Annonce C : un service de livraison cherche un chauffeur le samedi et le dimanche, avec permis de conduire. Les déménageurs (E) ne cherchent personne.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige A",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige C",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige E",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Frau Novak braucht für ihre Arbeit besseres Deutsch. Sie hat nur am Abend Zeit.",
+          "explanation": "Annonce A : « Deutsch für den Beruf », le mardi et le jeudi de 18 h à 20 h 30, donc le soir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige A",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige D",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Familie Weber zieht in eine neue Wohnung. Sie braucht Hilfe mit den Möbeln.",
+          "explanation": "Annonce E : « Umzüge und Transporte » ; ils portent aussi les meubles lourds. Le Sozialkaufhaus (B) vient chercher des meubles, mais pour les revendre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige B",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige C",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige E",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Ines sucht ein Zimmer in einer WG. Sie kann höchstens 400 Euro bezahlen.",
+          "explanation": "La seule chambre en colocation (D) coûte 520 euros, plus que les 400 euros d’Ines : aucune annonce ne convient.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige B",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige D",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Herr Albers hat ein altes Sofa. Es ist noch gut, aber er braucht es nicht mehr. Er möchte es nicht selbst wegbringen.",
+          "explanation": "Annonce B : le Sozialkaufhaus vient chercher gratuitement les meubles en bon état. Les déménageurs (E) font payer le transport ; le Reparatur-Café (F) répare des objets.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige B",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige E",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "thema:wohnen"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 4,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c1-hoeren-1",
+      "kind": "exercise",
+      "title": "Teil 1 · Ansagen und Nachrichten",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 1 · Ansagen und Nachrichten",
+        "description": "Vous entendez cinq textes courts : messages au téléphone et annonces à la radio.\nLisez la question, écoutez, puis choisissez la bonne réponse : a, b ou c. À l’examen, vous entendez chaque texte deux fois.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was sollen die Mieter am Dienstag machen?",
+          "explanation": "Frau Kaiser demande d’être à la maison entre 8 h et 10 h, ou de laisser sa clé chez un voisin. C’est le technicien qui contrôle le chauffage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Zu Hause sein oder den Schlüssel abgeben",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Heizung selbst kontrollieren",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Hausverwaltung anrufen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie kommen die Fahrgäste am Wochenende zum Flughafen?",
+          "explanation": "Le RER (S-Bahn) ne circule pas ce week-end : « Es fahren Busse. » Ils partent devant la gare centrale.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mit der S-Bahn",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mit dem Bus",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Mit dem Taxi",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was soll Frau Ilić zum Gespräch mitbringen?",
+          "explanation": "« Bitte bringen Sie Ihre Zeugnisse mit. Ihren Lebenslauf haben wir schon. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ihren Lebenslauf",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ihre Zeugnisse",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ein Foto",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie viel kostet der Eintritt zur Jobmesse?",
+          "explanation": "« … der Eintritt ist frei » : l’entrée est gratuite. Dix et seize sont les heures d’ouverture.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nichts",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Zehn Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sechzehn Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wo ist die Besprechung morgen?",
+          "explanation": "Pas en salle deux, « sondern im Büro von Herrn Kühn, im dritten Stock ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "In Raum zwei",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Im Büro von Marie",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Im dritten Stock",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-c1-hoeren-1-hausverwaltung",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c1-hoeren-1-sbahn",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c1-hoeren-1-bewerbung",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c1-hoeren-1-jobmesse",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c1-hoeren-1-besprechung",
+          "questionId": "q5",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "thema:reparations"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 1,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c1-hoeren-2",
+      "kind": "exercise",
+      "title": "Teil 2 · Der Putzplan",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Teil 2 · Der Putzplan",
+        "description": "Jakob et Lena habitent en colocation. Ils font le planning du ménage de la semaine.\nQuelle tâche a chaque personne ? Lisez d’abord les questions, puis écoutez. À l’examen, vous entendez la conversation une seule fois.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Welche Aufgabe hat Mira diese Woche?",
+          "explanation": "Mira est chez ses parents jusqu’à mercredi ; Lena propose : « Dann kann sie am Wochenende einkaufen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bad putzen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einkaufen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Wäsche waschen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Küche putzen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welche Aufgabe hat Tom diese Woche?",
+          "explanation": "Tom a nettoyé la salle de bains la semaine dernière ; cette semaine, « macht Tom … die Küche ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bad putzen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Müll wegbringen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Küche putzen",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Einkaufen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Aufgabe hat Lena diese Woche?",
+          "explanation": "Lena : « Das Bad putze ich. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bad putzen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Flur putzen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Blumen gießen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Wäsche waschen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welche Aufgabe hat Selin diese Woche?",
+          "explanation": "Selin a beaucoup d’examens : « Selin bringt nur den Müll weg. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Einkaufen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wäsche waschen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Flur putzen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Müll wegbringen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welche Aufgabe hat Jakob diese Woche?",
+          "explanation": "Lena : « Du putzt den Flur » ; il arrose aussi les fleurs du balcon.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Küche putzen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Flur putzen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Müll wegbringen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Bad putzen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-c1-hoeren-2-putzplan",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "gram:verbes-separables"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 2,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c1-hoeren-3",
+      "kind": "exercise",
+      "title": "Teil 3 · Kurze Gespräche",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 3 · Kurze Gespräche",
+        "description": "Vous entendez cinq petites conversations. Lisez la question, puis écoutez.\nChoisissez la bonne réponse : a, b ou c. À l’examen, vous entendez chaque conversation deux fois.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was isst die Frau heute?",
+          "explanation": "La soupe est trop épicée pour elle : « Ich nehme den Salat mit Hähnchen. » Les pâtes, c’est pour son collègue.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Gemüsesuppe",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Den Salat",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Nudeln",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie viel kostet die Wohnung im Monat mit Nebenkosten?",
+          "explanation": "650 euros sans les charges ; « Mit Nebenkosten sind es siebenhundertachtzig Euro im Monat. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "780 Euro",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "650 Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "1300 Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Warum kommt Herr Yilmaz später?",
+          "explanation": "« Er ist nicht krank … Aber sein Zug ist ausgefallen. » Son train est supprimé ; il attend le suivant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er hat verschlafen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er ist krank.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sein Zug fährt nicht.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wann kommt der Techniker?",
+          "explanation": "Ni aujourd’hui ni demain matin : « Aber morgen Nachmittag, so um drei Uhr, das geht. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Morgen Nachmittag",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Heute",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Morgen Vormittag",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was möchte die neue Nachbarin?",
+          "explanation": "Elle reçoit un colis demain et ne sera pas là : « Können Sie es vielleicht für mich annehmen? » L’invitation au café viendra plus tard.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie möchte Hilfe beim Umzug.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er soll ein Paket für sie annehmen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie möchte ihn heute zum Kaffee einladen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-c1-hoeren-3-kantine",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c1-hoeren-3-miete",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c1-hoeren-3-verspaetung",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c1-hoeren-3-waschmaschine",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c1-hoeren-3-paket",
+          "questionId": "q5",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "thema:arbeit"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 3,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c1-hoeren-4",
+      "kind": "exercise",
+      "title": "Teil 4 · Ein Interview im Radio",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Teil 4 · Ein Interview im Radio",
+        "description": "Vous entendez une interview à la radio. Lisez d’abord les affirmations 1 à 5.\nVrai (Richtig) ou faux (Falsch) ? À l’examen, vous entendez l’interview deux fois.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Frau Haddad arbeitet seit vier Jahren als Tischlerin.",
+          "explanation": "« Seit wann machen Sie diesen Beruf? » – « Seit vier Jahren. » Neuf ans, c’est depuis son arrivée en Allemagne.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Sie hat ihre Ausbildung in Syrien gemacht.",
+          "explanation": "Elle a d’abord appris l’allemand deux ans, puis « hier », en Allemagne, elle a fait sa formation de menuisière.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Ihr Vater hatte eine Werkstatt.",
+          "explanation": "« Mein Vater hatte eine kleine Werkstatt, und ich habe ihm oft geholfen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "In ihrem Betrieb arbeiten viele Frauen.",
+          "explanation": "Sur douze personnes, il n’y a que deux femmes (« nur zwei Frauen »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Frau Haddad möchte später junge Leute ausbilden.",
+          "explanation": "Elle veut devenir maître artisan : « Dann kann ich später selbst junge Leute ausbilden. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-c1-hoeren-4-interview",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "gram:perfekt-haben-sein"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 4,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c1-schreiben-1",
+      "kind": "mission",
+      "title": "Teil 1 · Eine kurze Nachricht schreiben",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Teil 1 · Eine kurze Nachricht schreiben",
+        "description": "Vous avez rendez-vous à midi avec votre collègue Paul pour déjeuner au restaurant « Zur Linde ».\nVous êtes en retard. Vous lui écrivez un SMS.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Écrivez un message de 20 à 30 mots à Paul. Écrivez sur chaque point : 1) excusez-vous : vous arrivez plus tard ; 2) expliquez pourquoi ; 3) proposez une solution (nouvelle heure ou autre lieu).",
+          "maxChars": 500,
+          "minWords": 20
+        },
+        "checklist": [
+          "Je commence par « Hallo Paul » ou « Lieber Paul » et je termine par une salutation.",
+          "Je m’excuse et je dis que j’arrive plus tard.",
+          "J’explique la raison avec weil ou denn.",
+          "Je propose une nouvelle heure ou un autre lieu."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : excuse, raison du retard, proposition ; registre du, salutation et fin",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "gram:weil-dass-verbe-final"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 1,
+        "maxPoints": 10
+      }
+    },
+    {
+      "id": "a2-c1-schreiben-2",
+      "kind": "mission",
+      "title": "Teil 2 · Eine E-Mail an die Hausverwaltung",
+      "estimatedMinutes": 18,
+      "lesson": {
+        "title": "Teil 2 · Eine E-Mail an die Hausverwaltung",
+        "description": "Dans votre appartement, le robinet de la cuisine goutte depuis une semaine, et la lumière du couloir ne marche plus.\nVous écrivez un courriel à la gérance de l’immeuble, Frau Kaiser.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Écrivez un courriel d’environ 40 mots à Frau Kaiser (registre poli : Sie). Écrivez sur chaque point : 1) décrivez les deux problèmes ; 2) demandez quand un technicien peut venir ; 3) dites quand vous êtes à la maison.",
+          "maxChars": 800,
+          "minWords": 30
+        },
+        "checklist": [
+          "Je commence par « Sehr geehrte Frau Kaiser » et je termine par « Mit freundlichen Grüßen » et mon nom.",
+          "Je décris les deux problèmes (robinet, lumière) et depuis quand.",
+          "Je demande poliment quand un technicien peut venir.",
+          "Je donne les jours et les heures où je suis à la maison."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : les deux pannes, la demande de rendez-vous, les disponibilités ; registre Sie et formules du courriel",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reparations",
+          "gram:demande-polie-koennte-waere"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 2,
+        "maxPoints": 10
+      }
+    },
+    {
+      "id": "a2-c1-sprechen-1",
+      "kind": "mission",
+      "title": "Teil 1 · Fragen zur Person",
+      "estimatedMinutes": 4,
+      "lesson": {
+        "title": "Teil 1 · Fragen zur Person",
+        "description": "Écoutez Sven, votre interlocuteur : il vous pose quatre questions. Ensuite, enregistrez-vous : répondez à ses questions, puis posez-lui quatre questions avec vos cartes.\n\nVOS CARTES\nWohnort? · Beruf? · Sprachen? · Wochenende?",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "a2-c1-sprechen-1-sven",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-c1-sprechen-1-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Répondez aux quatre questions de Sven, puis posez-lui une question avec chacune de vos quatre cartes.",
+          "maxSeconds": 150
+        },
+        "written": null,
+        "checklist": [
+          "Je réponds aux quatre questions de Sven par une ou deux phrases.",
+          "Je pose une question avec chaque carte (quatre questions).",
+          "Je tutoie Sven (du) du début à la fin."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : quatre réponses adaptées et quatre questions justes avec les cartes",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : phrases reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : adapté au sujet, formules d’usage",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, temps du passé justes",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : claires et compréhensibles",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen",
+          "gram:registre-du-sie"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 1,
+        "maxPoints": 4
+      }
+    },
+    {
+      "id": "a2-c1-sprechen-2",
+      "kind": "mission",
+      "title": "Teil 2 · Über sich sprechen",
+      "estimatedMinutes": 5,
+      "lesson": {
+        "title": "Teil 2 · Über sich sprechen",
+        "description": "Écoutez l’examinatrice. Ensuite, enregistrez-vous : parlez de votre logement pendant une à deux minutes, à l’aide des quatre mots-clés, puis répondez à sa dernière question.\n\nVOTRE CARTE · WIE WOHNEN SIE?\nWohnung oder Haus? · Wie viele Zimmer? · Lieblingszimmer? · Nachbarn?",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "a2-c1-sprechen-2-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-c1-sprechen-2-karte",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Parlez de votre logement à l’aide des quatre mots-clés, puis répondez à la question de l’examinatrice : comment aimeriez-vous habiter un jour ?",
+          "maxSeconds": 180
+        },
+        "written": null,
+        "checklist": [
+          "Je parle des quatre mots-clés.",
+          "Je donne des détails ou un exemple (une pièce, un voisin, un souvenir).",
+          "Je relie mes phrases (und, aber, denn, weil).",
+          "Je réponds à la dernière question de l’examinatrice."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : les quatre mots-clés traités avec des détails, réponse à la question finale",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : phrases reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : adapté au sujet, formules d’usage",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, temps du passé justes",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : claires et compréhensibles",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 2,
+        "maxPoints": 8
+      }
+    },
+    {
+      "id": "a2-c1-sprechen-3",
+      "kind": "mission",
+      "title": "Teil 3 · Gemeinsam etwas planen",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Teil 3 · Gemeinsam etwas planen",
+        "description": "Votre amie Paula déménage samedi. Julia et vous voulez l’aider pendant deux heures. Écoutez Julia, votre interlocutrice. Ensuite, enregistrez-vous : regardez votre agenda, répondez à ses propositions, proposez une heure qui vous convient à tous les deux, puis dites ce que vous apportez.\n\nVOTRE AGENDA · SAMSTAG\n8.00–10.00 Uhr: Sport im Fitnessstudio\n10.00–12.00 Uhr: frei\n12.00–13.00 Uhr: Mittagessen bei Oma\n13.00–15.00 Uhr: frei\n15.00–17.00 Uhr: Deutschkurs\nab 18.00 Uhr: Kino mit Max",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "a2-c1-sprechen-3-julia",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-c1-sprechen-3-kalender",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Réagissez aux propositions de Julia en vous servant de votre agenda, proposez un moment où vous êtes libres tous les deux, puis dites ce que vous apportez pour Paula.",
+          "maxSeconds": 180
+        },
+        "written": null,
+        "checklist": [
+          "Je réponds à Julia avec mon agenda (je peux, je ne peux pas, pourquoi).",
+          "Je propose une heure où nous sommes libres tous les deux.",
+          "Je dis ce que j’apporte (à manger, à boire, des outils…).",
+          "Je conclus : nous sommes d’accord."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : réactions aux propositions, heure commune trouvée, ce que l’on apporte",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : phrases reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : adapté au sujet, formules d’usage",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, temps du passé justes",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : claires et compréhensibles",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen",
+          "gram:vor-seit-von-bis"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 3,
+        "maxPoints": 8
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "a2-c1-lesen-1-artikel",
+      "kind": "image",
+      "title": "Zeitungsartikel · Ein Garten für alle",
+      "alt": "Article de journal « Ein Garten für alle » : à Leipzig, des voisins ont transformé une cour grise en jardin partagé.",
+      "image": {
+        "layout": "article",
+        "kicker": "Leipzig",
+        "title": "Ein Garten für alle",
+        "paragraphs": [
+          "Früher war der Hof hinter dem Haus in der Kantstraße grau und leer. Heute wachsen dort Tomaten, Salat und Blumen. Die Idee hatte Sandra Vogel (34). „Ich wohne seit drei Jahren hier, aber ich habe meine Nachbarn kaum gekannt“, erzählt sie. Im letzten Frühling hat sie einen Zettel an die Haustür gehängt: Wer möchte mitmachen? Zwölf Nachbarn haben sich gemeldet.",
+          "Jetzt arbeiten sie jeden Samstagvormittag zusammen im Garten. Die Hausverwaltung hat die Erde und das Wasser bezahlt, die Pflanzen haben die Nachbarn selbst gekauft. Im August feiern alle zusammen ein Gartenfest. „Wir sind jetzt fast wie eine große Familie“, sagt Herbert Lang (71). „Und unsere Tomaten schmecken viel besser als die aus dem Supermarkt.“"
+        ],
+        "icon": "sprout"
+      }
+    },
+    {
+      "key": "a2-c1-lesen-2-wegweiser",
+      "kind": "image",
+      "title": "Wegweiser · Möbelhaus Wohnwelt",
+      "alt": "Panneau d’orientation d’un magasin de meubles sur cinq niveaux : bureau et restaurant au 3e, chambres au 2e, salon au 1er, information et service clients au rez-de-chaussée, tapis au sous-sol.",
+      "image": {
+        "layout": "table",
+        "icon": "signpost",
+        "title": "Wohnwelt · Wegweiser",
+        "columns": [
+          "Etage",
+          "Abteilungen"
+        ],
+        "rows": [
+          [
+            "3. Stock",
+            "Büro: Schreibtische, Bürostühle, Lampen für den Schreibtisch · Restaurant"
+          ],
+          [
+            "2. Stock",
+            "Schlafzimmer: Betten, Schränke · Kinderzimmer: Kinderbetten, Spielsachen"
+          ],
+          [
+            "1. Stock",
+            "Wohnzimmer: Sofas, Sessel, Regale, Fernsehtische"
+          ],
+          [
+            "Erdgeschoss",
+            "Information · Kundenservice: Umtausch und Reklamation · Lieferservice · Küchen"
+          ],
+          [
+            "Untergeschoss",
+            "Teppiche, Vorhänge, Spiegel · Kasse für Abholer"
+          ]
+        ],
+        "rowIcons": [
+          "briefcase",
+          "bed",
+          "sofa",
+          "info",
+          "shopping-cart"
+        ],
+        "size": 24
+      }
+    },
+    {
+      "key": "a2-c1-hoeren-1-hausverwaltung",
+      "kind": "audio",
+      "title": "Ansage 1 · Die Hausverwaltung",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Guten Tag, hier ist die Hausverwaltung Sommerfeld, Frau Kaiser. Am Dienstag kommt der Techniker und kontrolliert die Heizungen. Er kommt zwischen acht und zehn Uhr. Bitte seien Sie in dieser Zeit zu Hause, oder geben Sie Ihren Schlüssel bei einem Nachbarn ab. Vielen Dank!",
+          "name": "Frau Kaiser"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-hoeren-1-sbahn",
+      "kind": "audio",
+      "title": "Ansage 2 · Im Radio",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Eine Information für alle Fahrgäste: Am Wochenende fährt die S-Bahn-Linie drei nicht zwischen Hauptbahnhof und Flughafen, denn dort gibt es Bauarbeiten. Es fahren Busse. Sie fahren alle zehn Minuten vor dem Hauptbahnhof ab."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-hoeren-1-bewerbung",
+      "kind": "audio",
+      "title": "Ansage 3 · Eine Firma ruft an",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Guten Tag, Frau Ilić, hier spricht Herr Brandner von der Firma Lindhoff. Vielen Dank für Ihre Bewerbung. Wir möchten Sie gern kennenlernen. Können Sie am Donnerstag um vierzehn Uhr zu einem Vorstellungsgespräch kommen? Bitte bringen Sie Ihre Zeugnisse mit. Ihren Lebenslauf haben wir schon. Rufen Sie mich bitte bis Mittwoch zurück.",
+          "name": "Herr Brandner"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-hoeren-1-jobmesse",
+      "kind": "audio",
+      "title": "Ansage 4 · Veranstaltungstipp",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Unser Tipp für Samstag: In der Stadthalle ist die große Jobmesse. Über achtzig Firmen aus der Region suchen dort neue Mitarbeiter und Auszubildende. Die Messe ist von zehn bis sechzehn Uhr geöffnet, und der Eintritt ist frei."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-hoeren-1-besprechung",
+      "kind": "audio",
+      "title": "Ansage 5 · Nachricht von einer Kollegin",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Hallo Stefan, hier ist Marie. Die Besprechung morgen ist nicht um neun, sondern erst um elf Uhr. Und sie ist nicht in Raum zwei, sondern im Büro von Herrn Kühn, im dritten Stock. Kannst du bitte die Präsentation mitbringen? Danke!",
+          "name": "Marie"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-hoeren-2-putzplan",
+      "kind": "audio",
+      "title": "Gespräch · Der Putzplan in der WG",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Lena, wir müssen den Putzplan für diese Woche machen. Mira ist bis Mittwoch nicht da, oder?",
+          "name": "Jakob"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Genau, sie ist bei ihren Eltern. Dann kann sie am Wochenende einkaufen. Das macht sie sowieso gern.",
+          "name": "Lena"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Okay, Mira kauft ein. Und Tom? Letzte Woche hat er das Bad geputzt.",
+          "name": "Jakob"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Dann macht Tom diese Woche die Küche. Das Bad putze ich.",
+          "name": "Lena"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Gut. Und Selin? Sie hat im Moment so viele Prüfungen.",
+          "name": "Jakob"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Ja, Selin bringt nur den Müll weg. Das geht schnell.",
+          "name": "Lena"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Und was mache ich?",
+          "name": "Jakob"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Du putzt den Flur. Und gieß bitte auch die Blumen auf dem Balkon, die brauchen viel Wasser!",
+          "name": "Lena"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Na gut. Aber nächste Woche mache ich nicht wieder den Flur!",
+          "name": "Jakob"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-hoeren-3-kantine",
+      "kind": "audio",
+      "title": "Gespräch 1 · In der Kantine",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Nimmst du auch die Gemüsesuppe?",
+          "name": "Kollege"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Nein, heute nicht. Die Suppe ist mir zu scharf. Ich nehme den Salat mit Hähnchen. Und du?",
+          "name": "Kollegin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Ich nehme die Nudeln mit Tomatensoße.",
+          "name": "Kollege"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-hoeren-3-miete",
+      "kind": "audio",
+      "title": "Gespräch 2 · Eine Wohnung besichtigen",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Wie hoch ist die Miete für die Wohnung?",
+          "name": "Interessentin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Die Wohnung kostet sechshundertfünfzig Euro kalt.",
+          "name": "Vermieter"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Und mit Nebenkosten?",
+          "name": "Interessentin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Mit Nebenkosten sind es siebenhundertachtzig Euro im Monat. Dazu kommen zwei Monatsmieten Kaution.",
+          "name": "Vermieter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-hoeren-3-verspaetung",
+      "kind": "audio",
+      "title": "Gespräch 3 · Wo ist Herr Yilmaz?",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Wo ist eigentlich Herr Yilmaz? Die Besprechung beginnt gleich.",
+          "name": "Frau Hofmann"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Er hat gerade angerufen. Er ist nicht krank, keine Sorge. Aber sein Zug ist ausgefallen, und jetzt wartet er auf den nächsten. Er kommt in zwanzig Minuten.",
+          "name": "Herr Wagner"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-hoeren-3-waschmaschine",
+      "kind": "audio",
+      "title": "Gespräch 4 · Die Waschmaschine ist kaputt",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Guten Tag, meine Waschmaschine funktioniert nicht mehr. Können Sie heute noch kommen?",
+          "name": "Kundin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Heute geht es leider nicht. Und morgen Vormittag haben wir auch keine Zeit. Aber morgen Nachmittag, so um drei Uhr, das geht.",
+          "name": "Techniker"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Morgen um drei? Ja, das passt.",
+          "name": "Kundin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-hoeren-3-paket",
+      "kind": "audio",
+      "title": "Gespräch 5 · Die neue Nachbarin",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Entschuldigung, ich bin Ihre neue Nachbarin aus dem zweiten Stock. Ich bekomme morgen ein Paket, aber ich bin nicht zu Hause. Können Sie es vielleicht für mich annehmen?",
+          "name": "Nachbarin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Ja, natürlich, kein Problem. Ich bin morgen den ganzen Tag da.",
+          "name": "Nachbar"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau3",
+          "text": "Super, vielen Dank! Dann lade ich Sie bald mal zum Kaffee ein.",
+          "name": "Nachbarin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-hoeren-4-interview",
+      "kind": "audio",
+      "title": "Interview · Menschen in unserer Stadt",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Willkommen bei „Menschen in unserer Stadt“. Heute ist Amira Haddad bei uns. Frau Haddad, Sie sind Tischlerin. Seit wann machen Sie diesen Beruf?",
+          "name": "Moderator"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau2",
+          "text": "Seit vier Jahren. Ich bin vor neun Jahren aus Syrien nach Deutschland gekommen. Zuerst habe ich zwei Jahre Deutsch gelernt. Dann habe ich hier eine Ausbildung als Tischlerin gemacht, drei Jahre lang.",
+          "name": "Amira Haddad"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecher",
+          "text": "Warum gerade Tischlerin?",
+          "name": "Moderator"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau2",
+          "text": "Schon als Kind habe ich gern mit Holz gearbeitet. Mein Vater hatte eine kleine Werkstatt, und ich habe ihm oft geholfen.",
+          "name": "Amira Haddad"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecher",
+          "text": "Gibt es viele Frauen in Ihrem Beruf?",
+          "name": "Moderator"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau2",
+          "text": "Nein, leider nicht. In meinem Betrieb arbeiten zwölf Leute, aber nur zwei Frauen. Am Anfang war das nicht leicht. Aber jetzt sind meine Kollegen fast wie Freunde.",
+          "name": "Amira Haddad"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und was sind Ihre Pläne?",
+          "name": "Moderator"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich möchte gern Meisterin werden, das ist die nächste Prüfung in meinem Beruf. Dann kann ich später selbst junge Leute ausbilden. Ich beginne nächstes Jahr, am Abend und am Wochenende.",
+          "name": "Amira Haddad"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-sprechen-1-sven",
+      "kind": "audio",
+      "title": "Fragen zur Person · les questions de Sven",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil eins. Ihr Gesprächspartner heißt Sven. Er stellt Ihnen vier Fragen. Antworten Sie bitte.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "mann3",
+          "text": "Wo arbeitest du?",
+          "name": "Sven"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann3",
+          "text": "Wie lange lernst du schon Deutsch?",
+          "name": "Sven"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann3",
+          "text": "Was kochst du gern?",
+          "name": "Sven"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann3",
+          "text": "Hast du Geschwister?",
+          "name": "Sven"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Danke. Jetzt fragen Sie Sven. Ihre Karten sind: Wohnort, Beruf, Sprachen und Wochenende.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-sprechen-1-karten",
+      "kind": "image",
+      "title": "Karten · Fragen zur Person",
+      "alt": "Quatre cartes « Fragen zur Person » : Wohnort, Beruf, Sprachen, Wochenende.",
+      "image": {
+        "layout": "cards",
+        "size": 30,
+        "cards": [
+          {
+            "icon": "house",
+            "title": "Fragen zur Person",
+            "lines": [
+              {
+                "text": "Wohnort?"
+              }
+            ]
+          },
+          {
+            "icon": "briefcase",
+            "title": "Fragen zur Person",
+            "lines": [
+              {
+                "text": "Beruf?"
+              }
+            ]
+          },
+          {
+            "icon": "languages",
+            "title": "Fragen zur Person",
+            "lines": [
+              {
+                "text": "Sprachen?"
+              }
+            ]
+          },
+          {
+            "icon": "calendar-days",
+            "title": "Fragen zur Person",
+            "lines": [
+              {
+                "text": "Wochenende?"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "a2-c1-sprechen-2-pruefung",
+      "kind": "audio",
+      "title": "Über sich sprechen · consigne de l’examinatrice",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil zwei. Ihre Karte hat das Thema: Wie wohnen Sie? Erzählen Sie bitte etwas über Ihre Wohnung oder Ihr Haus.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Sprechen Sie über diese Punkte: Wohnung oder Haus? Wie viele Zimmer? Ihr Lieblingszimmer? Und Ihre Nachbarn?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Am Ende habe ich noch eine Frage: Wie möchten Sie später einmal wohnen?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-sprechen-2-karte",
+      "kind": "image",
+      "title": "Karte · Wie wohnen Sie?",
+      "alt": "Carte « Wie wohnen Sie? » avec quatre mots-clés : appartement ou maison, nombre de pièces, pièce préférée, voisins.",
+      "image": {
+        "layout": "document",
+        "icon": "house",
+        "title": "Wie wohnen Sie?",
+        "lines": [
+          {
+            "text": "Wohnung oder Haus?"
+          },
+          {
+            "text": "Wie viele Zimmer?"
+          },
+          {
+            "text": "Lieblingszimmer?"
+          },
+          {
+            "text": "Nachbarn?"
+          }
+        ],
+        "size": 34,
+        "center": true
+      }
+    },
+    {
+      "key": "a2-c1-sprechen-3-julia",
+      "kind": "audio",
+      "title": "Gemeinsam etwas planen · les propositions de Julia",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil drei. Ihre Freundin Paula zieht am Samstag um. Sie und Julia möchten ihr zwei Stunden helfen. Finden Sie eine Zeit.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "frau",
+          "text": "Hallo! Paula zieht ja am Samstag um. Wann hast du Zeit? Ich muss am Vormittag bis elf Uhr arbeiten.",
+          "name": "Julia"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau",
+          "text": "Von elf bis vier Uhr habe ich Zeit. Danach muss ich meinen Sohn vom Fußball abholen. Geht es bei dir um elf?",
+          "name": "Julia"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau",
+          "text": "Und was bringen wir mit? Paula hat bestimmt keine Zeit zum Kochen. Was meinst du?",
+          "name": "Julia"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c1-sprechen-3-kalender",
+      "kind": "image",
+      "title": "Ihr Kalender · Samstag",
+      "alt": "Votre agenda de samedi : sport de 8 h à 10 h, libre de 10 h à 12 h, déjeuner chez la grand-mère de 12 h à 13 h, libre de 13 h à 15 h, cours d’allemand de 15 h à 17 h, cinéma avec Max à partir de 18 h.",
+      "image": {
+        "layout": "table",
+        "icon": "calendar-days",
+        "title": "Samstag",
+        "subtitle": "Mein Kalender",
+        "columns": [
+          "Zeit",
+          "Termin"
+        ],
+        "rows": [
+          [
+            "8.00–10.00 Uhr",
+            "Sport im Fitnessstudio"
+          ],
+          [
+            "10.00–12.00 Uhr",
+            "–"
+          ],
+          [
+            "12.00–13.00 Uhr",
+            "Mittagessen bei Oma"
+          ],
+          [
+            "13.00–15.00 Uhr",
+            "–"
+          ],
+          [
+            "15.00–17.00 Uhr",
+            "Deutschkurs"
+          ],
+          [
+            "ab 18.00 Uhr",
+            "Kino mit Max"
+          ]
+        ],
+        "size": 28
+      }
+    }
+  ]
+}

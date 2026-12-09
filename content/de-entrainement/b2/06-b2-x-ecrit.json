@@ -1,0 +1,821 @@
+{
+  "id": "b2-x-ecrit",
+  "title": "Schreiben · Production écrite",
+  "objective": "Écrire au niveau B2 un texte structuré de 150 à 250 mots : contribution argumentée à une discussion (forum, prise de position, courrier des lecteurs) ou lettre formelle (réclamation, candidature, médiation), dans le registre adapté.",
+  "prerequisites": [],
+  "audioProfile": "b2-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/b2/ecrit.mjs",
+  "practice": {
+    "skill": "ecrit"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b2-x-ecrit-01",
+      "kind": "mission",
+      "title": "Forumsbeitrag: Vier-Tage-Woche für alle?",
+      "estimatedMinutes": 30,
+      "lesson": {
+        "title": "Forumsbeitrag: Vier-Tage-Woche für alle?",
+        "description": "SITUATION\n[fr?] La situation\nAuf dem Onlineportal eines Wirtschaftsmagazins wird diskutiert, ob die Vier-Tage-Woche bei vollem Lohn für alle Beschäftigten eingeführt werden sollte. Sie möchten sich mit einem eigenen Beitrag an der Diskussion beteiligen. [fr?] Sur le site d’un magazine économique, on débat de la semaine de quatre jours à salaire égal pour tous les salariés. Vous voulez participer à la discussion.\n\nDIE BEITRÄGE\n[fr?] Les contributions\n„Vier-Tage-Woche bei vollem Lohn – ein Modell für alle?“\nSandra_HB: Seit unser Betrieb die Vier-Tage-Woche eingeführt hat, sind wir weniger gestresst und seltener krank. Die Arbeit schaffen wir trotzdem, weil wir konzentrierter arbeiten und überflüssige Besprechungen gestrichen haben.\nKai_Backstube: In meiner Bäckerei funktioniert das nicht. Die Kundschaft will auch freitags frische Brötchen. Ich müsste zusätzliche Leute einstellen, aber Fachkräfte findet man ohnehin kaum.\n\nIHR BEITRAG\n[fr?] Votre contribution\n• Gehen Sie auf die Beiträge von Sandra und Kai ein. [fr?] Réagissez aux contributions de Sandra et de Kai.\n• Erläutern Sie Vorteile für die Beschäftigten und mögliche Folgen für die Betriebe. [fr?] Exposez les avantages pour les salariés et les conséquences possibles pour les entreprises.\n• Nennen Sie ein Beispiel aus Ihrem Berufsleben oder aus Ihrem Herkunftsland. [fr?] Donnez un exemple tiré de votre vie professionnelle ou de votre pays d’origine.\n• Nehmen Sie Stellung und schließen Sie mit einem Fazit. [fr?] Prenez position et concluez.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Sandra hat sicher recht, wenn sie schreibt, dass …\n• Kais Einwand kann ich gut nachvollziehen, allerdings …\n• Auch wenn die Vier-Tage-Woche viele Vorteile hat, darf man nicht vergessen, dass …\n• Selbst wenn nicht jede Branche mitmachen kann, …\n• In meinem Herkunftsland ist es üblich, dass …\n• Alles in allem bin ich der Meinung, dass …\n\nSO GEHEN SIE VOR\n[fr?] Démarche\n1. Planen (5 Minuten): Sammeln Sie Ihre Argumente und Beispiele und legen Sie die Reihenfolge fest. [fr?] Planifier (5 minutes) : rassemblez arguments et exemples, puis fixez l’ordre.\n2. Schreiben (20 Minuten): Gliedern Sie Ihren Text in Absätze und verbinden Sie die Gedanken mit Konnektoren. [fr?] Écrire (20 minutes) : faites des paragraphes et reliez les idées par des connecteurs.\n3. Prüfen (5 Minuten): Lesen Sie Ihren Text mit der Checkliste. Achten Sie auf Verbstellung, Endungen und Kommas. [fr?] Vérifier (5 minutes) : relisez avec la liste ; attention à la place du verbe, aux terminaisons et aux virgules.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-ecrit-01-forum",
+          "caption": "Das Leserforum",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie einen Forumsbeitrag (150 bis 250 Wörter). Gehen Sie auf die Beiträge von Sandra und Kai ein, erläutern Sie Vor- und Nachteile der Vier-Tage-Woche, nennen Sie ein Beispiel und nehmen Sie begründet Stellung. [fr?] Écrivez une contribution (150 à 250 mots) : réagissez aux deux messages, exposez le pour et le contre, donnez un exemple et prenez position en la justifiant.",
+          "maxChars": 2400,
+          "minWords": 150
+        },
+        "checklist": [
+          "Einleitung: Thema und meine Position [fr?] Introduction : le sujet et ma position",
+          "Bezug auf Sandra und auf Kai [fr?] Référence à Sandra et à Kai",
+          "Vor- und Nachteile mit einem Beispiel [fr?] Avantages, inconvénients et un exemple",
+          "Einräumen: auch wenn, selbst wenn, zwar … aber [fr?] Concéder : auch wenn, selbst wenn, zwar … aber",
+          "Fazit, Absätze, 150 bis 250 Wörter [fr?] Conclusion, paragraphes, 150 à 250 mots"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: Bezug auf beide Beiträge, Vor- und Nachteile, Beispiel, begründete Stellungnahme [fr?] Tâche : réaction aux deux avis, pour et contre, exemple, position argumentée",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeitswelt",
+          "gram:konzessiv-auch-wenn"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b2-x-ecrit-02",
+      "kind": "mission",
+      "title": "Beschwerde: eine fehlerhafte Nebenkostenabrechnung",
+      "estimatedMinutes": 30,
+      "lesson": {
+        "title": "Beschwerde: eine fehlerhafte Nebenkostenabrechnung",
+        "description": "SITUATION\n[fr?] La situation\nSie wohnen seit zwei Jahren in einer 62 Quadratmeter großen Mietwohnung in der Ahornstraße 9. Zum Haus gehört kein Garten, nur ein gepflasterter Hof. Die Hausverwaltung Seidel hat Ihnen die Nebenkostenabrechnung für das vergangene Jahr geschickt: Sie sollen 486 Euro nachzahlen. Beim Lesen fallen Ihnen zwei Fehler auf. [fr?] Vous habitez depuis deux ans un appartement de 62 m², Ahornstraße 9 ; l’immeuble n’a pas de jardin, seulement une cour pavée. Le gestionnaire vous a envoyé le décompte des charges de l’an dernier : vous devez payer 486 euros de plus. Vous remarquez deux erreurs.\n\nDIE ABRECHNUNG\n[fr?] Le décompte des charges\nHausverwaltung Seidel · Nebenkostenabrechnung, 1. Januar bis 31. Dezember · Ahornstraße 9, 2. Stock links\nWohnfläche: 82 m² · Heizung und Warmwasser: 1.140,00 € · Wasser und Abwasser: 328,00 € · Müllabfuhr: 168,00 € · Gartenpflege: 214,00 € · Hausreinigung: 196,00 €\nSumme: 2.046,00 € · Vorauszahlungen: 1.560,00 € · Nachzahlung: 486,00 €, zahlbar bis zum 31. Januar\n\nIHR SCHREIBEN\n[fr?] Votre lettre\n• Beziehen Sie sich auf die Abrechnung und nennen Sie Ihre Wohnung. [fr?] Faites référence au décompte et précisez votre logement.\n• Beschreiben Sie die beiden Fehler genau. [fr?] Décrivez précisément les deux erreurs.\n• Erklären Sie, warum Sie den Betrag vorerst nicht überweisen. [fr?] Expliquez pourquoi vous ne virez pas la somme pour l’instant.\n• Fordern Sie eine korrigierte Abrechnung und Einsicht in die Belege. [fr?] Demandez un décompte corrigé et l’accès aux justificatifs.\n• Setzen Sie eine angemessene Frist. [fr?] Fixez un délai raisonnable.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Betreff: Nebenkostenabrechnung für die Wohnung Ahornstraße 9, 2. Stock links\n• Sehr geehrte Frau Lorenz,\n• bei der Prüfung der Abrechnung sind mir zwei Fehler aufgefallen.\n• Laut Mietvertrag beträgt die Wohnfläche lediglich 62 Quadratmeter.\n• Aufgrund dieser Fehler werde ich den Betrag zunächst nicht überweisen.\n• Ich bitte Sie daher, mir bis zum … eine korrigierte Abrechnung zuzusenden.\n• Mit freundlichen Grüßen\n\nSO GEHEN SIE VOR\n[fr?] Démarche\n1. Planen (5 Minuten): Sammeln Sie Ihre Argumente und Beispiele und legen Sie die Reihenfolge fest. [fr?] Planifier (5 minutes) : rassemblez arguments et exemples, puis fixez l’ordre.\n2. Schreiben (20 Minuten): Gliedern Sie Ihren Text in Absätze und verbinden Sie die Gedanken mit Konnektoren. [fr?] Écrire (20 minutes) : faites des paragraphes et reliez les idées par des connecteurs.\n3. Prüfen (5 Minuten): Lesen Sie Ihren Text mit der Checkliste. Achten Sie auf Verbstellung, Endungen und Kommas. [fr?] Vérifier (5 minutes) : relisez avec la liste ; attention à la place du verbe, aux terminaisons et aux virgules.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-ecrit-02-abrechnung",
+          "caption": "Die Nebenkostenabrechnung",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie an Frau Lorenz von der Hausverwaltung Seidel (150 bis 250 Wörter). Beschreiben Sie die beiden Fehler, erklären Sie Ihr Vorgehen, fordern Sie eine korrigierte Abrechnung sowie Einsicht in die Belege und setzen Sie eine Frist. Schreiben Sie sachlich und formell. [fr?] Écrivez à Mme Lorenz (150 à 250 mots) : les deux erreurs, ce que vous faites, votre demande (décompte corrigé, justificatifs) et un délai, sur un ton objectif et formel.",
+          "maxChars": 2400,
+          "minWords": 150
+        },
+        "checklist": [
+          "Betreff, formelle Anrede, Bezug auf die Abrechnung [fr?] Objet, formule d’appel, référence au décompte",
+          "Beide Fehler genau beschrieben [fr?] Les deux erreurs décrites précisément",
+          "Forderung: korrigierte Abrechnung, Belege, Frist [fr?] Demande : décompte corrigé, justificatifs, délai",
+          "Sachlicher Ton: aufgrund, laut, wegen [fr?] Ton objectif : aufgrund, laut, wegen",
+          "Grußformel, 150 bis 250 Wörter [fr?] Formule finale, 150 à 250 mots"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: Bezug, beide Fehler, Forderung mit Frist, sachlich-formelles Register [fr?] Tâche : référence, deux erreurs, demande avec délai, registre formel et objectif",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "gram:genitivpraepositionen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-ecrit-03",
+      "kind": "mission",
+      "title": "Forumsbeitrag: Handyverbot an der Schule?",
+      "estimatedMinutes": 30,
+      "lesson": {
+        "title": "Forumsbeitrag: Handyverbot an der Schule?",
+        "description": "SITUATION\n[fr?] La situation\nDie Schulkonferenz eines Gymnasiums berät, ob Smartphones auf dem ganzen Schulgelände verboten werden sollen, auch in den Pausen. Ihre Tochter besucht die achte Klasse dieser Schule. Auf der Elternplattform möchten Sie sich an der Diskussion beteiligen. [fr?] Le conseil d’établissement d’un lycée examine l’interdiction des smartphones dans toute l’école, y compris aux récréations. Votre fille est en quatrième dans cet établissement. Vous voulez participer à la discussion sur la plateforme des parents.\n\nDIE BEITRÄGE\n[fr?] Les contributions\n„Handyverbot auf dem ganzen Schulgelände?“\nM. Albers, Lehrer: In den Pausen starren viele nur noch auf ihr Handy, statt miteinander zu reden oder sich zu bewegen. Seit eine Nachbarschule ein Verbot eingeführt hat, gibt es dort deutlich weniger Streit in Chatgruppen.\nLeonie, 10. Klasse: Ein Verbot ist keine Lösung. Wir sollten lernen, vernünftig mit dem Handy umzugehen, und das lernt man nicht, wenn es den ganzen Tag im Schließfach liegt. Außerdem müssen manche nach der Schule ihre Eltern erreichen.\n\nIHR BEITRAG\n[fr?] Votre contribution\n• Gehen Sie auf die Beiträge von Herrn Albers und Leonie ein. [fr?] Réagissez aux contributions de M. Albers et de Leonie.\n• Wägen Sie Vor- und Nachteile eines Verbots ab. [fr?] Pesez le pour et le contre d’une interdiction.\n• Schildern Sie Erfahrungen aus Ihrer Familie oder aus der Schulzeit in Ihrem Herkunftsland. [fr?] Racontez des expériences de votre famille ou de votre scolarité dans votre pays.\n• Machen Sie einen Kompromissvorschlag und ziehen Sie ein Fazit. [fr?] Proposez un compromis et concluez.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Ich habe die Diskussion mit großem Interesse verfolgt.\n• Herr Albers spricht ein wichtiges Problem an: …\n• Leonies Argument, dass …, überzeugt mich nur teilweise.\n• Je mehr Zeit Kinder am Bildschirm verbringen, desto weniger bewegen sie sich.\n• Als Kompromiss schlage ich vor, dass …\n• Abschließend möchte ich betonen, dass …\n\nSO GEHEN SIE VOR\n[fr?] Démarche\n1. Planen (5 Minuten): Sammeln Sie Ihre Argumente und Beispiele und legen Sie die Reihenfolge fest. [fr?] Planifier (5 minutes) : rassemblez arguments et exemples, puis fixez l’ordre.\n2. Schreiben (20 Minuten): Gliedern Sie Ihren Text in Absätze und verbinden Sie die Gedanken mit Konnektoren. [fr?] Écrire (20 minutes) : faites des paragraphes et reliez les idées par des connecteurs.\n3. Prüfen (5 Minuten): Lesen Sie Ihren Text mit der Checkliste. Achten Sie auf Verbstellung, Endungen und Kommas. [fr?] Vérifier (5 minutes) : relisez avec la liste ; attention à la place du verbe, aux terminaisons et aux virgules.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-ecrit-03-forum",
+          "caption": "Das Forum der Elternplattform",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie einen Forumsbeitrag (150 bis 250 Wörter). Gehen Sie auf die beiden Beiträge ein, wägen Sie Vor- und Nachteile eines Handyverbots ab, berichten Sie von Ihren Erfahrungen und schlagen Sie einen Kompromiss vor. [fr?] Écrivez une contribution (150 à 250 mots) : réaction aux deux messages, pour et contre, vos expériences et une proposition de compromis.",
+          "maxChars": 2400,
+          "minWords": 150
+        },
+        "checklist": [
+          "Bezug auf Herrn Albers und auf Leonie [fr?] Référence à M. Albers et à Leonie",
+          "Argumente dafür und dagegen, sinnvoll geordnet [fr?] Arguments pour et contre, dans un ordre logique",
+          "Ein eigenes Beispiel [fr?] Un exemple personnel",
+          "Mindestens ein Satz mit je … desto oder umso [fr?] Au moins une phrase avec je … desto ou umso",
+          "Kompromissvorschlag und Fazit [fr?] Proposition de compromis et conclusion"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: Bezug auf beide Beiträge, Abwägung, Erfahrung, Kompromissvorschlag [fr?] Tâche : réaction aux deux avis, pour et contre, expérience, compromis",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:bildung",
+          "gram:je-desto-umso"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-ecrit-04",
+      "kind": "mission",
+      "title": "Stellungnahme: Straßenlaternen nachts ausschalten?",
+      "estimatedMinutes": 30,
+      "lesson": {
+        "title": "Stellungnahme: Straßenlaternen nachts ausschalten?",
+        "description": "SITUATION\n[fr?] La situation\nIhre Gemeinde muss Energie und Geld sparen. Der Gemeinderat schlägt deshalb vor, die Straßenbeleuchtung in den Wohngebieten nachts für vier Stunden auszuschalten. Auf dem Beteiligungsportal der Gemeinde können Bürgerinnen und Bürger dazu Stellung nehmen. [fr?] Votre commune doit économiser de l’énergie et de l’argent. Le conseil municipal propose donc d’éteindre l’éclairage public des quartiers résidentiels quatre heures par nuit. Les habitants peuvent donner leur avis sur le portail participatif de la commune.\n\nDIE MITTEILUNG\n[fr?] L’avis de la commune\nNachtabschaltung der Straßenbeleuchtung · Mitteilung des Gemeinderats\nGeplant: Licht aus von 1 bis 5 Uhr in allen Wohngebieten, ab dem 1. März.\nAusnahmen: Hauptstraßen, Kreuzungen und der Bahnhof.\nErwartete Einsparung: etwa 40.000 Euro und 120 Tonnen Kohlendioxid pro Jahr.\nIhre Meinung ist gefragt: Stellungnahmen bis zum 31. Januar über das Beteiligungsportal.\n\nIHRE STELLUNGNAHME\n[fr?] Votre prise de position\n• Sagen Sie, wer Sie sind und warum Sie das Vorhaben betrifft. [fr?] Dites qui vous êtes et en quoi le projet vous concerne.\n• Erläutern Sie die möglichen Vorteile für die Umwelt und die Gemeindekasse. [fr?] Exposez les avantages possibles pour l’environnement et le budget communal.\n• Gehen Sie auf mögliche Probleme ein, zum Beispiel die Sicherheit auf dem Heimweg. [fr?] Abordez les problèmes possibles, par exemple la sécurité sur le chemin du retour.\n• Nehmen Sie Stellung und machen Sie einen konkreten Vorschlag. [fr?] Prenez position et faites une proposition concrète.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Zu dem geplanten Vorhaben möchte ich wie folgt Stellung nehmen.\n• Als Anwohnerin, die oft spät von der Arbeit kommt, bin ich direkt davon betroffen.\n• Die Einsparungen sind nicht zu unterschätzen.\n• Allerdings lässt sich nicht ausschließen, dass …\n• Eine denkbare Alternative wären Leuchten mit Bewegungsmeldern.\n• Ich würde es begrüßen, wenn der Gemeinderat …\n\nSO GEHEN SIE VOR\n[fr?] Démarche\n1. Planen (5 Minuten): Sammeln Sie Ihre Argumente und Beispiele und legen Sie die Reihenfolge fest. [fr?] Planifier (5 minutes) : rassemblez arguments et exemples, puis fixez l’ordre.\n2. Schreiben (20 Minuten): Gliedern Sie Ihren Text in Absätze und verbinden Sie die Gedanken mit Konnektoren. [fr?] Écrire (20 minutes) : faites des paragraphes et reliez les idées par des connecteurs.\n3. Prüfen (5 Minuten): Lesen Sie Ihren Text mit der Checkliste. Achten Sie auf Verbstellung, Endungen und Kommas. [fr?] Vérifier (5 minutes) : relisez avec la liste ; attention à la place du verbe, aux terminaisons et aux virgules.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-ecrit-04-mitteilung",
+          "caption": "Die Mitteilung des Gemeinderats",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie Ihre Stellungnahme für das Beteiligungsportal (150 bis 250 Wörter). Stellen Sie sich kurz vor, wägen Sie Vorteile und Probleme der Nachtabschaltung ab, nehmen Sie Stellung und machen Sie einen konkreten Vorschlag. [fr?] Rédigez votre prise de position (150 à 250 mots) : présentez-vous, pesez avantages et problèmes, donnez votre avis et faites une proposition concrète.",
+          "maxChars": 2400,
+          "minWords": 150
+        },
+        "checklist": [
+          "Wer bin ich, und warum betrifft mich das Vorhaben? [fr?] Qui suis-je et en quoi le projet me concerne-t-il ?",
+          "Vorteile und Probleme abgewogen [fr?] Avantages et problèmes mis en balance",
+          "Ein konkreter Vorschlag [fr?] Une proposition concrète",
+          "Passiversatz: lässt sich …, ist … zu …, -bar [fr?] Équivalents du passif : lässt sich …, ist … zu …, -bar",
+          "Sachlicher Stil, 150 bis 250 Wörter [fr?] Style objectif, 150 à 250 mots"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: Betroffenheit, Vorteile und Probleme, begründete Stellungnahme, konkreter Vorschlag [fr?] Tâche : en quoi je suis concerné, pour et contre, avis justifié, proposition",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt",
+          "gram:passiversatz"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-ecrit-05",
+      "kind": "mission",
+      "title": "Leserbrief: Werbeverbot für Süßigkeiten?",
+      "estimatedMinutes": 30,
+      "lesson": {
+        "title": "Leserbrief: Werbeverbot für Süßigkeiten?",
+        "description": "SITUATION\n[fr?] La situation\nIn einer Familienzeitschrift haben Sie einen Artikel über Werbung für Süßigkeiten gelesen. Sie möchten der Redaktion einen Leserbrief schreiben. [fr?] Dans un magazine familial, vous avez lu un article sur la publicité pour les sucreries. Vous voulez écrire au courrier des lecteurs.\n\nDER ARTIKEL\n[fr?] L’article\nKinderärzte fordern Werbeverbot für Süßigkeiten\nWerbung für stark zuckerhaltige Lebensmittel soll im Fernsehen und im Internet nicht mehr zu Zeiten laufen, in denen viele Kinder zuschauen. Die Hersteller lehnen den Vorschlag ab.\nNach Angaben eines Verbands von Kinderärzten sieht ein Kind im Grundschulalter jeden Tag mehr als zehn Werbespots für Süßwaren, Limonaden oder Fast Food. „Kinder können Werbung noch nicht kritisch einschätzen“, erklärt die Kinderärztin Miriam Kessler. „Ein Verbot würde Eltern helfen, gesunde Gewohnheiten durchzusetzen.“\nEin Sprecher der Lebensmittelhersteller hält dagegen: Für die Ernährung seien in erster Linie die Eltern verantwortlich. Ein Verbot gefährde außerdem Arbeitsplätze in der Werbebranche.\n\nIHR LESERBRIEF\n[fr?] Votre lettre de lecteur\n• Beziehen Sie sich auf den Artikel. [fr?] Faites référence à l’article.\n• Geben Sie die beiden Positionen kurz wieder. [fr?] Résumez brièvement les deux positions.\n• Nehmen Sie Stellung: Ist ein Verbot sinnvoll? Begründen Sie Ihre Meinung. [fr?] Prenez position : une interdiction est-elle utile ? Justifiez.\n• Berichten Sie von eigenen Beobachtungen, zum Beispiel aus Ihrem Herkunftsland. [fr?] Rapportez vos observations, par exemple dans votre pays d’origine.\n• Nennen Sie weitere Maßnahmen, die Kindern helfen könnten. [fr?] Proposez d’autres mesures qui pourraient aider les enfants.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Sehr geehrte Damen und Herren,\n• mit großem Interesse habe ich Ihren Artikel über … gelesen.\n• Die Ärzte fordern, Werbung für Süßigkeiten im Kinderprogramm zu verbieten.\n• Die Hersteller argumentieren, für die Ernährung seien vor allem die Eltern verantwortlich.\n• Diesem Argument kann ich mich nur bedingt anschließen, denn …\n• Mit freundlichen Grüßen\n\nSO GEHEN SIE VOR\n[fr?] Démarche\n1. Planen (5 Minuten): Sammeln Sie Ihre Argumente und Beispiele und legen Sie die Reihenfolge fest. [fr?] Planifier (5 minutes) : rassemblez arguments et exemples, puis fixez l’ordre.\n2. Schreiben (20 Minuten): Gliedern Sie Ihren Text in Absätze und verbinden Sie die Gedanken mit Konnektoren. [fr?] Écrire (20 minutes) : faites des paragraphes et reliez les idées par des connecteurs.\n3. Prüfen (5 Minuten): Lesen Sie Ihren Text mit der Checkliste. Achten Sie auf Verbstellung, Endungen und Kommas. [fr?] Vérifier (5 minutes) : relisez avec la liste ; attention à la place du verbe, aux terminaisons et aux virgules.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-ecrit-05-artikel",
+          "caption": "Der Artikel",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie einen Leserbrief an die Redaktion (150 bis 250 Wörter). Geben Sie die beiden Positionen aus dem Artikel wieder, nehmen Sie begründet Stellung, berichten Sie von eigenen Beobachtungen und schlagen Sie weitere Maßnahmen vor. [fr?] Écrivez une lettre de lecteur (150 à 250 mots) : les deux positions de l’article, votre avis justifié, vos observations et d’autres mesures.",
+          "maxChars": 2400,
+          "minWords": 150
+        },
+        "checklist": [
+          "Anrede und Bezug auf den Artikel [fr?] Formule d’appel et référence à l’article",
+          "Beide Positionen wiedergegeben, auch im Konjunktiv I [fr?] Les deux positions rapportées, aussi au subjonctif I",
+          "Meine Meinung mit Gründen und einer Beobachtung [fr?] Mon avis avec des raisons et une observation",
+          "Weitere Maßnahmen vorgeschlagen [fr?] D’autres mesures proposées",
+          "Grußformel, 150 bis 250 Wörter [fr?] Formule finale, 150 à 250 mots"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: Bezug, Wiedergabe beider Positionen, begründete Meinung, Beobachtung, Vorschläge [fr?] Tâche : référence, les deux positions, avis justifié, observation, propositions",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wirtschaft",
+          "gram:konjunktiv1-redewiedergabe"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-ecrit-06",
+      "kind": "mission",
+      "title": "Bewerbung: ein Stipendium für einen Auslandsaufenthalt",
+      "estimatedMinutes": 30,
+      "lesson": {
+        "title": "Bewerbung: ein Stipendium für einen Auslandsaufenthalt",
+        "description": "SITUATION\n[fr?] La situation\nSie studieren oder machen eine Ausbildung und möchten einige Monate im Ausland verbringen. Die Margarethe-Vollmer-Stiftung vergibt Stipendien für Auslandsaufenthalte. Sie bewerben sich mit einem Motivationsschreiben. [fr?] Vous faites des études ou une formation et voulez passer quelques mois à l’étranger. Une fondation accorde des bourses pour des séjours à l’étranger. Vous posez votre candidature avec une lettre de motivation.\n\nDIE AUSSCHREIBUNG\n[fr?] L’appel à candidatures\nMargarethe-Vollmer-Stiftung · Stipendien für Auslandsaufenthalte\nFür wen? Studierende und Auszubildende bis 30 Jahre · Dauer: drei bis sechs Monate · Förderung: bis zu 900 Euro im Monat\nIm Motivationsschreiben erwarten wir: Ihre Ziele, die Wahl des Gastlandes und Ihr Engagement nach der Rückkehr.\nBewerbungsschluss: 15. März · Motivationsschreiben und Lebenslauf per E-Mail\n\nIHR MOTIVATIONSSCHREIBEN\n[fr?] Votre lettre de motivation\n• Stellen Sie sich vor: Studium oder Ausbildung, bisheriger Werdegang. [fr?] Présentez-vous : études ou formation, parcours.\n• Erklären Sie, wohin Sie gehen möchten und warum. [fr?] Expliquez où vous voulez aller et pourquoi.\n• Beschreiben Sie, was Sie dort lernen möchten. [fr?] Décrivez ce que vous voulez y apprendre.\n• Zeigen Sie, wie Sie sich nach Ihrer Rückkehr engagieren möchten. [fr?] Montrez comment vous voulez vous engager à votre retour.\n• Bitten Sie um die Berücksichtigung Ihrer Bewerbung. [fr?] Demandez que votre candidature soit prise en considération.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Sehr geehrte Damen und Herren,\n• hiermit bewerbe ich mich um ein Stipendium für einen Aufenthalt in …\n• Bereits während meiner Ausbildung habe ich Erfahrungen in … gesammelt.\n• Ein Aufenthalt in … würde es mir ermöglichen, …\n• Nach meiner Rückkehr möchte ich einen Beitrag dazu leisten, dass …\n• Über die Gelegenheit zu einem persönlichen Gespräch würde ich mich sehr freuen.\n• Mit freundlichen Grüßen\n\nSO GEHEN SIE VOR\n[fr?] Démarche\n1. Planen (5 Minuten): Sammeln Sie Ihre Argumente und Beispiele und legen Sie die Reihenfolge fest. [fr?] Planifier (5 minutes) : rassemblez arguments et exemples, puis fixez l’ordre.\n2. Schreiben (20 Minuten): Gliedern Sie Ihren Text in Absätze und verbinden Sie die Gedanken mit Konnektoren. [fr?] Écrire (20 minutes) : faites des paragraphes et reliez les idées par des connecteurs.\n3. Prüfen (5 Minuten): Lesen Sie Ihren Text mit der Checkliste. Achten Sie auf Verbstellung, Endungen und Kommas. [fr?] Vérifier (5 minutes) : relisez avec la liste ; attention à la place du verbe, aux terminaisons et aux virgules.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-ecrit-06-ausschreibung",
+          "caption": "Die Ausschreibung der Stiftung",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie Ihr Motivationsschreiben an die Stiftung (150 bis 250 Wörter). Gehen Sie auf alle drei Erwartungen der Ausschreibung ein: Ihre Ziele, die Wahl des Gastlandes und Ihr Engagement nach der Rückkehr. [fr?] Écrivez votre lettre de motivation (150 à 250 mots) en répondant aux trois attentes de l’appel : vos objectifs, le choix du pays et votre engagement au retour.",
+          "maxChars": 2400,
+          "minWords": 150
+        },
+        "checklist": [
+          "Betreff, Anrede, Bezug auf die Ausschreibung [fr?] Objet, formule d’appel, référence à l’appel",
+          "Ziele, Gastland und Engagement: alle drei Erwartungen [fr?] Objectifs, pays, engagement : les trois attentes",
+          "Nomen-Verb-Verbindungen: Erfahrungen sammeln, einen Beitrag leisten [fr?] Locutions : Erfahrungen sammeln, einen Beitrag leisten",
+          "Überzeugend, aber nicht übertrieben [fr?] Convaincant sans exagérer",
+          "Schluss mit Bitte, Grußformel, 150 bis 250 Wörter [fr?] Fin avec une demande, formule finale, 150 à 250 mots"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: Vorstellung, Ziele, Wahl des Gastlandes, Engagement, Bitte, formelles Register [fr?] Tâche : présentation, objectifs, choix du pays, engagement, demande, registre formel",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lebenswege",
+          "gram:nomen-verb-verbindungen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-ecrit-07",
+      "kind": "mission",
+      "title": "Forumsbeitrag: künstliche Intelligenz im Alltag",
+      "estimatedMinutes": 30,
+      "lesson": {
+        "title": "Forumsbeitrag: künstliche Intelligenz im Alltag",
+        "description": "SITUATION\n[fr?] La situation\nEin Wissenschaftsmagazin fragt seine Leserinnen und Leser, ob künstliche Intelligenz den Alltag erleichtert oder eher Risiken mit sich bringt. Sie möchten im Forum des Magazins einen Beitrag schreiben. [fr?] Un magazine scientifique demande à ses lecteurs si l’intelligence artificielle facilite la vie quotidienne ou comporte plutôt des risques. Vous voulez écrire une contribution sur son forum.\n\nDIE BEITRÄGE\n[fr?] Les contributions\n„Künstliche Intelligenz im Alltag – Erleichterung oder Risiko?“\nThomas W.: Ich lasse mir von einem KI-Programm E-Mails formulieren und Texte übersetzen. Das spart mir jeden Tag fast eine Stunde. Wer solche Werkzeuge nicht nutzt, dürfte im Beruf bald Nachteile haben.\nElif S.: Mich beunruhigt, dass wir nicht wissen, was mit unseren Daten passiert. Außerdem machen solche Programme Fehler, die man leicht übersieht. Wer nicht mehr selbst denkt, wird abhängig.\n\nIHR BEITRAG\n[fr?] Votre contribution\n• Gehen Sie auf die Beiträge von Thomas und Elif ein. [fr?] Réagissez aux contributions de Thomas et d’Elif.\n• Nennen Sie Bereiche, in denen solche Programme das Leben erleichtern. [fr?] Citez des domaines où ces programmes facilitent la vie.\n• Erläutern Sie Risiken, zum Beispiel für den Datenschutz oder das Lernen. [fr?] Exposez des risques, par exemple pour la protection des données ou l’apprentissage.\n• Schildern Sie, wie Sie selbst mit solchen Programmen umgehen. [fr?] Décrivez votre propre usage de ces programmes.\n• Nehmen Sie Stellung und äußern Sie eine Vermutung über die Zukunft. [fr?] Prenez position et formulez une hypothèse sur l’avenir.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Die Frage, ob …, wird zurzeit lebhaft diskutiert.\n• Thomas spricht einen wichtigen Punkt an: …\n• Elifs Sorge teile ich, denn …\n• In zehn Jahren dürfte künstliche Intelligenz aus dem Alltag nicht mehr wegzudenken sein.\n• Das muss nicht unbedingt ein Nachteil sein.\n• Meiner Ansicht nach kommt es vor allem darauf an, wie …\n\nSO GEHEN SIE VOR\n[fr?] Démarche\n1. Planen (5 Minuten): Sammeln Sie Ihre Argumente und Beispiele und legen Sie die Reihenfolge fest. [fr?] Planifier (5 minutes) : rassemblez arguments et exemples, puis fixez l’ordre.\n2. Schreiben (20 Minuten): Gliedern Sie Ihren Text in Absätze und verbinden Sie die Gedanken mit Konnektoren. [fr?] Écrire (20 minutes) : faites des paragraphes et reliez les idées par des connecteurs.\n3. Prüfen (5 Minuten): Lesen Sie Ihren Text mit der Checkliste. Achten Sie auf Verbstellung, Endungen und Kommas. [fr?] Vérifier (5 minutes) : relisez avec la liste ; attention à la place du verbe, aux terminaisons et aux virgules.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-ecrit-07-forum",
+          "caption": "Das Leserforum",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie einen Forumsbeitrag (150 bis 250 Wörter). Gehen Sie auf Thomas und Elif ein, erläutern Sie Chancen und Risiken, beschreiben Sie Ihren eigenen Umgang mit solchen Programmen und wagen Sie eine Prognose. [fr?] Écrivez une contribution (150 à 250 mots) : réaction à Thomas et Elif, chances et risques, votre propre usage et une prévision.",
+          "maxChars": 2400,
+          "minWords": 150
+        },
+        "checklist": [
+          "Bezug auf Thomas und auf Elif [fr?] Référence à Thomas et à Elif",
+          "Chancen und Risiken mit Beispielen [fr?] Chances et risques avec des exemples",
+          "Mein eigener Umgang mit solchen Programmen [fr?] Mon propre usage de ces programmes",
+          "Vermutung mit dürfte, könnte oder wird … wohl [fr?] Hypothèse avec dürfte, könnte ou wird … wohl",
+          "Fazit, Absätze, 150 bis 250 Wörter [fr?] Conclusion, paragraphes, 150 à 250 mots"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: Bezug auf beide Beiträge, Chancen und Risiken, eigene Erfahrung, Stellungnahme mit Prognose [fr?] Tâche : réaction aux deux avis, chances et risques, expérience, position et prévision",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wissenschaft",
+          "gram:modalverben-subjektiv"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-ecrit-08",
+      "kind": "mission",
+      "title": "Schreiben an den Vorstand: Streit um die Hallenzeiten",
+      "estimatedMinutes": 30,
+      "lesson": {
+        "title": "Schreiben an den Vorstand: Streit um die Hallenzeiten",
+        "description": "SITUATION\n[fr?] La situation\nSie leiten ehrenamtlich die Volleyballabteilung des Turn- und Sportvereins Am Lindenhof. Der Vorstand hat beschlossen, dass ab Januar die Kinderturngruppe die Halle am Donnerstagabend nutzt, genau dann, wenn Ihre Mannschaft seit Jahren trainiert. Im Vereinschat ist ein heftiger Streit entstanden. Sie wissen: Montags und mittwochs ist die Halle ab 20 Uhr frei. [fr?] Vous êtes responsable bénévole de la section volley d’un club sportif. Le bureau a décidé qu’à partir de janvier, le groupe de gymnastique pour enfants utiliserait la salle le jeudi soir, au moment où votre équipe s’entraîne depuis des années. Une vive dispute a éclaté sur la messagerie du club. Vous savez que la salle est libre le lundi et le mercredi à partir de 20 heures.\n\nAUS DEM VEREINSCHAT\n[fr?] Extrait de la messagerie du club\nCarsten (Turnen): Unsere Kindergruppe wächst, wir brauchen endlich eine feste Hallenzeit. Donnerstag um 18 Uhr ist ideal für die Familien.\nMia (Volleyball): Und wir? Wir trainieren seit zehn Jahren donnerstags! Ohne Training können wir die Saison vergessen.\nCarsten (Turnen): Kinder sind ja wohl wichtiger als eure Punktspiele.\nMia (Volleyball): Das ist echt unfair. So kann man doch nicht miteinander reden!\n\nIHR SCHREIBEN\n[fr?] Votre lettre\n• Beziehen Sie sich auf den Beschluss und auf den Streit im Chat. [fr?] Faites référence à la décision et à la dispute sur la messagerie.\n• Erklären Sie sachlich die Situation Ihrer Abteilung. [fr?] Expliquez objectivement la situation de votre section.\n• Zeigen Sie Verständnis für die Kinderturngruppe. [fr?] Montrez de la compréhension pour le groupe des enfants.\n• Machen Sie einen Kompromissvorschlag. [fr?] Proposez un compromis.\n• Bitten Sie um ein gemeinsames Gespräch. [fr?] Demandez une rencontre avec toutes les parties.\n\nREDEMITTEL\n[fr?] Formules utiles\n• Liebe Vorstandsmitglieder,\n• ich wende mich an Sie wegen des Beschlusses zu den Hallenzeiten.\n• Ich bedauere sehr, dass die Diskussion im Chat so unsachlich geworden ist.\n• Selbstverständlich verstehe ich, dass die Kinder eine feste Zeit brauchen.\n• Wäre es denkbar, dass …? Ich könnte mir gut vorstellen, …\n• Ich würde mich freuen, wenn wir uns bald zu einem Gespräch zusammensetzen könnten.\n• Mit sportlichen Grüßen\n\nSO GEHEN SIE VOR\n[fr?] Démarche\n1. Planen (5 Minuten): Sammeln Sie Ihre Argumente und Beispiele und legen Sie die Reihenfolge fest. [fr?] Planifier (5 minutes) : rassemblez arguments et exemples, puis fixez l’ordre.\n2. Schreiben (20 Minuten): Gliedern Sie Ihren Text in Absätze und verbinden Sie die Gedanken mit Konnektoren. [fr?] Écrire (20 minutes) : faites des paragraphes et reliez les idées par des connecteurs.\n3. Prüfen (5 Minuten): Lesen Sie Ihren Text mit der Checkliste. Achten Sie auf Verbstellung, Endungen und Kommas. [fr?] Vérifier (5 minutes) : relisez avec la liste ; attention à la place du verbe, aux terminaisons et aux virgules.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-x-ecrit-08-chat",
+          "caption": "Der Vereinschat",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie an den Vorstand (150 bis 250 Wörter). Beziehen Sie sich auf den Beschluss und den Streit, erklären Sie die Lage Ihrer Abteilung, zeigen Sie Verständnis für die andere Seite, schlagen Sie einen Kompromiss vor und bitten Sie um ein Gespräch. Bleiben Sie diplomatisch. [fr?] Écrivez au bureau (150 à 250 mots) : la décision et la dispute, la situation de votre section, de la compréhension pour l’autre groupe, un compromis et une demande de rencontre, avec diplomatie.",
+          "maxChars": 2400,
+          "minWords": 150
+        },
+        "checklist": [
+          "Anrede und Bezug auf Beschluss und Streit [fr?] Formule d’appel, référence à la décision et à la dispute",
+          "Lage meiner Abteilung sachlich erklärt [fr?] Situation de ma section expliquée objectivement",
+          "Verständnis für die andere Seite [fr?] Compréhension pour l’autre groupe",
+          "Diplomatisch: wäre es denkbar, ich würde vorschlagen [fr?] Diplomatie : wäre es denkbar, ich würde vorschlagen",
+          "Kompromiss, Bitte um ein Gespräch, Grußformel [fr?] Compromis, demande de rencontre, formule finale"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabe: Bezug, Lage der Abteilung, Verständnis, Kompromiss, Bitte um ein Gespräch, diplomatischer Ton [fr?] Tâche : référence, situation, compréhension, compromis, rencontre, diplomatie",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:zusammenleben",
+          "gram:diplomatie-konjunktiv2"
+        ],
+        "difficulty": 3
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "b2-x-ecrit-01-forum",
+      "kind": "image",
+      "title": "Forum : la semaine de quatre jours",
+      "alt": "Le forum d’un magazine économique : Sandra raconte que son entreprise est passée à la semaine de quatre jours avec moins de stress ; Kai, boulanger, explique que ce n’est pas possible chez lui.",
+      "image": {
+        "layout": "forum",
+        "title": "Vier-Tage-Woche bei vollem Lohn – ein Modell für alle?",
+        "subtitle": "Leserforum · Wirtschaftsmagazin",
+        "posts": [
+          {
+            "author": "Sandra_HB",
+            "date": "gestern, 18:40",
+            "text": "Seit unser Betrieb die Vier-Tage-Woche eingeführt hat, sind wir weniger gestresst und seltener krank. Die Arbeit schaffen wir trotzdem, weil wir konzentrierter arbeiten und überflüssige Besprechungen gestrichen haben."
+          },
+          {
+            "author": "Kai_Backstube",
+            "date": "heute, 07:15",
+            "text": "In meiner Bäckerei funktioniert das nicht. Die Kundschaft will auch freitags frische Brötchen. Ich müsste zusätzliche Leute einstellen, aber Fachkräfte findet man ohnehin kaum."
+          }
+        ]
+      }
+    },
+    {
+      "key": "b2-x-ecrit-02-abrechnung",
+      "kind": "image",
+      "title": "Le décompte des charges",
+      "alt": "Un décompte de charges : surface indiquée 82 m², six postes de dépenses dont 214 euros d’entretien du jardin, 1 560 euros d’avances et 486 euros à payer en plus.",
+      "image": {
+        "layout": "document",
+        "title": "Nebenkostenabrechnung",
+        "subtitle": "Hausverwaltung Seidel · Ahornstraße 9, 2. Stock links",
+        "icon": "receipt",
+        "meta": [
+          [
+            "Zeitraum",
+            "1. Januar bis 31. Dezember"
+          ]
+        ],
+        "rows": [
+          [
+            "Wohnfläche",
+            "82 m²"
+          ],
+          [
+            "Heizung und Warmwasser",
+            "1.140,00 €"
+          ],
+          [
+            "Wasser und Abwasser",
+            "328,00 €"
+          ],
+          [
+            "Müllabfuhr",
+            "168,00 €"
+          ],
+          [
+            "Gartenpflege",
+            "214,00 €"
+          ],
+          [
+            "Hausreinigung",
+            "196,00 €"
+          ],
+          [
+            "Summe",
+            "2.046,00 €"
+          ],
+          [
+            "Vorauszahlungen",
+            "1.560,00 €"
+          ],
+          [
+            "Nachzahlung",
+            "486,00 €"
+          ]
+        ],
+        "lines": [
+          {
+            "text": "Bitte überweisen Sie die Nachzahlung bis zum 31. Januar.",
+            "icon": "info"
+          }
+        ],
+        "footer": "Ihre Ansprechpartnerin: Frau Lorenz"
+      }
+    },
+    {
+      "key": "b2-x-ecrit-03-forum",
+      "kind": "image",
+      "title": "Forum : interdire le portable à l’école",
+      "alt": "Le forum des parents d’un lycée : M. Albers, enseignant, défend l’interdiction ; Leonie, élève, préfère apprendre à bien utiliser son téléphone.",
+      "image": {
+        "layout": "forum",
+        "title": "Handyverbot auf dem ganzen Schulgelände?",
+        "subtitle": "Elternplattform · Forum der Schulgemeinschaft",
+        "posts": [
+          {
+            "author": "M. Albers, Lehrer",
+            "date": "Montag, 16:20",
+            "text": "In den Pausen starren viele nur noch auf ihr Handy, statt miteinander zu reden oder sich zu bewegen. Seit eine Nachbarschule ein Verbot eingeführt hat, gibt es dort deutlich weniger Streit in Chatgruppen."
+          },
+          {
+            "author": "Leonie, 10. Klasse",
+            "date": "Montag, 19:05",
+            "text": "Ein Verbot ist keine Lösung. Wir sollten lernen, vernünftig mit dem Handy umzugehen, und das lernt man nicht, wenn es den ganzen Tag im Schließfach liegt. Außerdem müssen manche nach der Schule ihre Eltern erreichen."
+          }
+        ]
+      }
+    },
+    {
+      "key": "b2-x-ecrit-04-mitteilung",
+      "kind": "image",
+      "title": "L’avis du conseil municipal",
+      "alt": "Un avis officiel : éclairage public éteint de 1 h à 5 h dans les quartiers résidentiels à partir du 1er mars, sauf grands axes, carrefours et gare ; 40 000 euros et 120 tonnes de CO2 économisés par an.",
+      "image": {
+        "layout": "document",
+        "title": "Nachtabschaltung der Straßenbeleuchtung",
+        "subtitle": "Mitteilung des Gemeinderats",
+        "icon": "lightbulb-off",
+        "rows": [
+          [
+            "Geplant",
+            "Licht aus von 1 bis 5 Uhr in allen Wohngebieten"
+          ],
+          [
+            "Beginn",
+            "1. März"
+          ],
+          [
+            "Ausnahmen",
+            "Hauptstraßen, Kreuzungen, Bahnhof"
+          ],
+          [
+            "Einsparung",
+            "etwa 40.000 Euro und 120 Tonnen Kohlendioxid pro Jahr"
+          ]
+        ],
+        "lines": [
+          {
+            "text": "Ihre Meinung ist gefragt: Stellungnahmen bis zum 31. Januar über das Beteiligungsportal.",
+            "icon": "megaphone"
+          }
+        ]
+      }
+    },
+    {
+      "key": "b2-x-ecrit-05-artikel",
+      "kind": "image",
+      "title": "L’article sur la publicité pour les sucreries",
+      "alt": "Un article de presse : des pédiatres demandent d’interdire la publicité pour les sucreries aux heures où les enfants regardent ; les fabricants refusent.",
+      "image": {
+        "layout": "article",
+        "kicker": "Ernährung",
+        "title": "Kinderärzte fordern Werbeverbot für Süßigkeiten",
+        "icon": "candy",
+        "lead": "Werbung für stark zuckerhaltige Lebensmittel soll im Fernsehen und im Internet nicht mehr zu Zeiten laufen, in denen viele Kinder zuschauen. Die Hersteller lehnen den Vorschlag ab.",
+        "paragraphs": [
+          "Nach Angaben eines Verbands von Kinderärzten sieht ein Kind im Grundschulalter jeden Tag mehr als zehn Werbespots für Süßwaren, Limonaden oder Fast Food. „Kinder können Werbung noch nicht kritisch einschätzen“, erklärt die Kinderärztin Miriam Kessler. „Ein Verbot würde Eltern helfen, gesunde Gewohnheiten durchzusetzen.“",
+          "Ein Sprecher der Lebensmittelhersteller hält dagegen: Für die Ernährung seien in erster Linie die Eltern verantwortlich. Ein Verbot gefährde außerdem Arbeitsplätze in der Werbebranche."
+        ]
+      }
+    },
+    {
+      "key": "b2-x-ecrit-06-ausschreibung",
+      "kind": "image",
+      "title": "L’appel à candidatures de la fondation",
+      "alt": "Un appel à candidatures : bourses de trois à six mois pour étudiants et apprentis jusqu’à 30 ans, jusqu’à 900 euros par mois, date limite le 15 mars.",
+      "image": {
+        "layout": "document",
+        "title": "Stipendien für Auslandsaufenthalte",
+        "subtitle": "Margarethe-Vollmer-Stiftung · Ausschreibung",
+        "icon": "graduation-cap",
+        "rows": [
+          [
+            "Für wen?",
+            "Studierende und Auszubildende bis 30 Jahre"
+          ],
+          [
+            "Dauer",
+            "drei bis sechs Monate"
+          ],
+          [
+            "Förderung",
+            "bis zu 900 Euro im Monat"
+          ],
+          [
+            "Unterlagen",
+            "Motivationsschreiben und Lebenslauf"
+          ]
+        ],
+        "lines": [
+          {
+            "text": "Im Motivationsschreiben erwarten wir: Ihre Ziele, die Wahl des Gastlandes und Ihr Engagement nach der Rückkehr.",
+            "icon": "info"
+          }
+        ],
+        "footer": "Bewerbungsschluss: 15. März"
+      }
+    },
+    {
+      "key": "b2-x-ecrit-07-forum",
+      "kind": "image",
+      "title": "Forum : l’intelligence artificielle au quotidien",
+      "alt": "Le forum d’un magazine scientifique : Thomas gagne une heure par jour grâce à un programme d’IA ; Elif s’inquiète pour ses données et craint la dépendance.",
+      "image": {
+        "layout": "forum",
+        "title": "Künstliche Intelligenz im Alltag – Erleichterung oder Risiko?",
+        "subtitle": "Leserforum · Wissenschaftsmagazin",
+        "posts": [
+          {
+            "author": "Thomas W.",
+            "date": "gestern, 21:10",
+            "text": "Ich lasse mir von einem KI-Programm E-Mails formulieren und Texte übersetzen. Das spart mir jeden Tag fast eine Stunde. Wer solche Werkzeuge nicht nutzt, dürfte im Beruf bald Nachteile haben."
+          },
+          {
+            "author": "Elif S.",
+            "date": "heute, 09:32",
+            "text": "Mich beunruhigt, dass wir nicht wissen, was mit unseren Daten passiert. Außerdem machen solche Programme Fehler, die man leicht übersieht. Wer nicht mehr selbst denkt, wird abhängig."
+          }
+        ]
+      }
+    },
+    {
+      "key": "b2-x-ecrit-08-chat",
+      "kind": "image",
+      "title": "La messagerie du club",
+      "alt": "Quatre messages d’une dispute : Carsten veut le jeudi à 18 heures pour la gymnastique des enfants ; Mia rappelle que le volley s’entraîne ce jour-là depuis dix ans.",
+      "image": {
+        "layout": "messages",
+        "title": "Vereinschat · Turn- und Sportverein Am Lindenhof",
+        "messages": [
+          {
+            "from": "Carsten (Turnen)",
+            "time": "19:02",
+            "text": "Unsere Kindergruppe wächst, wir brauchen endlich eine feste Hallenzeit. Donnerstag um 18 Uhr ist ideal für die Familien.",
+            "side": "left"
+          },
+          {
+            "from": "Mia (Volleyball)",
+            "time": "19:10",
+            "text": "Und wir? Wir trainieren seit zehn Jahren donnerstags! Ohne Training können wir die Saison vergessen.",
+            "side": "right"
+          },
+          {
+            "from": "Carsten (Turnen)",
+            "time": "19:14",
+            "text": "Kinder sind ja wohl wichtiger als eure Punktspiele.",
+            "side": "left"
+          },
+          {
+            "from": "Mia (Volleyball)",
+            "time": "19:16",
+            "text": "Das ist echt unfair. So kann man doch nicht miteinander reden!",
+            "side": "right"
+          }
+        ]
+      }
+    }
+  ]
+}

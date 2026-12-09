@@ -1,0 +1,93 @@
+{
+  "levelId": "a1",
+  "format": 6,
+  "kind": "certification",
+  "layer": null,
+  "source": "content/exercices/source/a1",
+  "bank": {
+    "title": "Préparer une certification A1",
+    "description": "Deux modèles d’épreuves A1 : Lesen, Hören, Schreiben et Sprechen, avec durées, barème et seuil indicatifs. Préparer une certification (format de type Goethe-Zertifikat, telc, ÖSD). LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "tags": {
+    "thema": {
+      "abc": "L’alphabet, épeler",
+      "voyelles": "Voyelles et premiers mots",
+      "rythme": "Consonnes et rythme",
+      "hallo": "Se saluer et se présenter",
+      "zahlen": "Nombres, couleurs et coordonnées",
+      "montants": "Prix et montants",
+      "kurs": "Au cours : objets, matières, jours",
+      "alltag": "La journée et l’heure",
+      "arbeit": "Métiers, études et horaires",
+      "sante": "Le corps et la santé",
+      "essen": "Manger, boire, faire les courses",
+      "freizeit": "Loisirs et rendez-vous",
+      "familie": "Famille et fêtes",
+      "stadt": "Logement et ville",
+      "transports": "Bus et train"
+    },
+    "gram": {
+      "heissen-kommen-sein": "heißen, kommen, sein",
+      "pronoms-personnels": "pronoms personnels (ich, du, Sie…)",
+      "present-verbes-reguliers-haben": "présent des verbes réguliers et de haben",
+      "place-du-verbe": "place du verbe (2e position, questions)",
+      "w-fragen": "questions avec wer, was, wo, woher, wann…",
+      "articles-ein-kein-pluriel": "articles (der, ein, kein) et pluriel",
+      "es-gibt-kein-accusatif": "es gibt, kein et l’accusatif",
+      "negation-nicht-kein": "négation : nicht et kein",
+      "possessivartikel": "possessifs (mein, dein, Ihr…)",
+      "verbes-separables": "verbes séparables",
+      "koennen-wollen": "können, wollen, möchten",
+      "imperatif-sie": "impératif de politesse",
+      "praepositionen-zeit": "temps : am, um, im, von … bis",
+      "praepositionen-ort": "lieu : in, aus, nach, zu"
+    },
+    "laut": {
+      "alphabet": "alphabet et épellation",
+      "vokallaenge": "voyelles longues et courtes",
+      "umlaute": "voyelles infléchies ä, ö, ü",
+      "diphthonge": "diphtongues ei, ie, eu, äu, au",
+      "ich-ach": "ch de ich et de ach",
+      "r-laut": "le r et le r vocalisé",
+      "s-laute": "s, ß, z, sch, st, sp",
+      "h-anlaut": "h aspiré et attaque vocalique",
+      "auslautverhaertung": "b, d, g en fin de mot",
+      "ng-nk": "ng et nk",
+      "pf-ts": "pf, z (ts), qu",
+      "zahlen": "nombres (vierzehn, vierzig…)",
+      "wortakzent": "accent de mot (composés, verbes séparables)",
+      "satzakzent": "accent de phrase",
+      "satzmelodie": "mélodie de la phrase (questions, affirmations)",
+      "rhythmus": "rythme et enchaînements"
+    }
+  },
+  "settings": {
+    "expectedCompetences": [
+      "lecture",
+      "ecoute",
+      "expression-ecrite",
+      "expression-orale"
+    ],
+    "successCriteria": "Seuil indicatif : 60 % des points dans chaque épreuve (Lesen, Hören, Schreiben, Sprechen). Les épreuves écrites et orales sont notées sur une grille de 20 points, ramenée aux points de la partie.",
+    "passPercent": 60,
+    "reviewMinutes": 0,
+    "midtermMinutes": 0,
+    "finalMinutes": 0
+  },
+  "assessments": [],
+  "media": [],
+  "plannedModels": [
+    1,
+    2
+  ],
+  "modules": [
+    {
+      "id": "a1-c-modell-1",
+      "file": "01-a1-c-modell-1.json"
+    },
+    {
+      "id": "a1-c-modell-2",
+      "file": "02-a1-c-modell-2.json"
+    }
+  ]
+}

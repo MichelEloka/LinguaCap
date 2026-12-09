@@ -1,0 +1,3052 @@
+{
+  "id": "b1-x-ecout",
+  "title": "Hören · Compréhension orale",
+  "objective": "Comprendre des documents sonores d’une à deux minutes (podcast, émissions et débats de radio, réunion, entretien, réclamation, annonces) : idée générale, informations précises, opinions et arguments de chaque personne, ordre des événements ; écrire sous la dictée des phrases complexes du niveau B1.",
+  "prerequisites": [],
+  "audioProfile": "b1-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/b1/ecout.mjs",
+  "practice": {
+    "skill": "ecoute"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b1-x-ecout-01",
+      "kind": "exercise",
+      "title": "Podcast : un nouveau départ à Leipzig",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Podcast : un nouveau départ à Leipzig",
+        "description": "Hören Sie zuerst einmal ganz. Lesen Sie dann die Fragen und hören Sie noch einmal. [fr] Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nIn einem Podcast erzählt Malika, wie sie vor einem Jahr von Lyon nach Leipzig gezogen ist. [fr] Dans un podcast, Malika raconte comment elle s’est installée à Leipzig il y a un an, en venant de Lyon.\n\nNÜTZLICHE WÖRTER\n• der Aushang : la petite annonce affichée\n• die Nachmieterin : la locataire qui reprend un appartement\n• proben : répéter (chorale, théâtre)\n\nDie Transkription erscheint nach Ihrer Antwort. [fr] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum ist Malika nach Leipzig gezogen? [fr] Pourquoi Malika s’est-elle installée à Leipzig ?",
+          "explanation": "« Ich bin Ingenieurin und habe eine Stelle bei einer Firma für Solaranlagen gefunden. Die Firma ist in Leipzig, also bin ich hierhergezogen. » Elle ne connaissait la ville que par des photos.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil sie dort studieren wollte.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil sie dort eine Stelle gefunden hat.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Weil eine Freundin dort gewohnt hat.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Malika hat erst in Leipzig angefangen, Deutsch zu lernen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Ich hatte zwar schon in Frankreich Deutsch gelernt » : elle avait appris l’allemand en France (plus-que-parfait), mais comprenait mal ses collègues au début.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was war für Malika am schwierigsten? [fr] Qu’est-ce qui a été le plus difficile pour Malika ?",
+          "explanation": "« Das Schwierigste war aber die Wohnungssuche. » Aber montre que ce point compte plus que les difficultés de compréhension au travail.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Suche nach einer Wohnung",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Arbeit mit den Kollegen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Das Wetter im ersten Winter",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken. [fr] Écoutez et prenez des notes : complétez les trous.",
+          "text": "Zuerst wohnte sie fast [[1]] Monate bei einer Kollegin. Die Wohnung fand sie über einen Aushang im [[2]].",
+          "explanation": "« Ich habe fast drei Monate bei einer Kollegin im Gästezimmer gewohnt » ; « Über einen Aushang im Supermarkt ».",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "drei",
+                "3"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Supermarkt"
+              ],
+              "size": 11,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wo hat Malika vor allem Freunde gefunden? [fr] Où Malika s’est-elle surtout fait des amis ?",
+          "explanation": "« Ja, vor allem durch meinen Chor. » Elle y rencontre des gens « die gar nichts mit meiner Arbeit zu tun haben ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bei der Arbeit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Bei ihrer Vermieterin",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "In ihrem Chor",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Nach etwa sechs Monaten hat sich Malika in Leipzig zu Hause gefühlt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Bei mir hat es ungefähr ein halbes Jahr gedauert, bis ich mich hier zu Hause gefühlt habe. » Ein halbes Jahr = six mois.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-ecout-01-podcast",
+          "caption": "Podcast: Neu in der Stadt",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:neuanfang",
+          "gram:praeteritum-perfekt"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b1-x-ecout-02",
+      "kind": "exercise",
+      "title": "Radio : une amitié qui s’éloigne",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Radio : une amitié qui s’éloigne",
+        "description": "Hören Sie zuerst einmal ganz. Lesen Sie dann die Fragen und hören Sie noch einmal. [fr] Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nIn einer Radiosendung ruft Tobias an. Er hat ein Problem mit seinem besten Freund. Eine Psychologin gibt ihm Tipps. [fr] Dans une émission de radio, Tobias appelle. Il a un problème avec son meilleur ami. Une psychologue le conseille.\n\nNÜTZLICHE WÖRTER\n• absagen : annuler\n• enttäuscht : déçu\n• der Vorwurf : le reproche\n• vermissen : regretter l’absence de\n\nDie Transkription erscheint nach Ihrer Antwort. [fr] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist das Problem von Tobias? [fr] Quel est le problème de Tobias ?",
+          "explanation": "« Seit er vor einem Jahr eine Freundin hat, hat er kaum noch Zeit für mich. » C’est Jan qui a une nouvelle amie ; personne n’a déménagé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sein Freund hat kaum noch Zeit für ihn.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er hat Streit mit seiner neuen Freundin.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sein Freund ist in eine andere Stadt gezogen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Jan hat an Tobias’ Geburtstag kurzfristig abgesagt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Er sagt oft kurzfristig ab, letzte Woche sogar an meinem Geburtstag. » Sogar souligne que c’est le cas le plus blessant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie soll Tobias mit Jan sprechen? [fr] Comment Tobias doit-il parler à Jan ?",
+          "explanation": "La psychologue conseille de parler « nicht am Telefon oder per Nachricht, sondern persönlich » et ajoute : « Wichtig ist, dass Sie keine Vorwürfe machen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Telefon, damit es leichter ist.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "In einer ruhigen, langen Nachricht.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Persönlich und ohne Vorwürfe.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Die Psychologin glaubt, dass Jan Tobias nicht mehr mag. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle dit le contraire : « Das bedeutet nicht, dass Jan Sie nicht mehr mag. » Une amitié change souvent quand quelqu’un vit une nouvelle relation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "match",
+          "prompt": "Wer sagt was? Ordnen Sie zu. [fr] Qui dit quoi ? Associez.",
+          "explanation": "Tobias exprime sa crainte d’une dispute ; Frau Seidel, la psychologue, conseille des rendez-vous fixes ; l’animatrice termine l’appel en tutoyant l’auditeur.",
+          "pairs": [
+            {
+              "left": "Ich habe Angst, dass wir dann streiten.",
+              "right": "Tobias"
+            },
+            {
+              "left": "Feste Termine helfen oft mehr.",
+              "right": "Frau Seidel"
+            },
+            {
+              "left": "Melde dich gern wieder bei uns!",
+              "right": "die Moderatorin"
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was möchte Tobias vielleicht wieder mit Jan machen? [fr] Que Tobias aimerait-il peut-être refaire avec Jan ?",
+          "explanation": "« Früher sind wir jeden Freitag zusammen klettern gegangen. Vielleicht könnten wir damit wieder anfangen. » Könnten exprime une possibilité.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Zusammen einen Kurs besuchen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Freitags klettern gehen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Mit Jans Freundin ausgehen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-ecout-02-ratgeber",
+          "caption": "Radiosendung: Rat am Telefon",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen",
+          "gram:sollte-ratschlag"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-ecout-03",
+      "kind": "exercise",
+      "title": "Réunion des locataires : les travaux",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Réunion des locataires : les travaux",
+        "description": "Hören Sie zuerst einmal ganz. Lesen Sie dann die Fragen und hören Sie noch einmal. [fr] Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nBei einer Mieterversammlung erklärt der Hausverwalter, wie das Haus renoviert wird. Zwei Mieter stellen Fragen. [fr] Lors d’une réunion de locataires, le gérant explique la rénovation de l’immeuble. Deux locataires posent des questions.\n\nNÜTZLICHE WÖRTER\n• austauschen : remplacer\n• dämmen : isoler\n• das Gerüst : l’échafaudage\n• umlegen auf : répercuter sur\n• der Schichtdienst : le travail posté\n\nDie Transkription erscheint nach Ihrer Antwort. [fr] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Worum geht es bei der Versammlung? [fr] Quel est le sujet de la réunion ?",
+          "explanation": "« Wie Sie wissen, wird unser Haus im nächsten Jahr renoviert. Ich möchte Ihnen heute erklären, was genau gemacht wird und wann. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um eine neue Hausordnung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um die Renovierung des Hauses",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Um den Verkauf des Hauses",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "order",
+          "prompt": "Bringen Sie die Ereignisse in die richtige Reihenfolge. [fr] Remettez les événements dans l’ordre.",
+          "answers": [
+            [
+              "Die Fenster werden ausgetauscht.",
+              "Das Dach wird gedämmt.",
+              "Die Fassade wird gestrichen.",
+              "Alles ist fertig."
+            ]
+          ],
+          "explanation": "Zuerst (avril) les fenêtres, ab Mai le toit, im Sommer la façade, et tout doit être terminé « bis Ende September ». Le passif (werden + participe) met l’accent sur les travaux, pas sur ceux qui les font."
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken. [fr] Écoutez et prenez des notes : complétez les trous.",
+          "text": "Miete: etwa [[1]] Euro mehr im Monat · Heizkosten: etwa ein [[2]] weniger",
+          "explanation": "« ungefähr fünfundvierzig Euro mehr im Monat » pour 70 m² ; les frais de chauffage baissent « um etwa ein Drittel », d’environ un tiers.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "45",
+                "fünfundvierzig"
+              ],
+              "size": 15,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Drittel"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Am Wochenende wird auch gearbeitet. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Die Firma arbeitet montags bis freitags von sieben bis siebzehn Uhr, am Wochenende nicht. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was hat der Hausverwalter für Mieter wie Herrn Asante organisiert? [fr] Qu’a prévu le gérant pour des locataires comme M. Asante ?",
+          "explanation": "« Deshalb haben wir im Erdgeschoss einen Raum eingerichtet, in dem man sich tagsüber in Ruhe ausruhen kann. » Le loyer, lui, augmentera après les travaux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Einen ruhigen Raum im Erdgeschoss",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Eine niedrigere Miete während der Arbeiten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Eine Wohnung in einem anderen Haus",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Die Balkone können im Juli und August etwa sechs Wochen nicht benutzt werden. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Während der Arbeiten an der Fassade leider nicht, das betrifft etwa sechs Wochen im Juli und August. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-ecout-03-versammlung",
+          "caption": "Mieterversammlung",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "gram:passiv"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-ecout-04",
+      "kind": "exercise",
+      "title": "Un entretien d’embauche",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Un entretien d’embauche",
+        "description": "Hören Sie zuerst einmal ganz. Lesen Sie dann die Fragen und hören Sie noch einmal. [fr] Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nLuca Ferraro bewirbt sich in einem Lager. Er spricht mit der Personalleiterin, Frau Brandner, und mit dem Teamleiter, Herrn Ott. [fr] Luca Ferraro postule dans un entrepôt. Il parle avec la responsable du personnel, Mme Brandner, et le chef d’équipe, M. Ott.\n\nNÜTZLICHE WÖRTER\n• der Lagerist : le magasinier\n• einarbeiten : former un nouveau collègue\n• der Gabelstaplerschein : le permis de cariste\n• die Schulung : la formation\n\nDie Transkription erscheint nach Ihrer Antwort. [fr] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist Herr Ferraro zurzeit von Beruf? [fr] Quel est le métier actuel de M. Ferraro ?",
+          "explanation": "« Ich arbeite seit vier Jahren als Lagerist bei einem Getränkehändler. » Il entraîne une équipe de football, mais bénévolement, le mercredi soir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Teamleiter in einem Lager",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Lagerist bei einem Getränkehändler",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Fußballtrainer in einem Verein",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Warum möchte er die Stelle wechseln? [fr] Pourquoi veut-il changer de poste ?",
+          "explanation": "« Ich möchte mich weiterentwickeln » ; l’annonce parle d’un poste avec « Verantwortung für ein kleines Team ». Il ne parle pas de salaire ; l’absence de son chef explique seulement pourquoi il fait déjà les plannings.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er möchte mehr Verantwortung übernehmen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er verdient bei seiner Firma zu wenig.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sein Chef ist fast nie im Lager.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Herr Ferraro hat schon offiziell ein Team geleitet. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Offiziell noch nicht. » Il forme les nouveaux collègues et fait les plannings, mais sans en avoir le titre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "match",
+          "prompt": "Wer sagt was? Ordnen Sie zu. [fr] Qui dit quoi ? Associez.",
+          "explanation": "Le candidat pose ses questions poliment au Konjunktiv II (ich hätte, wäre es möglich) ; le chef d’équipe parle des plannings ; la responsable du personnel conclut l’entretien.",
+          "pairs": [
+            {
+              "left": "Ich hätte nur eine Frage.",
+              "right": "Herr Ferraro"
+            },
+            {
+              "left": "Die Schichten planen wir im Team.",
+              "right": "Herr Ott"
+            },
+            {
+              "left": "Wir melden uns bis Ende nächster Woche.",
+              "right": "Frau Brandner"
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Herr Ferraro möchte am Mittwochabend nicht arbeiten. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il demande la « Frühschicht » le mercredi, car « Mittwochabends trainiere ich eine Jugendmannschaft im Fußball ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was erfährt Herr Ferraro über Weiterbildungen? [fr] Qu’apprend M. Ferraro sur la formation continue ?",
+          "explanation": "« Wer bei uns ein Team leitet, macht im ersten Jahr eine Schulung, die das Unternehmen bezahlt. » La formation est payée par l’entreprise, dès la première année.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er muss die Schulung selbst bezahlen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weiterbildungen gibt es erst nach drei Jahren.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Neue Teamleiter bekommen eine bezahlte Schulung.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-ecout-04-gespraech",
+          "caption": "Vorstellungsgespräch",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "gram:konjunktiv2-hoeflichkeit",
+          "gram:indirekte-fragen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-ecout-05",
+      "kind": "exercise",
+      "title": "Radio santé : le mal de dos au bureau",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Radio santé : le mal de dos au bureau",
+        "description": "Hören Sie zuerst einmal ganz. Lesen Sie dann die Fragen und hören Sie noch einmal. [fr] Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nIn einer Gesundheitssendung erklärt die Physiotherapeutin Miriam Hofer, wie man Rückenschmerzen im Büro vermeiden kann. [fr] Dans une émission santé, la kinésithérapeute Miriam Hofer explique comment éviter le mal de dos au bureau.\n\nNÜTZLICHE WÖRTER\n• die Haltung : la posture\n• sich strecken : s’étirer\n• die Augenhöhe : la hauteur des yeux\n• die Tastatur : le clavier\n• ausstrahlen : irradier\n\nDie Transkription erscheint nach Ihrer Antwort. [fr] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist laut Frau Hofer das eigentliche Problem? [fr] Selon Mme Hofer, quel est le vrai problème ?",
+          "explanation": "« Das Sitzen allein ist nicht das Problem. Problematisch ist, wenn man stundenlang in derselben Haltung sitzt. » Elle ne parle ni de pauses au sens strict ni du prix des chaises.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Dass man zu wenig Pausen macht",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Dass viele Bürostühle zu billig sind",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Dass man lange in derselben Haltung sitzt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Frau Hofer empfiehlt, mindestens einmal pro Stunde aufzustehen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Mindestens einmal pro Stunde sollte man aufstehen, ein paar Schritte gehen oder sich strecken. » Sollte exprime le conseil.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken. [fr] Écoutez et prenez des notes : complétez les trous.",
+          "text": "Bildschirm: obere Kante auf [[1]] · am Laptop: mit einer externen [[2]] arbeiten",
+          "explanation": "« Die obere Kante des Bildschirms sollte etwa auf Augenhöhe sein » ; « eine externe Tastatur …, damit der Kopf nicht ständig nach unten geneigt ist ».",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Augenhöhe"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Tastatur"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was sagt Frau Hofer über teure Bürostühle? [fr] Que dit Mme Hofer des chaises de bureau chères ?",
+          "explanation": "« Ein guter Stuhl kann helfen, aber er ersetzt keine Bewegung. » Elle ne les juge ni indispensables ni mauvais.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie helfen, ersetzen aber keine Bewegung.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie sind für alle Angestellten notwendig.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie sind schlecht für den Rücken.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Man sollte erst nach einem Monat mit Schmerzen zum Arzt gehen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il faut consulter « wenn die Schmerzen länger als zwei Wochen dauern », ou dès que la douleur descend dans la jambe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wozu soll man laut Frau Hofer Sport treiben? [fr] Dans quel but faut-il faire du sport, selon Mme Hofer ?",
+          "explanation": "« Zwei- bis dreimal pro Woche Sport …, um die Muskeln zu stärken » : um … zu exprime le but.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um besser zu schlafen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um die Muskeln zu stärken",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Um Gewicht zu verlieren",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-ecout-05-ruecken",
+          "caption": "Gesundheitsmagazin im Radio",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:um-zu-damit",
+          "gram:sollte-ratschlag"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-ecout-06",
+      "kind": "exercise",
+      "title": "Apprentissage ou études ?",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Apprentissage ou études ?",
+        "description": "Hören Sie zuerst einmal ganz. Lesen Sie dann die Fragen und hören Sie noch einmal. [fr] Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nLea macht bald Abitur und weiß nicht, was sie danach machen soll. Sie fragt ihren Cousin Kai um Rat. [fr] Lea passe bientôt son baccalauréat et ne sait pas quoi faire ensuite. Elle demande conseil à son cousin Kai.\n\nNÜTZLICHE WÖRTER\n• das Abitur : le baccalauréat\n• die Ausbildung : la formation en alternance\n• der Betrieb : l’entreprise\n• bereuen : regretter\n• das Fernstudium : les études à distance\n\nDie Transkription erscheint nach Ihrer Antwort. [fr] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Worüber sprechen Lea und Kai? [fr] De quoi parlent Lea et Kai ?",
+          "explanation": "Lea commence par : « Ich mache im Sommer Abitur und weiß immer noch nicht, was ich danach machen soll. » Kai est content de son travail ; le stage proposé est dans son laboratoire.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Über Kais Probleme bei der Arbeit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Über Leas Pläne nach dem Abitur",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Über ein Praktikum im Krankenhaus",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Leas Eltern möchten, dass Lea studiert. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Meine Eltern finden, dass ich unbedingt studieren sollte, am liebsten Medizin. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Warum zögert Lea, Medizin zu studieren? [fr] Pourquoi Lea hésite-t-elle à faire médecine ?",
+          "explanation": "« Ich habe keine Lust, noch sechs Jahre nur zu lernen, ohne Geld zu verdienen. » Elle aime au contraire la biologie et la chimie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil sie lange ohne eigenes Geld lernen müsste.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Weil sie Biologie langweilig findet.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil sie keinen Studienplatz bekommen hat.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken. [fr] Écoutez et prenez des notes : complétez les trous.",
+          "text": "Ausbildung: [[1]] Tage pro Woche im Betrieb · Fernstudium: Die Firma bezahlt die [[2]].",
+          "explanation": "« drei Tage pro Woche im Betrieb und zwei Tage in der Berufsschule » ; pour les études à distance, « Meine Firma bezahlt die Hälfte ».",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "drei",
+                "3"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Hälfte"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Kai bereut, dass er nicht studiert hat. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "À « Bereust du das manchmal? », Kai répond « Überhaupt nicht ». Il étudie d’ailleurs maintenant à distance, en plus de son travail.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was schlägt Kai vor? [fr] Que propose Kai ?",
+          "explanation": "« Mach doch zuerst ein Praktikum, bevor du dich entscheidest. Wir nehmen jedes Jahr Praktikanten. » Il lui conseille ensuite d’écrire à la responsable de la formation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Fernstudium in Chemie anzufangen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mit den Eltern über Medizin zu sprechen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Zuerst ein Praktikum in seiner Firma zu machen",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-ecout-06-ausbildung",
+          "caption": "Gespräch: Ausbildung oder Studium?",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lernen",
+          "gram:zu-infinitiv"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-ecout-07",
+      "kind": "exercise",
+      "title": "À l’aéroport : la valise n’est pas arrivée",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "À l’aéroport : la valise n’est pas arrivée",
+        "description": "Hören Sie zuerst einmal ganz. Lesen Sie dann die Fragen und hören Sie noch einmal. [fr] Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nEin Reisender kommt aus Lissabon. Er hört eine Durchsage und geht dann zum Schalter für verlorenes Gepäck. [fr] Un voyageur arrive de Lisbonne. Il entend une annonce, puis va au guichet des bagages perdus.\n\nNÜTZLICHE WÖRTER\n• das Gepäckband : le tapis à bagages\n• der Gepäckabschnitt : l’étiquette du bagage\n• verladen : charger\n• die Quittung : le reçu\n• erstatten : rembourser\n\nDie Transkription erscheint nach Ihrer Antwort. [fr] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken. [fr] Écoutez et prenez des notes : complétez les trous.",
+          "text": "Gepäck aus Lissabon: heute auf Band [[1]] · Koffer kommt mit der letzten Maschine um [[2]] Uhr",
+          "explanation": "« Ihr Gepäck wird heute auf Band sechs ausgegeben, nicht auf Band vier » ; la valise arrive « um zweiundzwanzig Uhr vierzig », à 22 h 40.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "sechs",
+                "6"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "22.40",
+                "22:40",
+                "22 Uhr 40",
+                "zweiundzwanzig Uhr vierzig"
+              ],
+              "size": 27,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Warum ist der Koffer nicht angekommen? [fr] Pourquoi la valise n’est-elle pas arrivée ?",
+          "explanation": "« Ihr Koffer ist in Lissabon geblieben. Er wurde wahrscheinlich nicht rechtzeitig verladen. » Le changement de tapis concerne tous les bagages du vol.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er wurde nach Lissabon zurückgeschickt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er ist in Lissabon geblieben.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Er liegt auf dem falschen Band.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Der Reisende muss seinen Koffer morgen am Flughafen abholen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Wir bringen Ihnen den Koffer kostenlos ins Hotel. » Il n’a pas besoin de revenir à l’aéroport.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Warum ist der Reisende besorgt? [fr] Pourquoi le voyageur est-il inquiet ?",
+          "explanation": "« Ich habe morgen früh einen wichtigen Termin, und alle meine Sachen sind im Koffer. » Il a bien un hôtel : il donne l’adresse.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er hat morgen früh einen wichtigen Termin.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er muss morgen nach Lissabon zurückfliegen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er hat kein Zimmer im Hotel reserviert.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Der Reisende darf auf Kosten der Fluggesellschaft das Nötigste kaufen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Außerdem dürfen Sie das Nötigste kaufen … Die Fluggesellschaft erstattet Ihnen bis zu hundertfünfzig Euro. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was soll der Reisende unbedingt aufheben? [fr] Que doit absolument garder le voyageur ?",
+          "explanation": "« Heben Sie unbedingt die Quittungen auf » : les reçus servent au remboursement. L’étiquette du bagage a déjà servi à retrouver la valise.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Seine Bordkarte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Den Gepäckabschnitt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Quittungen",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-ecout-07-gepaeck",
+          "caption": "Am Flughafen: Gepäckermittlung",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:unterwegs",
+          "gram:passiv"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b1-x-ecout-08",
+      "kind": "exercise",
+      "title": "Réclamation : le lave-linge en panne",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Réclamation : le lave-linge en panne",
+        "description": "Hören Sie zuerst einmal ganz. Lesen Sie dann die Fragen und hören Sie noch einmal. [fr] Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nFrau Neumann hat online eine Waschmaschine gekauft. Jetzt funktioniert sie nicht richtig. Sie ruft beim Kundenservice an. [fr] Mme Neumann a acheté un lave-linge en ligne. Il ne fonctionne plus bien. Elle appelle le service client.\n\nNÜTZLICHE WÖRTER\n• schleudern : essorer\n• das Flusensieb : le filtre à peluches\n• die Garantie : la garantie\n• der Austausch : l’échange\n• der Gutschein : le bon d’achat\n\nDie Transkription erscheint nach Ihrer Antwort. [fr] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist das Problem mit der Waschmaschine? [fr] Quel est le problème du lave-linge ?",
+          "explanation": "« Seit gestern schleudert sie nicht mehr … Außerdem macht sie beim Waschen ein lautes Geräusch. » Trois semaines, c’est la date de la commande, pas un retard.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie wurde mit drei Wochen Verspätung geliefert.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie schleudert nicht mehr und ist laut.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie verliert beim Waschen viel Wasser.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Frau Neumann hat das Flusensieb schon gereinigt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Ja, das habe ich gestern Abend gemacht. Es hat leider nichts geändert. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Warum passt der Termin am Donnerstag nicht? [fr] Pourquoi le rendez-vous de jeudi ne convient-il pas ?",
+          "explanation": "« Am Donnerstag arbeite ich leider. » Ce sont les samedis que les techniciens ne viennent pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Techniker kommen donnerstags nicht.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie ist mit den Kindern beim Arzt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Frau Neumann muss arbeiten.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken. [fr] Écoutez et prenez des notes : complétez les trous.",
+          "text": "Termin mit dem Techniker: [[1]] nächster Woche, ab [[2]] Uhr",
+          "explanation": "« Aber ich könnte Ihnen Dienstag nächster Woche ab vierzehn Uhr anbieten. » Frau Neumann accepte : « Dann nehme ich den Dienstag. »",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Dienstag",
+                "am Dienstag"
+              ],
+              "size": 12,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "14",
+                "vierzehn"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Frau Neumann bekommt sofort eine neue Waschmaschine. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Ein Austausch ist leider erst möglich, wenn der Techniker die Maschine nicht reparieren kann. » Il faut d’abord la visite du technicien.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was bekommt Frau Neumann als Entschuldigung? [fr] Que reçoit Mme Neumann pour s’excuser du délai ?",
+          "explanation": "« Aber ich schicke Ihnen als Entschuldigung einen Gutschein über dreißig Euro. » La garantie de deux ans existait déjà.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Einen Gutschein über dreißig Euro",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Eine kostenlose Reparatur am Samstag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Zwei Jahre zusätzliche Garantie",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-ecout-08-reklamation",
+          "caption": "Anruf beim Kundenservice",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:konsum",
+          "gram:konjunktiv2-hoeflichkeit"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-ecout-09",
+      "kind": "exercise",
+      "title": "Débat radio : le portable interdit à l’école ?",
+      "estimatedMinutes": 11,
+      "lesson": {
+        "title": "Débat radio : le portable interdit à l’école ?",
+        "description": "Hören Sie zuerst einmal ganz. Lesen Sie dann die Fragen und hören Sie noch einmal. [fr] Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nIn einer Radiodiskussion sprechen ein Schulleiter, eine Schülerin und eine Mutter über das Handyverbot an einer Schule. [fr] Dans un débat radio, un directeur d’école, une élève et une mère parlent de l’interdiction du portable dans un collège-lycée.\n\nNÜTZLICHE WÖRTER\n• abgelenkt : distrait\n• übertrieben : exagéré\n• vernünftig : raisonnable\n• die Medienkompetenz : l’éducation aux médias\n• der Kompromiss : le compromis\n\nDie Transkription erscheint nach Ihrer Antwort. [fr] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Wer sagt was? Ordnen Sie zu. [fr] Qui dit quoi ? Associez.",
+          "explanation": "Le directeur, Herr Dietrich, énumère les effets positifs ; Emma, l’élève, réclame sa liberté pendant la pause ; Frau Kaiser, la mère, a d’abord douté avant d’approuver la règle.",
+          "pairs": [
+            {
+              "left": "Es gibt weniger Streit in den Chatgruppen.",
+              "right": "Herr Dietrich"
+            },
+            {
+              "left": "In der Pause möchte ich selbst entscheiden.",
+              "right": "Emma"
+            },
+            {
+              "left": "Am Anfang war ich skeptisch.",
+              "right": "Frau Kaiser"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welche Folge des Verbots nennt der Schulleiter? [fr] Quelle conséquence de l’interdiction le directeur cite-t-il ?",
+          "explanation": "« Seit dem Verbot spielen die Jüngeren wieder draußen Fußball. » Il parle aussi de moins de disputes, mais ni de notes ni de lecture.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Noten sind deutlich besser geworden.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die jüngeren Schüler spielen wieder draußen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Schüler lesen in der Pause mehr Bücher.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Emma findet das Handyverbot auch im Unterricht übertrieben. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Im Unterricht verstehe ich das Verbot. Aber in der Pause möchte ich selbst entscheiden. » Elle critique seulement l’interdiction pendant les pauses.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Warum war Frau Kaiser am Anfang skeptisch? [fr] Pourquoi Mme Kaiser était-elle sceptique au début ?",
+          "explanation": "« Am Anfang war ich skeptisch, weil ich meine Kinder im Notfall erreichen wollte. » Le secrétariat de l’école la rassure : il est toujours joignable.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ihre Kinder brauchten das Handy für Lern-Apps.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie hielt das Verbot für nicht erlaubt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie wollte ihre Kinder im Notfall erreichen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Ab dem nächsten Schuljahr gibt es an der Schule ein Projekt zur Medienkompetenz. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Deshalb gibt es bei uns ab dem nächsten Schuljahr ein eigenes Projekt dazu. » Le directeur reconnaît qu’Emma a raison sur ce point.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was schlägt Emma am Ende vor? [fr] Que propose Emma à la fin ?",
+          "explanation": "« …wenn die Älteren in der Pause wenigstens in einem bestimmten Raum ihr Handy benutzen dürften. » Wenigstens (au moins) montre qu’elle ne demande pas la fin de l’interdiction.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Verbot für alle Klassen ganz abzuschaffen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einen Raum für die Älteren, in dem Handys erlaubt sind",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Handys im Unterricht nur für Lern-Apps zu erlauben",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-ecout-09-diskussion",
+          "caption": "Radiodiskussion: Handyverbot",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:medien",
+          "gram:obwohl-trotzdem"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b1-x-ecout-10",
+      "kind": "exercise",
+      "title": "Une rue sans voitures : pour ou contre ?",
+      "estimatedMinutes": 11,
+      "lesson": {
+        "title": "Une rue sans voitures : pour ou contre ?",
+        "description": "Hören Sie zuerst einmal ganz. Lesen Sie dann die Fragen und hören Sie noch einmal. [fr] Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nIn einem Radiobericht geht es um eine Straße, die autofrei werden soll. Eine Stadträtin, ein Ladenbesitzer und eine Anwohnerin äußern sich. [fr] Un reportage radio parle d’une rue qui doit devenir piétonne. Une élue, un commerçant et une habitante donnent leur avis.\n\nNÜTZLICHE WÖRTER\n• autofrei : sans voitures\n• der Lieferverkehr : les livraisons\n• das Umland : les environs\n• der Umsatz : le chiffre d’affaires\n• Bilanz ziehen : faire le bilan\n\nDie Transkription erscheint nach Ihrer Antwort. [fr] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was plant die Stadt? [fr] Que prévoit la ville ?",
+          "explanation": "« …soll die Lindenstraße ab nächstem Frühjahr autofrei werden, zunächst als Versuch für ein Jahr. » Zunächst als Versuch : d’abord à titre d’essai.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Lindenstraße ein Jahr lang autofrei zu machen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Im Bahnhofsviertel neue Parkhäuser zu bauen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Busse im Viertel durch Fahrräder zu ersetzen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken. [fr] Écoutez et prenez des notes : complétez les trous.",
+          "text": "Lieferverkehr: nur morgens bis [[1]] Uhr · Busse: alle [[2]] Minuten",
+          "explanation": "« Lieferverkehr ist weiterhin erlaubt, aber nur morgens bis elf Uhr » ; « die Busse fahren dann alle zehn Minuten statt alle zwanzig ».",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "11",
+                "elf"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "10",
+                "zehn"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Warum macht sich Herr Kessler Sorgen? [fr] Pourquoi M. Kessler s’inquiète-t-il ?",
+          "explanation": "« Viele meiner Kunden kommen aus dem Umland, und sie bringen ihre Räder mit dem Auto zur Reparatur. » S’ils ne peuvent plus s’arrêter devant la boutique, ils iront ailleurs.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er verkauft seit Jahren immer weniger Fahrräder.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Viele Kunden bringen ihre Räder mit dem Auto.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Er muss für seinen Laden mehr Miete zahlen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Frau Roth lässt ihre Kinder allein zur Schule gehen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Die Kinder dürfen nicht allein zur Schule gehen, weil der Verkehr zu gefährlich ist. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "match",
+          "prompt": "Wer sagt was? Ordnen Sie zu. [fr] Qui dit quoi ? Associez.",
+          "explanation": "L’élue, Frau Hartmann, défend le projet ; le commerçant, Herr Kessler, craint de perdre des clients ; l’habitante, Frau Roth, parle du bruit devant chez elle.",
+          "pairs": [
+            {
+              "left": "Wir wollen die Straße den Menschen zurückgeben.",
+              "right": "Frau Hartmann"
+            },
+            {
+              "left": "Sie fahren vielleicht woanders hin.",
+              "right": "Herr Kessler"
+            },
+            {
+              "left": "Im Sommer können wir die Fenster nicht aufmachen.",
+              "right": "Frau Roth"
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Der Stadtrat hat schon entschieden, dass die Straße für immer autofrei bleibt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Danach entscheidet der Stadtrat, ob die Straße dauerhaft autofrei bleibt » : la décision viendra après le bilan d’un an.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-ecout-10-autofrei",
+          "caption": "Radiobericht: autofreie Straße",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt",
+          "gram:obwohl-trotzdem"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b1-x-ecout-11",
+      "kind": "exercise",
+      "title": "Reportage : bénévoles de l’aide aux devoirs",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Reportage : bénévoles de l’aide aux devoirs",
+        "description": "Hören Sie zuerst einmal ganz. Lesen Sie dann die Fragen und hören Sie noch einmal. [fr] Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nEin Reporter besucht ein Projekt, in dem Ehrenamtliche Kindern bei den Hausaufgaben helfen. Er spricht mit der Gründerin und mit einem Studenten. [fr] Un reporter visite un projet où des bénévoles aident des enfants à faire leurs devoirs. Il parle avec la fondatrice et avec un étudiant.\n\nNÜTZLICHE WÖRTER\n• ehrenamtlich : bénévole\n• gründen : fonder\n• Lehramt studieren : étudier pour devenir enseignant\n• die Spende : le don\n• die Warteliste : la liste d’attente\n\nDie Transkription erscheint nach Ihrer Antwort. [fr] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist die Lernbrücke? [fr] Qu’est-ce que la Lernbrücke ?",
+          "explanation": "Dans la salle, des enfants font leurs devoirs « und neben jedem Kind sitzt ein Erwachsener, der hilft ». La bibliothèque est seulement le lieu voisin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine Schule, in der Erwachsene Deutsch lernen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein Projekt, das Kindern bei den Hausaufgaben hilft",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ein Verein, der Bücher für die Bibliothek sammelt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Hannah Vogel hat das Projekt allein gegründet. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Also habe ich vor fünf Jahren mit drei Freundinnen angefangen. » Elle a lancé le projet avec trois amies.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken. [fr] Écoutez et prenez des notes : complétez les trous.",
+          "text": "Gründung: vor [[1]] Jahren · heute [[2]] Ehrenamtliche · über vierzig Kinder auf der Warteliste",
+          "explanation": "« vor fünf Jahren » ; « Heute machen fünfundzwanzig Ehrenamtliche mit » ; plus de quarante enfants attendent une place.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "5",
+                "fünf"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "25",
+                "fünfundzwanzig"
+              ],
+              "size": 15,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was ist für Yusuf das Schönste? [fr] Qu’est-ce qui plaît le plus à Yusuf ?",
+          "explanation": "« Aber das Schönste ist, wenn ein Kind, das am Anfang keine Lust auf Mathe hatte, plötzlich stolz eine gute Note zeigt. » Il est bénévole : il n’est pas payé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Dass er für seine Hilfe Geld bekommt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Dass er selbst Mathe besser versteht",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wenn ein Kind stolz eine gute Note zeigt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wen sucht das Projekt vor allem? [fr] Qui le projet recherche-t-il surtout ?",
+          "explanation": "« Wir bräuchten dringend mehr Ehrenamtliche, vor allem für Englisch und für die älteren Schüler. Man muss kein Lehrer sein. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Helfer für Englisch und für ältere Schüler",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ausgebildete Lehrer für Mathematik",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Eltern, die Geld spenden können",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Die Familien müssen für die Hilfe nichts bezahlen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Für die Familien ist die Hilfe kostenlos. » Le projet vit de dons et d’une subvention de la ville.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-ecout-11-lernbruecke",
+          "caption": "Radioreportage: Ehrenamt",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft",
+          "gram:relativsaetze"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b1-x-ecout-12",
+      "kind": "exercise",
+      "title": "Une troupe de théâtre amateur",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Une troupe de théâtre amateur",
+        "description": "Hören Sie zuerst einmal ganz. Lesen Sie dann die Fragen und hören Sie noch einmal. [fr] Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nIn einer Kultursendung stellt der Moderator eine Theatergruppe vor. Er spricht mit der Leiterin und mit einem Schauspieler. [fr] Dans une émission culturelle, l’animateur présente une troupe de théâtre. Il parle avec la responsable et avec un comédien.\n\nNÜTZLICHE WÖRTER\n• die Laienbühne : le théâtre amateur\n• die Premiere : la première représentation\n• in Rente sein : être à la retraite\n• das Lampenfieber : le trac\n\nDie Transkription erscheint nach Ihrer Antwort. [fr] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was für ein Stück spielt die Gruppe? [fr] Quel genre de pièce la troupe joue-t-elle ?",
+          "explanation": "« Eine Komödie über ein Dorf … Wir haben das Stück selbst geschrieben, zusammen mit den Jugendlichen aus unserer Gruppe. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine Komödie, die die Gruppe selbst geschrieben hat",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ein bekanntes Drama über ein kleines Dorf",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Musical für Kinder und Jugendliche",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Bei der Laienbühne spielen nur Rentner mit. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Unsere Jüngste ist vierzehn, unser Ältester ist zweiundachtzig » ; il y a aussi une médecin, un boulanger et des étudiants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wann hat Gerhard Münz mit dem Theater angefangen? [fr] Quand Gerhard Münz a-t-il commencé le théâtre ?",
+          "explanation": "« Er hat erst mit siebzig angefangen » ; lui-même raconte : « Als ich in Rente war… » Il a été conducteur de bus pendant quarante ans.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mit vierzig, als Busfahrer",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mit siebzig, in der Rente",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Mit vierzehn, in der Schule",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Vor seiner ersten Vorstellung war Gerhard Münz sehr nervös. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Bei meiner ersten Vorstellung hatte ich furchtbares Lampenfieber. » Das Lampenfieber : le trac.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken. [fr] Écoutez et prenez des notes : complétez les trous.",
+          "text": "Proben: normalerweise am [[1]] · in den letzten vier Wochen vor der Premiere: [[2]] pro Woche",
+          "explanation": "« Normalerweise einmal pro Woche, am Donnerstagabend » ; « In den letzten vier Wochen vor der Premiere proben wir aber dreimal pro Woche. »",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Donnerstagabend",
+                "Donnerstag"
+              ],
+              "size": 16,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "dreimal",
+                "3-mal",
+                "3 mal",
+                "drei Mal"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was kostet eine Karte für Erwachsene? [fr] Combien coûte une place pour un adulte ?",
+          "explanation": "« Karten kosten zehn Euro, für Kinder fünf Euro. » Zwanzig (20 h) est l’heure des représentations du vendredi et du samedi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Zehn Euro",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Fünf Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Zwanzig Euro",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-ecout-12-theater",
+          "caption": "Kulturmagazin: Laienbühne",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kultur",
+          "gram:temporale-nebensaetze"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b1-x-ecout-13",
+      "kind": "exercise",
+      "title": "Dictée : travail, logement et santé",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Dictée : travail, logement et santé",
+        "description": "Hören Sie und schreiben Sie den Satz. [fr] Écoutez et écrivez la phrase.\n\nSechs Sätze zu Arbeit, Wohnen und Gesundheit. Hören Sie jeden Satz so oft wie nötig. [fr] Six phrases sur le travail, le logement et la santé. Écoutez chaque phrase autant de fois que nécessaire.\n\nAchten Sie auf die Kommas vor Nebensätzen und auf die Stellung des Verbs. [fr] Attention aux virgules devant les subordonnées et à la place du verbe.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Nachdem ich die Stelle bekommen hatte, bin ich nach Leipzig gezogen."
+          ],
+          "voice": "sprecherin",
+          "explanation": "Nachdem + plus-que-parfait (hatte … bekommen) pour l’action antérieure ; le verbe conjugué hatte va à la fin de la subordonnée. La principale commence ensuite par le verbe : bin ich…",
+          "showWordCount": true
+        },
+        {
+          "id": "q2",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Die Fenster werden im April ausgetauscht, deshalb muss jemand zu Hause sein."
+          ],
+          "voice": "mann2",
+          "explanation": "Passif présent : werden + participe (ausgetauscht). Après deshalb, le verbe muss vient tout de suite, avant le sujet jemand.",
+          "showWordCount": true
+        },
+        {
+          "id": "q3",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Könnten Sie mir bitte sagen, ob die Wohnung noch frei ist?"
+          ],
+          "voice": "frau2",
+          "explanation": "Demande polie au Konjunktiv II (könnten) suivie d’une interrogative indirecte avec ob : le verbe ist va à la fin.",
+          "showWordCount": true
+        },
+        {
+          "id": "q4",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Man sollte mindestens einmal pro Stunde aufstehen, um sich zu bewegen."
+          ],
+          "voice": "sprecher",
+          "explanation": "Sollte exprime un conseil. Um … zu + infinitif donne le but ; le pronom sich se place entre um et zu.",
+          "showWordCount": true
+        },
+        {
+          "id": "q5",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Obwohl er schon lange Rückenschmerzen hat, geht er nicht zum Arzt."
+          ],
+          "voice": "frau3",
+          "explanation": "Obwohl introduit une concession : le verbe hat va à la fin. Rückenschmerzen s’écrit en un seul mot, avec ü.",
+          "showWordCount": true
+        },
+        {
+          "id": "q6",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Die Kollegin, mit der ich das Projekt leite, arbeitet seit einem Jahr bei uns."
+          ],
+          "voice": "mann3",
+          "explanation": "Relative avec préposition : mit der (die Kollegin, datif féminin). La relative est encadrée par deux virgules et son verbe leite va à la fin.",
+          "showWordCount": true
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-ecout-13-q1",
+          "usage": "audio",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-ecout-13-q2",
+          "usage": "audio",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-ecout-13-q3",
+          "usage": "audio",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-ecout-13-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-ecout-13-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-ecout-13-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "thema:wohnen",
+          "thema:gesundheit",
+          "gram:relativsaetze"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-ecout-14",
+      "kind": "exercise",
+      "title": "Dictée : société, environnement et médias",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Dictée : société, environnement et médias",
+        "description": "Hören Sie und schreiben Sie den Satz. [fr] Écoutez et écrivez la phrase.\n\nSechs Sätze zu Gesellschaft, Umwelt und Medien. Hören Sie jeden Satz so oft wie nötig. [fr] Six phrases sur la société, l’environnement et les médias. Écoutez chaque phrase autant de fois que nécessaire.\n\nAchten Sie auf Konjunktiv II, Infinitive mit zu und die Großschreibung der Nomen. [fr] Attention au Konjunktiv II, aux infinitifs avec zu et aux majuscules des noms.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Wenn ich mehr Zeit hätte, würde ich mich in einem Verein engagieren."
+          ],
+          "voice": "sprecher",
+          "explanation": "Irréel du présent : wenn … hätte, puis würde + infinitif. La principale commence par le verbe würde, juste après la virgule.",
+          "showWordCount": true
+        },
+        {
+          "id": "q2",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Je früher man mit dem Sparen anfängt, desto besser ist es."
+          ],
+          "voice": "frau3",
+          "explanation": "Je + comparatif (verbe à la fin : anfängt), desto + comparatif (verbe juste après : ist). Das Sparen est un infinitif employé comme nom : majuscule.",
+          "showWordCount": true
+        },
+        {
+          "id": "q3",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Die Stadt hat beschlossen, die Straße ein Jahr lang für Autos zu sperren."
+          ],
+          "voice": "mann2",
+          "explanation": "Beschließen + infinitif avec zu, séparé par une virgule : …, die Straße … zu sperren. Straße prend un ß après la voyelle longue.",
+          "showWordCount": true
+        },
+        {
+          "id": "q4",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Viele Jugendliche verbringen täglich mehrere Stunden vor dem Bildschirm."
+          ],
+          "voice": "sprecherin",
+          "explanation": "Jugendliche : adjectif employé comme nom, avec majuscule. Täglich prend un ä ; Bildschirm s’écrit en un mot.",
+          "showWordCount": true
+        },
+        {
+          "id": "q5",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Statt mit dem Auto zu fahren, nimmt sie seit dem Sommer das Fahrrad."
+          ],
+          "voice": "mann3",
+          "explanation": "Statt … zu + infinitif : au lieu de. Après la virgule, le verbe nimmt vient en premier, puis le sujet sie.",
+          "showWordCount": true
+        },
+        {
+          "id": "q6",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Laut einer Umfrage sind die meisten Bewohner mit dem Projekt zufrieden."
+          ],
+          "voice": "frau2",
+          "explanation": "Laut (selon) introduit une source. Le verbe sind suit le groupe laut einer Umfrage, en 2e position, avant le sujet die meisten Bewohner.",
+          "showWordCount": true
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-ecout-14-q1",
+          "usage": "audio",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-ecout-14-q2",
+          "usage": "audio",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-ecout-14-q3",
+          "usage": "audio",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-ecout-14-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-ecout-14-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-ecout-14-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft",
+          "thema:umwelt",
+          "thema:medien",
+          "gram:konjunktiv2-irreal"
+        ],
+        "difficulty": 3
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "b1-x-ecout-01-podcast",
+      "kind": "audio",
+      "title": "Podcast « Neu in der Stadt » · une ingénieure raconte son installation",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Willkommen zu einer neuen Folge von Neu in der Stadt, dem Podcast für alle, die irgendwo neu anfangen. Heute ist Malika bei mir. Sie kommt aus Lyon und wohnt seit einem Jahr in Leipzig. Malika, warum ausgerechnet Leipzig?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ehrlich gesagt war das kein Plan. Ich bin Ingenieurin und habe eine Stelle bei einer Firma für Solaranlagen gefunden. Die Firma ist in Leipzig, also bin ich hierhergezogen. Vorher kannte ich die Stadt nur von Fotos.",
+          "name": "Malika"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und wie waren die ersten Wochen?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ziemlich anstrengend. Ich hatte zwar schon in Frankreich Deutsch gelernt, aber am Anfang habe ich bei der Arbeit fast nichts verstanden, weil meine Kollegen so schnell gesprochen haben. Das Schwierigste war aber die Wohnungssuche. Ich habe fast drei Monate bei einer Kollegin im Gästezimmer gewohnt.",
+          "name": "Malika"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Drei Monate! Und wie hast du dann eine Wohnung gefunden?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Über einen Aushang im Supermarkt, stell dir vor! Eine ältere Dame hat eine Nachmieterin gesucht. Sie wollte jemanden, der sich ein bisschen um ihre Pflanzen auf dem Balkon kümmert. Das mache ich gern.",
+          "name": "Malika"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und hast du inzwischen Freunde gefunden?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ja, vor allem durch meinen Chor. Ich singe seit dem Frühling in einem Chor, wir proben jeden Mittwoch. Da habe ich Leute kennengelernt, die gar nichts mit meiner Arbeit zu tun haben. Das tut gut.",
+          "name": "Malika"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Was ist dein Tipp für alle, die neu in eine Stadt ziehen?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Nicht zu Hause sitzen und warten! Sucht euch ein Hobby, bei dem man regelmäßig dieselben Leute trifft. Und habt Geduld: Bei mir hat es ungefähr ein halbes Jahr gedauert, bis ich mich hier zu Hause gefühlt habe.",
+          "name": "Malika"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-02-ratgeber",
+      "kind": "audio",
+      "title": "Émission de conseils · un auditeur et une psychologue",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Und wir haben den nächsten Anrufer in der Leitung. Hallo, Tobias, worum geht es bei dir?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Hallo! Es geht um meinen besten Freund, Jan. Wir kennen uns seit der Grundschule. Aber seit er vor einem Jahr eine Freundin hat, hat er kaum noch Zeit für mich. Er sagt oft kurzfristig ab, letzte Woche sogar an meinem Geburtstag. Ich bin wirklich enttäuscht.",
+          "name": "Tobias"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Das verstehe ich. Frau Seidel, was würden Sie Tobias raten?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau3",
+          "text": "Zuerst einmal: Es ist ganz normal, dass sich Freundschaften verändern, wenn jemand eine neue Beziehung hat. Das bedeutet nicht, dass Jan Sie nicht mehr mag. Aber Sie sollten ihm offen sagen, wie Sie sich fühlen. Und zwar nicht am Telefon oder per Nachricht, sondern persönlich.",
+          "name": "Frau Seidel"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ich habe Angst, dass wir dann streiten.",
+          "name": "Tobias"
+        },
+        {
+          "voice": "frau3",
+          "text": "Das ist verständlich. Wichtig ist, dass Sie keine Vorwürfe machen. Sagen Sie nicht: Du hast nie Zeit für mich. Sagen Sie lieber: Ich vermisse unsere Abende, und ich war traurig, als du an meinem Geburtstag abgesagt hast. Dann muss sich Jan nicht verteidigen.",
+          "name": "Frau Seidel"
+        },
+        {
+          "voice": "frau3",
+          "text": "Und noch ein Tipp: Schlagen Sie etwas Konkretes vor, zum Beispiel einen festen Abend im Monat, nur für Sie beide. Feste Termine helfen oft mehr als spontane Verabredungen.",
+          "name": "Frau Seidel"
+        },
+        {
+          "voice": "mann3",
+          "text": "Das ist eine gute Idee. Früher sind wir jeden Freitag zusammen klettern gegangen. Vielleicht könnten wir damit wieder anfangen.",
+          "name": "Tobias"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Das klingt doch gut! Viel Glück, Tobias, und melde dich gern wieder bei uns!",
+          "name": "Moderatorin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-03-versammlung",
+      "kind": "audio",
+      "title": "Réunion des locataires · rénovation de l’immeuble",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Guten Abend, meine Damen und Herren, vielen Dank, dass Sie so zahlreich gekommen sind. Wie Sie wissen, wird unser Haus im nächsten Jahr renoviert. Ich möchte Ihnen heute erklären, was genau gemacht wird und wann.",
+          "name": "Herr Krüger"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Die Arbeiten beginnen im April. Zuerst werden die alten Fenster ausgetauscht. Das dauert pro Wohnung nur einen Tag, aber an diesem Tag muss jemand zu Hause sein. Ab Mai wird dann das Dach gedämmt, und im Sommer wird die Fassade gestrichen. Wir rechnen damit, dass alles bis Ende September fertig ist.",
+          "name": "Herr Krüger"
+        },
+        {
+          "voice": "frau3",
+          "text": "Und was bedeutet das für die Miete? Wird sie danach erhöht?",
+          "name": "Frau Sommer"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Ja, leider. Ein Teil der Kosten darf auf die Miete umgelegt werden. Für eine Wohnung mit siebzig Quadratmetern sind das ungefähr fünfundvierzig Euro mehr im Monat. Dafür sinken Ihre Heizkosten deutlich, nach unseren Berechnungen um etwa ein Drittel.",
+          "name": "Herr Krüger"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ich arbeite im Schichtdienst und schlafe oft vormittags. Wann wird denn gearbeitet?",
+          "name": "Herr Asante"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Die Firma arbeitet montags bis freitags von sieben bis siebzehn Uhr, am Wochenende nicht. Ich weiß, dass das laut wird. Deshalb haben wir im Erdgeschoss einen Raum eingerichtet, in dem man sich tagsüber in Ruhe ausruhen kann.",
+          "name": "Herr Krüger"
+        },
+        {
+          "voice": "frau3",
+          "text": "Und die Balkone? Können wir die im Sommer benutzen?",
+          "name": "Frau Sommer"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Während der Arbeiten an der Fassade leider nicht, das betrifft etwa sechs Wochen im Juli und August. Den genauen Termin bekommen Sie spätestens zwei Wochen vorher schriftlich.",
+          "name": "Herr Krüger"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-04-gespraech",
+      "kind": "audio",
+      "title": "Entretien d’embauche · poste de magasinier",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Herr Ferraro, schön, dass Sie da sind. Ich bin Sabine Brandner aus der Personalabteilung, und das ist Herr Ott, er leitet das Team im Lager. Erzählen Sie doch mal: Warum haben Sie sich bei uns beworben?",
+          "name": "Frau Brandner"
+        },
+        {
+          "voice": "mann3",
+          "text": "Gern. Ich arbeite seit vier Jahren als Lagerist bei einem Getränkehändler. Die Arbeit gefällt mir, aber ich möchte mich weiterentwickeln. In Ihrer Anzeige stand, dass Sie jemanden suchen, der später auch Verantwortung für ein kleines Team übernimmt. Das interessiert mich sehr.",
+          "name": "Herr Ferraro"
+        },
+        {
+          "voice": "mann2",
+          "text": "Haben Sie denn schon Erfahrung als Teamleiter?",
+          "name": "Herr Ott"
+        },
+        {
+          "voice": "mann3",
+          "text": "Offiziell noch nicht. Aber seit einem Jahr arbeite ich die neuen Kollegen ein und schreibe die Schichtpläne für unsere Abteilung, weil mein Chef oft unterwegs ist. Den Gabelstaplerschein habe ich seit drei Jahren.",
+          "name": "Herr Ferraro"
+        },
+        {
+          "voice": "frau3",
+          "text": "Sehr gut. Bei uns wird in zwei Schichten gearbeitet, früh und spät. Wäre das ein Problem für Sie?",
+          "name": "Frau Brandner"
+        },
+        {
+          "voice": "mann3",
+          "text": "Nein, das kenne ich. Ich hätte nur eine Frage: Wäre es möglich, am Mittwoch immer die Frühschicht zu haben? Mittwochabends trainiere ich eine Jugendmannschaft im Fußball.",
+          "name": "Herr Ferraro"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das lässt sich bestimmt organisieren. Die Schichten planen wir im Team.",
+          "name": "Herr Ott"
+        },
+        {
+          "voice": "frau3",
+          "text": "Haben Sie noch Fragen an uns?",
+          "name": "Frau Brandner"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ja, ich würde gern wissen, ob es bei Ihnen Weiterbildungen gibt.",
+          "name": "Herr Ferraro"
+        },
+        {
+          "voice": "frau3",
+          "text": "Auf jeden Fall. Wer bei uns ein Team leitet, macht im ersten Jahr eine Schulung, die das Unternehmen bezahlt. Wir melden uns bis Ende nächster Woche bei Ihnen.",
+          "name": "Frau Brandner"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-05-ruecken",
+      "kind": "audio",
+      "title": "Émission santé · une kinésithérapeute parle du dos",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Fast jeder zweite Erwachsene hat mindestens einmal im Jahr Rückenschmerzen. Besonders betroffen sind Menschen, die viel am Schreibtisch sitzen. Bei mir im Studio ist die Physiotherapeutin Miriam Hofer. Frau Hofer, ist Sitzen wirklich so schlecht für den Rücken?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Das Sitzen allein ist nicht das Problem. Problematisch ist, wenn man stundenlang in derselben Haltung sitzt. Unser Körper ist für Bewegung gemacht. Deshalb sage ich meinen Patienten immer: Die beste Haltung ist die nächste.",
+          "name": "Frau Hofer"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Was heißt das konkret?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Man sollte die Position oft wechseln. Mindestens einmal pro Stunde sollte man aufstehen, ein paar Schritte gehen oder sich strecken. Telefonieren kann man zum Beispiel auch im Stehen.",
+          "name": "Frau Hofer"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und wie sollte der Arbeitsplatz aussehen?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Die obere Kante des Bildschirms sollte etwa auf Augenhöhe sein. Die Füße stehen flach auf dem Boden. Wer viel am Laptop arbeitet, sollte eine externe Tastatur benutzen, damit der Kopf nicht ständig nach unten geneigt ist.",
+          "name": "Frau Hofer"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Viele Leute kaufen sich teure Bürostühle. Lohnt sich das?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ein guter Stuhl kann helfen, aber er ersetzt keine Bewegung. Wichtiger ist, dass man in der Freizeit aktiv ist. Zwei- bis dreimal pro Woche Sport, zum Beispiel Schwimmen oder Radfahren, um die Muskeln zu stärken: Das bringt viel mehr als der teuerste Stuhl.",
+          "name": "Frau Hofer"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und wann sollte man zum Arzt gehen?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Wenn die Schmerzen länger als zwei Wochen dauern oder ins Bein ausstrahlen, auf jeden Fall.",
+          "name": "Frau Hofer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-06-ausbildung",
+      "kind": "audio",
+      "title": "Conversation · que faire après le baccalauréat ?",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Kai, kann ich dich mal was fragen? Ich mache im Sommer Abitur und weiß immer noch nicht, was ich danach machen soll.",
+          "name": "Lea"
+        },
+        {
+          "voice": "mann3",
+          "text": "Klar. Was interessiert dich denn?",
+          "name": "Kai"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich mag Biologie und Chemie. Meine Eltern finden, dass ich unbedingt studieren sollte, am liebsten Medizin. Aber ich habe keine Lust, noch sechs Jahre nur zu lernen, ohne Geld zu verdienen.",
+          "name": "Lea"
+        },
+        {
+          "voice": "mann3",
+          "text": "Das kann ich gut verstehen. Mir ging es nach der Schule genauso. Deshalb habe ich eine Ausbildung zum Chemielaboranten gemacht. Da lernt man drei Tage pro Woche im Betrieb und zwei Tage in der Berufsschule. Und man bekommt vom ersten Monat an Geld.",
+          "name": "Kai"
+        },
+        {
+          "voice": "frau2",
+          "text": "Und bereust du das manchmal?",
+          "name": "Lea"
+        },
+        {
+          "voice": "mann3",
+          "text": "Überhaupt nicht. Ich habe nach der Ausbildung sofort eine feste Stelle bekommen. Und jetzt mache ich nebenbei sogar ein Fernstudium, weil ich später Projekte leiten möchte. Meine Firma bezahlt die Hälfte.",
+          "name": "Kai"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ein Studium neben der Arbeit? Ist das nicht total stressig?",
+          "name": "Lea"
+        },
+        {
+          "voice": "mann3",
+          "text": "Manchmal schon, besonders vor den Prüfungen. Aber ich lerne Dinge, die ich direkt im Labor anwenden kann. Weißt du was? Mach doch zuerst ein Praktikum, bevor du dich entscheidest. Wir nehmen jedes Jahr Praktikanten, auch für zwei Wochen in den Ferien.",
+          "name": "Kai"
+        },
+        {
+          "voice": "frau2",
+          "text": "Echt? Das wäre super. Ich weiß nur nicht, ob ich mich noch für die Osterferien bewerben kann.",
+          "name": "Lea"
+        },
+        {
+          "voice": "mann3",
+          "text": "Frag am besten gleich morgen bei unserer Ausbildungsleiterin nach. Ich schicke dir ihre E-Mail-Adresse.",
+          "name": "Kai"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-07-gepaeck",
+      "kind": "audio",
+      "title": "Aéroport · annonce et guichet des bagages",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Information für Passagiere des Fluges aus Lissabon: Ihr Gepäck wird heute auf Band sechs ausgegeben, nicht auf Band vier. Wir bitten um Ihr Verständnis.",
+          "name": "Durchsage"
+        },
+        {
+          "pause": 1.2
+        },
+        {
+          "voice": "mann2",
+          "text": "Guten Tag. Ich komme aus Lissabon, und mein Koffer ist nicht angekommen. Ich habe über eine halbe Stunde am Band gewartet.",
+          "name": "Reisender"
+        },
+        {
+          "voice": "frau3",
+          "text": "Das tut mir leid. Haben Sie Ihren Gepäckabschnitt dabei? Das ist der kleine Aufkleber, den Sie beim Einchecken bekommen haben.",
+          "name": "Mitarbeiterin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ja, hier, er klebt auf meiner Bordkarte.",
+          "name": "Reisender"
+        },
+        {
+          "voice": "frau3",
+          "text": "Danke. Einen Moment, ich schaue im System nach. Ah, hier ist er. Ihr Koffer ist in Lissabon geblieben. Er wurde wahrscheinlich nicht rechtzeitig verladen. Er kommt heute Abend mit der letzten Maschine um zweiundzwanzig Uhr vierzig.",
+          "name": "Mitarbeiterin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Und was mache ich jetzt? Ich habe morgen früh einen wichtigen Termin, und alle meine Sachen sind im Koffer.",
+          "name": "Reisender"
+        },
+        {
+          "voice": "frau3",
+          "text": "Wir bringen Ihnen den Koffer kostenlos ins Hotel, wahrscheinlich noch heute Nacht, spätestens morgen um acht Uhr. Können Sie mir bitte die Adresse Ihres Hotels geben?",
+          "name": "Mitarbeiterin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Hotel am Stadtpark, Parkstraße einundzwanzig.",
+          "name": "Reisender"
+        },
+        {
+          "voice": "frau3",
+          "text": "Danke. Außerdem dürfen Sie das Nötigste kaufen, also eine Zahnbürste, Kleidung zum Wechseln und so weiter. Heben Sie unbedingt die Quittungen auf. Die Fluggesellschaft erstattet Ihnen bis zu hundertfünfzig Euro.",
+          "name": "Mitarbeiterin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Gut, das beruhigt mich. Vielen Dank für Ihre Hilfe.",
+          "name": "Reisender"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-08-reklamation",
+      "kind": "audio",
+      "title": "Service client · réclamation pour un lave-linge",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Kundenservice, mein Name ist Fischer. Was kann ich für Sie tun?",
+          "name": "Herr Fischer"
+        },
+        {
+          "voice": "frau",
+          "text": "Guten Tag, Neumann hier. Ich habe vor drei Wochen bei Ihnen eine Waschmaschine bestellt. Seit gestern schleudert sie nicht mehr, und die Wäsche bleibt ganz nass. Außerdem macht sie beim Waschen ein lautes Geräusch.",
+          "name": "Frau Neumann"
+        },
+        {
+          "voice": "mann3",
+          "text": "Das tut mir leid. Könnten Sie mir bitte Ihre Bestellnummer nennen?",
+          "name": "Herr Fischer"
+        },
+        {
+          "voice": "frau",
+          "text": "Ja, das ist vier sieben zwei neun eins acht.",
+          "name": "Frau Neumann"
+        },
+        {
+          "voice": "mann3",
+          "text": "Danke. Die Maschine hat zwei Jahre Garantie. Haben Sie schon versucht, das Flusensieb zu reinigen? Oft liegt das Problem dort.",
+          "name": "Herr Fischer"
+        },
+        {
+          "voice": "frau",
+          "text": "Ja, das habe ich gestern Abend gemacht. Es hat leider nichts geändert.",
+          "name": "Frau Neumann"
+        },
+        {
+          "voice": "mann3",
+          "text": "Gut, dann schicken wir Ihnen einen Techniker. Er könnte am Donnerstag zwischen acht und zwölf Uhr kommen.",
+          "name": "Herr Fischer"
+        },
+        {
+          "voice": "frau",
+          "text": "Am Donnerstag arbeite ich leider. Wäre auch ein Termin am Samstag möglich?",
+          "name": "Frau Neumann"
+        },
+        {
+          "voice": "mann3",
+          "text": "Samstags kommen unsere Techniker leider nicht. Aber ich könnte Ihnen Dienstag nächster Woche ab vierzehn Uhr anbieten.",
+          "name": "Herr Fischer"
+        },
+        {
+          "voice": "frau",
+          "text": "Das ist ja erst in einer Woche! Ich habe zwei kleine Kinder, bei uns wird jeden Tag gewaschen. Mir wäre eine neue Maschine lieber.",
+          "name": "Frau Neumann"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ich verstehe Sie. Ein Austausch ist leider erst möglich, wenn der Techniker die Maschine nicht reparieren kann. Aber ich schicke Ihnen als Entschuldigung einen Gutschein über dreißig Euro, und ich setze Sie auf die Warteliste für frühere Termine.",
+          "name": "Herr Fischer"
+        },
+        {
+          "voice": "frau",
+          "text": "Na gut. Dann nehme ich den Dienstag. Aber bitte rufen Sie mich an, sobald ein früherer Termin frei wird.",
+          "name": "Frau Neumann"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-09-diskussion",
+      "kind": "audio",
+      "title": "Débat radio · interdiction du portable à l’école",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "An immer mehr Schulen sind Smartphones im Unterricht verboten, an manchen sogar in den Pausen. Ist das sinnvoll? Darüber diskutiere ich heute mit drei Gästen. Herr Dietrich, Ihre Schule hat das Handyverbot vor einem Jahr eingeführt. Warum?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Die Schüler waren im Unterricht abgelenkt, und in den Pausen haben viele nur noch auf ihr Handy geschaut, statt miteinander zu reden. Seit dem Verbot spielen die Jüngeren wieder draußen Fußball. Und es gibt deutlich weniger Streit in den Chatgruppen.",
+          "name": "Herr Dietrich"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Emma, du bist sechzehn. Wie findest du die Regel?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ehrlich gesagt finde ich sie übertrieben. Im Unterricht verstehe ich das Verbot. Aber in der Pause möchte ich selbst entscheiden, was ich mache. Außerdem lernen wir mit dem Handy auch Vokabeln. Man sollte uns lieber beibringen, wie man vernünftig damit umgeht.",
+          "name": "Emma"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Frau Kaiser, Sie haben zwei Kinder an der Schule. Was sagen Sie?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau3",
+          "text": "Am Anfang war ich skeptisch, weil ich meine Kinder im Notfall erreichen wollte. Aber das Sekretariat ist ja immer erreichbar. Inzwischen bin ich froh über die Regel. Mein Sohn hat früher in jeder freien Minute gespielt. Jetzt hat er sich in der Schule für die Theatergruppe angemeldet.",
+          "name": "Frau Kaiser"
+        },
+        {
+          "voice": "mann2",
+          "text": "Und Emma hat in einem Punkt recht: Medienkompetenz ist wichtig. Deshalb gibt es bei uns ab dem nächsten Schuljahr ein eigenes Projekt dazu.",
+          "name": "Herr Dietrich"
+        },
+        {
+          "voice": "frau2",
+          "text": "Dann wäre es aber konsequent, wenn die Älteren in der Pause wenigstens in einem bestimmten Raum ihr Handy benutzen dürften.",
+          "name": "Emma"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Ein Kompromissvorschlag! Herr Dietrich, wäre das denkbar?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Darüber können wir in der Schulkonferenz sprechen. Ausschließen möchte ich es nicht.",
+          "name": "Herr Dietrich"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-10-autofrei",
+      "kind": "audio",
+      "title": "Reportage radio · une rue sans voitures",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Im Bahnhofsviertel soll die Lindenstraße ab nächstem Frühjahr autofrei werden, zunächst als Versuch für ein Jahr. Gestern Abend hat die Stadt die Pläne bei einer Bürgerversammlung vorgestellt. Der Saal war voll, und die Meinungen waren sehr unterschiedlich.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau3",
+          "text": "Wir wollen die Straße den Menschen zurückgeben. Statt Parkplätzen sollen Bäume, Bänke und Spielflächen entstehen. Lieferverkehr ist weiterhin erlaubt, aber nur morgens bis elf Uhr. Und die Busse fahren dann alle zehn Minuten statt alle zwanzig.",
+          "name": "Stadträtin Hartmann"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Viele Geschäftsleute sind skeptisch, zum Beispiel Martin Kessler, der in der Lindenstraße ein Fahrradgeschäft hat.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "mann2",
+          "text": "Man könnte denken, dass ich als Fahrradhändler begeistert bin. Aber viele meiner Kunden kommen aus dem Umland, und sie bringen ihre Räder mit dem Auto zur Reparatur. Wenn sie nicht mehr vor dem Laden halten können, fahren sie vielleicht woanders hin.",
+          "name": "Martin Kessler"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Die Stadt will deshalb in einer Seitenstraße zehn Kurzzeitparkplätze einrichten. Anwohnerin Julia Roth findet das Projekt trotz aller Kritik richtig.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich wohne seit zwölf Jahren hier, mit zwei Kindern. Vor unserem Haus ist es so laut, dass wir im Sommer die Fenster nicht aufmachen können. Und die Kinder dürfen nicht allein zur Schule gehen, weil der Verkehr zu gefährlich ist. Ich wünsche mir, dass sie hier draußen spielen können.",
+          "name": "Julia Roth"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Nach einem Jahr will die Stadt Bilanz ziehen: Lärm, Luft und Umsatz der Geschäfte sollen gemessen werden. Danach entscheidet der Stadtrat, ob die Straße dauerhaft autofrei bleibt.",
+          "name": "Reporter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-11-lernbruecke",
+      "kind": "audio",
+      "title": "Reportage radio · une association d’aide aux devoirs",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "In einem kleinen Raum hinter der Stadtbibliothek sitzen an diesem Nachmittag zwölf Kinder an langen Tischen. Sie machen Hausaufgaben, und neben jedem Kind sitzt ein Erwachsener, der hilft. Das Projekt heißt Lernbrücke. Gegründet hat es Hannah Vogel, eine pensionierte Lehrerin.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau3",
+          "text": "Als ich in Rente gegangen bin, wollte ich etwas Sinnvolles machen. Ich habe gesehen, dass viele Kinder zu Hause niemanden haben, der ihnen bei den Hausaufgaben helfen kann. Manche Eltern arbeiten bis spät abends, andere sprechen selbst noch nicht gut Deutsch. Also habe ich vor fünf Jahren mit drei Freundinnen angefangen.",
+          "name": "Hannah Vogel"
+        },
+        {
+          "voice": "mann3",
+          "text": "Heute machen fünfundzwanzig Ehrenamtliche mit. Einer davon ist Yusuf, der Lehramt studiert.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ich komme zweimal pro Woche, dienstags und donnerstags. Für mich ist das auch eine gute Übung für meinen späteren Beruf. Aber das Schönste ist, wenn ein Kind, das am Anfang keine Lust auf Mathe hatte, plötzlich stolz eine gute Note zeigt.",
+          "name": "Yusuf"
+        },
+        {
+          "voice": "mann3",
+          "text": "Für die Familien ist die Hilfe kostenlos. Finanziert wird das Projekt durch Spenden und durch einen Zuschuss der Stadt. Doch es gibt ein Problem.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau3",
+          "text": "Wir haben eine lange Warteliste. Über vierzig Kinder warten auf einen Platz. Wir bräuchten dringend mehr Ehrenamtliche, vor allem für Englisch und für die älteren Schüler. Man muss kein Lehrer sein. Wer zwei Stunden pro Woche Zeit hat und geduldig ist, ist bei uns herzlich willkommen.",
+          "name": "Hannah Vogel"
+        },
+        {
+          "voice": "mann3",
+          "text": "Wer mitmachen möchte, kann jeden Montag um siebzehn Uhr zu einem Infotreffen in die Stadtbibliothek kommen.",
+          "name": "Reporter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-12-theater",
+      "kind": "audio",
+      "title": "Émission culturelle · une troupe de théâtre amateur",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "In unserer Reihe Kultur vor Ort stellen wir heute eine Theatergruppe vor, die es seit dreißig Jahren gibt: die Laienbühne am Fluss. Am Freitag ist Premiere. Petra Lange, Sie leiten die Gruppe. Was spielen Sie diesmal?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Eine Komödie über ein Dorf, in dem plötzlich ein Lottoschein mit dem Hauptgewinn auftaucht und niemand weiß, wem er gehört. Wir haben das Stück selbst geschrieben, zusammen mit den Jugendlichen aus unserer Gruppe.",
+          "name": "Petra Lange"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Wer spielt bei Ihnen mit?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ganz unterschiedliche Leute. Unsere Jüngste ist vierzehn, unser Ältester ist zweiundachtzig. Wir haben eine Ärztin, einen Bäcker und viele Studierende. Auf der Bühne ist das egal, da zählt nur die Rolle.",
+          "name": "Petra Lange"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Einer der Schauspieler ist Gerhard Münz. Er hat erst mit siebzig angefangen.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann",
+          "text": "Ja, das stimmt. Ich war vierzig Jahre lang Busfahrer. Als ich in Rente war, hat meine Frau gesagt: Du musst raus aus dem Haus! Dann habe ich in der Zeitung gelesen, dass die Laienbühne Leute sucht. Bei meiner ersten Vorstellung hatte ich furchtbares Lampenfieber. Aber heute kann ich mir ein Leben ohne Theater nicht mehr vorstellen.",
+          "name": "Gerhard Münz"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Wie oft proben Sie?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Normalerweise einmal pro Woche, am Donnerstagabend. In den letzten vier Wochen vor der Premiere proben wir aber dreimal pro Woche. Das ist anstrengend, aber es ist auch die schönste Zeit.",
+          "name": "Petra Lange"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Die Vorstellungen sind am Freitag und am Samstag um zwanzig Uhr und am Sonntag um sechzehn Uhr im Bürgerhaus. Karten kosten zehn Euro, für Kinder fünf Euro.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-13-q1",
+      "kind": "audio",
+      "title": "Dictée q1 · Dictée : travail, logement et santé",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Nachdem ich die Stelle bekommen hatte, bin ich nach Leipzig gezogen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-13-q2",
+      "kind": "audio",
+      "title": "Dictée q2 · Dictée : travail, logement et santé",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Die Fenster werden im April ausgetauscht, deshalb muss jemand zu Hause sein."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-13-q3",
+      "kind": "audio",
+      "title": "Dictée q3 · Dictée : travail, logement et santé",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Könnten Sie mir bitte sagen, ob die Wohnung noch frei ist?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-13-q4",
+      "kind": "audio",
+      "title": "Dictée q4 · Dictée : travail, logement et santé",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Man sollte mindestens einmal pro Stunde aufstehen, um sich zu bewegen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-13-q5",
+      "kind": "audio",
+      "title": "Dictée q5 · Dictée : travail, logement et santé",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Obwohl er schon lange Rückenschmerzen hat, geht er nicht zum Arzt."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-13-q6",
+      "kind": "audio",
+      "title": "Dictée q6 · Dictée : travail, logement et santé",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Die Kollegin, mit der ich das Projekt leite, arbeitet seit einem Jahr bei uns."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-14-q1",
+      "kind": "audio",
+      "title": "Dictée q1 · Dictée : société, environnement et médias",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wenn ich mehr Zeit hätte, würde ich mich in einem Verein engagieren."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-14-q2",
+      "kind": "audio",
+      "title": "Dictée q2 · Dictée : société, environnement et médias",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Je früher man mit dem Sparen anfängt, desto besser ist es."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-14-q3",
+      "kind": "audio",
+      "title": "Dictée q3 · Dictée : société, environnement et médias",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Die Stadt hat beschlossen, die Straße ein Jahr lang für Autos zu sperren."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-14-q4",
+      "kind": "audio",
+      "title": "Dictée q4 · Dictée : société, environnement et médias",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Viele Jugendliche verbringen täglich mehrere Stunden vor dem Bildschirm."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-14-q5",
+      "kind": "audio",
+      "title": "Dictée q5 · Dictée : société, environnement et médias",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Statt mit dem Auto zu fahren, nimmt sie seit dem Sommer das Fahrrad."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-ecout-14-q6",
+      "kind": "audio",
+      "title": "Dictée q6 · Dictée : société, environnement et médias",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Laut einer Umfrage sind die meisten Bewohner mit dem Projekt zufrieden."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ]
+}

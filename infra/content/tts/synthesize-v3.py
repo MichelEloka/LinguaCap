@@ -185,6 +185,29 @@ def voice_digest(model):
     return tuple(sha256_file(VOICES_DIR / (model + extension)) for extension in (".onnx", ".onnx.json"))
 
 
+# Corrections de prononciation de la synthèse (espeak-ng, utilisé par Piper) : appliquées au texte lu seulement (le texte
+# affiché ne change pas). « Kurs » et ses composés sont lus avec un u long [kuːɾs] ; « Kurss » donne le [kʊɐs] attendu.
+# Une réplique touchée par une correction change d'empreinte : ses sons sont refaits, et seulement eux.
+SPOKEN_FIXES = [
+    (re.compile(r"(?<![A-Za-zÄÖÜäöüß])(Kurs|kurs)(?![A-Za-zÄÖÜäöüß])"), r"\g<1>s"),
+    (re.compile(r"(?<=[a-zäöüß])kurs(?![A-Za-zÄÖÜäöüß])"), "kurss"),
+]
+SPOKEN_FIXES_VERSION = "spoken-1"
+
+
+def spoken_text(line):
+    text = line.get("say") or line["text"]
+    for pattern, replacement in SPOKEN_FIXES:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+def spoken_fixes(item):
+    """Répliques dont le texte lu diffère du texte écrit après correction (vide si aucune)."""
+    return [spoken_text(line) for line in item["script"]
+            if "voice" in line and spoken_text(line) != (line.get("say") or line["text"])]
+
+
 def fingerprint(item, profile, source):
     if source and is_libre(item):
         data = ("v3-libre-1", NATIVE_BITRATE, profile.native_tempo, item["native"].get("clip"), sha256_file(source))
@@ -201,6 +224,9 @@ def fingerprint(item, profile, source):
         data = ("v3-piper-3", SPEECH_BITRATE, bool(item.get("segments")), profile.length_scale, profile.line_gap,
                 item["script"], {name: VOICES[name] for name in names},
                 {model: voice_digest(model) for model in sorted(models)})
+    fixes = spoken_fixes(item) if not source else []
+    if fixes:
+        data = (data, SPOKEN_FIXES_VERSION, fixes)
     return hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
@@ -260,7 +286,7 @@ def render_speech(item, profile, scratch, target):
             config = SynthesisConfig(length_scale=profile.length_scale)
         start = samples
         spoken = np.concatenate([chunk.audio_int16_array
-                                 for chunk in voice.synthesize(line.get("say") or line["text"], syn_config=config)])
+                                 for chunk in voice.synthesize(spoken_text(line), syn_config=config)])
         if "pitch" in voice_config:
             spoken = shift_pitch(spoken, voice_config["pitch"], scratch)
         pieces.append(spoken)

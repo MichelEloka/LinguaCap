@@ -1,0 +1,2033 @@
+{
+  "id": "a1-x-lect",
+  "title": "Lesen · Compréhension écrite",
+  "objective": "Comprendre des documents courts de la vie quotidienne (fiche, message, panneau, annonce, invitation, ticket) : repérer le but du document, les noms, les jours, les heures, les prix et les lieux.",
+  "prerequisites": [],
+  "audioProfile": "a1-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/a1/lect.mjs",
+  "practice": {
+    "skill": "lecture"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "a1-x-lect-01",
+      "kind": "exercise",
+      "title": "Une fiche d’inscription à un cours",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Une fiche d’inscription à un cours",
+        "description": "Giulia s’inscrit à un cours d’allemand. Lisez sa fiche, puis répondez aux questions.\n\nANMELDUNG – DEUTSCHKURS A1\nName: Rossi\nVorname: Giulia\nLand: Italien\nWohnort: Leipzig, Bahnhofstraße 12\nTelefon: 0341 558219\nSprachen: Italienisch, Englisch, ein bisschen Deutsch\nBeruf: Köchin\nKurs: Montag und Mittwoch, 18 bis 20 Uhr\nBemerkung: Ich arbeite mittwochs manchmal bis 19 Uhr. Gibt es den Kurs auch am Samstag?",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Que veut faire Giulia ?",
+          "explanation": "Le titre de la fiche est « Anmeldung – Deutschkurs A1 » : Giulia s’inscrit (anmelden) à un cours d’allemand. Elle est déjà cuisinière (« Beruf: Köchin ») et elle a déjà une adresse à Leipzig.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Trouver un travail de cuisinière.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Suivre un cours d’allemand.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Louer un appartement à Leipzig.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Giulia kommt aus Italien.",
+          "explanation": "La fiche indique « Land: Italien » : Giulia vient d’Italie. Elle habite aujourd’hui à Leipzig (« Wohnort »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Giulia spricht schon sehr gut Deutsch.",
+          "explanation": "Elle parle « ein bisschen Deutsch », c’est-à-dire un peu d’allemand. Ses autres langues sont l’italien et l’anglais.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Quel est le métier de Giulia ?",
+          "explanation": "« Beruf: Köchin » : die Köchin, la cuisinière (der Koch au masculin). Au cours d’allemand, Giulia vient comme élève, pas comme professeure.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Elle est cuisinière.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Elle est professeure.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Elle est étudiante.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Quand le cours a-t-il lieu ?",
+          "explanation": "La fiche indique « Kurs: Montag und Mittwoch, 18 bis 20 Uhr ». Le samedi apparaît seulement dans la question de Giulia : elle demande si le cours existe aussi ce jour-là.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Le lundi et le samedi, de 18 h à 20 h.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Le mercredi et le samedi, de 18 h à 20 h.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Le lundi et le vendredi, de 18 h à 20 h.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Le lundi et le mercredi, de 18 h à 20 h.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Pourquoi Giulia demande-t-elle s’il y a un cours le samedi ?",
+          "explanation": "Dans sa remarque, elle écrit « Ich arbeite mittwochs manchmal bis 19 Uhr » : le mercredi, elle travaille parfois jusqu’à 19 h, et le cours commence à 18 h. Rien ne dit qu’elle n’aime pas le soir ni qu’elle habite loin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Elle n’aime pas apprendre le soir.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Elle habite loin de l’école.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Elle travaille parfois tard le mercredi.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-lect-01-anmeldung",
+          "caption": "Anmeldung zum Deutschkurs",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:hallo",
+          "thema:zahlen"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-lect-02",
+      "kind": "exercise",
+      "title": "Des messages pour le week-end",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Des messages pour le week-end",
+        "description": "Lukas écrit à son amie Ana. Lisez leurs messages, puis répondez aux questions.\n\nNACHRICHTEN\nLukas: Hallo Ana! Hast du am Samstag Zeit? Ich möchte schwimmen gehen. Kommst du mit?\nAna: Am Samstag kann ich leider nicht. Da besuche ich meine Oma. Aber am Sonntag habe ich Zeit.\nLukas: Super! Das Schwimmbad ist am Sonntag von 10 bis 18 Uhr geöffnet. Treffen wir uns um 14 Uhr am Bahnhof?\nAna: Ja, gern! Ich bringe Obst und Wasser mit.\nLukas: Prima, bis Sonntag!",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Que propose Lukas à Ana ?",
+          "explanation": "Lukas écrit « Ich möchte schwimmen gehen. Kommst du mit? » : il propose d’aller nager à la piscine (das Schwimmbad). C’est Ana qui rend visite à sa grand-mère, samedi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "D’aller à la piscine.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "De rendre visite à sa grand-mère.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "De faire les courses au marché.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Ana hat am Samstag keine Zeit.",
+          "explanation": "Ana répond « Am Samstag kann ich leider nicht » : samedi, elle n’est pas libre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Que fait Ana samedi ?",
+          "explanation": "« Da besuche ich meine Oma » : da renvoie au samedi ; die Oma, c’est la grand-mère. Ana va nager avec Lukas dimanche, pas samedi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Elle va nager avec Lukas.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Elle travaille toute la journée.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Elle rend visite à sa grand-mère.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Das Schwimmbad ist am Sonntag geschlossen.",
+          "explanation": "Lukas écrit que la piscine est « geöffnet » (ouverte) le dimanche, de 10 h à 18 h. geschlossen veut dire « fermé ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Où et quand se retrouvent-ils dimanche ?",
+          "explanation": "« Treffen wir uns um 14 Uhr am Bahnhof? » : rendez-vous à 14 h à la gare (der Bahnhof), et Ana répond « Ja, gern! ». 10 h et 18 h sont les heures d’ouverture de la piscine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "À 10 h, à la piscine.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "À 14 h, à la gare.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "À 18 h, à la gare.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "À 14 h, devant la piscine.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Qu’est-ce qu’Ana apporte ?",
+          "explanation": "« Ich bringe Obst und Wasser mit » : das Obst, les fruits ; das Wasser, l’eau. Le verbe séparable mitbringen veut dire « apporter ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Du gâteau et du café.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Des sandwichs et du jus.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Rien : Lukas apporte tout.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Des fruits et de l’eau.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-lect-02-nachrichten",
+          "caption": "Nachrichten von Lukas und Ana",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:freizeit"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-lect-03",
+      "kind": "exercise",
+      "title": "Le panneau d’un cabinet médical",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Le panneau d’un cabinet médical",
+        "description": "Vous êtes devant la porte d’un cabinet médical. Lisez le panneau, puis répondez aux questions.\n\nPRAXIS DR. ANNA KELLER – ALLGEMEINMEDIZIN\nSprechzeiten:\n• Montag, Dienstag und Donnerstag: 8 bis 12 Uhr und 15 bis 18 Uhr\n• Mittwoch und Freitag: 8 bis 12 Uhr\nTermine bitte nur per Telefon: 030 4471229\nHaben Sie Fieber oder Husten? Bitte rufen Sie zuerst an.\nVom 14. bis 25. Juli ist die Praxis geschlossen. Bitte gehen Sie in dieser Zeit zu Dr. Peter Brandt, Gartenstraße 8.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Qu’est-ce que ce document ?",
+          "explanation": "Le panneau donne les « Sprechzeiten » (heures de consultation) de la « Praxis » de Dr. Keller, un cabinet médical. Il ne s’adresse pas à un patient en particulier.",
+          "options": [
+            {
+              "id": "a",
+              "label": "La publicité d’une pharmacie.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Les horaires d’un cabinet médical.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Une lettre du médecin à un patient.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Am Mittwoch ist die Praxis nur am Vormittag geöffnet.",
+          "explanation": "Le mercredi et le vendredi, le cabinet est ouvert « 8 bis 12 Uhr », donc seulement le matin (der Vormittag).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Comment prend-on rendez-vous ?",
+          "explanation": "« Termine bitte nur per Telefon » : les rendez-vous (der Termin) se prennent seulement (nur) par téléphone.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Uniquement par téléphone.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sur place, sans appeler.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Par courriel ou par lettre.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Die Praxis ist im August geschlossen.",
+          "explanation": "Le cabinet est fermé « vom 14. bis 25. Juli », du 14 au 25 juillet, et non en août.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Vous avez de la fièvre. Que faut-il faire d’abord ?",
+          "explanation": "« Haben Sie Fieber oder Husten? Bitte rufen Sie zuerst an. » : en cas de fièvre (das Fieber) ou de toux (der Husten), on appelle d’abord (zuerst). anrufen est un verbe séparable : Sie rufen an.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Aller directement au cabinet.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Aller chez le docteur Brandt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Téléphoner au cabinet.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Du 14 au 25 juillet, que conseille le panneau ?",
+          "explanation": "« Bitte gehen Sie in dieser Zeit zu Dr. Peter Brandt » : pendant la fermeture, les patients vont chez le docteur Brandt, Gartenstraße 8. L’hôpital n’est pas mentionné.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Attendre la fin du mois de juillet.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Aller aux urgences de l’hôpital.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Téléphoner au docteur Keller.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Consulter le docteur Brandt.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-lect-03-praxis",
+          "caption": "Schild an der Praxistür",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:sante",
+          "gram:imperatif-sie"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-lect-04",
+      "kind": "exercise",
+      "title": "Trois petites annonces de logement",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Trois petites annonces de logement",
+        "description": "Trois personnes cherchent un logement. Lisez les annonces, puis répondez aux questions.\n\nANZEIGE A\nKleine Wohnung im Zentrum: 1 Zimmer, Küche, Bad, 30 m², 3. Stock. 450 Euro im Monat. Frei ab 1. Mai.\n\nANZEIGE B\nZimmer in einer WG, 15 m², ruhig, mit Balkon. Nur 5 Minuten zur Uni. 320 Euro im Monat. Keine Tiere, bitte!\n\nANZEIGE C\nGroße Wohnung für eine Familie: 3 Zimmer, Küche, Bad und Garten. Nicht im Zentrum, aber der Bus fährt direkt in die Stadt. 890 Euro im Monat.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Associez chaque personne à l’annonce qui lui convient.",
+          "explanation": "B est une chambre en colocation (WG) bon marché, près de l’université : idéale pour Tom. C a trois pièces et un jardin, pour une famille. A est un petit appartement au centre (« im Zentrum »), pour une personne seule.",
+          "pairs": [
+            {
+              "left": "Tom, étudiant, n’a pas beaucoup d’argent",
+              "right": "Anzeige B"
+            },
+            {
+              "left": "La famille Novak, avec deux enfants",
+              "right": "Anzeige C"
+            },
+            {
+              "left": "Sara vit seule et veut habiter au centre",
+              "right": "Anzeige A"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Combien coûte la chambre en colocation ?",
+          "explanation": "L’annonce B (« Zimmer in einer WG ») indique « 320 Euro im Monat ». 450 euros est le prix de l’appartement A, 890 euros celui de l’appartement C.",
+          "options": [
+            {
+              "id": "a",
+              "label": "450 euros par mois",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "890 euros par mois",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "320 euros par mois",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Die Wohnung A hat einen Garten.",
+          "explanation": "L’appartement A a « 1 Zimmer, Küche, Bad » au troisième étage : pas de jardin. Seule l’annonce C parle d’un jardin (der Garten).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Das Zimmer B hat einen Balkon.",
+          "explanation": "L’annonce B dit « ruhig, mit Balkon » : la chambre est calme et elle a un balcon.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Où se trouve l’appartement C ?",
+          "explanation": "« Nicht im Zentrum, aber der Bus fährt direkt in die Stadt » : l’appartement n’est pas au centre, mais un bus va directement en ville. Les cinq minutes concernent la chambre B et l’université.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Au centre, près de l’université.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Hors du centre, avec un bus direct.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "À cinq minutes de la gare.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Dans quelle annonce les animaux sont-ils interdits ?",
+          "explanation": "L’annonce B se termine par « Keine Tiere, bitte! » : pas d’animaux (das Tier). Les annonces A et C ne disent rien sur les animaux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Annonce B",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Annonce A",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Annonce C",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-lect-04-anzeigen",
+          "caption": "Wohnungsanzeigen",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:stadt"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a1-x-lect-05",
+      "kind": "exercise",
+      "title": "Une invitation à un anniversaire",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Une invitation à un anniversaire",
+        "description": "Ida écrit à son ami Paul. Lisez son courriel, puis répondez aux questions.\n\nEINLADUNG\nHallo Paul,\nam Samstag, den 12. Oktober, wird meine Tochter Mila sechs Jahre alt. Wir machen eine Party im Garten, von 15 bis 18 Uhr. Kommst du auch? Und dein Sohn Ben natürlich auch! Die Kinder spielen zusammen, und es gibt Kuchen und Saft. Ein Geschenk ist nicht nötig. Kannst du bis Mittwoch antworten?\nLiebe Grüße\nIda",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Pourquoi Ida écrit-elle à Paul ?",
+          "explanation": "Ida annonce l’anniversaire de sa fille et demande « Kommst du auch? Und dein Sohn Ben natürlich auch! » : elle invite Paul et son fils. Elle écrit au contraire qu’un cadeau n’est pas nécessaire.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Pour l’inviter à une fête avec son fils.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Pour demander un cadeau pour sa fille.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Pour annuler une fête d’enfants.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Quel âge Mila va-t-elle avoir ?",
+          "explanation": "« Meine Tochter Mila wird sechs Jahre alt » : werden + âge, c’est l’âge qu’on va avoir. 12 est la date (le 12 octobre) et 15 l’heure du début de la fête.",
+          "options": [
+            {
+              "id": "a",
+              "label": "5 ans",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "12 ans",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "15 ans",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "6 ans",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Die Party ist am Abend.",
+          "explanation": "La fête a lieu « von 15 bis 18 Uhr », de 15 h à 18 h : l’après-midi, pas le soir (der Abend).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Auf der Party gibt es Kuchen.",
+          "explanation": "Ida écrit « es gibt Kuchen und Saft » : il y a du gâteau et du jus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Où a lieu la fête ?",
+          "explanation": "« Wir machen eine Party im Garten » : la fête a lieu dans le jardin (der Garten). Ni restaurant ni parc dans le message.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Au restaurant.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Dans un parc.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Dans le jardin.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Que doit faire Paul d’ici mercredi ?",
+          "explanation": "« Kannst du bis Mittwoch antworten? » : Ida demande une réponse jusqu’à mercredi (bis Mittwoch). Le cadeau n’est pas nécessaire (« nicht nötig ») et le gâteau, c’est Ida qui le prépare.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Acheter un cadeau.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Répondre à Ida.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Faire un gâteau.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-lect-05-einladung",
+          "caption": "Einladung zu Milas Geburtstag",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:familie",
+          "gram:possessivartikel"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-lect-06",
+      "kind": "exercise",
+      "title": "Un avis pour les élèves du cours",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Un avis pour les élèves du cours",
+        "description": "La professeure du cours d’allemand a laissé un avis. Lisez-le, puis répondez aux questions.\n\nINFO FÜR DEN DEUTSCHKURS A1\nLiebe Kursteilnehmerinnen und Kursteilnehmer,\ndiese Woche ist unser Kurs nicht in Raum 104, sondern in Raum 210, im zweiten Stock. Am Donnerstag ist kein Kurs, ich habe einen Termin beim Arzt. Am Freitag schreiben wir einen Test. Bitte bringen Sie ein Wörterbuch und einen Bleistift mit. Handys sind im Test nicht erlaubt.\nViele Grüße\nPetra Brandt",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "À qui s’adresse cet avis ?",
+          "explanation": "« Liebe Kursteilnehmerinnen und Kursteilnehmer » : les participantes et participants du cours, donc les élèves. Petra Brandt est leur professeure.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Aux professeurs de l’école.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Aux parents des élèves.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Aux élèves du cours d’allemand.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Dans quelle salle est le cours cette semaine ?",
+          "explanation": "« nicht in Raum 104, sondern in Raum 210 » : nicht … sondern veut dire « non pas … mais ». La salle habituelle est la 104, cette semaine c’est la 210.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Salle 104",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Salle 210",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Salle 201",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Am Donnerstag gibt es keinen Kurs.",
+          "explanation": "« Am Donnerstag ist kein Kurs » : la professeure a un rendez-vous chez le médecin ce jour-là.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Der Test ist am Donnerstag.",
+          "explanation": "Le test a lieu vendredi : « Am Freitag schreiben wir einen Test ». Jeudi, il n’y a pas de cours.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec les mots de l’avis.",
+          "text": "Für den Test bringen wir ein [[1]] und einen [[2]] mit.",
+          "explanation": "« Bitte bringen Sie ein Wörterbuch und einen Bleistift mit » : un dictionnaire (das Wörterbuch) et un crayon (der Bleistift). Les noms allemands prennent toujours une majuscule.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Wörterbuch",
+                "ein Wörterbuch"
+              ],
+              "size": 15,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Bleistift",
+                "einen Bleistift"
+              ],
+              "size": 16,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Qu’est-ce qui est interdit pendant le test ?",
+          "explanation": "« Handys sind im Test nicht erlaubt » : das Handy, le téléphone portable ; nicht erlaubt, « pas autorisé ». Le dictionnaire et le crayon, au contraire, sont demandés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Le téléphone portable",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Le dictionnaire",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Le crayon",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-lect-06-info",
+          "caption": "Info am Kursraum",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kurs",
+          "gram:negation-nicht-kein"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-lect-07",
+      "kind": "exercise",
+      "title": "Un ticket de caisse",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Un ticket de caisse",
+        "description": "Voici le ticket de caisse d’un petit magasin. Lisez-le, puis répondez aux questions.\n\nHOFLADEN WIESENGRUND\nLindenweg 3 · Montag bis Freitag 7 bis 19 Uhr, Samstag 7 bis 14 Uhr\n• 2 Brötchen: 0,90 €\n• 1 Brot: 3,40 €\n• 1 Liter Milch: 1,19 €\n• 6 Eier: 2,49 €\n• 200 Gramm Käse: 2,80 €\n• 1 Kilo Äpfel: 2,99 €\nSumme: 13,77 €\nBar: 20,00 € · Rückgeld: 6,23 €\nVielen Dank für Ihren Einkauf!",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Combien coûte le pain ?",
+          "explanation": "La ligne « 1 Brot: 3,40 € » donne le prix du pain (das Brot). 0,90 € est le prix des deux petits pains (die Brötchen), 2,49 € celui des œufs.",
+          "options": [
+            {
+              "id": "a",
+              "label": "3,40 €",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "0,90 €",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "2,49 €",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Combien coûtent les achats en tout ?",
+          "explanation": "« Summe: 13,77 € » : c’est le total. 20,00 € est le billet donné (bar, en espèces) et 6,23 € la monnaie rendue.",
+          "options": [
+            {
+              "id": "a",
+              "label": "20,00 €",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "6,23 €",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "13,77 €",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Combien d’argent le client reçoit-il en retour ?",
+          "explanation": "« Rückgeld: 6,23 € » : das Rückgeld, la monnaie rendue. Le client donne 20 € pour 13,77 € d’achats : 20 – 13,77 = 6,23.",
+          "options": [
+            {
+              "id": "a",
+              "label": "7,23 €",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "6,23 €",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "3,77 €",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "13,77 €",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Der Kunde kauft zwei Brötchen.",
+          "explanation": "La première ligne du ticket est « 2 Brötchen: 0,90 € » : deux petits pains.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Am Samstag ist der Laden bis 19 Uhr geöffnet.",
+          "explanation": "Le samedi, le magasin ferme à 14 h (« Samstag 7 bis 14 Uhr »). Il ferme à 19 h du lundi au vendredi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Associez chaque produit à son prix.",
+          "explanation": "Sur le ticket : 1 Liter Milch 1,19 € ; 6 Eier 2,49 € ; 200 Gramm Käse 2,80 € ; 1 Kilo Äpfel 2,99 €. Lisez la ligne de chaque produit jusqu’au prix.",
+          "pairs": [
+            {
+              "left": "die Milch",
+              "right": "1,19 €"
+            },
+            {
+              "left": "die Eier",
+              "right": "2,49 €"
+            },
+            {
+              "left": "der Käse",
+              "right": "2,80 €"
+            },
+            {
+              "left": "die Äpfel",
+              "right": "2,99 €"
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-lect-07-kassenbon",
+          "caption": "Kassenbon vom Hofladen",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:montants",
+          "thema:essen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-lect-08",
+      "kind": "exercise",
+      "title": "Un billet de train et un message",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Un billet de train et un message",
+        "description": "Mehmet va voir son amie Clara. Lisez son billet de train et le message de Clara, puis répondez aux questions.\n\nFAHRKARTE\nVon: Köln Hauptbahnhof · Nach: Hamburg Hauptbahnhof\nFreitag, 6. Juni · Abfahrt: 9.12 Uhr, Gleis 4 · Ankunft: 13.05 Uhr\nUmsteigen: in Bremen · 2. Klasse · Preis: 49,90 €\n\nNACHRICHT VON CLARA\nHallo Mehmet! Ich hole dich am Bahnhof ab. Ich warte am Ausgang, neben dem Café. Hat der Zug Verspätung? Dann schreibst du mir bitte, ja? Bis Freitag! Clara",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Où va Mehmet ?",
+          "explanation": "« Von: Köln … Nach: Hamburg » : il part de Cologne (von) et va à Hambourg (nach). À Brême (Bremen), il change seulement de train.",
+          "options": [
+            {
+              "id": "a",
+              "label": "À Brême",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "À Hambourg",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "À Cologne",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "À quelle heure le train part-il ?",
+          "explanation": "« Abfahrt: 9.12 Uhr » : die Abfahrt, le départ. 13 h 05 est l’heure d’arrivée (die Ankunft).",
+          "options": [
+            {
+              "id": "a",
+              "label": "À 13 h 05",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "À 11 h 40",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "À 9 h 40",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "À 9 h 12",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Mehmet steigt in Bremen um.",
+          "explanation": "Le billet indique « Umsteigen: in Bremen » : Mehmet change de train à Brême. umsteigen est séparable : er steigt um.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Mehmet fährt in der ersten Klasse.",
+          "explanation": "Le billet est en « 2. Klasse », en seconde classe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Où Clara attend-elle Mehmet ?",
+          "explanation": "« Ich warte am Ausgang, neben dem Café » : à la sortie (der Ausgang), à côté du (neben) café, pas dedans. La voie 4 est celle du départ, à Cologne.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Dans le café de la gare.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sur le quai, voie 4.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "À la sortie, à côté du café.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Que doit faire Mehmet si son train est en retard ?",
+          "explanation": "« Hat der Zug Verspätung? Dann schreibst du mir bitte » : die Verspätung, le retard. Clara demande un message. Elle ne parle ni de taxi ni d’attendre à Brême.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Écrire à Clara.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Prendre un taxi.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Attendre à Brême.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-lect-08-fahrkarte",
+          "caption": "Fahrkarte von Mehmet",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:transports",
+          "gram:verbes-separables"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a1-x-lect-09",
+      "kind": "exercise",
+      "title": "La journée d’un boulanger",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "La journée d’un boulanger",
+        "description": "Daniel parle de sa journée. Lisez son texte, puis répondez aux questions.\n\nMEIN TAG\nIch heiße Daniel und ich bin Bäcker. Mein Tag beginnt sehr früh: Ich stehe um drei Uhr auf, und um vier Uhr fange ich in der Bäckerei an. Um zehn Uhr mache ich eine Pause und frühstücke. Ich arbeite bis zwölf Uhr. Am Nachmittag schlafe ich zwei Stunden. Dann hole ich meine Tochter vom Kindergarten ab. Am Abend kochen wir zusammen. Um acht Uhr gehe ich schon ins Bett. Am Sonntag arbeite ich nicht!",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Quel est le métier de Daniel ?",
+          "explanation": "« Ich bin Bäcker » : der Bäcker, le boulanger ; il travaille « in der Bäckerei », à la boulangerie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Cuisinier",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Boulanger",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Chauffeur de bus",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "À quelle heure Daniel commence-t-il le travail ?",
+          "explanation": "« Um vier Uhr fange ich in der Bäckerei an » : anfangen (séparable), commencer. À 3 h, il se lève (aufstehen) ; à 10 h, il fait une pause.",
+          "options": [
+            {
+              "id": "a",
+              "label": "À 4 heures",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "À 3 heures",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "À 10 heures",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Daniel kocht am Abend allein.",
+          "explanation": "« Am Abend kochen wir zusammen » : le soir, il cuisine avec sa fille (zusammen, ensemble), pas seul (allein).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Am Nachmittag holt Daniel seine Tochter ab.",
+          "explanation": "Après sa sieste, « hole ich meine Tochter vom Kindergarten ab » : il va chercher sa fille au jardin d’enfants. abholen est séparable.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "match",
+          "prompt": "Associez l’heure et l’activité de Daniel.",
+          "explanation": "Le texte suit la journée : lever à 3 h, petit-déjeuner pendant la pause de 10 h, travail jusqu’à 12 h (bis zwölf Uhr), coucher à 8 h du soir, c’est-à-dire 20 h.",
+          "pairs": [
+            {
+              "left": "um 3 Uhr",
+              "right": "Daniel steht auf."
+            },
+            {
+              "left": "um 10 Uhr",
+              "right": "Daniel frühstückt."
+            },
+            {
+              "left": "um 12 Uhr",
+              "right": "Die Arbeit ist zu Ende."
+            },
+            {
+              "left": "um 20 Uhr",
+              "right": "Daniel geht ins Bett."
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Pourquoi Daniel se couche-t-il tôt ?",
+          "explanation": "Il se lève à 3 h pour commencer à 4 h : « Mein Tag beginnt sehr früh ». Il ne travaille pas le dimanche, et le texte ne dit pas à quelle heure sa fille se couche.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Il travaille aussi le dimanche.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sa fille se couche aussi à 8 h.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Son travail commence très tôt.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "usage": "illustration",
+          "caption": "Frisches Brot aus der Bäckerei",
+          "media": "a1-x-lect-09-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:alltag",
+          "gram:verbes-separables"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-lect-10",
+      "kind": "exercise",
+      "title": "Une nouvelle collègue se présente",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Une nouvelle collègue se présente",
+        "description": "Une entreprise présente une nouvelle collègue sur son site. Lisez le texte, puis répondez aux questions.\n\nNEU IM TEAM: LINA PETROVA\nLina kommt aus Bulgarien und wohnt jetzt in Graz. Sie ist 28 Jahre alt und arbeitet seit Montag bei uns im Büro, in Zimmer 12. Lina spricht Bulgarisch, Deutsch und Englisch. Sie arbeitet von Montag bis Donnerstag. Am Freitag studiert sie an der Universität. In ihrer Freizeit spielt sie Volleyball und kocht gern. Herzlich willkommen, Lina!",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Quel est le but de ce texte ?",
+          "explanation": "Le titre « Neu im Team » (nouveau dans l’équipe) et la fin « Herzlich willkommen, Lina! » montrent qu’on présente une collègue qui vient d’arriver. Lina a déjà le poste : ce n’est pas une offre d’emploi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Proposer un emploi de bureau.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Inviter à un match de volley.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Présenter une nouvelle collègue.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Lina kommt aus Österreich.",
+          "explanation": "« Lina kommt aus Bulgarien » : elle vient de Bulgarie. Elle habite maintenant à Graz, en Autriche (Österreich).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Lina spricht drei Sprachen.",
+          "explanation": "Elle parle « Bulgarisch, Deutsch und Englisch » : trois langues.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Pourquoi Lina ne travaille-t-elle pas le vendredi ?",
+          "explanation": "« Am Freitag studiert sie an der Universität » : le vendredi, elle étudie. Le volley est un loisir ; le texte ne parle pas de voyages en Bulgarie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Elle joue au volley.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Elle étudie à l’université.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Elle rentre en Bulgarie.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Où travaille Lina ?",
+          "explanation": "« Sie arbeitet … bei uns im Büro, in Zimmer 12 » : das Büro, le bureau. Elle étudie à l’université mais n’y travaille pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Dans un bureau, salle 12",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "À l’université",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Dans un restaurant",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Que fait Lina pendant son temps libre ?",
+          "explanation": "« In ihrer Freizeit spielt sie Volleyball und kocht gern » : die Freizeit, le temps libre ; gern kochen, aimer cuisiner.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Du tennis et de la lecture",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "De la musique et du vélo",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Des promenades dans Graz",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Du volley et de la cuisine",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-lect-10-team",
+          "caption": "Neu im Team",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "thema:hallo"
+        ],
+        "difficulty": 2
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "a1-x-lect-01-anmeldung",
+      "kind": "image",
+      "title": "Fiche d’inscription de Giulia Rossi",
+      "alt": "Une fiche d’inscription remplie : Giulia Rossi, italienne, habite à Leipzig, parle italien, anglais et un peu allemand, est cuisinière et s’inscrit au cours du lundi et du mercredi de 18 h à 20 h ; elle demande s’il y a un cours le samedi.",
+      "image": {
+        "layout": "form",
+        "title": "Anmeldung",
+        "subtitle": "Deutschkurs A1",
+        "icon": "clipboard-list",
+        "fields": [
+          {
+            "label": "Name",
+            "value": "Rossi"
+          },
+          {
+            "label": "Vorname",
+            "value": "Giulia"
+          },
+          {
+            "label": "Land",
+            "value": "Italien"
+          },
+          {
+            "label": "Wohnort",
+            "value": "Leipzig, Bahnhofstraße 12"
+          },
+          {
+            "label": "Telefon",
+            "value": "0341 558219"
+          },
+          {
+            "label": "Beruf",
+            "value": "Köchin"
+          },
+          {
+            "label": "Sprachen",
+            "value": "Italienisch, Englisch, ein bisschen Deutsch",
+            "wide": true
+          },
+          {
+            "label": "Kurs",
+            "value": "Montag und Mittwoch, 18 bis 20 Uhr",
+            "wide": true
+          }
+        ],
+        "lines": [
+          {
+            "icon": "message-circle",
+            "text": "Bemerkung: Ich arbeite mittwochs manchmal bis 19 Uhr. Gibt es den Kurs auch am Samstag?"
+          }
+        ]
+      }
+    },
+    {
+      "key": "a1-x-lect-02-nachrichten",
+      "kind": "image",
+      "title": "Messages de Lukas et Ana",
+      "alt": "Un fil de messages sur un téléphone : Lukas propose d’aller nager samedi ; Ana ne peut pas, elle rend visite à sa grand-mère, mais elle est libre dimanche ; ils se retrouvent dimanche à 14 h à la gare, Ana apporte des fruits et de l’eau.",
+      "image": {
+        "layout": "messages",
+        "title": "Ana",
+        "icon": "message-circle",
+        "messages": [
+          {
+            "from": "Lukas",
+            "time": "17:05",
+            "text": "Hallo Ana! Hast du am Samstag Zeit? Ich möchte schwimmen gehen. Kommst du mit?",
+            "side": "right"
+          },
+          {
+            "from": "Ana",
+            "time": "17:20",
+            "text": "Am Samstag kann ich leider nicht. Da besuche ich meine Oma. Aber am Sonntag habe ich Zeit.",
+            "side": "left"
+          },
+          {
+            "from": "Lukas",
+            "time": "17:22",
+            "text": "Super! Das Schwimmbad ist am Sonntag von 10 bis 18 Uhr geöffnet. Treffen wir uns um 14 Uhr am Bahnhof?",
+            "side": "right"
+          },
+          {
+            "from": "Ana",
+            "time": "17:30",
+            "text": "Ja, gern! Ich bringe Obst und Wasser mit.",
+            "side": "left"
+          },
+          {
+            "from": "Lukas",
+            "time": "17:31",
+            "text": "Prima, bis Sonntag!",
+            "side": "right"
+          }
+        ]
+      }
+    },
+    {
+      "key": "a1-x-lect-03-praxis",
+      "kind": "image",
+      "title": "Panneau du cabinet du docteur Keller",
+      "alt": "Le panneau du cabinet du docteur Anna Keller : horaires de consultation, rendez-vous par téléphone seulement, appeler d’abord en cas de fièvre ou de toux ; fermé du 14 au 25 juillet, aller alors chez le docteur Peter Brandt.",
+      "image": {
+        "layout": "document",
+        "variant": "sign",
+        "title": "Praxis Dr. Anna Keller",
+        "subtitle": "Allgemeinmedizin",
+        "icon": "stethoscope",
+        "rows": [
+          [
+            "Mo, Di, Do",
+            "8–12 Uhr und 15–18 Uhr"
+          ],
+          [
+            "Mi, Fr",
+            "8–12 Uhr"
+          ],
+          [
+            "Termine",
+            "nur per Telefon: 030 4471229"
+          ]
+        ],
+        "lines": [
+          {
+            "icon": "thermometer",
+            "text": "Haben Sie Fieber oder Husten? Bitte rufen Sie zuerst an."
+          }
+        ],
+        "footer": "Vom 14. bis 25. Juli ist die Praxis geschlossen. Bitte gehen Sie in dieser Zeit zu Dr. Peter Brandt, Gartenstraße 8."
+      }
+    },
+    {
+      "key": "a1-x-lect-04-anzeigen",
+      "kind": "image",
+      "title": "Trois annonces de logement",
+      "alt": "Trois annonces : A, studio au centre, 450 euros ; B, chambre en colocation avec balcon près de l’université, 320 euros, pas d’animaux ; C, trois pièces avec jardin pour une famille, hors du centre avec un bus direct, 890 euros.",
+      "image": {
+        "layout": "cards",
+        "cards": [
+          {
+            "title": "Anzeige A",
+            "subtitle": "Wohnung im Zentrum",
+            "icon": "building",
+            "lines": [
+              "1 Zimmer, Küche, Bad",
+              "30 m², 3. Stock",
+              "450 Euro im Monat",
+              "Frei ab 1. Mai"
+            ]
+          },
+          {
+            "title": "Anzeige B",
+            "subtitle": "Zimmer in einer WG",
+            "icon": "bed-double",
+            "lines": [
+              "15 m², ruhig, mit Balkon",
+              "5 Minuten zur Uni",
+              "320 Euro im Monat",
+              "Keine Tiere, bitte!"
+            ]
+          },
+          {
+            "title": "Anzeige C",
+            "subtitle": "Wohnung für Familien",
+            "icon": "house",
+            "lines": [
+              "3 Zimmer, Küche, Bad, Garten",
+              "Nicht im Zentrum, Bus direkt in die Stadt",
+              "890 Euro im Monat"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "a1-x-lect-05-einladung",
+      "kind": "image",
+      "title": "Invitation d’Ida",
+      "alt": "Un courriel d’Ida à Paul : sa fille Mila a six ans le samedi 12 octobre ; fête dans le jardin de 15 h à 18 h, avec gâteau et jus ; Paul et son fils Ben sont invités ; pas besoin de cadeau ; répondre avant mercredi.",
+      "image": {
+        "layout": "document",
+        "title": "Einladung",
+        "subtitle": "Milas Geburtstag",
+        "icon": "party-popper",
+        "meta": [
+          [
+            "Von",
+            "Ida"
+          ],
+          [
+            "An",
+            "Paul"
+          ]
+        ],
+        "lines": [
+          "Hallo Paul,",
+          "am Samstag, den 12. Oktober, wird meine Tochter Mila sechs Jahre alt. Wir machen eine Party im Garten, von 15 bis 18 Uhr. Kommst du auch? Und dein Sohn Ben natürlich auch!",
+          "Die Kinder spielen zusammen, und es gibt Kuchen und Saft. Ein Geschenk ist nicht nötig. Kannst du bis Mittwoch antworten?",
+          "Liebe Grüße, Ida"
+        ]
+      }
+    },
+    {
+      "key": "a1-x-lect-06-info",
+      "kind": "image",
+      "title": "Avis de la professeure",
+      "alt": "Un avis affiché pour le cours d’allemand A1 : cette semaine, cours en salle 210 au deuxième étage et non en salle 104 ; pas de cours jeudi ; test vendredi, apporter un dictionnaire et un crayon ; téléphones interdits pendant le test. Signé Petra Brandt.",
+      "image": {
+        "layout": "document",
+        "title": "Info für den Deutschkurs A1",
+        "subtitle": "Petra Brandt",
+        "icon": "school",
+        "lines": [
+          {
+            "icon": "map-pin",
+            "text": "Diese Woche: nicht in Raum 104, sondern in Raum 210, im zweiten Stock."
+          },
+          {
+            "icon": "calendar",
+            "text": "Am Donnerstag ist kein Kurs, ich habe einen Termin beim Arzt."
+          },
+          {
+            "icon": "pencil",
+            "text": "Am Freitag schreiben wir einen Test. Bitte bringen Sie ein Wörterbuch und einen Bleistift mit."
+          },
+          {
+            "icon": "phone",
+            "text": "Handys sind im Test nicht erlaubt."
+          }
+        ]
+      }
+    },
+    {
+      "key": "a1-x-lect-07-kassenbon",
+      "kind": "image",
+      "title": "Ticket de caisse du Hofladen Wiesengrund",
+      "alt": "Un ticket de caisse : 2 petits pains 0,90 € ; 1 pain 3,40 € ; 1 litre de lait 1,19 € ; 6 œufs 2,49 € ; 200 g de fromage 2,80 € ; 1 kg de pommes 2,99 € ; total 13,77 € ; payé 20 € en espèces, monnaie rendue 6,23 €. Ouvert du lundi au vendredi de 7 h à 19 h, le samedi de 7 h à 14 h.",
+      "image": {
+        "layout": "receipt",
+        "title": "Hofladen Wiesengrund",
+        "subtitle": "Lindenweg 3",
+        "icon": "shopping-basket",
+        "lines": [
+          [
+            "2 Brötchen",
+            "0,90 €"
+          ],
+          [
+            "1 Brot",
+            "3,40 €"
+          ],
+          [
+            "1 Liter Milch",
+            "1,19 €"
+          ],
+          [
+            "6 Eier",
+            "2,49 €"
+          ],
+          [
+            "200 Gramm Käse",
+            "2,80 €"
+          ],
+          [
+            "1 Kilo Äpfel",
+            "2,99 €"
+          ]
+        ],
+        "total": [
+          "Summe",
+          "13,77 €"
+        ],
+        "notes": [
+          "Bar: 20,00 € · Rückgeld: 6,23 €",
+          "Mo–Fr 7–19 Uhr · Sa 7–14 Uhr",
+          "Vielen Dank für Ihren Einkauf!"
+        ]
+      }
+    },
+    {
+      "key": "a1-x-lect-08-fahrkarte",
+      "kind": "image",
+      "title": "Billet de train de Mehmet",
+      "alt": "Un billet de train : de Cologne Hauptbahnhof à Hambourg Hauptbahnhof, vendredi 6 juin, départ 9 h 12 voie 4, arrivée 13 h 05, changement à Brême, seconde classe, 49,90 euros.",
+      "image": {
+        "layout": "ticket",
+        "title": "Fahrkarte",
+        "subtitle": "Köln Hbf → Hamburg Hbf",
+        "icon": "train-front",
+        "price": "49,90 €",
+        "stub": "2. Klasse",
+        "fields": [
+          [
+            "Datum",
+            "Fr, 6. Juni"
+          ],
+          [
+            "Abfahrt",
+            "9.12 Uhr"
+          ],
+          [
+            "Gleis",
+            "4"
+          ],
+          [
+            "Ankunft",
+            "13.05 Uhr"
+          ],
+          [
+            "Umsteigen",
+            "Bremen"
+          ],
+          [
+            "Reisende",
+            "1 Erwachsener"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "a1-x-lect-10-team",
+      "kind": "image",
+      "title": "Présentation de Lina Petrova",
+      "alt": "Une page « Neu im Team » : Lina Petrova, 28 ans, vient de Bulgarie et habite à Graz ; elle travaille au bureau, salle 12, du lundi au jeudi, étudie le vendredi, parle bulgare, allemand et anglais, joue au volley et aime cuisiner.",
+      "image": {
+        "layout": "document",
+        "title": "Neu im Team: Lina Petrova",
+        "subtitle": "Herzlich willkommen!",
+        "icon": "users",
+        "rows": [
+          [
+            "Herkunft",
+            "Bulgarien"
+          ],
+          [
+            "Wohnort",
+            "Graz"
+          ],
+          [
+            "Alter",
+            "28 Jahre"
+          ],
+          [
+            "Büro",
+            "Zimmer 12"
+          ],
+          [
+            "Arbeitstage",
+            "Montag bis Donnerstag"
+          ],
+          [
+            "Sprachen",
+            "Bulgarisch, Deutsch, Englisch"
+          ],
+          [
+            "Hobbys",
+            "Volleyball, Kochen"
+          ]
+        ]
+      }
+    },
+    {
+      "key": "a1-x-lect-09-foto",
+      "kind": "image",
+      "title": "Des pains sur des étagères",
+      "alt": "Des pains dorés alignés sur trois étagères d’une vieille armoire en bois à portes vitrées, dans une lumière douce.",
+      "photo": {
+        "file": "libre/commons/a1-brot.jpg"
+      },
+      "credit": "Clark Young (Unsplash), Wikimedia Commons",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Loaves_of_Bread_(Unsplash).jpg"
+    }
+  ]
+}

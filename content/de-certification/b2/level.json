@@ -1,0 +1,101 @@
+{
+  "levelId": "b2",
+  "format": 6,
+  "kind": "certification",
+  "layer": null,
+  "source": "content/exercices/source/b2",
+  "bank": {
+    "title": "Préparer une certification B2",
+    "description": "Deux modèles d’épreuves B2 : Lesen, Hören, Schreiben et Sprechen, avec durées, barème et seuil indicatifs. Préparer une certification (format de type Goethe-Zertifikat, telc, ÖSD). LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "tags": {
+    "thema": {
+      "lebenswege": "Parcours de vie, migration, plurilinguisme",
+      "arbeitswelt": "Monde du travail",
+      "bildung": "Éducation et formation",
+      "gesundheit": "Stress, sommeil et récupération",
+      "wohnen": "Ville, campagne et loyers",
+      "medien": "Fausses nouvelles, réseaux et données",
+      "umwelt": "Climat et énergie",
+      "wirtschaft": "Consommation, publicité et durabilité",
+      "wissenschaft": "Recherche et innovation",
+      "gesellschaft": "Démocratie et participation",
+      "kultur": "Livres et films",
+      "zusammenleben": "Conflits et médiation"
+    },
+    "gram": {
+      "konjunktiv2-vergangenheit": "Konjunktiv II passé (hätte … müssen)",
+      "infinitiv-perfekt": "infinitif passé",
+      "passiv-modalverb-perfekt": "passif avec verbe de modalité au parfait",
+      "passiversatz": "équivalents du passif (sein … zu, sich lassen, -bar, -lich)",
+      "partizipialattribut": "participe épithète étendu",
+      "nominalisierung": "nominalisation et verbalisation",
+      "indem-sodass": "indem, sodass, so … dass",
+      "je-desto-umso": "je … desto / umso",
+      "modalverben-subjektiv": "verbes de modalité au sens subjectif (soll, dürfte, muss)",
+      "genitivpraepositionen": "prépositions au génitif (aufgrund, angesichts, infolge…)",
+      "nomen-verb-verbindungen": "locutions verbo-nominales",
+      "konjunktiv1-redewiedergabe": "Konjunktiv I et discours rapporté",
+      "futur2-vermutung": "Futur II et supposition",
+      "konzessiv-auch-wenn": "concession : auch wenn, selbst wenn, wenngleich",
+      "als-ob": "comparaison irréelle : als ob, als wenn",
+      "adjektive-mit-praepositionen": "adjectifs et noms à préposition",
+      "zustandspassiv": "passif d’état",
+      "nominalstil": "style nominal ou verbal",
+      "relativsaetze-wer-was": "relatives avec wer, was, wo(r) + préposition",
+      "genitivattribut": "complément au génitif",
+      "modalpartikeln": "particules modales",
+      "textkohaerenz": "cohésion du texte, renvois",
+      "mittelfeld": "ordre des compléments au milieu de la phrase, place de nicht",
+      "funktionsverbgefuege": "locutions verbales figées (zur Sprache bringen)",
+      "diplomatie-konjunktiv2": "diplomatie et atténuation (Konjunktiv II)"
+    },
+    "laut": {
+      "alphabet": "alphabet et épellation",
+      "vokallaenge": "voyelles longues et courtes",
+      "umlaute": "voyelles infléchies ä, ö, ü",
+      "diphthonge": "diphtongues ei, ie, eu, äu, au",
+      "ich-ach": "ch de ich et de ach",
+      "r-laut": "le r et le r vocalisé",
+      "s-laute": "s, ß, z, sch, st, sp",
+      "h-anlaut": "h aspiré et attaque vocalique",
+      "auslautverhaertung": "b, d, g en fin de mot",
+      "ng-nk": "ng et nk",
+      "pf-ts": "pf, z (ts), qu",
+      "zahlen": "nombres (vierzehn, vierzig…)",
+      "wortakzent": "accent de mot (composés, verbes séparables)",
+      "satzakzent": "accent de phrase",
+      "satzmelodie": "mélodie de la phrase (questions, affirmations)",
+      "rhythmus": "rythme et enchaînements"
+    }
+  },
+  "settings": {
+    "expectedCompetences": [
+      "lecture",
+      "ecoute",
+      "expression-ecrite",
+      "expression-orale"
+    ],
+    "successCriteria": "Seuil indicatif : 60 % des points dans chaque épreuve (Lesen, Hören, Schreiben, Sprechen). Les épreuves écrites et orales sont notées sur une grille de 20 points, ramenée aux points de la partie.",
+    "passPercent": 60,
+    "reviewMinutes": 0,
+    "midtermMinutes": 0,
+    "finalMinutes": 0
+  },
+  "assessments": [],
+  "media": [],
+  "plannedModels": [
+    1,
+    2
+  ],
+  "modules": [
+    {
+      "id": "b2-c-modell-1",
+      "file": "01-b2-c-modell-1.json"
+    },
+    {
+      "id": "b2-c-modell-2",
+      "file": "02-b2-c-modell-2.json"
+    }
+  ]
+}

@@ -1,0 +1,2556 @@
+{
+  "id": "b1-c-modell-2",
+  "title": "Modell 2 · Unterwegs und miteinander",
+  "objective": "Modèle 2 (voyages, formation, santé, engagement) : s’entraîner aux quatre épreuves d’une certification de niveau B1 (Lesen, Hören, Schreiben, Sprechen), avec durées, barème et seuil indicatifs. Préparer une certification (format de type Goethe-Zertifikat, telc, ÖSD). LinguaCap n’est affilié à aucun organisme certificateur.",
+  "prerequisites": [],
+  "audioProfile": "b1-suite",
+  "sources": [
+    "Épreuves originales LinguaCap, au format public des certifications (aucun sujet officiel repris)."
+  ],
+  "layer": "content/exercices/source/b1/certification-2.mjs",
+  "practice": {
+    "skill": "certification",
+    "model": 2,
+    "passPercent": 60,
+    "sections": [
+      {
+        "section": "lesen",
+        "label": "Lesen · Compréhension écrite",
+        "minutes": 65,
+        "maxPoints": 30,
+        "passPercent": 60,
+        "strategies": "Planen Sie Ihre Zeit: Teil 1 etwa 10 Minuten, Teil 2 etwa 20, Teil 3 etwa 10, Teil 4 etwa 15 und Teil 5 etwa 10 Minuten. [fr] Planifiez votre temps : partie 1 environ 10 minutes, partie 2 environ 20, partie 3 environ 10, partie 4 environ 15 et partie 5 environ 10.\nLesen Sie die Aufgaben vor dem Text und unterstreichen Sie in Gedanken die wichtigsten Wörter. [fr] Lisez les questions avant le texte et repérez mentalement les mots les plus importants.\nSuchen Sie im Text die Stelle zu jeder Aufgabe. Die Aufgaben folgen meistens der Reihenfolge des Textes. [fr] Cherchez dans le texte le passage de chaque question : les questions suivent le plus souvent l’ordre du texte.\nAchten Sie auf Wörter, die eine Aussage verändern: „nur“, „noch nicht“, „nicht mehr“, „außer“, „frühestens“. [fr] Attention aux mots qui changent le sens : « nur », « noch nicht », « nicht mehr », « außer », « frühestens ».\nTeil 3: Prüfen Sie jede Bedingung der Person: Alter, Preis, Zeit, Ort. Eine Person findet keine passende Anzeige. [fr] Partie 3 : vérifiez chaque condition de la personne (âge, prix, horaires, lieu). Une personne ne trouve aucune annonce.\nTeil 4: Lesen Sie besonders den Anfang und das Ende jedes Beitrags. Dort steht oft die Meinung. [fr] Partie 4 : lisez surtout le début et la fin de chaque commentaire : l’avis s’y trouve souvent.\nBleiben Sie nicht zu lange bei einer schwierigen Aufgabe. Kommen Sie am Ende darauf zurück. [fr] Ne restez pas trop longtemps sur une question difficile : revenez-y à la fin."
+      },
+      {
+        "section": "hoeren",
+        "label": "Hören · Compréhension orale",
+        "minutes": 40,
+        "maxPoints": 30,
+        "passPercent": 60,
+        "strategies": "Nutzen Sie die Zeit vor dem Hören: Lesen Sie die Aufgaben und überlegen Sie, welche Information fehlt. [fr] Utilisez le temps avant l’écoute : lisez les questions et demandez-vous quelle information manque.\nIn der Prüfung hören Sie Teil 1 und Teil 4 zweimal, Teil 2 und Teil 3 nur einmal. Spielen Sie hier Teil 2 und 3 auch nur einmal ab. [fr] À l’examen, les parties 1 et 4 passent deux fois, les parties 2 et 3 une seule fois. Ici aussi, n’écoutez les parties 2 et 3 qu’une fois.\nBei Durchsagen sind Zahlen, Orte und Zeiten wichtig. Achten Sie auf Änderungen: „heute nicht“, „statt“, „ausnahmsweise“. [fr] Dans les annonces, chiffres, lieux et heures comptent. Repérez les changements : « heute nicht », « statt », « ausnahmsweise ».\nBeim zweiten Hören kontrollieren Sie Ihre Antworten und ergänzen, was noch fehlt. [fr] À la deuxième écoute, vérifiez vos réponses et complétez ce qui manque.\nTeil 4: Die Aussagen sind mit anderen Worten formuliert als im Gespräch. Achten Sie auf den Sinn, nicht auf gleiche Wörter. [fr] Partie 4 : les affirmations reformulent ce qui est dit. Attachez-vous au sens, pas aux mots identiques."
+      },
+      {
+        "section": "schreiben",
+        "label": "Schreiben · Production écrite",
+        "minutes": 60,
+        "maxPoints": 100,
+        "passPercent": 60,
+        "strategies": "Lesen Sie jede Aufgabe genau: Wer schreibt an wen? Freund oder Behörde? Danach richten sich Anrede, Gruß und „du“ oder „Sie“. [fr] Lisez chaque consigne avec soin : qui écrit à qui ? Un ami ou une institution ? Formule d’appel, salutation et « du » ou « Sie » en dépendent.\nMachen Sie vor dem Schreiben einen kleinen Plan: zu jedem Punkt der Aufgabe zwei oder drei Stichwörter. [fr] Avant d’écrire, faites un petit plan : deux ou trois mots-clés pour chaque point de la consigne.\nVerbinden Sie Ihre Sätze: „zuerst“, „danach“, „außerdem“, „deshalb“, „trotzdem“, „weil“, „obwohl“. [fr] Reliez vos phrases : « zuerst », « danach », « außerdem », « deshalb », « trotzdem », « weil », « obwohl ».\nForumsbeitrag: Beginnen Sie mit Ihrer Meinung, begründen Sie sie und beziehen Sie sich auf den Beitrag, den Sie gelesen haben. [fr] Contribution de forum : commencez par votre avis, justifiez-le et faites référence au message que vous avez lu.\nHalten Sie die Wortzahl ein: Ein viel zu kurzer Text kann nicht alle Punkte bearbeiten. [fr] Respectez le nombre de mots : un texte bien trop court ne peut pas traiter tous les points.\nLesen Sie am Ende Ihren Text noch einmal: Verb an der richtigen Stelle, Großschreibung der Nomen, Satzzeichen. [fr] Relisez votre texte à la fin : place du verbe, majuscules des noms, ponctuation."
+      },
+      {
+        "section": "sprechen",
+        "label": "Sprechen · Production orale",
+        "minutes": 15,
+        "maxPoints": 100,
+        "passPercent": 60,
+        "strategies": "Hier hören Sie die Rolle der Gesprächspartnerin. Hören Sie zuerst ganz zu, überlegen Sie sich ein paar Stichwörter und nehmen Sie dann Ihre Antwort auf. [fr] Ici, vous entendez le rôle de votre interlocutrice. Écoutez d’abord en entier, préparez quelques mots-clés, puis enregistrez votre réponse.\nTeil 1: Es geht um ein gemeinsames Ergebnis. Machen Sie Vorschläge, begründen Sie sie und fragen Sie nach der Meinung der anderen Person. [fr] Partie 1 : le but est d’arriver à un résultat commun. Proposez, justifiez et demandez l’avis de l’autre.\nTeil 2: Sprechen Sie frei mit Stichwörtern und halten Sie die fünf Schritte ein. Etwa drei Minuten sind genug. [fr] Partie 2 : parlez librement à partir de mots-clés et suivez les cinq étapes. Environ trois minutes suffisent.\nTeil 3: Wenn Sie eine Frage nicht genau verstehen, fragen Sie nach: „Meinen Sie …?“ [fr] Partie 3 : si vous ne comprenez pas bien une question, demandez une précision : « Meinen Sie … ? »\nNützliche Formeln: „Was hältst du von …?“, „Das finde ich keine gute Idee, weil …“, „Einverstanden!“, „Bei uns in … ist das anders.“ [fr] Formules utiles pour demander l’avis, refuser en justifiant, accepter et comparer."
+      }
+    ]
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b1-c2-lesen-1",
+      "kind": "exercise",
+      "title": "Teil 1 · Einen Blogbeitrag lesen",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 1 · Einen Blogbeitrag lesen",
+        "description": "Lesen Sie den Blogbeitrag und die Aussagen 1 bis 6. Sind die Aussagen richtig oder falsch? [fr] Lisez l’article de blog et les affirmations 1 à 6. Sont-elles vraies ou fausses ?\nZeit: etwa 10 Minuten. [fr] Temps : environ 10 minutes.\n\nALLEIN VERREIST UND DOCH NICHT ALLEIN\nEin Beitrag von Henrik, 3. August\n\nLetztes Jahr wollte ich im Sommer unbedingt in die Berge, aber meine Freunde hatten entweder keine Zeit oder kein Geld. Allein wandern wollte ich nicht, dafür kenne ich mich in den Bergen zu wenig aus. Eine Kollegin hat mir dann von Gruppenreisen für Alleinreisende erzählt. Ich war skeptisch: eine Woche mit zwölf Fremden?\n\nTrotzdem habe ich gebucht, eine Wanderwoche in Südtirol. Schon am ersten Abend war ich froh darüber. Wir waren eine bunte Gruppe: eine Lehrerin aus Bremen, ein Rentnerpaar aus der Schweiz, zwei Studentinnen und ich. Unsere Wanderführerin Vroni hat uns jeden Morgen die Route erklärt, und wer müde war, konnte mit der Seilbahn ins Tal fahren.\n\nDas Wandern selbst war manchmal anstrengender, als ich gedacht hatte. Am dritten Tag hatte ich Blasen an beiden Füßen, weil meine Schuhe noch ganz neu waren. Mein Tipp also: Neue Wanderschuhe immer vorher einlaufen!\n\nAm schönsten waren die Abende auf der Hütte. Ohne Internet haben wir Karten gespielt, gesungen und stundenlang geredet. Mit zwei Leuten aus der Gruppe habe ich heute noch Kontakt, und im Herbst wollen wir zusammen eine Radtour an der Mosel machen.\n\nWenn ihr also niemanden für den Urlaub findet: Traut euch! Gruppenreisen sind nicht nur etwas für ältere Leute. Allerdings sind sie nicht billig. Meine Woche hat mit Hotel und Essen fast 1200 Euro gekostet. Dafür musste ich mich um nichts kümmern.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Henriks Freunde konnten im Sommer nicht mit ihm verreisen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Ses amis « hatten entweder keine Zeit oder kein Geld » : ils n’avaient ni le temps ni l’argent de partir avec lui.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Henrik hat viel Erfahrung mit Wanderungen in den Bergen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« dafür kenne ich mich in den Bergen zu wenig aus » : il connaît trop mal la montagne, c’est pourquoi il ne voulait pas marcher seul.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Henrik ist nur mit jungen Leuten gereist. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Le groupe était varié : une enseignante, deux étudiantes, mais aussi « ein Rentnerpaar », un couple de retraités.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer nicht mehr laufen wollte, konnte mit der Seilbahn fahren. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« wer müde war, konnte mit der Seilbahn ins Tal fahren » : les marcheurs fatigués pouvaient redescendre en téléphérique.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Henrik hatte Probleme mit seinen Schuhen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Le troisième jour, il avait des ampoules aux deux pieds « weil meine Schuhe noch ganz neu waren ». D’où son conseil : faire ses chaussures avant de partir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Henrik findet Gruppenreisen günstig. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Allerdings sind sie nicht billig » : près de 1200 euros pour la semaine. Il apprécie surtout de n’avoir eu à s’occuper de rien.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:unterwegs"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 1,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "b1-c2-lesen-2",
+      "kind": "exercise",
+      "title": "Teil 2 · Zwei Zeitungsartikel lesen",
+      "estimatedMinutes": 20,
+      "lesson": {
+        "title": "Teil 2 · Zwei Zeitungsartikel lesen",
+        "description": "Lesen Sie die beiden Zeitungsartikel. Wählen Sie bei jeder Aufgabe die richtige Antwort: a, b oder c. [fr] Lisez les deux articles de journal. Pour chaque question, choisissez la bonne réponse : a, b ou c.\nZeit: etwa 20 Minuten. [fr] Temps : environ 20 minutes.\n\nTEXT A · Mit siebzig wieder im Hörsaal\n\nAn der Universität Waldberg studieren in diesem Semester über 600 Seniorinnen und Senioren. Sie sind älter als 60 und besuchen ganz normale Vorlesungen, zusammen mit den jungen Studierenden. Eine Prüfung müssen sie nicht machen, einen Abschluss bekommen sie aber auch nicht. Das Semester kostet 120 Euro.\nAm beliebtesten sind Geschichte, Kunst und Philosophie. „Ich war vierzig Jahre Bankkaufmann. Jetzt habe ich endlich Zeit für das, was mich wirklich interessiert“, sagt Werner Haupt, 71. Er sitzt jeden Dienstag in der ersten Reihe der Vorlesung über die Geschichte des Mittelalters.\nNicht alle jungen Studierenden finden das gut. In beliebten Seminaren sind die Plätze knapp, und manche ärgern sich, wenn Ältere einen Platz bekommen und sie nicht. Die Universität hat deshalb eine Regel eingeführt: In Seminaren mit wenigen Plätzen haben Studierende, die eine Prüfung machen, Vorrang.\nViele Lehrende sehen die älteren Gäste aber positiv. „Sie stellen oft die besten Fragen, und sie bringen Lebenserfahrung mit“, meint die Historikerin Ines Morawe. Manchmal entstehen sogar Freundschaften: Einige junge Studierende helfen den Senioren mit der Lernplattform am Computer, und die Senioren laden sie dafür zum Mittagessen in die Mensa ein.\n\nTEXT B · Gesünder essen bei der Arbeit\n\nDie Kantine eines Maschinenbauunternehmens in Rottweil hat ihr Angebot umgestellt. Seit Januar gibt es jeden Tag mindestens zwei vegetarische Gerichte, und an der Kasse liegen statt Süßigkeiten jetzt Obst und Nüsse. Limonade gibt es zwar noch, aber sie kostet 50 Cent mehr als vorher. Wasser ist dafür kostenlos.\nDie Idee kam von den Beschäftigten selbst. Bei einer Umfrage hatten fast zwei Drittel gesagt, dass sie sich in der Mittagspause gesünder ernähren möchten. „Viele sitzen den ganzen Tag am Schreibtisch. Ein schweres Mittagessen macht dann nur müde“, sagt die Betriebsärztin Katja Sommer.\nNicht alle sind zufrieden. Vor allem Mitarbeiter aus der Produktion vermissen das Schnitzel, das es früher jeden Tag gab. Jetzt steht es nur noch am Donnerstag auf dem Speiseplan. „Wer acht Stunden körperlich arbeitet, braucht etwas Richtiges“, findet ein Schichtleiter. Nach drei Monaten zieht die Kantine trotzdem eine positive Bilanz: Es kommen genauso viele Gäste wie vorher, und es wird weniger Essen weggeworfen. Im Sommer soll außerdem eine Salatbar dazukommen.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text A: Was gilt für die Seniorinnen und Senioren an der Universität? [fr] Texte A : qu’est-ce qui vaut pour les seniors à l’université ?",
+          "explanation": "Ils suivent des cours magistraux normaux « zusammen mit den jungen Studierenden ». Ils n’obtiennent pas de diplôme (einen Abschluss … aber auch nicht) et le semestre coûte 120 euros.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie bekommen am Ende einen Abschluss.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie studieren zusammen mit jungen Leuten.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie dürfen kostenlos an der Uni studieren.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text A: Was sagt Werner Haupt? [fr] Texte A : que dit Werner Haupt ?",
+          "explanation": "« Jetzt habe ich endlich Zeit für das, was mich wirklich interessiert. » Il a été employé de banque pendant quarante ans, mais ne veut pas y retourner.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er hat jetzt Zeit für seine Interessen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er möchte wieder in einer Bank arbeiten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er findet Geschichte schwerer als früher.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text A: Welche Regel hat die Universität eingeführt? [fr] Texte A : quelle règle l’université a-t-elle introduite ?",
+          "explanation": "Dans les séminaires à places limitées, « haben Studierende, die eine Prüfung machen, Vorrang » : ils sont prioritaires. Les seniors ne sont pas exclus des séminaires et n’ont pas d’examen à passer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Senioren dürfen nur große Vorlesungen besuchen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ältere Gäste müssen auch eine Prüfung ablegen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wer eine Prüfung macht, bekommt zuerst einen Platz.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text B: Was hat sich in der Kantine geändert? [fr] Texte B : qu’est-ce qui a changé à la cantine ?",
+          "explanation": "Fruits et noix ont remplacé les sucreries à la caisse. La limonade existe toujours, mais coûte 50 centimes de plus ; l’escalope n’est plus servie que le jeudi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Limonade wird in der Kantine nicht mehr verkauft.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Schnitzel gibt es gar nicht mehr.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "An der Kasse liegen jetzt Obst und Nüsse.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text B: Warum wurde das Angebot geändert? [fr] Texte B : pourquoi l’offre a-t-elle changé ?",
+          "explanation": "« Die Idee kam von den Beschäftigten selbst » : près des deux tiers voulaient manger plus sainement. La médecin du travail explique ce choix, elle ne l’a pas imposé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Beschäftigten wollten gesünder essen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Kantine musste Geld sparen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Betriebsärztin hat es angeordnet.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text B: Was ist nach drei Monaten das Ergebnis? [fr] Texte B : quel est le résultat après trois mois ?",
+          "explanation": "Bilan positif : autant de clients qu’avant « und es wird weniger Essen weggeworfen ». Le nombre de clients n’a pas baissé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es essen weniger Leute in der Kantine.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Es wird weniger Essen weggeworfen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Das Schnitzel gibt es wieder täglich.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lernen",
+          "thema:gesundheit"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 2,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "b1-c2-lesen-3",
+      "kind": "exercise",
+      "title": "Teil 3 · Reiseangebote und Personen",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 3 · Reiseangebote und Personen",
+        "description": "Sieben Personen suchen ein Reiseangebot. Lesen Sie die Anzeigen a bis j. Welche Anzeige passt zu welcher Person? Für eine Person gibt es keine passende Anzeige. [fr] Sept personnes cherchent une offre de voyage. Lisez les annonces a à j. Quelle annonce convient à quelle personne ? Pour une personne, aucune annonce ne convient.\nZeit: etwa 10 Minuten. [fr] Temps : environ 10 minutes.\n\nANZEIGEN\n\na) Kanutour auf der Lahn: zwei Tage im Kanu, Übernachtung im Zelt. Für Jugendliche ab 16 Jahren und Erwachsene. Sie müssen schwimmen können. 145 Euro mit Essen.\nb) Städtereise nach Prag mit dem Bus: drei Tage, Hotel mit Frühstück, Stadtführung auf Deutsch. Abfahrt jeden Freitag um 6 Uhr am Hauptbahnhof. 229 Euro.\nc) Familienradtour am Bodensee: flache Strecken, 25 bis 35 Kilometer pro Tag. Wir bringen Ihr Gepäck zum nächsten Hotel. Kindersitze und Kinderräder kostenlos. Eine Woche ab 590 Euro für Erwachsene, Kinder bis 12 Jahre zahlen die Hälfte.\nd) Wandern mit Hund in der Eifel: Ferienhaus mit Garten und Zaun, Hunde sind herzlich willkommen. Jeden Mittwoch geführte Wanderung für Mensch und Tier. Ab 75 Euro pro Nacht.\ne) Sprachreise nach Malta: Englisch lernen am Meer, 20 Stunden Unterricht pro Woche, Unterkunft in Gastfamilien. Ab 18 Jahren. Zwei Wochen ab 1290 Euro.\nf) Wohlfühlwochenende im Schwarzwald: Hotel mit Schwimmbad und Sauna, eine Massage ist im Preis enthalten. Nur für Erwachsene. Zwei Nächte 340 Euro pro Person.\ng) Kochreise in die Toskana: Sie wohnen auf einem Bauernhof und kochen jeden Tag mit einer italienischen Köchin. Eine Woche, die Anreise organisieren Sie selbst. 980 Euro.\nh) Mit dem Nachtzug in den Norden: im Schlafwagen von Hamburg nach Stockholm, zwei Nächte im Hotel in der Altstadt. Ohne Flugzeug, ohne Auto. Ab 399 Euro.\ni) Tagesausflug in den Freizeitpark: Busfahrt, Eintritt und Mittagessen. Jeden Samstag in den Sommerferien, Kinder unter sechs Jahren fahren gratis mit. 49 Euro.\nj) Fotokurs auf Sylt: fünf Tage am Meer fotografieren lernen, mit einer erfahrenen Fotografin. Bitte bringen Sie Ihre eigene Kamera mit. Unterkunft in der Jugendherberge, 520 Euro.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Familie Brunner hat zwei Kinder, sieben und zehn Jahre alt. Sie möchte eine Woche aktiv Urlaub machen, aber nicht zu anstrengend und ohne schwere Taschen. Welche Anzeige passt? [fr] Quelle annonce convient à la famille Brunner ?",
+          "explanation": "Annonce c : une semaine à vélo sur des parcours plats, avec transport des bagages et matériel pour enfants. Le parc d’attractions (i) n’est qu’une excursion d’une journée ; le canoë (a) n’accepte les jeunes qu’à partir de 16 ans.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige c",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige a",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Frau Ott wandert gern und möchte im Urlaub ihren Hund mitnehmen. Welche Anzeige passt? [fr] Quelle annonce convient à Mme Ott ?",
+          "explanation": "Annonce d : maison de vacances où les chiens sont les bienvenus, avec une randonnée guidée chaque mercredi « für Mensch und Tier ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige d",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Matthias ist 19 und möchte sein Englisch im Ausland verbessern. Er kann höchstens 1500 Euro ausgeben. Welche Anzeige passt? [fr] Quelle annonce convient à Matthias ?",
+          "explanation": "Annonce e : séjour linguistique à Malte, dès 18 ans, à partir de 1290 euros pour deux semaines : âge et budget conviennent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige e",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Gül und ihre Schwester wollen sich ein Wochenende lang richtig erholen. Eine Massage wäre ein Traum. Welche Anzeige passt? [fr] Quelle annonce convient à Gül et à sa sœur ?",
+          "explanation": "Annonce f : week-end détente avec piscine, sauna et massage compris. Prague (b) est aussi un séjour court, mais c’est un voyage pour visiter, pas pour se reposer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige f",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Anzeige b",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Herr Seidel möchte Skandinavien kennenlernen. Er hat große Angst vor dem Fliegen und besitzt kein Auto. Welche Anzeige passt? [fr] Quelle annonce convient à M. Seidel ?",
+          "explanation": "Annonce h : en train de nuit jusqu’à Stockholm, « ohne Flugzeug, ohne Auto ». Stockholm est en Scandinavie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige h",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige e",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Nora möchte im Urlaub fotografieren lernen. Eine eigene Kamera hat sie nicht, und sie möchte auch keine kaufen. Welche Anzeige passt? [fr] Quelle annonce convient à Nora ?",
+          "explanation": "Aucune annonce : le seul cours de photo (j) exige que l’on apporte son propre appareil (« Bitte bringen Sie Ihre eigene Kamera mit »), ce que Nora n’a pas et ne veut pas acheter.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "keine Anzeige",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige b",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Tobias ist 17. Er möchte mit seinem Vater ein Wochenende in der Natur verbringen, am liebsten auf dem Wasser und mit Zelt. Beide schwimmen gut. Welche Anzeige passt? [fr] Quelle annonce convient à Tobias ?",
+          "explanation": "Annonce a : deux jours de canoë avec nuit sous la tente, dès 16 ans, savoir nager est obligatoire. Tobias a 17 ans et tous deux nagent bien.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige a",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Anzeige c",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:unterwegs"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 3,
+        "maxPoints": 7
+      }
+    },
+    {
+      "id": "b1-c2-lesen-4",
+      "kind": "exercise",
+      "title": "Teil 4 · Meinungen zu einem Thema",
+      "estimatedMinutes": 15,
+      "lesson": {
+        "title": "Teil 4 · Meinungen zu einem Thema",
+        "description": "In einem Elternmagazin geht es um die Frage: „Sollen Kinder in der Grundschule schon ein Smartphone haben?“ Lesen Sie die sieben Beiträge. Ist die Person dafür? [fr] Un magazine pour parents pose la question : « Les enfants doivent-ils déjà avoir un smartphone à l’école primaire ? » Lisez les sept commentaires. La personne est-elle pour ?\nZeit: etwa 15 Minuten. [fr] Temps : environ 15 minutes.\n\nLESERBEITRÄGE\n\nSandra, 39: Meine Tochter fährt allein mit dem Bus zur Schule. Mit dem Handy kann sie mich anrufen, wenn der Bus nicht kommt. Das gibt mir ein gutes Gefühl. Natürlich darf sie nicht stundenlang spielen, dafür gibt es bei uns klare Regeln.\n\nHerr Lorenz, 61: Als Grundschullehrer sehe ich jeden Tag, wie unruhig Kinder sind, die abends lange am Handy waren. Sie können sich schlechter konzentrieren. Kinder in diesem Alter brauchen Bewegung und echte Freunde, kein Smartphone.\n\nAyla, 15: Ich habe mein erstes Handy mit neun bekommen, und das war gut so. Viele Verabredungen laufen über Gruppenchats. Wer kein Handy hat, ist schnell ausgeschlossen. Wichtig ist nur, dass die Eltern am Anfang helfen.\n\nMichael, 44: Unser Sohn hat ein einfaches Telefon ohne Internet. Damit kann er anrufen und Nachrichten schreiben, mehr nicht. Ein Smartphone bekommt er frühestens mit zwölf. Im Internet gibt es zu viele Dinge, die Kinder nicht sehen sollten.\n\nOle, 28: Verbieten bringt nichts. Kinder müssen lernen, mit Technik umzugehen, und das geht am besten früh und mit Begleitung. In der Schule sollte es dafür sogar ein eigenes Fach geben.\n\nBrigitte, 67: Meine Enkel schicken mir Fotos und Sprachnachrichten, das finde ich wunderbar. Trotzdem: In der Grundschule ist das zu früh. Früher haben wir draußen gespielt, und das hat uns nicht geschadet. Ich würde bis zur weiterführenden Schule warten.\n\nKemal, 42: Ich war lange dagegen. Aber seit mein Sohn ein Smartphone hat, lernt er mit einer App Englisch und hört Hörbücher. Wenn die Eltern die Zeit begrenzen, sehe ich kein Problem. Ich habe meine Meinung geändert.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Sandra ist dafür, dass Kinder in der Grundschule ein Smartphone haben. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Sandra se sent rassurée parce que sa fille peut l’appeler ; avec des règles claires, elle est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Herr Lorenz ist dafür, dass Kinder in der Grundschule ein Smartphone haben. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "L’enseignant observe des enfants agités et moins concentrés : « Kinder … brauchen Bewegung und echte Freunde, kein Smartphone. » Il est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Ayla ist dafür, dass Kinder in der Grundschule ein Smartphone haben. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle a eu son premier téléphone à neuf ans « und das war gut so » ; sans téléphone, on est vite exclu. Elle est pour, avec l’aide des parents.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Michael ist dafür, dass Kinder in der Grundschule ein Smartphone haben. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Son fils n’a qu’un téléphone simple sans Internet ; un smartphone « frühestens mit zwölf », donc pas à l’école primaire. Il est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Ole ist dafür, dass Kinder in der Grundschule ein Smartphone haben. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Verbieten bringt nichts » : il veut que les enfants apprennent tôt, accompagnés. Il est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Brigitte ist dafür, dass Kinder in der Grundschule ein Smartphone haben. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle aime recevoir des photos, mais « Trotzdem: In der Grundschule ist das zu früh. » Le mot trotzdem introduit son véritable avis : elle est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Kemal ist dafür, dass Kinder in der Grundschule ein Smartphone haben. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il était contre (« Ich war lange dagegen »), mais il a changé d’avis : avec un temps limité, il n’y voit plus de problème. Il est pour aujourd’hui.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:medien"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 4,
+        "maxPoints": 7
+      }
+    },
+    {
+      "id": "b1-c2-lesen-5",
+      "kind": "exercise",
+      "title": "Teil 5 · Teilnahmebedingungen lesen",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 5 · Teilnahmebedingungen lesen",
+        "description": "Sie möchten einen Kurs an der Volkshochschule besuchen. Lesen Sie die Teilnahmebedingungen und die Aufgaben. Wählen Sie die richtige Antwort. [fr] Vous voulez suivre un cours à l’université populaire. Lisez les conditions de participation et les questions. Choisissez la bonne réponse.\nZeit: etwa 10 Minuten. [fr] Temps : environ 10 minutes.\n\nVOLKSHOCHSCHULE AM SEE · TEILNAHMEBEDINGUNGEN\n\n1. Anmeldung: Sie können sich online, telefonisch oder persönlich im Servicebüro anmelden. Die Anmeldung ist verbindlich. Sie bekommen eine Bestätigung per E-Mail oder per Post.\n2. Bezahlung: Die Kursgebühr wird zwei Wochen vor Kursbeginn von Ihrem Konto abgebucht. Bar bezahlen können Sie nur im Servicebüro. Schülerinnen und Schüler, Studierende und Menschen mit geringem Einkommen bekommen 30 Prozent Ermäßigung, wenn sie bei der Anmeldung einen Nachweis vorlegen.\n3. Abmeldung: Bis zehn Tage vor Kursbeginn können Sie sich kostenlos abmelden. Danach müssen Sie die volle Gebühr bezahlen, außer Sie finden selbst eine Person, die Ihren Platz übernimmt.\n4. Ausfall: Wenn sich zu wenige Personen anmelden, kann die Volkshochschule einen Kurs absagen. Sie bekommen dann Ihr Geld vollständig zurück. Fällt ein einzelner Termin aus, zum Beispiel wegen Krankheit der Kursleitung, wird er später nachgeholt.\n5. Bescheinigung: Wer an mindestens 80 Prozent der Termine teilgenommen hat, kann am Ende eine Teilnahmebescheinigung bekommen. Bitte fragen Sie Ihre Kursleitung.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wie bekommt man eine Ermäßigung? [fr] Comment obtient-on une réduction ?",
+          "explanation": "Règle 2 : les élèves, étudiants et personnes à faible revenu ont 30 % de réduction « wenn sie bei der Anmeldung einen Nachweis vorlegen ». Ni la date ni le mode d’inscription ou de paiement ne jouent de rôle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man meldet sich früh online für den Kurs an.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man zeigt bei der Anmeldung einen Nachweis.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Man bezahlt die Gebühr bar im Servicebüro.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Sie melden sich eine Woche vor Kursbeginn ab. Was passiert? [fr] Vous vous désinscrivez une semaine avant le début du cours. Que se passe-t-il ?",
+          "explanation": "La désinscription gratuite n’est possible que jusqu’à dix jours avant le début. Une semaine avant, il faut payer tout le prix, sauf si l’on trouve soi-même quelqu’un pour prendre sa place.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man zahlt die volle Gebühr oder sucht Ersatz.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Man bekommt die Hälfte der Gebühr zurück.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Abmeldung ist noch kostenlos.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Man darf den Kurs später besuchen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was passiert, wenn die Kursleiterin einmal krank ist? [fr] Que se passe-t-il si la formatrice est malade une fois ?",
+          "explanation": "Règle 4 : une séance annulée pour maladie « wird … später nachgeholt » (rattrapée plus tard). Le remboursement, intégral, ne concerne qu’un cours annulé faute d’inscrits.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Der ganze Kurs wird abgesagt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man bekommt einen Teil des Geldes zurück.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Der Termin findet später statt.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer kann eine Teilnahmebescheinigung bekommen? [fr] Qui peut obtenir une attestation de participation ?",
+          "explanation": "Règle 5 : il faut avoir participé à au moins 80 % des séances. Payer le cours ou venir à la dernière séance ne suffit pas, et aucun examen n’est mentionné.",
+          "options": [
+            {
+              "id": "a",
+              "label": "alle, die den Kurs bezahlt haben",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "alle, die beim letzten Termin da sind",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "nur Personen mit einer Prüfung",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "wer bei 80 Prozent der Termine war",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lernen"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 5,
+        "maxPoints": 4
+      }
+    },
+    {
+      "id": "b1-c2-hoeren-1",
+      "kind": "exercise",
+      "title": "Teil 1 · Kurze Texte: Nachrichten und Durchsagen",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 1 · Kurze Texte: Nachrichten und Durchsagen",
+        "description": "Sie hören fünf kurze Texte. Zu jedem Text gibt es zwei Aufgaben. In der Prüfung hören Sie jeden Text zweimal. [fr] Vous allez entendre cinq textes courts. Chaque texte a deux questions. À l’examen, chaque texte passe deux fois.\nLesen Sie zuerst die Aufgaben zu einem Text, hören Sie dann den Text und lösen Sie die Aufgaben. [fr] Lisez d’abord les questions d’un texte, écoutez-le, puis répondez.\nZeit: etwa 10 Minuten. [fr] Temps : environ 10 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: Der Flug nach Lissabon startet heute von einem anderen Ausgang. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Le vol part aujourd’hui « vom Ausgang B zwölf statt A drei » : la porte d’embarquement a changé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1: Wer darf zuerst einsteigen? [fr] Texte 1 : qui peut embarquer en premier ?",
+          "explanation": "« Fluggäste mit kleinen Kindern dürfen zuerst einsteigen. » Les bagages et les rangées ne sont pas mentionnés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Fluggäste mit kleinen Kindern",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Fluggäste mit viel Handgepäck",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Fluggäste aus der ersten Reihe",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 2: Der Kurs findet am Mittwoch später statt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Seule la salle change : le cours a lieu « zur gewohnten Zeit », à l’heure habituelle, dans la salle deux cent quatre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2: Was sollen die Teilnehmenden mitbringen? [fr] Texte 2 : qu’est-ce que les participants doivent apporter ?",
+          "explanation": "« Bitte bringen Sie auch das Arbeitsbuch mit » : on fera les exercices de la leçon cinq. Le dictionnaire n’est pas demandé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Kursbuch für Lektion vier",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ein Wörterbuch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das Arbeitsbuch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 3: Auf der Autobahn gibt es wegen Bauarbeiten einen Stau. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "L’embouteillage de dix kilomètres vient d’un accident (« nach einem Unfall »), pas de travaux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text 3: Wie wird das Wetter heute Nachmittag? [fr] Texte 3 : quel temps fera-t-il cet après-midi ?",
+          "explanation": "« am Nachmittag wird es sonnig bei bis zu zweiundzwanzig Grad ». La pluie, c’est le matin ; le froid revient seulement demain.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es regnet weiter.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Es wird deutlich kühler.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Sonne scheint.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Text 4: Herr Martin muss morgen früh zum Arzt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il ne peut pas venir à neuf heures « weil ich vorher noch zum Arzt muss » : il doit d’abord aller chez le médecin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Text 4: Was schlägt Herr Martin vor? [fr] Texte 4 : que propose M. Martin ?",
+          "explanation": "« Können wir uns um elf Uhr treffen? » : il propose de décaler la réunion à 11 h. Le coup de téléphone de l’après-midi n’est qu’une solution de rechange.",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Treffen ganz abzusagen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "sich später am Vormittag zu treffen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "am Nachmittag ins Büro zu kommen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Text 5: Das Kinderbecken ist heute geschlossen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Seule la piscine à vagues est fermée ; « das Sportbecken und das Kinderbecken sind wie gewohnt geöffnet ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Text 5: Was bekommen die Gäste heute? [fr] Texte 5 : que reçoivent les clients aujourd’hui ?",
+          "explanation": "Pour s’excuser, la piscine offre « einen Gutschein für einen kostenlosen Eintritt », une entrée gratuite pour une autre fois. Le prix d’aujourd’hui n’est pas remboursé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ihr Geld für den Eintritt zurück",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "einen Gutschein für einen neuen Besuch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "ein Getränk an der Kasse",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-c2-hoeren-1-text1",
+          "questionId": "q1",
+          "caption": "Text 1: Durchsage am Flughafen",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c2-hoeren-1-text1",
+          "questionId": "q2",
+          "caption": "Text 1: Durchsage am Flughafen",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c2-hoeren-1-text2",
+          "questionId": "q3",
+          "caption": "Text 2: Nachricht der Kursleiterin",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c2-hoeren-1-text2",
+          "questionId": "q4",
+          "caption": "Text 2: Nachricht der Kursleiterin",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c2-hoeren-1-text3",
+          "questionId": "q5",
+          "caption": "Text 3: Verkehr und Wetter im Radio",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c2-hoeren-1-text3",
+          "questionId": "q6",
+          "caption": "Text 3: Verkehr und Wetter im Radio",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c2-hoeren-1-text4",
+          "questionId": "q7",
+          "caption": "Text 4: Nachricht von einem Kollegen",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c2-hoeren-1-text4",
+          "questionId": "q8",
+          "caption": "Text 4: Nachricht von einem Kollegen",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c2-hoeren-1-text5",
+          "questionId": "q9",
+          "caption": "Text 5: Durchsage im Schwimmbad",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c2-hoeren-1-text5",
+          "questionId": "q10",
+          "caption": "Text 5: Durchsage im Schwimmbad",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 1,
+        "maxPoints": 10
+      }
+    },
+    {
+      "id": "b1-c2-hoeren-2",
+      "kind": "exercise",
+      "title": "Teil 2 · Der erste Tag im Erste-Hilfe-Kurs",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 2 · Der erste Tag im Erste-Hilfe-Kurs",
+        "description": "Sie nehmen an einem Erste-Hilfe-Kurs teil. Der Kursleiter begrüßt die Gruppe. Wählen Sie bei jeder Aufgabe die richtige Antwort. [fr] Vous suivez un cours de premiers secours. Le formateur accueille le groupe. Pour chaque question, choisissez la bonne réponse.\nIn der Prüfung hören Sie den Text einmal. Lesen Sie jetzt die Aufgaben. [fr] À l’examen, vous entendez le texte une seule fois. Lisez maintenant les questions.\nZeit: etwa 8 Minuten. [fr] Temps : environ 8 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum sind viele Teilnehmende im Kurs? [fr] Pourquoi beaucoup de participants suivent-ils ce cours ?",
+          "explanation": "« Viele von Ihnen sind wahrscheinlich hier, weil Sie den Kurs für den Führerschein brauchen. » C’est le formateur qui est secouriste ; aucun accident n’est évoqué.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie brauchen ihn für den Führerschein.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie wollen selbst Sanitäter werden.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie hatten vor Kurzem einen Unfall.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wann ist der Kurs heute zu Ende? [fr] À quelle heure le cours se termine-t-il aujourd’hui ?",
+          "explanation": "« Der Kurs geht bis sechzehn Uhr dreißig. » À midi commence seulement la pause déjeuner d’une heure.",
+          "options": [
+            {
+              "id": "a",
+              "label": "um 12 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "um 16.30 Uhr",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "um 17 Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was machen die Teilnehmenden am Nachmittag? [fr] Que font les participants l’après-midi ?",
+          "explanation": "L’après-midi est pratique : position latérale de sécurité et réanimation « an unseren Puppen ». Il n’y a pas de test : « Eine Prüfung gibt es nicht. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie schreiben einen kurzen Test.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie besuchen eine Rettungswache.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie üben praktisch an Puppen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer bekommt keine Bescheinigung? [fr] Qui ne reçoit pas d’attestation ?",
+          "explanation": "« Wer zu spät kommt oder früher gehen muss, bekommt leider keine Bescheinigung. » Il n’y a pas d’examen ; les vêtements confortables sont seulement conseillés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "wer zu spät kommt",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "wer den Test nicht besteht",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "wer keine bequeme Kleidung trägt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was ist laut Herrn Falk der einzige Fehler bei einem Notfall? [fr] Selon M. Falk, quelle est la seule erreur en cas d’urgence ?",
+          "explanation": "« Der einzige Fehler ist, gar nichts zu tun. » Avoir peur de mal faire est normal, dit-il, mais ce n’est pas l’erreur à éviter.",
+          "options": [
+            {
+              "id": "a",
+              "label": "etwas falsch zu machen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "gar nicht zu helfen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "zu spät anzurufen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-c2-hoeren-2-ersthilfe",
+          "caption": "Begrüßung im Erste-Hilfe-Kurs",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 2,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "b1-c2-hoeren-3",
+      "kind": "exercise",
+      "title": "Teil 3 · Ein Gespräch nach dem Urlaub",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 3 · Ein Gespräch nach dem Urlaub",
+        "description": "Sie sind in der Kantine und hören, wie sich Hannah und Ben über Hannahs Urlaub unterhalten. Sind die Aussagen richtig oder falsch? [fr] Vous êtes à la cantine et vous entendez Hannah et Ben parler des vacances de Hannah. Les affirmations sont-elles vraies ou fausses ?\nIn der Prüfung hören Sie das Gespräch einmal. Lesen Sie jetzt die Aussagen 1 bis 7. [fr] À l’examen, vous entendez la conversation une seule fois. Lisez maintenant les affirmations 1 à 7.\nZeit: etwa 10 Minuten. [fr] Temps : environ 10 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Hannah ist mit ihrem eigenen Fahrrad gefahren. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Son vieux vélo est trop lourd : « Ich habe mir ein Rad geliehen », elle a loué un vélo à Passau.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Hannah konnte das Fahrrad am Ziel zurückgeben. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« am Ende konnten wir es einfach in Wien abgeben » : elle a rendu le vélo à Vienne, l’étape d’arrivée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Hannah hat die ganze Zeit im Zelt geschlafen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Au début seulement ; après trois jours de pluie, ils sont allés dans de petites pensions.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Lisa fährt nicht gern lange Strecken mit dem Rad. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Ben le dit : « sie fährt nicht so gern lange Strecken ». C’est pourquoi Hannah recommande le Danube, plat et à étapes libres.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Auf dem Radweg an der Donau gibt es viele Berge. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Der Weg ist fast überall flach » : le parcours est presque entièrement plat.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Hannah hat ihr Gepäck transportieren lassen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Wir haben alles selbst getragen, in Fahrradtaschen. » Le transport des bagages par une entreprise existe, mais elle ne l’a pas utilisé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Hannah schickt Ben den Link zu einer App. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle a oublié la carte dans le train, mais « ich schicke dir den Link zu der App, die wir benutzt haben ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-c2-hoeren-3-gespraech",
+          "caption": "Hannah und Ben in der Kantine",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:unterwegs"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 3,
+        "maxPoints": 7
+      }
+    },
+    {
+      "id": "b1-c2-hoeren-4",
+      "kind": "exercise",
+      "title": "Teil 4 · Eine Radiodiskussion: Ehrenamt und Alltag",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Teil 4 · Eine Radiodiskussion: Ehrenamt und Alltag",
+        "description": "Sie hören eine Diskussion im Radio. Der Moderator spricht mit Sabine Holm und Jakob Brenner über ehrenamtliches Engagement. Wer sagt was? [fr] Vous entendez un débat à la radio. L’animateur parle avec Sabine Holm et Jakob Brenner de l’engagement bénévole. Qui dit quoi ?\nIn der Prüfung hören Sie die Diskussion zweimal. Lesen Sie jetzt die Aussagen 1 bis 8. [fr] À l’examen, vous entendez le débat deux fois. Lisez maintenant les affirmations 1 à 8.\nZeit: etwa 12 Minuten. [fr] Temps : environ 12 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer sagt das? Viele Menschen in Deutschland haben ein Ehrenamt. [fr] Qui dit cela ?",
+          "explanation": "L’animateur ouvre l’émission : « Mehr als jeder dritte Mensch in Deutschland engagiert sich ehrenamtlich. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sabine Holm",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Jakob Brenner",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer sagt das? Wer im Schichtdienst arbeitet, kann nicht immer helfen. [fr] Qui dit cela ?",
+          "explanation": "Sabine Holm, infirmière : quand elle travaille de nuit, elle ne peut pas partir en intervention (« Manchmal schaffe ich es nicht »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sabine Holm",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Jakob Brenner",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wer sagt das? Kurze Projekte erleichtern den Anfang. [fr] Qui dit cela ?",
+          "explanation": "Jakob Brenner : beaucoup ont peur de s’engager pour des années, d’où « immer mehr kurze Projekte », comme une seule journée de plantation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sabine Holm",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Jakob Brenner",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer sagt das? Ein kurzes Engagement ist vielleicht zu wenig. [fr] Qui dit cela ?",
+          "explanation": "C’est l’animateur qui pose la question : « Ist das nicht ein bisschen wenig? » Jakob Brenner répond justement que beaucoup reviennent ensuite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sabine Holm",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Jakob Brenner",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer sagt das? Viele machen nach dem ersten Projekt weiter. [fr] Qui dit cela ?",
+          "explanation": "Jakob Brenner : « Bei uns bleibt ungefähr die Hälfte der Leute nach einem kurzen Projekt dabei. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sabine Holm",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Jakob Brenner",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wer sagt das? Für manche Ehrenämter braucht man eine lange Ausbildung. [fr] Qui dit cela ?",
+          "explanation": "Sabine Holm : chez les pompiers, il faut une formation « und die dauert über ein Jahr ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sabine Holm",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Jakob Brenner",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Wer sagt das? Mein Arbeitgeber unterstützt mich bei meinem Ehrenamt. [fr] Qui dit cela ?",
+          "explanation": "Sabine Holm : son hôpital la laisse partir en cas d’alerte, « Das ist nicht selbstverständlich ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sabine Holm",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Jakob Brenner",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Wer sagt das? Auch Firmen haben einen Vorteil, wenn ihre Leute sich engagieren. [fr] Qui dit cela ?",
+          "explanation": "Jakob Brenner : « Davon profitieren auch die Firmen », car les salariés apprennent à travailler en équipe et à prendre des responsabilités.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sabine Holm",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Jakob Brenner",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-c2-hoeren-4-diskussion",
+          "caption": "Radiosendung „Miteinander“",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 4,
+        "maxPoints": 8
+      }
+    },
+    {
+      "id": "b1-c2-schreiben-1",
+      "kind": "mission",
+      "title": "Teil 1 · Eine E-Mail an einen Freund",
+      "estimatedMinutes": 20,
+      "lesson": {
+        "title": "Teil 1 · Eine E-Mail an einen Freund",
+        "description": "SITUATION\n[fr] La situation\nSie waren am Wochenende zum ersten Mal auf einer Hochzeit in Deutschland, bei Ihrer Kollegin Miriam. Ihr Freund Jonas möchte wissen, wie es war. [fr] Le week-end dernier, vous avez assisté pour la première fois à un mariage en Allemagne, celui de votre collègue Miriam. Votre ami Jonas veut savoir comment c’était.\n\nAUFGABE\n[fr] La tâche\nSchreiben Sie Jonas eine E-Mail (etwa 80 Wörter). Schreiben Sie etwas zu allen drei Punkten: [fr] Écrivez un courriel à Jonas (environ 80 mots). Traitez les trois points :\n• Beschreiben Sie: Wie war die Hochzeit? [fr] Décrivez comment s’est passé le mariage.\n• Begründen Sie: Was war anders als in Ihrem Heimatland, und was hat Sie überrascht? [fr] Expliquez ce qui était différent de votre pays et ce qui vous a surpris.\n• Machen Sie einen Vorschlag: Sie möchten Jonas die Fotos zeigen. [fr] Faites une proposition : vous voulez montrer les photos à Jonas.\nDenken Sie an Anrede, Einleitung und Gruß am Schluss. [fr] Pensez à la formule d’appel, à l’introduction et à la salutation finale.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie eine E-Mail an Jonas (etwa 80 Wörter): wie die Hochzeit war, was anders war als in Ihrem Heimatland und warum, und ein Vorschlag, um ihm die Fotos zu zeigen. [fr] Écrivez un courriel à Jonas (environ 80 mots) : le mariage, ce qui était différent de votre pays et pourquoi, et une proposition pour lui montrer les photos.",
+          "maxChars": 1000,
+          "minWords": 70
+        },
+        "checklist": [
+          "Anrede mit „Lieber Jonas“, Gruß am Schluss [fr] Formule d’appel « Lieber Jonas », salutation finale",
+          "Ich erzähle von der Hochzeit im Perfekt. [fr] Je raconte le mariage au Perfekt.",
+          "Ich vergleiche mit meinem Land und begründe. [fr] Je compare avec mon pays et je justifie.",
+          "Ich schlage einen Tag und einen Ort vor. [fr] Je propose un jour et un lieu."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : les trois points (le mariage, comparaison justifiée avec son pays, proposition de rencontre), courriel amical avec appel et salutation (du)",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 1,
+        "maxPoints": 40
+      }
+    },
+    {
+      "id": "b1-c2-schreiben-2",
+      "kind": "mission",
+      "title": "Teil 2 · Ein Beitrag in einem Forum",
+      "estimatedMinutes": 25,
+      "lesson": {
+        "title": "Teil 2 · Ein Beitrag in einem Forum",
+        "description": "SITUATION\n[fr] La situation\nEin Reisemagazin hat im Internet ein Forum zum Thema „Urlaub ohne Flugzeug?“. Sie lesen diesen Beitrag: [fr] Un magazine de voyage a ouvert un forum en ligne sur le thème « Des vacances sans avion ? ». Vous lisez cette contribution :\n\nMarion, 45: Ich fliege zweimal im Jahr in den Süden, weil ich Sonne brauche. Mit dem Zug dauert das zwei Tage, und das kann ich mir mit meinen 25 Urlaubstagen nicht leisten. Natürlich weiß ich, dass Fliegen schlecht für das Klima ist. Aber soll ich deshalb ganz auf schöne Reisen verzichten?\n\nAUFGABE\n[fr] La tâche\nSchreiben Sie Ihre Meinung zum Thema (etwa 80 Wörter). [fr] Donnez votre avis sur le sujet (environ 80 mots).",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie einen Beitrag für das Forum (etwa 80 Wörter): Sagen Sie Ihre Meinung zu Urlaubsreisen mit dem Flugzeug, begründen Sie sie und reagieren Sie auf Marions Beitrag. [fr] Écrivez une contribution pour le forum (environ 80 mots) : votre avis sur les voyages en avion, justifié, et une réaction au message de Marion.",
+          "maxChars": 1000,
+          "minWords": 70
+        },
+        "checklist": [
+          "Meine Meinung steht am Anfang. [fr] Mon avis figure au début.",
+          "Zwei Gründe, mindestens ein Beispiel [fr] Deux raisons, au moins un exemple",
+          "Ich reagiere auf Marion: „Ich verstehe Marion, aber …“ [fr] Je réagis au message de Marion.",
+          "Ein Schlusssatz fasst meine Meinung zusammen. [fr] Une phrase finale résume mon avis."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : avis clair sur les voyages en avion, justifié par des raisons et un exemple, réaction au message de Marion",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt",
+          "thema:unterwegs"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 2,
+        "maxPoints": 40
+      }
+    },
+    {
+      "id": "b1-c2-schreiben-3",
+      "kind": "mission",
+      "title": "Teil 3 · Einen Termin absagen",
+      "estimatedMinutes": 15,
+      "lesson": {
+        "title": "Teil 3 · Einen Termin absagen",
+        "description": "SITUATION\n[fr] La situation\nSie haben am Montag um 9 Uhr einen Termin bei Ihrer Hausärztin, Frau Dr. Lindner. Sie können leider nicht kommen. [fr] Vous avez rendez-vous lundi à 9 h chez votre médecin traitant, la Dre Lindner. Malheureusement, vous ne pouvez pas venir.\n\nAUFGABE\n[fr] La tâche\nSchreiben Sie der Praxis eine kurze E-Mail (etwa 50 Wörter). Sagen Sie den Termin höflich ab, nennen Sie den Grund und bitten Sie um einen neuen Termin. [fr] Écrivez un court courriel au cabinet (environ 50 mots). Annulez poliment le rendez-vous, donnez la raison et demandez un nouveau rendez-vous.\nVergessen Sie Anrede und Gruß nicht. [fr] N’oubliez ni la formule d’appel ni la salutation.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie eine kurze, höfliche E-Mail an die Praxis von Frau Dr. Lindner (etwa 50 Wörter): Absage, Grund, Bitte um einen neuen Termin. [fr] Écrivez un court courriel poli au cabinet de la Dre Lindner (environ 50 mots) : annulation, raison, demande d’un nouveau rendez-vous.",
+          "maxChars": 600,
+          "minWords": 50
+        },
+        "checklist": [
+          "„Sehr geehrte Frau Dr. Lindner“ und „Mit freundlichen Grüßen“ [fr] « Sehr geehrte Frau Dr. Lindner » et « Mit freundlichen Grüßen »",
+          "Ich sage den Termin ab und nenne den Grund. [fr] J’annule le rendez-vous et je donne la raison.",
+          "Ich bitte um einen neuen Termin und sage, wann ich kann. [fr] Je demande un nouveau rendez-vous et je dis quand je peux."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : annulation polie, raison et demande d’un nouveau rendez-vous avec disponibilités ; registre formel (Sie)",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 3,
+        "maxPoints": 20
+      }
+    },
+    {
+      "id": "b1-c2-sprechen-1",
+      "kind": "mission",
+      "title": "Teil 1 · Gemeinsam etwas planen",
+      "estimatedMinutes": 5,
+      "lesson": {
+        "title": "Teil 1 · Gemeinsam etwas planen",
+        "description": "SITUATION\n[fr] La situation\nIhre Deutschlehrerin, Frau Novak, verlässt die Sprachschule. Sie und Ihre Kurskollegin Mira möchten für den letzten Kurstag ein Geschenk und eine kleine Feier organisieren. Hören Sie Miras Vorschläge. Planen Sie dann zusammen mit ihr. [fr] Votre professeure d’allemand, Mme Novak, quitte l’école de langues. Votre camarade Mira et vous voulez organiser un cadeau et une petite fête pour le dernier cours. Écoutez les propositions de Mira, puis planifiez avec elle.\n\nPLANUNG\n[fr] Points à organiser\n• Welches Geschenk?\n• Wie viel Geld sammeln wir, und wer sammelt?\n• Wo und wann feiern wir?\n• Essen und Getränke?\n• Wer sagt ein paar Worte zum Abschied?",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b1-c2-sprechen-1-mira",
+          "caption": "Mira macht Vorschläge für den Abschied",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Antworten Sie Mira (etwa zwei Minuten): Reagieren Sie auf ihre Vorschläge, machen Sie eigene Vorschläge zu allen Punkten der Planung und einigen Sie sich am Ende. [fr] Répondez à Mira (environ deux minutes) : réagissez à ses propositions, faites les vôtres sur tous les points et mettez-vous d’accord à la fin.",
+          "maxSeconds": 180
+        },
+        "written": null,
+        "checklist": [
+          "Ich reagiere auf jeden Vorschlag von Mira. [fr] Je réagis à chaque proposition de Mira.",
+          "Ich mache eigene Vorschläge und begründe sie. [fr] Je fais mes propres propositions et je les justifie.",
+          "Ich frage nach Miras Meinung. [fr] Je demande l’avis de Mira.",
+          "Am Ende fasse ich unseren Plan zusammen. [fr] À la fin, je résume notre plan."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : réactions aux propositions de Mira, propositions sur tous les points (cadeau, argent, lieu, repas, discours) et accord final",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis, formules d’usage adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : phrases variées, verbe à la bonne place",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lernen"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 1,
+        "maxPoints": 34
+      }
+    },
+    {
+      "id": "b1-c2-sprechen-2",
+      "kind": "mission",
+      "title": "Teil 2 · Ein Thema präsentieren",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Teil 2 · Ein Thema präsentieren",
+        "description": "Wählen Sie ein Thema, A oder B. Präsentieren Sie das Thema in etwa drei Minuten. Die fünf Schritte helfen Ihnen. [fr] Choisissez un sujet, A ou B. Présentez-le en trois minutes environ. Les cinq étapes vous guident.\n\nTHEMA A · Einen Sprachkurs im Ausland machen?\nTHEMA B · Den Urlaub zu Hause verbringen?\n\nIHRE PRÄSENTATION\n[fr] Votre présentation\n1. Stellen Sie Ihr Thema vor und sagen Sie, worüber Sie sprechen. [fr] Présentez votre sujet et annoncez votre plan.\n2. Erzählen Sie von Ihrer Erfahrung mit dem Thema. [fr] Racontez votre expérience personnelle du sujet.\n3. Berichten Sie über die Situation in Ihrem Heimatland. [fr] Décrivez la situation dans votre pays.\n4. Nennen Sie Vor- und Nachteile und sagen Sie Ihre Meinung. [fr] Donnez les avantages et les inconvénients, puis votre avis.\n5. Beenden Sie Ihre Präsentation und bedanken Sie sich. [fr] Concluez votre présentation et remerciez.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b1-c2-sprechen-2-auftrag",
+          "caption": "Der Prüfer erklärt die Aufgabe",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Halten Sie Ihre Präsentation zu Thema A oder B (etwa drei Minuten) und folgen Sie den fünf Schritten. [fr] Faites votre présentation sur le sujet A ou B (environ trois minutes) en suivant les cinq étapes.",
+          "maxSeconds": 240
+        },
+        "written": null,
+        "checklist": [
+          "Ich nenne mein Thema und meinen Plan. [fr] J’annonce mon sujet et mon plan.",
+          "Ich erzähle ein eigenes Erlebnis. [fr] Je raconte une expérience personnelle.",
+          "Ich vergleiche mit meinem Heimatland. [fr] Je compare avec mon pays.",
+          "Vor- und Nachteile, dann meine Meinung [fr] Avantages et inconvénients, puis mon avis",
+          "Ich schließe ab und bedanke mich. [fr] Je conclus et je remercie."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : les cinq étapes de la présentation (sujet, expérience, pays d’origine, avantages, inconvénients et avis, conclusion) en trois minutes environ",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis, formules d’usage adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : phrases variées, verbe à la bonne place",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lernen",
+          "thema:unterwegs"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 2,
+        "maxPoints": 46
+      }
+    },
+    {
+      "id": "b1-c2-sprechen-3",
+      "kind": "mission",
+      "title": "Teil 3 · Über die Präsentationen sprechen",
+      "estimatedMinutes": 4,
+      "lesson": {
+        "title": "Teil 3 · Über die Präsentationen sprechen",
+        "description": "Mira hat auch eine kurze Präsentation gehalten. Hören Sie ihre Präsentation und reagieren Sie: Sagen Sie, was Sie interessant fanden, und stellen Sie ihr eine Frage. [fr] Mira a elle aussi fait une courte présentation. Écoutez-la et réagissez : dites ce qui vous a intéressé et posez-lui une question.\nHören Sie dann die Fragen zu Ihrer eigenen Präsentation (Thema A oder B) und antworten Sie darauf. [fr] Écoutez ensuite les questions sur votre propre présentation (sujet A ou B) et répondez-y.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b1-c2-sprechen-3-mira",
+          "caption": "Die Präsentation von Mira",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-c2-sprechen-3-fragen-a",
+          "caption": "Fragen zu Thema A",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-c2-sprechen-3-fragen-b",
+          "caption": "Fragen zu Thema B",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Reagieren Sie kurz auf Miras Präsentation und stellen Sie eine Frage. Antworten Sie dann auf die Fragen zu Ihrem Thema (zusammen etwa zwei Minuten). [fr] Réagissez brièvement à la présentation de Mira et posez une question. Répondez ensuite aux questions sur votre sujet (environ deux minutes en tout).",
+          "maxSeconds": 150
+        },
+        "written": null,
+        "checklist": [
+          "Ich gebe Mira eine kurze Rückmeldung. [fr] Je fais un bref retour à Mira.",
+          "Ich stelle ihr eine passende Frage. [fr] Je lui pose une question pertinente.",
+          "Ich beantworte beide Fragen zu meinem Thema. [fr] Je réponds aux deux questions sur mon sujet."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : retour sur la présentation de Mira, une question pertinente, réponses aux deux questions sur votre sujet",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis, formules d’usage adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : phrases variées, verbe à la bonne place",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lernen",
+          "thema:unterwegs"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 3,
+        "maxPoints": 20
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "b1-c2-hoeren-1-text1",
+      "kind": "audio",
+      "title": "Text 1 · Durchsage am Flughafen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Information für Fluggäste nach Lissabon, Abflug zehn Uhr fünfzig: Ihr Flug startet heute vom Ausgang B zwölf statt A drei. Das Einsteigen beginnt um zehn Uhr zwanzig.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Bitte halten Sie Ihre Bordkarte und Ihren Ausweis bereit. Fluggäste mit kleinen Kindern dürfen zuerst einsteigen. Vielen Dank.",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c2-hoeren-1-text2",
+      "kind": "audio",
+      "title": "Text 2 · Nachricht der Kursleiterin",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Hallo, hier ist Bettina Kurz von der Volkshochschule, Ihre Kursleiterin im Kurs Italienisch für Anfänger. Leider ist unser Raum am Mittwoch nicht frei, weil dort eine Prüfung stattfindet.",
+          "name": "Bettina Kurz"
+        },
+        {
+          "voice": "frau3",
+          "text": "Wir treffen uns deshalb ausnahmsweise im Raum zweihundertvier im zweiten Stock, zur gewohnten Zeit. Bitte bringen Sie auch das Arbeitsbuch mit, wir machen nämlich die Übungen von Lektion fünf. Bis Mittwoch!",
+          "name": "Bettina Kurz"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c2-hoeren-1-text3",
+      "kind": "audio",
+      "title": "Text 3 · Verkehr und Wetter",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Und jetzt der Verkehr: Auf der Autobahn sieben zwischen Kassel und Göttingen gibt es nach einem Unfall zehn Kilometer Stau. Bitte fahren Sie über die Bundesstraße drei.",
+          "name": "Radio"
+        },
+        {
+          "voice": "mann",
+          "text": "Und das Wetter: Am Vormittag regnet es noch, am Nachmittag wird es sonnig bei bis zu zweiundzwanzig Grad. Morgen wird es dann wieder kühler.",
+          "name": "Radio"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c2-hoeren-1-text4",
+      "kind": "audio",
+      "title": "Text 4 · Nachricht von Herrn Martin",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Hallo Frau Becker, hier ist Jens Martin aus der Buchhaltung. Es geht um unser Treffen morgen. Ich schaffe es leider nicht um neun, weil ich vorher noch zum Arzt muss. Können wir uns um elf Uhr treffen?",
+          "name": "Jens Martin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Wenn das nicht geht, schicke ich Ihnen die Zahlen einfach per E-Mail, und wir telefonieren am Nachmittag. Sagen Sie mir bitte kurz Bescheid. Danke!",
+          "name": "Jens Martin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c2-hoeren-1-text5",
+      "kind": "audio",
+      "title": "Text 5 · Durchsage im Schwimmbad",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Liebe Badegäste, wegen eines technischen Problems bleibt unser Wellenbecken heute bis zum Ende des Tages geschlossen. Das Sportbecken und das Kinderbecken sind wie gewohnt geöffnet.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "frau2",
+          "text": "Als kleine Entschuldigung bekommen alle Gäste heute beim Ausgang an der Kasse einen Gutschein für einen kostenlosen Eintritt. Wir wünschen Ihnen trotzdem viel Spaß!",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c2-hoeren-2-ersthilfe",
+      "kind": "audio",
+      "title": "Begrüßung im Erste-Hilfe-Kurs",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Guten Morgen zusammen und willkommen zum Erste-Hilfe-Kurs! Mein Name ist Stefan Falk, ich bin Rettungssanitäter und gebe diese Kurse seit zehn Jahren.",
+          "name": "Stefan Falk"
+        },
+        {
+          "voice": "mann2",
+          "text": "Viele von Ihnen sind wahrscheinlich hier, weil Sie den Kurs für den Führerschein brauchen, andere vielleicht für die Arbeit. Egal warum: Was Sie heute lernen, kann irgendwann ein Leben retten.",
+          "name": "Stefan Falk"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann2",
+          "text": "Zuerst zum Ablauf. Wir haben heute neun Unterrichtsstunden. Der Kurs geht bis sechzehn Uhr dreißig. Um zwölf Uhr machen wir eine Stunde Mittagspause. In der Nähe gibt es eine Bäckerei und ein kleines Restaurant. Kaffee und Wasser finden Sie hier im Raum hinten auf dem Tisch.",
+          "name": "Stefan Falk"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann2",
+          "text": "Am Vormittag sprechen wir über die Theorie: Wie verhalte ich mich an einem Unfallort? Wen rufe ich an? Am Nachmittag wird es praktisch. Sie üben die stabile Seitenlage und die Wiederbelebung an unseren Puppen. Ziehen Sie deshalb bitte bequeme Kleidung an, Sie werden auch auf dem Boden knien.",
+          "name": "Stefan Falk"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann2",
+          "text": "Eine Prüfung gibt es nicht. Wichtig ist nur, dass Sie den ganzen Tag dabei sind. Wer zu spät kommt oder früher gehen muss, bekommt leider keine Bescheinigung.",
+          "name": "Stefan Falk"
+        },
+        {
+          "voice": "mann2",
+          "text": "Und noch eine Bitte: Viele haben Angst, bei einem Notfall etwas falsch zu machen. Das ist ganz normal. Aber denken Sie daran: Der einzige Fehler ist, gar nichts zu tun. So, und jetzt stellen Sie sich bitte kurz vor.",
+          "name": "Stefan Falk"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c2-hoeren-3-gespraech",
+      "kind": "audio",
+      "title": "Hannah und Ben · Gespräch nach dem Urlaub",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Hannah, du bist ja richtig braun geworden! Wie war die Radtour?",
+          "name": "Ben"
+        },
+        {
+          "voice": "frau2",
+          "text": "Super, aber auch anstrengend. Wir sind in neun Tagen von Passau bis nach Wien gefahren, über dreihundert Kilometer.",
+          "name": "Hannah"
+        },
+        {
+          "voice": "mann",
+          "text": "Mit deinem alten Fahrrad?",
+          "name": "Ben"
+        },
+        {
+          "voice": "frau2",
+          "text": "Nein, das ist mir zu schwer. Ich habe mir ein Rad geliehen, bei einem Verleih in Passau. Das war gar nicht teuer, und am Ende konnten wir es einfach in Wien abgeben.",
+          "name": "Hannah"
+        },
+        {
+          "voice": "mann",
+          "text": "Und wo habt ihr übernachtet? Im Zelt?",
+          "name": "Ben"
+        },
+        {
+          "voice": "frau2",
+          "text": "Am Anfang ja, auf Campingplätzen. Aber dann hat es drei Tage lang geregnet, und wir sind in kleine Pensionen gegangen. Die waren zum Glück nicht so teuer, wie ich gedacht hatte.",
+          "name": "Hannah"
+        },
+        {
+          "voice": "mann",
+          "text": "Ich überlege nämlich, im September auch eine Radtour zu machen, mit Lisa. Aber sie fährt nicht so gern lange Strecken.",
+          "name": "Ben"
+        },
+        {
+          "voice": "frau2",
+          "text": "Dann ist die Donau ideal. Der Weg ist fast überall flach, und man kann jeden Tag selbst entscheiden, wie weit man fährt. Wir sind meistens nur vierzig Kilometer gefahren und haben uns nachmittags die Städte angeschaut.",
+          "name": "Hannah"
+        },
+        {
+          "voice": "mann",
+          "text": "Klingt gut. Und das Gepäck? Muss man das die ganze Zeit mitnehmen?",
+          "name": "Ben"
+        },
+        {
+          "voice": "frau2",
+          "text": "Wir haben alles selbst getragen, in Fahrradtaschen. Aber es gibt auch Firmen, die das Gepäck zum nächsten Hotel bringen. Das kostet natürlich extra.",
+          "name": "Hannah"
+        },
+        {
+          "voice": "mann",
+          "text": "Hm, das wäre für Lisa sicher besser. Kannst du mir die Karte leihen, die ihr benutzt habt?",
+          "name": "Ben"
+        },
+        {
+          "voice": "frau2",
+          "text": "Die Karte habe ich leider im Zug liegen lassen. Aber ich schicke dir den Link zu der App, die wir benutzt haben. Die war sowieso viel praktischer.",
+          "name": "Hannah"
+        },
+        {
+          "voice": "mann",
+          "text": "Danke! Wollen wir nächste Woche mal zusammen Kaffee trinken? Dann kannst du mir die Fotos zeigen.",
+          "name": "Ben"
+        },
+        {
+          "voice": "frau2",
+          "text": "Gern. Am Donnerstag habe ich Zeit, nach der Arbeit.",
+          "name": "Hannah"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c2-hoeren-4-diskussion",
+      "kind": "audio",
+      "title": "Radiodiskussion · Ehrenamt und Alltag",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Herzlich willkommen zu unserer Sendung „Miteinander“. Mehr als jeder dritte Mensch in Deutschland engagiert sich ehrenamtlich, im Sportverein, in der Nachbarschaftshilfe oder bei der Feuerwehr. Aber wie passt so ein Ehrenamt in einen vollen Alltag?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann2",
+          "text": "Darüber spreche ich mit Sabine Holm. Sie ist Krankenpflegerin und seit fünfzehn Jahren bei der freiwilligen Feuerwehr. Und mit Jakob Brenner vom Freiwilligenzentrum unserer Stadt. Frau Holm, Sie arbeiten im Schichtdienst. Wie schaffen Sie das?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau",
+          "text": "Ehrlich gesagt: Manchmal schaffe ich es nicht. Wenn ich Nachtdienst habe, kann ich nicht zu Einsätzen fahren. Aber unsere Feuerwehr ist groß genug, da springen andere ein. Wichtig ist, dass man offen sagt, wie viel Zeit man hat.",
+          "name": "Sabine Holm"
+        },
+        {
+          "voice": "mann3",
+          "text": "Das ist genau der Punkt. Viele Menschen würden gern helfen, aber sie haben Angst, dass sie sich für Jahre verpflichten müssen. Deshalb vermitteln wir im Freiwilligenzentrum immer mehr kurze Projekte. Man kann zum Beispiel nur an einem Samstag beim Bäumepflanzen helfen.",
+          "name": "Jakob Brenner"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ist das nicht ein bisschen wenig? Vereine brauchen doch Leute, auf die sie sich verlassen können.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann3",
+          "text": "Natürlich brauchen sie die auch. Aber wer einmal gute Erfahrungen gemacht hat, kommt oft wieder. Bei uns bleibt ungefähr die Hälfte der Leute nach einem kurzen Projekt dabei.",
+          "name": "Jakob Brenner"
+        },
+        {
+          "voice": "frau",
+          "text": "Bei der Feuerwehr geht das leider nicht so einfach. Bevor man zu Einsätzen fahren darf, braucht man eine Ausbildung, und die dauert über ein Jahr. Trotzdem lohnt es sich. Ich habe dort meine besten Freundinnen gefunden.",
+          "name": "Sabine Holm"
+        },
+        {
+          "voice": "mann2",
+          "text": "Sollten Arbeitgeber mehr tun, damit ihre Beschäftigten sich engagieren können?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau",
+          "text": "Auf jeden Fall. Mein Krankenhaus lässt mich gehen, wenn es einen Alarm gibt und ich nicht gerade Patienten versorge. Das ist nicht selbstverständlich.",
+          "name": "Sabine Holm"
+        },
+        {
+          "voice": "mann3",
+          "text": "Einige Firmen in unserer Stadt geben ihren Leuten sogar zwei freie Tage im Jahr für ein Ehrenamt. Davon profitieren auch die Firmen, denn die Mitarbeiter lernen dabei viel, zum Beispiel im Team zu arbeiten oder Verantwortung zu übernehmen.",
+          "name": "Jakob Brenner"
+        },
+        {
+          "voice": "mann2",
+          "text": "Zum Schluss: Was würden Sie jemandem raten, der anfangen möchte?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann3",
+          "text": "Überlegen Sie zuerst, was Ihnen Spaß macht. Ein Ehrenamt soll keine zweite Arbeit sein.",
+          "name": "Jakob Brenner"
+        },
+        {
+          "voice": "frau",
+          "text": "Und haben Sie keine Angst, Fehler zu machen. Am Anfang hilft Ihnen immer jemand.",
+          "name": "Sabine Holm"
+        },
+        {
+          "voice": "mann2",
+          "text": "Vielen Dank Ihnen beiden.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c2-sprechen-1-mira",
+      "kind": "audio",
+      "title": "Gemeinsam planen · Vorschläge von Mira",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Sie möchten zusammen mit Mira den Abschied von Frau Novak planen. Mira beginnt.",
+          "name": "Prüfer"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau2",
+          "text": "Also, als Geschenk dachte ich an einen schönen Bildband über Berlin. Frau Novak zieht doch nach Berlin, oder? Was meinst du?",
+          "name": "Mira"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Wir sind ja zwölf Leute im Kurs. Wenn jeder fünf Euro gibt, reicht das bestimmt. Wer soll das Geld einsammeln?",
+          "name": "Mira"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Feiern könnten wir einfach im Kursraum, in der letzten halben Stunde des Unterrichts. Oder lieber danach in einem Café?",
+          "name": "Mira"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich backe gern einen Kuchen. Was könntest du mitbringen?",
+          "name": "Mira"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Und ganz wichtig: Jemand muss ein paar Worte sagen. Ich bin dafür leider zu schüchtern.",
+          "name": "Mira"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c2-sprechen-2-auftrag",
+      "kind": "audio",
+      "title": "Ein Thema präsentieren · Aufgabe",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Bitte präsentieren Sie jetzt Ihr Thema. Sie haben ungefähr drei Minuten Zeit. Beginnen Sie, wenn Sie bereit sind.",
+          "name": "Prüfer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c2-sprechen-3-mira",
+      "kind": "audio",
+      "title": "Die Präsentation von Mira",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Mein Thema heißt: Sollen Kinder im Haushalt helfen? Ich komme aus einer großen Familie, und wir mussten alle mithelfen, zum Beispiel beim Abwaschen und beim Einkaufen. Damals fand ich das manchmal ungerecht.",
+          "name": "Mira"
+        },
+        {
+          "voice": "frau2",
+          "text": "In meinem Heimatland, in Kroatien, helfen Kinder oft schon früh mit. Ein Vorteil ist, dass sie selbstständig werden. Ein Nachteil: Sie haben weniger Zeit für die Schule und für Freunde.",
+          "name": "Mira"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich finde, Kinder sollten kleine Aufgaben haben, aber nicht zu viele. Vielen Dank fürs Zuhören.",
+          "name": "Mira"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecher",
+          "text": "Danke, Mira. Was sagen Sie zu dieser Präsentation? Haben Sie eine Frage an Mira?",
+          "name": "Prüfer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c2-sprechen-3-fragen-a",
+      "kind": "audio",
+      "title": "Fragen zu Thema A · Sprachkurs im Ausland",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Deine Präsentation über Sprachkurse im Ausland fand ich sehr interessant. Meine Frage: Wohnt man da besser in einer Gastfamilie oder allein?",
+          "name": "Mira"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und meine Frage: Kann man eine Sprache nicht auch zu Hause gut lernen?",
+          "name": "Prüfer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c2-sprechen-3-fragen-b",
+      "kind": "audio",
+      "title": "Fragen zu Thema B · Urlaub zu Hause",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Deine Präsentation über den Urlaub zu Hause hat mir gefallen. Ich habe eine Frage: Wird es nicht langweilig, wenn man im Urlaub zu Hause bleibt?",
+          "name": "Mira"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und ich möchte gern wissen: Was machen Sie selbst am liebsten, wenn Sie frei haben?",
+          "name": "Prüfer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ]
+}

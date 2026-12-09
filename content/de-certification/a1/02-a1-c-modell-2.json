@@ -1,0 +1,1990 @@
+{
+  "id": "a1-c-modell-2",
+  "title": "Modell 2 · Familie, Freunde und Arbeit",
+  "objective": "Modèle 2 « Familie, Freunde und Arbeit » : s’entraîner aux quatre épreuves d’une certification de niveau A1 (Lesen, Hören, Schreiben, Sprechen), avec durées, barème et seuil indicatifs. Préparer une certification (format de type Goethe-Zertifikat, telc, ÖSD). LinguaCap n’est affilié à aucun organisme certificateur.",
+  "prerequisites": [],
+  "audioProfile": "a1-suite",
+  "sources": [
+    "Épreuves originales LinguaCap, au format public des certifications (aucun sujet officiel repris)."
+  ],
+  "layer": "content/exercices/source/a1/certification-2.mjs",
+  "practice": {
+    "skill": "certification",
+    "model": 2,
+    "passPercent": 60,
+    "sections": [
+      {
+        "section": "lesen",
+        "label": "Lesen · Compréhension écrite",
+        "minutes": 25,
+        "maxPoints": 15,
+        "passPercent": 60,
+        "strategies": "• Lisez d’abord la consigne, puis les affirmations ou les situations : elles disent ce qu’il faut chercher.\n• Cherchez les mots-clés : un nom, une date, une heure, un prix. Vous n’avez pas besoin de comprendre tous les mots.\n• Vrai ou faux : comparez mot à mot ; un seul détail différent (un autre jour, une autre personne) et l’affirmation est fausse.\n• Gérez le temps : 8 minutes environ par partie ; gardez 2 minutes à la fin pour vérifier vos réponses.\n• Mots utiles des annonces : sucht, nur, ab, bis, gratis, neue Adresse, geschlossen, für alle."
+      },
+      {
+        "section": "hoeren",
+        "label": "Hören · Compréhension orale",
+        "minutes": 20,
+        "maxPoints": 15,
+        "passPercent": 60,
+        "strategies": "• Lisez la question et les réponses avant d’écouter : cherchez ce qui change d’une réponse à l’autre (un jour, un nombre, un lieu).\n• À l’examen, les parties 1 et 3 s’entendent deux fois, la partie 2 une seule fois : dans l’application, essayez de répondre après une seule écoute.\n• Attention : on entend souvent plusieurs réponses possibles ; écoutez jusqu’au bout, la dernière information compte.\n• Pour les nombres, écoutez bien la fin : vierzehn (14) et vierzig (40), dreizehn (13) et dreißig (30).\n• Ne restez pas bloqué : choisissez une réponse et passez à la question suivante."
+      },
+      {
+        "section": "schreiben",
+        "label": "Schreiben · Production écrite",
+        "minutes": 20,
+        "maxPoints": 15,
+        "passPercent": 60,
+        "strategies": "• Teil 1 : lisez le formulaire, puis cherchez chaque information dans le texte. Recopiez exactement les nombres (âge, code postal, téléphone).\n• Une case oui ou non, ou un choix entre deux jours ? Écrivez seulement le mot qui convient.\n• Teil 2 : écrivez sur les trois points ; une question simple suffit pour demander une information (« Wann …? », « Wie viel …? »).\n• Registre poli : Sehr geehrte Damen und Herren, … Mit freundlichen Grüßen ; utilisez Sie et Ihr.\n• Relisez : verbe en deuxième position, infinitif à la fin après « Können Sie … », majuscule des noms."
+      },
+      {
+        "section": "sprechen",
+        "label": "Sprechen · Production orale",
+        "minutes": 15,
+        "maxPoints": 15,
+        "passPercent": 60,
+        "strategies": "• Teil 1 : une phrase par mot-clé suffit (« Ich heiße …. Ich bin … Jahre alt. Ich komme aus … »). Entraînez-vous à épeler votre prénom et à dire votre code postal.\n• Teil 2 : avec le mot de la carte, posez une vraie question : W-Frage (« Was …? », « Wann …? ») ou question oui-non (« Machst du gern …? »).\n• Teil 3 : demandez poliment (« Kannst du mir bitte … geben? », « Ich möchte bitte … ») et réagissez (« Ja, klar. Hier, bitte. », « Tut mir leid, … »).\n• Gérez le temps : à l’examen, chaque partie dure environ 5 minutes ; répondez court et clair.\n• Dans l’application : écoutez d’abord le son en entier, puis enregistrez votre réponse en une seule fois."
+      }
+    ]
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "a1-c2-lesen-1",
+      "kind": "exercise",
+      "title": "Teil 1 · Zwei Nachrichten",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 1 · Zwei Nachrichten",
+        "description": "Lisez les deux textes. Les affirmations 1 à 5 sont-elles vraies (Richtig) ou fausses (Falsch) ?\n\nTEXT 1 · NACHRICHT\nHallo Karin,\nich bin heute krank und komme nicht ins Büro. Ich habe Kopfschmerzen und Husten. Um zehn Uhr habe ich einen Termin mit Herrn Wolf. Kannst du ihn bitte anrufen? Seine Telefonnummer ist auf meinem Schreibtisch. Morgen bin ich wieder da.\nDanke und viele Grüße\nJan\n\nTEXT 2 · EINLADUNG\nLiebe Familie, liebe Freunde,\nunsere Tochter Mila wird am 3. Oktober ein Jahr alt! Das möchten wir feiern: am Sonntag, 5. Oktober, um 15 Uhr bei uns zu Hause, Ringstraße 8. Es gibt Kaffee und Kuchen. Bitte schreibt uns bis Mittwoch: Kommt ihr?\nViele Grüße\nAnna und Ben",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1 · Jan arbeitet heute nicht im Büro.",
+          "explanation": "Jan écrit : « ich bin heute krank und komme nicht ins Büro ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1 · Jan hat am Nachmittag einen Termin mit Herrn Wolf.",
+          "explanation": "Le rendez-vous est le matin : « Um zehn Uhr habe ich einen Termin mit Herrn Wolf. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 1 · Karin findet die Telefonnummer von Herrn Wolf auf Jans Schreibtisch.",
+          "explanation": "« Seine Telefonnummer ist auf meinem Schreibtisch. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2 · Das Fest für Mila ist am 3. Oktober.",
+          "explanation": "Mila a un an le 3 octobre, mais la fête a lieu « am Sonntag, 5. Oktober, um 15 Uhr ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 2 · Anna und Ben möchten bis Mittwoch eine Antwort.",
+          "explanation": "« Bitte schreibt uns bis Mittwoch: Kommt ihr? »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "thema:familie"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 1,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a1-c2-lesen-2",
+      "kind": "exercise",
+      "title": "Teil 2 · Wo finden Sie Informationen?",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Teil 2 · Wo finden Sie Informationen?",
+        "description": "Lisez les situations 1 à 5 et les trois petites annonces de chaque situation.\nQuelle annonce convient ? Choisissez a, b ou c.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Sie suchen eine Arbeit. Sie haben nur am Wochenende Zeit. Welche Anzeige passt?",
+          "explanation": "Seule la boulangerie Krüger cherche quelqu’un le week-end (« Samstag und Sonntag »). Les deux autres postes sont du lundi au vendredi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bäckerei Krüger sucht Verkäufer/-in · Samstag und Sonntag, 6–12 Uhr",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Firma Brandt sucht Fahrer/-in · Montag bis Freitag, 8–17 Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Buchladen Lesezeit sucht Verkäufer/-in · Montag bis Freitag, 14–19 Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Sie möchten am Sonntag mit Ihren Kindern etwas machen. Wo finden Sie Informationen?",
+          "explanation": "Le cinéma propose un film pour enfants le dimanche. Le cours de danse est réservé aux plus de 18 ans ; le cours de peinture n’a lieu qu’en semaine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Tanzkurs ab 18 Jahren · Sonntag, 19–21 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Malkurs für Kinder im Museum · Montag bis Freitag, 15 Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Kino am Markt · Sonntag 11 Uhr: Kinderfilm, Kinder 4 Euro",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Sie möchten am Abend mit Freunden essen gehen. Sie essen kein Fleisch. Wohin gehen Sie?",
+          "explanation": "Le restaurant Grün ne sert que des légumes, des pâtes et de la salade, et il est ouvert le soir. Adler sert de la viande ; le café Mai ferme à 17 heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Restaurant Adler · Fleisch und Fisch · täglich 12–22 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Restaurant Grün · nur Gemüse, Nudeln und Salat · bis 23 Uhr",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Café Mai · Frühstück und Kuchen · täglich 8–17 Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Sie suchen ein Geschenk für Ihre Schwester. Sie liest sehr gern. Wo kaufen Sie das Geschenk?",
+          "explanation": "Votre sœur aime lire : la librairie Lesezeit vend des livres. Les fleurs et le magasin de sport ne correspondent pas à ce goût.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Blumen Lotte · Blumen für jedes Fest · Montag bis Samstag",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Buchladen Lesezeit · neue Bücher und Kalender · Montag bis Samstag",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sport Kraft · Fahrräder und Bälle · Montag bis Samstag",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Sie suchen eine Wohnung mit Balkon. Welche Anzeige passt?",
+          "explanation": "Seul l’appartement d’une pièce a un balcon (« großer Balkon »). Les deux autres annonces disent « ohne Balkon » et « kein Balkon ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "2 Zimmer, Küche, Bad, 3. Stock, ohne Balkon, 550 Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "3 Zimmer, Küche, Bad, Garten, kein Balkon, 800 Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "1 Zimmer, Küche, Bad, großer Balkon, 450 Euro",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "thema:freizeit"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 2,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a1-c2-lesen-3",
+      "kind": "exercise",
+      "title": "Teil 3 · Schilder und Aushänge",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 3 · Schilder und Aushänge",
+        "description": "Lisez les cinq panneaux et les affirmations. Vrai (Richtig) ou faux (Falsch) ?\n\nSCHILD 1\nZahnarztpraxis Dr. Ulrich · Wir haben eine neue Adresse! Ab 1. März finden Sie uns am Marktplatz 7, 2. Stock. Unsere Telefonnummer bleibt gleich.\n\nSCHILD 2\nBüro der Sprachschule · Heute Nachmittag ist das Büro geschlossen. Morgen sind wir ab 8 Uhr wieder für Sie da.\n\nSCHILD 3\nHallenbad Ost · Mittwoch von 8 bis 13 Uhr: nur für Schulklassen. Ab 13 Uhr: für alle.\n\nSCHILD 4\nMittagessen heute · Gemüsesuppe mit Brot: 5,50 Euro Ein Kaffee zur Suppe: gratis!\n\nSCHILD 5\nInformation · Dieser Zug fährt nicht weiter. Bitte alle aussteigen!",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Schild 1 · Ab März ist die Zahnarztpraxis am Marktplatz.",
+          "explanation": "« Ab 1. März finden Sie uns am Marktplatz 7. » Seul le numéro de téléphone ne change pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Schild 2 · Sie können heute um 15 Uhr ins Büro gehen.",
+          "explanation": "Le bureau est fermé cet après-midi (« Heute Nachmittag ist das Büro geschlossen ») ; il rouvre demain à 8 heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Schild 3 · Am Mittwoch um 10 Uhr können alle im Hallenbad schwimmen.",
+          "explanation": "Le mercredi de 8 h à 13 h, la piscine est réservée aux classes ; elle est ouverte à tous à partir de 13 heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Schild 4 · Zur Suppe gibt es heute einen Kaffee. Er kostet nichts.",
+          "explanation": "« Ein Kaffee zur Suppe: gratis! » : gratis veut dire que le café ne coûte rien.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Schild 5 · Mit diesem Zug können Sie weiterfahren.",
+          "explanation": "« Dieser Zug fährt nicht weiter. Bitte alle aussteigen! » : il faut descendre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-c2-lesen-3-zahnarzt",
+          "questionId": "q1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-lesen-3-buero",
+          "questionId": "q2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-lesen-3-hallenbad",
+          "questionId": "q3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-lesen-3-mittagessen",
+          "questionId": "q4",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-lesen-3-zug",
+          "questionId": "q5",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:stadt",
+          "thema:sante"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 3,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a1-c2-hoeren-1",
+      "kind": "exercise",
+      "title": "Teil 1 · Kurze Gespräche",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Teil 1 · Kurze Gespräche",
+        "description": "Vous entendez six petites conversations. Pour chaque conversation, lisez la question, puis écoutez.\nChoisissez la bonne réponse : a, b ou c. À l’examen, vous entendez chaque conversation deux fois.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wann hat Maria Geburtstag?",
+          "explanation": "Maria : « Am zwölften Juni. » Le 20 juillet, c’est l’anniversaire d’Ali.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am 12. Juni",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Am 20. Juni",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am 12. Juli",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was isst Peter am Morgen?",
+          "explanation": "Peter : « Ich trinke einen Kaffee und esse einen Apfel. » Il ne mange ni petit pain ni œuf.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Brötchen mit Käse",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein Ei und Brot",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Einen Apfel",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie viele Kinder hat Frau Arslan?",
+          "explanation": "Elle a trois enfants : « zwei Söhne und eine Tochter ». Cinq est l’âge de sa fille.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Zwei",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Drei",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Fünf",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was ist Herr Schulz von Beruf?",
+          "explanation": "« Ich bin Busfahrer. » C’est sa femme qui est enseignante.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Lehrer",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Verkäufer",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Busfahrer",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wo ist das Handy?",
+          "explanation": "Le téléphone n’est ni dans le sac ni dans la salle de bains : « Ah, hier ist es! In der Küche. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "In der Tasche",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "In der Küche",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Im Bad",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wann fahren Jana und Paul Rad?",
+          "explanation": "Samedi, il pleut ; ils partent dimanche à dix heures (« dann fahren wir am Sonntag »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Sonntag",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Am Samstag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Heute",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-c2-hoeren-1-geburtstag",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-hoeren-1-fruehstueck",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-hoeren-1-kinder",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-hoeren-1-beruf",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-hoeren-1-handy",
+          "questionId": "q5",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-hoeren-1-rad",
+          "questionId": "q6",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:familie",
+          "thema:alltag"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 1,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "a1-c2-hoeren-2",
+      "kind": "exercise",
+      "title": "Teil 2 · Durchsagen",
+      "estimatedMinutes": 5,
+      "lesson": {
+        "title": "Teil 2 · Durchsagen",
+        "description": "Vous entendez quatre annonces. Lisez d’abord l’affirmation, puis écoutez.\nVrai (Richtig) ou faux (Falsch) ? À l’examen, vous entendez chaque annonce une seule fois.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Das Kaufhaus ist heute bis 20 Uhr geöffnet.",
+          "explanation": "« Unser Kaufhaus schließt heute schon um achtzehn Uhr. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Mit der Linie 8 kommen Sie heute zum Bahnhof.",
+          "explanation": "La ligne 12 ne va pas à la gare aujourd’hui : « Zum Bahnhof fahren Sie bitte mit der Linie acht. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Kinder bezahlen beim Familienfest drei Euro.",
+          "explanation": "« Kinder bezahlen nichts, Erwachsene bezahlen drei Euro. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Am Donnerstag ist die Praxis auch am Nachmittag geöffnet.",
+          "explanation": "« … und am Donnerstag auch von fünfzehn bis achtzehn Uhr. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-c2-hoeren-2-kaufhaus",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-hoeren-2-bus",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-hoeren-2-fest",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-hoeren-2-praxis",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:stadt",
+          "thema:transports"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 2,
+        "maxPoints": 4
+      }
+    },
+    {
+      "id": "a1-c2-hoeren-3",
+      "kind": "exercise",
+      "title": "Teil 3 · Nachrichten am Telefon",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 3 · Nachrichten am Telefon",
+        "description": "Vous entendez cinq messages sur un répondeur. Lisez la question, puis écoutez.\nChoisissez la bonne réponse : a, b ou c. À l’examen, vous entendez chaque message deux fois.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was kauft Sina?",
+          "explanation": "Ole a déjà le pain et le fromage ; il demande : « Kannst du bitte noch Obst und Saft kaufen? »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Brot und Käse",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Obst und Saft",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Kuchen und Kaffee",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wann beginnt Herr Demir am Montag?",
+          "explanation": "« Bitte kommen Sie um halb acht ins Büro », soit 7 h 30. Douze est le numéro du bureau, pas l’heure.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um 7.30 Uhr",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Um 8.30 Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Um 12.00 Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wo isst Clara heute Abend?",
+          "explanation": "Clara étudie à la bibliothèque, « und dann esse ich bei Tim ». Elle ne dîne pas à la maison.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Zu Hause",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "In der Bibliothek",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bei Tim",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie viel bezahlt Herr Lee?",
+          "explanation": "« Das macht fünfunddreißig Euro. » Dix-neuf heures est l’heure de fermeture du magasin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "19 Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "35 Euro",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "53 Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was macht Lisa am Freitag?",
+          "explanation": "« Wir spielen am Freitag um fünf Uhr Fußball im Park. » Le cinéma, c’est samedi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie spielt Fußball.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie geht ins Kino.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie geht schwimmen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-c2-hoeren-3-ole",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-hoeren-3-firma",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-hoeren-3-clara",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-hoeren-3-fahrrad",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-hoeren-3-lisa",
+          "questionId": "q5",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "thema:freizeit"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 3,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a1-c2-schreiben-1",
+      "kind": "mission",
+      "title": "Teil 1 · Ein Formular ausfüllen",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 1 · Ein Formular ausfüllen",
+        "description": "Votre amie Mei Chen veut inscrire son fils Leo à un cours de natation. Vous l’aidez à remplir le formulaire. Cinq informations manquent (1 à 5).\n\nTEXT\nMei Chen wohnt mit ihrem Mann und ihrem Sohn Leo in Freiburg, Gartenstraße 4, 79100 Freiburg. Leo ist sieben Jahre alt. Er kann noch nicht schwimmen und möchte es lernen. Von Montag bis Freitag hat Leo Schule und am Nachmittag Fußball. Er hat nur am Samstag Zeit. Meis Handynummer ist 0176 5544321.\n\nFORMULAR · SCHWIMMSCHULE DELFIN · ANMELDUNG KINDERKURS\nName: Chen · Vorname: Leo\n(1) Alter: …\nStraße, Hausnummer: Gartenstraße 4\n(2) Postleitzahl, Wohnort: …\n(3) Telefon der Eltern: …\n(4) Kurstag (Mittwoch oder Samstag): …\n(5) Kann Ihr Kind schon schwimmen? (ja oder nein): …",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "a1-c2-schreiben-1-formular",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Écrivez les cinq informations manquantes, une par ligne, avec le numéro du champ (par exemple « 1. … »).",
+          "maxChars": 300,
+          "minWords": 5
+        },
+        "checklist": [
+          "J’ai écrit cinq informations, une par ligne, avec le numéro du champ.",
+          "J’ai recopié les nombres exactement (âge, code postal, téléphone).",
+          "J’ai répondu par un seul mot aux champs 4 et 5."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : les cinq informations sont justes et chacune est dans le bon champ",
+            "maxPoints": 8
+          },
+          {
+            "id": "wortschatz",
+            "label": "Mots : jour et réponse écrits correctement (Samstag, nein), ville sans faute",
+            "maxPoints": 6
+          },
+          {
+            "id": "strukturen",
+            "label": "Forme : nombres, code postal et téléphone exacts ; une information par champ",
+            "maxPoints": 6
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:familie",
+          "thema:zahlen"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 1,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a1-c2-schreiben-2",
+      "kind": "mission",
+      "title": "Teil 2 · Eine Anfrage schreiben",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Teil 2 · Eine Anfrage schreiben",
+        "description": "Vous voulez suivre un cours de cuisine à l’école de cuisine « Kochschule Pfeffer ». Vous ne connaissez personne là-bas.\nVous écrivez un message à l’école.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Écrivez un message d’environ 30 mots à l’école (registre poli : Sie). Écrivez sur chaque point : 1) dites pourquoi vous écrivez ; 2) demandez quand le cours a lieu ; 3) demandez combien il coûte.",
+          "maxChars": 600,
+          "minWords": 20
+        },
+        "checklist": [
+          "Je commence par « Sehr geehrte Damen und Herren » et je termine par « Mit freundlichen Grüßen » et mon nom.",
+          "Je dis que je voudrais suivre un cours de cuisine.",
+          "Je demande le jour et l’heure du cours.",
+          "Je demande le prix."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : raison du message, question sur le jour et l’heure, question sur le prix ; formules polies",
+            "maxPoints": 8
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : mots simples et justes pour la situation",
+            "maxPoints": 6
+          },
+          {
+            "id": "strukturen",
+            "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 6
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:essen",
+          "thema:montants"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 2,
+        "maxPoints": 10
+      }
+    },
+    {
+      "id": "a1-c2-sprechen-1",
+      "kind": "mission",
+      "title": "Teil 1 · Sich vorstellen",
+      "estimatedMinutes": 5,
+      "lesson": {
+        "title": "Teil 1 · Sich vorstellen",
+        "description": "Écoutez l’examinateur. Ensuite, enregistrez-vous : présentez-vous avec les mots-clés, épelez votre prénom et dites votre code postal (vous pouvez l’inventer).\n\nMOTS-CLÉS\nName? · Alter? · Land? · Wohnort? · Sprachen? · Beruf? · Hobby?\nVorname buchstabieren · Postleitzahl",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "a1-c2-sprechen-1-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Présentez-vous en six à huit phrases à partir des mots-clés, épelez votre prénom, puis dites votre code postal.",
+          "maxSeconds": 90
+        },
+        "written": null,
+        "checklist": [
+          "Je dis mon nom, mon âge, mon pays et ma ville.",
+          "Je parle de mes langues, de mon métier et d’un loisir.",
+          "J’épelle mon prénom lettre par lettre.",
+          "Je dis un code postal (cinq chiffres)."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : les sept mots-clés, le prénom épelé et le code postal",
+            "maxPoints": 6
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : mots simples adaptés à la situation",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Phrases : courtes et compréhensibles, verbe à la bonne place",
+            "maxPoints": 5
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation : compréhensible malgré l’accent",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:hallo",
+          "thema:zahlen"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 1,
+        "maxPoints": 3
+      }
+    },
+    {
+      "id": "a1-c2-sprechen-2",
+      "kind": "mission",
+      "title": "Teil 2 · Fragen stellen und antworten",
+      "estimatedMinutes": 5,
+      "lesson": {
+        "title": "Teil 2 · Fragen stellen und antworten",
+        "description": "Thème : Freizeit (les loisirs). Écoutez les deux questions d’Ines, votre interlocutrice. Ensuite, enregistrez-vous : répondez à ses deux questions, puis posez-lui deux questions avec vos cartes.\n\nVOS CARTES\nThema: Freizeit · Sport\nThema: Freizeit · Musik",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "a1-c2-sprechen-2-ines",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-sprechen-2-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Répondez aux deux questions d’Ines par des phrases complètes, puis posez-lui une question avec chacune de vos cartes (Sport, Musik).",
+          "maxSeconds": 90
+        },
+        "written": null,
+        "checklist": [
+          "Je dis ce que je fais le week-end.",
+          "Je réponds à la question sur le cinéma.",
+          "Je pose une question avec le mot « Sport ».",
+          "Je pose une question avec le mot « Musik »."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : deux réponses complètes et deux questions justes avec les cartes",
+            "maxPoints": 6
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : mots simples adaptés à la situation",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Phrases : courtes et compréhensibles, verbe à la bonne place",
+            "maxPoints": 5
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation : compréhensible malgré l’accent",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:freizeit"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 2,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "a1-c2-sprechen-3",
+      "kind": "mission",
+      "title": "Teil 3 · Um etwas bitten und reagieren",
+      "estimatedMinutes": 5,
+      "lesson": {
+        "title": "Teil 3 · Um etwas bitten und reagieren",
+        "description": "Écoutez Karim, votre interlocuteur : il vous demande deux choses. Ensuite, enregistrez-vous : réagissez à ses deux demandes, puis demandez-lui quelque chose avec chacune de vos deux images.\n\nVOS IMAGES\nKarte 1 : une tasse de café · Karte 2 : un vélo",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "a1-c2-sprechen-3-karim",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-c2-sprechen-3-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Réagissez aux deux demandes de Karim, puis formulez une demande polie pour chacune de vos deux images.",
+          "maxSeconds": 90
+        },
+        "written": null,
+        "checklist": [
+          "Je réagis à la demande d’ouvrir la porte.",
+          "Je réagis à la demande de téléphone (oui ou non, avec une phrase).",
+          "Je demande un café poliment (bitte).",
+          "Je demande à emprunter le vélo poliment."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : deux réactions adaptées et deux demandes polies et compréhensibles",
+            "maxPoints": 6
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : mots simples adaptés à la situation",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Phrases : courtes et compréhensibles, verbe à la bonne place",
+            "maxPoints": 5
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation : compréhensible malgré l’accent",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:essen",
+          "thema:freizeit"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 3,
+        "maxPoints": 6
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "a1-c2-lesen-3-zahnarzt",
+      "kind": "image",
+      "title": "Schild · Zahnarztpraxis Dr. Ulrich",
+      "alt": "Affiche d’un cabinet dentaire : nouvelle adresse à partir du 1er mars, Marktplatz 7, deuxième étage ; le numéro de téléphone ne change pas.",
+      "image": {
+        "layout": "document",
+        "icon": "map-pin",
+        "title": "Zahnarztpraxis Dr. Ulrich",
+        "lines": [
+          {
+            "text": "Wir haben eine neue Adresse!"
+          },
+          {
+            "text": "Ab 1. März finden Sie uns am Marktplatz 7, 2. Stock."
+          },
+          {
+            "text": "Unsere Telefonnummer bleibt gleich."
+          }
+        ],
+        "size": 34,
+        "center": true
+      }
+    },
+    {
+      "key": "a1-c2-lesen-3-buero",
+      "kind": "image",
+      "title": "Schild · Büro der Sprachschule",
+      "alt": "Panneau sur la porte du bureau de l’école de langues : fermé cet après-midi, de nouveau ouvert demain à partir de 8 heures.",
+      "image": {
+        "layout": "document",
+        "icon": "door-closed",
+        "title": "Büro der Sprachschule",
+        "lines": [
+          {
+            "text": "Heute Nachmittag ist das Büro geschlossen."
+          },
+          {
+            "text": "Morgen sind wir ab 8 Uhr wieder für Sie da."
+          }
+        ],
+        "size": 34,
+        "center": true
+      }
+    },
+    {
+      "key": "a1-c2-lesen-3-hallenbad",
+      "kind": "image",
+      "title": "Schild · Hallenbad Ost",
+      "alt": "Panneau de la piscine Est : le mercredi de 8 h à 13 h, réservée aux classes ; à partir de 13 h, ouverte à tous.",
+      "image": {
+        "layout": "document",
+        "icon": "waves",
+        "title": "Hallenbad Ost",
+        "lines": [
+          {
+            "text": "Mittwoch von 8 bis 13 Uhr: nur für Schulklassen."
+          },
+          {
+            "text": "Ab 13 Uhr: für alle."
+          }
+        ],
+        "size": 34,
+        "center": true
+      }
+    },
+    {
+      "key": "a1-c2-lesen-3-mittagessen",
+      "kind": "image",
+      "title": "Schild · Mittagessen heute",
+      "alt": "Ardoise d’un restaurant : soupe de légumes avec du pain à 5,50 euros ; un café offert avec la soupe.",
+      "image": {
+        "layout": "document",
+        "icon": "soup",
+        "title": "Mittagessen heute",
+        "lines": [
+          {
+            "text": "Gemüsesuppe mit Brot: 5,50 Euro"
+          },
+          {
+            "text": "Ein Kaffee zur Suppe: gratis!"
+          }
+        ],
+        "size": 34,
+        "center": true
+      }
+    },
+    {
+      "key": "a1-c2-lesen-3-zug",
+      "kind": "image",
+      "title": "Schild · Information",
+      "alt": "Écran dans un train : ce train ne va pas plus loin, tous les voyageurs doivent descendre.",
+      "image": {
+        "layout": "document",
+        "icon": "train-front",
+        "title": "Information",
+        "lines": [
+          {
+            "text": "Dieser Zug fährt nicht weiter."
+          },
+          {
+            "text": "Bitte alle aussteigen!"
+          }
+        ],
+        "size": 34,
+        "center": true
+      }
+    },
+    {
+      "key": "a1-c2-hoeren-1-geburtstag",
+      "kind": "audio",
+      "title": "Kurzes Gespräch 1 · Geburtstage",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Maria, wann hast du Geburtstag?",
+          "name": "Ali"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Am zwölften Juni. Und du, Ali?",
+          "name": "Maria"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Ich habe im Juli Geburtstag, am zwanzigsten Juli.",
+          "name": "Ali"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Toll, dann feiern wir im Sommer zweimal!",
+          "name": "Maria"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-hoeren-1-fruehstueck",
+      "kind": "audio",
+      "title": "Kurzes Gespräch 2 · Das Frühstück",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Peter, was isst du am Morgen?",
+          "name": "Hanna"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Am Morgen? Nicht viel. Ich trinke einen Kaffee und esse einen Apfel.",
+          "name": "Peter"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Kein Brötchen? Kein Ei?",
+          "name": "Hanna"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Nein. Am Morgen habe ich keinen Hunger.",
+          "name": "Peter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-hoeren-1-kinder",
+      "kind": "audio",
+      "title": "Kurzes Gespräch 3 · Kinder",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Haben Sie Kinder, Frau Arslan?",
+          "name": "Herr Weiß"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau3",
+          "text": "Ja, drei. Zwei Söhne und eine Tochter.",
+          "name": "Frau Arslan"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Und wie alt sind sie?",
+          "name": "Herr Weiß"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau3",
+          "text": "Die Söhne sind zehn und acht, und die Tochter ist fünf.",
+          "name": "Frau Arslan"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-hoeren-1-beruf",
+      "kind": "audio",
+      "title": "Kurzes Gespräch 4 · Der Beruf",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Sind Sie Lehrer, Herr Schulz?",
+          "name": "Frau Roth"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Nein, ich bin Busfahrer. Meine Frau ist Lehrerin.",
+          "name": "Herr Schulz"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Und fahren Sie gern Bus?",
+          "name": "Frau Roth"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Ja, sehr gern!",
+          "name": "Herr Schulz"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-hoeren-1-handy",
+      "kind": "audio",
+      "title": "Kurzes Gespräch 5 · Wo ist das Handy?",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Wo ist mein Handy? Ist es in der Tasche?",
+          "name": "Tim"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Nein, in der Tasche ist es nicht. Im Bad ist es auch nicht.",
+          "name": "Eva"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Hm. Ah, hier ist es! In der Küche.",
+          "name": "Tim"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-hoeren-1-rad",
+      "kind": "audio",
+      "title": "Kurzes Gespräch 6 · Eine Radtour",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Fahren wir am Samstag Rad?",
+          "name": "Jana"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Am Samstag regnet es leider. Aber am Sonntag scheint die Sonne.",
+          "name": "Paul"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau3",
+          "text": "Gut, dann fahren wir am Sonntag. Um zehn Uhr?",
+          "name": "Jana"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Ja, um zehn. Das passt.",
+          "name": "Paul"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-hoeren-2-kaufhaus",
+      "kind": "audio",
+      "title": "Durchsage 1 · Im Kaufhaus",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Liebe Kundinnen und Kunden! Unser Kaufhaus schließt heute schon um achtzehn Uhr. Morgen sind wir wieder ab neun Uhr für Sie da."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-hoeren-2-bus",
+      "kind": "audio",
+      "title": "Durchsage 2 · Im Bus",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Liebe Fahrgäste! Die Linie zwölf fährt heute nicht zum Bahnhof. Zum Bahnhof fahren Sie bitte mit der Linie acht. Vielen Dank."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-hoeren-2-fest",
+      "kind": "audio",
+      "title": "Durchsage 3 · Im Radio",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Am Samstag ist im Stadtpark ein großes Familienfest. Es beginnt um elf Uhr. Es gibt Musik, Spiele und Essen. Kinder bezahlen nichts, Erwachsene bezahlen drei Euro."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-hoeren-2-praxis",
+      "kind": "audio",
+      "title": "Durchsage 4 · Am Telefon der Praxis",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Guten Tag, Sie sind bei der Praxis Doktor Brandt. Die Praxis ist jetzt geschlossen. Unsere Öffnungszeiten: Montag bis Freitag von acht bis zwölf Uhr, und am Donnerstag auch von fünfzehn bis achtzehn Uhr."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-hoeren-3-ole",
+      "kind": "audio",
+      "title": "Nachricht 1 · Ole ruft an",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Hallo Sina, hier ist Ole. Ich kaufe heute für die Party ein. Brot und Käse habe ich schon. Kannst du bitte noch Obst und Saft kaufen? Danke, bis heute Abend!",
+          "name": "Ole"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-hoeren-3-firma",
+      "kind": "audio",
+      "title": "Nachricht 2 · Eine Firma ruft an",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Guten Tag, Herr Demir, hier ist Frau Bauer von der Firma Kessler. Sie beginnen am Montag bei uns. Bitte kommen Sie um halb acht ins Büro, Zimmer zwölf. Bis Montag!",
+          "name": "Frau Bauer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-hoeren-3-clara",
+      "kind": "audio",
+      "title": "Nachricht 3 · Clara ruft ihre Mutter an",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Hallo Mama, hier ist Clara. Ich komme heute nicht zum Abendessen nach Hause. Ich lerne mit Tim in der Bibliothek, und dann esse ich bei Tim. Ich komme um zehn Uhr. Tschüs!",
+          "name": "Clara"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-hoeren-3-fahrrad",
+      "kind": "audio",
+      "title": "Nachricht 4 · Der Fahrradladen ruft an",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Guten Tag, Herr Lee, hier ist der Fahrradladen Speiche. Ihr Fahrrad ist fertig. Sie können es heute bis neunzehn Uhr abholen. Das macht fünfunddreißig Euro.",
+          "name": "Fahrradladen"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-hoeren-3-lisa",
+      "kind": "audio",
+      "title": "Nachricht 5 · Lisa ruft an",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Hallo Mehmet, hier ist Lisa. Wir spielen am Freitag um fünf Uhr Fußball im Park. Kommst du auch? Und am Samstag gehen wir dann ins Kino. Ruf mich bitte an!",
+          "name": "Lisa"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-schreiben-1-formular",
+      "kind": "image",
+      "title": "Formular · Anmeldung Schwimmschule Delfin",
+      "alt": "Formulaire d’inscription à un cours de natation pour enfants : nom Chen, prénom Leo, rue Gartenstraße 4 ; cinq cases vides numérotées : âge, code postal et ville, téléphone des parents, jour du cours, l’enfant sait-il nager.",
+      "image": {
+        "layout": "form",
+        "icon": "waves",
+        "title": "Anmeldung Kinderkurs",
+        "subtitle": "Schwimmschule Delfin",
+        "fields": [
+          {
+            "label": "Name",
+            "value": "Chen"
+          },
+          {
+            "label": "Vorname",
+            "value": "Leo"
+          },
+          {
+            "label": "Alter",
+            "note": "1",
+            "value": null
+          },
+          {
+            "label": "Straße, Hausnummer",
+            "value": "Gartenstraße 4"
+          },
+          {
+            "label": "Postleitzahl, Wohnort",
+            "note": "2",
+            "value": null
+          },
+          {
+            "label": "Telefon der Eltern",
+            "note": "3",
+            "value": null
+          },
+          {
+            "label": "Kurstag: Mittwoch oder Samstag?",
+            "note": "4",
+            "value": null
+          },
+          {
+            "label": "Kann Ihr Kind schon schwimmen? Ja oder nein?",
+            "note": "5",
+            "value": null,
+            "wide": true
+          }
+        ],
+        "size": 25
+      }
+    },
+    {
+      "key": "a1-c2-sprechen-1-pruefung",
+      "kind": "audio",
+      "title": "Sich vorstellen · consigne de l’examinateur",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Guten Tag! Wir beginnen mit Teil eins. Bitte stellen Sie sich vor.",
+          "name": "Prüfer"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecher",
+          "text": "Sagen Sie bitte: Wie heißen Sie? Wie alt sind Sie? Woher kommen Sie? Wo wohnen Sie?",
+          "name": "Prüfer"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecher",
+          "text": "Welche Sprachen sprechen Sie? Was sind Sie von Beruf? Und was machen Sie gern in Ihrer Freizeit?",
+          "name": "Prüfer"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecher",
+          "text": "Danke. Buchstabieren Sie bitte Ihren Vornamen.",
+          "name": "Prüfer"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und wie ist Ihre Postleitzahl?",
+          "name": "Prüfer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-sprechen-2-ines",
+      "kind": "audio",
+      "title": "Fragen stellen und antworten · les questions d’Ines",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Teil zwei. Das Thema ist: Freizeit. Ihre Gesprächspartnerin heißt Ines. Hören Sie ihre Fragen und antworten Sie.",
+          "name": "Prüfer"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "frau2",
+          "text": "Was machst du gern am Wochenende?",
+          "name": "Ines"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Gehst du oft ins Kino?",
+          "name": "Ines"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecher",
+          "text": "Danke. Jetzt fragen Sie Ines. Ihre Karten sind: Sport und Musik.",
+          "name": "Prüfer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-sprechen-2-karten",
+      "kind": "image",
+      "title": "Karten · Thema Freizeit",
+      "alt": "Deux cartes du thème « Freizeit » : la première porte le mot « Sport », la seconde le mot « Musik ».",
+      "image": {
+        "layout": "cards",
+        "size": 34,
+        "cards": [
+          {
+            "icon": "volleyball",
+            "title": "Thema: Freizeit",
+            "lines": [
+              {
+                "text": "Sport"
+              }
+            ]
+          },
+          {
+            "icon": "music",
+            "title": "Thema: Freizeit",
+            "lines": [
+              {
+                "text": "Musik"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "a1-c2-sprechen-3-karim",
+      "kind": "audio",
+      "title": "Um etwas bitten · les demandes de Karim",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Teil drei. Ihr Gesprächspartner heißt Karim. Karim bittet Sie um etwas. Reagieren Sie bitte.",
+          "name": "Prüfer"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "mann3",
+          "text": "Meine Tasche ist so schwer. Kannst du bitte die Tür aufmachen?",
+          "name": "Karim"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann3",
+          "text": "Kann ich bitte mal dein Handy haben? Ich möchte kurz telefonieren.",
+          "name": "Karim"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecher",
+          "text": "Danke. Jetzt bitten Sie Karim um etwas. Sehen Sie Ihre zwei Bilder an.",
+          "name": "Prüfer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-c2-sprechen-3-karten",
+      "kind": "image",
+      "title": "Bildkarten · Um etwas bitten",
+      "alt": "Deux cartes illustrées : une tasse de café sur la carte 1, un vélo sur la carte 2.",
+      "image": {
+        "layout": "grid",
+        "items": [
+          {
+            "icon": "coffee",
+            "label": "Karte 1"
+          },
+          {
+            "icon": "bike",
+            "label": "Karte 2"
+          }
+        ]
+      }
+    }
+  ]
+}

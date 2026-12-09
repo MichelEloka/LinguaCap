@@ -1,0 +1,1692 @@
+{
+  "id": "b1-x-pron",
+  "title": "Aussprache · Prononciation",
+  "objective": "Affiner la prononciation au B1 : voyelles longues et brèves dans les mots du quotidien, les deux ch, chs et les mots empruntés, le coup de glotte sans liaison à la française, l’accent des mots savants et composés, l’accent de phrase et la mélodie.",
+  "prerequisites": [],
+  "audioProfile": "b1-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/b1/pron.mjs",
+  "practice": {
+    "skill": "prononciation"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b1-x-pron-01",
+      "kind": "exercise",
+      "title": "Voyelles longues et brèves, ü et ö : Höhle ou Hölle ?",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Voyelles longues et brèves, ü et ö : Höhle ou Hölle ?",
+        "description": "Hören Sie jedes Wort und wählen Sie das Wort, das Sie hören. Sprechen Sie dann die Sätze nach. [fr] Écoutez chaque mot et choisissez celui que vous entendez, puis répétez les phrases à voix haute.\n\nREGEL\n[fr] Règle\n• Lange Vokale stehen oft vor einem einzelnen Konsonanten oder sind durch h, ie oder einen doppelten Vokal markiert: Höhle, fühlen, Staat. [fr] Les voyelles longues précèdent souvent une seule consonne, ou sont marquées par h, ie ou une voyelle double.\n• Kurze Vokale stehen meist vor zwei oder mehr Konsonanten: Hölle, füllen, Stadt. [fr] Les voyelles brèves précèdent le plus souvent deux consonnes ou plus.\n• Lange Vokale sind geschlossen, kurze offen: Das lange ö klingt wie „eu“ in „peu“, das kurze wie „eu“ in „peur“. [fr] Les voyelles longues sont fermées, les brèves ouvertes : ö long comme dans « peu », ö bref comme dans « peur ».\n• Bei ü und ö bleiben die Lippen rund, auch in langen Wörtern. [fr] Pour ü et ö, gardez les lèvres arrondies, même dans les mots longs.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Hören Sie und wählen Sie das Wort, das Sie hören. [fr] Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « Hölle » (l’enfer) : ö bref et ouvert, le « eu » de « peur », coupé par ll. Höhle (la grotte) a un ö long et fermé, le « eu » de « peu » ; Hülle (l’enveloppe, la housse) a un ü.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Höhle",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Hölle",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Hülle",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Hören Sie und wählen Sie das Wort, das Sie hören. [fr] Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « fühlen » (sentir, ressentir) : ü long et tenu, signalé par le h muet. füllen (remplir) a un ü bref devant ll ; fallen (tomber) a un a.",
+          "options": [
+            {
+              "id": "a",
+              "label": "fühlen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "füllen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "fallen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Hören Sie und wählen Sie das Wort, das Sie hören. [fr] Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « Staat » (l’État) : a long, noté par la voyelle double. Stadt (la ville) a un a bref et se prononce comme statt ; Stab (le bâton) finit par un son p.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Stadt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Stab",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Staat",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Wir suchen eine ruhige Wohnung mit Garten.",
+          "accept": [
+            "Wir suchen eine ruhige Wohnung mit Garten."
+          ],
+          "explanation": "ruhige : u long, le h est muet ; devant la voyelle de la terminaison, -ig- se dit avec un g sonore. Wohnung : o long et fermé. Garten : a bref, accent sur GAR.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Die Nachbarn im zweiten Stock sind sehr nett.",
+          "accept": [
+            "Die Nachbarn im zweiten Stock sind sehr nett."
+          ],
+          "explanation": "Stock et nett : voyelles brèves et ouvertes, coupées net. sehr : e long et fermé, le h est muet. Nachbarn : après a, le ch se forme au fond de la bouche.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Im Flur stehen schon wieder fremde Fahrräder.",
+          "accept": [
+            "Im Flur stehen schon wieder fremde Fahrräder."
+          ],
+          "explanation": "Flur : « ou » long. stehen et wieder : voyelles longues (e, ie). fremde : e bref. Fahrräder : a long, puis ä long, un « è » tenu.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Ich fühle mich in meiner neuen Wohnung wohl.",
+          "accept": [
+            "Ich fühle mich in meiner neuen Wohnung wohl."
+          ],
+          "explanation": "fühle : ü long, le u français tenu, lèvres arrondies. wohl : o long, comme dans « beau ». mich : souffle doux de ich, la langue près du palais.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Könnten Sie bitte die Mülltonnen in den Hof stellen?",
+          "accept": [
+            "Könnten Sie bitte die Mülltonnen in den Hof stellen?"
+          ],
+          "explanation": "Könnten et Mülltonnen : ö et ü brefs, lèvres arrondies, coupés net par la consonne double. Hof : o long et fermé. Question polie : ton doux et régulier.",
+          "voice": "sprecherin",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-pron-01-hoelle",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-01-fuehlen",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-01-staat",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-01-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-01-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-01-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-01-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-01-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:vokallaenge",
+          "laut:umlaute",
+          "thema:wohnen"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b1-x-pron-02",
+      "kind": "exercise",
+      "title": "ch, chs et sch : welche, wachsen, Chef",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "ch, chs et sch : welche, wachsen, Chef",
+        "description": "Hören Sie jedes Wort und wählen Sie das Wort, das Sie hören. Beantworten Sie die Frage und sprechen Sie dann die Sätze nach. [fr] Écoutez chaque mot et choisissez celui que vous entendez, répondez à la question, puis répétez les phrases à voix haute.\n\nREGEL\n[fr] Règle\n• Nach a, o, u und au spricht man den ch-Laut hinten im Mund: machen, Fach, Buchhaltung. [fr] Après a, o, u et au, le ch se forme au fond de la bouche, comme un r français soufflé.\n• Nach den anderen Vokalen und nach l, n, r spricht man ihn vorne, am harten Gaumen: wichtig, Gespräch, welche, durch. [fr] Après les autres voyelles et après l, n, r, il se forme à l’avant, contre le palais : un souffle doux, sans le « ch » français.\n• chs spricht man meist wie ks: sechs, wachsen, wechseln. [fr] chs se dit le plus souvent « ks ».\n• Am Wortanfang hängt es von der Herkunft ab: Chef und Chance wie sch, Charakter und Chor wie k. [fr] En début de mot, tout dépend de l’origine du mot : sch dans Chef, k dans Charakter.\n• Die Endung -ig spricht man wie ich: wichtig, fertig. Folgt ein Vokal, hört man g: wichtige. [fr] La fin -ig se dit comme ich ; devant une voyelle, on entend un g.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Hören Sie und wählen Sie das Wort, das Sie hören. [fr] Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « welche » (lesquels, lesquelles) : après l, le ch est le souffle doux de ich. Wäsche (le linge) contient sch, le « ch » de « chat » ; Welle (la vague) n’a pas de ch.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wäsche",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Welle",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "welche",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Hören Sie und wählen Sie das Wort, das Sie hören. [fr] Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « wachsen » (grandir, augmenter) : chs se dit « ks ». waschen (laver) contient sch ; wachen (veiller) a le ch du fond de la bouche, sans s.",
+          "options": [
+            {
+              "id": "a",
+              "label": "wachsen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "waschen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "wachen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie spricht man das ch in „Chef“ aus? [fr] Comment prononce-t-on le ch de « Chef » ?",
+          "explanation": "Chef vient du français : ch s’y prononce comme sch, « chèf ». Dans Charakter ou Chor, d’origine grecque, il se dit k ; le souffle doux de ich n’apparaît pas dans ce mot.",
+          "options": [
+            {
+              "id": "a",
+              "label": "wie k in „Kaffee“",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "wie sch in „Schule“",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "wie ch in „ich“",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Ich habe nächste Woche ein wichtiges Gespräch.",
+          "accept": [
+            "Ich habe nächste Woche ein wichtiges Gespräch."
+          ],
+          "explanation": "nächste et Gespräch : ä suivi du souffle doux de ich. wichtiges : le premier ch est celui de ich ; devant la voyelle de la terminaison, -ig- se dit avec un g sonore. Woche : ch du fond de la bouche, après o.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Die Besprechung findet am Mittwoch statt.",
+          "accept": [
+            "Die Besprechung findet am Mittwoch statt."
+          ],
+          "explanation": "Besprechung : après e, souffle doux de ich. Mittwoch : après o, ch du fond de la bouche. statt : au début du mot, st se dit « cht ».",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Wir suchen dringend eine Fachkraft für die Buchhaltung.",
+          "accept": [
+            "Wir suchen dringend eine Fachkraft für die Buchhaltung."
+          ],
+          "explanation": "suchen, Fachkraft, Buchhaltung : trois ch du fond de la bouche, après u et a. Dans Buchhaltung, soufflez ensuite le h de -haltung.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Ich möchte gern sechs Monate im Ausland arbeiten.",
+          "accept": [
+            "Ich möchte gern sechs Monate im Ausland arbeiten.",
+            "Ich möchte gern 6 Monate im Ausland arbeiten."
+          ],
+          "explanation": "ich et möchte : souffle doux près du palais. sechs : chs se dit « ks », « zèks ». Ausland : attaquez le au nettement, sans liaison avec im.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Das ist eine echte Chance für mich.",
+          "accept": [
+            "Das ist eine echte Chance für mich."
+          ],
+          "explanation": "echte et mich : souffle doux de ich. Chance, emprunté au français, commence par sch et garde une voyelle nasale : « chanse ».",
+          "voice": "sprecher",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-pron-02-welche",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-02-wachsen",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-02-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-02-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-02-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-02-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-02-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:ich-ach",
+          "laut:s-laute",
+          "thema:arbeit"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-pron-03",
+      "kind": "exercise",
+      "title": "Coup de glotte : pas de liaison à la française",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Coup de glotte : pas de liaison à la française",
+        "description": "Hören Sie das Wort und wählen Sie. Beantworten Sie die Frage und sprechen Sie dann die Sätze nach. [fr] Écoutez le mot et choisissez, répondez à la question, puis répétez les phrases à voix haute.\n\nREGEL\n[fr] Règle\n• Beginnt ein Wort mit einem Vokal, macht man davor einen kurzen Stopp im Hals: den Knacklaut. Er | arbeitet | am | Abend. [fr] Devant un mot qui commence par une voyelle, l’allemand marque un petit arrêt dans la gorge : le coup de glotte.\n• Es gibt keine Bindung wie im Französischen: nicht „e-rarbeitet“, sondern „er | arbeitet“. [fr] Pas de liaison ni d’enchaînement comme en français.\n• Den Knacklaut gibt es auch im Wort, vor einem Wortteil mit Vokal: be|achten, ver|ändern, Abend|essen. [fr] Le coup de glotte existe aussi à l’intérieur d’un mot, devant une partie qui commence par une voyelle.\n• Er unterscheidet sogar Wörter: vereisen (ver|eisen) und verreisen. [fr] Il distingue même des mots : vereisen (geler) et verreisen (partir en voyage).",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Hören Sie und wählen Sie das Wort, das Sie hören. [fr] Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « verreisen » (partir en voyage) : le r se prononce au début de -reisen, sans arrêt. Dans vereisen (geler, se couvrir de glace), un petit coup de glotte sépare ver- et -eisen ; verweisen (renvoyer à) contient un v.",
+          "options": [
+            {
+              "id": "a",
+              "label": "vereisen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "verweisen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "verreisen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "In welchem Wort hört man im Wortinneren einen Knacklaut? [fr] Dans quel mot entend-on un coup de glotte à l’intérieur du mot ?",
+          "explanation": "beachten se compose de be- et de achten : on marque un petit arrêt de gorge devant le a. Dans Bahnhof, le a suit directement le b ; dans gehen, le e suit un h muet, sans arrêt.",
+          "options": [
+            {
+              "id": "a",
+              "label": "beachten",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Bahnhof",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "gehen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Am Abend essen wir oft im Hotel.",
+          "accept": [
+            "Am Abend essen wir oft im Hotel."
+          ],
+          "explanation": "Am, Abend, essen, oft, im : cinq mots qui commencent par une voyelle. Attaquez chacun d’un petit coup de glotte, sans liaison : « am | Abend », jamais « a-mabend ».",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Er ist erst um acht Uhr angekommen.",
+          "accept": [
+            "Er ist erst um acht Uhr angekommen.",
+            "Er ist erst um 8 Uhr angekommen."
+          ],
+          "explanation": "er, ist, erst, um, acht, Uhr : six attaques vocaliques à la suite. angekommen est accentué sur AN ; ne liez pas um et acht.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Ich habe meinen Urlaub in Österreich verbracht.",
+          "accept": [
+            "Ich habe meinen Urlaub in Österreich verbracht."
+          ],
+          "explanation": "in | Österreich : pas de liaison, attaquez le ö nettement. Urlaub : accent sur UR, le r s’entend à peine. verbracht : ch du fond de la bouche, après a.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Wir müssen den Termin noch einmal vereinbaren.",
+          "accept": [
+            "Wir müssen den Termin noch einmal vereinbaren."
+          ],
+          "explanation": "vereinbaren : ver | einbaren, avec un petit arrêt devant ein ; l’accent tombe sur EIN. noch | einmal : pas de liaison entre les deux mots.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Am Ende ist alles anders als erwartet.",
+          "accept": [
+            "Am Ende ist alles anders als erwartet."
+          ],
+          "explanation": "Sept mots commencent par une voyelle : am, Ende, ist, alles, anders, als, erwartet. Gardez des attaques nettes mais légères, pour que la phrase reste fluide.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Bitte beachten Sie die Änderungen im Fahrplan.",
+          "accept": [
+            "Bitte beachten Sie die Änderungen im Fahrplan."
+          ],
+          "explanation": "beachten : be | achten, coup de glotte devant le a. Änderungen : attaque nette sur le ä, accent sur ÄN. Fahrplan : composé accentué sur FAHR.",
+          "voice": "sprecher",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-pron-03-verreisen",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-03-q3",
+          "usage": "audio",
+          "questionId": "q3",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-03-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-03-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-03-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-03-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-03-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:h-anlaut",
+          "laut:rhythmus",
+          "thema:unterwegs"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-pron-04",
+      "kind": "exercise",
+      "title": "Accent de mot : mots savants, composés et familles de mots",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Accent de mot : mots savants, composés et familles de mots",
+        "description": "Beantworten Sie die Fragen zur Betonung. Sprechen Sie dann die Sätze nach und betonen Sie die richtige Silbe. [fr] Répondez aux questions sur l’accent, puis répétez les phrases en appuyant sur la bonne syllabe.\n\nREGEL\n[fr] Règle\n• Deutsche Wörter betont man meist auf der ersten Silbe: ARbeit, LEben, PRÜfung. [fr] Les mots allemands sont le plus souvent accentués sur la première syllabe.\n• Untrennbare Vorsilben (be-, ver-, er-, ent-) sind unbetont: erFAHrung, verSTEhen. [fr] Les préfixes inséparables ne sont jamais accentués.\n• Komposita betont man auf dem ersten Wort: ARbeitsplatz, SPRACHschule. [fr] Les mots composés sont accentués sur le premier mot.\n• Fremdwörter betont man oft am Ende: UniversiTÄT, InformaTION, stuDIEren, KulTUR. [fr] Les mots d’origine étrangère sont souvent accentués vers la fin : -ität, -tion, -ieren.\n• In einer Wortfamilie kann der Akzent wandern: PoliTIK, PoLItiker, poLItisch. [fr] Dans une même famille de mots, l’accent peut changer de place.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wo liegt die Betonung in „Universität“? [fr] Où tombe l’accent dans « Universität » ?",
+          "explanation": "Les mots en -ität portent l’accent sur cette dernière syllabe : universi-TÄT, quali-TÄT. Ici, l’habitude française d’accentuer la fin tombe juste ; accentuer U-, ce serait appliquer à tort la règle des mots allemands.",
+          "options": [
+            {
+              "id": "a",
+              "label": "auf „-tät“",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "auf „U-“",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "auf „-ver-“",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welches Wort betont man auf der ersten Silbe? [fr] Quel mot est accentué sur la première syllabe ?",
+          "explanation": "Arbeitsplatz est un mot composé : l’accent tombe sur son premier élément, AR-beitsplatz. Erfahrung a un préfixe inaccentué (er-FAH-rung) ; studieren, en -ieren, est accentué sur -DIE-.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Erfahrung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "der Arbeitsplatz",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "studieren",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "In welchem Wort liegt die Betonung auf „-tik“? [fr] Dans quel mot l’accent tombe-t-il sur « -tik » ?",
+          "explanation": "Politik est accentué sur la dernière syllabe : po-li-TIK. Dans Politiker et politisch, l’accent recule sur -LI- : dans une même famille, il peut changer de place.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Politiker",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "politisch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Politik",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Ich möchte an der Universität Informatik studieren.",
+          "accept": [
+            "Ich möchte an der Universität Informatik studieren."
+          ],
+          "explanation": "Trois mots d’origine étrangère, accentués vers la fin : universi-TÄT, infor-MA-tik, stu-DIE-ren. Les syllabes non accentuées restent courtes et légères.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Die Ausbildung dauert drei Jahre.",
+          "accept": [
+            "Die Ausbildung dauert drei Jahre.",
+            "Die Ausbildung dauert 3 Jahre."
+          ],
+          "explanation": "Ausbildung : composé de aus et de Bildung, accentué sur AUS. dauert : accent sur DAU, la fin -ert reste légère.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Haben Sie schon Erfahrung mit Kunden?",
+          "accept": [
+            "Haben Sie schon Erfahrung mit Kunden?"
+          ],
+          "explanation": "Erfahrung : le préfixe er- reste léger, l’accent tombe sur -FAH-, avec un a long. Kunden : accent sur KUN. Question fermée : la voix monte à la fin.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Wir organisieren eine Informationsveranstaltung für neue Studenten.",
+          "accept": [
+            "Wir organisieren eine Informationsveranstaltung für neue Studenten."
+          ],
+          "explanation": "organisieren : accent sur -SIE-. Informationsveranstaltung : l’accent principal tombe sur le premier mot du composé, sur -TION ; -veranstaltung garde un accent plus faible. Studenten : stu-DEN-ten.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Die Politiker diskutieren über die Bildungspolitik.",
+          "accept": [
+            "Die Politiker diskutieren über die Bildungspolitik."
+          ],
+          "explanation": "Politiker : po-LI-ti-ker. diskutieren : accent sur -TIE-. Bildungspolitik : dans ce composé, l’accent principal tombe sur le premier mot, BIL-dungspolitik.",
+          "voice": "sprecherin",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-pron-04-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-04-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-04-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-04-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-04-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:wortakzent",
+          "thema:lernen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-pron-05",
+      "kind": "exercise",
+      "title": "Accent de phrase : information nouvelle et contraste",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Accent de phrase : information nouvelle et contraste",
+        "description": "Beantworten Sie die Fragen zum Satzakzent. Sprechen Sie dann die Sätze nach und betonen Sie das wichtigste Wort. [fr] Répondez aux questions sur l’accent de phrase, puis répétez les phrases en mettant en relief le mot le plus important.\n\nREGEL\n[fr] Règle\n• Der Satzakzent liegt auf der wichtigsten neuen Information: Ich habe die Jacke letzte WOche gekauft. [fr] L’accent de phrase tombe sur l’information nouvelle la plus importante.\n• Bei einem Kontrast betont man die Wörter, die sich unterscheiden: Ich wollte die BLAUe Jacke, nicht die SCHWARze. [fr] Pour opposer deux éléments, on accentue les mots qui diffèrent.\n• Artikel, Pronomen und Modalpartikeln wie ja, doch oder mal sind meist unbetont. [fr] Articles, pronoms et particules comme ja, doch ou mal restent généralement inaccentués.\n• Die betonte Silbe ist lauter, länger und etwas höher. [fr] La syllabe accentuée est plus forte, plus longue et un peu plus haute.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "„Wann haben Sie die Jacke gekauft?“ – „Ich habe sie letzte Woche gekauft.“ Welches Wort trägt in der Antwort den Satzakzent? [fr] Quel mot porte l’accent de phrase dans la réponse ?",
+          "explanation": "La question porte sur le moment : l’information nouvelle est « letzte Woche », et l’accent tombe sur Woche. gekauft reprend une information déjà connue : il reste inaccentué.",
+          "options": [
+            {
+              "id": "a",
+              "label": "habe",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Woche",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "gekauft",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "„Ich wollte die blaue Jacke, nicht die schwarze.“ Welche Wörter betont man? [fr] Quels mots accentue-t-on ?",
+          "explanation": "On oppose deux couleurs : blaue et schwarze portent l’accent. Jacke est connu des deux côtés de la phrase : il reste inaccentué.",
+          "options": [
+            {
+              "id": "a",
+              "label": "wollte und Jacke",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Jacke und nicht",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "blaue und schwarze",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Ist „ja“ in „Das ist ja teuer!“ betont? [fr] « ja » est-il accentué dans cette phrase ?",
+          "explanation": "Dans « Das ist ja teuer! », ja est une particule qui marque la surprise : elle reste inaccentuée, et l’accent tombe sur TEUer. Accentué, JA serait la réponse « oui ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nein, die Partikel bleibt unbetont",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ja, sie trägt den Hauptakzent",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ja, wie bei einer Antwort",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Ich möchte die Jacke umtauschen, sie ist zu klein.",
+          "accept": [
+            "Ich möchte die Jacke umtauschen, sie ist zu klein."
+          ],
+          "explanation": "Dans la première partie, l’accent tombe sur JAcke ; dans la seconde, sur KLEIN, la raison de l’échange. umtauschen : verbe séparable, accentué sur UM.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Nicht der Preis ist das Problem, sondern die Qualität.",
+          "accept": [
+            "Nicht der Preis ist das Problem, sondern die Qualität."
+          ],
+          "explanation": "On oppose Preis et Qualität : ce sont les deux mots accentués. Qualität : qu se dit « kv », et l’accent tombe sur -TÄT.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Das ist ja wirklich ärgerlich!",
+          "accept": [
+            "Das ist ja wirklich ärgerlich!"
+          ],
+          "explanation": "ja reste léger ; l’accent principal tombe sur ÄR-gerlich. wirklich et ärgerlich finissent par le souffle doux de ich.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Können Sie mir das Geld zurückgeben?",
+          "accept": [
+            "Können Sie mir das Geld zurückgeben?"
+          ],
+          "explanation": "L’accent de phrase tombe sur Geld, l’objet de la demande. zurückgeben : la particule zurück est accentuée sur -RÜCK.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Ich wollte zwei Hemden bestellen, nicht drei.",
+          "accept": [
+            "Ich wollte zwei Hemden bestellen, nicht drei.",
+            "Ich wollte 2 Hemden bestellen, nicht 3."
+          ],
+          "explanation": "On oppose deux nombres : accentuez ZWEI et DREI. Hemden et bestellen restent sans accent fort : ils sont déjà connus.",
+          "voice": "sprecher",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-pron-05-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-05-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-05-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-05-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-05-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:satzakzent",
+          "thema:konsum"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b1-x-pron-06",
+      "kind": "exercise",
+      "title": "Mélodie : questions, énumérations et phrases longues",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Mélodie : questions, énumérations et phrases longues",
+        "description": "Beantworten Sie die Fragen zur Satzmelodie. Sprechen Sie dann die Sätze nach. [fr] Répondez aux questions sur la mélodie de la phrase, puis répétez les phrases à voix haute.\n\nREGEL\n[fr] Règle\n• W-Fragen: Die Stimme fällt am Ende. Ja-Nein-Fragen: Die Stimme steigt. [fr] Question en W : la voix descend à la fin. Question fermée : elle monte.\n• Aufzählungen: Die Stimme steigt bei jedem Element und fällt erst beim letzten. [fr] Énumération : la voix monte sur chaque élément et ne descend qu’au dernier.\n• Steht der Nebensatz vorne, bleibt die Stimme am Komma oben. Sie fällt erst am Satzende. [fr] Quand la subordonnée vient en premier, la voix reste haute à la virgule et ne descend qu’à la fin.\n• Eine indirekte Frage in einer Aussage klingt wie eine Aussage: Ich weiß nicht, wann der Film beginnt. [fr] Une question indirecte dans une affirmation a la mélodie d’une affirmation : la voix descend.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Frage: „Kommst du mit ins Konzert?“ Wie endet die Stimme? [fr] Comment la voix finit-elle cette question ?",
+          "explanation": "Kommst du mit ins Konzert? attend la réponse oui ou non : la voix monte à la fin. Elle descendrait dans une question en W, comme Wann beginnt das Konzert?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie steigt",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie fällt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie bleibt gleich",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "„Wir brauchen Getränke, Teller und Gläser.“ Wo fällt die Stimme? [fr] Où la voix descend-elle ?",
+          "explanation": "Dans une énumération, la voix monte sur chaque élément pour annoncer la suite, et ne descend qu’au dernier, Gläser : c’est le signal que la liste est terminée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "nach „Getränke“",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "nach „Teller“",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "am Ende, bei „Gläser“",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "„Wenn es regnet, bleiben wir zu Hause.“ Was macht die Stimme am Komma? [fr] Que fait la voix à la virgule ?",
+          "explanation": "À la virgule, la voix reste en suspens, un peu haute : la phrase n’est pas finie. Elle ne descend qu’à la fin, sur Hause. Si elle descendait à la virgule, on croirait que vous avez terminé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie fällt ganz nach unten",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie bleibt oben",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie steigt stark wie bei einer Frage",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Wann beginnt die Vorstellung heute Abend?",
+          "accept": [
+            "Wann beginnt die Vorstellung heute Abend?"
+          ],
+          "explanation": "Question en W : la voix descend à la fin, sur Abend. Vorstellung : accent sur VOR. Gardez une attaque nette sur le a de Abend.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Hast du Lust, am Samstag ins Theater zu gehen?",
+          "accept": [
+            "Hast du Lust, am Samstag ins Theater zu gehen?"
+          ],
+          "explanation": "Question fermée : la voix monte à la fin. Theater : th se dit t, et l’accent tombe sur -A- (te-A-ter). Lust : u bref.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Wir brauchen noch Getränke, Teller und Gläser.",
+          "accept": [
+            "Wir brauchen noch Getränke, Teller und Gläser."
+          ],
+          "explanation": "La voix monte légèrement sur Getränke et sur Teller, puis descend sur Gläser : la liste est finie. Getränke : accent sur -TRÄN-.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Wenn es regnet, findet das Fest im Saal statt.",
+          "accept": [
+            "Wenn es regnet, findet das Fest im Saal statt."
+          ],
+          "explanation": "La voix reste haute sur regnet, à la virgule, puis descend à la fin, sur statt. Fest et Saal portent les accents principaux.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Hören Sie und sprechen Sie nach. [fr] Écoutez, puis répétez à voix haute.",
+          "text": "Ich weiß nicht, wann der Film genau beginnt.",
+          "accept": [
+            "Ich weiß nicht, wann der Film genau beginnt."
+          ],
+          "explanation": "La question indirecte introduite par wann a la mélodie d’une affirmation : la voix descend à la fin, sur beginnt. Le verbe conjugué se place à la fin de la subordonnée.",
+          "voice": "sprecherin",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-pron-06-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-06-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-06-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-06-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-x-pron-06-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:satzmelodie",
+          "laut:rhythmus",
+          "thema:kultur"
+        ],
+        "difficulty": 3
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "b1-x-pron-01-hoelle",
+      "kind": "audio",
+      "title": "Mot à reconnaître : ö long ou bref",
+      "audioProfile": "b1-lexique",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Hölle"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-01-fuehlen",
+      "kind": "audio",
+      "title": "Mot à reconnaître : ü long ou bref",
+      "audioProfile": "b1-lexique",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "fühlen"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-01-staat",
+      "kind": "audio",
+      "title": "Mot à reconnaître : a long ou bref",
+      "audioProfile": "b1-lexique",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Staat"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-02-welche",
+      "kind": "audio",
+      "title": "Mot à reconnaître : ch ou sch",
+      "audioProfile": "b1-lexique",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "welche"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-02-wachsen",
+      "kind": "audio",
+      "title": "Mot à reconnaître : chs, sch ou ch",
+      "audioProfile": "b1-lexique",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "wachsen"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-03-verreisen",
+      "kind": "audio",
+      "title": "Mot à reconnaître : coup de glotte ou r",
+      "audioProfile": "b1-lexique",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "verreisen"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-01-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Voyelles longues et brèves, ü et ö : Höhle ou Hölle ?",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Wir suchen eine ruhige Wohnung mit Garten."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-01-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Voyelles longues et brèves, ü et ö : Höhle ou Hölle ?",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Die Nachbarn im zweiten Stock sind sehr nett."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-01-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Voyelles longues et brèves, ü et ö : Höhle ou Hölle ?",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Im Flur stehen schon wieder fremde Fahrräder."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-01-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Voyelles longues et brèves, ü et ö : Höhle ou Hölle ?",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ich fühle mich in meiner neuen Wohnung wohl."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-01-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Voyelles longues et brèves, ü et ö : Höhle ou Hölle ?",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Könnten Sie bitte die Mülltonnen in den Hof stellen?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-02-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · ch, chs et sch : welche, wachsen, Chef",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ich habe nächste Woche ein wichtiges Gespräch."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-02-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · ch, chs et sch : welche, wachsen, Chef",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Besprechung findet am Mittwoch statt."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-02-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · ch, chs et sch : welche, wachsen, Chef",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wir suchen dringend eine Fachkraft für die Buchhaltung."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-02-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · ch, chs et sch : welche, wachsen, Chef",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich möchte gern sechs Monate im Ausland arbeiten."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-02-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · ch, chs et sch : welche, wachsen, Chef",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Das ist eine echte Chance für mich."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-03-q3",
+      "kind": "audio",
+      "title": "Modèle à répéter q3 · Coup de glotte : pas de liaison à la française",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Am Abend essen wir oft im Hotel."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-03-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Coup de glotte : pas de liaison à la française",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Er ist erst um acht Uhr angekommen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-03-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Coup de glotte : pas de liaison à la française",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich habe meinen Urlaub in Österreich verbracht."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-03-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Coup de glotte : pas de liaison à la française",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wir müssen den Termin noch einmal vereinbaren."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-03-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Coup de glotte : pas de liaison à la française",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Am Ende ist alles anders als erwartet."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-03-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Coup de glotte : pas de liaison à la française",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Bitte beachten Sie die Änderungen im Fahrplan."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-04-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Accent de mot : mots savants, composés et familles de mots",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich möchte an der Universität Informatik studieren."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-04-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Accent de mot : mots savants, composés et familles de mots",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Die Ausbildung dauert drei Jahre."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-04-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Accent de mot : mots savants, composés et familles de mots",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Haben Sie schon Erfahrung mit Kunden?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-04-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Accent de mot : mots savants, composés et familles de mots",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wir organisieren eine Informationsveranstaltung für neue Studenten."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-04-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Accent de mot : mots savants, composés et familles de mots",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Politiker diskutieren über die Bildungspolitik."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-05-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Accent de phrase : information nouvelle et contraste",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ich möchte die Jacke umtauschen, sie ist zu klein."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-05-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Accent de phrase : information nouvelle et contraste",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Nicht der Preis ist das Problem, sondern die Qualität."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-05-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Accent de phrase : information nouvelle et contraste",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Das ist ja wirklich ärgerlich!"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-05-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Accent de phrase : information nouvelle et contraste",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Können Sie mir das Geld zurückgeben?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-05-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Accent de phrase : information nouvelle et contraste",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ich wollte zwei Hemden bestellen, nicht drei."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-06-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Mélodie : questions, énumérations et phrases longues",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Wann beginnt die Vorstellung heute Abend?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-06-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Mélodie : questions, énumérations et phrases longues",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Hast du Lust, am Samstag ins Theater zu gehen?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-06-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Mélodie : questions, énumérations et phrases longues",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Wir brauchen noch Getränke, Teller und Gläser."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-06-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Mélodie : questions, énumérations et phrases longues",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wenn es regnet, findet das Fest im Saal statt."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-x-pron-06-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Mélodie : questions, énumérations et phrases longues",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich weiß nicht, wann der Film genau beginnt."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ]
+}

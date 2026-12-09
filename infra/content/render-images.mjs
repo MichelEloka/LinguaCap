@@ -4,11 +4,14 @@
 // Deutsch im Blick (CC BY 4.0) et les photos téléchargées sous licence libre (« libre/… », niveaux B) sont recadrés et
 // réduits en JPEG. Tous les niveaux disponibles de content/de (A1, A2, B1…) sont parcourus.
 // Usage : node infra/content/render-images.mjs [--force] [--content <dossier>] [clé …]   (PLAYWRIGHT_CHANNEL=msedge sous Windows)
+//   --content <dossier> : niveaux construits ailleurs (aperçu, banque d'exercices), images dans <dossier>/media/images ;
+//   --bank entrainement|certification : raccourci pour les banques de l'espace exercices (content/de-entrainement,
+//   content/de-certification, format 6) ; --bank essai-entrainement|essai-certification : banque d'essai de la recette.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
-import { allMedia, availableLevels, imageDir, imageFile, loadLevel, root, sourceFile } from './content-lib.mjs';
+import { ESSAI_DIRS, allMedia, availableLevels, bankOf, imageDir, imageFile, loadLevel, root, sourceFile } from './content-lib.mjs';
 
 const require = createRequire(join(root, 'linguacap-react', 'package.json'));
 const lucide = require('lucide-react');
@@ -732,8 +735,13 @@ const args = process.argv.slice(2);
 const force = args.includes('--force');
 // --content <dossier> : niveaux construits ailleurs (aperçu de build-b), images écrites dans <dossier>/media/images.
 const contentIndex = args.indexOf('--content');
-const base = contentIndex >= 0 ? resolve(args[contentIndex + 1]) : null;
-const only = args.filter((value, index) => !value.startsWith('--') && (contentIndex < 0 || index !== contentIndex + 1));
+const bankIndex = args.indexOf('--bank');
+const bankName = bankIndex >= 0 ? String(args[bankIndex + 1] ?? '') : null;
+const bankRoot = bankName === null ? null : bankName.startsWith('essai-') ? ESSAI_DIRS[bankName.slice(6)] : bankOf(bankName)?.directory;
+if (bankName !== null && !bankRoot) throw new Error(`--bank « ${bankName} » : entrainement, certification, essai-entrainement ou essai-certification.`);
+const base = bankRoot ?? (contentIndex >= 0 ? resolve(args[contentIndex + 1]) : null);
+const only = args.filter((value, index) => !value.startsWith('--') && (contentIndex < 0 || index !== contentIndex + 1)
+  && (bankIndex < 0 || index !== bankIndex + 1));
 const outputDir = base ? join(base, 'media', 'images') : imageDir;
 const outputFile = (media) => (base ? join(outputDir, `${media.key}.${media.photo ? 'jpg' : 'png'}`) : imageFile(media));
 mkdirSync(outputDir, { recursive: true });

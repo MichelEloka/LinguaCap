@@ -17,15 +17,21 @@
 // l'éditeur depuis le dernier import (sinon l'import s'arrête) :
 //   node infra/content/import-content.mjs --dry-run --films [--film nicos-weg-a1]
 //   node infra/content/import-content.mjs --api … --supabase … --publishable-key … --email … --films [--publish] [--force]
+// Avec --bank entrainement|certification, ce sont les banques de l'espace exercices (format 6, build-exercices.mjs) :
+// content/de-entrainement (versions de genre practice) ou content/de-certification (genre certification), un brouillon du
+// genre par niveau, publié si --publish (le catalogue refuse tant que le niveau n'a pas de cours publié) ; le niveau du
+// catalogue n'est pas modifié. --content <racine> lit une autre racine du même genre (banque d'essai de la recette).
+//   node infra/content/import-content.mjs --dry-run --bank entrainement [--level a1] [--content content/exercices/essai/de-entrainement]
+//   node infra/content/import-content.mjs --api … --supabase … --publishable-key … --email … --bank certification [--publish]
 // Le mot de passe est demandé sans écho (ou LINGUACAP_PASSWORD) ; LINGUACAP_TOKEN permet de fournir un jeton de session.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 import {
-  allMedia, audioFile, audioManifest, availableLevels, creditOf, imageFile, levelFormat, loadLevel, loadPlacement,
-  placementMedia, questionType, root, transcriptOf,
+  BANKS, allMedia, audioFile, audioManifest, availableLevels, bankOf, contentDir, creditOf, imageFile, levelFormat, levelKind, loadLevel,
+  loadPlacement, mediaDirectories, placementMedia, questionType, root, transcriptOf,
 } from './content-lib.mjs';
 
 /** Taille maximale d'un document envoyé (passerelle, catalogue et importeur : 2 Mo), signalée à 85 % (1,7 Mo). */
@@ -39,8 +45,10 @@ export function assetTitle(media) {
   return media.title.trim().slice(0, 120 - suffix.length).trim() + suffix;
 }
 
-function mediaFile(media) {
-  const file = media.kind === 'audio' ? audioFile(media) : imageFile(media);
+/** Fichier préparé d'un média : <racine>/media/audio/<clé>.mp3 ou <racine>/media/images/<clé>.png|jpg (content/de par défaut). */
+function mediaFile(media, base = contentDir) {
+  const directories = mediaDirectories(base);
+  const file = media.kind === 'audio' ? audioFile(media, directories.audio) : imageFile(media, directories.images);
   const mimeType = media.kind === 'audio' ? 'audio/mpeg' : file.endsWith('.jpg') ? 'image/jpeg' : 'image/png';
   return { file, mimeType };
 }
@@ -85,9 +93,14 @@ function vocabularyAudio(entry, assets, manifest) {
  * activités « mission » leur mission et les modules leur vocabulaire (segments du son du lexique, d'après manifest).
  * Au format 5, une mission porte sa grille (criteria) : envoyée seulement si elle n'est pas vide, pour qu'un catalogue
  * antérieur reste compatible avec les niveaux A1 et A2. Les marqueurs de consigne bilingue passent tels quels.
+ * Au format 6 (banques), modules et activités portent en plus leurs métadonnées practice (plan P2 §7.4) : module
+ * { skill } ou { skill: 'certification', model, passPercent, sections }, activité { tags, difficulty, section?, teil?,
+ * maxPoints? } ; ni diagnostic ni évaluations ; le document porte le genre (kind) de la version visée. Les documents des
+ * formats antérieurs sont inchangés.
  */
 export function buildDocument(level, assets, { manifest = {} } = {}) {
   const v4 = levelFormat(level) >= 4;
+  const bank = levelFormat(level) >= 6;
   const media = new Map(allMedia(level).map((item) => [item.key, item]));
   const placement = (item) => {
     const target = media.get(item.media);
@@ -123,6 +136,8 @@ export function buildDocument(level, assets, { manifest = {} } = {}) {
     return keys.length ? keys.map((key) => transcriptOf(media.get(key))).join('\n\n') : null;
   };
   return {
+    // Banque : genre de la version visée, vérifié par le catalogue (409 si le brouillon est d'un autre genre).
+    ...(bank ? { kind: levelKind(level) } : {}),
     settings: level.settings,
     diagnostic: level.diagnostic ? {
       title: level.diagnostic.title, description: level.diagnostic.description ?? '',
@@ -136,6 +151,7 @@ export function buildDocument(level, assets, { manifest = {} } = {}) {
         lesson: { title: activity.lesson.title, description: activity.lesson.description, transcript: transcript(activity) },
         questions: activity.kind === 'exercise' ? questions(activity.questions) : [],
         placements: (activity.placements ?? []).map(placement),
+        ...(bank ? { practice: activity.practice ?? null } : {}),
         ...(v4 ? { mission: activity.kind === 'mission' ? {
           oral: activity.mission?.oral ? { prompt: activity.mission.oral.prompt, maxSeconds: activity.mission.oral.maxSeconds ?? 120 } : null,
           written: activity.mission?.written ? { prompt: activity.mission.written.prompt,
@@ -145,6 +161,7 @@ export function buildDocument(level, assets, { manifest = {} } = {}) {
             ({ id, label, maxPoints })) } : {}),
         } : null } : {}),
       })),
+      ...(bank ? { practice: module.practice ?? null } : {}),
       ...(v4 ? { vocabulary: (module.vocabulary ?? []).map((entry) => ({
         id: entry.id, word: entry.word, article: entry.article ?? null, plural: entry.plural ?? null,
         partOfSpeech: entry.partOfSpeech, translation: entry.translation, example: entry.example ?? null, note: entry.note ?? null,
@@ -222,14 +239,14 @@ function importState(statePath) {
  * Dépose dans la médiathèque les fichiers d'une liste de médias, en réutilisant ceux qui n'ont pas changé (empreinte de
  * l'état local, sinon titre, taille et type) ; renvoie clé → { assetId, version }. Partagé par les niveaux et le test.
  */
-export async function uploadMedia({ call, token, publishable, mediaList, state, save, label, log = console.log }) {
+export async function uploadMedia({ call, token, publishable, mediaList, state, save, label, log = console.log, base = contentDir }) {
   const library = await call('/media');
   const byTitle = new Map(library.map((asset) => [asset.title, asset]));
   const assets = new Map();
   const pending = [];
   let reused = 0;
   for (const media of mediaList) {
-    const { file, mimeType } = mediaFile(media);
+    const { file, mimeType } = mediaFile(media, base);
     if (!existsSync(file)) throw new Error(`Fichier manquant pour ${media.key} : ${file}`);
     const bytes = readFileSync(file);
     const digest = sha256(bytes);
@@ -330,50 +347,76 @@ export async function ensureLevel({ call, levelId, wanted, expectedPrerequisite,
   return { ...current, ...target };
 }
 
-export async function importContent({ api, token, publishable, levels = availableLevels(), publish = false,
-  statePath, log = console.log }) {
+/** Adresse d'une pile locale (recette) : seule destination admise pour la banque d'essai. */
+const isLocalApi = (api) => ['127.0.0.1', 'localhost', '[::1]'].includes(new URL(api).hostname);
+
+/**
+ * Niveaux de cours (content/de, genre course) ou, avec bank (entrainement, certification), niveaux d'une banque de
+ * l'espace exercices (racine BANKS[bank].directory, ou base) : versions du genre seulement, niveau du catalogue jamais
+ * modifié (il doit exister). Une version déjà publiée avec ce contenu reste telle quelle. La banque d'essai
+ * (level.json « essai: true ») ne s'importe que sur une pile locale.
+ */
+export async function importContent({ api, token, publishable, levels, publish = false, statePath, log = console.log, bank = null,
+  base = null }) {
+  const target = bank ? bankOf(bank) : null;
+  if (bank && !target) throw new Error(`Banque « ${bank} » inconnue (entrainement ou certification).`);
+  const kind = target?.kind ?? 'course';
+  const directory = base ?? target?.directory ?? contentDir;
   const { state, save } = importState(statePath);
   const call = apiClient(api, token);
   const results = [];
-  const available = availableLevels();
+  const available = availableLevels(directory);
+  const manifest = audioManifest(mediaDirectories(directory).audio);
 
-  for (const levelId of levels) {
-    const level = loadLevel(levelId);
-    if (level.partial) throw new Error(`${levelId.toUpperCase()} : construction partielle (build-b --only), à reconstruire en entier avant l’import.`);
-    // Prérequis attendu d'un niveau sans bloc catalogue : le niveau disponible qui le précède (A2 → A1).
-    const previous = available[available.indexOf(levelId) - 1] ?? null;
-    await ensureLevel({ call, levelId, wanted: level.catalogue ?? null, expectedPrerequisite: level.catalogue ? null : previous, log });
-    const assets = await uploadMedia({ call, token, publishable, mediaList: allMedia(level), state, save,
-      label: levelId.toUpperCase(), log });
+  for (const levelId of levels ?? available) {
+    const level = loadLevel(levelId, directory);
+    const label = target ? `${levelId.toUpperCase()} · ${target.name === 'entrainement' ? 'entraînement' : 'certification'}` : levelId.toUpperCase();
+    if (level.partial) throw new Error(`${label} : construction partielle (--only), à reconstruire en entier avant l’import.`);
+    if (levelKind(level) !== kind) throw new Error(`${label} : niveau de genre ${levelKind(level)} dans ${directory}, ${kind} attendu.`);
+    if (level.essai && !isLocalApi(api)) throw new Error(`${label} : la banque d’essai ne s’importe que sur une pile locale (recette).`);
+    if (target) await ensureLevel({ call, levelId, wanted: null, expectedPrerequisite: null, log });
+    else {
+      // Prérequis attendu d'un niveau sans bloc catalogue : le niveau disponible qui le précède (A2 → A1).
+      const previous = available[available.indexOf(levelId) - 1] ?? null;
+      await ensureLevel({ call, levelId, wanted: level.catalogue ?? null, expectedPrerequisite: level.catalogue ? null : previous, log });
+    }
+    const assets = await uploadMedia({ call, token, publishable, mediaList: allMedia(level), state, save, label, log, base: directory });
 
-    const document = buildDocument(level, assets, { manifest: audioManifest() });
+    const document = buildDocument(level, assets, { manifest });
     const silent = unresolvedVocabulary(level, document);
     if (silent) throw new Error(`${levelId.toUpperCase()} : ${silent} mot(s) du lexique sans segment audio (régénérez les sons avec synthesize-v3.py).`);
     const body = JSON.stringify(document);
     if (Buffer.byteLength(body) > MAX_BODY) throw new Error(`Document ${levelId} trop volumineux (${Buffer.byteLength(body)} octets).`);
     const digest = sha256(body);
-    const levelState = state.levels[levelId];
+    if (target) state.banks = { ...state.banks, [kind]: { ...state.banks?.[kind] } };
+    const levelState = target ? state.banks[kind][levelId] : state.levels[levelId];
     const current = (await call('/catalogue/levels')).find((item) => item.id === levelId);
     if (!current) throw new Error(`Niveau ${levelId} absent du catalogue.`);
-    const published = current.versions.find((version) => version.status === 'published');
+    // Versions du genre importé : un catalogue antérieur aux genres (P2) n'a que des cours et n'accepte pas de banque.
+    if (target && current.versions.some((version) => version.kind === undefined)) {
+      throw new Error(`${label} : le catalogue ne connaît pas encore les genres de version (déployez le catalogue de P2 avant d’importer une banque).`);
+    }
+    const versions = current.versions.filter((version) => (version.kind ?? 'course') === kind);
+    const published = versions.find((version) => version.status === 'published');
     if (levelState?.digest === digest && published?.id === levelState.versionId) {
-      log(`${levelId.toUpperCase()} · version ${published.number} déjà publiée avec ce contenu.`);
-      results.push({ levelId, versionId: published.id, number: published.number, published: true, unchanged: true });
+      log(`${label} · version ${published.number} déjà publiée avec ce contenu.`);
+      results.push({ levelId, ...(target ? { kind } : {}), versionId: published.id, number: published.number, published: true, unchanged: true });
       continue;
     }
-    const draft = current.versions.find((version) => version.status === 'draft')
-      ?? await call(`/catalogue/levels/${levelId}/versions`, { method: 'POST', body: {}, expect: [201] });
+    const draft = versions.find((version) => version.status === 'draft')
+      ?? await call(`/catalogue/levels/${levelId}/versions`, { method: 'POST', body: target ? { kind } : {}, expect: [201] });
     const saved = await call(`/catalogue/versions/${draft.id}`, { method: 'PUT', body: document });
     if (!saved.checks.publishable) {
       for (const issue of saved.checks.issues.slice(0, 20)) log(`  · ${issue.path} : ${issue.message}`);
-      throw new Error(`${levelId.toUpperCase()} : brouillon ${saved.version.number} enregistré mais incomplet.`);
+      throw new Error(`${label} : brouillon ${saved.version.number} enregistré mais incomplet.`);
     }
-    log(`${levelId.toUpperCase()} · brouillon ${saved.version.number} enregistré et complet (${(body.length / 1024).toFixed(0)} Ko).`);
-    let result = { levelId, versionId: draft.id, number: saved.version.number, published: false };
+    log(`${label} · brouillon ${saved.version.number} enregistré et complet (${(body.length / 1024).toFixed(0)} Ko).`);
+    let result = { levelId, ...(target ? { kind } : {}), versionId: draft.id, number: saved.version.number, published: false };
     if (publish) {
       const done = await call(`/catalogue/versions/${draft.id}/publish`, { method: 'POST', body: {} });
-      log(`${levelId.toUpperCase()} · version ${done.version.number} publiée (${done.media.length} médias publiés avec elle).`);
-      state.levels[levelId] = { versionId: draft.id, digest };
+      log(`${label} · version ${done.version.number} publiée (${done.media.length} médias publiés avec elle).`);
+      if (target) state.banks[kind][levelId] = { versionId: draft.id, digest };
+      else state.levels[levelId] = { versionId: draft.id, digest };
       result = { ...result, published: true };
     }
     save();
@@ -550,12 +593,12 @@ function unresolvedVocabulary(level, document) {
 }
 
 /** Fichiers présents et taille du document envoyé, sans appel à l'API (médias fictifs). */
-function dryRun(label, mediaList, build, check = () => 0) {
+function dryRun(label, mediaList, build, check = () => 0, base = contentDir) {
   const assets = new Map();
   let bytes = 0;
   const missing = [];
   for (const media of mediaList) {
-    const { file } = mediaFile(media);
+    const { file } = mediaFile(media, base);
     if (!existsSync(file)) missing.push(`${media.key} : ${file}`);
     else bytes += readFileSync(file).length;
     assets.set(media.key, { assetId: `a-${media.key}`.slice(0, 60), version: 1 });
@@ -577,10 +620,33 @@ async function main() {
     const index = args.indexOf(`--${name}`);
     return index >= 0 ? args[index + 1] : undefined;
   };
-  const levels = option('level') ? [option('level')] : availableLevels();
+  // --bank entrainement|certification : banques de l'espace exercices (racine BANKS[…].directory ou --content <racine>).
+  const bank = option('bank') ? bankOf(option('bank')) : null;
+  if (option('bank') && !bank) throw new Error(`--bank « ${option('bank')} » : ${Object.keys(BANKS).join(' ou ')}.`);
+  const bankRoot = bank ? (option('content') ? resolve(option('content')) : bank.directory) : null;
+  const levels = option('level') ? [option('level')] : availableLevels(bankRoot ?? undefined);
   const placementOnly = args.includes('--placement');
   const filmsOnly = args.includes('--films');
   const filmIds = args.flatMap((value, index) => (args[index - 1] === '--film' ? value.split(',') : [])).filter(Boolean);
+  if (args.includes('--dry-run') && bank) {
+    if (!levels.length) {
+      console.error(`${bank.name} · aucun niveau construit dans ${bankRoot} (node infra/content/build-exercices.mjs).`);
+      process.exitCode = 1;
+      return;
+    }
+    const manifest = audioManifest(mediaDirectories(bankRoot).audio);
+    for (const levelId of levels) {
+      const level = loadLevel(levelId, bankRoot);
+      const label = `${levelId.toUpperCase()} · ${bank.name === 'entrainement' ? 'entraînement' : 'certification'}${level.essai ? ' (essai)' : ''}`;
+      if (level.partial || levelKind(level) !== bank.kind) {
+        console.error(`${label} · ${level.partial ? 'construction partielle (--only) : à reconstruire en entier avant l’import' : `genre ${levelKind(level)}, ${bank.kind} attendu`}.`);
+        process.exitCode = 1;
+        continue;
+      }
+      if (!dryRun(label, allMedia(level), (assets) => buildDocument(level, assets, { manifest }), () => 0, bankRoot)) process.exitCode = 1;
+    }
+    return;
+  }
   if (args.includes('--dry-run')) {
     if (filmsOnly) {
       if (!dryRunFilms(filmIds.length ? filmIds : null)) process.exitCode = 1;
@@ -629,6 +695,10 @@ async function main() {
   }
   if (placementOnly) {
     await importPlacement({ api, token, publishable, publish, statePath });
+    return;
+  }
+  if (bank) {
+    await importContent({ api, token, publishable, levels, publish, statePath, bank: bank.name, base: bankRoot });
     return;
   }
   await importContent({ api, token, publishable, levels, publish, statePath });

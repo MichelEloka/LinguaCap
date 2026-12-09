@@ -1,0 +1,2596 @@
+{
+  "id": "a1-x-ecout",
+  "title": "Hören · Compréhension orale",
+  "objective": "Comprendre des annonces, des messages vocaux et des dialogues simples du quotidien (20 à 60 secondes) : repérer les jours, les heures, les prix et les lieux, savoir qui dit quoi ; écrire sous la dictée des phrases courtes du niveau A1.",
+  "prerequisites": [],
+  "audioProfile": "a1-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/a1/ecout.mjs",
+  "practice": {
+    "skill": "ecoute"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "a1-x-ecout-01",
+      "kind": "exercise",
+      "title": "Premier jour au cours d’allemand",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Premier jour au cours d’allemand",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nC’est le premier jour du cours d’allemand. La professeure se présente, puis deux participants font connaissance.\n\nMOTS UTILES\n• herzlich willkommen : bienvenue\n• der Raum : la salle\n• ein bisschen : un peu\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Quels jours le cours a-t-il lieu ?",
+          "explanation": "Frau Albers dit : « Der Kurs ist am Montag und am Mittwoch. » Donnerstag (jeudi) et Dienstag (mardi) ne sont pas cités.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Montag und am Mittwoch",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Am Montag und am Donnerstag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Dienstag und am Mittwoch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Deutschkurs bei Frau Albers: Raum [[1]], von neun bis [[2]] Uhr",
+          "explanation": "La professeure dit « von neun bis zwölf Uhr, hier in Raum vierzehn » : salle 14, de 9 h à 12 h. Attention : vierzehn (14) et vierzig (40) se ressemblent ; écoutez la fin -zehn.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "14",
+                "vierzehn"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "12",
+                "zwölf"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "D’où vient Elena ?",
+          "explanation": "Elena répond : « Ich komme aus Portugal, aus Porto. » C’est Samir qui vient de Tunisie (aus Tunesien).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Aus Spanien",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Aus Portugal",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Aus Tunesien",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Samir wohnt in Mainz.",
+          "explanation": "Samir dit : « Ich wohne jetzt hier in Mainz. » Elena habite aussi à Mayence.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Elena ist Studentin.",
+          "explanation": "C’est Samir qui dit « Ich bin Student ». Elena travaille dans un hôtel : « Ich arbeite in einem Hotel. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Qui dit quoi ? Associez chaque phrase à la bonne personne.",
+          "explanation": "Frau Albers est la professeure : elle donne les jours, les heures et la salle. Samir est étudiant ; Elena travaille dans un hôtel.",
+          "pairs": [
+            {
+              "left": "Ich arbeite in einem Hotel.",
+              "right": "Elena"
+            },
+            {
+              "left": "Ich bin Student.",
+              "right": "Samir"
+            },
+            {
+              "left": "Der Kurs ist hier in Raum vierzehn.",
+              "right": "Frau Albers"
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-ecout-01-kurs",
+          "caption": "Au cours d’allemand",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Willkommen im Deutschkurs!",
+          "media": "a1-x-ecout-01-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:hallo",
+          "thema:kurs",
+          "gram:heissen-kommen-sein"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-ecout-02",
+      "kind": "exercise",
+      "title": "Annonces à la gare",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Annonces à la gare",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nVous êtes à la gare. Vous entendez deux annonces, puis une voyageuse pose une question à un employé.\n\nMOTS UTILES\n• das Gleis : la voie\n• die Abfahrt : le départ\n• später : plus tard\n• umsteigen : changer de train\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "De quelle voie part le train pour Leipzig aujourd’hui ?",
+          "explanation": "L’annonce dit : « Er fährt heute von Gleis sieben ab. » La voie 3 est la voie habituelle, mais pas aujourd’hui ; la voie 2 est celle du train pour Halle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Gleis drei",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Gleis zwei",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Gleis sieben",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "À quelle heure part le train pour Leipzig ?",
+          "explanation": "« Abfahrt: zehn Uhr zwanzig » : 10 h 20. On dit d’abord l’heure (zehn Uhr), puis les minutes (zwanzig).",
+          "options": [
+            {
+              "id": "a",
+              "label": "À 10 h 20",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "À 10 h 02",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "À 11 h 20",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Der Zug nach Halle kommt heute später.",
+          "explanation": "La deuxième annonce dit : « Der Regionalzug nach Halle kommt heute fünfzehn Minuten später. » Il a un quart d’heure de retard.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Regionalzug nach Halle: neue Abfahrt um elf Uhr [[1]], Gleis [[2]]",
+          "explanation": "« Neue Abfahrt: elf Uhr fünf, Gleis zwei » : le train part à 11 h 05, voie 2.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "fünf",
+                "5",
+                "05"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "zwei",
+                "2"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "À quelle heure le train arrive-t-il à Halle ?",
+          "explanation": "L’employé répond « Um elf Uhr fünfzig » : 11 h 50. Fünfzig (50) se termine en -zig ; fünfzehn (15) se termine en -zehn.",
+          "options": [
+            {
+              "id": "a",
+              "label": "À 11 h 15",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "À 11 h 50",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "À 12 h 05",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Die Frau muss umsteigen.",
+          "explanation": "L’employé dit : « Sie müssen nicht umsteigen. » Le train va directement à Halle, sans changement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-ecout-02-bahnhof",
+          "caption": "À la gare",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:transports",
+          "gram:verbes-separables"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-ecout-03",
+      "kind": "exercise",
+      "title": "Au marché",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Au marché",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nUne cliente fait ses courses au marché, au stand de fruits et légumes.\n\nMOTS UTILES\n• das Kilo : le kilo\n• zusammen : en tout\n• bar : en espèces\n• zurück : rendu (la monnaie)\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Qu’est-ce que la cliente achète ?",
+          "explanation": "Elle prend des tomates, puis des pommes (« Dann nehme ich ein Kilo Äpfel ») et six œufs. Elle voulait des pommes de terre, mais il n’y en a pas aujourd’hui.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Tomaten, Kartoffeln und Eier",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tomaten, Äpfel und Eier",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Äpfel, Käse und Eier",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Heute gibt es keine Kartoffeln.",
+          "explanation": "Le vendeur dit : « Tut mir leid, heute gibt es keine Kartoffeln. » Es gibt + kein : il n’y a pas de…",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Combien coûte un kilo de pommes ?",
+          "explanation": "« Ein Kilo kostet nur zwei Euro fünfzig » : 2,50 €. 3 € est le prix des tomates et 1,80 € celui des six œufs.",
+          "options": [
+            {
+              "id": "a",
+              "label": "2,50 €",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "3,00 €",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "1,80 €",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Zusammen: [[1]] Euro dreißig",
+          "explanation": "Le vendeur dit : « Das macht sieben Euro dreißig. » 3 € + 2,50 € + 1,80 € = 7,30 €.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "sieben",
+                "7"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Die Kundin bezahlt mit Karte.",
+          "explanation": "Elle demande « Kann ich mit Karte bezahlen? », mais le vendeur répond « Nein, leider nur bar » : elle paie en espèces.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Combien d’argent le vendeur rend-il ?",
+          "explanation": "La cliente donne dix euros pour 7,30 € : le vendeur rend « zwei Euro siebzig », 2,70 €. Siebzig (70) se termine en -zig.",
+          "options": [
+            {
+              "id": "a",
+              "label": "3,70 €",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "2,30 €",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "2,70 €",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-ecout-03-markt",
+          "caption": "Au stand de fruits et légumes",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:essen",
+          "thema:montants",
+          "gram:es-gibt-kein-accusatif"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-ecout-04",
+      "kind": "exercise",
+      "title": "Message du cabinet médical",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Message du cabinet médical",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nMonsieur Okafor écoute un message sur son répondeur. C’est le cabinet médical.\n\nMOTS UTILES\n• der Termin : le rendez-vous\n• nicht da : absent\n• offen : ouvert\n• Auf Wiederhören! : au revoir (au téléphone)\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Pourquoi le cabinet appelle-t-il ?",
+          "explanation": "Le message dit : « Leider ist Doktor Lindner am Donnerstag nicht da. » Le médecin est absent jeudi : il faut changer le rendez-vous. Le message ne parle ni d’oubli ni de résultats.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Monsieur Okafor a oublié son rendez-vous.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Le rendez-vous de jeudi n’est pas possible.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Les résultats de Monsieur Okafor sont prêts.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Quel jour le cabinet propose-t-il ?",
+          "explanation": "« Können Sie am Freitag kommen? » : le cabinet propose vendredi. Jeudi est le jour du rendez-vous annulé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Mittwoch",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Am Donnerstag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Freitag",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Neue Termine am Freitag: um Viertel nach [[1]] oder um halb [[2]]",
+          "explanation": "« um Viertel nach acht oder um halb drei » : 8 h 15 ou 14 h 30. Attention : halb drei signifie « la moitié avant trois heures », donc 2 h 30.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "acht",
+                "8"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "drei",
+                "3"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Herr Okafor muss bis morgen anrufen.",
+          "explanation": "Le message demande : « Bitte rufen Sie uns bis morgen an. » Anrufen est séparable : la particule an va à la fin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Quel est le numéro du cabinet ?",
+          "explanation": "« null sechs eins, drei vier, fünf sechs, zwei null » : 061 34 56 20. On dicte souvent les chiffres un par un ; écoutez-les dans l’ordre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "061 34 56 20",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "061 43 56 20",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "016 34 65 20",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Die Praxis ist am Nachmittag offen.",
+          "explanation": "« Die Praxis ist von acht bis zwölf Uhr offen » : le cabinet est ouvert seulement le matin, de 8 h à 12 h.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-ecout-04-praxis",
+          "caption": "Message sur le répondeur",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "In der Arztpraxis",
+          "media": "a1-x-ecout-04-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:sante",
+          "gram:praepositionen-zeit"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-ecout-05",
+      "kind": "exercise",
+      "title": "S’inscrire au club de sport",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "S’inscrire au club de sport",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nNadia Haddad téléphone à un club de sport. Elle veut s’inscrire à un cours. L’employé note ses coordonnées.\n\nMOTS UTILES\n• der Sportverein : le club de sport\n• der Schwimmkurs : le cours de natation\n• im Monat : par mois\n• die Handynummer : le numéro de portable\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Quel cours Nadia Haddad veut-elle suivre ?",
+          "explanation": "« Ich möchte einen Schwimmkurs machen » : schwimmen veut dire nager, der Schwimmkurs est un cours de natation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Un cours de tennis",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Un cours de natation",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Un cours de danse",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Quel âge a-t-elle ?",
+          "explanation": "« Ich bin vierunddreißig Jahre alt » : vier-und-dreißig, quatre et trente, donc 34. En allemand, on dit l’unité avant la dizaine : 43 se dirait dreiundvierzig.",
+          "options": [
+            {
+              "id": "a",
+              "label": "43 ans",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "24 ans",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "34 ans",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Schwimmkurs: am Dienstag um [[1]] Uhr · Preis: [[2]] Euro im Monat",
+          "explanation": "Herr Vogt dit : « Er beginnt um neunzehn Uhr » (19 h) et « Vierzig Euro im Monat » (40 € par mois). Neunzehn (19) se termine en -zehn, vierzig (40) en -zig.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "19",
+                "neunzehn"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "40",
+                "vierzig"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Quelle est son adresse ?",
+          "explanation": "« Gartenstraße achtzehn » : 18. Achtzig serait 80 et acht serait 8.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Gartenstraße 18",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Gartenstraße 80",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Gartenstraße 8",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Quel est son numéro de portable ?",
+          "explanation": "« null eins fünf zwei, sechs drei, neunzehn, achtundvierzig » : 0152 63 19 48. Achtundvierzig = huit et quarante, donc 48 : l’unité se dit en premier.",
+          "options": [
+            {
+              "id": "a",
+              "label": "0152 36 19 84",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "0152 63 90 48",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "0152 63 91 48",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "0152 63 19 48",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Herr Vogt wiederholt die Handynummer.",
+          "explanation": "Il dit « Ich wiederhole » et relit le numéro ; Frau Haddad confirme : « Ja, genau. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-ecout-05-sportverein",
+          "caption": "Au téléphone avec le club de sport",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:zahlen",
+          "gram:w-fragen"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a1-x-ecout-06",
+      "kind": "exercise",
+      "title": "Une journée de conductrice de bus",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Une journée de conductrice de bus",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nDans une courte émission, Lena Hoffmann parle de sa journée.\n\nMOTS UTILES\n• früh : tôt\n• die Pause : la pause\n• abholen : aller chercher\n• müde : fatigué\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Quel est le métier de Lena ?",
+          "explanation": "« Ich bin Busfahrerin in Freiburg » : elle conduit un bus, la ligne 11. Verkäuferin signifie vendeuse et Lehrerin professeure.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Verkäuferin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Busfahrerin",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Lehrerin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "À quelle heure se lève-t-elle ?",
+          "explanation": "« Ich stehe um halb fünf auf » : halb fünf, c’est la moitié avant cinq heures, donc 4 h 30. 5 h 15 (Viertel nach fünf) est l’heure où elle part au travail.",
+          "options": [
+            {
+              "id": "a",
+              "label": "À 4 h 30",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "À 5 h 30",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "À 5 h 15",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Lena frühstückt zu Hause.",
+          "explanation": "Elle dit : « Ich frühstücke nicht zu Hause. » Le matin, elle prend seulement une douche et un café ; elle mange un petit pain à sa pause.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Comment va-t-elle au travail ?",
+          "explanation": "« Um Viertel nach fünf fahre ich mit dem Fahrrad zur Arbeit » : à vélo. Le bus, elle le conduit pendant son travail.",
+          "options": [
+            {
+              "id": "a",
+              "label": "En bus",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "À pied",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "À vélo",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "order",
+          "prompt": "Remettez les moments de sa journée dans l’ordre.",
+          "answers": [
+            [
+              "Sie fährt mit dem Fahrrad zur Arbeit.",
+              "Sie macht eine Pause.",
+              "Sie holt ihren Sohn ab.",
+              "Sie kocht am Abend."
+            ]
+          ],
+          "explanation": "D’abord le trajet à vélo (5 h 15), puis la pause (10 h), l’après-midi les courses et son fils à l’école, et le soir la cuisine."
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Lena fährt von sechs bis vierzehn Uhr Bus.",
+          "explanation": "« Von sechs bis vierzehn Uhr fahre ich Bus » : elle conduit de 6 h à 14 h. Von … bis donne le début et la fin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-ecout-06-mein-tag",
+          "caption": "Émission « Mein Tag »",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:alltag",
+          "thema:arbeit",
+          "gram:verbes-separables"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-ecout-07",
+      "kind": "exercise",
+      "title": "On se voit ce week-end ?",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "On se voit ce week-end ?",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nSelin téléphone à son ami Paul. Elle veut le voir ce week-end.\n\nMOTS UTILES\n• schade : dommage\n• lieber : plutôt, de préférence\n• vor dem Bahnhof : devant la gare\n• mitbringen : apporter\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Pourquoi Paul ne peut-il pas venir samedi ?",
+          "explanation": "Paul dit : « Ich muss arbeiten, von zehn bis achtzehn Uhr. » C’est Selin qui propose le cinéma ; Paul n’est pas malade.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Il est malade.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Il doit travailler.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Il va au cinéma.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Paul geht gern schwimmen.",
+          "explanation": "« Ich schwimme nicht so gern. Ich fahre lieber Rad. » Paul préfère le vélo à la natation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Que vont-ils faire dimanche ?",
+          "explanation": "Selin propose la piscine, mais Paul préfère le vélo : « Wir können mit dem Rad in den Park fahren! » Selin répond « Gute Idee! ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Aller au cinéma",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Aller à la piscine",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Faire du vélo",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Treffpunkt: am Sonntag um [[1]] Uhr vor dem [[2]]",
+          "explanation": "Paul propose « Um elf Uhr? Ich warte vor dem Bahnhof. » Ils se retrouvent à 11 h devant la gare.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "elf",
+                "11"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Bahnhof"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Selin bringt Kuchen mit.",
+          "explanation": "Selin dit : « Ich bringe Kuchen mit. » Mitbringen est séparable : la particule mit va à la fin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Que propose Selin en premier ?",
+          "explanation": "Au début de l’appel, elle demande : « Hast du am Samstag Zeit? Wir können zusammen ins Kino gehen. » La piscine vient plus tard, pour dimanche.",
+          "options": [
+            {
+              "id": "a",
+              "label": "D’aller au cinéma samedi",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "De faire du vélo samedi",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "D’aller nager dimanche",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-ecout-07-wochenende",
+          "caption": "Au téléphone",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:freizeit",
+          "gram:koennen-wollen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-ecout-08",
+      "kind": "exercise",
+      "title": "Annonces au supermarché",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Annonces au supermarché",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nVous faites vos courses au supermarché. Vous entendez deux annonces.\n\nMOTS UTILES\n• im Angebot : en promotion\n• die Kasse : la caisse\n• nur : seulement\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Combien coûte un kilo de bananes ?",
+          "explanation": "« ein Kilo nur ein Euro neunundzwanzig » : neun-und-zwanzig, neuf et vingt, donc 1,29 €. 2,90 € est le prix du fromage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "1,92 €",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "1,29 €",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "2,90 €",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Qu’est-ce qui coûte deux euros aujourd’hui ?",
+          "explanation": "« Ein Brot kostet heute nur zwei Euro. » L’annonce ne parle ni de pommes ni de gâteau.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Brot",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ein Kilo Äpfel",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Stück Kuchen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Zweihundert Gramm Käse kosten zwei Euro neunzig.",
+          "explanation": "« Auch der Käse ist im Angebot: zweihundert Gramm für zwei Euro neunzig. » 200 g de fromage coûtent 2,90 €.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Kasse [[1]] ist jetzt offen.",
+          "explanation": "La deuxième annonce dit : « Kasse drei ist jetzt offen. » On peut y payer aussi par carte.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "drei",
+                "3"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Heute ist der Markt bis zwanzig Uhr offen.",
+          "explanation": "« Unser Markt ist heute nur bis sechzehn Uhr offen » : aujourd’hui, le magasin ferme à 16 h, pas à 20 h.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Quel jour est-ce ?",
+          "explanation": "L’annonce dit : « Heute ist Samstag. » C’est pour cela que le magasin ferme plus tôt.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Freitag",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sonntag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Samstag",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-ecout-08-supermarkt",
+          "caption": "Annonces dans le magasin",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:essen",
+          "thema:montants"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-ecout-09",
+      "kind": "exercise",
+      "title": "Une invitation à un anniversaire",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Une invitation à un anniversaire",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nKai écoute un message vocal de son amie Marta.\n\nMOTS UTILES\n• der Geburtstag : l’anniversaire\n• ich werde dreißig : je vais avoir trente ans\n• einladen : inviter\n• der Salat : la salade\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Pourquoi Marta laisse-t-elle un message ?",
+          "explanation": "Marta dit : « Am Samstag … ist mein Geburtstag … Ich mache eine Party, und ich lade dich ein. » Le gâteau, elle l’a déjà ; ses parents viennent à la fête.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Pour demander un gâteau à Kai.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Pour inviter Kai à son anniversaire.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Pour inviter Kai chez ses parents.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Quel âge va-t-elle avoir ?",
+          "explanation": "« Ich werde dreißig! » : dreißig signifie 30, avec ß. Dreizehn serait 13 et vierzig 40.",
+          "options": [
+            {
+              "id": "a",
+              "label": "13 ans",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "40 ans",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "30 ans",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Party: am Samstag, [[1]]. Mai, um [[2]] Uhr",
+          "explanation": "« Am Samstag, den zwölften Mai » : le samedi 12 mai ; « Die Party beginnt um neunzehn Uhr » : à 19 h.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "12",
+                "zwölften",
+                "zwölf"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "19",
+                "neunzehn"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Kai bringt einen Kuchen mit.",
+          "explanation": "Marta demande une salade : « Kannst du bitte einen Salat mitbringen? Kuchen habe ich schon. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Qui vient aussi à la fête ?",
+          "explanation": "« meine Eltern, mein Bruder Leon und meine Schwester » : ses parents, son frère Leon et sa sœur. Elle ne parle pas de ses grands-parents (Großeltern).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ses parents, son frère et sa sœur",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ses parents et ses deux frères",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sa sœur et ses grands-parents",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Kais Freundin kann auch kommen.",
+          "explanation": "Marta dit : « Deine Freundin kann auch gern kommen! » Deine Freundin : l’amie (la compagne) de Kai.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-ecout-09-geburtstag",
+          "caption": "Message vocal de Marta",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Alles Gute zum Geburtstag!",
+          "media": "a1-x-ecout-09-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:familie",
+          "gram:possessivartikel"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-ecout-10",
+      "kind": "exercise",
+      "title": "Demander le chemin de la pharmacie",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Demander le chemin de la pharmacie",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nUn homme cherche une pharmacie. Il demande le chemin à une passante.\n\nMOTS UTILES\n• zu Fuß : à pied\n• die Ampel : le feu\n• die Ecke : le coin\n• gegenüber von : en face de\n• die Haltestelle : l’arrêt\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Que cherche l’homme ?",
+          "explanation": "Il demande : « Gibt es hier eine Apotheke? » La boulangerie sert seulement de repère, et il ira à la gare plus tard.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine Apotheke",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Eine Bäckerei",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Den Bahnhof",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Die Apotheke ist weit.",
+          "explanation": "La passante dit : « Das ist nicht weit … das sind nur fünf Minuten » à pied.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "order",
+          "prompt": "Remettez le chemin dans l’ordre.",
+          "answers": [
+            [
+              "Geradeaus bis zur Ampel.",
+              "An der Ampel links.",
+              "Die zweite Straße rechts.",
+              "Die Apotheke ist an der Ecke."
+            ]
+          ],
+          "explanation": "D’abord tout droit jusqu’au feu, puis à gauche au feu, ensuite la deuxième rue à droite (la Bergstraße), et la pharmacie est au coin. L’homme répète le chemin dans cet ordre."
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Où est exactement la pharmacie ?",
+          "explanation": "« Die Apotheke ist dort an der Ecke, gegenüber von der Bäckerei » : en face de la boulangerie, pas à côté (neben). Elle est dans la Bergstraße.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Neben der Bäckerei am Markt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Gegenüber von der Bäckerei",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "In der Schillerstraße",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Der Mann kann zu Fuß gehen.",
+          "explanation": "La passante dit : « Sie können zu Fuß gehen, das sind nur fünf Minuten. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Der Bus Nummer [[1]] fährt zum [[2]].",
+          "explanation": "« Der Bus Nummer acht fährt zum Bahnhof » : le bus 8 va à la gare. L’arrêt est devant la pharmacie.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "acht",
+                "8"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Bahnhof"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-ecout-10-weg",
+          "caption": "Dans la rue",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Wegweiser an einer Straßenecke",
+          "media": "a1-x-ecout-10-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:stadt",
+          "gram:imperatif-sie",
+          "gram:praepositionen-ort"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a1-x-ecout-11",
+      "kind": "exercise",
+      "title": "Dictée : se présenter, le cours, les nombres",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Dictée : se présenter, le cours, les nombres",
+        "description": "Écoutez et écrivez la phrase.\n\nSix phrases du début du niveau : se présenter, le cours d’allemand, les nombres. Écoutez chaque phrase autant de fois que nécessaire. Pensez aux majuscules des noms et à la ponctuation. Les nombres peuvent s’écrire en lettres ou en chiffres.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Wie heißen Sie und woher kommen Sie?"
+          ],
+          "voice": "sprecherin",
+          "explanation": "Deux questions avec Sie (politesse) : le verbe vient juste après le mot interrogatif. Heißen s’écrit avec ß après la diphtongue ei ; la phrase finit par un point d’interrogation.",
+          "showWordCount": true
+        },
+        {
+          "id": "q2",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Ich wohne jetzt in Hamburg und lerne Deutsch."
+          ],
+          "voice": "sprecher",
+          "explanation": "Wohne et lerne : terminaison -e avec ich. Deutsch prend une majuscule : c’est le nom de la langue.",
+          "showWordCount": true
+        },
+        {
+          "id": "q3",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Meine Telefonnummer ist null eins sieben drei.",
+            "Meine Telefonnummer ist 0173.",
+            "Meine Telefonnummer ist 0 1 7 3."
+          ],
+          "voice": "frau",
+          "explanation": "Meine : possessif féminin (die Telefonnummer). Les chiffres d’un numéro se dictent un par un ; « 0173 » est aussi accepté.",
+          "showWordCount": true
+        },
+        {
+          "id": "q4",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Der Kurs beginnt am Montag um neun Uhr.",
+            "Der Kurs beginnt am Montag um 9 Uhr."
+          ],
+          "voice": "sprecherin",
+          "explanation": "Am pour le jour (am Montag), um pour l’heure (um neun Uhr). Montag et Uhr sont des noms : majuscule.",
+          "showWordCount": true
+        },
+        {
+          "id": "q5",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Wir brauchen ein Heft und einen Kuli."
+          ],
+          "voice": "mann",
+          "explanation": "Das Heft est neutre : ein Heft. Der Kuli est masculin : à l’accusatif, ein devient einen.",
+          "showWordCount": true
+        },
+        {
+          "id": "q6",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Sprechen Sie bitte langsam, ich lerne noch Deutsch."
+          ],
+          "voice": "sprecher",
+          "explanation": "Sprechen Sie… : demande polie, le verbe en premier. Une virgule sépare les deux parties de la phrase.",
+          "showWordCount": true
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-ecout-11-q1",
+          "usage": "audio",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-ecout-11-q2",
+          "usage": "audio",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-ecout-11-q3",
+          "usage": "audio",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-ecout-11-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-ecout-11-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-ecout-11-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:hallo",
+          "thema:kurs",
+          "thema:zahlen"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-ecout-12",
+      "kind": "exercise",
+      "title": "Dictée : la journée, les loisirs, la ville",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Dictée : la journée, les loisirs, la ville",
+        "description": "Écoutez et écrivez la phrase.\n\nSix phrases de la vie de tous les jours : la journée, les rendez-vous, les courses et la ville. Écoutez chaque phrase autant de fois que nécessaire. Attention aux verbes séparables, aux majuscules des noms et aux trémas (ä, ö, ü).",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Ich stehe jeden Morgen um sechs Uhr auf.",
+            "Ich stehe jeden Morgen um 6 Uhr auf."
+          ],
+          "voice": "sprecherin",
+          "explanation": "Aufstehen est séparable : stehe en deuxième position, auf à la fin. Morgen (le matin) est un nom : majuscule.",
+          "showWordCount": true
+        },
+        {
+          "id": "q2",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Am Samstag möchte ich ins Kino gehen."
+          ],
+          "voice": "mann",
+          "explanation": "Am Samstag en tête : le verbe möchte reste en 2e position et le sujet ich passe après lui. L’infinitif gehen va à la fin.",
+          "showWordCount": true
+        },
+        {
+          "id": "q3",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Hast du am Sonntag Zeit für einen Kaffee?"
+          ],
+          "voice": "frau",
+          "explanation": "Question fermée : le verbe hast en premier. Zeit et Kaffee sont des noms ; der Kaffee devient einen Kaffee après für.",
+          "showWordCount": true
+        },
+        {
+          "id": "q4",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Ein Kilo Äpfel kostet zwei Euro.",
+            "Ein Kilo Äpfel kostet 2 Euro."
+          ],
+          "voice": "sprecher",
+          "explanation": "Äpfel : pluriel de der Apfel, avec Ä majuscule. Le verbe kostet s’accorde avec ein Kilo.",
+          "showWordCount": true
+        },
+        {
+          "id": "q5",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Gehen Sie hier geradeaus und dann links."
+          ],
+          "voice": "sprecherin",
+          "explanation": "Impératif de politesse : le verbe en premier, puis Sie. Geradeaus s’écrit en un seul mot.",
+          "showWordCount": true
+        },
+        {
+          "id": "q6",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Die Apotheke ist gegenüber vom Bahnhof."
+          ],
+          "voice": "mann",
+          "explanation": "Gegenüber vom = gegenüber von dem : en face de la gare. Apotheke s’écrit avec th, comme en français.",
+          "showWordCount": true
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-ecout-12-q1",
+          "usage": "audio",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-ecout-12-q2",
+          "usage": "audio",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-ecout-12-q3",
+          "usage": "audio",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-ecout-12-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-ecout-12-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-ecout-12-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:alltag",
+          "thema:freizeit",
+          "thema:stadt"
+        ],
+        "difficulty": 2
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "a1-x-ecout-01-kurs",
+      "kind": "audio",
+      "title": "Premier jour au cours · faire connaissance",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Guten Morgen und herzlich willkommen im Deutschkurs! Ich heiße Ulrike Albers. Der Kurs ist am Montag und am Mittwoch, von neun bis zwölf Uhr, hier in Raum vierzehn.",
+          "name": "Frau Albers"
+        },
+        {
+          "voice": "mann3",
+          "text": "Hallo, ich bin Samir. Und wie heißt du?",
+          "name": "Samir"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich heiße Elena. Freut mich!",
+          "name": "Elena"
+        },
+        {
+          "voice": "mann3",
+          "text": "Freut mich auch! Woher kommst du, Elena?",
+          "name": "Samir"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich komme aus Portugal, aus Porto. Und du?",
+          "name": "Elena"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ich komme aus Tunesien. Ich wohne jetzt hier in Mainz. Ich bin Student.",
+          "name": "Samir"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich wohne auch in Mainz. Ich arbeite in einem Hotel. Welche Sprachen sprichst du?",
+          "name": "Elena"
+        },
+        {
+          "voice": "mann3",
+          "text": "Arabisch, Französisch und ein bisschen Deutsch. Und du?",
+          "name": "Samir"
+        },
+        {
+          "voice": "frau2",
+          "text": "Portugiesisch, Englisch und jetzt auch ein bisschen Deutsch!",
+          "name": "Elena"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-02-bahnhof",
+      "kind": "audio",
+      "title": "Annonces à la gare et question au guichet",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Achtung an Gleis drei! Der Zug nach Leipzig fährt heute nicht von Gleis drei ab. Er fährt heute von Gleis sieben ab. Abfahrt: zehn Uhr zwanzig."
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecher",
+          "text": "Eine Information für Fahrgäste nach Halle. Der Regionalzug nach Halle kommt heute fünfzehn Minuten später. Neue Abfahrt: elf Uhr fünf, Gleis zwei."
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "frau2",
+          "text": "Entschuldigung, wann kommt der Zug in Halle an?",
+          "name": "Reisende"
+        },
+        {
+          "voice": "mann",
+          "text": "Um elf Uhr fünfzig. Sie müssen nicht umsteigen.",
+          "name": "Mitarbeiter"
+        },
+        {
+          "voice": "frau2",
+          "text": "Super, vielen Dank!",
+          "name": "Reisende"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-03-markt",
+      "kind": "audio",
+      "title": "Au marché · dialogue",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Guten Morgen! Was möchten Sie?",
+          "name": "Verkäufer"
+        },
+        {
+          "voice": "frau",
+          "text": "Guten Morgen! Ich möchte ein Kilo Tomaten, bitte.",
+          "name": "Kundin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Gern. Ein Kilo Tomaten kostet drei Euro.",
+          "name": "Verkäufer"
+        },
+        {
+          "voice": "frau",
+          "text": "Gut. Und ich brauche zwei Kilo Kartoffeln.",
+          "name": "Kundin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Tut mir leid, heute gibt es keine Kartoffeln. Aber die Äpfel sind sehr gut. Ein Kilo kostet nur zwei Euro fünfzig.",
+          "name": "Verkäufer"
+        },
+        {
+          "voice": "frau",
+          "text": "Schade. Dann nehme ich ein Kilo Äpfel. Und sechs Eier, bitte.",
+          "name": "Kundin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Sechs Eier, ein Euro achtzig. Möchten Sie noch etwas?",
+          "name": "Verkäufer"
+        },
+        {
+          "voice": "frau",
+          "text": "Nein, danke. Was macht das zusammen?",
+          "name": "Kundin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das macht sieben Euro dreißig.",
+          "name": "Verkäufer"
+        },
+        {
+          "voice": "frau",
+          "text": "Kann ich mit Karte bezahlen?",
+          "name": "Kundin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Nein, leider nur bar.",
+          "name": "Verkäufer"
+        },
+        {
+          "voice": "frau",
+          "text": "Kein Problem. Hier sind zehn Euro.",
+          "name": "Kundin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Und zwei Euro siebzig zurück. Danke schön und einen schönen Tag!",
+          "name": "Verkäufer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-04-praxis",
+      "kind": "audio",
+      "title": "Message vocal du cabinet médical",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Guten Tag, Herr Okafor, hier ist die Praxis Doktor Lindner. Sie haben am Donnerstag um zehn Uhr einen Termin. Leider ist Doktor Lindner am Donnerstag nicht da.",
+          "name": "Praxis"
+        },
+        {
+          "voice": "frau2",
+          "text": "Können Sie am Freitag kommen? Wir haben einen Termin um Viertel nach acht oder um halb drei. Bitte rufen Sie uns bis morgen an.",
+          "name": "Praxis"
+        },
+        {
+          "voice": "frau2",
+          "text": "Unsere Nummer ist null sechs eins, drei vier, fünf sechs, zwei null. Die Praxis ist von acht bis zwölf Uhr offen. Vielen Dank und auf Wiederhören!",
+          "name": "Praxis"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-05-sportverein",
+      "kind": "audio",
+      "title": "Inscription au club de sport · appel téléphonique",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Sportverein Blau-Weiß, guten Tag, Sie sprechen mit Jens Vogt.",
+          "name": "Herr Vogt"
+        },
+        {
+          "voice": "frau",
+          "text": "Guten Tag! Mein Name ist Nadia Haddad. Ich möchte einen Schwimmkurs machen.",
+          "name": "Frau Haddad"
+        },
+        {
+          "voice": "mann3",
+          "text": "Gern. Wie alt sind Sie, Frau Haddad?",
+          "name": "Herr Vogt"
+        },
+        {
+          "voice": "frau",
+          "text": "Ich bin vierunddreißig Jahre alt.",
+          "name": "Frau Haddad"
+        },
+        {
+          "voice": "mann3",
+          "text": "Dann passt der Kurs am Dienstag. Er beginnt um neunzehn Uhr.",
+          "name": "Herr Vogt"
+        },
+        {
+          "voice": "frau",
+          "text": "Das passt gut. Was kostet der Kurs?",
+          "name": "Frau Haddad"
+        },
+        {
+          "voice": "mann3",
+          "text": "Vierzig Euro im Monat. Wie ist Ihre Adresse?",
+          "name": "Herr Vogt"
+        },
+        {
+          "voice": "frau",
+          "text": "Gartenstraße achtzehn, in Bochum.",
+          "name": "Frau Haddad"
+        },
+        {
+          "voice": "mann3",
+          "text": "Und Ihre Handynummer?",
+          "name": "Herr Vogt"
+        },
+        {
+          "voice": "frau",
+          "text": "Null eins fünf zwei, sechs drei, neunzehn, achtundvierzig.",
+          "name": "Frau Haddad"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ich wiederhole: null eins fünf zwei, sechs drei, neunzehn, achtundvierzig.",
+          "name": "Herr Vogt"
+        },
+        {
+          "voice": "frau",
+          "text": "Ja, genau.",
+          "name": "Frau Haddad"
+        },
+        {
+          "voice": "mann3",
+          "text": "Vielen Dank. Bis Dienstag!",
+          "name": "Herr Vogt"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-06-mein-tag",
+      "kind": "audio",
+      "title": "Mein Tag · une conductrice de bus raconte sa journée",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Mein Tag. Heute spricht Lena Hoffmann über ihren Tag."
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich bin Busfahrerin in Freiburg. Mein Tag beginnt sehr früh. Ich stehe um halb fünf auf. Ich dusche und trinke einen Kaffee. Ich frühstücke nicht zu Hause.",
+          "name": "Lena Hoffmann"
+        },
+        {
+          "voice": "frau2",
+          "text": "Um Viertel nach fünf fahre ich mit dem Fahrrad zur Arbeit. Von sechs bis vierzehn Uhr fahre ich Bus, die Linie elf. Um zehn Uhr mache ich eine Pause und esse ein Brötchen mit Käse.",
+          "name": "Lena Hoffmann"
+        },
+        {
+          "voice": "frau2",
+          "text": "Am Nachmittag kaufe ich ein und hole meinen Sohn von der Schule ab. Abends kochen wir zusammen. Um neun Uhr gehe ich ins Bett. Dann bin ich sehr müde!",
+          "name": "Lena Hoffmann"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-07-wochenende",
+      "kind": "audio",
+      "title": "Projet pour le week-end · appel entre amis",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Hallo Paul, hier ist Selin. Hast du am Samstag Zeit? Wir können zusammen ins Kino gehen.",
+          "name": "Selin"
+        },
+        {
+          "voice": "mann",
+          "text": "Hallo Selin! Am Samstag kann ich leider nicht. Ich muss arbeiten, von zehn bis achtzehn Uhr.",
+          "name": "Paul"
+        },
+        {
+          "voice": "frau2",
+          "text": "Schade. Und am Sonntag?",
+          "name": "Selin"
+        },
+        {
+          "voice": "mann",
+          "text": "Am Sonntag habe ich Zeit.",
+          "name": "Paul"
+        },
+        {
+          "voice": "frau2",
+          "text": "Am Sonntag scheint die Sonne. Wollen wir ins Schwimmbad gehen?",
+          "name": "Selin"
+        },
+        {
+          "voice": "mann",
+          "text": "Ich schwimme nicht so gern. Ich fahre lieber Rad. Wir können mit dem Rad in den Park fahren!",
+          "name": "Paul"
+        },
+        {
+          "voice": "frau2",
+          "text": "Gute Idee! Um wie viel Uhr?",
+          "name": "Selin"
+        },
+        {
+          "voice": "mann",
+          "text": "Um elf Uhr? Ich warte vor dem Bahnhof.",
+          "name": "Paul"
+        },
+        {
+          "voice": "frau2",
+          "text": "Das passt. Ich bringe Kuchen mit. Bis Sonntag!",
+          "name": "Selin"
+        },
+        {
+          "voice": "mann",
+          "text": "Super, bis Sonntag!",
+          "name": "Paul"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-08-supermarkt",
+      "kind": "audio",
+      "title": "Annonces au supermarché",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Liebe Kundinnen und Kunden, herzlich willkommen in unserem Markt! Heute im Angebot: Bananen, ein Kilo nur ein Euro neunundzwanzig. Und frisches Brot von unserer Bäckerei: Ein Brot kostet heute nur zwei Euro. Auch der Käse ist im Angebot: zweihundert Gramm für zwei Euro neunzig."
+        },
+        {
+          "pause": 1.2
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Eine Information für unsere Kunden: Kasse drei ist jetzt offen. Dort können Sie auch mit Karte bezahlen. Und Achtung: Heute ist Samstag. Unser Markt ist heute nur bis sechzehn Uhr offen. Vielen Dank!"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-09-geburtstag",
+      "kind": "audio",
+      "title": "Message vocal · invitation à un anniversaire",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Hallo Kai, hier ist Marta! Am Samstag, den zwölften Mai, ist mein Geburtstag. Ich werde dreißig! Ich mache eine Party, und ich lade dich ein.",
+          "name": "Marta"
+        },
+        {
+          "voice": "frau3",
+          "text": "Die Party beginnt um neunzehn Uhr, bei mir zu Hause, in der Lindenstraße vier. Meine Familie kommt auch: meine Eltern, mein Bruder Leon und meine Schwester.",
+          "name": "Marta"
+        },
+        {
+          "voice": "frau3",
+          "text": "Kannst du bitte einen Salat mitbringen? Kuchen habe ich schon. Deine Freundin kann auch gern kommen! Kannst du mich bis Mittwoch anrufen? Bis bald!",
+          "name": "Marta"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-10-weg",
+      "kind": "audio",
+      "title": "Dans la rue · demander le chemin",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Entschuldigung, gibt es hier eine Apotheke?",
+          "name": "Mann"
+        },
+        {
+          "voice": "frau3",
+          "text": "Ja, in der Bergstraße gibt es eine Apotheke. Das ist nicht weit. Sie können zu Fuß gehen, das sind nur fünf Minuten.",
+          "name": "Frau"
+        },
+        {
+          "voice": "mann2",
+          "text": "Super! Und wie komme ich dahin?",
+          "name": "Mann"
+        },
+        {
+          "voice": "frau3",
+          "text": "Gehen Sie hier geradeaus bis zur Ampel. An der Ampel gehen Sie links. Dann nehmen Sie die zweite Straße rechts. Das ist die Bergstraße. Die Apotheke ist dort an der Ecke, gegenüber von der Bäckerei.",
+          "name": "Frau"
+        },
+        {
+          "voice": "mann2",
+          "text": "Also: geradeaus bis zur Ampel, dann links und die zweite Straße rechts.",
+          "name": "Mann"
+        },
+        {
+          "voice": "frau3",
+          "text": "Genau!",
+          "name": "Frau"
+        },
+        {
+          "voice": "mann2",
+          "text": "Und gibt es da auch eine Haltestelle? Ich muss später zum Bahnhof.",
+          "name": "Mann"
+        },
+        {
+          "voice": "frau3",
+          "text": "Ja, vor der Apotheke ist eine Haltestelle. Der Bus Nummer acht fährt zum Bahnhof.",
+          "name": "Frau"
+        },
+        {
+          "voice": "mann2",
+          "text": "Vielen Dank!",
+          "name": "Mann"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-01-foto",
+      "kind": "image",
+      "title": "Une salle de cours vide",
+      "alt": "Une salle de cours claire et vide : des tables blanches disposées en U, des chaises marron, un projecteur et un tableau d’affichage au mur.",
+      "photo": {
+        "file": "libre/commons/a1-seminarraum.jpg"
+      },
+      "credit": "Brücke-Osteuropa, Wikimedia Commons",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Seminarraum_Saxonia-Bildungsinstitut.JPG"
+    },
+    {
+      "key": "a1-x-ecout-04-foto",
+      "kind": "image",
+      "title": "Un stéthoscope",
+      "alt": "Un stéthoscope noir et argenté posé en boucle sur un fond gris clair.",
+      "photo": {
+        "file": "libre/commons/a1-stethoskop.jpg"
+      },
+      "credit": "Jacek Halicki, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Stetoskop.jpg"
+    },
+    {
+      "key": "a1-x-ecout-09-foto",
+      "kind": "image",
+      "title": "Un cadeau emballé",
+      "alt": "Un paquet cadeau emballé dans du papier kraft à étoiles bleues, avec une étiquette vierge et une ficelle rouge et blanche, sur une table en bois sombre.",
+      "photo": {
+        "file": "libre/commons/a1-geschenk.jpg"
+      },
+      "credit": "Annie Spratt (Unsplash), Wikimedia Commons",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brown_paper_gift_(Unsplash).jpg"
+    },
+    {
+      "key": "a1-x-ecout-10-foto",
+      "kind": "image",
+      "title": "Des panneaux indicateurs",
+      "alt": "Un poteau avec une plaque de rue « Tiberstraße » et des panneaux indicateurs blancs à flèches rouges pour cyclistes, devant un grand arbre.",
+      "photo": {
+        "file": "libre/commons/a1-wegweiser.jpg"
+      },
+      "credit": "Dietmar Rabich, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dülmen,_Wegweiser_Borkener_Straße-Tiberstraße_--_2012_--_3600.jpg"
+    },
+    {
+      "key": "a1-x-ecout-11-q1",
+      "kind": "audio",
+      "title": "Dictée q1 · Dictée : se présenter, le cours, les nombres",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Wie heißen Sie und woher kommen Sie?"
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-11-q2",
+      "kind": "audio",
+      "title": "Dictée q2 · Dictée : se présenter, le cours, les nombres",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ich wohne jetzt in Hamburg und lerne Deutsch."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-11-q3",
+      "kind": "audio",
+      "title": "Dictée q3 · Dictée : se présenter, le cours, les nombres",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Meine Telefonnummer ist null eins sieben drei."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-11-q4",
+      "kind": "audio",
+      "title": "Dictée q4 · Dictée : se présenter, le cours, les nombres",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Der Kurs beginnt am Montag um neun Uhr."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-11-q5",
+      "kind": "audio",
+      "title": "Dictée q5 · Dictée : se présenter, le cours, les nombres",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Wir brauchen ein Heft und einen Kuli."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-11-q6",
+      "kind": "audio",
+      "title": "Dictée q6 · Dictée : se présenter, le cours, les nombres",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Sprechen Sie bitte langsam, ich lerne noch Deutsch."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-12-q1",
+      "kind": "audio",
+      "title": "Dictée q1 · Dictée : la journée, les loisirs, la ville",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich stehe jeden Morgen um sechs Uhr auf."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-12-q2",
+      "kind": "audio",
+      "title": "Dictée q2 · Dictée : la journée, les loisirs, la ville",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Am Samstag möchte ich ins Kino gehen."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-12-q3",
+      "kind": "audio",
+      "title": "Dictée q3 · Dictée : la journée, les loisirs, la ville",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Hast du am Sonntag Zeit für einen Kaffee?"
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-12-q4",
+      "kind": "audio",
+      "title": "Dictée q4 · Dictée : la journée, les loisirs, la ville",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ein Kilo Äpfel kostet zwei Euro."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-12-q5",
+      "kind": "audio",
+      "title": "Dictée q5 · Dictée : la journée, les loisirs, la ville",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Gehen Sie hier geradeaus und dann links."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-ecout-12-q6",
+      "kind": "audio",
+      "title": "Dictée q6 · Dictée : la journée, les loisirs, la ville",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Die Apotheke ist gegenüber vom Bahnhof."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ]
+}

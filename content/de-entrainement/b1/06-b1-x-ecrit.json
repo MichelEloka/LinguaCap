@@ -1,0 +1,629 @@
+{
+  "id": "b1-x-ecrit",
+  "title": "Schreiben · Production écrite",
+  "objective": "Écrire au niveau B1 des courriels personnels et des contributions de forum de 80 à 120 mots, et de courts messages formels : raconter, remercier, s’excuser, donner son avis et l’argumenter, résilier un contrat.",
+  "prerequisites": [],
+  "audioProfile": "b1-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/b1/ecrit.mjs",
+  "practice": {
+    "skill": "ecrit"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b1-x-ecrit-01",
+      "kind": "mission",
+      "title": "Raconter son installation dans une nouvelle ville",
+      "estimatedMinutes": 25,
+      "lesson": {
+        "title": "Raconter son installation dans une nouvelle ville",
+        "description": "SITUATION\n[fr] La situation\nSie sind vor drei Monaten für eine neue Stelle nach Leipzig gezogen. Ihre frühere Kollegin Jana schreibt Ihnen und möchte wissen, wie es Ihnen geht. [fr] Vous avez déménagé à Leipzig il y a trois mois pour un nouveau poste. Votre ancienne collègue Jana vous écrit : elle veut savoir comment vous allez.\n\nDIE E-MAIL VON JANA\n[fr] Le courriel de Jana\nHallo! Wie geht es dir in Leipzig? Hast du dich schon gut eingelebt? Ich bin neugierig: Wie ist die neue Stelle, wie ist die Wohnung, und hast du schon Leute kennengelernt? Hier im Büro ist alles wie immer, wir vermissen dich! Liebe Grüße, Jana\n\nIHRE E-MAIL\n[fr] Votre courriel\n• Wie war der Umzug, und wie waren die ersten Wochen? [fr] Comment se sont passés le déménagement et les premières semaines ?\n• Was gefällt Ihnen in Leipzig, und was ist noch schwierig? [fr] Qu’est-ce qui vous plaît à Leipzig, et qu’est-ce qui est encore difficile ?\n• Haben Sie schon neue Kontakte? Wie haben Sie die Leute kennengelernt? [fr] Avez-vous de nouveaux contacts ? Comment avez-vous rencontré ces personnes ?\n• Laden Sie Jana ein und schlagen Sie einen Termin vor. [fr] Invitez Jana et proposez une date.\n\nREDEMITTEL\n[fr] Formules utiles\n• Liebe Jana, vielen Dank für deine Nachricht! Entschuldige, dass ich erst jetzt antworte.\n• Der Umzug war anstrengend, aber alles hat gut geklappt.\n• In den ersten Wochen kannte ich hier niemanden. Inzwischen …\n• Besonders gut gefällt mir …, nur … ist noch ein Problem.\n• Über meinen Sportverein habe ich schon ein paar nette Leute kennengelernt.\n• Hast du Lust, mich im Mai zu besuchen? Wie wäre es mit dem langen Wochenende?\n• Ich freue mich auf deine Antwort. Viele Grüße, …",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie Jana eine E-Mail (80 bis 120 Wörter). Erzählen Sie vom Umzug und von den ersten Wochen, sagen Sie, was Ihnen gefällt und was noch schwierig ist, erzählen Sie von neuen Kontakten und laden Sie Jana ein. [fr] Écrivez à Jana un courriel de 80 à 120 mots : le déménagement et les premières semaines, ce qui vous plaît et ce qui est difficile, vos nouveaux contacts, et une invitation.",
+          "maxChars": 1500,
+          "minWords": 80
+        },
+        "checklist": [
+          "Anrede, Einleitung und Grußformel [fr] Formule d’appel, introduction et formule finale",
+          "Alle vier Punkte sind behandelt. [fr] Les quatre points sont traités.",
+          "Präteritum (war, hatte, kannte) und Perfekt richtig gebildet [fr] Prétérit (war, hatte, kannte) et Perfekt bien formés",
+          "Konnektoren: zuerst, inzwischen, aber, deshalb [fr] Connecteurs : zuerst, inzwischen, aber, deshalb",
+          "Ein konkreter Vorschlag für einen Besuch [fr] Une proposition concrète de visite"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : déménagement et premières semaines, points positifs et difficultés, nouveaux contacts, invitation avec une date ; registre « du »",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:neuanfang",
+          "gram:praeteritum-perfekt"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b1-x-ecrit-02",
+      "kind": "mission",
+      "title": "Forum : les devoirs à la maison sont-ils utiles ?",
+      "estimatedMinutes": 25,
+      "lesson": {
+        "title": "Forum : les devoirs à la maison sont-ils utiles ?",
+        "description": "SITUATION\n[fr] La situation\nIm Forum einer Elternzeitschrift wird diskutiert: „Hausaufgaben – sinnvoll oder Zeitverschwendung?“ Sie lesen zwei Beiträge und schreiben dann Ihre Meinung. [fr] Sur le forum d’un magazine pour parents, on discute : « Les devoirs : utiles ou perte de temps ? » Vous lisez deux contributions, puis vous donnez votre avis.\n\nDIE BEITRÄGE\n[fr] Les contributions\nMartina_K: Unsere Tochter sitzt jeden Abend zwei Stunden an den Hausaufgaben. Für Sport oder Freunde bleibt kaum Zeit. Die Kinder sollten in der Schule üben, nicht zu Hause.\nPaul_1985: Ich finde Hausaufgaben wichtig. Die Kinder lernen, selbstständig zu arbeiten, und die Eltern sehen, was in der Schule passiert.\n\nIHR BEITRAG\n[fr] Votre contribution\n• Sagen Sie Ihre Meinung zum Thema. [fr] Donnez votre avis sur le sujet.\n• Reagieren Sie auf einen der beiden Beiträge. [fr] Réagissez à l’une des deux contributions.\n• Begründen Sie Ihre Meinung mit einem Beispiel aus Ihrer Erfahrung. [fr] Justifiez votre avis avec un exemple de votre expérience.\n• Machen Sie zum Schluss einen Vorschlag. [fr] Faites une proposition pour finir.\n\nREDEMITTEL\n[fr] Formules utiles\n• Ich bin der Meinung, dass … / Meiner Meinung nach …\n• Ich stimme Paul zu, denn … / Martina hat recht, wenn sie schreibt, dass …\n• Obwohl Hausaufgaben manchmal anstrengend sind, … / Hausaufgaben sind anstrengend. Trotzdem …\n• Als ich zur Schule gegangen bin, … / In meinem Heimatland …\n• Ich schlage vor, dass … / Es wäre besser, wenn …",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b1-x-ecrit-02-forum",
+          "caption": "Le forum du magazine",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie einen Beitrag für das Forum (80 bis 120 Wörter): Ihre Meinung, eine Reaktion auf einen Beitrag, ein Beispiel aus Ihrer Erfahrung und ein Vorschlag. [fr] Écrivez une contribution de 80 à 120 mots : votre avis, une réaction à une contribution, un exemple vécu et une proposition.",
+          "maxChars": 1500,
+          "minWords": 80
+        },
+        "checklist": [
+          "Meine Meinung steht am Anfang. [fr] Mon avis est donné dès le début.",
+          "Ich nenne Martina oder Paul und reagiere. [fr] Je cite Martina ou Paul et je réagis.",
+          "Ein Beispiel aus meiner Erfahrung [fr] Un exemple tiré de mon expérience",
+          "obwohl (Verb am Ende) und trotzdem (Verb direkt danach) [fr] obwohl (verbe à la fin) et trotzdem (verbe juste après)",
+          "Ein Vorschlag zum Schluss [fr] Une proposition pour finir"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : avis clair, réaction à une contribution, exemple vécu, proposition ; registre adapté au forum",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lernen",
+          "gram:obwohl-trotzdem"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-ecrit-03",
+      "kind": "mission",
+      "title": "Annuler sa participation à un séminaire",
+      "estimatedMinutes": 20,
+      "lesson": {
+        "title": "Annuler sa participation à un séminaire",
+        "description": "SITUATION\n[fr] La situation\nSie haben sich für das Wochenendseminar „Zeitmanagement im Beruf“ am 14. und 15. November angemeldet. Leider können Sie nicht teilnehmen. Sie schreiben an die Organisatorin, Frau Richter. [fr] Vous êtes inscrit(e) au séminaire de week-end « Gérer son temps au travail » des 14 et 15 novembre. Vous ne pouvez malheureusement pas y participer. Vous écrivez à l’organisatrice, Mme Richter.\n\nDIE ANMELDEBESTÄTIGUNG\n[fr] La confirmation d’inscription\nSeminar „Zeitmanagement im Beruf“ · 14. und 15. November, 9 bis 16 Uhr\nTeilnahmegebühr: 180 Euro (bezahlt) · nächster Termin: 23. und 24. Januar\nBei einer Absage bis eine Woche vorher: Erstattung oder Umbuchung möglich.\n\nIHRE NACHRICHT\n[fr] Votre message\n• Entschuldigen Sie sich und nennen Sie den Grund. [fr] Excusez-vous et donnez la raison.\n• Fragen Sie, ob Sie im Januar teilnehmen können. [fr] Demandez si vous pouvez participer en janvier.\n• Fragen Sie sonst nach der Erstattung der Gebühr. [fr] Sinon, demandez le remboursement des frais.\n\nREDEMITTEL\n[fr] Formules utiles\n• Sehr geehrte Frau Richter,\n• leider muss ich meine Teilnahme am Seminar „Zeitmanagement im Beruf“ absagen, weil …\n• Es tut mir sehr leid, aber …\n• Wäre es möglich, am Termin im Januar teilzunehmen?\n• Falls das nicht geht, könnten Sie mir die Gebühr bitte zurücküberweisen?\n• Vielen Dank für Ihr Verständnis. Mit freundlichen Grüßen",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b1-x-ecrit-03-bestaetigung",
+          "caption": "La confirmation d’inscription",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie Frau Richter eine kurze Nachricht (60 bis 80 Wörter). Entschuldigen Sie sich höflich, nennen Sie den Grund und fragen Sie nach einer Lösung. [fr] Écrivez à Mme Richter un court message de 60 à 80 mots : excusez-vous poliment, donnez la raison et demandez une solution.",
+          "maxChars": 1000,
+          "minWords": 60
+        },
+        "checklist": [
+          "Formelle Anrede und Grußformel [fr] Formules d’appel et finale formelles",
+          "Entschuldigung und Grund (weil …) [fr] Excuse et raison (weil …)",
+          "Höfliche Bitte: Wäre es möglich …? Könnten Sie …? [fr] Demande polie : Wäre es möglich … ? Könnten Sie … ?",
+          "Immer „Sie“ und „Ihr“ [fr] Toujours « Sie » et « Ihr »"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : excuse, raison, demande de participation en janvier, sinon de remboursement ; registre formel (Sie)",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "gram:konjunktiv2-hoeflichkeit"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b1-x-ecrit-04",
+      "kind": "mission",
+      "title": "Remercier ses hôtes et raconter le retour",
+      "estimatedMinutes": 25,
+      "lesson": {
+        "title": "Remercier ses hôtes et raconter le retour",
+        "description": "SITUATION\n[fr] La situation\nSie haben eine Woche bei Ihren Freunden Lisa und Ben in Hamburg verbracht. Die Rückfahrt mit dem Zug war chaotisch. Jetzt sind Sie wieder zu Hause und schreiben den beiden eine E-Mail. [fr] Vous avez passé une semaine chez vos amis Lisa et Ben à Hambourg. Le retour en train a été chaotique. De retour chez vous, vous leur écrivez.\n\nIHRE E-MAIL\n[fr] Votre courriel\n• Bedanken Sie sich für die Woche. [fr] Remerciez-les pour la semaine.\n• Was hat Ihnen am besten gefallen? [fr] Qu’est-ce qui vous a le plus plu ?\n• Erzählen Sie von der Rückfahrt: Was ist passiert? [fr] Racontez le retour : que s’est-il passé ?\n• Laden Sie die beiden zu sich ein. [fr] Invitez-les chez vous.\n\nREDEMITTEL\n[fr] Formules utiles\n• Liebe Lisa, lieber Ben, ich möchte mich noch einmal herzlich für die schöne Woche bedanken.\n• Am besten hat mir der Ausflug an die Ostsee gefallen.\n• Die Rückfahrt war ein echtes Abenteuer: Nachdem der Zug eine Stunde auf der Strecke gestanden hatte, mussten wir in Hannover umsteigen.\n• Als ich endlich zu Hause ankam, war es schon nach Mitternacht.\n• Wann habt ihr Zeit, mich zu besuchen? Im Sommer ist es hier am schönsten.\n• Ganz liebe Grüße und bis bald, …",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie Lisa und Ben eine E-Mail (80 bis 120 Wörter). Bedanken Sie sich, sagen Sie, was Ihnen am besten gefallen hat, erzählen Sie von der Rückfahrt und laden Sie die beiden ein. [fr] Écrivez à Lisa et Ben un courriel de 80 à 120 mots : remerciements, ce qui vous a le plus plu, le récit du retour et une invitation.",
+          "maxChars": 1500,
+          "minWords": 80
+        },
+        "checklist": [
+          "Anrede an beide und Grußformel [fr] Formule d’appel pour les deux et formule finale",
+          "Dank und ein konkretes Erlebnis [fr] Remerciements et un souvenir précis",
+          "nachdem mit Plusquamperfekt für die Reihenfolge [fr] nachdem et plus-que-parfait pour l’ordre des faits",
+          "Eine Einladung mit Zeitangabe [fr] Une invitation avec une période"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : remerciements, ce qui a le plus plu, récit du retour, invitation ; registre « ihr »",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:unterwegs",
+          "gram:plusquamperfekt-nachdem"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-ecrit-05",
+      "kind": "mission",
+      "title": "Forum : une journée végétarienne à la cantine ?",
+      "estimatedMinutes": 25,
+      "lesson": {
+        "title": "Forum : une journée végétarienne à la cantine ?",
+        "description": "SITUATION\n[fr] La situation\nDie Kantine Ihrer Firma will einmal pro Woche einen „Veggie-Tag“ einführen: Dann gibt es nur vegetarische Gerichte. Im Forum der Firma wird heftig diskutiert. Sie schreiben auch einen Beitrag. [fr] La cantine de votre entreprise veut instaurer une « journée végétarienne » par semaine. Sur le forum de l’entreprise, la discussion est vive. Vous écrivez vous aussi une contribution.\n\nDIE BEITRÄGE\n[fr] Les contributions\nHolger_M: Ich arbeite acht Stunden in der Werkstatt. Da brauche ich mittags ein richtiges Essen mit Fleisch. Jeder soll selbst entscheiden!\nAylin_S: Endlich! Weniger Fleisch ist gut für das Klima und für die Gesundheit. Und das Gemüse kommt sogar aus der Region.\n\nIHR BEITRAG\n[fr] Votre contribution\n• Sagen Sie Ihre Meinung zum Veggie-Tag. [fr] Donnez votre avis sur la journée végétarienne.\n• Nennen Sie ein Argument dafür und ein Argument dagegen. [fr] Citez un argument pour et un argument contre.\n• Reagieren Sie auf Holger oder Aylin. [fr] Réagissez à Holger ou à Aylin.\n• Machen Sie einen Kompromissvorschlag. [fr] Proposez un compromis.\n\nREDEMITTEL\n[fr] Formules utiles\n• Ich finde die Idee gut / nicht so gut, weil …\n• Einerseits …, andererseits …\n• Holger, ich verstehe dich, aber … / Aylin hat recht: …\n• Wenn die Gerichte gut schmecken, merken viele gar nicht, dass das Fleisch fehlt.\n• Falls nicht alle einverstanden sind, könnte man …\n• Mein Vorschlag wäre: …",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b1-x-ecrit-05-forum",
+          "caption": "Le forum de l’entreprise",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie einen Beitrag für das Forum (80 bis 120 Wörter): Ihre Meinung, ein Argument dafür und eines dagegen, eine Reaktion auf einen Beitrag und ein Kompromissvorschlag. [fr] Écrivez une contribution de 80 à 120 mots : votre avis, un argument pour et un contre, une réaction à une contribution et un compromis.",
+          "maxChars": 1500,
+          "minWords": 80
+        },
+        "checklist": [
+          "Meine Meinung ist klar. [fr] Mon avis est clair.",
+          "Ein Argument dafür, ein Argument dagegen [fr] Un argument pour, un argument contre",
+          "Ich reagiere auf Holger oder Aylin. [fr] Je réagis à Holger ou à Aylin.",
+          "Bedingung mit wenn oder falls, Verb am Ende [fr] Condition avec wenn ou falls, verbe à la fin",
+          "Ein Kompromiss zum Schluss [fr] Un compromis pour conclure"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : avis, un argument pour et un contre, réaction à une contribution, compromis ; ton respectueux",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt",
+          "gram:wenn-falls"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b1-x-ecrit-06",
+      "kind": "mission",
+      "title": "Féliciter une amie et s’excuser de ne pas venir",
+      "estimatedMinutes": 25,
+      "lesson": {
+        "title": "Féliciter une amie et s’excuser de ne pas venir",
+        "description": "SITUATION\n[fr] La situation\nIhre Freundin Carla heiratet am 6. Juni und hat Sie zur Hochzeit eingeladen. An diesem Tag haben Sie aber Ihre Abschlussprüfung. Sie schreiben Carla eine E-Mail. [fr] Votre amie Carla se marie le 6 juin et vous a invité(e). Mais ce jour-là, vous passez votre examen final. Vous lui écrivez un courriel.\n\nIHRE E-MAIL\n[fr] Votre courriel\n• Gratulieren Sie Carla und bedanken Sie sich für die Einladung. [fr] Félicitez Carla et remerciez-la pour l’invitation.\n• Erklären Sie, warum Sie nicht kommen können. [fr] Expliquez pourquoi vous ne pouvez pas venir.\n• Schlagen Sie vor, wie Sie trotzdem dabei sein können. [fr] Proposez une façon d’être présent(e) malgré tout.\n• Schlagen Sie ein Treffen nach der Hochzeit vor. [fr] Proposez une rencontre après le mariage.\n\nREDEMITTEL\n[fr] Formules utiles\n• Liebe Carla, herzlichen Glückwunsch! Ich freue mich so für euch beide.\n• Vielen Dank für die schöne Einladung.\n• Leider kann ich nicht kommen, weil ich genau an diesem Tag meine Abschlussprüfung habe.\n• Wenn die Prüfung an einem anderen Tag wäre, würde ich natürlich sofort kommen.\n• Ich könnte euch eine Videobotschaft schicken, die ihr auf dem Fest zeigen könnt.\n• Wie wäre es, wenn wir uns nach eurer Hochzeitsreise treffen?\n• Alles Liebe, …",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie Carla eine E-Mail (80 bis 120 Wörter). Gratulieren Sie, erklären Sie, warum Sie nicht kommen können, machen Sie einen Vorschlag für den Hochzeitstag und schlagen Sie ein Treffen vor. [fr] Écrivez à Carla un courriel de 80 à 120 mots : félicitations, raison de votre absence, une idée pour le jour du mariage et une proposition de rencontre.",
+          "maxChars": 1500,
+          "minWords": 80
+        },
+        "checklist": [
+          "Glückwunsch und Dank am Anfang [fr] Félicitations et remerciements au début",
+          "Ein klarer Grund für meine Absage [fr] Une raison claire à mon refus",
+          "Konjunktiv II: wäre, würde, könnte [fr] Subjonctif II : wäre, würde, könnte",
+          "Ein Vorschlag für den Tag und ein Treffen danach [fr] Une idée pour le jour J et une rencontre après"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : félicitations et remerciements, raison de l’absence, idée pour le jour du mariage, rencontre proposée ; registre « du »",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen",
+          "gram:konjunktiv2-irreal"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-ecrit-07",
+      "kind": "mission",
+      "title": "Résilier un abonnement de salle de sport",
+      "estimatedMinutes": 20,
+      "lesson": {
+        "title": "Résilier un abonnement de salle de sport",
+        "description": "SITUATION\n[fr] La situation\nSie ziehen Ende März aus beruflichen Gründen nach Bremen. Sie haben einen Vertrag mit dem Fitnessstudio „Aktiv“ in Ihrer Stadt (Mitgliedsnummer 20417). [fr] Fin mars, vous déménagez à Brême pour votre travail. Vous avez un contrat avec la salle de sport « Aktiv » de votre ville (numéro de membre 20417).\n\nAUS DEM VERTRAG\n[fr] Extrait du contrat\n§ 6 Kündigung: Die Mitgliedschaft kann mit einer Frist von drei Monaten gekündigt werden. Bei einem Umzug in eine andere Stadt ist eine Kündigung zum Monatsende möglich. Bitte legen Sie eine Meldebescheinigung bei.\n\nIHRE NACHRICHT\n[fr] Votre message\n• Nennen Sie Ihre Mitgliedsnummer und kündigen Sie zum 31. März. [fr] Donnez votre numéro de membre et résiliez au 31 mars.\n• Begründen Sie die Kündigung. [fr] Justifiez la résiliation.\n• Sagen Sie, welches Dokument Sie mitschicken. [fr] Dites quel document vous joignez.\n• Bitten Sie um eine schriftliche Bestätigung. [fr] Demandez une confirmation écrite.\n\nREDEMITTEL\n[fr] Formules utiles\n• Sehr geehrte Damen und Herren,\n• hiermit kündige ich meine Mitgliedschaft (Mitgliedsnummer 20417) zum 31. März.\n• Wegen meines Umzugs nach Bremen kann ich das Studio leider nicht mehr nutzen.\n• Laut § 6 Ihres Vertrags ist in diesem Fall eine Kündigung zum Monatsende möglich.\n• Eine Kopie meiner Meldebescheinigung finden Sie im Anhang.\n• Ich bitte Sie, mir die Kündigung schriftlich zu bestätigen.\n• Mit freundlichen Grüßen",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie dem Fitnessstudio eine Nachricht (60 bis 80 Wörter). Kündigen Sie Ihren Vertrag, nennen Sie den Grund und das Dokument im Anhang und bitten Sie um eine Bestätigung. [fr] Écrivez à la salle de sport un message de 60 à 80 mots : résiliez votre contrat, donnez la raison et le document joint, et demandez une confirmation.",
+          "maxChars": 1000,
+          "minWords": 60
+        },
+        "checklist": [
+          "Betreff oder klare erste Zeile: Kündigung [fr] Objet ou première ligne claire : résiliation",
+          "Mitgliedsnummer und Datum [fr] Numéro de membre et date",
+          "Grund mit wegen und Genitiv: wegen meines Umzugs [fr] Raison avec wegen et le génitif : wegen meines Umzugs",
+          "Bitte um Bestätigung und formelle Grußformel [fr] Demande de confirmation et formule finale formelle"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : résiliation datée, numéro de membre, raison, document joint, demande de confirmation ; registre formel",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:konsum",
+          "gram:genitiv-praepositionen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-ecrit-08",
+      "kind": "mission",
+      "title": "Forum : une année de service obligatoire pour les jeunes ?",
+      "estimatedMinutes": 25,
+      "lesson": {
+        "title": "Forum : une année de service obligatoire pour les jeunes ?",
+        "description": "SITUATION\n[fr] La situation\nEin Nachrichtenportal fragt seine Leserinnen und Leser: „Sollen alle jungen Menschen nach der Schule ein Jahr lang einen sozialen Dienst machen, zum Beispiel im Krankenhaus, im Altenheim oder im Naturschutz?“ Sie schreiben einen Beitrag. [fr] Un site d’information demande à ses lecteurs : « Tous les jeunes doivent-ils faire, après l’école, une année de service social, par exemple à l’hôpital, en maison de retraite ou dans la protection de la nature ? » Vous écrivez une contribution.\n\nDIE BEITRÄGE\n[fr] Les contributions\nJonas_17: Ich will nach dem Abitur sofort studieren. Ein Pflichtjahr kostet mich ein ganzes Jahr!\nRenate_W: Mein Sohn hat freiwillig ein Jahr in einem Altenheim gearbeitet. Danach wusste er genau, was er beruflich machen will.\n\nIHR BEITRAG\n[fr] Votre contribution\n• Sagen Sie, was Sie von einem Pflichtjahr halten. [fr] Dites ce que vous pensez d’une année obligatoire.\n• Nennen Sie Vor- und Nachteile. [fr] Citez des avantages et des inconvénients.\n• Erzählen Sie, wie es in Ihrem Heimatland ist. [fr] Racontez comment cela se passe dans votre pays d’origine.\n• Reagieren Sie auf Jonas oder Renate. [fr] Réagissez à Jonas ou à Renate.\n\nREDEMITTEL\n[fr] Formules utiles\n• Ich halte ein Pflichtjahr für eine gute Idee, weil …\n• Es ist wichtig, schon jung Verantwortung zu übernehmen.\n• Ein Vorteil ist, dass … Ein Nachteil ist allerdings, dass …\n• In meinem Heimatland gibt es …\n• Jonas, ich kann dich verstehen, aber …\n• Statt alle zu verpflichten, könnte man …",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b1-x-ecrit-08-forum",
+          "caption": "Le forum du site d’information",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie einen Beitrag für das Forum (80 bis 120 Wörter): Ihre Meinung, Vor- und Nachteile, die Situation in Ihrem Heimatland und eine Reaktion auf einen Beitrag. [fr] Écrivez une contribution de 80 à 120 mots : votre avis, des avantages et des inconvénients, la situation dans votre pays et une réaction à une contribution.",
+          "maxChars": 1500,
+          "minWords": 80
+        },
+        "checklist": [
+          "Meine Meinung mit einer Begründung [fr] Mon avis avec une justification",
+          "Mindestens ein Vorteil und ein Nachteil [fr] Au moins un avantage et un inconvénient",
+          "Die Situation in meinem Heimatland [fr] La situation dans mon pays d’origine",
+          "Infinitiv mit zu: Es ist wichtig, … zu … [fr] Infinitif avec zu : Es ist wichtig, … zu …",
+          "Eine Reaktion auf Jonas oder Renate [fr] Une réaction à Jonas ou à Renate"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : avis justifié, avantages et inconvénients, situation dans votre pays, réaction à une contribution",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft",
+          "gram:zu-infinitiv"
+        ],
+        "difficulty": 3
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "b1-x-ecrit-02-forum",
+      "kind": "image",
+      "title": "Forum : les devoirs à la maison",
+      "alt": "Un forum de magazine pour parents : Martina trouve que les devoirs prennent trop de temps à sa fille ; Paul pense qu’ils apprennent aux enfants à travailler seuls.",
+      "image": {
+        "layout": "forum",
+        "title": "Hausaufgaben – sinnvoll oder Zeitverschwendung?",
+        "subtitle": "Forum · Elternzeitschrift",
+        "posts": [
+          {
+            "author": "Martina_K",
+            "date": "gestern, 21:14",
+            "text": "Unsere Tochter sitzt jeden Abend zwei Stunden an den Hausaufgaben. Für Sport oder Freunde bleibt kaum Zeit. Die Kinder sollten in der Schule üben, nicht zu Hause."
+          },
+          {
+            "author": "Paul_1985",
+            "date": "heute, 07:42",
+            "text": "Ich finde Hausaufgaben wichtig. Die Kinder lernen, selbstständig zu arbeiten, und die Eltern sehen, was in der Schule passiert."
+          }
+        ]
+      }
+    },
+    {
+      "key": "b1-x-ecrit-03-bestaetigung",
+      "kind": "image",
+      "title": "Confirmation d’inscription au séminaire",
+      "alt": "Une confirmation d’inscription : séminaire « Gérer son temps au travail » les 14 et 15 novembre, 180 euros payés, prochaine session les 23 et 24 janvier, remboursement ou report possible.",
+      "image": {
+        "layout": "document",
+        "title": "Anmeldebestätigung",
+        "subtitle": "Seminar „Zeitmanagement im Beruf“",
+        "icon": "calendar-check",
+        "rows": [
+          [
+            "Termin",
+            "14. und 15. November, 9–16 Uhr"
+          ],
+          [
+            "Teilnahmegebühr",
+            "180 Euro (bezahlt)"
+          ],
+          [
+            "Nächster Termin",
+            "23. und 24. Januar"
+          ]
+        ],
+        "lines": [
+          {
+            "text": "Bei einer Absage bis eine Woche vorher: Erstattung oder Umbuchung möglich.",
+            "icon": "info"
+          }
+        ],
+        "footer": "Ihre Ansprechpartnerin: Frau Richter"
+      }
+    },
+    {
+      "key": "b1-x-ecrit-05-forum",
+      "kind": "image",
+      "title": "Forum : la journée végétarienne",
+      "alt": "Le forum d’une entreprise : Holger veut de la viande à midi et laisser chacun choisir ; Aylin trouve qu’une journée sans viande est bonne pour le climat et la santé.",
+      "image": {
+        "layout": "forum",
+        "title": "Veggie-Tag in der Kantine?",
+        "subtitle": "Forum für alle Mitarbeitenden",
+        "posts": [
+          {
+            "author": "Holger_M",
+            "date": "Montag, 12:05",
+            "text": "Ich arbeite acht Stunden in der Werkstatt. Da brauche ich mittags ein richtiges Essen mit Fleisch. Jeder soll selbst entscheiden!"
+          },
+          {
+            "author": "Aylin_S",
+            "date": "Montag, 12:31",
+            "text": "Endlich! Weniger Fleisch ist gut für das Klima und für die Gesundheit. Und das Gemüse kommt sogar aus der Region."
+          }
+        ]
+      }
+    },
+    {
+      "key": "b1-x-ecrit-08-forum",
+      "kind": "image",
+      "title": "Forum : une année de service obligatoire",
+      "alt": "Le forum d’un site d’information : Jonas, 17 ans, refuse de perdre une année ; Renate raconte que l’année volontaire de son fils l’a aidé à choisir son métier.",
+      "image": {
+        "layout": "forum",
+        "title": "Ein Pflichtjahr für alle jungen Menschen?",
+        "subtitle": "Leserforum",
+        "posts": [
+          {
+            "author": "Jonas_17",
+            "date": "heute, 16:20",
+            "text": "Ich will nach dem Abitur sofort studieren. Ein Pflichtjahr kostet mich ein ganzes Jahr!"
+          },
+          {
+            "author": "Renate_W",
+            "date": "heute, 17:03",
+            "text": "Mein Sohn hat freiwillig ein Jahr in einem Altenheim gearbeitet. Danach wusste er genau, was er beruflich machen will."
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,3124 @@
+{
+  "id": "a2-x-ecout",
+  "title": "Hören · Compréhension orale",
+  "objective": "Comprendre des annonces, des messages, des dialogues du quotidien et du travail et de courtes émissions de radio (30 à 90 secondes) : informations essentielles, détails chiffrés, opinions et raisons, ordre des événements ; écrire sous la dictée des phrases du niveau A2 (Perfekt, subordonnées, comparatifs).",
+  "prerequisites": [],
+  "audioProfile": "a2-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/a2/ecout.mjs",
+  "practice": {
+    "skill": "ecoute"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "a2-x-ecout-01",
+      "kind": "exercise",
+      "title": "Retard dans le train : les correspondances",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Retard dans le train : les correspondances",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nVous êtes dans un train qui arrive bientôt à Wurtzbourg. La contrôleuse fait une annonce, puis deux voyageurs parlent.\n\nMOTS UTILES\n• die Verspätung : le retard\n• die Störung : la panne, l’incident\n• der Anschlusszug : la correspondance\n• gelten : être valable\n• zum Glück : heureusement\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum hat der Zug Verspätung?",
+          "explanation": "La contrôleuse dit : « Wegen einer Störung an der Strecke haben wir leider fünfundzwanzig Minuten Verspätung. » Elle ne parle ni de météo ni de voyageur malade.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es gibt eine Störung an der Strecke.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Das Wetter ist heute sehr schlecht.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Fahrgast ist plötzlich krank.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie viele Minuten Verspätung hat der Zug?",
+          "explanation": "« fünfundzwanzig Minuten Verspätung » : fünf-und-zwanzig, cinq et vingt, donc 25 minutes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "15 Minuten",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "35 Minuten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "25 Minuten",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Nach Frankfurt: nächster Zug um 14.[[1]] Uhr, Gleis [[2]]",
+          "explanation": "« den nächsten Zug um vierzehn Uhr achtunddreißig von Gleis zwei » : 14 h 38, voie 2. Le train pour Bamberg part de la voie 5.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "38",
+                "achtunddreißig"
+              ],
+              "size": 15,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "2",
+                "zwei"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Der Zug nach Bamberg wartet heute.",
+          "explanation": "L’annonce dit : « Der Regionalexpress nach Bamberg wartet heute. » Le voyageur se réjouit : « Mein Zug wartet heute. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Die Frau muss eine neue Fahrkarte kaufen.",
+          "explanation": "« Ihre Fahrkarte gilt auch für diesen Zug » ; le voyageur le répète : « Sie brauchen keine neue Fahrkarte. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was macht die Frau jetzt?",
+          "explanation": "« Dann rufe ich gleich meine Schwester an. » Sa sœur l’attend à Francfort ; c’est l’homme qui va à Bamberg.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie fragt am Schalter nach.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie ruft ihre Schwester an.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie fährt nach Bamberg.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-ecout-01-zug",
+          "caption": "Dans le train",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Unterwegs mit dem Zug",
+          "media": "a2-x-ecout-01-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "gram:destinations-nach-in-an"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a2-x-ecout-02",
+      "kind": "exercise",
+      "title": "Chez la médecin",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Chez la médecin",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nMonsieur Brandt est malade. Il explique ses symptômes à la médecin, qui lui donne des conseils.\n\nMOTS UTILES\n• Was fehlt Ihnen? : qu’est-ce qui ne va pas ?\n• die Erkältung : le rhume\n• krankschreiben : donner un arrêt de travail\n• Fieber messen : prendre sa température\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Seit wann hat Herr Brandt Halsschmerzen?",
+          "explanation": "« Ich habe seit drei Tagen starke Halsschmerzen. » La fièvre, elle, est arrivée cette nuit (heute Nacht).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Seit gestern",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Seit drei Tagen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Seit einer Woche",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was hat Herr Brandt?",
+          "explanation": "La médecin dit : « Das ist eine starke Erkältung, aber keine Grippe. » Aber marque ici la correction : pas une grippe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine Grippe",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Eine Allergie",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Eine starke Erkältung",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Die Tabletten: [[1]] am Tag, immer nach dem [[2]]",
+          "explanation": "« Nehmen Sie die Tabletten dreimal am Tag, immer nach dem Essen » : trois fois par jour, après le repas. Zweimal (deux fois) concerne la température.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "dreimal",
+                "3-mal",
+                "3 mal",
+                "drei Mal"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Essen"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Herr Brandt darf diese Woche Sport machen.",
+          "explanation": "« Sie dürfen diese Woche keinen Sport machen » : nicht dürfen / kein … dürfen exprime une interdiction.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Herr Brandt soll viel Tee trinken.",
+          "explanation": "« Sie sollen bis Freitag im Bett bleiben und viel trinken, am besten Tee mit Honig. » Sollen transmet le conseil de la médecin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wann soll Herr Brandt sofort anrufen?",
+          "explanation": "« Bei über neununddreißig Grad rufen Sie bitte sofort an. » Lundi, il doit revenir pour un contrôle, sans appeler avant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bei Fieber über 39 Grad",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Am Montag vor der Kontrolle",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nach der Prüfung nächste Woche",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-ecout-02-arzt",
+          "caption": "Dans le cabinet médical",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:modaux-muessen-sollen-duerfen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-ecout-03",
+      "kind": "exercise",
+      "title": "Visite d’un appartement",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Visite d’un appartement",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nMonsieur et Madame Demir visitent un appartement. La propriétaire, Madame Lorenz, leur montre les pièces.\n\nMOTS UTILES\n• der Stock : l’étage\n• der Aufzug : l’ascenseur\n• der Quadratmeter : le mètre carré\n• die Miete warm : le loyer charges comprises\n• das Haustier : l’animal domestique\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wo liegt die Wohnung?",
+          "explanation": "Madame Lorenz dit : « Die Wohnung liegt im dritten Stock, leider ohne Aufzug. » Monsieur Demir répond que ce n’est pas un problème.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Im dritten Stock, ohne Aufzug",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Im ersten Stock, mit Aufzug",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Im Erdgeschoss, mit Garten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Größe: [[1]] Quadratmeter · Miete: [[2]] Euro warm",
+          "explanation": "« zusammen fünfundsiebzig Quadratmeter » : 75 m² ; « Die Miete ist neunhundertzwanzig Euro warm » : 920 €, charges comprises.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "75",
+                "fünfundsiebzig"
+              ],
+              "size": 15,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "920",
+                "neunhundertzwanzig"
+              ],
+              "size": 19,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wo steht die Waschmaschine?",
+          "explanation": "« Die Waschmaschine steht im Keller » : stehen + im (in dem), datif, pour dire où se trouve un objet. Dans la cuisine, ce sont la cuisinière et le réfrigérateur.",
+          "options": [
+            {
+              "id": "a",
+              "label": "In der Küche",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Im Bad",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Im Keller",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Hinter dem Haus gibt es einen Spielplatz.",
+          "explanation": "À la question sur l’aire de jeux, Madame Lorenz répond : « Ja, direkt hinter dem Haus. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "match",
+          "prompt": "Qui dit quoi ? Associez chaque phrase à la bonne personne.",
+          "explanation": "Madame Demir admire le salon et pose les questions sur la cuisine et l’aire de jeux ; Monsieur Demir demande la taille et le prix ; Madame Lorenz, la propriétaire, donne les règles.",
+          "pairs": [
+            {
+              "left": "Oh, wie schön hell!",
+              "right": "Frau Demir"
+            },
+            {
+              "left": "Wie groß ist die Wohnung?",
+              "right": "Herr Demir"
+            },
+            {
+              "left": "Haustiere sind leider nicht erlaubt.",
+              "right": "Frau Lorenz"
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Familie Demir hat einen Hund.",
+          "explanation": "Madame Demir dit : « Wir haben keine Haustiere. » Ce n’est donc pas un problème si les animaux sont interdits.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-ecout-03-wohnung",
+          "caption": "Visite de l’appartement",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "gram:wechselpraepositionen-wo-wohin"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-ecout-04",
+      "kind": "exercise",
+      "title": "Prendre rendez-vous au bureau des citoyens",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Prendre rendez-vous au bureau des citoyens",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nAwa Diallo vient de déménager. Elle appelle le bureau des citoyens (das Bürgeramt) pour déclarer sa nouvelle adresse. Elle entend d’abord un message enregistré, puis elle parle à un employé.\n\nMOTS UTILES\n• die Anmeldung : la déclaration de domicile\n• drücken : appuyer\n• der Ausweis : la carte d’identité\n• die Bestätigung : l’attestation\n• kostenlos : gratuit\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wann kann man das Bürgeramt am Donnerstag anrufen?",
+          "explanation": "« Montag bis Freitag von acht bis sechzehn Uhr, am Donnerstag bis achtzehn Uhr » : le jeudi, de 8 h à 18 h.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Von 8 bis 16 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Von 8 bis 18 Uhr",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Von 10 bis 18 Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was drückt man für einen Termin zur Anmeldung?",
+          "explanation": "« Für einen Termin zur Anmeldung Ihrer Wohnung drücken Sie bitte die Eins. » La touche 2 est pour le passeport.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Eins",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Zwei",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Drei",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Die Anmeldung kostet Geld.",
+          "explanation": "Le message dit : « Die Anmeldung ist kostenlos. » Kostenlos : sans frais.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was muss man zum Termin mitbringen?",
+          "explanation": "« Bringen Sie … einen Ausweis und die Bestätigung von Ihrem Vermieter mit. » Le message ne demande ni photo ni bail.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Passfoto und den Mietvertrag",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Den Reisepass und ein Passfoto",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nur den Mietvertrag und eine Rechnung",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Einen Ausweis und die Bestätigung vom Vermieter",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Frau Diallo kann am Mittwochvormittag nicht kommen.",
+          "explanation": "« Am Mittwochvormittag arbeite ich leider » : elle travaille, elle demande donc un rendez-vous plus tard.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wann ist ihr Termin?",
+          "explanation": "« Passt Ihnen Donnerstag um siebzehn Uhr fünfzehn? – Ja, das passt sehr gut. » 18 h est l’heure de fermeture, 9 h 10 le créneau refusé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Donnerstag um 18.00 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Am Mittwoch um 9.10 Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Donnerstag um 17.15 Uhr",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-ecout-04-buergeramt",
+          "caption": "Au téléphone avec le Bürgeramt",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:demarches",
+          "gram:imperatif"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a2-x-ecout-05",
+      "kind": "exercise",
+      "title": "Le chauffage est en panne",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Le chauffage est en panne",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nMadame Kowalski téléphone à la gérance de son immeuble (die Hausverwaltung) parce que le chauffage ne marche plus.\n\nMOTS UTILES\n• die Heizung : le chauffage\n• funktionieren : marcher, fonctionner\n• der Techniker : le technicien\n• unterwegs : en déplacement\n• das Heizgerät : le radiateur d’appoint\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist das Problem?",
+          "explanation": "« Unsere Heizung funktioniert seit gestern Abend nicht mehr. » L’eau chaude, elle, marche : « unser Warmwasser funktioniert ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Warmwasser ist kalt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Heizung funktioniert nicht.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Das Fenster ist kaputt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Seit wann gibt es das Problem?",
+          "explanation": "« seit gestern Abend » : depuis hier soir. Ce matin (heute Morgen), elle a parlé avec sa voisine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Seit gestern Abend",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Seit heute Morgen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Seit einer Woche",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Bei Frau Wagner funktioniert die Heizung.",
+          "explanation": "« Bei ihr ist alles in Ordnung » : chez la voisine du deuxième étage, tout fonctionne. Le problème vient donc de l’appartement de Madame Kowalski.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Techniker: morgen Vormittag zwischen [[1]] und [[2]] Uhr",
+          "explanation": "« Er kann morgen Vormittag zwischen acht und zwölf Uhr kommen » : demain entre 8 h et 12 h.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "8",
+                "acht"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "12",
+                "zwölf"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was bringt Herr Petersen heute?",
+          "explanation": "« Ich bringe Ihnen heute noch ein kleines Heizgerät. » La réparation du chauffage, c’est demain, avec le technicien.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine neue Heizung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Eine warme Decke",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein kleines Heizgerät",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "order",
+          "prompt": "Remettez les événements dans l’ordre.",
+          "answers": [
+            [
+              "Die Heizung geht kaputt.",
+              "Frau Kowalski spricht mit der Nachbarin.",
+              "Herr Petersen bringt ein Heizgerät.",
+              "Der Techniker kommt."
+            ]
+          ],
+          "explanation": "Le chauffage tombe en panne hier soir ; ce matin, elle parle à sa voisine, puis elle appelle ; Monsieur Petersen passe aujourd’hui à 15 h ; le technicien vient demain matin."
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-ecout-05-heizung",
+          "caption": "Au téléphone avec la gérance",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Ein Thermostat am Heizkörper",
+          "media": "a2-x-ecout-05-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reparations",
+          "gram:perfekt-haben-sein"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-ecout-06",
+      "kind": "exercise",
+      "title": "Premier jour au bureau",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Premier jour au bureau",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nDaniel Berger commence un nouveau travail. Sa collègue Katrin Wolf l’accueille et lui montre le bureau.\n\nMOTS UTILES\n• sich duzen : se tutoyer\n• die Kantine : la cantine\n• die Gleitzeit : les horaires flexibles\n• die Teamsitzung : la réunion d’équipe\n• einrichten : installer\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer ist Daniel?",
+          "explanation": "Katrin l’accueille : « Sie sind bestimmt Daniel Berger, unser neuer Kollege. » Il commence son travail aujourd’hui.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Kunde der Firma",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Der Chef von Katrin",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein neuer Kollege",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Daniel und Katrin sagen „Sie“ zueinander.",
+          "explanation": "« Wir duzen uns hier alle » : tout le monde se tutoie. Katrin passe tout de suite à du (dein Büro, du sitzt).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wohin hängt man die Jacken?",
+          "explanation": "« Die Jacken hängen wir in den Schrank im Flur. » Avec un mouvement (wohin ?), in est suivi de l’accusatif : in den Schrank.",
+          "options": [
+            {
+              "id": "a",
+              "label": "In den Schrank im Flur",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "An die Tür im Büro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "In die Küche gegenüber",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Arbeitsbeginn: zwischen [[1]] und neun Uhr · Teamsitzung: montags um [[2]] Uhr",
+          "explanation": "« Du kannst zwischen sieben und neun Uhr anfangen » ; « am Montag um zehn haben wir immer eine Teamsitzung ».",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "sieben",
+                "7"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "zehn",
+                "10"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Kaffee und Tee kosten im Büro nichts.",
+          "explanation": "Katrin dit : « Kaffee und Tee sind kostenlos. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was kann Daniel bis heute Nachmittag machen?",
+          "explanation": "« Bis dahin kannst du schon die Unterlagen für das neue Projekt lesen. » Tobias est malade aujourd’hui, et Herr Schulz viendra installer l’ordinateur.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mit Tobias zu Mittag essen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Unterlagen für das Projekt lesen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Herrn Schulz in der Kantine treffen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-ecout-06-buero",
+          "caption": "Au bureau",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Ein heller Raum mit großen Fenstern",
+          "media": "a2-x-ecout-06-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "gram:stellen-stehen-legen-liegen-haengen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-ecout-07",
+      "kind": "exercise",
+      "title": "Radio : pourquoi aller au travail à vélo ?",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Radio : pourquoi aller au travail à vélo ?",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nPour la journée du vélo, une radio locale pose une question dans la rue : « Allez-vous au travail à vélo ? Pourquoi ? » Quatre personnes répondent.\n\nMOTS UTILES\n• praktisch : pratique\n• auf dem Land : à la campagne\n• die Bewegung : l’activité physique\n• sparen : économiser\n• das Benzin : l’essence\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Worum geht es in der Umfrage?",
+          "explanation": "Le reporter demande : « Fahren Sie mit dem Fahrrad zur Arbeit? Und warum? » Chacun explique son moyen de transport et ses raisons.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wo man in der Stadt gute Fahrräder kauft",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wie die Leute zur Arbeit kommen und warum",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Wie viel ein Fahrrad im Monat kostet",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "match",
+          "prompt": "Qui dit quoi ? Associez chaque idée à la bonne personne.",
+          "explanation": "Sabine met 15 minutes à vélo contre une demi-heure en bus ; Murat travaille à la campagne, sans bus ; Gisela cite son médecin ; Felix prend le tram en hiver.",
+          "pairs": [
+            {
+              "left": "Mit dem Rad bin ich schneller als mit dem Bus.",
+              "right": "Sabine"
+            },
+            {
+              "left": "Dort gibt es keinen Bus.",
+              "right": "Murat"
+            },
+            {
+              "left": "Bewegung ist gut für mein Herz.",
+              "right": "Gisela"
+            },
+            {
+              "left": "Im Winter ist es mir zu kalt.",
+              "right": "Felix"
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Sabine fährt nur im Sommer mit dem Rad.",
+          "explanation": "Sabine dit : « Ja, jeden Tag, auch im Winter. » C’est Felix qui ne roule à vélo qu’en été.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Warum fährt Murat mit dem Auto zur Arbeit?",
+          "explanation": "« …denn ich arbeite auf dem Land … Und dort gibt es keinen Bus. » Denn donne la raison avec le verbe en 2e position. Il aime le vélo : il en fait le week-end avec ses enfants, et il ne parle pas de l’école.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil er auch am Wochenende nie Fahrrad fährt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil er morgens seine Kinder zur Schule bringt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil er auf dem Land arbeitet und es dort keinen Bus gibt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was sagt Gisela?",
+          "explanation": "« Ich bin schon sechzig und fahre trotzdem jeden Tag mit dem Rad ins Büro. » Trotzdem : malgré cela. Elle ne dit pas qu’elle n’a pas de voiture ; elle économise l’essence.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie ist sechzig, aber sie fährt jeden Tag Rad.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie fährt mit dem Rad, weil sie kein Auto hat.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie fährt nur noch im Sommer mit dem Rad.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Felix fährt im Winter mit der Straßenbahn.",
+          "explanation": "« Aber im Winter nehme ich lieber die Straßenbahn, weil es mir dann zu kalt und zu dunkel ist. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-ecout-07-umfrage",
+          "caption": "Micro-trottoir à la radio",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:connecteurs",
+          "gram:connecteurs-weil-denn-deshalb-trotzdem"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a2-x-ecout-08",
+      "kind": "exercise",
+      "title": "Le week-end de Jana : un mariage",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Le week-end de Jana : un mariage",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nLundi matin, Tim demande à sa collègue Jana comment s’est passé son week-end.\n\nMOTS UTILES\n• anstrengend : fatigant\n• heiraten : se marier\n• die Hochzeit : le mariage\n• der Bauernhof : la ferme\n• kennenlernen : faire la connaissance de\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was hat Jana am Wochenende gemacht?",
+          "explanation": "« Meine beste Freundin Lea hat am Samstag geheiratet. » Jana était invitée au mariage ; le Portugal est le pays du mari de Lea.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hat ihre Familie in Portugal besucht.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie hat selbst auf einem Bauernhof geheiratet.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie war auf der Hochzeit von ihrer Freundin.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie ist Jana zur Hochzeit gefahren?",
+          "explanation": "« Wir sind am Freitag mit dem Zug hingefahren. » Fahren se conjugue avec sein au Perfekt : wir sind … gefahren.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mit dem Zug",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Mit dem Auto",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Mit dem Bus",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "order",
+          "prompt": "Remettez les moments de la fête dans l’ordre.",
+          "answers": [
+            [
+              "Es hat geregnet.",
+              "Die Sonne ist gekommen.",
+              "Alle haben draußen gegessen.",
+              "Alle haben bis zwei Uhr getanzt."
+            ]
+          ],
+          "explanation": "« Am Nachmittag hat es zuerst geregnet, aber dann ist die Sonne gekommen. Wir haben draußen gegessen, und am Abend haben alle bis zwei Uhr nachts getanzt. » Zuerst, dann et am Abend donnent l’ordre."
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Jana kennt Lea seit zwanzig Jahren.",
+          "explanation": "« Seit der Schule, also seit zwanzig Jahren! »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wo hat Lea ihren Mann kennengelernt?",
+          "explanation": "« Ihren Mann hat sie vor drei Jahren im Urlaub in Portugal kennengelernt. » L’école est l’endroit où Jana et Lea se sont connues.",
+          "options": [
+            {
+              "id": "a",
+              "label": "In der Schule",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Im Urlaub in Portugal",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Auf einem Bauernhof",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Auf der Hochzeit haben alle nur Deutsch gesprochen.",
+          "explanation": "À la question de Tim, Jana répond : « Beides, und viel Englisch! » On a parlé allemand, portugais et beaucoup anglais.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-ecout-08-hochzeit",
+          "caption": "Lundi matin, entre collègues",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Zwei Eheringe",
+          "media": "a2-x-ecout-08-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen",
+          "gram:perfekt-haben-sein"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-ecout-09",
+      "kind": "exercise",
+      "title": "Interview : une passion pour les oiseaux",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Interview : une passion pour les oiseaux",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nDans une émission de radio sur les loisirs, une journaliste interroge Ronja Becker, infirmière, qui photographie des oiseaux.\n\nMOTS UTILES\n• der Vogel, die Vögel : l’oiseau\n• die Geduld : la patience\n• wegfliegen : s’envoler\n• die Ausstellung : l’exposition\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer hat Ronja ihre erste Kamera geschenkt?",
+          "explanation": "« Mein Opa hat mir zum achtzehnten Geburtstag seine alte Kamera geschenkt. » Der Opa : le grand-père.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ihr Vater",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ihr Opa",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Eine Freundin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Warum ist Ronja oft früh am Morgen unterwegs?",
+          "explanation": "« Meistens ganz früh am Morgen, weil die Vögel dann am aktivsten sind. » Elle ne parle pas de la lumière, et elle va dans la forêt après le travail, pas avant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil die Vögel dann am aktivsten sind.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Weil sie danach zur Arbeit muss.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil das Licht dann am schönsten ist.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Am Anfang hat Ronja Vögel fotografiert.",
+          "explanation": "« Am Anfang habe ich nur Blumen fotografiert » ; c’est son grand-père qui l’a ensuite emmenée en forêt photographier les oiseaux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Complétez avec la préposition entendue.",
+          "text": "Ihr Opa hat sich sein ganzes Leben [[1]] Vögel interessiert. Ronja freut sich [[2]] die ruhigen Stunden.",
+          "explanation": "sich interessieren für + accusatif : s’intéresser à ; sich freuen auf + accusatif : se réjouir à l’avance de. Ces prépositions s’apprennent avec le verbe.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "für"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "auf"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Ronja ärgert sich, wenn ein Vogel wegfliegt.",
+          "explanation": "« …und dann fliegt der Vogel einfach weg! Darüber ärgere ich mich dann natürlich. » Sich ärgern über : être agacé par.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was passiert im nächsten Frühling?",
+          "explanation": "« Im nächsten Frühling gibt es eine Ausstellung in der Stadtbibliothek. Darauf freue ich mich schon sehr. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie beginnt einen Kurs für Fotografie.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie macht eine Reise mit ihrem Opa.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ihre Fotos sind in einer Ausstellung.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-ecout-09-interview",
+          "caption": "Émission de radio « Mein Hobby »",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Ein Rotkehlchen auf einem Ast",
+          "media": "a2-x-ecout-09-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:verbes-prepositions",
+          "gram:verbes-prepositions-cas"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a2-x-ecout-10",
+      "kind": "exercise",
+      "title": "Radio : que faire ce week-end ?",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Radio : que faire ce week-end ?",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nÀ la radio locale, deux animateurs donnent leurs idées de sorties pour le week-end, puis la météo.\n\nMOTS UTILES\n• das Stadtfest : la fête de la ville\n• der Eintritt : l’entrée\n• die Ausstellung : l’exposition\n• die Abendkasse : la billetterie sur place, le soir même\n• kühl : frais\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was kostet der Eintritt zum Stadtfest?",
+          "explanation": "« Der Eintritt ist frei » : l’entrée est gratuite. Trois et six euros sont les prix du musée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Drei Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nichts",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sechs Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Das Stadtfest dauert nur einen Tag.",
+          "explanation": "La fête commence samedi et « dauert bis Sonntagabend » : elle dure deux jours.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was zeigt die Ausstellung im Stadtmuseum?",
+          "explanation": "« eine neue Ausstellung über die Geschichte der Schule » : de vieux bancs d’école, des cahiers et des photos d’autrefois.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Geschichte der Schule",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Fotos aus vielen Ländern",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Alte Musikinstrumente",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Konzert: Sonntag um [[1]] Uhr in der Stadthalle · Karte vorher: [[2]] Euro",
+          "explanation": "« am Sonntagabend um neunzehn Uhr » ; « Die Karten kosten zwölf Euro, an der Abendkasse vierzehn Euro » : 12 € à l’avance, 14 € sur place.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "19",
+                "neunzehn"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "12",
+                "zwölf"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wo kann man die Karten vorher kaufen?",
+          "explanation": "« Kaufen Sie also lieber vorher, im Internet oder in der Touristeninformation am Bahnhof. » La billetterie du soir est plus chère.",
+          "options": [
+            {
+              "id": "a",
+              "label": "An der Abendkasse in der Stadthalle",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "An der Kasse im Stadtmuseum am Markt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "In der Touristeninformation am Bahnhof",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Am Sonntag ist es wärmer als am Samstag.",
+          "explanation": "« Am Samstag wird es sonnig und warm, am Sonntag etwas kühler » : dimanche sera plus frais. Kühler est le comparatif de kühl.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-ecout-10-tipps",
+          "caption": "Radio locale",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kultur",
+          "gram:comparatif-superlatif"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a2-x-ecout-11",
+      "kind": "exercise",
+      "title": "Visite guidée : le Mur de Berlin",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Visite guidée : le Mur de Berlin",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nUn guide présente aux visiteurs un lieu de l’histoire de Berlin. Deux visiteurs posent des questions.\n\nMOTS UTILES\n• die Mauer : le mur\n• geteilt : divisé\n• durften : avaient le droit (prétérit de dürfen)\n• die Gedenkstätte : le mémorial\n• der Aussichtsturm : la tour d’observation\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wo ist die Gruppe gerade?",
+          "explanation": "« jetzt stehen wir an der Bernauer Straße » ; l’Alexanderplatz est la prochaine étape, après la pause.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Alexanderplatz",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Im Museum am Bahnhof",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "An der Bernauer Straße",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Die Stadt war von 1961 bis [[1]] geteilt. Die Mauer ist am [[2]]. November gefallen.",
+          "explanation": "« Von neunzehnhunderteinundsechzig bis neunzehnhundertneunundachtzig » : de 1961 à 1989. Le Mur tombe « am neunten November » : le 9 novembre 1989. Les années se disent par centaines : neunzehnhundert…",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "1989",
+                "neunzehnhundertneunundachtzig"
+              ],
+              "size": 30,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "9",
+                "neunten",
+                "neun"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Die meisten Menschen aus Ost-Berlin durften in den Westen fahren.",
+          "explanation": "« Nein, die meisten durften das nicht. » Durften est le prétérit de dürfen : ils n’avaient pas le droit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was gibt es heute an diesem Ort?",
+          "explanation": "« Heute ist hier eine Gedenkstätte … und es gibt ein kleines Museum mit Fotos und Filmen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine Gedenkstätte mit einem kleinen Museum",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ein großes Kaufhaus mit einem Café",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Einen Park mit einem großen Spielplatz",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Der Eintritt in die Gedenkstätte kostet nichts.",
+          "explanation": "Le guide dit : « Der Eintritt ist frei. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was macht die Gruppe nach der Pause?",
+          "explanation": "« Bitte seien Sie um halb elf wieder hier am Eingang. Dann fahren wir mit der U-Bahn weiter zum Alexanderplatz. » La tour et le musée se visitent pendant la pause.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie fährt mit der U-Bahn zum Alexanderplatz.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie sieht im Museum einen langen Film.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie geht zusammen auf den Aussichtsturm.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-ecout-11-stadtfuehrung",
+          "caption": "Visite guidée à Berlin",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Hier stand früher die Mauer.",
+          "media": "a2-x-ecout-11-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:berlin",
+          "gram:praeteritum-modalverben-sein-haben"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a2-x-ecout-12",
+      "kind": "exercise",
+      "title": "Échanger une veste",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Échanger une veste",
+        "description": "Écoutez d’abord en entier. Lisez ensuite les questions, puis réécoutez.\n\nSITUATION\nUn client revient au magasin de vêtements avec une veste achetée la semaine dernière.\n\nMOTS UTILES\n• umtauschen : échanger\n• eng : étroit, serré\n• der Kassenbon : le ticket de caisse\n• die Größe : la taille\n• anprobieren : essayer\n\nLa transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum möchte der Kunde die Jacke umtauschen?",
+          "explanation": "« Aber sie ist mir zu klein. » La couleur, au contraire, lui plaît : « Doch, die Farbe gefällt mir sehr gut. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Farbe gefällt ihm nicht.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie ist kaputt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie ist ihm zu klein.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Der Kunde hat den Kassenbon nicht mehr.",
+          "explanation": "À la question « Haben Sie den Kassenbon noch? », il répond : « Ja, hier ist er. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "In welchen Farben gibt es die Jacke in Größe L?",
+          "explanation": "« Aber in L haben wir sie in Dunkelblau und in Schwarz. » En vert, il ne reste que S et M.",
+          "options": [
+            {
+              "id": "a",
+              "label": "In Dunkelblau und Schwarz",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "In Dunkelgrün und Schwarz",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "In Dunkelblau und Grün",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welche Jacke nimmt der Kunde am Ende?",
+          "explanation": "Il trouve la noire ennuyeuse, essaie la bleue : « Die blaue Jacke passt perfekt … Ich nehme sie. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die schwarze Jacke in L",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die blaue Jacke in L",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die grüne Jacke in M",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Écoutez et complétez les informations.",
+          "text": "Die blaue Jacke kostet [[1]] Euro.",
+          "explanation": "« Sie kostet aber neunundachtzig Euro, also zehn Euro mehr » : neun-und-achtzig, 89 €. La veste verte coûtait donc 79 €.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "89",
+                "neunundachtzig"
+              ],
+              "size": 15,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Die blaue Jacke ist wärmer als die grüne.",
+          "explanation": "Le client demande « Und sie ist sogar wärmer als die grüne, oder? » et la vendeuse confirme : « Ja, sie ist ein bisschen dicker. » Comparatif : warm → wärmer als.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-ecout-12-jacke",
+          "caption": "Au magasin de vêtements",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:einkaufen",
+          "gram:adjektivendungen",
+          "gram:dieser-welcher-adjectif"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-ecout-13",
+      "kind": "exercise",
+      "title": "Dictée : voyages, logement et santé",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Dictée : voyages, logement et santé",
+        "description": "Écoutez et écrivez la phrase.\n\nSix phrases sur les voyages, le logement et la santé. Écoutez chaque phrase autant de fois que nécessaire. Attention au Perfekt (avec haben ou sein), aux majuscules des noms et à la ponctuation.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Letzten Sommer sind wir mit dem Zug nach Wien gefahren."
+          ],
+          "voice": "sprecherin",
+          "explanation": "Fahren forme son Perfekt avec sein : wir sind … gefahren. Letzten Sommer en tête : le verbe sind reste en 2e position, avant le sujet.",
+          "showWordCount": true
+        },
+        {
+          "id": "q2",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Ich habe seit gestern Kopfschmerzen und muss zum Arzt."
+          ],
+          "voice": "mann",
+          "explanation": "Seit + moment : depuis hier. Kopfschmerzen est un nom composé au pluriel, en un mot. Zum Arzt = zu dem Arzt.",
+          "showWordCount": true
+        },
+        {
+          "id": "q3",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Die neue Wohnung ist größer, aber leider auch teurer."
+          ],
+          "voice": "frau2",
+          "explanation": "Comparatifs : groß → größer (avec ö), teuer → teurer (le e de -euer disparaît). Virgule devant aber.",
+          "showWordCount": true
+        },
+        {
+          "id": "q4",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Kannst du mir bitte am Samstag beim Umzug helfen?"
+          ],
+          "voice": "sprecher",
+          "explanation": "Helfen se construit avec le datif : mir. Beim = bei dem. Question fermée : le verbe kannst en premier, l’infinitif helfen à la fin.",
+          "showWordCount": true
+        },
+        {
+          "id": "q5",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Stell die Lampe bitte auf den kleinen Tisch im Wohnzimmer."
+          ],
+          "voice": "frau",
+          "explanation": "Stellen indique un mouvement : auf + accusatif, auf den kleinen Tisch. Im Wohnzimmer (datif) dit où se trouve la table. Impératif avec du : Stell !",
+          "showWordCount": true
+        },
+        {
+          "id": "q6",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Wir haben im Hotel gefrühstückt und sind dann ans Meer gegangen."
+          ],
+          "voice": "mann2",
+          "explanation": "Frühstücken prend haben (wir haben gefrühstückt), gehen prend sein (wir sind gegangen). Ans = an das : mouvement vers la mer.",
+          "showWordCount": true
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-ecout-13-q1",
+          "usage": "audio",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-ecout-13-q2",
+          "usage": "audio",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-ecout-13-q3",
+          "usage": "audio",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-ecout-13-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-ecout-13-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-ecout-13-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "thema:wohnen",
+          "thema:gesundheit",
+          "gram:perfekt-haben-sein"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-ecout-14",
+      "kind": "exercise",
+      "title": "Dictée : relier ses idées, travail et démarches",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Dictée : relier ses idées, travail et démarches",
+        "description": "Écoutez et écrivez la phrase.\n\nSix phrases pour donner une raison, un avis ou faire une demande polie. Écoutez chaque phrase autant de fois que nécessaire. Attention à la place du verbe après weil, dass et les mots interrogatifs, et aux virgules devant ces subordonnées.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Ich kann heute nicht kommen, weil mein Sohn krank ist."
+          ],
+          "voice": "sprecherin",
+          "explanation": "Après weil, le verbe conjugué va à la fin : weil mein Sohn krank ist. Une virgule sépare la principale de la subordonnée.",
+          "showWordCount": true
+        },
+        {
+          "id": "q2",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Ich glaube, dass der Termin am Dienstag besser passt."
+          ],
+          "voice": "sprecher",
+          "explanation": "Dass avec deux s ; le verbe passt va à la fin. Besser est le comparatif de gut.",
+          "showWordCount": true
+        },
+        {
+          "id": "q3",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Wissen Sie, wann das Bürgeramt am Freitag geöffnet ist?"
+          ],
+          "voice": "frau3",
+          "explanation": "Question indirecte : après wann, le verbe ist va à la fin. Bürgeramt prend un ü ; geöffnet un ö.",
+          "showWordCount": true
+        },
+        {
+          "id": "q4",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Es regnet, trotzdem fahre ich mit dem Fahrrad zur Arbeit."
+          ],
+          "voice": "mann3",
+          "explanation": "Trotzdem occupe la 1re place de la proposition : le verbe fahre suit directement, puis le sujet ich.",
+          "showWordCount": true
+        },
+        {
+          "id": "q5",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Ich interessiere mich sehr für Musik und Theater."
+          ],
+          "voice": "frau",
+          "explanation": "Sich interessieren für + accusatif : s’intéresser à. Theater s’écrit avec th.",
+          "showWordCount": true
+        },
+        {
+          "id": "q6",
+          "type": "dictation",
+          "prompt": "Écoutez et écrivez la phrase.",
+          "accept": [
+            "Könnten Sie mir bitte die Rechnung per E-Mail schicken?"
+          ],
+          "voice": "sprecher",
+          "explanation": "Könnten Sie… : demande polie au subjonctif II, avec ö. E-Mail s’écrit avec un trait d’union et deux majuscules.",
+          "showWordCount": true
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-x-ecout-14-q1",
+          "usage": "audio",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-ecout-14-q2",
+          "usage": "audio",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-ecout-14-q3",
+          "usage": "audio",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-ecout-14-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-ecout-14-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "a2-x-ecout-14-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "thema:demarches",
+          "thema:connecteurs",
+          "gram:weil-dass-verbe-final"
+        ],
+        "difficulty": 3
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "a2-x-ecout-01-zug",
+      "kind": "audio",
+      "title": "Annonce dans le train et conversation entre voyageurs",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Sehr geehrte Fahrgäste, in wenigen Minuten erreichen wir Würzburg Hauptbahnhof. Wegen einer Störung an der Strecke haben wir leider fünfundzwanzig Minuten Verspätung. Wir bitten um Entschuldigung.",
+          "name": "Zugbegleiterin"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Ihre Anschlusszüge: Der Regionalexpress nach Bamberg wartet heute und fährt um vierzehn Uhr zehn von Gleis fünf. Der Zug nach Frankfurt kann leider nicht warten. Reisende nach Frankfurt nehmen bitte den nächsten Zug um vierzehn Uhr achtunddreißig von Gleis zwei. Ihre Fahrkarte gilt auch für diesen Zug.",
+          "name": "Zugbegleiterin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "frau",
+          "text": "Entschuldigung, haben Sie das verstanden? Ich muss nach Frankfurt. Ist mein Zug schon weg?",
+          "name": "Reisende"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ja, leider. Aber Sie können den nächsten Zug um vierzehn Uhr achtunddreißig nehmen, von Gleis zwei. Sie brauchen keine neue Fahrkarte.",
+          "name": "Reisender"
+        },
+        {
+          "voice": "frau",
+          "text": "Zum Glück! Dann rufe ich gleich meine Schwester an. Sie wartet in Frankfurt am Bahnhof auf mich.",
+          "name": "Reisende"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ich fahre nach Bamberg. Mein Zug wartet heute, das ist super!",
+          "name": "Reisender"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-02-arzt",
+      "kind": "audio",
+      "title": "Consultation chez la médecin",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Guten Tag, Herr Brandt. Was fehlt Ihnen denn?",
+          "name": "Ärztin"
+        },
+        {
+          "voice": "mann",
+          "text": "Guten Tag, Frau Doktor. Ich habe seit drei Tagen starke Halsschmerzen, und heute Nacht habe ich auch Fieber bekommen.",
+          "name": "Herr Brandt"
+        },
+        {
+          "voice": "frau3",
+          "text": "Haben Sie auch Husten?",
+          "name": "Ärztin"
+        },
+        {
+          "voice": "mann",
+          "text": "Ja, ein bisschen. Und ich bin immer so müde.",
+          "name": "Herr Brandt"
+        },
+        {
+          "voice": "frau3",
+          "text": "Machen Sie bitte mal den Mund auf. Ja, der Hals ist sehr rot. Das ist eine starke Erkältung, aber keine Grippe. Ich schreibe Ihnen Tabletten auf. Nehmen Sie die Tabletten dreimal am Tag, immer nach dem Essen.",
+          "name": "Ärztin"
+        },
+        {
+          "voice": "mann",
+          "text": "Muss ich zu Hause bleiben? Ich habe nächste Woche eine wichtige Prüfung.",
+          "name": "Herr Brandt"
+        },
+        {
+          "voice": "frau3",
+          "text": "Sie sollen bis Freitag im Bett bleiben und viel trinken, am besten Tee mit Honig. Sie dürfen diese Woche keinen Sport machen. Ich schreibe Sie bis Freitag krank.",
+          "name": "Ärztin"
+        },
+        {
+          "voice": "mann",
+          "text": "Und das Fieber?",
+          "name": "Herr Brandt"
+        },
+        {
+          "voice": "frau3",
+          "text": "Messen Sie zweimal am Tag Fieber. Bei über neununddreißig Grad rufen Sie bitte sofort an. Sonst kommen Sie am Montag noch einmal zur Kontrolle.",
+          "name": "Ärztin"
+        },
+        {
+          "voice": "mann",
+          "text": "Gut, vielen Dank, Frau Doktor.",
+          "name": "Herr Brandt"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-03-wohnung",
+      "kind": "audio",
+      "title": "Visite d’un appartement · trois personnes",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Guten Tag! Kommen Sie herein. Die Wohnung liegt im dritten Stock, leider ohne Aufzug.",
+          "name": "Frau Lorenz"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das ist kein Problem, wir sind sportlich. Wie groß ist die Wohnung?",
+          "name": "Herr Demir"
+        },
+        {
+          "voice": "frau3",
+          "text": "Sie hat drei Zimmer, eine Küche und ein Bad, zusammen fünfundsiebzig Quadratmeter. Hier links ist das Wohnzimmer. Es hat einen Balkon nach Süden.",
+          "name": "Frau Lorenz"
+        },
+        {
+          "voice": "frau2",
+          "text": "Oh, wie schön hell! Und die Küche?",
+          "name": "Frau Demir"
+        },
+        {
+          "voice": "frau3",
+          "text": "Die Küche ist hier rechts. Der Herd und der Kühlschrank sind neu. Die Waschmaschine steht im Keller.",
+          "name": "Frau Lorenz"
+        },
+        {
+          "voice": "frau2",
+          "text": "Wir haben zwei Kinder. Gibt es einen Spielplatz in der Nähe?",
+          "name": "Frau Demir"
+        },
+        {
+          "voice": "frau3",
+          "text": "Ja, direkt hinter dem Haus. Und die Schule ist nur zehn Minuten zu Fuß entfernt.",
+          "name": "Frau Lorenz"
+        },
+        {
+          "voice": "mann2",
+          "text": "Und was kostet die Wohnung?",
+          "name": "Herr Demir"
+        },
+        {
+          "voice": "frau3",
+          "text": "Die Miete ist neunhundertzwanzig Euro warm, also mit Nebenkosten. Die Wohnung ist ab dem ersten März frei. Haustiere sind leider nicht erlaubt.",
+          "name": "Frau Lorenz"
+        },
+        {
+          "voice": "frau2",
+          "text": "Das ist kein Problem, wir haben keine Haustiere. Wir überlegen es uns und rufen Sie morgen an.",
+          "name": "Frau Demir"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-04-buergeramt",
+      "kind": "audio",
+      "title": "Bureau des citoyens · répondeur et appel",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Willkommen beim Bürgeramt Neustadt. Unsere Telefonzeiten sind Montag bis Freitag von acht bis sechzehn Uhr, am Donnerstag bis achtzehn Uhr."
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Für einen Termin zur Anmeldung Ihrer Wohnung drücken Sie bitte die Eins. Für Fragen zum Reisepass drücken Sie die Zwei."
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Bringen Sie zu Ihrem Termin bitte einen Ausweis und die Bestätigung von Ihrem Vermieter mit. Die Anmeldung ist kostenlos. Bitte warten Sie, gleich ist ein Mitarbeiter für Sie da."
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "mann",
+          "text": "Bürgeramt, Schneider, guten Tag.",
+          "name": "Herr Schneider"
+        },
+        {
+          "voice": "frau2",
+          "text": "Guten Tag, mein Name ist Awa Diallo. Ich bin letzte Woche nach Neustadt umgezogen und möchte mich anmelden.",
+          "name": "Frau Diallo"
+        },
+        {
+          "voice": "mann",
+          "text": "Gern. Am Mittwoch um neun Uhr zehn habe ich einen Termin frei.",
+          "name": "Herr Schneider"
+        },
+        {
+          "voice": "frau2",
+          "text": "Am Mittwochvormittag arbeite ich leider. Geht es auch später?",
+          "name": "Frau Diallo"
+        },
+        {
+          "voice": "mann",
+          "text": "Am Donnerstag haben wir bis achtzehn Uhr geöffnet. Passt Ihnen Donnerstag um siebzehn Uhr fünfzehn?",
+          "name": "Herr Schneider"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ja, das passt sehr gut. Vielen Dank!",
+          "name": "Frau Diallo"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-05-heizung",
+      "kind": "audio",
+      "title": "Appel à la gérance · chauffage en panne",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Hausverwaltung Petersen, guten Morgen.",
+          "name": "Herr Petersen"
+        },
+        {
+          "voice": "frau",
+          "text": "Guten Morgen, hier ist Kowalski aus der Rosenstraße zwölf, dritter Stock. Unsere Heizung funktioniert seit gestern Abend nicht mehr. Die Wohnung ist sehr kalt, und wir haben ein Baby.",
+          "name": "Frau Kowalski"
+        },
+        {
+          "voice": "mann3",
+          "text": "Oh, das tut mir leid. Haben Sie schon die Nachbarn gefragt? Ist die Heizung bei ihnen auch kalt?",
+          "name": "Herr Petersen"
+        },
+        {
+          "voice": "frau",
+          "text": "Ich habe heute Morgen mit Frau Wagner aus dem zweiten Stock gesprochen. Bei ihr ist alles in Ordnung. Und unser Warmwasser funktioniert.",
+          "name": "Frau Kowalski"
+        },
+        {
+          "voice": "mann3",
+          "text": "Dann ist es wahrscheinlich nur Ihre Heizung. Ich schicke Ihnen einen Techniker. Er kann morgen Vormittag zwischen acht und zwölf Uhr kommen.",
+          "name": "Herr Petersen"
+        },
+        {
+          "voice": "frau",
+          "text": "Erst morgen? Geht es nicht heute?",
+          "name": "Frau Kowalski"
+        },
+        {
+          "voice": "mann3",
+          "text": "Heute sind leider alle Techniker unterwegs. Aber ich bringe Ihnen heute noch ein kleines Heizgerät. Ich bin um fünfzehn Uhr bei Ihnen.",
+          "name": "Herr Petersen"
+        },
+        {
+          "voice": "frau",
+          "text": "Das ist sehr nett, vielen Dank. Ich bin den ganzen Tag zu Hause.",
+          "name": "Frau Kowalski"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-06-buero",
+      "kind": "audio",
+      "title": "Premier jour au bureau · accueil d’un nouveau collègue",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Guten Morgen! Sie sind bestimmt Daniel Berger, unser neuer Kollege. Ich bin Katrin Wolf. Wir duzen uns hier alle. Ist das okay für dich?",
+          "name": "Katrin"
+        },
+        {
+          "voice": "mann",
+          "text": "Ja, gern! Hallo Katrin.",
+          "name": "Daniel"
+        },
+        {
+          "voice": "frau2",
+          "text": "Komm, ich zeige dir zuerst dein Büro. Du sitzt hier am Fenster, neben Tobias. Er ist heute leider krank.",
+          "name": "Katrin"
+        },
+        {
+          "voice": "mann",
+          "text": "Schön hell hier! Wohin kann ich meine Jacke hängen?",
+          "name": "Daniel"
+        },
+        {
+          "voice": "frau2",
+          "text": "Die Jacken hängen wir in den Schrank im Flur. Die Küche ist gleich gegenüber. Kaffee und Tee sind kostenlos. Mittags essen wir meistens zusammen in der Kantine im Erdgeschoss.",
+          "name": "Katrin"
+        },
+        {
+          "voice": "mann",
+          "text": "Und wann beginnt die Arbeit morgens?",
+          "name": "Daniel"
+        },
+        {
+          "voice": "frau2",
+          "text": "Wir haben Gleitzeit. Du kannst zwischen sieben und neun Uhr anfangen. Aber am Montag um zehn haben wir immer eine Teamsitzung. Da müssen alle da sein.",
+          "name": "Katrin"
+        },
+        {
+          "voice": "mann",
+          "text": "Alles klar. Und mein Computer?",
+          "name": "Daniel"
+        },
+        {
+          "voice": "frau2",
+          "text": "Den richtet dir Herr Schulz heute Nachmittag ein. Bis dahin kannst du schon die Unterlagen für das neue Projekt lesen. Ich habe sie dir auf den Schreibtisch gelegt.",
+          "name": "Katrin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-07-umfrage",
+      "kind": "audio",
+      "title": "Micro-trottoir à la radio · le vélo au quotidien",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Guten Morgen! Heute ist der Tag des Fahrrads. Wir haben Menschen auf der Straße gefragt: Fahren Sie mit dem Fahrrad zur Arbeit? Und warum?",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ja, jeden Tag, auch im Winter. Ich wohne nur vier Kilometer von meiner Firma entfernt. Mit dem Rad brauche ich fünfzehn Minuten, mit dem Bus fast eine halbe Stunde. Deshalb ist das Fahrrad für mich einfach praktischer.",
+          "name": "Sabine"
+        },
+        {
+          "voice": "mann2",
+          "text": "Nein, ich fahre mit dem Auto, denn ich arbeite auf dem Land, dreißig Kilometer von hier. Und dort gibt es keinen Bus. Aber am Wochenende fahre ich gern Rad, mit meinen Kindern.",
+          "name": "Murat"
+        },
+        {
+          "voice": "frau3",
+          "text": "Ich bin schon sechzig und fahre trotzdem jeden Tag mit dem Rad ins Büro. Mein Arzt sagt, dass Bewegung gut für mein Herz ist. Und ich spare viel Geld, weil ich kein Benzin brauche.",
+          "name": "Gisela"
+        },
+        {
+          "voice": "mann3",
+          "text": "Im Sommer fahre ich mit dem Rad. Aber im Winter nehme ich lieber die Straßenbahn, weil es mir dann zu kalt und zu dunkel ist.",
+          "name": "Felix"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Vielen Dank! Und Sie, liebe Hörerinnen und Hörer? Wie kommen Sie zur Arbeit?",
+          "name": "Reporter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-08-hochzeit",
+      "kind": "audio",
+      "title": "Lundi matin · Jana raconte le mariage de son amie",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Hallo Jana! Wie war dein Wochenende?",
+          "name": "Tim"
+        },
+        {
+          "voice": "frau2",
+          "text": "Super, aber sehr anstrengend! Meine beste Freundin Lea hat am Samstag geheiratet.",
+          "name": "Jana"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ach, wirklich? Wie schön! Wo war die Hochzeit?",
+          "name": "Tim"
+        },
+        {
+          "voice": "frau2",
+          "text": "Auf einem Bauernhof in der Nähe von Lüneburg. Wir sind am Freitag mit dem Zug hingefahren und haben dort im Hotel übernachtet.",
+          "name": "Jana"
+        },
+        {
+          "voice": "mann3",
+          "text": "Und wie war das Fest?",
+          "name": "Tim"
+        },
+        {
+          "voice": "frau2",
+          "text": "Wunderschön! Am Nachmittag hat es zuerst geregnet, aber dann ist die Sonne gekommen. Wir haben draußen gegessen, und am Abend haben alle bis zwei Uhr nachts getanzt.",
+          "name": "Jana"
+        },
+        {
+          "voice": "mann3",
+          "text": "Wie lange kennst du Lea schon?",
+          "name": "Tim"
+        },
+        {
+          "voice": "frau2",
+          "text": "Seit der Schule, also seit zwanzig Jahren! Ihren Mann hat sie vor drei Jahren im Urlaub in Portugal kennengelernt. Er ist Portugiese, und seine ganze Familie ist zur Hochzeit gekommen.",
+          "name": "Jana"
+        },
+        {
+          "voice": "mann3",
+          "text": "Habt ihr Deutsch oder Portugiesisch gesprochen?",
+          "name": "Tim"
+        },
+        {
+          "voice": "frau2",
+          "text": "Beides, und viel Englisch! Am Sonntag bin ich dann total müde nach Hause gefahren. Heute brauche ich einen großen Kaffee.",
+          "name": "Jana"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-09-interview",
+      "kind": "audio",
+      "title": "Émission « Mein Hobby » · interview d’une photographe amateur",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "In unserer Sendung Mein Hobby sprechen wir heute mit Ronja Becker. Sie ist Krankenpflegerin und fotografiert in ihrer Freizeit Vögel. Frau Becker, wie hat das angefangen?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau3",
+          "text": "Mein Opa hat mir zum achtzehnten Geburtstag seine alte Kamera geschenkt. Er hat sich sein ganzes Leben für Vögel interessiert. Am Anfang habe ich nur Blumen fotografiert, aber dann hat er mich mit in den Wald genommen.",
+          "name": "Ronja Becker"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und wann sind Sie unterwegs?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau3",
+          "text": "Meistens ganz früh am Morgen, weil die Vögel dann am aktivsten sind. Ich stehe oft um fünf Uhr auf. Meine Freunde lachen darüber, aber ich freue mich jedes Mal auf diese ruhigen Stunden. Nach der Arbeit im Krankenhaus brauche ich das.",
+          "name": "Ronja Becker"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Was ist am schwierigsten?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau3",
+          "text": "Man braucht viel Geduld. Manchmal warte ich zwei Stunden auf ein gutes Foto, und dann fliegt der Vogel einfach weg! Darüber ärgere ich mich dann natürlich.",
+          "name": "Ronja Becker"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und was machen Sie mit Ihren Fotos?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau3",
+          "text": "Ich zeige sie in einem kleinen Blog. Und im nächsten Frühling gibt es eine Ausstellung in der Stadtbibliothek. Darauf freue ich mich schon sehr.",
+          "name": "Ronja Becker"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-10-tipps",
+      "kind": "audio",
+      "title": "Radio locale · idées de sorties pour le week-end",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Und hier sind unsere Tipps für das Wochenende!",
+          "name": "Moderator"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Am Samstag beginnt auf dem Marktplatz das Stadtfest. Es gibt Musik, Essen aus vielen Ländern und ein großes Programm für Kinder. Der Eintritt ist frei. Das Fest dauert bis Sonntagabend.",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Wer lieber ins Museum geht: Das Stadtmuseum zeigt ab Samstag eine neue Ausstellung über die Geschichte der Schule. Sie sehen alte Schulbänke, Hefte und Fotos von früher. Der Eintritt kostet sechs Euro, für Schüler und Studenten nur drei Euro.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und am Sonntagabend um neunzehn Uhr spielt das Jugendorchester in der Stadthalle. Die Karten kosten zwölf Euro, an der Abendkasse vierzehn Euro. Kaufen Sie also lieber vorher, im Internet oder in der Touristeninformation am Bahnhof.",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und das Wetter? Am Samstag wird es sonnig und warm, am Sonntag etwas kühler, mit ein bisschen Regen am Nachmittag.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Viel Spaß am Wochenende!",
+          "name": "Moderatorin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-11-stadtfuehrung",
+      "kind": "audio",
+      "title": "Visite guidée à Berlin · Bernauer Straße",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "So, liebe Gäste, jetzt stehen wir an der Bernauer Straße. Hier sehen Sie noch ein Stück von der Berliner Mauer. Von neunzehnhunderteinundsechzig bis neunzehnhundertneunundachtzig war die Stadt geteilt. Auf dieser Seite war West-Berlin, auf der anderen Seite Ost-Berlin.",
+          "name": "Stadtführer"
+        },
+        {
+          "voice": "frau2",
+          "text": "Durften die Menschen aus Ost-Berlin nicht in den Westen fahren?",
+          "name": "Besucherin"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Nein, die meisten durften das nicht. Viele Familien konnten sich achtundzwanzig Jahre lang nicht besuchen. Die Häuser auf der Ostseite waren direkt an der Grenze. Manche Menschen sind aus den Fenstern in den Westen gesprungen.",
+          "name": "Stadtführer"
+        },
+        {
+          "voice": "mann3",
+          "text": "Und wann ist die Mauer gefallen?",
+          "name": "Besucher"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Am neunten November neunzehnhundertneunundachtzig. In dieser Nacht haben die Menschen auf beiden Seiten zusammen gefeiert. Heute ist hier eine Gedenkstätte. Der Eintritt ist frei, und es gibt ein kleines Museum mit Fotos und Filmen.",
+          "name": "Stadtführer"
+        },
+        {
+          "voice": "frau2",
+          "text": "Können wir auch auf den Turm dort gehen?",
+          "name": "Besucherin"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Ja, vom Aussichtsturm sieht man die alte Grenze sehr gut. Wir haben jetzt zwanzig Minuten Pause. Bitte seien Sie um halb elf wieder hier am Eingang. Dann fahren wir mit der U-Bahn weiter zum Alexanderplatz.",
+          "name": "Stadtführer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-12-jacke",
+      "kind": "audio",
+      "title": "Au magasin de vêtements · échanger une veste",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Guten Tag. Ich habe letzte Woche diese Jacke hier gekauft. Ich möchte sie gern umtauschen.",
+          "name": "Kunde"
+        },
+        {
+          "voice": "frau3",
+          "text": "Guten Tag. Was ist denn das Problem? Gefällt sie Ihnen nicht?",
+          "name": "Verkäuferin"
+        },
+        {
+          "voice": "mann",
+          "text": "Doch, die Farbe gefällt mir sehr gut. Aber sie ist mir zu klein. Mit einem dicken Pullover ist sie zu eng.",
+          "name": "Kunde"
+        },
+        {
+          "voice": "frau3",
+          "text": "Haben Sie den Kassenbon noch?",
+          "name": "Verkäuferin"
+        },
+        {
+          "voice": "mann",
+          "text": "Ja, hier ist er.",
+          "name": "Kunde"
+        },
+        {
+          "voice": "frau3",
+          "text": "Gut. Das ist Größe M. Welche Größe brauchen Sie?",
+          "name": "Verkäuferin"
+        },
+        {
+          "voice": "mann",
+          "text": "Ich brauche L. Haben Sie die Jacke in L, auch in diesem dunklen Grün?",
+          "name": "Kunde"
+        },
+        {
+          "voice": "frau3",
+          "text": "Moment, ich schaue nach. In Grün haben wir leider nur noch S und M. Aber in L haben wir sie in Dunkelblau und in Schwarz.",
+          "name": "Verkäuferin"
+        },
+        {
+          "voice": "mann",
+          "text": "Hm. Die schwarze Jacke ist mir zu langweilig. Kann ich die blaue mal anprobieren?",
+          "name": "Kunde"
+        },
+        {
+          "voice": "frau3",
+          "text": "Natürlich. Die Umkleidekabine ist dort hinten links.",
+          "name": "Verkäuferin"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann",
+          "text": "Die blaue Jacke passt perfekt. Und sie ist sogar wärmer als die grüne, oder?",
+          "name": "Kunde"
+        },
+        {
+          "voice": "frau3",
+          "text": "Ja, sie ist ein bisschen dicker. Sie kostet aber neunundachtzig Euro, also zehn Euro mehr.",
+          "name": "Verkäuferin"
+        },
+        {
+          "voice": "mann",
+          "text": "Das ist in Ordnung. Ich nehme sie.",
+          "name": "Kunde"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-01-foto",
+      "kind": "image",
+      "title": "Vue depuis la fenêtre d’un train",
+      "alt": "Depuis un siège de train bleu, la fenêtre montre des arbres flous qui défilent sous un ciel gris d’hiver.",
+      "photo": {
+        "file": "libre/commons/a2-zugfenster.jpg"
+      },
+      "credit": "Usamah Khan (Unsplash), Wikimedia Commons",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flickering_trees_outside_a_train_window_(Unsplash).jpg"
+    },
+    {
+      "key": "a2-x-ecout-05-foto",
+      "kind": "image",
+      "title": "Un robinet thermostatique",
+      "alt": "Gros plan sur la tête thermostatique blanche d’un radiateur, avec ses graduations de 2 à 5 et les températures indiquées.",
+      "photo": {
+        "file": "libre/commons/a2-thermostat.jpg"
+      },
+      "credit": "T.Voekler, Wikimedia Commons",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thermostatic_Radiator_Valve.jpg"
+    },
+    {
+      "key": "a2-x-ecout-06-foto",
+      "kind": "image",
+      "title": "Une salle de réunion claire",
+      "alt": "Une salle de réunion lumineuse et vide : une longue table blanche, des chaises noires, trois grandes fenêtres et un meuble bas blanc.",
+      "photo": {
+        "file": "libre/commons/a2-buero.jpg"
+      },
+      "credit": "Breather (Unsplash), Wikimedia Commons",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Minimalist_meeting_room_(Unsplash).jpg"
+    },
+    {
+      "key": "a2-x-ecout-08-foto",
+      "kind": "image",
+      "title": "Deux alliances",
+      "alt": "Deux alliances en or posées l’une contre l’autre sur une table en bois clair, devant des lumières bleues floues.",
+      "photo": {
+        "file": "libre/commons/a2-eheringe.jpg"
+      },
+      "credit": "Johannes Munz, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eheringe.jpg"
+    },
+    {
+      "key": "a2-x-ecout-09-foto",
+      "kind": "image",
+      "title": "Un rouge-gorge sur une branche",
+      "alt": "Un rouge-gorge à la poitrine orange posé sur une branche nue, près d’un tronc d’arbre, sous un ciel bleu.",
+      "photo": {
+        "file": "libre/commons/a2-rotkehlchen.jpg"
+      },
+      "credit": "Romzig, Wikimedia Commons",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rotkehlchen_(April_2025)_1.jpg"
+    },
+    {
+      "key": "a2-x-ecout-11-foto",
+      "kind": "image",
+      "title": "Sur l’ancien tracé du Mur de Berlin",
+      "alt": "Au lever du soleil, dans la brume, une grande pelouse avec quelques stèles d’information sombres, une chapelle ronde et des immeubles au fond.",
+      "photo": {
+        "file": "libre/commons/a2-berliner-mauer.jpg"
+      },
+      "credit": "Ansgar Koreng, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gedenkstätte_Berliner_Mauer,_170514,_ako.jpg"
+    },
+    {
+      "key": "a2-x-ecout-13-q1",
+      "kind": "audio",
+      "title": "Dictée q1 · Dictée : voyages, logement et santé",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Letzten Sommer sind wir mit dem Zug nach Wien gefahren."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-13-q2",
+      "kind": "audio",
+      "title": "Dictée q2 · Dictée : voyages, logement et santé",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Ich habe seit gestern Kopfschmerzen und muss zum Arzt."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-13-q3",
+      "kind": "audio",
+      "title": "Dictée q3 · Dictée : voyages, logement et santé",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Die neue Wohnung ist größer, aber leider auch teurer."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-13-q4",
+      "kind": "audio",
+      "title": "Dictée q4 · Dictée : voyages, logement et santé",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Kannst du mir bitte am Samstag beim Umzug helfen?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-13-q5",
+      "kind": "audio",
+      "title": "Dictée q5 · Dictée : voyages, logement et santé",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Stell die Lampe bitte auf den kleinen Tisch im Wohnzimmer."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-13-q6",
+      "kind": "audio",
+      "title": "Dictée q6 · Dictée : voyages, logement et santé",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Wir haben im Hotel gefrühstückt und sind dann ans Meer gegangen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-14-q1",
+      "kind": "audio",
+      "title": "Dictée q1 · Dictée : relier ses idées, travail et démarches",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich kann heute nicht kommen, weil mein Sohn krank ist."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-14-q2",
+      "kind": "audio",
+      "title": "Dictée q2 · Dictée : relier ses idées, travail et démarches",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ich glaube, dass der Termin am Dienstag besser passt."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-14-q3",
+      "kind": "audio",
+      "title": "Dictée q3 · Dictée : relier ses idées, travail et démarches",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Wissen Sie, wann das Bürgeramt am Freitag geöffnet ist?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-14-q4",
+      "kind": "audio",
+      "title": "Dictée q4 · Dictée : relier ses idées, travail et démarches",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Es regnet, trotzdem fahre ich mit dem Fahrrad zur Arbeit."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-14-q5",
+      "kind": "audio",
+      "title": "Dictée q5 · Dictée : relier ses idées, travail et démarches",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Ich interessiere mich sehr für Musik und Theater."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-x-ecout-14-q6",
+      "kind": "audio",
+      "title": "Dictée q6 · Dictée : relier ses idées, travail et démarches",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Könnten Sie mir bitte die Rechnung per E-Mail schicken?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "levelId": "a2",
+  "format": 6,
+  "kind": "practice",
+  "layer": null,
+  "source": "content/exercices/source/a2",
+  "bank": {
+    "title": "Exercices A2",
+    "description": "Séries corrigées et productions pour s’entraîner librement au niveau A2, classées par compétence : compréhension écrite et orale, vocabulaire, grammaire, prononciation, production écrite et orale."
+  },
+  "tags": {
+    "thema": {
+      "reisen": "Voyages et vacances",
+      "gesundheit": "Santé et forme",
+      "wohnen": "Se loger, vivre ensemble",
+      "demarches": "Démarches et rendez-vous",
+      "reparations": "Pannes et réparations",
+      "arbeit": "Travail et métiers",
+      "connecteurs": "Relier ses idées : cause, conséquence, opposition",
+      "beziehungen": "Amis et relations",
+      "verbes-prepositions": "Centres d’intérêt et échanges",
+      "kultur": "École, traditions, environnement",
+      "berlin": "Ville et histoire",
+      "einkaufen": "Achats, vêtements et services"
+    },
+    "gram": {
+      "perfekt-haben-sein": "Perfekt avec haben ou sein, participe passé",
+      "praeteritum-modalverben-sein-haben": "prétérit de sein, haben et des verbes de modalité",
+      "modaux-muessen-sollen-duerfen": "müssen, sollen, dürfen",
+      "imperatif": "impératif (du, ihr, Sie)",
+      "verbes-separables": "verbes séparables",
+      "verbes-datif": "datif : verbes (helfen, gefallen, wehtun…), articles et pronoms",
+      "wechselpraepositionen-wo-wohin": "prépositions mixtes : wo ? (datif) / wohin ? (accusatif)",
+      "stellen-stehen-legen-liegen-haengen": "stellen/stehen, legen/liegen, hängen",
+      "destinations-nach-in-an": "destinations : nach, in, an, zu",
+      "itineraire-datif": "indiquer un chemin (prépositions + datif)",
+      "vor-seit-von-bis": "temps : vor, seit, von … bis, zwischen, am, um",
+      "weil-dass-verbe-final": "weil, dass : verbe à la fin",
+      "connecteurs-weil-denn-deshalb-trotzdem": "denn, deshalb, trotzdem, aber",
+      "question-indirecte": "question indirecte (ob, wo, wann…)",
+      "adjektivendungen": "terminaisons des adjectifs",
+      "comparatif-superlatif": "comparatif et superlatif, als et wie",
+      "verbes-pronominaux": "verbes pronominaux",
+      "verbes-prepositions-cas": "verbes à préposition (warten auf…), wo(r) + préposition",
+      "demande-polie-koennte-waere": "demandes polies : könnte, würde, hätte gern, wäre",
+      "dieser-welcher-adjectif": "dieser, welcher",
+      "avis-dass-meinung": "donner son avis : ich finde, dass… ; meiner Meinung nach",
+      "registre-du-sie": "registre : du ou Sie"
+    },
+    "laut": {
+      "alphabet": "alphabet et épellation",
+      "vokallaenge": "voyelles longues et courtes",
+      "umlaute": "voyelles infléchies ä, ö, ü",
+      "diphthonge": "diphtongues ei, ie, eu, äu, au",
+      "ich-ach": "ch de ich et de ach",
+      "r-laut": "le r et le r vocalisé",
+      "s-laute": "s, ß, z, sch, st, sp",
+      "h-anlaut": "h aspiré et attaque vocalique",
+      "auslautverhaertung": "b, d, g en fin de mot",
+      "ng-nk": "ng et nk",
+      "pf-ts": "pf, z (ts), qu",
+      "zahlen": "nombres (vierzehn, vierzig…)",
+      "wortakzent": "accent de mot (composés, verbes séparables)",
+      "satzakzent": "accent de phrase",
+      "satzmelodie": "mélodie de la phrase (questions, affirmations)",
+      "rhythmus": "rythme et enchaînements"
+    }
+  },
+  "settings": {
+    "expectedCompetences": [
+      "lecture",
+      "ecoute",
+      "expression-ecrite",
+      "expression-orale"
+    ],
+    "successCriteria": "Entraînement libre : une série est réussie à partir de 60 % de bonnes réponses ; en dessous, ou si des questions sont à revoir, elle revient dans « À revoir ». Les productions sont corrigées sur une grille de 20 points.",
+    "passPercent": 60,
+    "reviewMinutes": 0,
+    "midtermMinutes": 0,
+    "finalMinutes": 0
+  },
+  "assessments": [],
+  "media": [],
+  "plannedOrder": [
+    "lect",
+    "ecout",
+    "voc",
+    "gram",
+    "pron",
+    "ecrit",
+    "oral"
+  ],
+  "modules": [
+    {
+      "id": "a2-x-lect",
+      "file": "01-a2-x-lect.json"
+    },
+    {
+      "id": "a2-x-ecout",
+      "file": "02-a2-x-ecout.json"
+    },
+    {
+      "id": "a2-x-voc",
+      "file": "03-a2-x-voc.json"
+    },
+    {
+      "id": "a2-x-gram",
+      "file": "04-a2-x-gram.json"
+    },
+    {
+      "id": "a2-x-pron",
+      "file": "05-a2-x-pron.json"
+    },
+    {
+      "id": "a2-x-ecrit",
+      "file": "06-a2-x-ecrit.json"
+    },
+    {
+      "id": "a2-x-oral",
+      "file": "07-a2-x-oral.json"
+    }
+  ]
+}

@@ -1,0 +1,5785 @@
+{
+  "id": "a2-x-gram",
+  "title": "Grammatik · Grammaire",
+  "objective": "Consolider la grammaire du niveau A2 : Perfekt, question indirecte, impératif, verbes de modalité, datif, prépositions mixtes, prépositions de temps, demandes polies, weil et dass, prétérit, connecteurs, terminaisons de l’adjectif, verbes à préposition, comparatif et superlatif, destinations, verbes pronominaux, avis, registre du ou Sie, itinéraire, dieser et welcher.",
+  "prerequisites": [],
+  "audioProfile": "a2-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/a2/gram.mjs",
+  "practice": {
+    "skill": "grammaire"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "a2-x-gram-01",
+      "kind": "exercise",
+      "title": "Le Perfekt avec haben : gemacht, gesehen",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Le Perfekt avec haben : gemacht, gesehen",
+        "description": "Choisissez ou écrivez la forme du Perfekt.\n\nRAPPEL\n• Perfekt = haben (ou sein) conjugué en 2e position + participe passé à la fin de la phrase : Ich habe ein Zimmer gebucht.\n• Verbes réguliers : ge- + radical + -t : machen → gemacht, kaufen → gekauft ; radical en -t ou -d : -et (arbeiten → gearbeitet, warten → gewartet).\n• Verbes irréguliers : ge- + radical, souvent modifié, + -en : sehen → gesehen, schreiben → geschrieben, trinken → getrunken, nehmen → genommen. Ces participes s’apprennent avec le verbe.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Gestern habe ich eine Postkarte …",
+          "explanation": "schreiben est irrégulier : participe geschrieben (ge- + radical modifié + -en). « geschreibt » applique à tort la règle des verbes réguliers.",
+          "options": [
+            {
+              "id": "a",
+              "label": "geschreibt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "geschrieben",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "schreibt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was habt ihr in Wien …?",
+          "explanation": "machen est régulier : ge- + mach + -t = gemacht. « machte » est une forme du prétérit, qui ne s’emploie pas après haben.",
+          "options": [
+            {
+              "id": "a",
+              "label": "gemacht",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "gemachen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "machte",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Im Hotel … wir sehr gut geschlafen.",
+          "explanation": "schlafen forme son Perfekt avec haben (pas de déplacement) ; avec wir : haben. « hat » va avec er ou sie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "hat",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "sind",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "haben",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Lisa hat im Zug ein Buch …",
+          "explanation": "lesen est irrégulier : participe gelesen. Après hat, il faut un participe passé, pas l’infinitif lesen.",
+          "options": [
+            {
+              "id": "a",
+              "label": "gelest",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "gelesst",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "lesen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "gelesen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez au Perfekt : haben, puis le participe de kaufen.",
+          "text": "Ich [[1]] am Bahnhof eine Fahrkarte [[2]].",
+          "explanation": "ich habe (en 2e position) + gekauft (verbe régulier : ge- + kauf + -t) à la fin.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "habe"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "gekauft"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec les participes de trinken et d’essen.",
+          "text": "Wir haben viel Wasser [[1]] und ein Eis [[2]].",
+          "explanation": "trinken → getrunken ; essen → gegessen (avec un g ajouté entre ge- et essen). Deux verbes irréguliers à apprendre.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "getrunken"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "gegessen"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez au Perfekt avec nehmen.",
+          "text": "[[1]] du den Koffer [[2]]? Wir fahren gleich los!",
+          "explanation": "Question fermée : l’auxiliaire en premier (Hast du…?), le participe à la fin. nehmen → genommen.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Hast"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "genommen"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec les participes d’arbeiten et de warten.",
+          "text": "Paul hat bis sechs Uhr [[1]], und wir haben eine Stunde [[2]].",
+          "explanation": "Radical en -t : on ajoute -e- avant le -t final : ge-arbeit-et, ge-wart-et.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "gearbeitet"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "gewartet"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre. Commencez par « Im Urlaub ».",
+          "answers": [
+            [
+              "Im Urlaub",
+              "haben",
+              "wir",
+              "viele Fotos",
+              "gemacht."
+            ]
+          ],
+          "explanation": "Im Urlaub (1re position), haben (2e position), wir (sujet), le complément, et le participe gemacht à la fin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque infinitif à son participe passé.",
+          "explanation": "Réguliers : ge-…-t (gekauft). Irréguliers : ge-…-en, souvent avec une autre voyelle (geschrieben, gefunden).",
+          "pairs": [
+            {
+              "left": "sehen",
+              "right": "gesehen"
+            },
+            {
+              "left": "schreiben",
+              "right": "geschrieben"
+            },
+            {
+              "left": "kaufen",
+              "right": "gekauft"
+            },
+            {
+              "left": "finden",
+              "right": "gefunden"
+            },
+            {
+              "left": "schlafen",
+              "right": "geschlafen"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "gram:perfekt-haben-sein"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a2-x-gram-02",
+      "kind": "exercise",
+      "title": "Perfekt : haben ou sein, participes des séparables et en -ieren",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Perfekt : haben ou sein, participes des séparables et en -ieren",
+        "description": "Choisissez l’auxiliaire et écrivez le participe passé.\n\nRAPPEL\n• sein avec les verbes de déplacement ou de changement d’état (fahren, fliegen, gehen, kommen, ankommen, umsteigen, aufstehen) et avec sein, bleiben, passieren : Wir sind nach Wien gefahren. Ich bin zu Hause geblieben.\n• haben avec les autres verbes, en particulier quand il y a un complément à l’accusatif : Ich habe das Hotel gebucht.\n• Verbe séparable : ge- se place entre le préfixe et le verbe : einkaufen → eingekauft, ankommen → angekommen.\n• Pas de ge- : verbes en -ieren (reservieren → reserviert) et verbes à préfixe inséparable be-, ver-, er-, über- (besuchen → besucht, verpassen → verpasst, übernachten → übernachtet).",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Letztes Jahr … wir nach Schweden geflogen.",
+          "explanation": "fliegen est un verbe de déplacement : Perfekt avec sein. Avec wir : sind geflogen. « haben » serait faux ici.",
+          "options": [
+            {
+              "id": "a",
+              "label": "haben",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "hat",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sind",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Ich … den Zug leider verpasst.",
+          "explanation": "verpassen (rater) a un complément à l’accusatif (den Zug) : Perfekt avec haben. Avec ich : habe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "bin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "habe",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "hat",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wann seid ihr in Berlin …?",
+          "explanation": "ankommen est séparable : ge- se place entre an et kommen : an-ge-kommen. Le participe de kommen se termine par -en.",
+          "options": [
+            {
+              "id": "a",
+              "label": "angekommen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "geankommen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "angekommt",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "ankommen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wir haben das Zimmer schon im März …",
+          "explanation": "Les verbes en -ieren n’ont pas de ge- : reservieren → reserviert. « reservierte » est une forme du prétérit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "gereserviert",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "reservieren",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "reservierte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "reserviert",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez au Perfekt avec bleiben : auxiliaire, puis participe.",
+          "text": "Bei dem Regen [[1]] wir im Hotel [[2]].",
+          "explanation": "bleiben forme son Perfekt avec sein, même sans déplacement : wir sind geblieben (participe irrégulier).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "sind"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "geblieben"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez au Perfekt avec umsteigen.",
+          "text": "In Köln [[1]] ich in einen anderen Zug [[2]].",
+          "explanation": "umsteigen : changement de lieu, donc sein (ich bin). Verbe séparable : um-ge-stiegen.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "bin"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "umgestiegen"
+              ],
+              "size": 12,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez au Perfekt avec besuchen et übernachten.",
+          "text": "Wir [[1]] das Museum [[2]] und in einer Jugendherberge [[3]].",
+          "explanation": "Deux verbes avec haben et à préfixe inséparable, donc sans ge- : besucht, übernachtet. Un seul auxiliaire suffit pour les deux participes.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "haben"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "besucht"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "übernachtet"
+              ],
+              "size": 12,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez au Perfekt avec aufstehen, puis einkaufen.",
+          "text": "Heute [[1]] ich früh [[2]] und [[3]] auf dem Markt [[4]].",
+          "explanation": "aufstehen : changement d’état, sein (bin aufgestanden). einkaufen : haben (habe eingekauft). ge- entre le préfixe et le verbe.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "bin"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "aufgestanden"
+              ],
+              "size": 13,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "habe"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "4",
+              "accept": [
+                "eingekauft"
+              ],
+              "size": 11,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre. Commencez par « Gestern ».",
+          "answers": [
+            [
+              "Gestern",
+              "ist",
+              "unser Zug",
+              "zwei Stunden zu spät",
+              "angekommen."
+            ]
+          ],
+          "explanation": "Gestern (1re position), ist (auxiliaire en 2e position : ankommen prend sein), le sujet, le reste, puis le participe à la fin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque verbe à sa forme au Perfekt.",
+          "explanation": "Déplacement et passieren : sein. buchen et reservieren : haben. Séparable : ein-ge-stiegen ; -ieren : sans ge-.",
+          "pairs": [
+            {
+              "left": "fahren",
+              "right": "ist gefahren"
+            },
+            {
+              "left": "buchen",
+              "right": "hat gebucht"
+            },
+            {
+              "left": "einsteigen",
+              "right": "ist eingestiegen"
+            },
+            {
+              "left": "reservieren",
+              "right": "hat reserviert"
+            },
+            {
+              "left": "passieren",
+              "right": "ist passiert"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "gram:perfekt-haben-sein"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-17",
+      "kind": "exercise",
+      "title": "Où allez-vous ? nach, in, an, zu",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Où allez-vous ? nach, in, an, zu",
+        "description": "Choisissez ou écrivez la préposition de destination (Wohin ?).\n\nRAPPEL\n• nach : villes, pays sans article, et nach Hause : nach Wien, nach Spanien, nach Hause.\n• in + accusatif : pays avec article et lieux où l’on entre : in die Schweiz, in die Türkei, in die USA, ins Kino, in den Supermarkt.\n• an + accusatif : bord de l’eau : an den See, ans Meer, an die Ostsee.\n• zu + datif : personnes, et beaucoup de lieux précis : zu meiner Tante, zum Arzt, zur Bank, zum Bahnhof.\n• Pour dire où l’on est (Wo ?) : in Wien, in der Schweiz, am Meer, bei meiner Tante, zu Hause.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Im Sommer fahren wir … Italien.",
+          "explanation": "Italien est un pays sans article : nach Italien. in s’emploie pour les pays avec article (in die Schweiz).",
+          "options": [
+            {
+              "id": "a",
+              "label": "in",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "nach",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "zu",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Am Wochenende fahren wir … See.",
+          "explanation": "Au bord de l’eau : an + accusatif (Wohin ?) : an den See (der See, masculin).",
+          "options": [
+            {
+              "id": "a",
+              "label": "an den",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "nach dem",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "auf den",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Meine Eltern fliegen morgen … Schweiz.",
+          "explanation": "die Schweiz a un article : in + accusatif, in die Schweiz. nach ne s’emploie qu’avec les pays sans article.",
+          "options": [
+            {
+              "id": "a",
+              "label": "nach",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "nach der",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "in die",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Nach dem Kurs gehe ich noch … Ärztin.",
+          "explanation": "Chez une personne (Wohin ?) : zu + datif, zur Ärztin (zu der). bei der Ärztin répond à Wo ? : on y est déjà.",
+          "options": [
+            {
+              "id": "a",
+              "label": "nach der",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "in die",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "bei der",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "zur",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec nach ou in.",
+          "text": "Wir fliegen zuerst [[1]] Portugal und dann [[2]] die Türkei.",
+          "explanation": "Portugal, pays sans article : nach. die Türkei, pays avec article : in die Türkei.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "nach"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "in"
+              ],
+              "size": 3,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec la préposition qui convient.",
+          "text": "Gehst du heute Abend [[1]] Kino? – Nein, ich gehe [[2]] Hause.",
+          "explanation": "On entre dans le cinéma : ins (in das) Kino. Rentrer chez soi : nach Hause (mais : Ich bin zu Hause).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "ins"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "nach"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez avec la préposition qui convient.",
+          "text": "Im August fahren wir [[1]] Meer, und am Sonntag fahren wir [[2]] meiner Oma.",
+          "explanation": "Au bord de l’eau : ans (an das) Meer. Chez une personne : zu + datif, zu meiner Oma.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "ans"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "zu"
+              ],
+              "size": 3,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Wo ou wohin ? Complétez.",
+          "text": "Letztes Jahr waren wir [[1]] der Schweiz. Dieses Jahr fahren wir [[2]] Österreich.",
+          "explanation": "Wo ? avec sein : in der Schweiz (datif). Wohin ? vers un pays sans article : nach Österreich.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "in"
+              ],
+              "size": 3,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "nach"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre. Commencez par « Im Juli ».",
+          "answers": [
+            [
+              "Im Juli",
+              "fahren",
+              "wir",
+              "mit dem Zug",
+              "in die Berge."
+            ]
+          ],
+          "explanation": "Im Juli (1re position), le verbe fahren (2e position), le sujet, le moyen de transport, puis la destination in die Berge à la fin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque type de destination à un exemple.",
+          "explanation": "nach : villes, pays sans article, Hause ; in : pays avec article ; an : bord de l’eau ; zu : personnes.",
+          "pairs": [
+            {
+              "left": "une ville",
+              "right": "nach Hamburg"
+            },
+            {
+              "left": "un pays avec article",
+              "right": "in die Niederlande"
+            },
+            {
+              "left": "la mer ou un lac",
+              "right": "an die Ostsee"
+            },
+            {
+              "left": "une personne",
+              "right": "zu meinem Bruder"
+            },
+            {
+              "left": "chez soi",
+              "right": "nach Hause"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "gram:destinations-nach-in-an"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-03",
+      "kind": "exercise",
+      "title": "La question indirecte : ob, wo, wann…",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "La question indirecte : ob, wo, wann…",
+        "description": "Choisissez ou complétez la question indirecte.\n\nRAPPEL\n• Après Können Sie mir sagen, … / Wissen Sie, … / Ich weiß nicht, …, la question devient une subordonnée : le verbe conjugué va à la fin.\n• Avec un mot interrogatif, on le garde : Wann fährt der Zug? → Können Sie mir sagen, wann der Zug fährt?\n• Question fermée (oui ou non) : on emploie ob : Fährt der Bus heute? → Wissen Sie, ob der Bus heute fährt?\n• Le verbe séparable se ressoude à la fin : Ich weiß nicht, wann der Zug ankommt.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Question directe : « Fährt der Bus heute? » Complétez : Wissen Sie, … der Bus heute fährt?",
+          "explanation": "La question directe se répond par oui ou non : la question indirecte commence par ob. « dass » n’introduit pas une question.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dass",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ob",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "wo",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Choisissez la question indirecte correcte.",
+          "explanation": "Dans la question indirecte, le verbe conjugué (ist) va à la fin : …, wo der Schalter ist? On garde le mot interrogatif wo, sans ob.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Können Sie mir sagen, wo der Schalter ist?",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Können Sie mir sagen, wo ist der Schalter?",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Können Sie mir sagen, ob wo der Schalter ist?",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Ich weiß nicht, wann mein Anschluss …",
+          "explanation": "abfahren est séparable : à la fin de la subordonnée, le préfixe et le verbe se ressoudent : …, wann mein Anschluss abfährt.",
+          "options": [
+            {
+              "id": "a",
+              "label": "fährt ab.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ab fährt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "abfährt.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Question directe : « Wie lange dauert die Fahrt? » Complétez : Weißt du, …?",
+          "explanation": "On garde le mot interrogatif (wie lange) et on place le verbe (dauert) à la fin. « ob » changerait la question (est-ce que c’est long ?).",
+          "options": [
+            {
+              "id": "a",
+              "label": "wie lange dauert die Fahrt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ob die Fahrt lange dauert",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "dass die Fahrt lange dauert",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "wie lange die Fahrt dauert",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Transformez la question « Ist das Zimmer noch frei? ».",
+          "text": "Können Sie mir sagen, [[1]] das Zimmer noch frei [[2]]?",
+          "explanation": "Question fermée → ob ; le verbe ist passe à la fin de la subordonnée.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "ob"
+              ],
+              "size": 3,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "ist"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Transformez la question « Wo muss ich umsteigen? ».",
+          "text": "Wissen Sie, [[1]] ich [[2]] [[3]]?",
+          "explanation": "On garde wo. Avec un verbe de modalité, le verbe conjugué (muss) est le dernier, après l’infinitif : …, wo ich umsteigen muss?",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "wo"
+              ],
+              "size": 3,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "umsteigen"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "muss"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Transformez la question « Wann kommt der Zug an? ».",
+          "text": "Ich weiß nicht, [[1]] der Zug [[2]].",
+          "explanation": "On garde wann ; ankommen se ressoude à la fin : …, wann der Zug ankommt.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "wann"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "ankommt"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "order",
+          "prompt": "Remettez la question indirecte dans l’ordre.",
+          "answers": [
+            [
+              "Können Sie mir sagen,",
+              "wie viel",
+              "die Fahrkarte",
+              "kostet?"
+            ]
+          ],
+          "explanation": "Après Können Sie mir sagen : mot interrogatif (wie viel), sujet (die Fahrkarte), verbe conjugué à la fin (kostet)."
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez la question indirecte dans l’ordre.",
+          "answers": [
+            [
+              "Ich weiß nicht,",
+              "ob",
+              "meine Fahrkarte",
+              "noch",
+              "gilt."
+            ]
+          ],
+          "explanation": "Question fermée → ob ; le verbe gilt (gelten : être valable) va à la fin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque question directe à sa forme indirecte.",
+          "explanation": "Le mot interrogatif reste (wo, wann, wer) ; une question fermée prend ob ; le verbe conjugué passe toujours à la fin.",
+          "pairs": [
+            {
+              "left": "Wo ist Gleis fünf?",
+              "right": "Ich weiß nicht, wo Gleis fünf ist."
+            },
+            {
+              "left": "Fährt der Bus?",
+              "right": "Ich weiß nicht, ob der Bus fährt."
+            },
+            {
+              "left": "Wann beginnt der Kurs?",
+              "right": "Ich weiß nicht, wann der Kurs beginnt."
+            },
+            {
+              "left": "Wer hat das Gepäck?",
+              "right": "Ich weiß nicht, wer das Gepäck hat."
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "gram:question-indirecte"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-04",
+      "kind": "exercise",
+      "title": "L’impératif : du, ihr et Sie",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "L’impératif : du, ihr et Sie",
+        "description": "Choisissez ou écrivez la forme de l’impératif.\n\nRAPPEL\n• du : le radical du verbe, sans -st et sans pronom : du trinkst → Trink! du kommst → Komm!\n• Verbes en e → i ou ie : du nimmst → Nimm! du liest → Lies! du isst → Iss! (mais a → ä ne passe pas à l’impératif : du schläfst → Schlaf!)\n• ihr : la forme du présent, sans pronom : ihr trinkt → Trinkt!\n• Sie : verbe + Sie : Trinken Sie! Bleiben Sie im Bett!\n• sein : Sei ruhig! Seid ruhig! Seien Sie ruhig!\n• Le préfixe d’un verbe séparable va à la fin : Ruf den Arzt an! Macht das Fenster zu!",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Du hast Fieber. … bitte viel Tee!",
+          "explanation": "On parle à une personne que l’on tutoie : impératif sans -st ni pronom, Trink! « Trinkt » s’adresse à plusieurs personnes (ihr).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Trinkst",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Trink",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Trinkt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Kinder, … leise! Papa schläft.",
+          "explanation": "On parle à plusieurs enfants (ihr) : Seid leise! « Sei » s’adresse à une seule personne, « Seien » s’emploie avec Sie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Seien",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sei",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Seid",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Herr Kaya, … Sie diese Tabletten dreimal am Tag.",
+          "explanation": "On vouvoie Herr Kaya : Nehmen Sie… « Nimm » s’adresse à une personne que l’on tutoie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nehmen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Nimm",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nehmt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Du bist erkältet. … heute zu Hause!",
+          "explanation": "Impératif de du : le radical seul, Bleib! « Bleibst » garde la terminaison du présent, ce qui est faux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bleibst",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Bleibt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bleiben",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Bleib",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Donnez un conseil à une amie (du) avec lesen.",
+          "text": "[[1]] doch heute ein Buch und ruh dich aus!",
+          "explanation": "lesen change e en ie avec du (du liest) : l’impératif garde ce changement, Lies!",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Lies"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Le médecin parle à deux enfants (ihr) : essen, puis trinken.",
+          "text": "[[1]] viel Obst und [[2]] genug Wasser!",
+          "explanation": "Impératif de ihr : la forme du présent sans le pronom : ihr esst → Esst! ihr trinkt → trinkt!",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Esst"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "trinkt"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Donnez un conseil (du) avec anrufen.",
+          "text": "Dir geht es nicht gut? [[1]] doch den Arzt [[2]]!",
+          "explanation": "anrufen est séparable : Ruf … an! (Rufe est aussi correct, un peu plus soutenu). Le préfixe an va à la fin.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Ruf",
+                "Rufe"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "an"
+              ],
+              "size": 3,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec l’impératif de sein (Sie).",
+          "text": "[[1]] Sie so nett und füllen Sie das Formular aus!",
+          "explanation": "L’impératif de sein avec Sie est irrégulier : Seien Sie… (et non « Sind Sie »).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Seien"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez le conseil dans l’ordre.",
+          "answers": [
+            [
+              "Geh",
+              "heute",
+              "früh",
+              "ins Bett!"
+            ]
+          ],
+          "explanation": "Impératif en 1re position (Geh), puis le moment (heute früh) et le lieu (ins Bett)."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque phrase à la personne à qui elle s’adresse.",
+          "explanation": "Nimm (du, e → i), Nehmt (ihr, forme du présent), Nehmen Sie (Sie, forme de l’infinitif avec le pronom).",
+          "pairs": [
+            {
+              "left": "Nimm eine Tablette!",
+              "right": "à une amie (du)"
+            },
+            {
+              "left": "Nehmt eine Tablette!",
+              "right": "à deux amis (ihr)"
+            },
+            {
+              "left": "Nehmen Sie eine Tablette!",
+              "right": "à une patiente (Sie)"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:imperatif"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a2-x-gram-05",
+      "kind": "exercise",
+      "title": "müssen, sollen, dürfen : obligation, consigne, permission",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "müssen, sollen, dürfen : obligation, consigne, permission",
+        "description": "Choisissez ou écrivez le verbe de modalité qui convient.\n\nRAPPEL\n• müssen = être obligé : ich muss, du musst, er muss, wir müssen, ihr müsst, sie/Sie müssen.\n• sollen = devoir, quand la consigne vient de quelqu’un d’autre : Der Arzt sagt, ich soll im Bett bleiben. ich soll, du sollst, er soll, wir sollen, ihr sollt.\n• dürfen = avoir le droit : ich darf, du darfst, er darf, wir dürfen, ihr dürft.\n• Attention : nicht müssen = ne pas être obligé ; nicht dürfen = ne pas avoir le droit.\n• Conseil : du solltest, Sie sollten + infinitif à la fin.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Hier … man nicht parken.",
+          "explanation": "man se conjugue comme er : man darf. Comme pour ich et er, pas de terminaison : darf. « darfst » va avec du.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dürfen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "darfst",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "darf",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Votre amie est guérie : elle n’est plus obligée de prendre ses médicaments. Choisissez la phrase juste.",
+          "explanation": "nicht müssen = ne pas être obligé. « nicht dürfen » voudrait dire qu’elle n’a plus le droit de les prendre, une interdiction.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Du darfst die Tabletten nicht mehr nehmen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Du musst die Tabletten nicht mehr nehmen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Du sollst die Tabletten weiter nehmen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Die Ärztin sagt, ich … drei Tage im Bett bleiben.",
+          "explanation": "La consigne vient de la médecin : sollen, avec ich : soll (sans terminaison). « sollst » va avec du.",
+          "options": [
+            {
+              "id": "a",
+              "label": "soll",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "sollst",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sollen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Ich bin immer müde. — Du … mehr schlafen.",
+          "explanation": "Pour un conseil, on emploie sollte : avec du, solltest. « solltet » va avec ihr, « sollten » avec wir ou Sie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "solltet",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "sollten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sollte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "solltest",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec müssen.",
+          "text": "Ihr [[1]] die Versichertenkarte mitbringen, und ich [[2]] ein Formular ausfüllen.",
+          "explanation": "ihr müsst ; ich muss (sans terminaison, sans tréma). L’infinitif (mitbringen, ausfüllen) va à la fin.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "müsst"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "muss"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec dürfen.",
+          "text": "[[1]] ich hier telefonieren? – Nein, im Wartezimmer [[2]] Sie leider nicht telefonieren.",
+          "explanation": "Demander la permission : Darf ich…? Réponse avec Sie : Sie dürfen nicht = vous n’avez pas le droit.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Darf"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "dürfen"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Rapportez les consignes du médecin avec sollen.",
+          "text": "Der Arzt sagt, wir [[1]] viel trinken, und du [[2]] Tabletten nehmen.",
+          "explanation": "Consignes données par le médecin : sollen. wir sollen, du sollst.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "sollen"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "sollst"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec dürfen ou müssen : une interdiction, puis une absence d’obligation.",
+          "text": "Mit Fieber [[1]] du nicht arbeiten gehen. Morgen ist Sonntag, du [[2]] also nicht früh aufstehen.",
+          "explanation": "Interdiction : nicht dürfen (du darfst nicht). Absence d’obligation : nicht müssen (du musst nicht).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "darfst"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "musst"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre. Commencez par « Heute ».",
+          "answers": [
+            [
+              "Heute",
+              "darf",
+              "Jonas",
+              "nicht",
+              "Fußball spielen."
+            ]
+          ],
+          "explanation": "Heute (1re position), le verbe de modalité darf (2e position), le sujet, nicht, et l’infinitif à la fin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque phrase à son sens.",
+          "explanation": "müssen : obligation ; dürfen : permission ; sollen : consigne de quelqu’un d’autre ; sollte : conseil.",
+          "pairs": [
+            {
+              "left": "Sie müssen nicht kommen.",
+              "right": "Vous n’êtes pas obligé de venir."
+            },
+            {
+              "left": "Sie dürfen nicht kommen.",
+              "right": "Vous n’avez pas le droit de venir."
+            },
+            {
+              "left": "Sie sollen kommen.",
+              "right": "On vous demande de venir."
+            },
+            {
+              "left": "Sie sollten kommen.",
+              "right": "Vous devriez venir."
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:modaux-muessen-sollen-duerfen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-06",
+      "kind": "exercise",
+      "title": "Le datif : helfen, gefallen, wehtun et mir, dir…",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Le datif : helfen, gefallen, wehtun et mir, dir…",
+        "description": "Choisissez ou écrivez le pronom ou l’article au datif.\n\nRAPPEL\n• Certains verbes ont un complément au datif : helfen, danken, gefallen, gehören, schmecken, passen, wehtun.\n• Pronoms au datif : mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen.\n• Articles au datif : dem (masculin et neutre), der (féminin), den + -n au pluriel (den Kindern) ; einem, einer ; meinem, meiner.\n• Avec wehtun et gefallen, la chose est le sujet : Mir tut der Kopf weh. Die Jacke gefällt mir. Au pluriel : Mir tun die Füße weh.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Hilfst du … beim Umzug, Lea?",
+          "explanation": "helfen est suivi du datif : jemandem helfen, donc mir. « mich » est l’accusatif, une erreur très fréquente.",
+          "options": [
+            {
+              "id": "a",
+              "label": "mich",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ich",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "mir",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie geht es deiner Mutter? — Nicht so gut, … tut der Rücken weh.",
+          "explanation": "La personne qui a mal est au datif ; pour une femme : ihr. « Ihm » renverrait à un homme, « Sie » est le nominatif.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ihr",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ihm",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Das Buch gehört … Lehrer, nicht mir.",
+          "explanation": "gehören + datif ; der Lehrer (masculin) → dem Lehrer. « den » est l’accusatif masculin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dem",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "den",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "der",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie gefällt … die neue Wohnung, Herr Kaya?",
+          "explanation": "On vouvoie Herr Kaya : datif de Sie, Ihnen. Avec gefallen, la chose (die Wohnung) est le sujet et la personne est au datif.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dir",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "euch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ihm",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ihnen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec wehtun.",
+          "text": "Ich bin zehn Kilometer gelaufen. Jetzt [[1]] mir die Beine [[2]].",
+          "explanation": "Le sujet est die Beine (pluriel) : tun … weh. La personne qui a mal est au datif (mir).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "tun"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "weh"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec le pronom au datif.",
+          "text": "Danke für das Geschenk, es gefällt [[1]] sehr! Und deinem Bruder? Gefällt es [[2]] auch?",
+          "explanation": "gefallen + datif : es gefällt mir (à moi), es gefällt ihm (à ton frère, un homme).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "mir"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "ihm"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez avec l’article au datif.",
+          "text": "Ich danke [[1]] Nachbarin für die Hilfe, und wir helfen [[2]] Kindern bei den Hausaufgaben.",
+          "explanation": "danken + datif : die Nachbarin → der Nachbarin. helfen + datif pluriel : den Kindern (avec -n au nom).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "der"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "den"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec le pronom au datif.",
+          "text": "Kinder, schmeckt [[1]] die Suppe? – Ja, sie schmeckt [[2]] sehr gut!",
+          "explanation": "schmecken + datif. On parle aux enfants (ihr) → euch ; ils répondent pour eux tous (wir) → uns.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "euch"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "uns"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre. Commencez par « Seit gestern ».",
+          "answers": [
+            [
+              "Seit gestern",
+              "tut",
+              "mir",
+              "der Zahn",
+              "weh."
+            ]
+          ],
+          "explanation": "Seit gestern (1re position), tut (2e position), le pronom au datif mir, le sujet der Zahn, et weh à la fin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque pronom sujet à son datif.",
+          "explanation": "ich → mir, du → dir, er → ihm, wir → uns, ihr → euch (et sie, elle → ihr ; sie, ils → ihnen ; Sie → Ihnen).",
+          "pairs": [
+            {
+              "left": "ich",
+              "right": "mir"
+            },
+            {
+              "left": "du",
+              "right": "dir"
+            },
+            {
+              "left": "er",
+              "right": "ihm"
+            },
+            {
+              "left": "wir",
+              "right": "uns"
+            },
+            {
+              "left": "ihr",
+              "right": "euch"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:verbes-datif"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-07",
+      "kind": "exercise",
+      "title": "Wo ou wohin ? Les prépositions mixtes",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Wo ou wohin ? Les prépositions mixtes",
+        "description": "Choisissez ou écrivez l’article au datif ou à l’accusatif.\n\nRAPPEL\n• in, an, auf, über, unter, vor, hinter, neben, zwischen sont des prépositions mixtes.\n• Wo? (une position, sans déplacement) → datif : Das Bild hängt an der Wand. Der Koffer steht im Flur.\n• Wohin? (un déplacement vers un lieu) → accusatif : Ich hänge das Bild an die Wand. Wir bringen den Koffer in den Flur.\n• Datif : dem, der, dem, den ; accusatif : den, die, das, die.\n• Contractions : in dem = im, in das = ins, an dem = am, an das = ans.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Die Katze schläft … Sofa.",
+          "explanation": "Wo schläft die Katze? Une position : datif, auf dem Sofa. « aufs » (auf das) marquerait un déplacement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "aufs",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "auf dem",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "auf das",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wohin gehst du? — … Keller. Ich hole die Fahrräder.",
+          "explanation": "Wohin? : déplacement, accusatif. der Keller → in den Keller. « Im » (in dem) répond à Wo?",
+          "options": [
+            {
+              "id": "a",
+              "label": "In den",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Im",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "In dem",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Der Spiegel hängt … Tür.",
+          "explanation": "hängen sans complément décrit une position (Wo?) : datif. die Tür → neben der Tür.",
+          "options": [
+            {
+              "id": "a",
+              "label": "neben die",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "neben den",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "neben der",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Ich lege den Schlüssel … Tisch.",
+          "explanation": "legen est une action (Wohin?) : accusatif. der Tisch → auf den Tisch. « auf dem » décrirait où il est déjà.",
+          "options": [
+            {
+              "id": "a",
+              "label": "auf dem",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "auf der",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "aufs",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "auf den",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec l’article : un déplacement, puis une position.",
+          "text": "Wir tragen den Schreibtisch in [[1]] Arbeitszimmer. Jetzt steht er in [[2]] Arbeitszimmer am Fenster.",
+          "explanation": "das Arbeitszimmer. Déplacement (tragen, Wohin?) : in das. Position (steht, Wo?) : in dem.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "das"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "dem"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec im ou ins.",
+          "text": "Die Kinder spielen [[1]] Hof. Am Abend gehen sie [[2]] Haus.",
+          "explanation": "Wo spielen sie? Position : im Hof (in dem). Wohin gehen sie? Déplacement : ins Haus (in das).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "im",
+                "in dem"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "ins",
+                "in das"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez avec am ou ans.",
+          "text": "Wir wohnen direkt [[1]] Meer. Morgen fahren unsere Freunde auch [[2]] Meer.",
+          "explanation": "wohnen : position, am Meer (an dem). fahren vers la mer : déplacement, ans Meer (an das).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "am",
+                "an dem"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "ans",
+                "an das"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec l’article après zwischen.",
+          "text": "Stell den Sessel bitte zwischen [[1]] Sofa und [[2]] Regal. – Okay, jetzt steht er zwischen [[3]] Sofa und [[4]] Regal.",
+          "explanation": "stellen (Wohin?) : accusatif, das Sofa, das Regal. stehen (Wo?) : datif, dem Sofa, dem Regal.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "das"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "das"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "dem"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "4",
+              "accept": [
+                "dem"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre. Commencez par « Wir ».",
+          "answers": [
+            [
+              "Wir",
+              "hängen",
+              "die Lampe",
+              "über",
+              "den Tisch."
+            ]
+          ],
+          "explanation": "hängen avec un complément (die Lampe) : action, Wohin? → accusatif : über den Tisch."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque groupe à sa contraction.",
+          "explanation": "im et am sont des datifs (Wo?) ; ins et ans des accusatifs (Wohin?).",
+          "pairs": [
+            {
+              "left": "in dem",
+              "right": "im"
+            },
+            {
+              "left": "in das",
+              "right": "ins"
+            },
+            {
+              "left": "an dem",
+              "right": "am"
+            },
+            {
+              "left": "an das",
+              "right": "ans"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "gram:wechselpraepositionen-wo-wohin"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-08",
+      "kind": "exercise",
+      "title": "stellen ou stehen, legen ou liegen, hängen",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "stellen ou stehen, legen ou liegen, hängen",
+        "description": "Choisissez le verbe et l’article qui conviennent.\n\nRAPPEL\n• Action, Wohin? + accusatif : stellen (mettre debout), legen (poser à plat), hängen (accrocher). Ces verbes ont un complément : Ich stelle die Flasche in den Kühlschrank.\n• Résultat, Wo? + datif : stehen (être debout), liegen (être posé à plat), hängen (être accroché) : Die Flasche steht im Kühlschrank.\n• Un objet posé à plat (un livre, un tapis, un journal) liegt ; un objet debout (une bouteille, une chaise, une lampe) steht.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wo ist die Zeitung? — Sie … auf dem Sofa.",
+          "explanation": "Le journal est posé à plat : liegen. C’est un résultat (Wo?), sans complément : liegt. « legt » décrit l’action de poser.",
+          "options": [
+            {
+              "id": "a",
+              "label": "legt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "steht",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "liegt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Ich … die Blumen auf den Tisch.",
+          "explanation": "Action avec un complément (die Blumen) et un déplacement (auf den Tisch, accusatif) : stellen. « stehe » décrit une position.",
+          "options": [
+            {
+              "id": "a",
+              "label": "stehe",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "stelle",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "steht",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Das Foto … über dem Sofa.",
+          "explanation": "Position (über dem Sofa, datif) d’un objet accroché : hängt. legen et stellen sont des actions et demandent un complément.",
+          "options": [
+            {
+              "id": "a",
+              "label": "hängt",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "legt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "stellt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wohin hast du den Koffer gestellt? — …",
+          "explanation": "Wohin? appelle l’accusatif : in den Flur. Les autres réponses sont au datif : elles répondent à Wo?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Im Flur.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Auf dem Schrank.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Unter dem Bett.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "In den Flur.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec legen, puis liegen.",
+          "text": "Ich [[1]] den Teppich in den Flur. Jetzt [[2]] er im Flur.",
+          "explanation": "Action (in den Flur, accusatif) : ich lege. Résultat (im Flur, datif) : er liegt.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "lege"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "liegt"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec stellen, puis stehen.",
+          "text": "Wohin [[1]] ihr den Sessel? – Neben das Fenster. Dort [[2]] er schön hell.",
+          "explanation": "Action, Wohin? : ihr stellt. Position, dort : er steht.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "stellt"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "steht"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez avec l’article.",
+          "text": "Ich hänge den Spiegel an [[1]] Wand. Jetzt hängt er an [[2]] Wand.",
+          "explanation": "hängen avec complément : action, accusatif (an die Wand). hängen sans complément : position, datif (an der Wand).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "die"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "der"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec l’article.",
+          "text": "Die Schuhe stehen unter [[1]] Bett. Stell die Tasche bitte auch unter [[2]] Bett.",
+          "explanation": "stehen : position, datif (unter dem Bett). stellen : action, accusatif (unter das Bett).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "dem"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "das"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre. Commencez par « Leg ».",
+          "answers": [
+            [
+              "Leg",
+              "die Schlüssel",
+              "bitte",
+              "auf",
+              "den Tisch!"
+            ],
+            [
+              "Leg",
+              "bitte",
+              "die Schlüssel",
+              "auf",
+              "den Tisch!"
+            ]
+          ],
+          "explanation": "Impératif de legen (action) + accusatif : auf den Tisch. bitte peut venir avant ou après le complément."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez l’action et son résultat.",
+          "explanation": "stellen → stehen, legen → liegen, hängen → hängen ; accusatif pour l’action, datif pour le résultat.",
+          "pairs": [
+            {
+              "left": "Ich stelle die Lampe auf den Tisch.",
+              "right": "Die Lampe steht auf dem Tisch."
+            },
+            {
+              "left": "Ich lege das Buch auf den Tisch.",
+              "right": "Das Buch liegt auf dem Tisch."
+            },
+            {
+              "left": "Ich hänge die Uhr an die Wand.",
+              "right": "Die Uhr hängt an der Wand."
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "gram:stellen-stehen-legen-liegen-haengen"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a2-x-gram-09",
+      "kind": "exercise",
+      "title": "Le temps : vor, seit, bis, zwischen, von … bis",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Le temps : vor, seit, bis, zwischen, von … bis",
+        "description": "Complétez avec la préposition de temps qui convient.\n\nRAPPEL\n• vor + datif = il y a (passé terminé) : vor zwei Wochen, vor einem Jahr.\n• seit + datif = depuis (avec le présent, la situation dure encore) : Die Heizung ist seit Montag kaputt.\n• von … bis = de … à : von acht bis zwölf Uhr.\n• bis = jusqu’à (une limite) : Bitte antworten Sie bis Freitag.\n• zwischen … und = entre … et : zwischen neun und elf Uhr.\n• Et toujours : am + jour, um + heure, im + mois.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Der Wasserhahn tropft … drei Tagen.",
+          "explanation": "Le robinet goutte encore (présent) : seit drei Tagen = depuis trois jours. « vor » s’emploie pour un fait passé et terminé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "vor",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "seit",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "von",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Der Techniker kommt morgen … zehn und zwölf Uhr.",
+          "explanation": "zwischen … und = entre … et. « von » irait avec bis (von zehn bis zwölf Uhr), pas avec und.",
+          "options": [
+            {
+              "id": "a",
+              "label": "zwischen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "von",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "seit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wir sind … zwei Jahren nach Leipzig umgezogen.",
+          "explanation": "Le déménagement est un fait passé et terminé (Perfekt) : vor zwei Jahren = il y a deux ans. « seit » demanderait une situation qui dure.",
+          "options": [
+            {
+              "id": "a",
+              "label": "seit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "bis",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "vor",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Bitte schicken Sie die Unterlagen … Ende Mai.",
+          "explanation": "Une date limite : bis Ende Mai = jusqu’à fin mai. « um » s’emploie devant une heure.",
+          "options": [
+            {
+              "id": "a",
+              "label": "seit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "zwischen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "um",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "bis",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec seit ou vor.",
+          "text": "Das Licht im Flur funktioniert [[1]] zehn Tagen nicht. Ich habe schon [[2]] einer Woche bei der Hausverwaltung angerufen.",
+          "explanation": "La panne dure encore : seit zehn Tagen. L’appel est terminé (Perfekt) : vor einer Woche.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "seit"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "vor"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec von, bis ou am.",
+          "text": "Das Bürgeramt ist [[1]] Montag [[2]] Freitag geöffnet, [[3]] Donnerstag sogar bis achtzehn Uhr.",
+          "explanation": "Une période : von Montag bis Freitag. Un jour précis : am Donnerstag.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "von"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "bis"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "am"
+              ],
+              "size": 3,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez avec um ou bis.",
+          "text": "Ihr Termin ist [[1]] neun Uhr. Bitte bestätigen Sie ihn [[2]] morgen.",
+          "explanation": "Heure : um neun Uhr. Délai : bis morgen = d’ici demain, au plus tard demain.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "um"
+              ],
+              "size": 3,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "bis"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec vor ou seit.",
+          "text": "Wann sind Sie eingezogen? – [[1]] drei Monaten. – Und [[2]] wann haben Sie Probleme mit der Heizung?",
+          "explanation": "L’emménagement est terminé : vor drei Monaten. Le problème dure encore : seit wann? = depuis quand ?",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Vor"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "seit"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre. Commencez par « Seit Montag ».",
+          "answers": [
+            [
+              "Seit Montag",
+              "ist",
+              "die Klingel",
+              "kaputt."
+            ]
+          ],
+          "explanation": "seit + présent pour une situation qui dure. Seit Montag (1re position), ist (2e position), le sujet, puis kaputt."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque expression à son sens.",
+          "explanation": "vor : dans le passé ; seit : depuis, et cela dure ; in : dans le futur ; bis : jusqu’à une limite.",
+          "pairs": [
+            {
+              "left": "vor einer Woche",
+              "right": "il y a une semaine"
+            },
+            {
+              "left": "seit einer Woche",
+              "right": "depuis une semaine"
+            },
+            {
+              "left": "in einer Woche",
+              "right": "dans une semaine"
+            },
+            {
+              "left": "bis nächste Woche",
+              "right": "jusqu’à la semaine prochaine"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reparations",
+          "gram:vor-seit-von-bis"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-10",
+      "kind": "exercise",
+      "title": "Demander poliment : könnten, würden, hätte gern, wäre",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Demander poliment : könnten, würden, hätte gern, wäre",
+        "description": "Choisissez ou complétez la demande polie.\n\nRAPPEL\n• Könnten Sie … + infinitif à la fin ? Könnten Sie bitte morgen vorbeikommen?\n• Würden Sie … + infinitif à la fin ? Würden Sie mir bitte helfen?\n• Ich hätte gern + nom : Ich hätte gern einen Termin.\n• Es wäre nett, wenn … ; Wäre es möglich, … ? : Wäre es möglich, den Termin zu verschieben?\n• Formes : ich könnte, du könntest, Sie könnten ; ich würde, du würdest, ihr würdet ; ich hätte ; es wäre.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Complétez avec la forme la plus polie : … Sie bitte einen Techniker schicken?",
+          "explanation": "Könnten (avec tréma) est la forme polie de können. « Konnten », sans tréma, est le prétérit (ils pouvaient).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Konnten",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Könnten",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Kannst",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Ich … gern einen Termin am Dienstag.",
+          "explanation": "Ich hätte gern… = je voudrais. « hatte » (sans tréma) est le prétérit : j’avais.",
+          "options": [
+            {
+              "id": "a",
+              "label": "hätte",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "hatte",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "habe",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Würdest du mir bitte …?",
+          "explanation": "Avec würde, le second verbe est à l’infinitif, à la fin : Würdest du mir bitte helfen?",
+          "options": [
+            {
+              "id": "a",
+              "label": "hilfst",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "geholfen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "hilft",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "helfen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Au téléphone, vous voulez déplacer un rendez-vous. Quelle phrase est la plus polie ?",
+          "explanation": "Wäre es möglich…? est une question au Konjunktiv II : très polie. L’impératif et ich will sont trop directs.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Verschieben Sie den Termin!",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ich will den Termin verschieben.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wäre es möglich, den Termin zu verschieben?",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec könnte à la bonne forme.",
+          "text": "[[1]] Sie morgen vorbeikommen? – Ja, ich [[2]] um neun Uhr da sein.",
+          "explanation": "Sie könnten ; ich könnte (comme er : sans terminaison).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Könnten"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "könnte"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec würde à la bonne forme.",
+          "text": "[[1]] du bitte die Klingel reparieren? Und [[2]] ihr mir beim Tragen helfen?",
+          "explanation": "du würdest, ihr würdet. Les infinitifs (reparieren, helfen) vont à la fin.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Würdest"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "würdet"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez avec hätte ou wäre.",
+          "text": "Ich [[1]] gern eine Bestätigung per E-Mail. Es [[2]] nett, wenn Sie mir schnell antworten.",
+          "explanation": "Ich hätte gern + nom (je voudrais). Es wäre nett, wenn… (ce serait gentil si…).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "hätte"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "wäre"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "order",
+          "prompt": "Remettez la demande dans l’ordre.",
+          "answers": [
+            [
+              "Könnten",
+              "Sie",
+              "mir",
+              "bitte",
+              "die Adresse",
+              "schicken?"
+            ],
+            [
+              "Könnten",
+              "Sie",
+              "bitte",
+              "mir",
+              "die Adresse",
+              "schicken?"
+            ]
+          ],
+          "explanation": "Könnten en 1re position, puis Sie ; l’infinitif schicken à la fin. bitte se place avant ou après mir."
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez la demande dans l’ordre.",
+          "answers": [
+            [
+              "Würden",
+              "Sie",
+              "den Wasserhahn",
+              "heute noch",
+              "reparieren?"
+            ]
+          ],
+          "explanation": "Würden Sie… ? : le verbe conjugué en premier, le sujet, les compléments, et l’infinitif reparieren à la fin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque demande directe à sa forme polie.",
+          "explanation": "Le Konjunktiv II (könnten, hätte, würden, wäre) adoucit l’impératif et ich will.",
+          "pairs": [
+            {
+              "left": "Kommen Sie morgen!",
+              "right": "Könnten Sie morgen kommen?"
+            },
+            {
+              "left": "Ich will einen Kaffee.",
+              "right": "Ich hätte gern einen Kaffee."
+            },
+            {
+              "left": "Helfen Sie mir!",
+              "right": "Würden Sie mir helfen?"
+            },
+            {
+              "left": "Geht das?",
+              "right": "Wäre das möglich?"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reparations",
+          "gram:demande-polie-koennte-waere"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-11",
+      "kind": "exercise",
+      "title": "weil et dass : le verbe à la fin",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "weil et dass : le verbe à la fin",
+        "description": "Choisissez ou complétez la subordonnée.\n\nRAPPEL\n• weil (parce que) donne une cause ; dass (que) introduit ce que l’on dit, pense ou sait : Ich glaube, dass …\n• Dans la subordonnée, le verbe conjugué va à la fin : …, weil ich mehr verdienen möchte. …, dass die Stelle interessant ist.\n• Au Perfekt, l’auxiliaire est le dernier mot : …, weil ich den Bus verpasst habe.\n• Le verbe séparable se ressoude : …, weil der Kurs um acht anfängt.\n• Une virgule sépare toujours la subordonnée de la principale.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Ich komme heute später, … ich einen Termin beim Arzt habe.",
+          "explanation": "La deuxième partie donne la cause et son verbe (habe) est à la fin : weil. Après aber, le verbe serait en 2e position.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dass",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "weil",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "aber",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Ich finde, … die Arbeitszeiten gut sind.",
+          "explanation": "Après Ich finde, on introduit une opinion avec dass, verbe à la fin. « denn » demanderait le verbe en 2e position.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dass",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "weil",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "denn",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Choisissez la phrase correcte.",
+          "explanation": "Après weil, le verbe conjugué est le dernier mot : au Perfekt, le participe d’abord, puis l’auxiliaire (gearbeitet hat).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er ist müde, weil er hat lange gearbeitet.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er ist müde, weil er lange hat gearbeitet.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er ist müde, weil er lange gearbeitet hat.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Ich weiß, dass der Chef morgen …",
+          "explanation": "anrufen est séparable : à la fin d’une subordonnée, le préfixe se ressoude au verbe conjugué : anruft.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ruft an.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "an ruft.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "anrufen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "anruft.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec arbeiten à la bonne forme.",
+          "text": "Ich bewerbe mich bei dieser Firma, weil ich gern im Team [[1]].",
+          "explanation": "Après weil, le verbe conjugué (arbeite, avec ich) va à la fin de la phrase.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "arbeite"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec weil ou dass, puis avec le verbe sein.",
+          "text": "Meine Kollegin sagt, [[1]] die Besprechung morgen um zehn Uhr [[2]].",
+          "explanation": "On rapporte ce que quelqu’un dit : dass. Le verbe ist va à la fin de la subordonnée.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "dass"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "ist"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez la cause au Perfekt avec verpassen.",
+          "text": "Ich bin zu spät gekommen, weil ich den Bus [[1]] [[2]].",
+          "explanation": "Après weil, au Perfekt : participe (verpasst, sans ge-), puis l’auxiliaire conjugué en dernier (habe).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "verpasst"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "habe"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre.",
+          "answers": [
+            [
+              "Er macht eine Ausbildung,",
+              "weil",
+              "er",
+              "Koch",
+              "werden",
+              "möchte."
+            ]
+          ],
+          "explanation": "weil + sujet + compléments + infinitif (werden) + verbe conjugué à la fin (möchte)."
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre.",
+          "answers": [
+            [
+              "Ich hoffe,",
+              "dass",
+              "ich",
+              "die Stelle",
+              "bekomme."
+            ]
+          ],
+          "explanation": "Après Ich hoffe : dass, le sujet, le complément, puis le verbe conjugué bekomme à la fin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque début de phrase à sa fin.",
+          "explanation": "weil donne une cause, dass suit un verbe d’opinion ou de savoir (glauben, wissen). Dans les deux cas, le verbe conjugué est à la fin.",
+          "pairs": [
+            {
+              "left": "Ich bin müde,",
+              "right": "weil ich Nachtschicht hatte."
+            },
+            {
+              "left": "Ich glaube,",
+              "right": "dass das Gehalt gut ist."
+            },
+            {
+              "left": "Ich rufe an,",
+              "right": "weil ich eine Frage habe."
+            },
+            {
+              "left": "Weißt du,",
+              "right": "dass Paul eine neue Stelle hat?"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "gram:weil-dass-verbe-final"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-12",
+      "kind": "exercise",
+      "title": "Le prétérit : war, hatte, konnte, musste",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Le prétérit : war, hatte, konnte, musste",
+        "description": "Choisissez ou écrivez la forme du prétérit.\n\nRAPPEL\n• sein : ich war, du warst, er war, wir waren, ihr wart, sie/Sie waren.\n• haben : ich hatte, du hattest, er hatte, wir hatten, ihr hattet, sie/Sie hatten.\n• Verbes de modalité : radical sans tréma + -te : können → ich konnte, müssen → ich musste, dürfen → ich durfte, wollen → ich wollte, sollen → ich sollte.\n• ich et er/sie ont la même forme, sans terminaison : ich konnte, er konnte.\n• Même à l’oral, on emploie surtout le prétérit pour sein, haben et les verbes de modalité : Gestern war ich krank.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Gestern … ich leider keine Zeit.",
+          "explanation": "Zeit haben = avoir le temps : prétérit de haben, ich hatte. « hätte », avec tréma, est une forme du Konjunktiv II.",
+          "options": [
+            {
+              "id": "a",
+              "label": "war",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "hatte",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "hätte",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wo … ihr am Wochenende?",
+          "explanation": "Prétérit de sein avec ihr : ihr wart. « warst » va avec du, « waren » avec wir, sie ou Sie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "wart",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "waren",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "warst",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Als Kind … ich nicht allein in die Stadt fahren.",
+          "explanation": "Souvenir d’enfance : prétérit de dürfen, ich durfte (sans tréma). « dürfte », avec tréma, est un Konjunktiv II.",
+          "options": [
+            {
+              "id": "a",
+              "label": "darf",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "dürfte",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "durfte",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Letzte Woche … wir am Freitag bis zwanzig Uhr arbeiten.",
+          "explanation": "Prétérit de müssen avec wir : wir mussten (sans tréma). « musstet » va avec ihr.",
+          "options": [
+            {
+              "id": "a",
+              "label": "müssten",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "musstet",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "muss",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "mussten",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez au prétérit avec sein, puis avec haben.",
+          "text": "Herr Roth [[1]] gestern nicht im Büro, er [[2]] einen Termin beim Arzt.",
+          "explanation": "er war (sein) ; er hatte (haben). ich et er ont la même forme au prétérit.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "war"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "hatte"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez au prétérit avec können.",
+          "text": "[[1]] du gestern Abend nicht kommen? – Nein, ich [[2]] nicht, ich war krank.",
+          "explanation": "du konntest ; ich konnte. Au prétérit, können perd son tréma : konn-te.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Konntest"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "konnte"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez au prétérit avec wollen, puis avec müssen.",
+          "text": "Wir [[1]] eigentlich ins Kino gehen, aber wir [[2]] zu Hause bleiben, weil das Baby krank war.",
+          "explanation": "wir wollten (projet), wir mussten (obligation). Les infinitifs gehen et bleiben restent à la fin.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "wollten"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "mussten"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez au prétérit avec sein.",
+          "text": "[[1]] Sie schon einmal in Berlin? – Ja, wir [[2]] letztes Jahr dort.",
+          "explanation": "Sie waren, wir waren : même forme au pluriel et pour Sie.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Waren"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "waren"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre. Commencez par « Früher ».",
+          "answers": [
+            [
+              "Früher",
+              "durfte",
+              "man",
+              "im Büro",
+              "rauchen."
+            ]
+          ],
+          "explanation": "Früher (1re position), durfte (2e position), le sujet man, le lieu, et l’infinitif rauchen à la fin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque infinitif à sa forme du prétérit avec wir.",
+          "explanation": "Verbes de modalité : radical sans tréma + -ten (wir durften, wir mussten). sein et haben sont irréguliers : waren, hatten.",
+          "pairs": [
+            {
+              "left": "sein",
+              "right": "wir waren"
+            },
+            {
+              "left": "haben",
+              "right": "wir hatten"
+            },
+            {
+              "left": "dürfen",
+              "right": "wir durften"
+            },
+            {
+              "left": "müssen",
+              "right": "wir mussten"
+            },
+            {
+              "left": "sollen",
+              "right": "wir sollten"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "gram:praeteritum-modalverben-sein-haben"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-13",
+      "kind": "exercise",
+      "title": "denn, deshalb, trotzdem, aber : relier deux phrases",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "denn, deshalb, trotzdem, aber : relier deux phrases",
+        "description": "Choisissez le connecteur ou remettez la phrase dans l’ordre.\n\nRAPPEL\n• Cause : weil + verbe à la fin ; denn + ordre normal (verbe en 2e position) : Der Kurs fällt aus, denn der Lehrer ist krank.\n• Conséquence : deshalb occupe la 1re position, le verbe suit : Der Aufzug ist kaputt, deshalb nehmen wir die Treppe.\n• Opposition : aber ne compte pas (Es regnet, aber wir gehen spazieren.) ; trotzdem occupe la 1re position, le verbe suit (Es regnet. Trotzdem gehen wir spazieren.).\n• Après und, aber, denn, oder, l’ordre ne change pas ; après deshalb et trotzdem : le verbe, puis le sujet.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Die Heizung ist kaputt, … ist es im Raum sehr kalt.",
+          "explanation": "Le froid est la conséquence de la panne : deshalb, suivi du verbe (ist). Avec « denn », l’ordre serait sujet + verbe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "denn",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "deshalb",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "trotzdem",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Der Aufzug funktioniert nicht. … kommt die Lieferung heute.",
+          "explanation": "Malgré la panne, la livraison arrive : opposition, trotzdem, suivi du verbe (kommt).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Deshalb",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Denn",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Trotzdem",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wir verschieben die Besprechung, … zwei Kollegen sind krank.",
+          "explanation": "Une cause avec l’ordre normal (zwei Kollegen sind) : denn. Avec weil, le verbe serait à la fin : …, weil zwei Kollegen krank sind.",
+          "options": [
+            {
+              "id": "a",
+              "label": "denn",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "weil",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Choisissez la phrase correcte.",
+          "explanation": "deshalb occupe la 1re position de la seconde phrase : le verbe (gehen) suit immédiatement, puis le sujet (wir).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Der Raum ist geschlossen, deshalb wir gehen in Raum zwei.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Der Raum ist geschlossen, weil wir gehen in Raum zwei.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Der Raum ist geschlossen, gehen wir deshalb in Raum zwei.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Der Raum ist geschlossen, deshalb gehen wir in Raum zwei.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec denn ou deshalb.",
+          "text": "Ich habe keinen Schlüssel, [[1]] warte ich am Eingang. Bitte komm schnell, [[2]] es ist sehr kalt.",
+          "explanation": "Conséquence, avec le verbe juste après (warte ich) : deshalb. Cause, avec l’ordre normal (es ist) : denn.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "deshalb"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "denn"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec aber ou trotzdem.",
+          "text": "Wir haben einen Aufzug, [[1]] er ist leider kaputt. Wir sind müde. [[2]] tragen wir die Kisten nach oben.",
+          "explanation": "aber ne change pas l’ordre (er ist). trotzdem occupe la 1re position : verbe, puis sujet (tragen wir).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "aber"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Trotzdem"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez avec denn ou weil.",
+          "text": "Wir nehmen den Seiteneingang, [[1]] der Haupteingang ist geschlossen. Wir sind zu spät, [[2]] der Bus Verspätung hatte.",
+          "explanation": "Le verbe en 2e position (ist geschlossen) → denn. Le verbe à la fin (Verspätung hatte) → weil.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "denn"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "weil"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "order",
+          "prompt": "Die Lieferung kommt erst morgen. Remettez la suite dans l’ordre. Commencez par « Deshalb ».",
+          "answers": [
+            [
+              "Deshalb",
+              "verschieben",
+              "wir",
+              "den Termin."
+            ]
+          ],
+          "explanation": "deshalb en 1re position, le verbe (verschieben) en 2e, puis le sujet (wir) et le complément."
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Es regnet stark. Remettez la suite dans l’ordre. Commencez par « Trotzdem ».",
+          "answers": [
+            [
+              "Trotzdem",
+              "findet",
+              "das Fest",
+              "wie geplant",
+              "statt."
+            ]
+          ],
+          "explanation": "trotzdem en 1re position, findet en 2e, le sujet das Fest ; stattfinden est séparable : statt à la fin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque connecteur à son emploi.",
+          "explanation": "weil est une conjonction de subordination ; denn et aber ne comptent pas ; deshalb et trotzdem occupent la 1re position.",
+          "pairs": [
+            {
+              "left": "weil",
+              "right": "cause, verbe à la fin"
+            },
+            {
+              "left": "denn",
+              "right": "cause, verbe en 2e position"
+            },
+            {
+              "left": "deshalb",
+              "right": "conséquence, verbe juste après"
+            },
+            {
+              "left": "trotzdem",
+              "right": "opposition, verbe juste après"
+            },
+            {
+              "left": "aber",
+              "right": "opposition, ordre normal"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:connecteurs",
+          "gram:connecteurs-weil-denn-deshalb-trotzdem"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a2-x-gram-14",
+      "kind": "exercise",
+      "title": "Les terminaisons de l’adjectif",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Les terminaisons de l’adjectif",
+        "description": "Choisissez ou écrivez l’adjectif avec sa terminaison.\n\nRAPPEL\n• Après der, die, das : -e au nominatif singulier (der nette Nachbar, die nette Nachbarin, das nette Kind) et à l’accusatif féminin et neutre ; -en partout ailleurs (den netten Nachbarn, mit dem netten Kind, die netten Leute).\n• Après ein, eine, kein, mein… : quand l’article ne montre pas le genre, l’adjectif le montre : ein netter Mann, ein nettes Kind, eine nette Frau ; accusatif masculin : einen netten Mann ; datif : -en (mit einem netten Mann).\n• Au pluriel après meine, keine, die : -en (meine netten Freunde).",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Mein Nachbar ist ein sehr … Mann.",
+          "explanation": "ein + nom masculin au nominatif : ein ne montre pas le genre, l’adjectif prend -er : ein hilfsbereiter Mann.",
+          "options": [
+            {
+              "id": "a",
+              "label": "hilfsbereite",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "hilfsbereiter",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "hilfsbereiten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Ich habe einen … Kumpel in Hamburg.",
+          "explanation": "Accusatif masculin (einen) : l’adjectif prend -en : einen guten Kumpel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "guten",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "guter",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "gute",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie heißt die … Kollegin?",
+          "explanation": "die + nom féminin au nominatif : -e (die neue Kollegin). « neuen » serait juste au datif ou au pluriel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "neuen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "neuer",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "neue",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wir treffen uns mit unseren … Freunden.",
+          "explanation": "mit + datif pluriel (unseren Freunden) : l’adjectif prend -en, comme au datif singulier.",
+          "options": [
+            {
+              "id": "a",
+              "label": "alte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "alter",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "altes",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "alten",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec rund, puis avec rot.",
+          "text": "Lea trägt eine [[1]] Brille und ein [[2]] Kleid.",
+          "explanation": "eine + féminin à l’accusatif : runde. ein + neutre à l’accusatif : ein ne montre pas le genre, l’adjectif prend -es : rotes.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "runde"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "rotes"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec schüchtern, puis avec gesellig.",
+          "text": "Der [[1]] Junge spricht nicht viel, aber das [[2]] Mädchen redet die ganze Zeit.",
+          "explanation": "Après der et das au nominatif singulier, l’adjectif prend -e : der schüchterne Junge, das gesellige Mädchen.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "schüchterne"
+              ],
+              "size": 12,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "gesellige"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez avec lustig, puis avec freundlich.",
+          "text": "Ich wohne mit einem [[1]] Studenten und einer [[2]] Ärztin zusammen.",
+          "explanation": "mit + datif : après einem et einer, l’adjectif prend toujours -en.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "lustigen"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "freundlichen"
+              ],
+              "size": 13,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec groß.",
+          "text": "Kennst du den [[1]] Mann mit dem Bart?",
+          "explanation": "den Mann : accusatif masculin, l’adjectif prend -en : den großen Mann.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "großen"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre. Commencez par « Ich ».",
+          "answers": [
+            [
+              "Ich",
+              "habe",
+              "eine",
+              "sehr",
+              "nette",
+              "Nachbarin."
+            ]
+          ],
+          "explanation": "L’adjectif se place entre l’article et le nom ; sehr vient juste devant l’adjectif : eine sehr nette Nachbarin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque groupe à la forme d’ehrlich qui le complète.",
+          "explanation": "Après ein : -es (neutre), -er (masculin) ; après eine : -e ; au datif : -en.",
+          "pairs": [
+            {
+              "left": "ein … Kind",
+              "right": "ehrliches"
+            },
+            {
+              "left": "eine … Antwort",
+              "right": "ehrliche"
+            },
+            {
+              "left": "ein … Kollege",
+              "right": "ehrlicher"
+            },
+            {
+              "left": "mit einem … Freund",
+              "right": "ehrlichen"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen",
+          "gram:adjektivendungen"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a2-x-gram-18",
+      "kind": "exercise",
+      "title": "Les verbes pronominaux : sich freuen, sich treffen",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Les verbes pronominaux : sich freuen, sich treffen",
+        "description": "Choisissez ou écrivez le pronom réfléchi.\n\nRAPPEL\n• Le pronom réfléchi suit le verbe conjugué : ich freue mich, du freust dich, er / sie freut sich, wir freuen uns, ihr freut euch, sie / Sie freuen sich.\n• S’il y a déjà un complément à l’accusatif, ich et du prennent mir et dir : Ich wasche mir die Hände. Putz dir die Zähne!\n• Verbes fréquents : sich freuen, sich treffen, sich verstehen, sich kennenlernen, sich verabreden, sich ärgern, sich beeilen, sich anziehen.\n• Au Perfekt, avec haben : Wir haben uns im Kurs kennengelernt.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Ich freue … auf das Wochenende.",
+          "explanation": "Avec ich, le pronom réfléchi à l’accusatif est mich. « sich » va avec er, sie ou Sie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "mir",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "mich",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "sich",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wir treffen … um acht vor dem Kino.",
+          "explanation": "Avec wir : uns. « euch » correspond à ihr.",
+          "options": [
+            {
+              "id": "a",
+              "label": "uns",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "euch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sich",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Beeil … ! Der Bus kommt gleich.",
+          "explanation": "Impératif avec du : Beeil dich ! Le pronom réfléchi reste celui de du.",
+          "options": [
+            {
+              "id": "a",
+              "label": "mich",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "sich",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "dich",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Ich putze … jeden Abend die Zähne.",
+          "explanation": "Il y a déjà un complément à l’accusatif (die Zähne) : le pronom réfléchi est au datif, mir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "mich",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "sich",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "meine",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "mir",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec le pronom réfléchi.",
+          "text": "Lena und Tom verstehen [[1]] sehr gut. Sie haben [[2]] in der Schule kennengelernt.",
+          "explanation": "Avec sie (pluriel) : sich, au présent comme au Perfekt.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "sich"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "sich"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec le pronom réfléchi.",
+          "text": "Ärgert ihr [[1]] über den Lärm? – Ja, wir ärgern [[2]] jeden Tag!",
+          "explanation": "ihr → euch ; wir → uns.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "euch"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "uns"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez au Perfekt avec sich verabreden.",
+          "text": "Gestern [[1]] ich mich mit Sara [[2]].",
+          "explanation": "Les verbes pronominaux forment le Perfekt avec haben : ich habe mich verabredet (pas de ge- après le préfixe ver-).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "habe"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "verabredet"
+              ],
+              "size": 11,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec mir ou dir.",
+          "text": "Du bist ganz nass! Zieh [[1]] schnell eine warme Jacke an. Ich wasche [[2]] nur kurz die Hände.",
+          "explanation": "Avec un complément à l’accusatif (eine Jacke, die Hände), le pronom réfléchi est au datif : dir pour du, mir pour ich.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "dir"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "mir"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre.",
+          "answers": [
+            [
+              "Wir",
+              "haben",
+              "uns",
+              "auf dem Fest",
+              "kennengelernt."
+            ]
+          ],
+          "explanation": "Sujet, haben en 2e position, le pronom réfléchi juste après, le complément de lieu, et le participe à la fin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque début de phrase au pronom réfléchi.",
+          "explanation": "mich, dich, sich, uns, euch, sich : le pronom change avec le sujet.",
+          "pairs": [
+            {
+              "left": "ich freue",
+              "right": "mich"
+            },
+            {
+              "left": "du freust",
+              "right": "dich"
+            },
+            {
+              "left": "er freut",
+              "right": "sich"
+            },
+            {
+              "left": "wir freuen",
+              "right": "uns"
+            },
+            {
+              "left": "ihr freut",
+              "right": "euch"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen",
+          "gram:verbes-pronominaux"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-15",
+      "kind": "exercise",
+      "title": "Les verbes à préposition : warten auf, sich interessieren für",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Les verbes à préposition : warten auf, sich interessieren für",
+        "description": "Choisissez ou complétez la préposition, l’article ou la question.\n\nRAPPEL\n• Certains verbes ont une préposition fixe, à apprendre avec le verbe : warten auf + accusatif, sich freuen auf + accusatif (une chose à venir), sich freuen über + accusatif (une chose présente), sich interessieren für + accusatif, sich anmelden für + accusatif, sprechen mit + datif, sprechen über + accusatif, träumen von + datif, sich erinnern an + accusatif.\n• Question sur une chose : wo(r) + préposition : Worauf wartest du? Wofür interessierst du dich?\n• Question sur une personne : préposition + wen ou wem : Auf wen wartest du? Mit wem sprichst du?",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wir warten schon zwanzig Minuten … den Bus.",
+          "explanation": "warten auf + accusatif : auf den Bus. Le français « attendre » n’a pas de préposition, d’où l’erreur fréquente.",
+          "options": [
+            {
+              "id": "a",
+              "label": "für",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "auf",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "an",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Interessierst du dich … Fotografie?",
+          "explanation": "sich interessieren für + accusatif. « über » s’emploie avec sprechen ou sich freuen, pas avec sich interessieren.",
+          "options": [
+            {
+              "id": "a",
+              "label": "für",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "über",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "an",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "… wartest du? — Auf meine Schwester.",
+          "explanation": "On attend une personne : préposition + wen (accusatif). « Worauf » s’emploie pour une chose.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Worauf",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Womit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Auf wen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Ich freue mich schon … die Ferien im Sommer.",
+          "explanation": "Les vacances sont à venir (schon, im Sommer) : sich freuen auf. « über » s’emploie pour une chose déjà là (un cadeau reçu).",
+          "options": [
+            {
+              "id": "a",
+              "label": "über",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "für",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "von",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "auf",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec la préposition.",
+          "text": "Ich habe mich [[1]] den Tanzkurs angemeldet. Morgen spreche ich [[2]] dem Kursleiter.",
+          "explanation": "sich anmelden für + accusatif (den Tanzkurs) ; sprechen mit + datif (dem Kursleiter).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "für"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "mit"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec l’article (der Kursleiter, der Termin).",
+          "text": "Ich spreche mit [[1]] Kursleiter über [[2]] Termin.",
+          "explanation": "mit est toujours suivi du datif : dem Kursleiter. sprechen über + accusatif : den Termin.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "dem"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "den"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez les questions avec wo(r) + préposition.",
+          "text": "[[1]] interessierst du dich? – Für Musik und Sport. Und [[2]] freust du dich am meisten? – Auf das Konzert am Samstag.",
+          "explanation": "Question sur une chose : wo + für = wofür ; devant une voyelle, on ajoute r : wo + r + auf = worauf.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Wofür"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "worauf"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez la question sur une personne.",
+          "text": "[[1]] [[2]] hast du gesprochen? – Mit Frau Lang.",
+          "explanation": "Pour une personne : préposition + pronom interrogatif. mit + datif : Mit wem…?",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Mit"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "wem"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre. Commencez par « Ich ».",
+          "answers": [
+            [
+              "Ich",
+              "freue",
+              "mich",
+              "sehr",
+              "über",
+              "dein Geschenk."
+            ]
+          ],
+          "explanation": "Le cadeau est déjà là : sich freuen über + accusatif. Le pronom réfléchi mich suit directement le verbe."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque verbe à sa préposition.",
+          "explanation": "warten auf, sich interessieren für, sprechen mit (ou über), träumen von, sich erinnern an : à apprendre ensemble.",
+          "pairs": [
+            {
+              "left": "warten",
+              "right": "auf"
+            },
+            {
+              "left": "sich interessieren",
+              "right": "für"
+            },
+            {
+              "left": "sprechen",
+              "right": "mit"
+            },
+            {
+              "left": "träumen",
+              "right": "von"
+            },
+            {
+              "left": "sich erinnern",
+              "right": "an"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:verbes-prepositions",
+          "gram:verbes-prepositions-cas"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a2-x-gram-16",
+      "kind": "exercise",
+      "title": "Comparer : plus … que, aussi … que, le plus",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Comparer : plus … que, aussi … que, le plus",
+        "description": "Choisissez ou écrivez le comparatif ou le superlatif.\n\nRAPPEL\n• Comparatif : adjectif + -er, puis als : billiger als, schneller als. Souvent avec tréma : alt → älter, jung → jünger, groß → größer, kalt → kälter.\n• Égalité : so + adjectif + wie ; nicht so … wie.\n• Superlatif : am + adjectif + -sten (am schnellsten) ; devant un nom : der, die, das + adjectif + -ste (der schnellste Zug). Après -t, -d, -s, -ß, -z : -esten (am ältesten).\n• Irréguliers : gut, besser, am besten ; gern, lieber, am liebsten ; viel, mehr, am meisten ; hoch, höher, am höchsten.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Der Zug ist schneller … der Bus.",
+          "explanation": "Après un comparatif (schneller), on emploie als. « wie » s’emploie avec so … wie (égalité).",
+          "options": [
+            {
+              "id": "a",
+              "label": "wie",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "als",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "so",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Meine Schwester ist so alt … ich.",
+          "explanation": "Égalité : so + adjectif + wie. « so alt als » est une faute.",
+          "options": [
+            {
+              "id": "a",
+              "label": "wie",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "als",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "dann",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "In Deutschland ist die Eins die … Note.",
+          "explanation": "La note 1 est la meilleure de toutes : superlatif devant un nom, die beste Note (gut, besser, am besten).",
+          "options": [
+            {
+              "id": "a",
+              "label": "gute",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "besseren",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "bestes",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "beste",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Im Winter ist es in Berlin … als in Paris.",
+          "explanation": "Comparatif de kalt : -er avec tréma, kälter. « kalter » oublie le tréma, « kältest » est une forme du superlatif.",
+          "options": [
+            {
+              "id": "a",
+              "label": "kältest",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "kalter",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "kälter",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec le comparatif d’umweltfreundlich, puis de schnell.",
+          "text": "Das Fahrrad ist [[1]] als das Auto, aber das Auto ist [[2]].",
+          "explanation": "Comparatif : adjectif + -er (umweltfreundlicher, schneller), même pour un adjectif long.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "umweltfreundlicher"
+              ],
+              "size": 19,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "schneller"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec les formes de viel.",
+          "text": "Paul trennt viel Müll, Lisa trennt [[1]], aber Ben trennt am [[2]].",
+          "explanation": "viel est irrégulier : viel, mehr, am meisten.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "mehr"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "meisten"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez avec le superlatif de schön, puis de voll.",
+          "text": "Der Weihnachtsmarkt in unserer Stadt ist der [[1]] in der Region, und am Sonntag ist er am [[2]].",
+          "explanation": "Devant un nom (sous-entendu ici) : der schönste. Après un verbe : am vollsten (am + -sten).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "schönste"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "vollsten"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec wie ou als.",
+          "text": "Unser Gymnasium ist nicht so groß [[1]] eure Schule, aber es ist älter [[2]] eure Schule.",
+          "explanation": "nicht so … wie (égalité niée) ; älter als (comparatif).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "wie"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "als"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre. Commencez par « Ich ».",
+          "answers": [
+            [
+              "Ich",
+              "trinke",
+              "lieber",
+              "Tee",
+              "als",
+              "Kaffee."
+            ]
+          ],
+          "explanation": "lieber est le comparatif de gern : Ich trinke lieber Tee als Kaffee (je préfère le thé au café)."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque adjectif à son superlatif.",
+          "explanation": "gut, gern et hoch sont irréguliers. alt prend -esten (après -t) ; groß garde -sten malgré le ß : am größten.",
+          "pairs": [
+            {
+              "left": "gut",
+              "right": "am besten"
+            },
+            {
+              "left": "hoch",
+              "right": "am höchsten"
+            },
+            {
+              "left": "gern",
+              "right": "am liebsten"
+            },
+            {
+              "left": "alt",
+              "right": "am ältesten"
+            },
+            {
+              "left": "groß",
+              "right": "am größten"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kultur",
+          "gram:comparatif-superlatif"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-19",
+      "kind": "exercise",
+      "title": "Donner son avis : ich finde, dass … ; meiner Meinung nach",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Donner son avis : ich finde, dass … ; meiner Meinung nach",
+        "description": "Choisissez ou écrivez la bonne forme pour donner votre avis.\n\nRAPPEL\n• Ich finde, dass … / Ich glaube, dass … / Ich denke, dass … : après dass, le verbe conjugué va à la fin : Ich finde, dass Mülltrennung wichtig ist.\n• Sans dass, la deuxième partie garde l’ordre d’une phrase simple : Ich finde, Mülltrennung ist wichtig.\n• Meiner Meinung nach occupe la 1re place : le verbe suit directement : Meiner Meinung nach ist das zu kompliziert.\n• Pour réagir : Das finde ich auch. Da hast du recht. Das sehe ich anders. Ich bin deiner Meinung.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Ich finde, dass Pfand eine gute Idee …",
+          "explanation": "Après dass, le verbe conjugué va à la fin et s’accorde avec le sujet (Pfand, singulier) : ist.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ist",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "sein",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sind",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Quelle phrase est correcte ?",
+          "explanation": "Meiner Meinung nach occupe la 1re place : le verbe ist suit directement, puis le sujet. Pas de virgule après nach.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Meiner Meinung nach das System ist zu kompliziert.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Meiner Meinung nach ist das System zu kompliziert.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Meiner Meinung nach, das System ist zu kompliziert.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Ich glaube, … Schuluniformen keine gute Idee sind.",
+          "explanation": "Pour donner son avis : glauben, dass… « ob » introduit une question, « das » est un article ou un pronom.",
+          "options": [
+            {
+              "id": "a",
+              "label": "das",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ob",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "dass",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Ich finde Mülltrennung wichtig. – … Ich trenne auch alles.",
+          "explanation": "La suite (Ich trenne auch alles) montre l’accord : Das finde ich auch. Les autres réponses expriment un désaccord ou un doute.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das sehe ich anders.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Da bin ich nicht sicher.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ich bin nicht deiner Meinung.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Das finde ich auch.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec anfangen, puis brauchen.",
+          "text": "Ich denke, dass die Schule zu früh [[1]]. Meiner Meinung nach [[2]] die Kinder mehr Schlaf.",
+          "explanation": "Après dass, le verbe séparable se ressoude à la fin : anfängt. Après Meiner Meinung nach, le verbe vient en 2e position : brauchen.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "anfängt"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "brauchen"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec meiner ou deiner.",
+          "text": "[[1]] Meinung nach ist Radfahren gesund. – Ich bin [[2]] Meinung!",
+          "explanation": "Meiner Meinung nach = à mon avis. Ich bin deiner Meinung = je suis de ton avis.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Meiner"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "deiner"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Transformez avec dass : « Ich finde: Das Pfandsystem ist praktisch. »",
+          "text": "Ich finde, [[1]] das Pfandsystem praktisch [[2]].",
+          "explanation": "dass introduit la subordonnée ; le verbe ist passe à la fin.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "dass"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "ist"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Transformez sans dass : « Ich glaube, dass Lena recht hat. »",
+          "text": "Ich glaube, Lena [[1]] recht.",
+          "explanation": "Sans dass, la deuxième partie est une phrase simple : le verbe hat vient en 2e position, après le sujet Lena.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "hat"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre. Commencez par « Ich finde ».",
+          "answers": [
+            [
+              "Ich finde,",
+              "dass",
+              "wir",
+              "mehr",
+              "Rad",
+              "fahren",
+              "müssen."
+            ]
+          ],
+          "explanation": "Après dass : sujet, compléments, infinitif, puis le verbe conjugué müssen à la fin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque expression à son sens.",
+          "explanation": "Ces formules servent à donner son avis et à réagir à celui des autres.",
+          "pairs": [
+            {
+              "left": "Das finde ich auch.",
+              "right": "Moi aussi, je trouve."
+            },
+            {
+              "left": "Das sehe ich anders.",
+              "right": "Je vois ça autrement."
+            },
+            {
+              "left": "Meiner Meinung nach …",
+              "right": "À mon avis …"
+            },
+            {
+              "left": "Ich glaube, dass …",
+              "right": "Je crois que …"
+            },
+            {
+              "left": "Da hast du recht.",
+              "right": "Là, tu as raison."
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kultur",
+          "gram:avis-dass-meinung"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-20",
+      "kind": "exercise",
+      "title": "Tutoyer ou vouvoyer : du, ihr ou Sie",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Tutoyer ou vouvoyer : du, ihr ou Sie",
+        "description": "Choisissez la forme qui convient à la personne à qui vous parlez.\n\nRAPPEL\n• du : famille, amis, enfants, souvent entre jeunes et entre collègues ; ihr : plusieurs personnes que l’on tutoie.\n• Sie : adultes que l’on ne connaît pas, clients, administration ; pour une ou plusieurs personnes. Sie prend une majuscule et se conjugue comme sie au pluriel : Kommen Sie?\n• Possessifs : dein, euer, Ihr. Datif : dir, euch, Ihnen.\n• Impératif : Komm! Kommt! Kommen Sie!\n• Courriel : Liebe Anna, … Viele Grüße (du) ; Sehr geehrte Frau Weber, … Mit freundlichen Grüßen (Sie).",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Au guichet de la mairie : « Können … mir bitte helfen? »",
+          "explanation": "On vouvoie un employé de l’administration : Können Sie… ? « du » ne s’emploierait pas avec un inconnu.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "du",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ihr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "À votre amie Mia : « … du heute Abend Zeit? »",
+          "explanation": "On tutoie une amie : du hast. « Haben » va avec Sie, « Habt » avec ihr.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Haben",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Hast",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Habt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "À deux amis : « Wo habt … euch kennengelernt? »",
+          "explanation": "Deux personnes que l’on tutoie : ihr habt, avec le pronom réfléchi euch.",
+          "options": [
+            {
+              "id": "a",
+              "label": "du",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ihr",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "À un client : « Ist das … Koffer? »",
+          "explanation": "On vouvoie un client : le possessif est Ihr, avec une majuscule.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dein",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "euer",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sein",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ihr",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec Ihnen ou dir.",
+          "text": "Frau Weber, darf ich [[1]] eine Frage stellen? – Und du, Paul, soll ich [[2]] helfen?",
+          "explanation": "Au datif : Ihnen pour Sie (Frau Weber), dir pour du (Paul).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Ihnen"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "dir"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec l’impératif de warten : à un ami, puis à une inconnue.",
+          "text": "Tim, [[1]] bitte kurz! – Entschuldigung, [[2]] Sie bitte einen Moment!",
+          "explanation": "Impératif avec du : warte (radical en -t, donc -e). Avec Sie : warten Sie, le verbe en premier.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "warte"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "warten"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Passez de du à Sie : « Wie heißt du? Woher kommst du? »",
+          "text": "Wie [[1]] Sie? Woher [[2]] Sie?",
+          "explanation": "Avec Sie, le verbe prend la forme du pluriel : heißen, kommen.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "heißen"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "kommen"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Passez de Sie à du : « Haben Sie Ihren Schlüssel? »",
+          "text": "[[1]] du [[2]] Schlüssel?",
+          "explanation": "Sie haben → du hast ; Ihren → deinen (accusatif masculin, der Schlüssel).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Hast"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "deinen"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre pour une question polie.",
+          "answers": [
+            [
+              "Können",
+              "Sie",
+              "mir",
+              "Ihre",
+              "Telefonnummer",
+              "geben?"
+            ]
+          ],
+          "explanation": "Question polie : verbe de modalité en tête, Sie, le datif mir, le complément, l’infinitif à la fin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque situation à la formule qui convient.",
+          "explanation": "Les formules suivent le registre : familier avec du, formel avec Sie.",
+          "pairs": [
+            {
+              "left": "courriel à une amie",
+              "right": "Liebe Anna, … Viele Grüße"
+            },
+            {
+              "left": "lettre à une administration",
+              "right": "Sehr geehrte Damen und Herren, … Mit freundlichen Grüßen"
+            },
+            {
+              "left": "quitter des amis",
+              "right": "Tschüss, bis bald!"
+            },
+            {
+              "left": "quitter un client",
+              "right": "Auf Wiedersehen!"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kultur",
+          "gram:registre-du-sie"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-21",
+      "kind": "exercise",
+      "title": "Indiquer le chemin : an der Ampel, gegenüber dem Museum",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Indiquer le chemin : an der Ampel, gegenüber dem Museum",
+        "description": "Choisissez ou écrivez l’article et la préposition pour indiquer un chemin.\n\nRAPPEL\n• Pour situer : an, neben, vor, hinter, zwischen, gegenüber + datif : an der Ampel, neben dem Museum, gegenüber der Post, zwischen dem Park und dem Rathaus. Datif : dem (masculin, neutre), der (féminin), den + -n (pluriel).\n• Jusqu’à : bis zur Ampel, bis zum Platz (zu + datif ; zum = zu dem, zur = zu der).\n• Pour traverser : über, durch + accusatif : über die Brücke, durch den Park.\n• Contractions : am = an dem, beim = bei dem, vom = von dem.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Gehen Sie geradeaus bis … Ampel.",
+          "explanation": "bis zu + datif ; die Ampel est féminin : zu der → zur.",
+          "options": [
+            {
+              "id": "a",
+              "label": "zur",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "zum",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "zu die",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Das Café ist gegenüber … Bahnhof.",
+          "explanation": "gegenüber + datif ; der Bahnhof est masculin : dem Bahnhof.",
+          "options": [
+            {
+              "id": "a",
+              "label": "den",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "dem",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "der",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Biegen Sie an … Kreuzung links ab.",
+          "explanation": "an pour un endroit où l’on se trouve (Wo ?) : datif ; die Kreuzung est féminin : an der Kreuzung.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "dem",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "der",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Die Haltestelle ist direkt neben … Museum.",
+          "explanation": "neben, pour situer : datif ; das Museum est neutre : dem Museum.",
+          "options": [
+            {
+              "id": "a",
+              "label": "den",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "dem",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec une contraction.",
+          "text": "Gehen Sie bis [[1]] Brandenburger Tor. Das Hotel ist [[2]] Ende der Straße.",
+          "explanation": "das Tor (neutre) : zu dem → zum. das Ende : an dem → am.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "zum"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "am"
+              ],
+              "size": 3,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec l’article au datif.",
+          "text": "Der Eingang ist hinter [[1]] Kirche, zwischen [[2]] Park und dem Rathaus.",
+          "explanation": "Pour situer, datif : die Kirche → der Kirche ; der Park → dem Park.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "der"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "dem"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez avec l’article : attention, on traverse.",
+          "text": "Gehen Sie über [[1]] Brücke und dann durch [[2]] Park.",
+          "explanation": "über (traverser) et durch sont ici suivis de l’accusatif : die Brücke, den Park.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "die"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "den"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec l’article au datif (das Hotel, die Treppen).",
+          "text": "Der Bus hält vor [[1]] Hotel. Die Toiletten sind neben [[2]] Treppen.",
+          "explanation": "vor dem Hotel (neutre) ; neben den Treppen (pluriel : den, et le nom prend -n).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "dem"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "den"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre. Commencez par « Gehen Sie ».",
+          "answers": [
+            [
+              "Gehen Sie",
+              "an der Kreuzung",
+              "nach rechts",
+              "und dann",
+              "immer geradeaus."
+            ]
+          ],
+          "explanation": "Impératif avec Sie en tête, le lieu (an der Kreuzung), la direction, puis la suite du chemin."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque contraction à sa forme longue.",
+          "explanation": "Ces contractions réunissent la préposition et l’article au datif.",
+          "pairs": [
+            {
+              "left": "zum",
+              "right": "zu dem"
+            },
+            {
+              "left": "zur",
+              "right": "zu der"
+            },
+            {
+              "left": "am",
+              "right": "an dem"
+            },
+            {
+              "left": "beim",
+              "right": "bei dem"
+            },
+            {
+              "left": "vom",
+              "right": "von dem"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:berlin",
+          "gram:itineraire-datif"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a2-x-gram-22",
+      "kind": "exercise",
+      "title": "dieser et welcher : ce pull-ci, quelle taille ?",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "dieser et welcher : ce pull-ci, quelle taille ?",
+        "description": "Choisissez ou écrivez la forme de dieser, de welcher et de l’adjectif.\n\nRAPPEL\n• dieser (ce … -ci) et welcher (quel ?) se déclinent comme der : dieser / welcher Rock, diese / welche Jacke, dieses / welches Hemd, diese / welche Schuhe.\n• Accusatif masculin : diesen, welchen : Welchen Pullover nimmst du? – Diesen hier.\n• Datif : diesem (masculin, neutre), dieser (féminin), diesen + -n (pluriel) : in welcher Größe? mit diesen Schuhen.\n• Après dieser et welcher, l’adjectif se termine comme après der : diese blaue Jacke, diesen warmen Mantel.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "… Jacke gefällt dir besser, die rote oder die blaue?",
+          "explanation": "die Jacke est féminin, sujet du verbe : welche (comme die).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Welche",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Welcher",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Welches",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Ich nehme … Pullover hier.",
+          "explanation": "der Pullover, complément de nehmen : accusatif masculin, diesen (comme den).",
+          "options": [
+            {
+              "id": "a",
+              "label": "dieser",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "diesen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "dieses",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "In … Geschäft hast du die Schuhe gekauft?",
+          "explanation": "in pour un lieu (Wo ?) : datif ; das Geschäft est neutre : welchem (comme dem).",
+          "options": [
+            {
+              "id": "a",
+              "label": "welchen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "welcher",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "welchem",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie viel kosten diese … Schuhe?",
+          "explanation": "Après diese au pluriel, l’adjectif prend -en, comme après die : diese schwarzen Schuhe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "schwarz",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "schwarzes",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "schwarzer",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "schwarzen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec welch- et dies-.",
+          "text": "[[1]] Hemd möchten Sie anprobieren? – [[2]] hier, bitte.",
+          "explanation": "das Hemd, neutre, accusatif : welches, dieses (comme das).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Welches"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Dieses"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec dieser au datif.",
+          "text": "Ich suche eine Hose zu [[1]] Bluse. Mit [[2]] Schuhen kann ich nicht laufen.",
+          "explanation": "zu et mit + datif : die Bluse → dieser Bluse ; die Schuhe → diesen Schuhen.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "dieser"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "diesen"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez avec les adjectifs warm, puis grün.",
+          "text": "Dieser [[1]] Mantel ist sehr teuer, aber diese [[2]] Mütze ist billig.",
+          "explanation": "Au nominatif singulier, après dieser ou diese : -e (comme après der et die).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "warme"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "grüne"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec les adjectifs rot, puis warm.",
+          "text": "Ich nehme diesen [[1]] Schal und diese [[2]] Handschuhe.",
+          "explanation": "Accusatif masculin après diesen : -en. Pluriel après diese : -en.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "roten"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "warmen"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "order",
+          "prompt": "Remettez les mots dans l’ordre.",
+          "answers": [
+            [
+              "In",
+              "welcher",
+              "Farbe",
+              "gibt es",
+              "diese",
+              "Jacke",
+              "noch?"
+            ]
+          ],
+          "explanation": "Question : le groupe In welcher Farbe en 1re position, puis le verbe gibt es, puis le complément diese Jacke."
+        },
+        {
+          "id": "q10",
+          "type": "match",
+          "prompt": "Associez chaque nom à la bonne forme de dieser.",
+          "explanation": "dieser prend les mêmes terminaisons que l’article der : den → diesen, das → dieses, dem → diesem.",
+          "pairs": [
+            {
+              "left": "der Mantel (accusatif)",
+              "right": "diesen Mantel"
+            },
+            {
+              "left": "die Tasche",
+              "right": "diese Tasche"
+            },
+            {
+              "left": "das Kleid",
+              "right": "dieses Kleid"
+            },
+            {
+              "left": "die Schuhe (datif)",
+              "right": "diesen Schuhen"
+            },
+            {
+              "left": "der Laden (datif)",
+              "right": "diesem Laden"
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:einkaufen",
+          "gram:dieser-welcher-adjectif"
+        ],
+        "difficulty": 2
+      }
+    }
+  ],
+  "media": []
+}

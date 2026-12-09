@@ -1,0 +1,2571 @@
+{
+  "id": "b1-c-modell-1",
+  "title": "Modell 1 · Leben in der Stadt",
+  "objective": "Modèle 1 (vie en ville : quartier, logement, transports, loisirs) : s’entraîner aux quatre épreuves d’une certification de niveau B1 (Lesen, Hören, Schreiben, Sprechen), avec durées, barème et seuil indicatifs. Préparer une certification (format de type Goethe-Zertifikat, telc, ÖSD). LinguaCap n’est affilié à aucun organisme certificateur.",
+  "prerequisites": [],
+  "audioProfile": "b1-suite",
+  "sources": [
+    "Épreuves originales LinguaCap, au format public des certifications (aucun sujet officiel repris)."
+  ],
+  "layer": "content/exercices/source/b1/certification-1.mjs",
+  "practice": {
+    "skill": "certification",
+    "model": 1,
+    "passPercent": 60,
+    "sections": [
+      {
+        "section": "lesen",
+        "label": "Lesen · Compréhension écrite",
+        "minutes": 65,
+        "maxPoints": 30,
+        "passPercent": 60,
+        "strategies": "Teilen Sie Ihre Zeit ein: Teil 1 etwa 10 Minuten, Teil 2 etwa 20, Teil 3 etwa 10, Teil 4 etwa 15 und Teil 5 etwa 10 Minuten. [fr] Répartissez votre temps : partie 1 environ 10 minutes, partie 2 environ 20, partie 3 environ 10, partie 4 environ 15 et partie 5 environ 10.\nLesen Sie zuerst die Aufgaben, dann den Text. So wissen Sie, welche Informationen Sie suchen. [fr] Lisez d’abord les questions, puis le texte : vous savez ainsi quelles informations chercher.\nAchten Sie auf Schlüsselwörter: Zeiten, Orte, Personen und Verneinungen wie „nicht“, „kein“ oder „nur“. [fr] Repérez les mots-clés : heures, lieux, personnes et négations comme « nicht », « kein » ou « nur ».\nVorsicht bei gleichen Wörtern: Ein Wort aus dem Text in einer Antwort heißt noch nicht, dass die Antwort richtig ist. [fr] Attention aux mots identiques : retrouver un mot du texte dans une réponse ne veut pas dire qu’elle est juste.\nTeil 3: Eine Anzeige passt nur, wenn alle Bedingungen der Person stimmen. Für eine Person gibt es keine passende Anzeige. [fr] Partie 3 : une annonce ne convient que si toutes les conditions de la personne sont remplies. Pour une personne, aucune annonce ne convient.\nTeil 4: Fragen Sie sich bei jedem Beitrag nur: Ist die Person dafür oder dagegen? [fr] Partie 4 : pour chaque commentaire, demandez-vous seulement si la personne est pour ou contre.\nLassen Sie keine Aufgabe leer: Eine geschätzte Antwort kann einen Punkt bringen. [fr] Ne laissez aucune question sans réponse : une réponse estimée peut rapporter un point."
+      },
+      {
+        "section": "hoeren",
+        "label": "Hören · Compréhension orale",
+        "minutes": 40,
+        "maxPoints": 30,
+        "passPercent": 60,
+        "strategies": "Lesen Sie vor jedem Hörtext die Aufgaben. Sie wissen dann, worauf Sie achten müssen: Zeit, Ort, Grund, Meinung. [fr] Avant chaque écoute, lisez les questions : vous savez alors à quoi faire attention (heure, lieu, raison, opinion).\nIn der Prüfung hören Sie Teil 1 und Teil 4 zweimal, Teil 2 und Teil 3 nur einmal. Üben Sie hier genauso: Spielen Sie Teil 2 und 3 nur einmal ab. [fr] À l’examen, les parties 1 et 4 passent deux fois, les parties 2 et 3 une seule fois. Entraînez-vous de la même manière ici.\nDie Aufgaben folgen dem Text. Haben Sie eine Antwort verpasst, gehen Sie gleich zur nächsten Aufgabe. [fr] Les questions suivent l’ordre du texte. Si vous ratez une réponse, passez tout de suite à la suivante.\nAchten Sie auf Wörter wie „aber“, „leider“, „doch nicht“ oder „nicht mehr“: Danach kommt oft die wichtige Information. [fr] Soyez attentif à « aber », « leider », « doch nicht » ou « nicht mehr » : l’information importante suit souvent.\nTeil 4: Merken Sie sich zuerst die Namen und die Meinung jeder Person. Die Moderatorin stellt oft nur Fragen. [fr] Partie 4 : retenez d’abord les noms et l’avis de chaque personne. L’animatrice pose souvent seulement des questions."
+      },
+      {
+        "section": "schreiben",
+        "label": "Schreiben · Production écrite",
+        "minutes": 60,
+        "maxPoints": 100,
+        "passPercent": 60,
+        "strategies": "Teilen Sie die Zeit ein: Teil 1 etwa 20 Minuten, Teil 2 etwa 25 und Teil 3 etwa 15 Minuten, jeweils mit zwei bis drei Minuten zum Kontrollieren. [fr] Répartissez le temps : partie 1 environ 20 minutes, partie 2 environ 25, partie 3 environ 15, avec chaque fois deux à trois minutes de relecture.\nBearbeiten Sie alle Punkte der Aufgabe, jeden in zwei oder drei Sätzen. Ein vergessener Punkt kostet viele Punkte. [fr] Traitez tous les points de la consigne, chacun en deux ou trois phrases : un point oublié coûte cher.\nPlan für eine E-Mail: Anrede, Einleitung, die Punkte der Aufgabe in einer sinnvollen Reihenfolge, Schluss, Gruß. [fr] Plan d’un courriel : formule d’appel, introduction, les points de la consigne dans un ordre logique, conclusion, salutation.\nPlan für einen Forumsbeitrag: Ihre Meinung, zwei Gründe mit Beispiel, eine Reaktion auf die andere Meinung, ein Schlusssatz. [fr] Plan d’une contribution de forum : votre avis, deux raisons avec un exemple, une réaction à l’autre avis, une phrase de conclusion.\nNützliche Formeln: „Liebe/Lieber …“, „Sehr geehrte Frau …“, „Meiner Meinung nach …“, „Einerseits …, andererseits …“, „Viele Grüße“, „Mit freundlichen Grüßen“. [fr] Formules utiles pour saluer, donner son avis, nuancer et conclure.\nAchten Sie auf das Register: „du“ für Freunde, „Sie“ für die Hausverwaltung, eine Lehrerin oder eine Chefin. [fr] Attention au registre : « du » pour les amis, « Sie » pour la gérance, une enseignante ou une supérieure."
+      },
+      {
+        "section": "sprechen",
+        "label": "Sprechen · Production orale",
+        "minutes": 15,
+        "maxPoints": 100,
+        "passPercent": 60,
+        "strategies": "In der Prüfung sprechen Sie mit einer anderen Person. Hier hören Sie die Rolle der Gesprächspartnerin oder des Gesprächspartners und nehmen Ihre Antworten auf. [fr] À l’examen, vous parlez avec un autre candidat. Ici, vous entendez le rôle de votre interlocuteur et vous enregistrez vos réponses.\nBereiten Sie jeden Teil kurz vor: nur Stichwörter, keine ganzen Sätze. In der Prüfung haben Sie dafür 15 Minuten. [fr] Préparez chaque partie brièvement : des mots-clés, pas de phrases entières. À l’examen, vous avez 15 minutes de préparation.\nTeil 1: Machen Sie Vorschläge, reagieren Sie auf die Vorschläge der anderen Person und einigen Sie sich am Ende. [fr] Partie 1 : faites des propositions, réagissez à celles de l’autre et mettez-vous d’accord à la fin.\nTeil 2: Folgen Sie den fünf Schritten: Thema, eigene Erfahrung, Situation im Heimatland, Vor- und Nachteile mit Meinung, Abschluss. [fr] Partie 2 : suivez les cinq étapes : sujet, expérience personnelle, situation dans votre pays, avantages et inconvénients avec votre avis, conclusion.\nNützliche Formeln: „Wie wäre es mit …?“, „Gute Idee, aber …“, „In meinem Heimatland …“, „Zum Schluss möchte ich sagen …“. [fr] Formules utiles pour proposer, nuancer, comparer avec votre pays et conclure.\nWenn Ihnen ein Wort fehlt, erklären Sie es mit anderen Worten. Sprechen Sie weiter, auch mit kleinen Fehlern. [fr] S’il vous manque un mot, expliquez-le autrement. Continuez à parler, même avec de petites erreurs."
+      }
+    ]
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b1-c1-lesen-1",
+      "kind": "exercise",
+      "title": "Teil 1 · Einen Blogbeitrag lesen",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 1 · Einen Blogbeitrag lesen",
+        "description": "Lesen Sie den Blogbeitrag und die Aussagen 1 bis 6. Sind die Aussagen richtig oder falsch? [fr] Lisez l’article de blog et les affirmations 1 à 6. Sont-elles vraies ou fausses ?\nZeit: etwa 10 Minuten. [fr] Temps : environ 10 minutes.\n\nMEIN JAHR IM GEMEINSCHAFTSGARTEN\nEin Beitrag von Mareike, 14. Oktober\n\nVor genau einem Jahr bin ich nach Leipzig gezogen. Ich hatte eine schöne Wohnung gefunden, leider ohne Balkon, und mir fehlte das Grün. Meine Nachbarin, Frau Okafor, hat mir dann vom Gemeinschaftsgarten am alten Güterbahnhof erzählt. Dort kann jeder mitmachen. Man muss nur einmal im Monat beim großen Arbeitstag helfen.\n\nAm Anfang war ich ziemlich unsicher. Ich hatte noch nie etwas angepflanzt, und die anderen Gärtnerinnen und Gärtner schienen alles zu wissen. Aber niemand hat über meine Fragen gelacht. Ein älterer Herr, Bruno, hat mir gezeigt, wann man Tomaten pflanzt und warum man sie nicht jeden Tag gießen sollte. Inzwischen habe ich ein eigenes Beet mit Kräutern und Salat.\n\nWas mich am meisten überrascht hat: Der Garten ist viel mehr als ein Ort für Gemüse. Im Sommer haben wir jeden Freitag zusammen gekocht, mit dem, was gerade reif war. Kinder aus der Grundschule kommen jede Woche mit ihrer Lehrerin vorbei und lernen, wie Kartoffeln wachsen. Und im September haben wir ein Fest organisiert, zu dem fast zweihundert Leute aus dem Viertel gekommen sind.\n\nNatürlich gibt es auch Streit, zum Beispiel darüber, wer die Gießkannen nicht zurückgebracht hat. Dafür gibt es unsere Versammlung am ersten Montag im Monat. Dort wird alles besprochen, und meistens finden wir eine Lösung.\n\nFür nächstes Jahr habe ich einen Plan: Ich möchte einen Kurs für Anfängerinnen und Anfänger anbieten, damit es die Neuen leichter haben als ich. Wer mitmachen will, kann mir hier eine Nachricht schreiben!",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Mareike hat durch ihre Nachbarin von dem Garten erfahren. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Meine Nachbarin, Frau Okafor, hat mir dann vom Gemeinschaftsgarten … erzählt » : c’est la voisine qui lui a parlé du jardin. Erfahren von : apprendre l’existence de quelque chose.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer im Garten mitmacht, muss jede Woche dort arbeiten. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il suffit d’aider « einmal im Monat » (une fois par mois) lors de la grande journée de travail. Ce sont les enfants de l’école qui viennent chaque semaine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Mareike hatte am Anfang schon Erfahrung mit Pflanzen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Ich hatte noch nie etwas angepflanzt » : elle n’avait jamais rien planté. Ce sont les autres qui semblaient tout savoir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Im Sommer haben die Gärtnerinnen und Gärtner regelmäßig zusammen gegessen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Im Sommer haben wir jeden Freitag zusammen gekocht » : chaque vendredi, donc régulièrement, ils cuisinaient et mangeaient ensemble.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Probleme zwischen den Mitgliedern werden bei einem monatlichen Treffen besprochen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Les disputes (les arrosoirs non rapportés) sont discutées à « unsere Versammlung am ersten Montag im Monat », une réunion mensuelle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Mareike möchte im nächsten Jahr selbst einen Kurs besuchen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle veut « einen Kurs … anbieten » : proposer, donc animer un cours pour les débutants, et non en suivre un (besuchen).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 1,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "b1-c1-lesen-2",
+      "kind": "exercise",
+      "title": "Teil 2 · Zwei Zeitungsartikel lesen",
+      "estimatedMinutes": 20,
+      "lesson": {
+        "title": "Teil 2 · Zwei Zeitungsartikel lesen",
+        "description": "Lesen Sie die beiden Zeitungsartikel. Wählen Sie bei jeder Aufgabe die richtige Antwort: a, b oder c. [fr] Lisez les deux articles de journal. Pour chaque question, choisissez la bonne réponse : a, b ou c.\nZeit: etwa 20 Minuten. [fr] Temps : environ 20 minutes.\n\nTEXT A · Bibliothek fast rund um die Uhr\n\nSeit März können die Einwohnerinnen und Einwohner von Hagenbrück ihre Stadtbibliothek fast den ganzen Tag nutzen: Sie ist jetzt täglich von 7 bis 22 Uhr geöffnet, auch am Sonntag. Personal gibt es aber weiterhin nur am Dienstag und am Donnerstag von 10 bis 18 Uhr. In der übrigen Zeit öffnen die Besucherinnen und Besucher die Tür mit ihrem Bibliotheksausweis, und Bücher leihen sie an einem Automaten aus.\nDie Idee kommt aus Skandinavien, wo viele kleine Bibliotheken so arbeiten. „Früher waren wir nur an drei Tagen geöffnet, und viele Berufstätige konnten gar nicht kommen“, erklärt die Leiterin Sabine Kroll. Seit der Umstellung kommen fast doppelt so viele Menschen wie vorher, besonders am Abend und am Wochenende.\nNicht alle sind begeistert. Einige ältere Leserinnen und Leser vermissen das Gespräch an der Theke. Für sie bietet die Bibliothek jetzt jeden Donnerstag eine „Lesesprechstunde“ an, in der man sich Bücher empfehlen lassen kann. Kinder unter 14 Jahren dürfen die Bibliothek außerhalb der Personalzeiten nur mit einem Erwachsenen besuchen. Bisher ist noch kein einziges Buch verschwunden, sagt Frau Kroll.\n\nTEXT B · Nachtbus: mehr Fahrgäste als erwartet\n\nSeit einem halben Jahr fährt in Brennstadt am Freitag und am Samstag ein Nachtbus. Die Linie N1 verbindet zwischen Mitternacht und 5 Uhr morgens die Innenstadt mit den Wohngebieten im Norden und im Osten. Die Verkehrsbetriebe hatten mit etwa 100 Fahrgästen pro Nacht gerechnet. Tatsächlich sind es im Durchschnitt über 300.\nViele Fahrgäste sind junge Leute, die am Wochenende ausgehen. Aber nicht nur: Auch Pflegekräfte, Köche und Reinigungskräfte, die spät Feierabend haben, nutzen den Bus. „Früher habe ich nach der Spätschicht ein Taxi genommen. Das hat mich jeden Monat fast 100 Euro gekostet“, erzählt eine Pflegerin aus dem Klinikum.\nDie Anwohner an der Hauptstraße waren zuerst skeptisch, weil sie Lärm befürchteten. Beschwerden gab es aber bisher kaum. Ein Problem ist dagegen die Sicherheit an den Haltestellen: Viele sind nachts schlecht beleuchtet. Die Stadt will deshalb bis zum Winter an zwölf Haltestellen neue Lampen aufstellen. Ob der Nachtbus bald auch unter der Woche fährt, ist noch offen. Dafür fehlen im Moment Fahrerinnen und Fahrer.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text A: Was ist neu in der Bibliothek von Hagenbrück? [fr] Texte A : qu’est-ce qui est nouveau à la bibliothèque de Hagenbrück ?",
+          "explanation": "La bibliothèque est ouverte de 7 h à 22 h, mais le personnel n’est là que le mardi et le jeudi : le reste du temps, on entre avec sa carte et on emprunte à un automate. Elle n’a donc pas plus de personnel, et elle est ouverte tous les jours, pas seulement le week-end.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hat jetzt an allen Tagen Personal.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man kann sie auch ohne Personal benutzen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie ist nur noch am Wochenende offen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text A: Warum hat die Bibliothek ihr System geändert? [fr] Texte A : pourquoi la bibliothèque a-t-elle changé de système ?",
+          "explanation": "La directrice explique : « viele Berufstätige konnten gar nicht kommen ». La Scandinavie n’est que l’origine de l’idée ; le texte ne parle pas d’argent manquant pour les livres.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Viele Berufstätige konnten vorher nicht kommen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Stadt hatte kein Geld mehr für Bücher.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bibliotheken in Skandinavien wollten das so.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text A: Was bietet die Bibliothek Leserinnen und Lesern an, die eine persönliche Beratung möchten? [fr] Texte A : que propose la bibliothèque aux lecteurs qui souhaitent un conseil personnel ?",
+          "explanation": "Pour les lecteurs qui regrettent la conversation au comptoir, il y a chaque jeudi une « Lesesprechstunde » où l’on se fait recommander des livres. L’automate sert seulement à emprunter ; aucun conseil par téléphone n’est mentionné.",
+          "options": [
+            {
+              "id": "a",
+              "label": "einen Automaten mit Buchtipps",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "eine Beratung per Telefon am Wochenende",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "eine Sprechstunde am Donnerstag",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text B: Wie viele Fahrgäste fahren mit dem Nachtbus? [fr] Texte B : combien de passagers prennent le bus de nuit ?",
+          "explanation": "On attendait environ 100 passagers par nuit ; « tatsächlich sind es im Durchschnitt über 300 » : en réalité trois fois plus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "weniger, als die Stadt gehofft hatte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "deutlich mehr als erwartet",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "genau so viele wie geplant",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text B: Was erzählt die Pflegerin? [fr] Texte B : que raconte l’aide-soignante ?",
+          "explanation": "Avant, elle prenait un taxi après son service du soir, ce qui lui coûtait près de 100 euros par mois : le bus lui fait économiser cet argent. Elle le prend pour rentrer après la Spätschicht, pas pour y aller.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie spart mit dem Bus viel Geld.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie fährt mit dem Bus zur Spätschicht.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie findet den Nachtbus zu teuer.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text B: Was plant die Stadt als Nächstes? [fr] Texte B : que prévoit la ville ensuite ?",
+          "explanation": "La ville veut installer de nouvelles lampes à douze arrêts avant l’hiver. Le bus en semaine « ist noch offen » (rien n’est décidé, il manque des chauffeurs) ; déplacer des arrêts n’est pas prévu.",
+          "options": [
+            {
+              "id": "a",
+              "label": "den Nachtbus auch unter der Woche fahren lassen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die Haltestellen an der Hauptstraße verlegen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "mehrere Haltestellen besser beleuchten",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lernen",
+          "thema:unterwegs"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 2,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "b1-c1-lesen-3",
+      "kind": "exercise",
+      "title": "Teil 3 · Anzeigen und Personen",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 3 · Anzeigen und Personen",
+        "description": "Sieben Personen suchen ein Angebot in ihrer Stadt. Lesen Sie die Anzeigen a bis j. Welche Anzeige passt zu welcher Person? Für eine Person gibt es keine passende Anzeige. [fr] Sept personnes cherchent une offre dans leur ville. Lisez les annonces a à j. Quelle annonce convient à quelle personne ? Pour une personne, aucune annonce ne convient.\nZeit: etwa 10 Minuten. [fr] Temps : environ 10 minutes.\n\nANZEIGEN\n\na) Schwimmen lernen: Nie schwimmen gelernt? Kein Problem! Kurs nur für Erwachsene, höchstens sechs Personen pro Gruppe. Mittwochs von 20 bis 21 Uhr im Hallenbad Nord, zehn Termine, 90 Euro.\nb) Gitarrenunterricht bei Ihnen zu Hause: Erfahrener Musiklehrer unterrichtet Kinder ab acht Jahren und Erwachsene, Anfänger und Fortgeschrittene. Termine nach Absprache, auch am Wochenende.\nc) Fahrradwerkstatt im Jugendzentrum: Reparieren Sie Ihr Rad selbst, wir zeigen Ihnen, wie es geht. Werkzeug ist vorhanden. Jeden Samstag von 10 bis 14 Uhr, kostenlos, Spenden willkommen.\nd) Sprachcafé International: Deutsch sprechen in entspannter Runde, mit Muttersprachlerinnen und Muttersprachlern. Jeden Dienstag ab 19 Uhr im Stadtteilzentrum. Ohne Anmeldung, kostenlos.\ne) Schnell und vegetarisch kochen: Gerichte in 30 Minuten für Berufstätige. Vier Abende, donnerstags um 18.30 Uhr in der Volkshochschule. Anmeldung bis 15. Mai.\nf) Lauftreff für Einsteiger: Wir laufen langsam und reden dabei! Treffpunkt sonntags um 9 Uhr am Parkeingang Süd. Ohne Anmeldung, ohne Kosten.\ng) Nähen lernen: Kleidung reparieren und ändern. Vier Termine am Samstagvormittag, 60 Euro, Nähmaschinen sind vorhanden.\nh) Babysitterkurs im Familienzentrum: für Jugendliche ab 14 Jahren. Erste Hilfe bei Kindern, Spiele, Essen und Schlafen. Zwei Samstage, Teilnahmebescheinigung am Ende.\ni) Smartphone-Sprechstunde für Seniorinnen und Senioren: Schülerinnen und Schüler helfen bei Fragen zu Handy und Tablet. Montags von 15 bis 17 Uhr in der Stadtbibliothek.\nj) Tanzkurs für Paare: Walzer, Tango und Salsa. Freitags um 20 Uhr in der Tanzschule am Markt. Anmeldung nur zu zweit, mit Tanzpartnerin oder Tanzpartner.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Ilse ist 72 Jahre alt und hat ein neues Smartphone. Sie möchte ihren Enkeln Fotos schicken, weiß aber nicht, wie das geht. Welche Anzeige passt? [fr] Quelle annonce convient à Ilse ?",
+          "explanation": "Annonce i : des élèves aident les seniors pour leurs questions de téléphone et de tablette. Le café des langues (d) sert à parler allemand, pas à apprendre à utiliser un smartphone.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige i",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Tomasz lebt seit zwei Monaten in Deutschland. Er versteht schon viel, möchte aber mehr sprechen, am liebsten locker und ohne Kosten. Dienstags hat er abends frei. Welche Anzeige passt? [fr] Quelle annonce convient à Tomasz ?",
+          "explanation": "Annonce d : parler allemand dans une ambiance détendue, le mardi à partir de 19 h, gratuitement. Toutes les conditions de Tomasz sont remplies ; le cours de cuisine (e) est payant et le jeudi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige d",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Anzeige i",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Leonies Fahrradbremsen funktionieren nicht mehr. Sie hat wenig Geld und möchte lernen, wie man so etwas selbst repariert. Am Wochenende hat sie Zeit. Welche Anzeige passt? [fr] Quelle annonce convient à Leonie ?",
+          "explanation": "Annonce c : on apprend à réparer son vélo soi-même, le samedi, gratuitement. L’atelier de couture (g) apprend aussi à réparer, mais des vêtements, et il coûte 60 euros.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige c",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Herr Demir ist 45 und kann nicht schwimmen. In einem Kurs mit Kindern würde er sich schämen. Er hat nur abends Zeit. Welche Anzeige passt? [fr] Quelle annonce convient à M. Demir ?",
+          "explanation": "Annonce a : cours de natation réservé aux adultes, en petits groupes, le mercredi de 20 h à 21 h. Le groupe de course (f) a lieu le dimanche matin et ne concerne pas la natation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige a",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Paula ist 15. Sie möchte als Babysitterin bei Nachbarn Geld verdienen. Ihre Eltern wollen aber, dass sie vorher lernt, was man im Notfall macht. Welche Anzeige passt? [fr] Quelle annonce convient à Paula ?",
+          "explanation": "Annonce h : formation de baby-sitter dès 14 ans, avec les premiers secours pour les enfants (Erste Hilfe), exactement ce que veulent ses parents.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige h",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige i",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Anton möchte tanzen lernen. Seine Freundin hat leider keine Lust, deshalb sucht er einen Kurs, zu dem er allein kommen kann. Welche Anzeige passt? [fr] Quelle annonce convient à Anton ?",
+          "explanation": "Aucune annonce : le seul cours de danse (j) n’accepte que des inscriptions à deux, avec un ou une partenaire de danse. Anton veut venir seul ; le groupe de course (f) et la guitare (b) ne sont pas de la danse.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "keine Anzeige",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Anzeige b",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Sophie arbeitet bis 18 Uhr und isst oft nur Brot. Sie möchte schnelle, gesunde Rezepte lernen. Donnerstags hat sie abends Zeit. Welche Anzeige passt? [fr] Quelle annonce convient à Sophie ?",
+          "explanation": "Annonce e : plats végétariens en 30 minutes pour les personnes qui travaillent, le jeudi à 18 h 30, juste après sa journée. La natation (a) a lieu le mercredi et ne répond pas à son souhait.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige e",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lernen"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 3,
+        "maxPoints": 7
+      }
+    },
+    {
+      "id": "b1-c1-lesen-4",
+      "kind": "exercise",
+      "title": "Teil 4 · Meinungen zu einem Thema",
+      "estimatedMinutes": 15,
+      "lesson": {
+        "title": "Teil 4 · Meinungen zu einem Thema",
+        "description": "Eine Stadtzeitung fragt ihre Leserinnen und Leser: „Soll die Innenstadt autofrei werden?“ Lesen Sie die sieben Beiträge. Ist die Person für eine autofreie Innenstadt? [fr] Un journal local demande à ses lecteurs : « Le centre-ville doit-il devenir sans voitures ? » Lisez les sept commentaires. La personne est-elle pour un centre-ville sans voitures ?\nZeit: etwa 15 Minuten. [fr] Temps : environ 15 minutes.\n\nLESERBEITRÄGE\n\nGabriele, 54: Ich habe ein Schuhgeschäft in der Fußgängerzone. Viele meiner Kundinnen kommen aus den Dörfern rund um die Stadt, und dort fährt nur zweimal am Tag ein Bus. Wenn sie nicht mehr mit dem Auto in die Stadt dürfen, kaufen sie eben im Internet. Dann kann ich meinen Laden schließen.\n\nMalte, 29: Endlich! Ich fahre jeden Tag mit dem Rad zur Arbeit und habe ständig Angst, weil die Autos so knapp an mir vorbeifahren. Ohne Autos wäre die Innenstadt sicherer und viel ruhiger. Andere Städte haben das längst gemacht, und dort ist das Leben nicht schlechter geworden.\n\nHannelore, 76: Ich bin nicht mehr gut zu Fuß. Für meine Einkäufe fährt mich mein Sohn jeden Samstag mit dem Auto in die Stadt. Natürlich ist die Luft schlecht, aber man muss auch an uns Ältere denken. So eine Regel wäre für mich eine Katastrophe.\n\nYusuf, 41: Unsere Kinder spielen am liebsten auf dem Marktplatz, aber dort parken jeden Tag Dutzende Autos. Wenn die Innenstadt autofrei wird, gibt es Platz für Bäume, Bänke und Spielplätze. Für Lieferwagen und Menschen mit Behinderung muss es natürlich Ausnahmen geben, aber sonst: ja, bitte!\n\nClara, 35: Ich wohne am Stadtrand und arbeite in der Altstadt. Mit dem Bus brauche ich 40 Minuten, mit dem Auto 15. Solange die Busse so selten fahren, finde ich ein Verbot falsch. Zuerst muss die Stadt den Nahverkehr verbessern.\n\nBenedikt, 22: Ich habe ein Semester in Kopenhagen studiert. Dort fahren fast alle mit dem Fahrrad, und die Innenstadt ist voller Leben. Ich verstehe die Sorgen der Geschäfte, aber ich glaube, dass mehr Menschen kommen, wenn man in Ruhe bummeln kann. Probieren wir es wenigstens ein Jahr lang aus!\n\nJürgen, 48: Ich bin Elektriker und muss jeden Tag mit meinem Werkzeug zu Kundinnen und Kunden in der Altstadt. Mit Fahrrad und Bus geht das nicht. Die Politiker sitzen im Büro und haben keine Ahnung von unserer Arbeit. Ich halte das ganze Projekt für eine schlechte Idee.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Gabriele ist für eine autofreie Innenstadt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Gabriele craint que ses clientes des villages, mal desservies par le bus, achètent en ligne : « Dann kann ich meinen Laden schließen. » Elle est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Malte ist für eine autofreie Innenstadt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Endlich! » : Malte attend ce changement ; sans voitures, le centre serait plus sûr et plus calme. Il est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Hannelore ist für eine autofreie Innenstadt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle reconnaît que l’air est mauvais (natürlich …), mais « aber » introduit son avis : une telle règle serait « eine Katastrophe » pour elle. Elle est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Yusuf ist für eine autofreie Innenstadt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Yusuf veut de la place pour des arbres et des jeux ; il demande des exceptions, « aber sonst: ja, bitte! ». Il est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Clara ist für eine autofreie Innenstadt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Solange die Busse so selten fahren, finde ich ein Verbot falsch » : tant que les bus restent rares, elle trouve l’interdiction mauvaise. Elle est contre, pour l’instant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Benedikt ist für eine autofreie Innenstadt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il cite l’exemple de Copenhague et propose d’essayer au moins un an. « Ich verstehe die Sorgen … aber » : il comprend les commerces, mais il est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Jürgen ist für eine autofreie Innenstadt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Électricien, il a besoin de sa voiture pour transporter ses outils : « Ich halte das ganze Projekt für eine schlechte Idee. » Il est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 4,
+        "maxPoints": 7
+      }
+    },
+    {
+      "id": "b1-c1-lesen-5",
+      "kind": "exercise",
+      "title": "Teil 5 · Eine Hausordnung lesen",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 5 · Eine Hausordnung lesen",
+        "description": "Sie möchten im Gemeinschaftsraum Ihres Hauses Geburtstag feiern. Lesen Sie die Regeln und die Aufgaben. Wählen Sie die richtige Antwort. [fr] Vous voulez fêter votre anniversaire dans la salle commune de votre immeuble. Lisez le règlement et les questions. Choisissez la bonne réponse.\nZeit: etwa 10 Minuten. [fr] Temps : environ 10 minutes.\n\nNUTZUNGSORDNUNG FÜR DEN GEMEINSCHAFTSRAUM · WOHNANLAGE LINDENHOF\n\n1. Reservierung: Der Gemeinschaftsraum im Erdgeschoss steht allen Mieterinnen und Mietern für private Feiern und Treffen zur Verfügung. Bitte reservieren Sie ihn mindestens zwei Wochen vorher bei der Hausverwaltung, persönlich oder per E-Mail. Pro Haushalt sind höchstens vier Reservierungen im Jahr möglich.\n2. Kosten und Schlüssel: Die Nutzung kostet 25 Euro pro Tag. Zusätzlich zahlen Sie eine Kaution von 100 Euro. Sie bekommen sie zurück, wenn der Raum sauber und ohne Schäden ist. Den Schlüssel holen Sie am Tag der Feier ab 10 Uhr beim Hausmeister ab und geben ihn am nächsten Tag bis 12 Uhr zurück.\n3. Ruhezeiten: Ab 22 Uhr müssen Fenster und Türen geschlossen bleiben. Musik ist dann nur noch in Zimmerlautstärke erlaubt. Um Mitternacht muss die Feier zu Ende sein.\n4. Reinigung: Geschirr, Gläser und Besteck sind vorhanden. Nach der Feier spülen Sie bitte alles ab und räumen es wieder in die Schränke. Den Müll bringen Sie selbst zu den Containern im Hof. Die Böden putzt eine Reinigungsfirma; die Kosten dafür sind im Preis enthalten.\n5. Rauchen und Haustiere: Rauchen ist im ganzen Raum verboten, auch bei offenem Fenster. Haustiere sind nicht erlaubt.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wann muss man den Raum reservieren? [fr] Quand faut-il réserver la salle ?",
+          "explanation": "« mindestens zwei Wochen vorher » : au moins deux semaines avant, donc au plus tard deux semaines avant la fête. Le chiffre quatre concerne le nombre de réservations par an ; le concierge remet seulement la clé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "höchstens vier Wochen vorher",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "spätestens zwei Wochen vor der Feier",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "am Tag der Feier beim Hausmeister",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wann bekommt man die Kaution zurück? [fr] Quand récupère-t-on la caution ?",
+          "explanation": "La caution de 100 euros est rendue « wenn der Raum sauber und ohne Schäden ist ». Rendre la clé à l’heure est une règle, mais ce n’est pas la condition donnée pour la caution.",
+          "options": [
+            {
+              "id": "a",
+              "label": "wenn man den Schlüssel pünktlich abgibt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "wenn man nur einmal im Jahr feiert",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "wenn der Raum sauber und unbeschädigt ist",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was gilt am Abend? [fr] Qu’est-ce qui s’applique le soir ?",
+          "explanation": "Règle 3 : à partir de 22 h, fenêtres et portes restent fermées. La musique reste permise « in Zimmerlautstärke » (à faible volume), la fête se termine à minuit et il est interdit de fumer, même fenêtre ouverte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ab 22 Uhr bleiben Fenster und Türen zu.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Nach 22 Uhr ist Musik ganz verboten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Feier darf bis 1 Uhr dauern.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Am offenen Fenster darf man rauchen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was müssen die Mieterinnen und Mieter nach der Feier selbst machen? [fr] Que doivent faire les locataires eux-mêmes après la fête ?",
+          "explanation": "Règle 4 : « spülen Sie bitte alles ab und räumen es wieder in die Schränke ». Les sols sont nettoyés par une entreprise, dont le prix est déjà compris ; la vaisselle est fournie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "den Boden gründlich putzen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "eine Reinigungsfirma bestellen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "neues Geschirr mitbringen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "das Geschirr spülen und wegräumen",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 5,
+        "maxPoints": 4
+      }
+    },
+    {
+      "id": "b1-c1-hoeren-1",
+      "kind": "exercise",
+      "title": "Teil 1 · Kurze Texte: Nachrichten und Durchsagen",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 1 · Kurze Texte: Nachrichten und Durchsagen",
+        "description": "Sie hören fünf kurze Texte. Zu jedem Text gibt es zwei Aufgaben. In der Prüfung hören Sie jeden Text zweimal. [fr] Vous allez entendre cinq textes courts. Chaque texte a deux questions. À l’examen, chaque texte passe deux fois.\nLesen Sie zuerst die Aufgaben zu einem Text, hören Sie dann den Text und lösen Sie die Aufgaben. [fr] Lisez d’abord les questions d’un texte, écoutez-le, puis répondez.\nZeit: etwa 10 Minuten. [fr] Temps : environ 10 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: Frau Weidners Termin morgen findet nicht statt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Le dentiste est malade demain (« Leider ist Doktor Lindemann morgen krank ») : le rendez-vous de demain à 9 h n’a pas lieu, la secrétaire en propose un nouveau.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1: Was soll Frau Weidner tun? [fr] Texte 1 : que doit faire Mme Weidner ?",
+          "explanation": "« Bitte rufen Sie uns bis heute Abend zurück » : elle doit rappeler aujourd’hui pour réserver. Vendredi à 10 h 30 et lundi à 8 h ne sont que des propositions de rendez-vous.",
+          "options": [
+            {
+              "id": "a",
+              "label": "am Freitag um halb elf in die Praxis kommen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die Praxis heute noch anrufen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "am Montag um acht Uhr zurückrufen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 2: Der Zug nach Hannover fährt heute später ab. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Seul le quai change : le train part de la voie trois au lieu de la sept, à l’heure prévue (« planmäßige Abfahrt zehn Uhr zwölf »). Aucun retard n’est annoncé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2: Wie kommen Reisende heute nach Lehrte? [fr] Texte 2 : comment les voyageurs vont-ils à Lehrte aujourd’hui ?",
+          "explanation": "Le train régional ne s’arrête pas à Lehrte aujourd’hui ; les voyageurs prennent « die S-Bahn um zehn Uhr zwanzig von Gleis fünf ». La voie trois est celle du train pour Hanovre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "mit der S-Bahn von Gleis fünf",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "mit dem Regionalexpress von Gleis drei",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "mit dem Bus vor dem Bahnhof",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 3: Auf dem Flohmarkt verkaufen auch Erwachsene ihre Sachen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Erwachsene dürfen nur helfen, nicht selbst verkaufen » : sur ce marché aux puces, seuls les enfants vendent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text 3: Was passiert bei Regen? [fr] Texte 3 : que se passe-t-il s’il pleut ?",
+          "explanation": "« Dann zieht der Flohmarkt in die Turnhalle der Lindenschule um » : en cas de pluie, il a lieu dans un gymnase. Il n’est ni annulé ni repoussé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Der Flohmarkt wird auf Sonntag verschoben.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Der Flohmarkt fällt leider aus.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Der Flohmarkt findet in einer Turnhalle statt.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Text 4: Der Umzug beginnt früher als geplant. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Der Umzug fängt doch schon um acht an, nicht um zehn » : le déménagement commence plus tôt, parce que la camionnette n’est libre que jusqu’à midi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Text 4: Was soll Lena mitbringen? [fr] Texte 4 : qu’est-ce que Lena doit apporter ?",
+          "explanation": "« Wir bräuchten aber noch Kartons » : Kai a encore besoin de cartons. Les boissons, sa sœur les a déjà achetées (« bring bitte keine Getränke mit »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Getränke für alle Helfer",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "leere Kartons",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "einen kleinen Transporter",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Text 5: Das Kaufhaus ist heute länger geöffnet als sonst. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Heute schließen wir schon um achtzehn Uhr » : le magasin ferme plus tôt aujourd’hui, à cause d’une réunion du personnel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Text 5: Was kann man um fünfzehn Uhr machen? [fr] Texte 5 : que peut-on faire à quinze heures ?",
+          "explanation": "À 15 h, le cuisinier montre comment faire une soupe en dix minutes, et on peut goûter gratuitement. Les casseroles sont à moins 20 %, pas à moitié prix ; aucun bon d’achat n’est à gagner.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Töpfe zum halben Preis kaufen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "einen Gutschein für die Küche gewinnen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "bei einer Kochvorführung probieren",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-c1-hoeren-1-text1",
+          "questionId": "q1",
+          "caption": "Text 1: Nachricht auf dem Anrufbeantworter",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c1-hoeren-1-text1",
+          "questionId": "q2",
+          "caption": "Text 1: Nachricht auf dem Anrufbeantworter",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c1-hoeren-1-text2",
+          "questionId": "q3",
+          "caption": "Text 2: Durchsage am Bahnhof",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c1-hoeren-1-text2",
+          "questionId": "q4",
+          "caption": "Text 2: Durchsage am Bahnhof",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c1-hoeren-1-text3",
+          "questionId": "q5",
+          "caption": "Text 3: Veranstaltungstipp im Radio",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c1-hoeren-1-text3",
+          "questionId": "q6",
+          "caption": "Text 3: Veranstaltungstipp im Radio",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c1-hoeren-1-text4",
+          "questionId": "q7",
+          "caption": "Text 4: Nachricht von einem Freund",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c1-hoeren-1-text4",
+          "questionId": "q8",
+          "caption": "Text 4: Nachricht von einem Freund",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c1-hoeren-1-text5",
+          "questionId": "q9",
+          "caption": "Text 5: Durchsage im Kaufhaus",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b1-c1-hoeren-1-text5",
+          "questionId": "q10",
+          "caption": "Text 5: Durchsage im Kaufhaus",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 1,
+        "maxPoints": 10
+      }
+    },
+    {
+      "id": "b1-c1-hoeren-2",
+      "kind": "exercise",
+      "title": "Teil 2 · Eine Begrüßung im Tierheim",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 2 · Eine Begrüßung im Tierheim",
+        "description": "Sie sind neu als Ehrenamtliche oder Ehrenamtlicher in einem Tierheim. Die Leiterin begrüßt die neuen Helferinnen und Helfer. Wählen Sie bei jeder Aufgabe die richtige Antwort. [fr] Vous êtes bénévole débutant dans un refuge pour animaux. La directrice accueille les nouveaux bénévoles. Pour chaque question, choisissez la bonne réponse.\nIn der Prüfung hören Sie den Text einmal. Lesen Sie jetzt die Aufgaben. [fr] À l’examen, vous entendez le texte une seule fois. Lisez maintenant les questions.\nZeit: etwa 8 Minuten. [fr] Temps : environ 8 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was müssen Neue tun, bevor sie mit einem Hund spazieren gehen dürfen? [fr] Que doivent faire les nouveaux avant de pouvoir promener un chien ?",
+          "explanation": "Il faut d’abord suivre un petit cours, « zwei Termine, jeweils am Samstagvormittag ». Aider avec les chats est une autre tâche, pas une condition.",
+          "options": [
+            {
+              "id": "a",
+              "label": "einen Kurs an zwei Samstagen besuchen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "einen Monat lang bei den Katzen helfen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "einen eigenen Hund mitbringen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie können die Helferinnen und Helfer den Katzen helfen? [fr] Comment les bénévoles peuvent-ils aider les chats ?",
+          "explanation": "Les chats ont besoin de quelqu’un « der sich ruhig zu ihnen setzt », qui joue avec eux ou leur fait la lecture. Les nourrir est justement interdit aux bénévoles.",
+          "options": [
+            {
+              "id": "a",
+              "label": "indem sie die Katzen regelmäßig füttern",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "indem sie die Katzen jeden Tag bürsten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "indem sie ruhig bei ihnen sitzen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Warum dürfen die Helfer die Tiere nicht füttern? [fr] Pourquoi les bénévoles ne doivent-ils pas nourrir les animaux ?",
+          "explanation": "« Viele haben eine besondere Diät » : beaucoup d’animaux suivent un régime particulier. Le prix de la nourriture et la vétérinaire ne sont pas mentionnés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "weil das Futter sehr teuer ist",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "weil viele Tiere eine spezielle Diät haben",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "weil das nur die Tierärztin machen darf",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was soll man machen, wenn man nicht kommen kann? [fr] Que faut-il faire si l’on ne peut pas venir ?",
+          "explanation": "« sagen Sie bitte spätestens am Vortag Bescheid » : prévenir au plus tard la veille. Le planning sert à indiquer quand on vient ; envoyer quelqu’un d’autre n’est pas proposé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine andere Person schicken",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "den Termin im Plan löschen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "spätestens am Vortag Bescheid sagen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was müssen die Neuen heute noch erledigen? [fr] Que doivent encore faire les nouveaux aujourd’hui ?",
+          "explanation": "Pour être assurés, ils doivent remplir aujourd’hui « das gelbe Formular ». Le café et le gâteau sont offerts par le refuge après chaque mission.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kaffee und Kuchen mitbringen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ein Formular für die Versicherung ausfüllen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "einen Plan für die nächste Woche schreiben",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-c1-hoeren-2-tierheim",
+          "caption": "Begrüßung im Tierheim am Mühlbach",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 2,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "b1-c1-hoeren-3",
+      "kind": "exercise",
+      "title": "Teil 3 · Ein Gespräch unter Freunden",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 3 · Ein Gespräch unter Freunden",
+        "description": "Sie sind in der Stadt und hören, wie sich Selin und Paul unterhalten. Sind die Aussagen richtig oder falsch? [fr] Vous êtes en ville et vous entendez Selin et Paul discuter. Les affirmations sont-elles vraies ou fausses ?\nIn der Prüfung hören Sie das Gespräch einmal. Lesen Sie jetzt die Aussagen 1 bis 7. [fr] À l’examen, vous entendez la conversation une seule fois. Lisez maintenant les affirmations 1 à 7.\nZeit: etwa 10 Minuten. [fr] Temps : environ 10 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Paul arbeitet heute nicht. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Normalerweise schon, aber heute habe ich mir freigenommen » : d’habitude il travaille le samedi, mais aujourd’hui il a pris congé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Paul möchte ausziehen, weil die WG zu teuer ist. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Ses raisons : le nouveau colocataire fume dans la cuisine et le trajet jusqu’au travail est trop long. Le loyer trop élevé concerne l’appartement qu’il va visiter, pas sa colocation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Paul braucht zurzeit lange zur Arbeit. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Ich brauche jeden Tag fast eine Stunde » : il met presque une heure pour aller au travail.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Die Wohnung, die Paul heute besichtigt, hat einen Aufzug. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« vierter Stock ohne Aufzug » : quatrième étage sans ascenseur.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Eine Kollegin von Selin sucht auch eine Wohnung. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« meine Kollegin Jana sucht auch gerade etwas » : Jana cherche aussi un logement et pourrait emménager avec Paul.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Paul hat schon alle Unterlagen für den Vermieter. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Nur die Bescheinigung von der Bank fehlt noch » : il manque encore l’attestation de la banque, qui n’arrive que la semaine prochaine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Selin lädt Paul zum Geburtstag ihres Vaters ein. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Son père fête ses soixante ans demain : « Du kannst übrigens gern auch kommen » : elle invite Paul.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-c1-hoeren-3-gespraech",
+          "caption": "Selin und Paul treffen sich in der Stadt",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 3,
+        "maxPoints": 7
+      }
+    },
+    {
+      "id": "b1-c1-hoeren-4",
+      "kind": "exercise",
+      "title": "Teil 4 · Eine Radiodiskussion: Stadt oder Land?",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Teil 4 · Eine Radiodiskussion: Stadt oder Land?",
+        "description": "Sie hören eine Diskussion im Radio. Die Moderatorin spricht mit Tanja Kaminski und Robert Vogt über das Leben in der Stadt und auf dem Land. Wer sagt was? [fr] Vous entendez un débat à la radio. L’animatrice parle avec Tanja Kaminski et Robert Vogt de la vie en ville et à la campagne. Qui dit quoi ?\nIn der Prüfung hören Sie die Diskussion zweimal. Lesen Sie jetzt die Aussagen 1 bis 8. [fr] À l’examen, vous entendez le débat deux fois. Lisez maintenant les affirmations 1 à 8.\nZeit: etwa 12 Minuten. [fr] Temps : environ 12 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer sagt das? Viele Menschen wünschen sich ein Leben in der Großstadt. [fr] Qui dit cela ?",
+          "explanation": "L’animatrice présente le sujet : « andere träumen vom Leben in der Großstadt ». Les deux invités parlent ensuite de leur propre choix.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Tanja Kaminski",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Robert Vogt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer sagt das? Früher war die Miete sehr hoch. [fr] Qui dit cela ?",
+          "explanation": "Tanja Kaminski : à Munich, la famille payait « fast die Hälfte unseres Einkommens » pour le loyer. Robert Vogt parle des loyers en général, pas de son ancien logement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tanja Kaminski",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Robert Vogt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wer sagt das? Die Städte haben zu lange zu wenig Wohnungen gebaut. [fr] Qui dit cela ?",
+          "explanation": "Robert Vogt : « die Städte haben viel zu lange zu wenig gebaut ». C’est son explication du problème des loyers.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tanja Kaminski",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Robert Vogt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer sagt das? Ein Kind hat auf dem Land schnell neue Kontakte gefunden. [fr] Qui dit cela ?",
+          "explanation": "Tanja Kaminski : sa fille, au club de sport et dans le groupe de musique, « kennt mehr Leute als ich ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tanja Kaminski",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Robert Vogt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer sagt das? Kurze Wege sind für eine Stadt besonders wichtig. [fr] Qui dit cela ?",
+          "explanation": "Robert Vogt : « Für mich ist eine gute Stadt eine Stadt der kurzen Wege. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tanja Kaminski",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Robert Vogt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wer sagt das? Auf dem Land fehlen oft Ärzte und Geschäfte. [fr] Qui dit cela ?",
+          "explanation": "C’est l’animatrice qui rapporte cette plainte des habitants : « Ärzte und Geschäfte verschwinden ». Tanja Kaminski parle seulement du médecin de son village.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Tanja Kaminski",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Robert Vogt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Wer sagt das? Bald wird im Dorf ein Arzt fehlen. [fr] Qui dit cela ?",
+          "explanation": "Tanja Kaminski : « Der Hausarzt im Dorf geht nächstes Jahr in Rente », et personne n’a encore repris le cabinet.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tanja Kaminski",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Robert Vogt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Wer sagt das? Ein Umzug aufs Land kommt nicht in Frage, aber die Entscheidung anderer ist verständlich. [fr] Qui dit cela ?",
+          "explanation": "Robert Vogt conclut : « ich bleibe in der Stadt … Aber ich verstehe jeden, der aufs Land geht. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tanja Kaminski",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Robert Vogt",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-c1-hoeren-4-diskussion",
+          "caption": "Radiosendung „Stadt, Land, Leben“",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 4,
+        "maxPoints": 8
+      }
+    },
+    {
+      "id": "b1-c1-schreiben-1",
+      "kind": "mission",
+      "title": "Teil 1 · Eine E-Mail an einen Freund",
+      "estimatedMinutes": 20,
+      "lesson": {
+        "title": "Teil 1 · Eine E-Mail an einen Freund",
+        "description": "SITUATION\n[fr] La situation\nSie haben letzte Woche beim Stadtteilfest in Ihrem Viertel geholfen. Ihr Freund Daniel wohnt in einer anderen Stadt und hat Sie gefragt, wie es war. [fr] La semaine dernière, vous avez aidé à la fête de votre quartier. Votre ami Daniel habite dans une autre ville et vous a demandé comment c’était.\n\nAUFGABE\n[fr] La tâche\nSchreiben Sie Daniel eine E-Mail (etwa 80 Wörter). Schreiben Sie etwas zu allen drei Punkten: [fr] Écrivez un courriel à Daniel (environ 80 mots). Traitez les trois points :\n• Beschreiben Sie: Was haben Sie beim Fest gemacht? [fr] Décrivez ce que vous avez fait pendant la fête.\n• Begründen Sie: Warum war dieser Tag für Sie wichtig? [fr] Expliquez pourquoi cette journée a compté pour vous.\n• Machen Sie einen Vorschlag: Daniel soll Sie besuchen. Wann und was machen Sie zusammen? [fr] Faites une proposition : Daniel doit venir vous voir. Quand, et que ferez-vous ensemble ?\nDenken Sie an Anrede, Einleitung und Gruß am Schluss. [fr] Pensez à la formule d’appel, à l’introduction et à la salutation finale.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie eine E-Mail an Daniel (etwa 80 Wörter): was Sie beim Stadtteilfest gemacht haben, warum der Tag für Sie wichtig war, und ein Vorschlag für einen Besuch. [fr] Écrivez un courriel à Daniel (environ 80 mots) : ce que vous avez fait à la fête, pourquoi la journée a compté, et une proposition de visite.",
+          "maxChars": 1000,
+          "minWords": 70
+        },
+        "checklist": [
+          "Anrede mit „Lieber Daniel“, Gruß am Schluss [fr] Formule d’appel « Lieber Daniel », salutation finale",
+          "Ich beschreibe meine Aufgaben beim Fest. [fr] Je décris mes tâches pendant la fête.",
+          "Ich begründe mit „weil“ oder „denn“. [fr] Je justifie avec « weil » ou « denn ».",
+          "Ich mache einen Vorschlag mit Termin. [fr] Je fais une proposition avec une date.",
+          "Erzählen im Perfekt: „Ich habe … geholfen“. [fr] Raconter au Perfekt : « Ich habe … geholfen »."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : les trois points (activités à la fête, raison, proposition de visite), courriel amical avec appel et salutation (du)",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kultur"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 1,
+        "maxPoints": 40
+      }
+    },
+    {
+      "id": "b1-c1-schreiben-2",
+      "kind": "mission",
+      "title": "Teil 2 · Ein Beitrag in einem Forum",
+      "estimatedMinutes": 25,
+      "lesson": {
+        "title": "Teil 2 · Ein Beitrag in einem Forum",
+        "description": "SITUATION\n[fr] La situation\nIm Onlineforum Ihrer Stadtzeitung diskutieren die Leserinnen und Leser: „Sollen Geschäfte auch am Sonntag öffnen dürfen?“ Sie lesen diesen Beitrag: [fr] Sur le forum en ligne de votre journal local, les lecteurs débattent : « Les magasins doivent-ils pouvoir ouvrir le dimanche ? » Vous lisez cette contribution :\n\nHolger, 38: Ich arbeite in der Woche bis 19 Uhr und habe am Samstag oft Termine. Für mich wäre es ideal, am Sonntag in Ruhe einkaufen zu können. In anderen Ländern ist das ganz normal. Warum nicht bei uns?\n\nAUFGABE\n[fr] La tâche\nSchreiben Sie Ihre Meinung zum Thema (etwa 80 Wörter). [fr] Donnez votre avis sur le sujet (environ 80 mots).",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie einen Beitrag für das Forum (etwa 80 Wörter): Sagen Sie Ihre Meinung zum Einkaufen am Sonntag, begründen Sie sie mit Beispielen und reagieren Sie auf Holgers Beitrag. [fr] Écrivez une contribution pour le forum (environ 80 mots) : votre avis sur les achats le dimanche, justifié par des exemples, et une réaction au message de Holger.",
+          "maxChars": 1000,
+          "minWords": 70
+        },
+        "checklist": [
+          "Meine Meinung steht am Anfang. [fr] Mon avis figure au début.",
+          "Zwei Gründe, mindestens ein Beispiel [fr] Deux raisons, au moins un exemple",
+          "Ich reagiere auf Holger: „Holger hat recht, aber …“ [fr] Je réagis au message de Holger.",
+          "Konnektoren: „weil“, „deshalb“, „trotzdem“ [fr] Connecteurs : « weil », « deshalb », « trotzdem »"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : avis clair sur l’ouverture le dimanche, justifié par des raisons et un exemple, réaction au message de Holger",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:konsum"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 2,
+        "maxPoints": 40
+      }
+    },
+    {
+      "id": "b1-c1-schreiben-3",
+      "kind": "mission",
+      "title": "Teil 3 · Eine Nachricht an die Hausverwaltung",
+      "estimatedMinutes": 15,
+      "lesson": {
+        "title": "Teil 3 · Eine Nachricht an die Hausverwaltung",
+        "description": "SITUATION\n[fr] La situation\nHerr Albers von der Hausverwaltung hat alle Mieterinnen und Mieter zu einer Versammlung am Donnerstag um 19 Uhr eingeladen. Sie können nicht kommen. [fr] M. Albers, de la gérance, a invité tous les locataires à une réunion jeudi à 19 h. Vous ne pouvez pas venir.\n\nAUFGABE\n[fr] La tâche\nSchreiben Sie Herrn Albers eine kurze E-Mail (etwa 50 Wörter). Entschuldigen Sie sich höflich, nennen Sie einen Grund und bitten Sie um Informationen über die Versammlung. [fr] Écrivez un court courriel à M. Albers (environ 50 mots). Excusez-vous poliment, donnez une raison et demandez des informations sur la réunion.\nVergessen Sie Anrede und Gruß nicht. [fr] N’oubliez ni la formule d’appel ni la salutation.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie eine kurze, höfliche E-Mail an Herrn Albers (etwa 50 Wörter): Entschuldigung, Grund, Bitte um Informationen über die Versammlung. [fr] Écrivez un court courriel poli à M. Albers (environ 50 mots) : excuses, raison, demande d’informations sur la réunion.",
+          "maxChars": 600,
+          "minWords": 50
+        },
+        "checklist": [
+          "„Sehr geehrter Herr Albers“ und „Mit freundlichen Grüßen“ [fr] « Sehr geehrter Herr Albers » et « Mit freundlichen Grüßen »",
+          "Ich entschuldige mich und nenne einen Grund. [fr] Je m’excuse et je donne une raison.",
+          "Ich bitte höflich: „Könnten Sie mir … schicken?“ [fr] Je demande poliment : « Könnten Sie mir … schicken ? »"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : excuses, raison et demande d’informations sur la réunion ; registre formel (Sie), appel et salutation formels",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 3,
+        "maxPoints": 20
+      }
+    },
+    {
+      "id": "b1-c1-sprechen-1",
+      "kind": "mission",
+      "title": "Teil 1 · Gemeinsam etwas planen",
+      "estimatedMinutes": 5,
+      "lesson": {
+        "title": "Teil 1 · Gemeinsam etwas planen",
+        "description": "SITUATION\n[fr] La situation\nSie und Ihr Nachbar Lukas möchten im Sommer ein kleines Hoffest für alle im Haus organisieren. Hören Sie, was Lukas vorschlägt. Planen Sie dann zusammen mit ihm. [fr] Votre voisin Lukas et vous voulez organiser cet été une petite fête dans la cour pour tout l’immeuble. Écoutez les propositions de Lukas, puis planifiez avec lui.\n\nPLANUNG\n[fr] Points à organiser\n• Wann soll das Fest stattfinden?\n• Essen und Getränke: Wer bringt was?\n• Musik, Spiele für Kinder?\n• Wer lädt die Nachbarn ein, und wie?\n• Was machen wir bei Regen?",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b1-c1-sprechen-1-lukas",
+          "caption": "Lukas macht Vorschläge für das Hoffest",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Antworten Sie Lukas (etwa zwei Minuten): Reagieren Sie auf seine Vorschläge, machen Sie eigene Vorschläge zu allen Punkten der Planung und einigen Sie sich am Ende. [fr] Répondez à Lukas (environ deux minutes) : réagissez à ses propositions, faites les vôtres sur tous les points et mettez-vous d’accord à la fin.",
+          "maxSeconds": 180
+        },
+        "written": null,
+        "checklist": [
+          "Ich reagiere auf jeden Vorschlag von Lukas. [fr] Je réagis à chaque proposition de Lukas.",
+          "Ich mache eigene Vorschläge: „Wie wäre es, wenn …?“ [fr] Je fais mes propres propositions.",
+          "Ich sage höflich, wenn ich anderer Meinung bin. [fr] Je dis poliment quand je ne suis pas d’accord.",
+          "Am Ende fasse ich zusammen, was wir beschlossen haben. [fr] À la fin, je résume ce que nous avons décidé."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : réactions aux propositions de Lukas, propositions sur tous les points (date, repas, animation, invitation, pluie) et accord final",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis, formules d’usage adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : phrases variées, verbe à la bonne place",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 1,
+        "maxPoints": 34
+      }
+    },
+    {
+      "id": "b1-c1-sprechen-2",
+      "kind": "mission",
+      "title": "Teil 2 · Ein Thema präsentieren",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Teil 2 · Ein Thema präsentieren",
+        "description": "Wählen Sie ein Thema, A oder B. Präsentieren Sie das Thema in etwa drei Minuten. Die fünf Schritte helfen Ihnen. [fr] Choisissez un sujet, A ou B. Présentez-le en trois minutes environ. Les cinq étapes vous guident.\n\nTHEMA A · Ein Haustier in der Stadtwohnung?\nTHEMA B · Einkaufen: auf dem Wochenmarkt oder im Supermarkt?\n\nIHRE PRÄSENTATION\n[fr] Votre présentation\n1. Stellen Sie Ihr Thema vor und sagen Sie, worüber Sie sprechen. [fr] Présentez votre sujet et annoncez votre plan.\n2. Erzählen Sie von Ihrer Erfahrung mit dem Thema. [fr] Racontez votre expérience personnelle du sujet.\n3. Berichten Sie über die Situation in Ihrem Heimatland. [fr] Décrivez la situation dans votre pays.\n4. Nennen Sie Vor- und Nachteile und sagen Sie Ihre Meinung. [fr] Donnez les avantages et les inconvénients, puis votre avis.\n5. Beenden Sie Ihre Präsentation und bedanken Sie sich. [fr] Concluez votre présentation et remerciez.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b1-c1-sprechen-2-auftrag",
+          "caption": "Die Prüferin erklärt die Aufgabe",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Halten Sie Ihre Präsentation zu Thema A oder B (etwa drei Minuten) und folgen Sie den fünf Schritten. [fr] Faites votre présentation sur le sujet A ou B (environ trois minutes) en suivant les cinq étapes.",
+          "maxSeconds": 240
+        },
+        "written": null,
+        "checklist": [
+          "Ich nenne mein Thema und meinen Plan. [fr] J’annonce mon sujet et mon plan.",
+          "Ich erzähle ein eigenes Beispiel. [fr] Je raconte un exemple personnel.",
+          "Ich vergleiche mit meinem Heimatland. [fr] Je compare avec mon pays.",
+          "Vor- und Nachteile, dann meine Meinung [fr] Avantages et inconvénients, puis mon avis",
+          "Ich schließe ab: „Vielen Dank fürs Zuhören.“ [fr] Je conclus et je remercie."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : les cinq étapes de la présentation (sujet, expérience, pays d’origine, avantages, inconvénients et avis, conclusion) en trois minutes environ",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis, formules d’usage adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : phrases variées, verbe à la bonne place",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "thema:konsum"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 2,
+        "maxPoints": 46
+      }
+    },
+    {
+      "id": "b1-c1-sprechen-3",
+      "kind": "mission",
+      "title": "Teil 3 · Über die Präsentationen sprechen",
+      "estimatedMinutes": 4,
+      "lesson": {
+        "title": "Teil 3 · Über die Präsentationen sprechen",
+        "description": "Lukas hat auch eine kurze Präsentation gehalten. Hören Sie seine Präsentation und reagieren Sie: Sagen Sie, was Sie interessant fanden, und stellen Sie ihm eine Frage. [fr] Lukas a lui aussi fait une courte présentation. Écoutez-la et réagissez : dites ce qui vous a intéressé et posez-lui une question.\nHören Sie dann die Fragen zu Ihrer eigenen Präsentation (Thema A oder B) und antworten Sie darauf. [fr] Écoutez ensuite les questions sur votre propre présentation (sujet A ou B) et répondez-y.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b1-c1-sprechen-3-lukas",
+          "caption": "Die Präsentation von Lukas",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-c1-sprechen-3-fragen-a",
+          "caption": "Fragen zu Thema A",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b1-c1-sprechen-3-fragen-b",
+          "caption": "Fragen zu Thema B",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Reagieren Sie kurz auf die Präsentation von Lukas und stellen Sie eine Frage. Antworten Sie dann auf die Fragen zu Ihrem Thema (zusammen etwa zwei Minuten). [fr] Réagissez brièvement à la présentation de Lukas et posez une question. Répondez ensuite aux questions sur votre sujet (environ deux minutes en tout).",
+          "maxSeconds": 150
+        },
+        "written": null,
+        "checklist": [
+          "Ich gebe Lukas eine kurze Rückmeldung. [fr] Je fais un bref retour à Lukas.",
+          "Ich stelle ihm eine passende Frage. [fr] Je lui pose une question pertinente.",
+          "Ich beantworte beide Fragen zu meinem Thema. [fr] Je réponds aux deux questions sur mon sujet."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : retour sur la présentation de Lukas, une question pertinente, réponses aux deux questions sur votre sujet",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis, formules d’usage adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : phrases variées, verbe à la bonne place",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "thema:konsum"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 3,
+        "maxPoints": 20
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "b1-c1-hoeren-1-text1",
+      "kind": "audio",
+      "title": "Text 1 · Nachricht der Zahnarztpraxis",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Guten Tag, Frau Weidner, hier ist die Zahnarztpraxis Doktor Lindemann. Sie haben morgen um neun Uhr einen Termin bei uns. Leider ist Doktor Lindemann morgen krank.",
+          "name": "Praxis"
+        },
+        {
+          "voice": "frau2",
+          "text": "Wir können Ihnen einen neuen Termin am Freitag um halb elf anbieten oder nächste Woche am Montag um acht Uhr. Bitte rufen Sie uns bis heute Abend zurück, damit wir den Termin für Sie reservieren können. Vielen Dank und auf Wiederhören.",
+          "name": "Praxis"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c1-hoeren-1-text2",
+      "kind": "audio",
+      "title": "Text 2 · Durchsage am Bahnhof",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Achtung am Gleis sieben: Der Regionalexpress nach Hannover, planmäßige Abfahrt zehn Uhr zwölf, fährt heute von Gleis drei. Grund dafür sind Bauarbeiten.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Bitte beachten Sie außerdem: Der Zug hält heute nicht in Lehrte. Reisende nach Lehrte nehmen bitte die S-Bahn um zehn Uhr zwanzig von Gleis fünf. Wir bitten um Entschuldigung.",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c1-hoeren-1-text3",
+      "kind": "audio",
+      "title": "Text 3 · Veranstaltungstipp im Radio",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Und hier noch unser Tipp fürs Wochenende: Am Samstag findet im Stadtpark wieder der große Kinderflohmarkt statt. Von neun bis vierzehn Uhr verkaufen Kinder Spielzeug, Bücher und Kleidung, die sie nicht mehr brauchen.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann3",
+          "text": "Erwachsene dürfen nur helfen, nicht selbst verkaufen. Ein Stand kostet nichts, aber Sie müssen sich bis Donnerstag beim Jugendamt anmelden. Und wenn es regnet? Dann zieht der Flohmarkt in die Turnhalle der Lindenschule um.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c1-hoeren-1-text4",
+      "kind": "audio",
+      "title": "Text 4 · Nachricht von Kai",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Hallo Lena, hier ist Kai. Du, wegen Samstag: Der Umzug fängt doch schon um acht an, nicht um zehn, weil der Transporter nur bis mittags frei ist. Kannst du trotzdem kommen?",
+          "name": "Kai"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ach, und bring bitte keine Getränke mit, die hat meine Schwester schon gekauft. Wir bräuchten aber noch Kartons. Wenn du welche hast, wäre das super. Ruf mich kurz an, ja? Tschüss!",
+          "name": "Kai"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c1-hoeren-1-text5",
+      "kind": "audio",
+      "title": "Text 5 · Durchsage im Kaufhaus",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Liebe Kundinnen und Kunden, nur heute in unserer Haushaltsabteilung im zweiten Stock: alle Töpfe und Pfannen zwanzig Prozent günstiger.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "frau",
+          "text": "Außerdem zeigt Ihnen unser Koch um fünfzehn Uhr, wie man in zehn Minuten eine leckere Gemüsesuppe kocht. Probieren ist natürlich kostenlos. Und denken Sie daran: Heute schließen wir schon um achtzehn Uhr, wegen einer Betriebsversammlung.",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c1-hoeren-2-tierheim",
+      "kind": "audio",
+      "title": "Begrüßung im Tierheim",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Guten Morgen und herzlich willkommen im Tierheim am Mühlbach! Ich bin Ulrike Brandt und leite das Tierheim seit sechs Jahren. Schön, dass Sie sich für ein Ehrenamt bei uns interessieren. Ich erkläre Ihnen heute kurz, wie bei uns alles funktioniert.",
+          "name": "Ulrike Brandt"
+        },
+        {
+          "voice": "frau3",
+          "text": "Zurzeit leben bei uns etwa vierzig Hunde, sechzig Katzen und ein paar Kaninchen. Die meisten Ehrenamtlichen möchten natürlich mit den Hunden spazieren gehen. Das geht aber nicht sofort.",
+          "name": "Ulrike Brandt"
+        },
+        {
+          "voice": "frau3",
+          "text": "Zuerst machen Sie bei uns einen kleinen Kurs: zwei Termine, jeweils am Samstagvormittag. Dort lernen Sie, wie man mit ängstlichen oder sehr wilden Hunden umgeht. Erst danach bekommen Sie einen Hund für den Spaziergang.",
+          "name": "Ulrike Brandt"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Bei den Katzen brauchen wir ganz andere Hilfe. Viele Katzen haben schlechte Erfahrungen mit Menschen gemacht. Sie brauchen einfach jemanden, der sich ruhig zu ihnen setzt, mit ihnen spielt oder ihnen etwas vorliest. Ja, wirklich: Manche Katzen werden ruhiger, wenn jemand mit leiser Stimme liest.",
+          "name": "Ulrike Brandt"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Ein paar Regeln sind uns wichtig. Bitte kommen Sie nur zu den Zeiten, die Sie im Plan eingetragen haben, damit wir wissen, wer da ist. Füttern Sie die Tiere bitte nie selbst, auch wenn sie Sie hungrig anschauen. Viele haben eine besondere Diät.",
+          "name": "Ulrike Brandt"
+        },
+        {
+          "voice": "frau3",
+          "text": "Und wenn Sie einmal nicht kommen können, sagen Sie bitte spätestens am Vortag Bescheid.",
+          "name": "Ulrike Brandt"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Zum Schluss noch etwas Praktisches: Sie sind während Ihrer Arbeit bei uns versichert. Dafür müssen Sie aber heute noch das gelbe Formular ausfüllen. Und nach jedem Einsatz gibt es in unserer Küche Kaffee und Kuchen. Das ist unser kleines Dankeschön. So, und jetzt zeige ich Ihnen die Räume.",
+          "name": "Ulrike Brandt"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c1-hoeren-3-gespraech",
+      "kind": "audio",
+      "title": "Selin und Paul · Gespräch in der Stadt",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Paul! Was machst du denn hier? Ich dachte, du arbeitest samstags.",
+          "name": "Selin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Hallo Selin! Normalerweise schon, aber heute habe ich mir freigenommen. Ich habe nämlich um zwölf eine Wohnungsbesichtigung, gleich hier um die Ecke.",
+          "name": "Paul"
+        },
+        {
+          "voice": "frau",
+          "text": "Ach, du suchst immer noch? Ich dachte, du wolltest in deiner WG bleiben.",
+          "name": "Selin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Das wollte ich auch. Aber im Juni zieht Marco aus, und der neue Mitbewohner raucht in der Küche. Das halte ich nicht aus. Außerdem ist der Weg zur Arbeit sehr lang. Ich brauche jeden Tag fast eine Stunde.",
+          "name": "Paul"
+        },
+        {
+          "voice": "frau",
+          "text": "Und die Wohnung heute, wie ist die?",
+          "name": "Selin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Zwei Zimmer, Balkon, vierter Stock ohne Aufzug. Die Miete ist eigentlich zu hoch für mich allein: neunhundert Euro warm. Aber vielleicht finde ich jemanden, der mit mir einzieht.",
+          "name": "Paul"
+        },
+        {
+          "voice": "frau",
+          "text": "Hm. Weißt du, meine Kollegin Jana sucht auch gerade etwas. Sie ist sehr ordentlich und raucht nicht. Soll ich ihr deine Nummer geben?",
+          "name": "Selin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Das wäre toll! Aber erst, wenn ich die Wohnung gesehen habe. Bei der letzten Besichtigung waren dreißig Leute da. Ich habe keine großen Hoffnungen.",
+          "name": "Paul"
+        },
+        {
+          "voice": "frau",
+          "text": "Hast du denn alle Unterlagen dabei? Die Vermieter wollen doch immer so viel sehen.",
+          "name": "Selin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ja, die Gehaltsabrechnungen und die Bestätigung von meinem alten Vermieter. Nur die Bescheinigung von der Bank fehlt noch. Die kommt erst nächste Woche.",
+          "name": "Paul"
+        },
+        {
+          "voice": "frau",
+          "text": "Dann sag das einfach ehrlich. Und zieh dich ordentlich an, das macht einen guten Eindruck!",
+          "name": "Selin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ja, ja, schon gut. Und was machst du hier?",
+          "name": "Paul"
+        },
+        {
+          "voice": "frau",
+          "text": "Ich hole ein Geschenk für meinen Vater ab. Er wird morgen sechzig, und wir feiern im Garten von meinen Eltern. Du kannst übrigens gern auch kommen, wenn du Lust hast.",
+          "name": "Selin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Gern! Wenn die Besichtigung gut läuft, habe ich bestimmt Lust zu feiern. Ich schreibe dir heute Abend.",
+          "name": "Paul"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c1-hoeren-4-diskussion",
+      "kind": "audio",
+      "title": "Radiodiskussion · Stadt oder Land?",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Guten Abend und willkommen bei „Stadt, Land, Leben“. Immer mehr Menschen ziehen aus der Stadt aufs Land, andere träumen vom Leben in der Großstadt. Wo lebt es sich besser? Darüber spreche ich heute mit zwei Gästen.",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau",
+          "text": "Tanja Kaminski ist vor zwei Jahren mit ihrer Familie aus München in ein kleines Dorf im Allgäu gezogen. Und Robert Vogt ist Stadtplaner in Köln. Frau Kaminski, warum haben Sie die Stadt verlassen?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Vor allem wegen der Wohnung. Wir hatten zu viert drei kleine Zimmer und haben fast die Hälfte unseres Einkommens für die Miete bezahlt. Auf dem Land haben wir jetzt ein altes Haus mit Garten, und es kostet weniger als die Wohnung in München.",
+          "name": "Tanja Kaminski"
+        },
+        {
+          "voice": "frau",
+          "text": "Herr Vogt, verstehen Sie das?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Natürlich. Die Mieten in den Großstädten sind ein riesiges Problem, und die Städte haben viel zu lange zu wenig gebaut. Aber ich glaube nicht, dass der Umzug aufs Land für alle eine Lösung ist. Wer auf dem Land wohnt, braucht fast immer ein Auto, oft sogar zwei. Und das kostet auch Geld.",
+          "name": "Robert Vogt"
+        },
+        {
+          "voice": "frau2",
+          "text": "Das stimmt, wir haben jetzt zwei Autos. Das war am Anfang schon eine Umstellung. Aber dafür kann ich viel von zu Hause arbeiten, und mein Mann fährt nur zweimal pro Woche ins Büro.",
+          "name": "Tanja Kaminski"
+        },
+        {
+          "voice": "frau",
+          "text": "Und die Kinder? Wie geht es ihnen auf dem Dorf?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Am Anfang hatte unsere Tochter Heimweh nach ihren Freundinnen. Inzwischen ist sie im Sportverein und in der Musikgruppe und kennt mehr Leute als ich. Was mir fehlt, sind eher Kino und Theater. Wenn wir ins Theater wollen, fahren wir eine Stunde.",
+          "name": "Tanja Kaminski"
+        },
+        {
+          "voice": "mann2",
+          "text": "Genau das ist der Punkt. In der Stadt ist alles nah: Schule, Arzt, Kultur. Man kann vieles zu Fuß oder mit dem Rad erledigen. Für mich ist eine gute Stadt eine Stadt der kurzen Wege. Daran arbeiten wir in Köln.",
+          "name": "Robert Vogt"
+        },
+        {
+          "voice": "frau",
+          "text": "Viele Menschen auf dem Land klagen, dass Ärzte und Geschäfte verschwinden. Haben Sie das auch erlebt, Frau Kaminski?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ja, leider. Der Hausarzt im Dorf geht nächstes Jahr in Rente, und bisher hat sich niemand gefunden, der die Praxis übernimmt. Das macht uns schon Sorgen.",
+          "name": "Tanja Kaminski"
+        },
+        {
+          "voice": "mann2",
+          "text": "Hier müssen Stadt und Land zusammenarbeiten. Ich halte zum Beispiel viel von Gesundheitszentren in kleinen Städten, in denen mehrere Ärztinnen und Ärzte zusammen arbeiten. Davon profitieren dann auch die Dörfer in der Umgebung.",
+          "name": "Robert Vogt"
+        },
+        {
+          "voice": "frau",
+          "text": "Zum Schluss eine kurze Frage an Sie beide: Würden Sie wieder so entscheiden? Frau Kaminski?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ja, ohne zu zögern. Wir haben mehr Platz, mehr Ruhe und mehr Zeit füreinander.",
+          "name": "Tanja Kaminski"
+        },
+        {
+          "voice": "mann2",
+          "text": "Und ich bleibe in der Stadt. Ich brauche das Leben um mich herum. Aber ich verstehe jeden, der aufs Land geht.",
+          "name": "Robert Vogt"
+        },
+        {
+          "voice": "frau",
+          "text": "Vielen Dank Ihnen beiden für das Gespräch.",
+          "name": "Moderatorin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c1-sprechen-1-lukas",
+      "kind": "audio",
+      "title": "Gemeinsam planen · Vorschläge von Lukas",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Sie möchten zusammen mit Ihrem Nachbarn Lukas ein Hoffest planen. Lukas beginnt.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann3",
+          "text": "Also, ich dachte an einen Samstag im Juli, vielleicht den zwölften. Am Nachmittag, so ab drei Uhr. Passt dir das?",
+          "name": "Lukas"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Beim Essen könnte doch jeder etwas mitbringen, einen Salat oder einen Kuchen. Und wir zwei kümmern uns um die Getränke. Was meinst du?",
+          "name": "Lukas"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Für die Kinder brauchen wir auch etwas. Ich habe noch ein paar alte Spiele im Keller. Hast du eine Idee, was wir noch machen könnten?",
+          "name": "Lukas"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Und die Einladung? Ich würde einfach einen Zettel unten an die Haustür hängen. Oder hast du eine bessere Idee?",
+          "name": "Lukas"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Ach ja, und wenn es regnet? Daran habe ich noch gar nicht gedacht.",
+          "name": "Lukas"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c1-sprechen-2-auftrag",
+      "kind": "audio",
+      "title": "Ein Thema präsentieren · Aufgabe",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Jetzt präsentieren Sie bitte Ihr Thema. Sie haben etwa drei Minuten Zeit. Sie können mit Ihrem Thema beginnen, wenn Sie bereit sind.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c1-sprechen-3-lukas",
+      "kind": "audio",
+      "title": "Die Präsentation von Lukas",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Mein Thema ist: Mit dem Fahrrad zur Arbeit? Ich fahre seit drei Jahren jeden Tag zwölf Kilometer mit dem Rad ins Büro, auch im Winter. Das ist gut für die Gesundheit, und ich spare viel Geld.",
+          "name": "Lukas"
+        },
+        {
+          "voice": "mann3",
+          "text": "In meinem Heimatland, in Polen, fahren in den großen Städten auch immer mehr Menschen Rad. Ein Nachteil ist natürlich das Wetter. Bei Regen kommt man nass an, und nicht jede Firma hat eine Dusche.",
+          "name": "Lukas"
+        },
+        {
+          "voice": "mann3",
+          "text": "Trotzdem finde ich: Wer nicht zu weit weg wohnt, sollte es wenigstens einmal ausprobieren. Vielen Dank fürs Zuhören.",
+          "name": "Lukas"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Danke, Lukas. Was sagen Sie zu dieser Präsentation? Haben Sie eine Frage an Lukas?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c1-sprechen-3-fragen-a",
+      "kind": "audio",
+      "title": "Fragen zu Thema A · Haustier in der Stadt",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Deine Präsentation über Haustiere fand ich spannend. Ich habe eine Frage: Welches Tier passt deiner Meinung nach am besten in eine kleine Wohnung?",
+          "name": "Lukas"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und meine Frage: Was sollte man tun, wenn man in den Urlaub fährt und ein Haustier hat?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-c1-sprechen-3-fragen-b",
+      "kind": "audio",
+      "title": "Fragen zu Thema B · Einkaufen",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Deine Präsentation über das Einkaufen fand ich interessant. Meine Frage: Ist der Wochenmarkt nicht viel teurer als der Supermarkt?",
+          "name": "Lukas"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und ich möchte gern wissen: Wo kaufen Sie selbst am liebsten ein, und warum?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ]
+}

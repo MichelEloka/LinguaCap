@@ -1,0 +1,3277 @@
+{
+  "id": "b2-x-ecout",
+  "title": "Hören · Compréhension orale",
+  "objective": "Comprendre des documents sonores authentiques de deux à trois minutes (interviews, débats, reportages, conférence, critique, médiation) : thèse et arguments de chaque intervenant, nuances, suppositions et discours rapporté, informations précises ; écrire sous la dictée des phrases complexes du niveau B2.",
+  "prerequisites": [],
+  "audioProfile": "b2-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/b2/ecout.mjs",
+  "practice": {
+    "skill": "ecoute"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b2-x-ecout-01",
+      "kind": "exercise",
+      "title": "Porträt: Leben zwischen zwei Sprachen",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Porträt: Leben zwischen zwei Sprachen",
+        "description": "Hören Sie den Beitrag zuerst ganz. Lesen Sie dann die Aufgaben und hören Sie ein zweites Mal. [fr?] Écoutez d’abord le document en entier. Lisez ensuite les questions, puis écoutez une seconde fois.\n\nSITUATION\nIn einer Radioreihe erzählt eine Konferenzdolmetscherin, wie sie als Kind nach Deutschland kam und warum sie beide Sprachen behalten hat. [fr?] Dans une série radio, une interprète de conférence raconte son arrivée en Allemagne enfant et pourquoi elle a gardé ses deux langues.\n\nWORTSCHATZ\n• die Herkunftssprache : la langue d’origine\n• nachgeben : céder\n• aushelfen : dépanner, remplacer\n• simultan dolmetschen : interpréter en simultané\n• die Entsprechung : l’équivalent\n\nDie Transkription erscheint nach Ihrer Antwort. [fr?] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was hat Agnieszka Wolff in ihren ersten Monaten in Deutschland besonders geholfen? [fr?] Qu’est-ce qui a particulièrement aidé Agnieszka Wolff pendant ses premiers mois en Allemagne ?",
+          "explanation": "Die Lehrerin setzte sie „neben ein Mädchen, dessen Großmutter aus Polen stammte“. Dieses Mädchen hat ihr „in den Pausen alles gezeigt und erklärt“. Die Großmutter selbst spielt keine Rolle, und von einem Sprachkurs ist nicht die Rede. [fr?] Une camarade, dont la grand-mère était polonaise, lui a tout montré pendant les récréations. Il n’est question ni de cours de langue ni d’enfants polonais dans la classe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Mädchen, das ihr in den Pausen alles erklärt hat",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ein Sprachkurs, den ihre Lehrerin organisiert hat",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Eine Großmutter, die ihr Deutsch beigebracht hat",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Polnische Kinder in derselben Klasse",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Agnieszkas Mutter hat selbst als Dolmetscherin gearbeitet. Richtig, falsch oder wird das nicht gesagt? [fr?] Vrai, faux ou non mentionné ?",
+          "explanation": "Über den Beruf der Mutter erfahren wir nichts. Wir wissen nur, dass sie zu Hause „konsequent Polnisch“ mit ihrer Tochter gesprochen hat. [fr?] Le métier de la mère n’est pas mentionné : on sait seulement qu’elle parlait toujours polonais à la maison.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wird nicht gesagt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was meint sie mit dem Satz „Hätte sie damals nachgegeben, hätte ich meinen Beruf nie ergreifen können“? [fr?] Que veut-elle dire par cette phrase ?",
+          "explanation": "Konjunktiv II der Vergangenheit: Die Mutter hat nicht nachgegeben, sie hat weiter Polnisch gesprochen. Nur deshalb beherrscht die Tochter beide Sprachen gut genug für ihren Beruf. Von Zwang oder einem anderen Berufswunsch sagt sie nichts. [fr?] Irréel du passé : si sa mère avait cédé, elle n’aurait pas gardé le polonais et n’aurait pas pu devenir interprète.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ihre Mutter hat sie gezwungen, Dolmetscherin zu werden.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ohne ihre konsequente Mutter könnte sie heute nicht dolmetschen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ihre Mutter wollte, dass sie einen anderen Beruf wählt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie kam sie zum Dolmetschen? [fr?] Comment est-elle devenue interprète ?",
+          "explanation": "„Während des Studiums habe ich auf einer Messe ausgeholfen, weil eine Dolmetscherin krank geworden war.“ Studiert hat sie zuerst Wirtschaft; den Master im Dolmetschen machte sie erst danach. [fr?] Elle a remplacé au pied levé une interprète malade sur un salon. Elle avait d’abord étudié l’économie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hat nach dem Abitur direkt Dolmetschen studiert.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie hat für eine kranke Dolmetscherin auf einer Messe ausgeholfen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ihre Mutter hat ihr eine Stelle bei einer Delegation besorgt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken mit Stichwörtern. [fr?] Écoutez et prenez des notes : complétez les trous avec des mots-clés.",
+          "text": "Simultandolmetschen: immer zu [[1]] · Wechsel alle zwanzig bis [[2]] Minuten",
+          "explanation": "„Deshalb arbeiten wir immer zu zweit und wechseln uns alle zwanzig bis dreißig Minuten ab.“ [fr?] Les interprètes travaillent toujours à deux et se relaient toutes les 20 à 30 minutes.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "zweit"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "30",
+                "dreißig"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Agnieszka Wolff träumt nur auf Deutsch. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Sie träumt „in beiden“ Sprachen, „je nachdem, wer im Traum vorkommt“; mit ihrer Mutter spricht sie auch im Traum Polnisch. [fr?] Elle rêve dans les deux langues, selon les personnes qui apparaissent dans le rêve.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-ecout-01-portraet",
+          "caption": "Radioporträt: Lebenswege",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lebenswege",
+          "gram:konjunktiv2-vergangenheit"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b2-x-ecout-02",
+      "kind": "exercise",
+      "title": "Podiumsdiskussion: Ist die Vier-Tage-Woche ein Modell für alle?",
+      "estimatedMinutes": 13,
+      "lesson": {
+        "title": "Podiumsdiskussion: Ist die Vier-Tage-Woche ein Modell für alle?",
+        "description": "Hören Sie den Beitrag zuerst ganz. Lesen Sie dann die Aufgaben und hören Sie ein zweites Mal. [fr?] Écoutez d’abord le document en entier. Lisez ensuite les questions, puis écoutez une seconde fois.\n\nSITUATION\nIn einer Podiumsdiskussion sprechen eine Unternehmerin, ein Handwerksmeister, ein Arbeitsmarktforscher und eine Pflegerin über die Vier-Tage-Woche. [fr?] Lors d’une table ronde, une cheffe d’entreprise, un artisan, un chercheur et une infirmière débattent de la semaine de quatre jours.\n\nWORTSCHATZ\n• die Stillarbeit : le travail au calme, sans interruption\n• Abläufe straffen : rationaliser les processus\n• übertragbar : transposable\n• die Krankmeldung : l’arrêt maladie\n• über die Köpfe hinweg : sans consulter les intéressés\n\nDie Transkription erscheint nach Ihrer Antwort. [fr?] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Wer sagt was? Ordnen Sie zu. [fr?] Qui dit quoi ? Associez.",
+          "explanation": "Die Unternehmerin nennt die Bewerbungen als Vorteil, der Handwerksmeister den Personalbedarf, der Forscher die begrenzte Aussagekraft der Studien, die Pflegerin die Flucht in die Teilzeit. [fr?] La cheffe d’entreprise, l’artisan, le chercheur et l’infirmière ont chacun un argument propre à leur situation.",
+          "pairs": [
+            {
+              "left": "Wir bekommen doppelt so viele Bewerbungen.",
+              "right": "Katja Reinhold"
+            },
+            {
+              "left": "Ich bräuchte mindestens drei zusätzliche Leute.",
+              "right": "Bernd Albrecht"
+            },
+            {
+              "left": "Die Ergebnisse sind vielleicht nicht übertragbar.",
+              "right": "Henrik Sauer"
+            },
+            {
+              "left": "Viele Kolleginnen gehen freiwillig in Teilzeit.",
+              "right": "Leonie Brandt"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie erklärt Frau Reinhold, dass die Produktivität kaum gesunken ist? [fr?] Comment Mme Reinhold explique-t-elle que la productivité n’ait presque pas baissé ?",
+          "explanation": "„Wir haben radikal aufgeräumt“: kurze Besprechungen, Stillarbeit am Vormittag. Die Arbeitszeit sank tatsächlich von vierzig auf zweiunddreißig Stunden; von Neueinstellungen spricht sie nicht. [fr?] L’organisation a été revue (réunions courtes, plages sans messages). Les heures ont vraiment diminué ; il n’est pas question d’embauches.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Beschäftigten arbeiten an den vier Tagen länger.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das Unternehmen hat zusätzliche Leute eingestellt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Arbeit wurde konsequent besser organisiert.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Herr Albrecht lehnt die Idee der Vier-Tage-Woche grundsätzlich ab. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Er findet die Idee „sympathisch“, hält sie aber in seinem Betrieb für schwer umsetzbar („Auch wenn ich die Idee sympathisch finde …“). Es geht um praktische Grenzen, nicht um grundsätzliche Ablehnung. [fr?] Il trouve l’idée sympathique ; ce sont les contraintes de son métier qui la rendent difficile à appliquer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welche Einschränkung macht Herr Sauer zu den bisherigen Studien? [fr?] Quelle réserve M. Sauer émet-il sur les études existantes ?",
+          "explanation": "„Allerdings haben vor allem Betriebe teilgenommen, die ohnehin von der Idee überzeugt waren.“ Deshalb weiß man nicht, ob die Ergebnisse übertragbar sind. Die Krankmeldungen wurden durchaus gemessen: Sie sinken. [fr?] Les entreprises participantes étaient déjà convaincues : les résultats ne sont peut-être pas généralisables.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Studien haben nur wenige Wochen gedauert.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Es haben vor allem überzeugte Betriebe teilgenommen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Krankmeldungen wurden nicht gemessen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wie beurteilt Herr Sauer Zehn-Stunden-Tage? [fr?] Comment M. Sauer juge-t-il les journées de dix heures ?",
+          "explanation": "Vierzig Stunden auf vier Tage zu verteilen, sei keine echte Verkürzung: „Das führt zu Zehn-Stunden-Tagen, und die sind auf Dauer eher belastend.“ [fr?] Répartir 40 heures sur quatre jours mène à des journées de dix heures, plutôt pesantes à long terme.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie sind auf Dauer eher belastend.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie sind die beste Lösung für das Handwerk.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie senken die Zahl der Krankmeldungen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Frau Brandt meint, dass kürzere Arbeitszeiten Pflegekräfte zurückholen könnten. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Wenn die Vollzeit attraktiver wäre, kämen vielleicht einige zurück.“ Gemeint sind Kolleginnen, die wegen der Belastung in Teilzeit gegangen sind. [fr?] Selon elle, un temps plein plus attractif pourrait faire revenir des collègues passées à temps partiel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-ecout-02-podium",
+          "caption": "Podiumsdiskussion: Vier-Tage-Woche",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeitswelt",
+          "gram:konzessiv-auch-wenn"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-ecout-03",
+      "kind": "exercise",
+      "title": "Interview: Eine Schule ohne Noten",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Interview: Eine Schule ohne Noten",
+        "description": "Hören Sie den Beitrag zuerst ganz. Lesen Sie dann die Aufgaben und hören Sie ein zweites Mal. [fr?] Écoutez d’abord le document en entier. Lisez ensuite les questions, puis écoutez une seconde fois.\n\nSITUATION\nEine Journalistin spricht mit dem Leiter einer Schule, an der es bis zur neunten Klasse keine Noten gibt. Danach kommen eine Mutter und ein Schüler zu Wort. [fr?] Une journaliste interroge le directeur d’une école sans notes jusqu’en troisième, puis une mère et un élève donnent leur avis.\n\nWORTSCHATZ\n• die Rückmeldung : le retour, l’appréciation\n• beschönigen : enjoliver\n• die Klassenarbeit : le contrôle écrit\n• der Einwand : l’objection\n• gefragt sein : être très demandé\n\nDie Transkription erscheint nach Ihrer Antwort. [fr?] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was bekommen die Kinder statt Noten? [fr?] Que reçoivent les enfants à la place des notes ?",
+          "explanation": "„Bei uns bekommt jedes Kind zweimal im Jahr einen Lernbericht, in dem genau beschrieben wird, was es schon kann und was die nächsten Schritte sind.“ [fr?] Un bilan écrit détaillé, deux fois par an, qui décrit les acquis et les prochaines étapes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Einen ausführlichen schriftlichen Lernbericht",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Eine mündliche Beurteilung im Elterngespräch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Punkte für jede einzelne Klassenarbeit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Warum hält Herr Kern Noten für wenig aussagekräftig? [fr?] Pourquoi M. Kern juge-t-il les notes peu parlantes ?",
+          "explanation": "Eine Drei kann Verschiedenes bedeuten; „mit einer Note weiß das Kind nicht, woran es arbeiten soll“. Von Ungerechtigkeit spricht er nicht; die Angst erwähnt später die Mutter, und zwar nur für ihren Sohn. [fr?] Un chiffre ne dit pas à l’enfant ce qu’il doit travailler. La peur des contrôles n’est évoquée que par la mère, pour son fils.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Lehrkräfte vergeben Noten oft ungerecht.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Eine Zahl zeigt nicht, woran ein Kind arbeiten muss.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Noten machen Kindern grundsätzlich Angst.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Laut Herrn Kern kostet ein Lernbericht die Lehrkräfte kaum Zeit. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Er gibt zu: „Das ist es auch“ (viel Arbeit) und „Ein Lernbericht ist nicht in fünf Minuten geschrieben.“ Die Zeit wird an anderer Stelle eingespart. [fr?] Il reconnaît que c’est beaucoup de travail ; le temps est économisé ailleurs.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken mit Stichwörtern. [fr?] Écoutez et prenez des notes : complétez les trous avec des mots-clés.",
+          "text": "Ausgleich: weniger [[1]], dafür Projekte und Präsentationen · Noten zusätzlich ab Klasse [[2]]",
+          "explanation": "„…indem wir weniger Klassenarbeiten schreiben lassen“ (indem: Mittel); „ab der neunten Klasse gibt es bei uns zusätzlich Noten, sodass niemand ohne vergleichbares Zeugnis … starten muss“ (sodass: Folge). [fr?] Moins de contrôles écrits ; notes en plus à partir de la 9e classe. Indem exprime le moyen, sodass la conséquence.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Klassenarbeiten",
+                "Klassenarbeit"
+              ],
+              "size": 16,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "9",
+                "neun"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Bei den landesweiten Abschlussprüfungen schneiden die Schüler in Mathematik etwas besser ab als andere. Richtig, falsch oder wird das nicht gesagt? [fr?] Vrai, faux ou non mentionné ?",
+          "explanation": "„…bestehen unsere Schüler genauso gut wie andere, in Mathematik sogar etwas besser.“ [fr?] Aux examens communs, ils réussissent aussi bien que les autres, et un peu mieux en mathématiques.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wird nicht gesagt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was sagt der Schüler über das System ohne Noten? [fr?] Que dit l’élève du système sans notes ?",
+          "explanation": "Er schätzt, dass man nicht ständig verglichen wird, sagt aber: „Manchmal hätte ich aber schon gern gewusst, wo ich im Vergleich zu den anderen stehe.“ Die Angst vor Klassenarbeiten betraf den Sohn der Mutter, und sie ist verschwunden. [fr?] Il aimerait parfois savoir où il se situe par rapport aux autres. La peur des contrôles concernait le fils de la mère interrogée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er hat vor Klassenarbeiten immer noch große Angst.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er findet Projekte und Präsentationen anstrengend.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er würde manchmal gern wissen, wo er im Vergleich steht.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-ecout-03-schule",
+          "caption": "Interview: Schule ohne Noten",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:bildung",
+          "gram:indem-sodass"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-ecout-04",
+      "kind": "exercise",
+      "title": "Wissenschaftsmagazin: Warum wir schlecht schlafen",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Wissenschaftsmagazin: Warum wir schlecht schlafen",
+        "description": "Hören Sie den Beitrag zuerst ganz. Lesen Sie dann die Aufgaben und hören Sie ein zweites Mal. [fr?] Écoutez d’abord le document en entier. Lisez ensuite les questions, puis écoutez une seconde fois.\n\nSITUATION\nIm Wissenschaftsmagazin erklärt eine Schlafforscherin, warum viele Menschen schlecht schlafen und was dagegen hilft. [fr?] Dans un magazine scientifique, une chercheuse explique pourquoi beaucoup de gens dorment mal et ce qui peut aider.\n\nWORTSCHATZ\n• abschalten : décrocher\n• der Chronotyp : le chronotype (rythme biologique)\n• die Lerche, die Eule : l’alouette (couche-tôt), la chouette (couche-tard)\n• grübeln : ruminer\n• ärztlich abklären lassen : faire examiner par un médecin\n\nDie Transkription erscheint nach Ihrer Antwort. [fr?] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum lässt sich die Frage, ob wir schlechter schlafen als früher, nicht leicht beantworten? [fr?] Pourquoi est-il difficile de dire si nous dormons plus mal qu’autrefois ?",
+          "explanation": "„…weil es aus früheren Jahrzehnten kaum vergleichbare Daten gibt.“ Sicher ist nur, dass wir später ins Bett gehen als unsere Großeltern. [fr?] Il manque des données comparables pour les décennies passées.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil vergleichbare Daten aus früheren Jahrzehnten fehlen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Weil die Menschen früher seltener zum Arzt gingen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil sich die Messmethoden ständig verändern.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welche Rolle spielt laut Frau Hartwig das blaue Licht der Bildschirme? [fr?] Selon Mme Hartwig, quel rôle joue la lumière bleue des écrans ?",
+          "explanation": "„Das blaue Licht dürfte eine geringere Rolle spielen, als oft behauptet wird.“ Das Modalverb dürfte drückt hier eine Vermutung aus. Wichtiger sei, was man auf dem Bildschirm tut. [fr?] Dürfte exprime une supposition : la lumière bleue compte probablement moins qu’on ne le dit ; ce qu’on fait sur l’écran compte davantage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es ist der Hauptgrund für schlechten Schlaf.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Es wirkt vor allem bei Jugendlichen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Es ist wahrscheinlich weniger wichtig als behauptet.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Laut Frau Hartwig kann auch ein spannendes Buch das Einschlafen erschweren. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Ein spannender Roman kann übrigens denselben Effekt haben“, nämlich dass man innerlich aktiviert ist und schlecht abschaltet. [fr?] Un roman captivant peut avoir le même effet que les messages : on reste stimulé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken mit Stichwörtern. [fr?] Écoutez et prenez des notes : complétez les trous avec des mots-clés.",
+          "text": "Lerchen: früh müde, früh wach · Eulen: abends [[1]] · Jugendliche: fast alle [[2]]",
+          "explanation": "„Eulen sind abends fit und kommen morgens schwer aus dem Bett“; „Jugendliche sind fast alle Eulen, im Alter wird man eher zur Lerche.“ [fr?] Les « chouettes » sont en forme le soir ; presque tous les adolescents en font partie.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "fit",
+                "wach",
+                "munter"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Eulen",
+                "Eule"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was soll man tun, wenn man länger als zwanzig Minuten wach liegt? [fr?] Que faut-il faire quand on reste éveillé plus de vingt minutes ?",
+          "explanation": "Man „sollte lieber aufstehen und im Halbdunkel etwas Ruhiges tun, bis die Müdigkeit zurückkommt“. Auf die Uhr zu schauen, erhöht dagegen nur den Druck. [fr?] Mieux vaut se lever et faire quelque chose de calme ; regarder l’heure augmente la pression.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Liegen bleiben und die Augen schließen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Aufstehen und etwas Ruhiges tun",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Auf die Uhr sehen und ruhig atmen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Frau Hartwig empfiehlt bei Schlafproblemen vor allem Schlaftabletten. Richtig, falsch oder wird das nicht gesagt? [fr?] Vrai, faux ou non mentionné ?",
+          "explanation": "Sie rät, länger andauernde Probleme ärztlich abklären zu lassen, und betont: Schlafstörungen lassen sich „oft sogar ohne Medikamente“ behandeln. [fr?] Elle conseille de consulter, et souligne que les troubles se soignent souvent sans médicaments.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Wird nicht gesagt",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-ecout-04-schlaf",
+          "caption": "Wissenschaftsmagazin: Schlaf",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:modalverben-subjektiv"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-ecout-05",
+      "kind": "exercise",
+      "title": "Reportage: Ein Haus für alle Generationen",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Reportage: Ein Haus für alle Generationen",
+        "description": "Hören Sie den Beitrag zuerst ganz. Lesen Sie dann die Aufgaben und hören Sie ein zweites Mal. [fr?] Écoutez d’abord le document en entier. Lisez ensuite les questions, puis écoutez une seconde fois.\n\nSITUATION\nEine Reporterin besucht ein Wohnprojekt, in dem Menschen aller Generationen zusammenleben. Drei Bewohner erzählen. [fr?] Une reporter visite un habitat partagé où vivent des personnes de toutes les générations. Trois habitants racontent.\n\nWORTSCHATZ\n• der Gemeinschaftsraum : la salle commune\n• im Gegenzug : en échange\n• aushelfen : dépanner\n• die Genossenschaft : la coopérative\n• die Anteile : les parts sociales\n\nDie Transkription erscheint nach Ihrer Antwort. [fr?] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist die Grundidee des Hauses? [fr?] Quelle est l’idée de départ de cet habitat ?",
+          "explanation": "„Die Idee dahinter: Man lebt selbstständig, hilft sich aber gegenseitig.“ Es gibt keine Pflege rund um die Uhr, und auch Studierende zahlen Miete, wenn auch eine günstige. [fr?] Chacun vit de façon autonome, mais on s’entraide. Ce n’est ni une maison de soins ni un logement gratuit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ältere Menschen werden dort rund um die Uhr gepflegt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man lebt selbstständig und hilft sich gegenseitig.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Studierende wohnen dort kostenlos gegen Hilfe.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Herbert Lenz ist eingezogen, weil er nicht allein leben wollte. Richtig, falsch oder wird das nicht gesagt? [fr?] Vrai, faux ou non mentionné ?",
+          "explanation": "„Ich wollte nicht in ein Altenheim, aber auch nicht allein in einer Wohnung sitzen. Hier bin ich nie einsam.“ [fr?] Après la mort de sa femme, il ne voulait ni maison de retraite ni solitude.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wird nicht gesagt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "match",
+          "prompt": "Wer sagt was? Ordnen Sie zu. [fr?] Qui dit quoi ? Associez.",
+          "explanation": "Der Witwer betont die Gemeinschaft, die berufstätige Mutter die Hilfe bei der Kinderbetreuung, der Student die langen Debatten; die Reporterin liefert am Ende die Fakten. [fr?] Chaque habitant parle de ce que le projet change pour lui ; la reporter donne les chiffres.",
+          "pairs": [
+            {
+              "left": "Hier bin ich nie einsam.",
+              "right": "Herbert Lenz"
+            },
+            {
+              "left": "Unsere Kinder haben fünf zusätzliche Großeltern.",
+              "right": "Sina Petersen"
+            },
+            {
+              "left": "Die Diskussionen haben mich am Anfang genervt.",
+              "right": "Kofi Mensah"
+            },
+            {
+              "left": "Die Warteliste ist lang.",
+              "right": "die Reporterin"
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Worüber hat die Hausversammlung einmal drei Abende lang diskutiert? [fr?] Sur quoi l’assemblée a-t-elle débattu pendant trois soirées ?",
+          "explanation": "„Wir haben einmal drei Abende lang darüber gestritten, welche Farbe der neue Fahrradschuppen bekommen soll.“ [fr?] Sur la couleur du nouvel abri à vélos : un exemple des longues discussions.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Über die Miete für Studierende",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Über die Regeln im Gemeinschaftsraum",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Über die Farbe des Fahrradschuppens",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken mit Stichwörtern. [fr?] Écoutez et prenez des notes : complétez les trous avec des mots-clés.",
+          "text": "Bewohner: [[1]] Menschen · Mieten: etwa [[2]] Prozent unter dem Durchschnitt · über hundert Interessenten",
+          "explanation": "„Hier wohnen zweiunddreißig Menschen …“; „Die Mieten liegen etwa zwanzig Prozent unter dem örtlichen Durchschnitt.“ [fr?] 32 habitants ; des loyers environ 20 % sous la moyenne locale.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "32",
+                "zweiunddreißig"
+              ],
+              "size": 15,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "20",
+                "zwanzig"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Im Haus gibt es einen Aufzug. Richtig, falsch oder wird das nicht gesagt? [fr?] Vrai, faux ou non mentionné ?",
+          "explanation": "Die Reporterin beschreibt drei Stockwerke, eine Holzfassade, einen Garten, einen Gemeinschaftsraum, eine Werkstatt und ein Gästezimmer. Ein Aufzug wird nicht erwähnt. [fr?] L’ascenseur n’est pas mentionné dans la description de l’immeuble.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wird nicht gesagt",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-ecout-05-mehrgenerationen",
+          "caption": "Radioreportage: Mehrgenerationenhaus",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "gram:relativsaetze-wer-was"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b2-x-ecout-06",
+      "kind": "exercise",
+      "title": "Vortrag: Falschmeldungen erkennen",
+      "estimatedMinutes": 13,
+      "lesson": {
+        "title": "Vortrag: Falschmeldungen erkennen",
+        "description": "Hören Sie den Beitrag zuerst ganz. Lesen Sie dann die Aufgaben und hören Sie ein zweites Mal. [fr?] Écoutez d’abord le document en entier. Lisez ensuite les questions, puis écoutez une seconde fois.\n\nSITUATION\nBei einem Abendvortrag erklärt eine Medienpädagogin an einem Beispiel, wie sich Falschmeldungen verbreiten und wie man sie erkennt. Danach stellt ein Zuhörer eine Frage. [fr?] Lors d’une conférence du soir, une spécialiste de l’éducation aux médias explique sur un exemple comment les fausses nouvelles circulent et comment les repérer. Un auditeur pose ensuite une question.\n\nWORTSCHATZ\n• die Empörung : l’indignation\n• zuspitzen : exagérer, pousser à l’extrême\n• das Impressum : les mentions légales\n• die umgekehrte Bildersuche : la recherche d’image inversée\n• die Schlagzeile : le gros titre\n\nDie Transkription erscheint nach Ihrer Antwort. [fr?] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was hatte der Bürgermeister tatsächlich gesagt? [fr?] Qu’avait réellement dit le maire ?",
+          "explanation": "„Der Bürgermeister hatte lediglich gesagt, man prüfe, ob die Wassertemperatur in einem Bad gesenkt werden könne.“ Der Konjunktiv I (prüfe, könne) gibt seine Aussage wieder. Die Schließung aller Bäder war die Falschmeldung. [fr?] Il avait seulement dit qu’on examinait une baisse de la température de l’eau dans une piscine. Le Konjunktiv I rapporte ses propos.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man prüfe, ob in einem Bad das Wasser kühler sein könne.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Alle Schwimmbäder der Stadt würden geschlossen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man wolle im Sommer die Eintrittspreise erhöhen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken mit Stichwörtern. [fr?] Écoutez et prenez des notes : complétez les trous avec des mots-clés.",
+          "text": "Die Meldung wurde in zwei Tagen über [[1]] Mal geteilt. · Das Gefühl, das am schnellsten zum Teilen führt: [[2]]",
+          "explanation": "„Innerhalb von zwei Tagen wurde die Nachricht über fünfzigtausend Mal geteilt.“ Solche Meldungen lösen Gefühle aus, „vor allem Empörung. Wer sich ärgert, teilt schneller.“ [fr?] Plus de 50 000 partages en deux jours ; l’émotion clé est l’indignation.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "50.000",
+                "50000",
+                "50 000",
+                "fünfzigtausend"
+              ],
+              "size": 15,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Empörung",
+                "Ärger",
+                "Wut"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welcher Grund für die schnelle Verbreitung wird NICHT genannt? [fr?] Quelle raison de la diffusion rapide n’est PAS citée ?",
+          "explanation": "Genannt werden drei Gründe: Gefühle wie Empörung, ein wahrer Kern, der zugespitzt wird, und die Bestätigung der eigenen Meinung. Von Prominenten ist keine Rede. [fr?] Trois raisons sont données : l’émotion, un fond de vérité exagéré, la confirmation de ses opinions. Les célébrités ne sont pas évoquées.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Meldungen lösen Empörung aus.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie haben oft einen wahren Kern.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie bestätigen die eigene Meinung.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sie stammen meist von Prominenten.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Frau Arslan rät, einer Nachricht zu misstrauen, die nur auf einer einzigen Seite zu finden ist. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Wenn eine angeblich sensationelle Nachricht nur auf einer einzigen Seite steht, sollte man skeptisch werden.“ [fr?] Une nouvelle « sensationnelle » présente sur un seul site doit éveiller la méfiance.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wozu dient die umgekehrte Bildersuche? [fr?] À quoi sert la recherche d’image inversée ?",
+          "explanation": "„Mit einer umgekehrten Bildersuche lässt sich in wenigen Sekunden herausfinden, wann und wo ein Foto zuerst erschienen ist.“ Es geht um echte Fotos aus einem anderen Zusammenhang, nicht um bearbeitete Bilder. [fr?] Elle permet de savoir quand et où une photo est parue pour la première fois.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um zu prüfen, ob ein Foto bearbeitet wurde",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um den Fotografen eines Bildes zu finden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Um zu erfahren, wo ein Foto zuerst erschien",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was rät Frau Arslan dem skeptischen Zuhörer? [fr?] Que conseille Mme Arslan à l’auditeur sceptique ?",
+          "explanation": "„Vertrauen Sie keiner einzelnen Quelle blind, auch nicht mir. Aber prüfen Sie, wie eine Quelle mit ihren eigenen Fehlern umgeht.“ [fr?] Ne faire aveuglément confiance à aucune source, pas même à elle, et regarder comment une source corrige ses erreurs.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nur noch Zeitungen zu lesen, die er schon kennt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Zu prüfen, wie eine Quelle mit eigenen Fehlern umgeht",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ihren Empfehlungen ohne jeden Zweifel zu folgen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-ecout-06-vortrag",
+          "caption": "Abendvortrag: Falschmeldungen",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:medien",
+          "gram:konjunktiv1-redewiedergabe"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-ecout-07",
+      "kind": "exercise",
+      "title": "Radiobericht: Ein Dorf macht seinen Strom selbst",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Radiobericht: Ein Dorf macht seinen Strom selbst",
+        "description": "Hören Sie den Beitrag zuerst ganz. Lesen Sie dann die Aufgaben und hören Sie ein zweites Mal. [fr?] Écoutez d’abord le document en entier. Lisez ensuite les questions, puis écoutez une seconde fois.\n\nSITUATION\nEin Reporter besucht ein Dorf, das mit einer Genossenschaft seinen eigenen Strom erzeugt. Die Ortsbürgermeisterin, ein Landwirt und eine Anwohnerin kommen zu Wort. [fr?] Un reporter visite un village qui produit sa propre électricité grâce à une coopérative. La maire, un agriculteur et une riveraine s’expriment.\n\nWORTSCHATZ\n• die Energiegenossenschaft : la coopérative énergétique\n• verpachten : louer (un terrain)\n• der Blühstreifen : la bande fleurie\n• einbeziehen : associer\n• einräumen : reconnaître\n\nDie Transkription erscheint nach Ihrer Antwort. [fr?] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist das Besondere an Lindenau? [fr?] Qu’est-ce qui caractérise Lindenau ?",
+          "explanation": "„Seit drei Jahren produziert das Dorf mehr Strom, als es verbraucht.“ Das Windrad ist erst ein künftiges Projekt, und von halbierten Preisen ist nicht die Rede. [fr?] Le village produit plus d’électricité qu’il n’en consomme. L’éolienne n’est qu’un projet futur.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Dorf bezieht seinen Strom aus einem Windpark.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das Dorf hat seine Strompreise halbiert.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Das Dorf erzeugt mehr Strom, als es verbraucht.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken mit Stichwörtern. [fr?] Écoutez et prenez des notes : complétez les trous avec des mots-clés.",
+          "text": "Mitglieder der Genossenschaft: über [[1]] · Beteiligung ab [[2]] Euro · Solarpark auf fünf Hektar",
+          "explanation": "„Heute sind über dreihundert Menschen Mitglied der Genossenschaft. Jeder kann sich ab fünfhundert Euro beteiligen.“ [fr?] Plus de 300 membres ; participation à partir de 500 €.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "300",
+                "dreihundert"
+              ],
+              "size": 12,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "500",
+                "fünfhundert"
+              ],
+              "size": 12,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wofür wurden die Gewinne unter anderem verwendet? [fr?] À quoi les bénéfices ont-ils servi, entre autres ?",
+          "explanation": "„Die Gewinne bleiben hier, und davon haben wir unter anderem den Kindergarten saniert.“ Die Turnhalle trägt nur Solarmodule. [fr?] Les bénéfices ont notamment servi à rénover l’école maternelle. Le gymnase porte seulement des panneaux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Für die Sanierung des Kindergartens",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Für den Bau einer neuen Turnhalle",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Für niedrigere Mieten im Dorf",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Herr Specht nutzt die Fläche unter den Solarmodulen weiterhin für seine Tiere. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Unter den Modulen weiden im Sommer meine Schafe.“ Die Fläche sei deshalb „nicht verloren“. [fr?] Ses moutons paissent sous les panneaux en été.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was kritisiert Frau Kolb vor allem? [fr?] Que critique surtout Mme Kolb ?",
+          "explanation": "„Man hätte uns Anwohner früher einbeziehen müssen.“ (Konjunktiv II der Vergangenheit mit Modalverb.) Die Hecke findet sie hilfreich; gegen erneuerbare Energien ist sie nicht. [fr?] Elle reproche de ne pas avoir été consultée à temps. La haie l’aide plutôt, et elle soutient les énergies renouvelables.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Solarenergie ist für das Dorf zu teuer.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Anwohner wurden zu spät einbezogen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die neue Hecke versperrt ihr die Aussicht.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Das geplante Windrad ist bereits genehmigt. Richtig, falsch oder wird das nicht gesagt? [fr?] Vrai, faux ou non mentionné ?",
+          "explanation": "Wir erfahren nur, dass es vor dem Windrad eine Bürgerbefragung geben wird. Ob es schon eine Genehmigung gibt, wird nicht gesagt. [fr?] On sait seulement qu’une consultation aura lieu avant ; rien n’est dit d’une autorisation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wird nicht gesagt",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-ecout-07-energiedorf",
+          "caption": "Radiobericht: Energiedorf",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt",
+          "gram:konjunktiv2-vergangenheit"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-ecout-08",
+      "kind": "exercise",
+      "title": "Verbrauchermagazin: Reparieren statt wegwerfen",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Verbrauchermagazin: Reparieren statt wegwerfen",
+        "description": "Hören Sie den Beitrag zuerst ganz. Lesen Sie dann die Aufgaben und hören Sie ein zweites Mal. [fr?] Écoutez d’abord le document en entier. Lisez ensuite les questions, puis écoutez une seconde fois.\n\nSITUATION\nEine Reporterin besucht ein Reparaturcafé. Ein ehrenamtlicher Elektriker, eine Besucherin und ein Verbraucherschützer kommen zu Wort. [fr?] Une reporter visite un café-réparation. Un électricien bénévole, une visiteuse et un spécialiste de la défense des consommateurs s’expriment.\n\nWORTSCHATZ\n• löten : souder\n• beheben : réparer, éliminer (un défaut)\n• die Dichtung : le joint\n• fest verklebt : collé (impossible à démonter)\n• das Ersatzteil : la pièce de rechange\n\nDie Transkription erscheint nach Ihrer Antwort. [fr?] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wie funktioniert das Reparaturcafé? [fr?] Comment fonctionne le café-réparation ?",
+          "explanation": "Wer etwas Kaputtes mitbringt, „bekommt kostenlos Hilfe von Ehrenamtlichen“. Herr Baumann möchte außerdem, dass die Leute mitmachen. [fr?] Des bénévoles aident gratuitement ; les visiteurs participent à la réparation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ehrenamtliche helfen kostenlos beim Reparieren.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Profis reparieren Geräte gegen eine kleine Gebühr.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Kaputte Geräte werden gesammelt und weiterverkauft.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Rolf Baumann möchte, dass die Besucher beim Reparieren mitmachen. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Wichtig ist mir, dass die Leute dabei zuschauen und mitmachen.“ [fr?] Il tient à ce que les visiteurs regardent et mettent la main à la pâte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was war an Nadine Ritters Kaffeemaschine kaputt? [fr?] Qu’est-ce qui était en panne sur la machine à café de Nadine Ritter ?",
+          "explanation": "„…dass nur eine Dichtung kaputt war. Die hat zwei Euro gekostet.“ Gebrochene Kabel und verklebte Akkus nennt Herr Baumann als allgemeine Beispiele. [fr?] Seul un joint était défectueux, pour deux euros. Les câbles et batteries sont des exemples généraux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Kabel war gebrochen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Der Akku war fest verklebt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Eine Dichtung war kaputt.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was hatte man Nadine Ritter im Geschäft geraten? [fr?] Que lui avait-on conseillé au magasin ?",
+          "explanation": "„Im Geschäft hat man mir gesagt, eine Reparatur lohne sich nicht, ich solle lieber eine neue kaufen.“ Konjunktiv I (lohne, solle) in der indirekten Rede. [fr?] On lui avait dit qu’une réparation n’en valait pas la peine et qu’elle devait en acheter une neuve.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Maschine einzuschicken",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Eine neue Maschine zu kaufen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Eine Dichtung zu bestellen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken mit Stichwörtern. [fr?] Écoutez et prenez des notes : complétez les trous avec des mots-clés.",
+          "text": "Recht auf Reparatur: Ersatzteile über mehrere [[1]], Reparaturen zu fairen [[2]] · Erfolgsquote im Café: etwa zwei [[3]]",
+          "explanation": "Hersteller müssen „über mehrere Jahre Ersatzteile anbieten und Reparaturen zu fairen Preisen ermöglichen“; „Etwa zwei Drittel aller Geräte verlassen den Saal wieder funktionsfähig.“ [fr?] Pièces détachées pendant plusieurs années, réparations à prix équitables ; environ deux tiers des appareils sont réparés.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Jahre"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Preisen",
+                "Preise"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Drittel"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Laut Lukas Wendel bauen die Hersteller ihre Geräte absichtlich so, dass sie schnell kaputtgehen. Richtig, falsch oder wird das nicht gesagt? [fr?] Vrai, faux ou non mentionné ?",
+          "explanation": "Er sagt ausdrücklich: „Das muss keine böse Absicht sein, oft geht es schlicht um eine günstige Produktion.“ [fr?] Il précise que ce n’est pas forcément intentionnel : il s’agit souvent de produire à bas coût.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Wird nicht gesagt",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-ecout-08-reparatur",
+          "caption": "Verbrauchermagazin: Reparaturcafé",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wirtschaft",
+          "gram:passiversatz"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-ecout-09",
+      "kind": "exercise",
+      "title": "Interview: Forschen mit Bürgerinnen und Bürgern",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Interview: Forschen mit Bürgerinnen und Bürgern",
+        "description": "Hören Sie den Beitrag zuerst ganz. Lesen Sie dann die Aufgaben und hören Sie ein zweites Mal. [fr?] Écoutez d’abord le document en entier. Lisez ensuite les questions, puis écoutez une seconde fois.\n\nSITUATION\nEine Biologin erklärt, wie Freiwillige bei der Erforschung von Insekten helfen. Ein Teilnehmer erzählt von seinen Erfahrungen. [fr?] Une biologiste explique comment des volontaires aident à étudier les insectes. Un participant raconte son expérience.\n\nWORTSCHATZ\n• der Laie : le non-spécialiste\n• stichprobenartig : par sondage\n• ins Gewicht fallen : peser, compter\n• mähen : tondre\n• belastbar : solide, fiable (résultat)\n\nDie Transkription erscheint nach Ihrer Antwort. [fr?] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist laut Frau Lehmann der wichtigste Beitrag der Laien? [fr?] Selon Mme Lehmann, quelle est la principale contribution des non-spécialistes ?",
+          "explanation": "„Sehr viel, vor allem Daten. Wir Forschenden können nicht gleichzeitig an tausend Orten sein.“ Von Geld oder neuen Arten ist nicht die Rede. [fr?] Ils fournissent des données recueillies en de très nombreux endroits.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie finanzieren die Forschungsprojekte.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie liefern Daten von sehr vielen Orten.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie entdecken regelmäßig neue Insektenarten.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie wird die Qualität der Daten gesichert? [fr?] Comment la qualité des données est-elle garantie ?",
+          "explanation": "Drei Maßnahmen werden genannt: Gruppen statt einzelner Arten, Schulungen im Internet und Fotos, die „stichprobenartig“ geprüft werden, also nicht jede Zählung. Eine Prüfung für Teilnehmende gibt es nicht. [fr?] Groupes larges plutôt qu’espèces, formations en ligne, photos vérifiées par sondage (pas systématiquement).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Durch eine Prüfung, die alle Teilnehmenden bestehen müssen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Durch Fachleute, die jede einzelne Zählung wiederholen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Durch Zählungen, die nur in Naturschutzgebieten stattfinden",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Durch grobe Gruppen, Schulungen und geprüfte Fotos",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Peter Gruber wusste schon vor dem Projekt viel über Insekten. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Ich bin eigentlich Bankkaufmann und hatte von Insekten keine Ahnung.“ Heute erkennt er über zwanzig Gruppen. [fr?] Il n’y connaissait rien ; aujourd’hui, il reconnaît plus de vingt groupes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken mit Stichwörtern. [fr?] Écoutez et prenez des notes : complétez les trous avec des mots-clés.",
+          "text": "Zählung: an festen Tagen [[1]] Minuten lang · Herr Gruber mäht den Rasen nur noch [[2]] im Jahr",
+          "explanation": "Die Teilnehmenden beobachten eine Blühfläche „zehn Minuten lang“; Herr Gruber: „Ich mähe den Rasen nur noch zweimal im Jahr.“ [fr?] Dix minutes d’observation ; la pelouse n’est plus tondue que deux fois par an.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "10",
+                "zehn"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "zweimal",
+                "2-mal",
+                "2 mal",
+                "zwei Mal"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wie erklärt Frau Lehmann, dass in Städten viele Gruppen gefunden wurden? [fr?] Comment Mme Lehmann explique-t-elle qu’on ait trouvé beaucoup de groupes en ville ?",
+          "explanation": "„Das wird daran liegen, dass Gärten und Parks vielfältiger bepflanzt sind …“ Futur I mit wird drückt hier eine Vermutung aus, keine Zukunft. [fr?] Wird … liegen exprime une supposition : les jardins et parcs sont plantés de façon plus variée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Gärten und Parks sind dort vielfältiger bepflanzt.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "In Städten wird häufiger gezählt als auf dem Land.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "In den Städten ist es im Sommer wärmer.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Für sichere Aussagen über Veränderungen reichen die bisherigen Daten schon aus. Richtig, falsch oder wird das nicht gesagt? [fr?] Vrai, faux ou non mentionné ?",
+          "explanation": "„Für belastbare Aussagen über Veränderungen brauchen wir aber Daten über mindestens zehn Jahre.“ Bisher gibt es nur „erste Trends“. [fr?] Il faut au moins dix ans de données ; pour l’instant, ce ne sont que des tendances.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Wird nicht gesagt",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-ecout-09-buergerforschung",
+          "caption": "Interview: Bürgerwissenschaft",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wissenschaft",
+          "gram:futur2-vermutung"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-ecout-10",
+      "kind": "exercise",
+      "title": "Bericht: Ein Bürgerrat plant die Innenstadt",
+      "estimatedMinutes": 13,
+      "lesson": {
+        "title": "Bericht: Ein Bürgerrat plant die Innenstadt",
+        "description": "Hören Sie den Beitrag zuerst ganz. Lesen Sie dann die Aufgaben und hören Sie ein zweites Mal. [fr?] Écoutez d’abord le document en entier. Lisez ensuite les questions, puis écoutez une seconde fois.\n\nSITUATION\nEin Bürgerrat aus ausgelosten Bürgern hat Empfehlungen für die Innenstadt erarbeitet. Eine Reporterin spricht mit dem Moderator des Verfahrens und mit zwei Teilnehmenden. [fr?] Une convention de citoyens tirés au sort a formulé des recommandations pour le centre-ville. Une reporter interroge l’animateur et deux participants.\n\nWORTSCHATZ\n• auslosen : tirer au sort\n• der Querschnitt : l’échantillon représentatif\n• zu Wort kommen : avoir la parole\n• das Feigenblatt : la feuille de vigne, l’alibi\n• Stellung nehmen : prendre position\n\nDie Transkription erscheint nach Ihrer Antwort. [fr?] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum wurden die Teilnehmenden ausgelost? [fr?] Pourquoi les participants ont-ils été tirés au sort ?",
+          "explanation": "Das Losverfahren sollte sicherstellen, „dass nicht nur die üblichen Engagierten mitreden, sondern ein Querschnitt der Bevölkerung“. Fachleute haben nur Fakten vorgestellt. [fr?] Le tirage au sort devait garantir un échantillon représentatif de la population, pas seulement les habitués de l’engagement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Damit ein Querschnitt der Bevölkerung mitredet",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Damit sich vor allem Fachleute beteiligen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Damit der Stadtrat Zeit und Geld spart",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was war die Aufgabe von Daniel Fuchs? [fr?] Quel était le rôle de Daniel Fuchs ?",
+          "explanation": "„Meine Aufgabe war nicht, Inhalte vorzugeben, sondern dafür zu sorgen, dass alle zu Wort kommen.“ Die Empfehlungen haben die Teilnehmenden selbst abgestimmt. [fr?] Il veillait à ce que chacun puisse parler, sans imposer de contenu.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Empfehlungen selbst zu formulieren",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Dafür zu sorgen, dass alle zu Wort kommen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Fachleute für den Verkehr auszuwählen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Ingrid Weber hat ihre Meinung zu Parkplätzen in der Innenstadt geändert. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Sie war „fest überzeugt“, dass man mehr Parkplätze braucht; „nach den Gesprächen mit den Jüngeren sehe ich das anders“, unter der Bedingung besserer Busse. [fr?] Elle a changé d’avis, à condition que les bus s’améliorent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie steht Timo Krause zum Bürgerrat? [fr?] Quelle est la position de Timo Krause sur la convention ?",
+          "explanation": "„Ehrlich gesagt bleibe ich da vorsichtig. Aber ich fand es gut, dass meine Stimme genauso viel gezählt hat wie die einer Architektin oder eines Professors.“ [fr?] Il reste prudent quant aux effets, mais apprécie que sa voix ait compté autant que celle des diplômés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er ist überzeugt, dass alle Empfehlungen umgesetzt werden.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er findet, dass Fachleute mehr Gewicht haben sollten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er bleibt vorsichtig, schätzt aber die gleiche Stimme für alle.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "match",
+          "prompt": "Wer sagt was? Ordnen Sie zu. [fr?] Qui dit quoi ? Associez.",
+          "explanation": "Der Moderator lobt die Sachlichkeit, die Rentnerin hat gelernt, ihre Meinung zu ändern, der Auszubildende schätzt die gleiche Stimme, und die Reporterin erklärt den Status der Empfehlungen. [fr?] Chaque phrase résume l’intervention d’une personne ; la reporter donne le cadre institutionnel.",
+          "pairs": [
+            {
+              "left": "Die Diskussionen waren erstaunlich sachlich.",
+              "right": "Daniel Fuchs"
+            },
+            {
+              "left": "Man darf seine Meinung ändern.",
+              "right": "Ingrid Weber"
+            },
+            {
+              "left": "Meine Stimme hat genauso viel gezählt.",
+              "right": "Timo Krause"
+            },
+            {
+              "left": "Der Stadtrat ist nicht gebunden.",
+              "right": "die Reporterin"
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Der Stadtrat muss alle Empfehlungen umsetzen. Richtig, falsch oder wird das nicht gesagt? [fr?] Vrai, faux ou non mentionné ?",
+          "explanation": "„Der Stadtrat ist an die Empfehlungen nicht gebunden.“ Er muss aber zu jeder Empfehlung öffentlich Stellung nehmen und seine Entscheidung begründen. [fr?] Le conseil n’est pas tenu de les appliquer, mais il doit se prononcer publiquement sur chacune.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Wird nicht gesagt",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-ecout-10-buergerrat",
+          "caption": "Radiobericht: Bürgerrat",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft",
+          "gram:konjunktiv1-redewiedergabe"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-ecout-11",
+      "kind": "exercise",
+      "title": "Büchersendung: Zwei Meinungen zu einem Roman",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Büchersendung: Zwei Meinungen zu einem Roman",
+        "description": "Hören Sie den Beitrag zuerst ganz. Lesen Sie dann die Aufgaben und hören Sie ein zweites Mal. [fr?] Écoutez d’abord le document en entier. Lisez ensuite les questions, puis écoutez une seconde fois.\n\nSITUATION\nIn einer Büchersendung diskutieren eine Kritikerin und ein Kritiker über einen neuen Roman. Sie sind sich nicht einig. [fr?] Dans une émission littéraire, une critique et un critique débattent d’un nouveau roman. Ils ne sont pas d’accord.\n\nWORTSCHATZ\n• die Ornithologin : la spécialiste des oiseaux\n• nüchtern : sobre\n• glatt : lisse, sans aspérité\n• die Ambivalenz : l’ambiguïté\n• vielschichtig : complexe, nuancé\n\nDie Transkription erscheint nach Ihrer Antwort. [fr?] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Worum geht es im Roman? [fr?] De quoi parle le roman ?",
+          "explanation": "„Eine Ornithologin kehrt nach dem Tod ihres Vaters in ihr Heimatdorf … zurück, findet seine Tagebücher und entdeckt ein Familiengeheimnis.“ Die Kraniche sind ein Motiv, nicht die Handlung. [fr?] Une ornithologue découvre un secret de famille dans les journaux intimes de son père.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Ornithologe beobachtet ein Jahr lang Kraniche an der Ostsee.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Eine Frau entdeckt in den Tagebüchern ihres Vaters ein Geheimnis.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Eine Mutter und ihre Tochter streiten über das Erbe des Vaters.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was gefällt Ulrike Brandes an den Tagebuchauszügen besonders? [fr?] Qu’est-ce qui plaît particulièrement à Ulrike Brandes dans les extraits du journal ?",
+          "explanation": "Die Auszüge sind „knapper, fast nüchtern, und gerade dadurch berühren sie“. Gerade betont hier den Grund. [fr?] Leur langue brève, presque sèche, qui justement émeut.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ihre knappe, fast nüchterne Sprache",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ihre vielen überraschenden Wendungen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ihre lustigen Beschreibungen des Dorfes",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Jakob Heine findet, dass Lene Haldorf nicht gut schreiben kann. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Ich will gar nicht bestreiten, dass Haldorf schreiben kann. Die Kranichszenen sind schön, keine Frage.“ Er kritisiert die Handlung und die Figuren, nicht den Stil. [fr?] Il reconnaît son talent d’écriture ; il critique l’intrigue et les personnages.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was kritisiert Jakob Heine an den Figuren? [fr?] Que reproche Jakob Heine aux personnages ?",
+          "explanation": "„…die Figuren sind entweder ganz gut oder ganz böse. Die Mutter etwa bleibt bis zum Schluss eine Karikatur.“ Ihm fehlt die Ambivalenz. [fr?] Les personnages sont tout bons ou tout mauvais : il regrette le manque d’ambiguïté.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es gibt zu viele Figuren für das Buch.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie sprechen alle dieselbe Sprache.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie sind entweder ganz gut oder ganz böse.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer sagt das? „Gerade die Mutter wird im letzten Drittel in ein neues Licht gerückt.“ [fr?] Qui dit cela ?",
+          "explanation": "Ulrike Brandes widerspricht ihrem Kollegen („Da muss ich widersprechen“) und verteidigt die Figur der Mutter. Die Modalpartikel doch unterstreicht den Widerspruch. [fr?] C’est Ulrike Brandes, qui contredit son collègue ; la particule doch renforce l’objection.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Jakob Heine",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Der Moderator",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Autorin Lene Haldorf",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ulrike Brandes",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Jakob Heine rät grundsätzlich davon ab, das Buch zu lesen. Richtig, falsch oder wird das nicht gesagt? [fr?] Vrai, faux ou non mentionné ?",
+          "explanation": "„Als Urlaubslektüre würde ich es durchaus empfehlen.“ Nur wer „literarische Überraschungen“ sucht, werde enttäuscht sein. [fr?] Il le recommande comme lecture de vacances ; seuls ceux qui cherchent des surprises seront déçus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Wird nicht gesagt",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-ecout-11-kritik",
+          "caption": "Büchersendung: Kritik",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kultur",
+          "gram:modalpartikeln"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-ecout-12",
+      "kind": "exercise",
+      "title": "Feature: Mediation im Nachbarschaftsstreit",
+      "estimatedMinutes": 13,
+      "lesson": {
+        "title": "Feature: Mediation im Nachbarschaftsstreit",
+        "description": "Hören Sie den Beitrag zuerst ganz. Lesen Sie dann die Aufgaben und hören Sie ein zweites Mal. [fr?] Écoutez d’abord le document en entier. Lisez ensuite les questions, puis écoutez une seconde fois.\n\nSITUATION\nEin Radiofeature über Mediation: Eine Mediatorin erklärt ihre Arbeit, danach hören Sie Ausschnitte aus einer Sitzung zwischen zwei Nachbarn. [fr?] Un reportage sur la médiation : une médiatrice explique son travail, puis vous entendez des extraits d’une séance entre deux voisins.\n\nWORTSCHATZ\n• die Schlichtungsstelle : le service de conciliation\n• Rücksicht nehmen : faire preuve d’égards\n• unverschämt : insolent\n• der Pförtner : le gardien\n• die Ohrstöpsel : les bouchons d’oreilles\n\nDie Transkription erscheint nach Ihrer Antwort. [fr?] La transcription s’affiche après votre réponse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist laut Frau Sommerfeld die Aufgabe einer Mediatorin? [fr?] Selon Mme Sommerfeld, quel est le rôle d’une médiatrice ?",
+          "explanation": "„Unsere Aufgabe ist nicht, zu entscheiden, wer recht hat. Wir sind keine Richter. Wir sorgen dafür, dass beide Seiten einander zuhören, und helfen ihnen, selbst eine Lösung zu finden.“ [fr?] Elle ne tranche pas : elle aide les deux parties à s’écouter et à trouver elles-mêmes une solution.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Zu entscheiden, welche der beiden Seiten recht hat",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Regeln der Hausordnung gegen Störer durchzusetzen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Den Parteien zu helfen, selbst eine Lösung zu finden",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Familie Lindner wusste, dass Herr Hoffmann nachts arbeitet. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Frau Lindner reagiert überrascht: „Das wussten wir gar nicht.“ Sie kannte nur die Zettel im Treppenhaus. [fr?] Elle l’apprend pendant la séance ; elle ne connaissait que les mots laissés dans l’escalier.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Hören Sie und machen Sie Notizen: Ergänzen Sie die Lücken mit Stichwörtern. [fr?] Écoutez et prenez des notes : complétez les trous avec des mots-clés.",
+          "text": "Klavier: abends bis [[1]] Uhr, am Wochenende ab acht Uhr · Herr Hoffmann arbeitet [[2]] Nächte pro Woche",
+          "explanation": "„…jeden Abend wird da oben bis halb zehn Klavier geübt“; „Ich arbeite nebenbei als Pförtner, zwei Nächte in der Woche.“ [fr?] Piano jusqu’à 21 h 30 ; deux nuits de travail par semaine.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "halb zehn",
+                "21.30",
+                "21:30",
+                "21 30"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "zwei",
+                "2"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Warum hat sich Frau Lindner über die Zettel geärgert? [fr?] Pourquoi les mots dans l’escalier ont-ils agacé Mme Lindner ?",
+          "explanation": "Auf den Zetteln stand, sie sollten „gefälligst Rücksicht nehmen“; das fand sie „ziemlich unverschämt“. Eine Stunde Üben am Tag sei „doch normal“. Die Partikel gefälligst macht die Aufforderung unhöflich. [fr?] Le ton lui a paru insolent (gefälligst rend l’injonction impolie) et une heure de piano par jour lui semble normale.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie fand den Ton unverschämt und das Üben normal.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Zettel waren an alle Nachbarn im Haus gerichtet.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie wusste nicht, wer die Zettel geschrieben hatte.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Worauf einigen sich die Nachbarn? [fr?] Sur quoi les voisins se mettent-ils d’accord ?",
+          "explanation": "Frau Lindner schlägt vor, jeden Sonntag einen Plan für die Woche einzuwerfen; nach den Nachtschichten übt die Tochter „erst ab vierzehn Uhr“. Die Ohrstöpsel nennt Herr Hoffmann nur als eigene Möglichkeit, wenn er den Plan kennt. [fr?] Un planning hebdomadaire et pas de piano avant 14 h les jours qui suivent ses nuits de travail.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Auf ein Klavier mit Kopfhörern und Üben nur am Wochenende",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Auf Ohrstöpsel für Herrn Hoffmann und kein Üben am Sonntag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Auf einen Umzug des Klaviers in ein anderes Zimmer",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Auf einen Wochenplan und Üben erst ab 14 Uhr nach Nachtschichten",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Die Vereinbarung gilt zunächst für ein Jahr. Richtig, falsch oder wird das nicht gesagt? [fr?] Vrai, faux ou non mentionné ?",
+          "explanation": "Beide unterschreiben eine Vereinbarung, „zunächst für drei Monate“. Ein Jahr wohnt die Familie Lindner schon im Haus. [fr?] L’accord vaut d’abord trois mois ; un an, c’est la durée depuis laquelle la famille habite l’immeuble.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Wird nicht gesagt",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-ecout-12-mediation",
+          "caption": "Radiofeature: Mediation",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:zusammenleben",
+          "gram:diplomatie-konjunktiv2"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-ecout-13",
+      "kind": "exercise",
+      "title": "Diktat: Arbeit, Bildung und Gesundheit",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Diktat: Arbeit, Bildung und Gesundheit",
+        "description": "Hören Sie und schreiben Sie den Satz. [fr?] Écoutez et écrivez la phrase.\n\nSechs Sätze zu Arbeit, Bildung und Gesundheit. Hören Sie jeden Satz so oft wie nötig. [fr?] Six phrases sur le travail, l’éducation et la santé. Écoutez chaque phrase autant de fois que nécessaire.\n\nAchten Sie auf Kommas, Großschreibung und die Stellung der Verben in komplexen Sätzen. [fr?] Attention aux virgules, aux majuscules et à la place des verbes dans les phrases complexes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr?] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Die Ergebnisse der Studie lassen sich nicht ohne Weiteres auf alle Branchen übertragen."
+          ],
+          "voice": "sprecherin",
+          "explanation": "Sich lassen + Infinitiv ersetzt das Passiv mit können. „Ohne Weiteres“ schreibt man groß. [fr?] Sich lassen + infinitif remplace un passif avec können ; « ohne Weiteres » prend une majuscule.",
+          "showWordCount": true
+        },
+        {
+          "id": "q2",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr?] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Hätte meine Mutter damals nachgegeben, wäre ich heute keine Dolmetscherin."
+          ],
+          "voice": "frau3",
+          "explanation": "Konditionalsatz ohne wenn: Das Verb (hätte) steht am Anfang, der Hauptsatz beginnt nach dem Komma ebenfalls mit dem Verb (wäre). [fr?] Condition sans wenn : le verbe ouvre la subordonnée, puis la principale commence aussi par le verbe.",
+          "showWordCount": true
+        },
+        {
+          "id": "q3",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr?] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Wer länger als zwanzig Minuten wach liegt, sollte lieber aufstehen.",
+            "Wer länger als 20 Minuten wach liegt, sollte lieber aufstehen."
+          ],
+          "voice": "mann2",
+          "explanation": "Relativsatz mit wer ohne Bezugswort; nach dem Komma folgt direkt das Verb sollte. Zahlen dürfen auch als Ziffern geschrieben werden. [fr?] Relative avec wer sans antécédent ; le verbe sollte suit la virgule. Le nombre peut s’écrire en chiffres.",
+          "showWordCount": true
+        },
+        {
+          "id": "q4",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr?] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Die Lernberichte sind zwar aufwendig, aber deutlich aussagekräftiger als Noten."
+          ],
+          "voice": "sprecher",
+          "explanation": "Zweiteiliger Konnektor zwar … aber; „aussagekräftiger“ ist der Komparativ von aussagekräftig. Vor aber steht ein Komma. [fr?] Zwar … aber (certes… mais) ; virgule devant aber ; aussagekräftiger est un comparatif.",
+          "showWordCount": true
+        },
+        {
+          "id": "q5",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr?] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Viele Beschäftigte reduzieren ihre Arbeitszeit, weil sie die Belastung nicht mehr aushalten."
+          ],
+          "voice": "frau2",
+          "explanation": "Beschäftigte ist ein nominalisiertes Partizip und wird großgeschrieben. Im Nebensatz mit weil steht das trennbare Verb aushalten zusammen am Ende. [fr?] Beschäftigte, participe substantivé, prend une majuscule ; après weil, le verbe séparable aushalten reste soudé à la fin.",
+          "showWordCount": true
+        },
+        {
+          "id": "q6",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr?] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Das blaue Licht der Bildschirme dürfte eine geringere Rolle spielen als vermutet."
+          ],
+          "voice": "mann3",
+          "explanation": "Dürfte drückt eine Vermutung aus. Nach dem Komparativ geringere folgt als; vor „als vermutet“ steht kein Komma. [fr?] Dürfte exprime une supposition ; pas de virgule devant « als vermutet ».",
+          "showWordCount": true
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-ecout-13-q1",
+          "usage": "audio",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-ecout-13-q2",
+          "usage": "audio",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-ecout-13-q3",
+          "usage": "audio",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-ecout-13-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-ecout-13-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-ecout-13-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeitswelt",
+          "thema:bildung",
+          "thema:gesundheit",
+          "gram:passiversatz"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-ecout-14",
+      "kind": "exercise",
+      "title": "Diktat: Gesellschaft, Umwelt und Medien",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Diktat: Gesellschaft, Umwelt und Medien",
+        "description": "Hören Sie und schreiben Sie den Satz. [fr?] Écoutez et écrivez la phrase.\n\nSechs Sätze zu Gesellschaft, Umwelt und Medien. Hören Sie jeden Satz so oft wie nötig. [fr?] Six phrases sur la société, l’environnement et les médias. Écoutez chaque phrase autant de fois que nécessaire.\n\nAchten Sie auf den Konjunktiv, auf Präpositionen mit Genitiv und auf die Kommasetzung. [fr?] Attention au subjonctif, aux prépositions suivies du génitif et à la ponctuation.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr?] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Der Bürgermeister sagte, man prüfe derzeit, ob die Wassertemperatur gesenkt werden könne."
+          ],
+          "voice": "sprecher",
+          "explanation": "Indirekte Rede im Konjunktiv I: prüfe, könne. Zwei Kommas: vor dem Inhaltssatz und vor dem ob-Satz. [fr?] Discours rapporté au Konjunktiv I (prüfe, könne) ; deux virgules, devant chaque subordonnée.",
+          "showWordCount": true
+        },
+        {
+          "id": "q2",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr?] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Angesichts steigender Energiepreise hat das Dorf eine Genossenschaft gegründet."
+          ],
+          "voice": "frau3",
+          "explanation": "Angesichts verlangt den Genitiv: steigender Energiepreise (Plural ohne Artikel, Endung -er). [fr?] Angesichts + génitif : steigender Energiepreise, adjectif en -er au génitif pluriel sans article.",
+          "showWordCount": true
+        },
+        {
+          "id": "q3",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr?] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Man hätte die Anwohner viel früher in die Planung einbeziehen müssen."
+          ],
+          "voice": "mann2",
+          "explanation": "Konjunktiv II der Vergangenheit mit Modalverb: hätte … einbeziehen müssen (doppelter Infinitiv am Satzende). [fr?] Irréel du passé avec verbe de modalité : double infinitif à la fin (einbeziehen müssen).",
+          "showWordCount": true
+        },
+        {
+          "id": "q4",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr?] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Je mehr Menschen sich beteiligen, desto aussagekräftiger werden die gesammelten Daten."
+          ],
+          "voice": "sprecherin",
+          "explanation": "Je + Komparativ mit Verb am Ende (beteiligen), desto + Komparativ mit Verb direkt danach (werden). Gesammelten: Partizip als Adjektiv. [fr?] Je … desto : verbe final dans la première partie, verbe juste après desto dans la seconde.",
+          "showWordCount": true
+        },
+        {
+          "id": "q5",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr?] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Seriöse Redaktionen korrigieren ihre Fehler öffentlich und nennen ihre Quellen."
+          ],
+          "voice": "frau2",
+          "explanation": "Zwei Hauptsätze mit demselben Subjekt, verbunden durch und: kein Komma. Seriöse ohne Artikel, Endung -e im Plural. [fr?] Deux principales reliées par und, même sujet : pas de virgule.",
+          "showWordCount": true
+        },
+        {
+          "id": "q6",
+          "type": "dictation",
+          "prompt": "Hören Sie und schreiben Sie den Satz. [fr?] Écoutez et écrivez la phrase.",
+          "accept": [
+            "Der Stadtrat ist an die Empfehlungen nicht gebunden, muss aber öffentlich Stellung nehmen."
+          ],
+          "voice": "mann3",
+          "explanation": "Gebunden sein an + Akkusativ. „Stellung nehmen“ ist ein Funktionsverbgefüge; aber steht hier im Mittelfeld nach dem Verb muss. [fr?] Être lié par ; « Stellung nehmen » : prendre position ; aber se place après le verbe muss.",
+          "showWordCount": true
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-ecout-14-q1",
+          "usage": "audio",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-ecout-14-q2",
+          "usage": "audio",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-ecout-14-q3",
+          "usage": "audio",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-ecout-14-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-ecout-14-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        },
+        {
+          "media": "b2-x-ecout-14-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "after_answer",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft",
+          "thema:umwelt",
+          "thema:medien",
+          "gram:konjunktiv1-redewiedergabe"
+        ],
+        "difficulty": 3
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "b2-x-ecout-01-portraet",
+      "kind": "audio",
+      "title": "Portrait radio · une interprète entre le polonais et l’allemand",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "In unserer Reihe Lebenswege sprechen wir heute mit Agnieszka Wolff. Sie wurde in Breslau geboren, kam mit acht Jahren nach Dortmund und arbeitet heute als Konferenzdolmetscherin für Polnisch und Deutsch. Frau Wolff, erinnern Sie sich noch an Ihre ersten Wochen in Deutschland?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Sehr genau sogar. Ich kam im Februar in eine dritte Klasse und verstand kein einziges Wort. Meine Lehrerin hatte die gute Idee, mich neben ein Mädchen zu setzen, dessen Großmutter aus Polen stammte.",
+          "name": "Agnieszka Wolff"
+        },
+        {
+          "voice": "frau3",
+          "text": "Das Mädchen konnte zwar kaum Polnisch, aber es hat mir in den Pausen alles gezeigt und erklärt, mit Händen und Füßen. Nach einem halben Jahr habe ich mich zum ersten Mal auf Deutsch gestritten, und da wusste ich: Jetzt bin ich angekommen.",
+          "name": "Agnieszka Wolff"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Viele Kinder in Ihrer Situation verlieren mit der Zeit ihre Herkunftssprache. Bei Ihnen war das offenbar nicht so.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Das verdanke ich meiner Mutter. Sie hat zu Hause konsequent Polnisch mit mir gesprochen, auch als ich als Teenager nur noch auf Deutsch geantwortet habe. Damals fand ich das furchtbar peinlich, vor allem wenn Freundinnen dabei waren. Heute bin ich ihr unendlich dankbar. Hätte sie damals nachgegeben, hätte ich meinen Beruf nie ergreifen können.",
+          "name": "Agnieszka Wolff"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Wie sind Sie zum Dolmetschen gekommen?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Eher zufällig. Eigentlich habe ich Wirtschaft studiert. Während des Studiums habe ich auf einer Messe ausgeholfen, weil eine Dolmetscherin krank geworden war. Ich war völlig unvorbereitet und habe geschwitzt wie nie zuvor.",
+          "name": "Agnieszka Wolff"
+        },
+        {
+          "voice": "frau3",
+          "text": "Aber am Abend hat mich der Leiter der polnischen Delegation gefragt, wo ich ausgebildet worden sei. Da habe ich gemerkt, dass mir diese Arbeit liegt, und habe danach noch einen Master im Dolmetschen gemacht.",
+          "name": "Agnieszka Wolff"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Was ist das Schwierigste an Ihrem Beruf?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Die Konzentration. Beim Simultandolmetschen hört man zu, übersetzt und spricht gleichzeitig. Deshalb arbeiten wir immer zu zweit und wechseln uns alle zwanzig bis dreißig Minuten ab. Schwierig sind auch Witze und Redewendungen. Wenn ein Redner ein Sprichwort benutzt, muss ich in Sekundenbruchteilen entscheiden, ob es eine Entsprechung gibt oder ob ich nur den Sinn wiedergebe.",
+          "name": "Agnieszka Wolff"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und in welcher Sprache träumen Sie?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Das werde ich oft gefragt. Ehrlich gesagt in beiden, je nachdem, wer im Traum vorkommt. Mit meiner Mutter spreche ich auch im Traum Polnisch.",
+          "name": "Agnieszka Wolff"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-02-podium",
+      "kind": "audio",
+      "title": "Table ronde · la semaine de quatre jours",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Vier Tage arbeiten, drei Tage frei, bei gleichem Lohn: Was vor ein paar Jahren nach Utopie klang, testen inzwischen zahlreiche Betriebe. Ist die Vier-Tage-Woche ein Modell für alle? Frau Reinhold, Ihr Softwareunternehmen hat sie vor zwei Jahren eingeführt. Wie fällt Ihre Bilanz aus?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau3",
+          "text": "Überwiegend positiv. Wir arbeiten zweiunddreißig statt vierzig Stunden, und die Produktivität ist kaum gesunken. Der Grund ist simpel: Wir haben radikal aufgeräumt. Besprechungen dauern höchstens dreißig Minuten, und zwischen neun und zwölf Uhr ist Stillarbeit, da schreibt niemand Nachrichten. Außerdem bekommen wir plötzlich doppelt so viele Bewerbungen wie früher.",
+          "name": "Katja Reinhold"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Herr Albrecht, Sie führen einen Sanitärbetrieb mit zwölf Mitarbeitern. Könnten Sie sich das vorstellen?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ehrlich gesagt nur schwer. Wenn bei jemandem am Freitag ein Rohr platzt, kann ich nicht sagen: Tut mir leid, wir haben Vier-Tage-Woche. Ein Büro kann Abläufe straffen, aber ein Monteur kann ein Bad nicht in drei statt in vier Tagen fliesen. Auch wenn ich die Idee sympathisch finde: Ich bräuchte dafür mindestens drei zusätzliche Leute, und die finde ich schon heute nicht.",
+          "name": "Bernd Albrecht"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Herr Sauer, was sagt die Forschung?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Die Studien, die wir bisher haben, zeigen ein gemischtes Bild. In vielen Pilotprojekten sinken Krankmeldungen und Kündigungen deutlich, und die Beschäftigten sind zufriedener. Allerdings haben vor allem Betriebe teilgenommen, die ohnehin von der Idee überzeugt waren.",
+          "name": "Henrik Sauer"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ob die Ergebnisse auf die ganze Wirtschaft übertragbar sind, wissen wir schlicht noch nicht. Und man muss unterscheiden: Eine echte Verkürzung der Arbeitszeit ist etwas anderes, als vierzig Stunden auf vier Tage zu verteilen. Das führt zu Zehn-Stunden-Tagen, und die sind auf Dauer eher belastend.",
+          "name": "Henrik Sauer"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Frau Brandt, Sie arbeiten als Pflegerin in einem Krankenhaus. Ist die Debatte für Sie überhaupt relevant?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich habe manchmal den Eindruck, sie wird über unsere Köpfe hinweg geführt. In der Pflege fehlen schon jetzt überall Leute. Trotzdem glaube ich, dass gerade wir von kürzeren Arbeitszeiten profitieren würden. Viele Kolleginnen reduzieren freiwillig auf Teilzeit, weil sie die Belastung nicht mehr aushalten. Wenn die Vollzeit attraktiver wäre, kämen vielleicht einige zurück.",
+          "name": "Leonie Brandt"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Also kein Modell für alle, aber vielleicht für mehr Branchen, als man denkt. Vielen Dank an meine Gäste.",
+          "name": "Moderatorin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-03-schule",
+      "kind": "audio",
+      "title": "Interview radio · une école sans notes",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "An der Gesamtschule am Mühlenberg gibt es bis zur neunten Klasse keine Noten. Statt Zeugnissen mit Zahlen bekommen die Schülerinnen und Schüler ausführliche schriftliche Rückmeldungen. Herr Kern, warum haben Sie die Noten abgeschafft?",
+          "name": "Journalistin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Weil eine Zahl sehr wenig aussagt. Eine Drei in Deutsch kann heißen, dass jemand großartige Ideen hat, aber Probleme mit der Rechtschreibung. Oder umgekehrt. Mit einer Note weiß das Kind nicht, woran es arbeiten soll. Bei uns bekommt jedes Kind zweimal im Jahr einen Lernbericht, in dem genau beschrieben wird, was es schon kann und was die nächsten Schritte sind.",
+          "name": "Matthias Kern"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Das klingt nach sehr viel Arbeit für die Lehrkräfte.",
+          "name": "Journalistin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Das ist es auch, das will ich gar nicht beschönigen. Ein Lernbericht ist nicht in fünf Minuten geschrieben. Wir haben an anderer Stelle Zeit eingespart, indem wir weniger Klassenarbeiten schreiben lassen. Stattdessen gibt es Projekte und Präsentationen, die gemeinsam ausgewertet werden.",
+          "name": "Matthias Kern"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Kritiker sagen, ohne Noten fehle der Leistungsdruck, und die Kinder seien später nicht auf die Arbeitswelt vorbereitet.",
+          "name": "Journalistin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Den Einwand höre ich oft. Aber unsere Erfahrung zeigt etwas anderes. Die Abschlussprüfungen am Ende der zehnten Klasse, die landesweit gleich sind, bestehen unsere Schüler genauso gut wie andere, in Mathematik sogar etwas besser. Und ab der neunten Klasse gibt es bei uns zusätzlich Noten, sodass niemand ohne vergleichbares Zeugnis in eine Ausbildung starten muss.",
+          "name": "Matthias Kern"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und wie reagieren die Eltern?",
+          "name": "Journalistin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Am Anfang waren viele skeptisch, gerade Eltern, die selbst mit Noten gute Erfahrungen gemacht haben. Inzwischen ist unsere Schule so gefragt, dass wir jedes Jahr Kinder ablehnen müssen.",
+          "name": "Matthias Kern"
+        },
+        {
+          "voice": "mann3",
+          "text": "Viele Eltern sagen uns heute, dass sie in den Lernberichten zum ersten Mal genau lesen, wie ihr Kind eigentlich lernt.",
+          "name": "Matthias Kern"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Wir haben auch eine Mutter und einen Schüler gefragt.",
+          "name": "Journalistin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich war anfangs dagegen, ehrlich gesagt. Aber mein Sohn hatte an der Grundschule so große Angst vor jeder Klassenarbeit, dass er Bauchschmerzen bekam. Das ist hier komplett verschwunden.",
+          "name": "Mutter"
+        },
+        {
+          "voice": "mann",
+          "text": "Ich finde es gut, dass man nicht ständig verglichen wird. Bei den Projekten lernt man außerdem, im Team zu arbeiten. Manchmal hätte ich aber schon gern gewusst, wo ich im Vergleich zu den anderen stehe.",
+          "name": "Schüler"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Die Schule am Mühlenberg ist übrigens kein Einzelfall. Auch andere Schulen probieren inzwischen aus, in den unteren Klassen auf Noten zu verzichten. Ob sich das Modell durchsetzt, werden die nächsten Jahre zeigen.",
+          "name": "Journalistin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-04-schlaf",
+      "kind": "audio",
+      "title": "Magazine scientifique · une chercheuse parle du sommeil",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Jeder Dritte in Deutschland schläft nach eigenen Angaben regelmäßig schlecht. Bei mir ist die Schlafforscherin Ines Hartwig. Frau Hartwig, schlafen wir heute schlechter als früher?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Das lässt sich gar nicht so leicht beantworten, weil es aus früheren Jahrzehnten kaum vergleichbare Daten gibt. Sicher ist aber: Wir gehen später ins Bett als unsere Großeltern, und der Wecker klingelt trotzdem zur selben Zeit. Vielen Menschen fehlt also schlicht Schlaf, ohne dass sie im eigentlichen Sinn an einer Schlafstörung leiden.",
+          "name": "Ines Hartwig"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Oft wird das Smartphone als Hauptschuldiger genannt, wegen des blauen Lichts.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Das blaue Licht dürfte eine geringere Rolle spielen, als oft behauptet wird. Die Effekte, die man im Labor gemessen hat, sind eher klein. Viel wichtiger ist, was wir auf dem Bildschirm tun. Wer um Mitternacht noch Nachrichten liest oder mit Kollegen schreibt, ist innerlich aktiviert und kann deshalb schlecht abschalten. Ein spannender Roman kann übrigens denselben Effekt haben.",
+          "name": "Ines Hartwig"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und was ist mit Alkohol? Viele sagen, ein Glas Wein am Abend helfe beim Einschlafen.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Beim Einschlafen vielleicht. Aber in der zweiten Nachthälfte schläft man dann unruhiger und wacht häufiger auf.",
+          "name": "Ines Hartwig"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Sie sprechen in Ihrem Buch von Eulen und Lerchen. Was ist damit gemeint?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Jeder Mensch hat einen inneren Rhythmus, einen sogenannten Chronotyp. Lerchen werden früh müde und wachen früh auf, Eulen sind abends fit und kommen morgens schwer aus dem Bett.",
+          "name": "Ines Hartwig"
+        },
+        {
+          "voice": "frau3",
+          "text": "Das ist zu einem großen Teil genetisch bedingt und ändert sich im Laufe des Lebens: Jugendliche sind fast alle Eulen, im Alter wird man eher zur Lerche. Deshalb halte ich es für problematisch, dass die Schule bei uns oft um acht Uhr beginnt. Für viele Teenager ist das biologisch mitten in der Nacht.",
+          "name": "Ines Hartwig"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Was raten Sie Menschen, die nachts wach liegen?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Erstens: nicht ständig auf die Uhr schauen, das erhöht nur den Druck. Zweitens: Wer länger als etwa zwanzig Minuten wach liegt, sollte lieber aufstehen und im Halbdunkel etwas Ruhiges tun, bis die Müdigkeit zurückkommt.",
+          "name": "Ines Hartwig"
+        },
+        {
+          "voice": "frau3",
+          "text": "Das Bett soll mit Schlafen verbunden bleiben, nicht mit Grübeln. Und drittens: Wer über Wochen schlecht schläft und tagsüber erschöpft ist, sollte das ärztlich abklären lassen. Schlafstörungen lassen sich heute gut behandeln, oft sogar ohne Medikamente.",
+          "name": "Ines Hartwig"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-05-mehrgenerationen",
+      "kind": "audio",
+      "title": "Reportage radio · un habitat intergénérationnel",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ein unauffälliger Neubau am Stadtrand von Kassel: drei Stockwerke, Holzfassade, ein großer Garten. Hier wohnen zweiunddreißig Menschen zwischen null und neunundachtzig Jahren, in eigenen Wohnungen, aber mit einem Gemeinschaftsraum, einer Werkstatt und einem Gästezimmer für alle. Die Idee dahinter: Man lebt selbstständig, hilft sich aber gegenseitig. Herbert Lenz ist einer der Ältesten im Haus.",
+          "name": "Reporterin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Meine Frau ist vor fünf Jahren gestorben, und unser Haus war mir allein einfach zu groß. Meine Kinder wohnen in Hamburg und München. Ich wollte nicht in ein Altenheim, aber auch nicht allein in einer Wohnung sitzen. Hier bin ich nie einsam. Wer Gesellschaft sucht, geht einfach in den Gemeinschaftsraum, und irgendjemand ist immer da.",
+          "name": "Herbert Lenz"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Herbert Lenz hilft zweimal pro Woche den Kindern im Haus bei den Hausaufgaben. Im Gegenzug kauft Sina Petersen für ihn ein, seit er nicht mehr so gut zu Fuß ist.",
+          "name": "Reporterin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Für uns als Familie ist das ein Glücksfall. Mein Mann und ich arbeiten beide, und wenn eins der Kinder krank ist und keiner von uns freinehmen kann, gibt es fast immer jemanden im Haus, der aushelfen kann. Unsere Kinder haben quasi fünf zusätzliche Großeltern.",
+          "name": "Sina Petersen"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Ganz ohne Konflikte läuft das Zusammenleben aber nicht. Alle Entscheidungen werden in einer monatlichen Hausversammlung getroffen, und die kann dauern. Kofi Mensah studiert Maschinenbau und wohnt seit einem Jahr hier.",
+          "name": "Reporterin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ich bin eingezogen, weil ich hier während des Studiums günstig wohnen kann. Ehrlich gesagt hat mich die Diskussionskultur am Anfang genervt. Wir haben einmal drei Abende lang darüber gestritten, welche Farbe der neue Fahrradschuppen bekommen soll. Inzwischen sehe ich das gelassener. Was im Haus beschlossen wird, tragen dann auch alle mit.",
+          "name": "Kofi Mensah"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Ein Beispiel für so eine Entscheidung: Jeden Freitag gibt es im Gemeinschaftsraum ein gemeinsames Abendessen. Gekocht wird reihum, und wer nicht kochen kann oder will, übernimmt den Abwasch.",
+          "name": "Reporterin"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Das Wohnprojekt ist als Genossenschaft organisiert. Wer einzieht, kauft Anteile, die er beim Auszug zurückbekommt. Die Mieten liegen etwa zwanzig Prozent unter dem örtlichen Durchschnitt. Die Warteliste ist lang: Über hundert Interessenten hoffen derzeit auf eine frei werdende Wohnung.",
+          "name": "Reporterin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-06-vortrag",
+      "kind": "audio",
+      "title": "Conférence · reconnaître les fausses nouvelles",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Herzlich willkommen zu unserem Abendvortrag. Die Medienpädagogin Selma Arslan zeigt uns heute, wie man Falschmeldungen im Netz erkennt. Frau Arslan, bitte.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Vielen Dank. Ich beginne mit einem Beispiel aus dem letzten Sommer. Damals verbreitete sich in sozialen Netzwerken die Meldung, eine Großstadt wolle alle Schwimmbäder schließen, um Energie zu sparen. Angeblich habe der Bürgermeister das in einem Interview angekündigt.",
+          "name": "Selma Arslan"
+        },
+        {
+          "voice": "frau2",
+          "text": "Innerhalb von zwei Tagen wurde die Nachricht über fünfzigtausend Mal geteilt. Das Problem: Dieses Interview hat es nie gegeben. Der Bürgermeister hatte lediglich gesagt, man prüfe, ob die Wassertemperatur in einem Bad gesenkt werden könne.",
+          "name": "Selma Arslan"
+        },
+        {
+          "voice": "frau2",
+          "text": "Die Stadt hat die Meldung zwar schnell richtiggestellt, aber diese Richtigstellung wurde nur einen Bruchteil so oft geteilt.",
+          "name": "Selma Arslan"
+        },
+        {
+          "voice": "frau2",
+          "text": "Warum verbreiten sich solche Meldungen so schnell? Erstens, weil sie Gefühle auslösen, vor allem Empörung. Wer sich ärgert, teilt schneller, ohne nachzudenken. Zweitens, weil sie oft einen wahren Kern haben, der dann zugespitzt wird. Und drittens, weil wir eher glauben, was unsere bisherige Meinung bestätigt.",
+          "name": "Selma Arslan"
+        },
+        {
+          "voice": "frau2",
+          "text": "Was kann man tun? Ich empfehle drei Fragen, bevor man etwas teilt. Erstens: Wer steckt dahinter? Gibt es ein Impressum, ist die Quelle bekannt? Zweitens: Berichten auch andere, unabhängige Medien darüber? Wenn eine angeblich sensationelle Nachricht nur auf einer einzigen Seite steht, sollte man skeptisch werden.",
+          "name": "Selma Arslan"
+        },
+        {
+          "voice": "frau2",
+          "text": "Drittens: Passen Bild und Text zusammen? Viele Fotos sind echt, stammen aber aus einem ganz anderen Zusammenhang. Mit einer umgekehrten Bildersuche lässt sich in wenigen Sekunden herausfinden, wann und wo ein Foto zuerst erschienen ist.",
+          "name": "Selma Arslan"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Wir haben noch Zeit für eine Frage.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann2",
+          "text": "Sie sagen, man solle andere Medien vergleichen. Aber was ist, wenn ich den etablierten Medien grundsätzlich nicht vertraue?",
+          "name": "Zuhörer"
+        },
+        {
+          "voice": "frau2",
+          "text": "Eine berechtigte Frage. Auch Zeitungen machen Fehler. Der Unterschied ist, dass seriöse Redaktionen Fehler öffentlich korrigieren und ihre Quellen nennen. Mein Rat wäre: Vertrauen Sie keiner einzelnen Quelle blind, auch nicht mir. Aber prüfen Sie, wie eine Quelle mit ihren eigenen Fehlern umgeht. Das sagt oft mehr als jede Schlagzeile.",
+          "name": "Selma Arslan"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Vielen Dank, Frau Arslan. Die drei Fragen zum Mitnehmen finden Sie auch auf dem Handzettel am Ausgang.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-07-energiedorf",
+      "kind": "audio",
+      "title": "Reportage radio · un village produit son électricité",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wer nach Lindenau kommt, einem Dorf mit knapp neunhundert Einwohnern, sieht zuerst die Solarmodule: auf fast jedem zweiten Dach, auf der Turnhalle und auf einem ehemaligen Acker am Ortsrand. Seit drei Jahren produziert das Dorf mehr Strom, als es verbraucht. Organisiert ist das Ganze als Energiegenossenschaft. Gabriele Hahn ist Ortsbürgermeisterin und war von Anfang an dabei.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau3",
+          "text": "Angefangen hat alles mit einem Abend im Gasthaus, als die Strompreise stark gestiegen waren. Wir haben uns gefragt: Warum soll das Geld für Energie immer aus dem Dorf hinausfließen? Heute sind über dreihundert Menschen Mitglied der Genossenschaft. Jeder kann sich ab fünfhundert Euro beteiligen. Die Gewinne bleiben hier, und davon haben wir unter anderem den Kindergarten saniert.",
+          "name": "Gabriele Hahn"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Den Solarpark am Ortsrand hat Landwirt Jürgen Specht möglich gemacht. Er hat der Genossenschaft fünf Hektar Ackerland verpachtet.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "mann2",
+          "text": "Für mich ist das eine sichere Einnahme, unabhängig vom Wetter und von den Getreidepreisen. Und die Fläche ist ja nicht verloren. Unter den Modulen weiden im Sommer meine Schafe, und zwischen den Reihen haben wir Blühstreifen für Insekten angelegt. Nach dreißig Jahren kann man alles wieder abbauen.",
+          "name": "Jürgen Specht"
+        },
+        {
+          "voice": "mann2",
+          "text": "Am Anfang hatte ich trotzdem Bedenken, was die anderen Landwirte dazu sagen würden. Inzwischen haben mich schon zwei Kollegen aus dem Nachbardorf gefragt, wie das mit der Pacht funktioniert.",
+          "name": "Jürgen Specht"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Nicht alle im Dorf sind begeistert. Martina Kolb wohnt am Ortsrand, direkt gegenüber der Anlage.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich bin nicht gegen erneuerbare Energien, im Gegenteil. Aber man hätte uns Anwohner früher einbeziehen müssen. Als wir von dem Projekt erfahren haben, waren die Verträge schon unterschrieben.",
+          "name": "Martina Kolb"
+        },
+        {
+          "voice": "frau2",
+          "text": "Früher habe ich aus meinem Küchenfenster auf Felder geschaut, jetzt sehe ich einen Zaun und Glasflächen. Die Genossenschaft hat inzwischen eine Hecke gepflanzt, das hilft. Trotzdem ärgert mich die Art, wie entschieden wurde.",
+          "name": "Martina Kolb"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Die Ortsbürgermeisterin räumt Fehler ein.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau3",
+          "text": "Frau Kolb hat recht. Wir waren damals so begeistert, dass wir die Kommunikation vernachlässigt haben. Beim nächsten Projekt, einem kleinen Windrad, wird es deshalb vorher eine Bürgerbefragung geben.",
+          "name": "Gabriele Hahn"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Am Abend ist das Gasthaus, in dem vor einigen Jahren alles begann, wieder gut besucht. Diesmal geht es allerdings nicht um Strompreise, sondern um das Dorffest im nächsten Monat.",
+          "name": "Reporter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-08-reparatur",
+      "kind": "audio",
+      "title": "Magazine des consommateurs · un café-réparation",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Samstagnachmittag im Gemeindesaal: An sechs Tischen wird geschraubt, gelötet und genäht. Einmal im Monat öffnet hier das Reparaturcafé. Wer einen kaputten Toaster, eine Lampe oder eine Hose mitbringt, bekommt kostenlos Hilfe von Ehrenamtlichen. Wer möchte, wirft eine Spende in die Kaffeekasse; davon werden Werkzeug und Kleinteile bezahlt. Rolf Baumann war vierzig Jahre lang Elektriker.",
+          "name": "Reporterin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Die meisten Geräte, die hier ankommen, haben nur einen kleinen Defekt: Ein Kabel ist gebrochen, ein Schalter klemmt, eine Sicherung ist durchgebrannt. Das lässt sich oft in einer Viertelstunde beheben. Wichtig ist mir, dass die Leute dabei zuschauen und mitmachen. Viele sind ganz überrascht, wie einfach das ist.",
+          "name": "Rolf Baumann"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Nadine Ritter hat ihre Kaffeemaschine mitgebracht.",
+          "name": "Reporterin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Die Maschine war erst drei Jahre alt. Im Geschäft hat man mir gesagt, eine Reparatur lohne sich nicht, ich solle lieber eine neue kaufen. Hier hat Herr Baumann in zwanzig Minuten herausgefunden, dass nur eine Dichtung kaputt war. Die hat zwei Euro gekostet.",
+          "name": "Nadine Ritter"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich hätte die Maschine fast weggeworfen. Jetzt komme ich jeden Monat wieder, nicht mehr als Kundin, sondern um am Nähtisch mitzuhelfen.",
+          "name": "Nadine Ritter"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Doch nicht alles lässt sich retten. Gerade bei modernen Geräten stoßen auch die Profis an Grenzen.",
+          "name": "Reporterin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Bei manchen Handys und Kopfhörern ist der Akku fest verklebt. Ohne Spezialwerkzeug kommt man da nicht ran, und Ersatzteile bekommt man oft gar nicht. Das ärgert mich, denn eigentlich wäre das Gerät noch völlig in Ordnung.",
+          "name": "Rolf Baumann"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Der Verbraucherberater Lukas Wendel beobachtet das Problem seit Jahren.",
+          "name": "Reporterin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Viele Produkte werden heute so gebaut, dass sie sich kaum reparieren lassen. Das muss keine böse Absicht sein, oft geht es schlicht um eine günstige Produktion. Für die Umwelt ist es aber fatal.",
+          "name": "Lukas Wendel"
+        },
+        {
+          "voice": "mann3",
+          "text": "Die Europäische Union hat deshalb ein Recht auf Reparatur beschlossen: Hersteller bestimmter Geräte müssen künftig über mehrere Jahre Ersatzteile anbieten und Reparaturen zu fairen Preisen ermöglichen. Das ist ein wichtiger Schritt. Ob er reicht, wird davon abhängen, wie konsequent die Regeln kontrolliert werden.",
+          "name": "Lukas Wendel"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Im Reparaturcafé ist man derweil zufrieden: Etwa zwei Drittel aller Geräte verlassen den Saal wieder funktionsfähig.",
+          "name": "Reporterin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-09-buergerforschung",
+      "kind": "audio",
+      "title": "Interview radio · la science participative",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Jedes Jahr im Mai zählen in Deutschland zehntausende Menschen eine Stunde lang die Vögel in ihrem Garten und melden die Ergebnisse an Forschungseinrichtungen. Bürgerwissenschaft nennt man das. Die Biologin Franziska Lehmann koordiniert ein solches Projekt zu Insekten. Frau Lehmann, was können Laien zur Forschung beitragen?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Sehr viel, vor allem Daten. Wir Forschenden können nicht gleichzeitig an tausend Orten sein. Wenn aber tausend Freiwillige in ganz Deutschland mit derselben Methode zählen, bekommen wir ein Bild, das wir allein nie hätten gewinnen können. In unserem Projekt beobachten die Teilnehmenden jeden Sommer an festen Tagen eine Blühfläche zehn Minuten lang und notieren, welche Insektengruppen sie sehen.",
+          "name": "Franziska Lehmann"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Aber wie zuverlässig sind diese Daten? Ein Laie verwechselt doch leicht eine Wildbiene mit einer Fliege.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Das ist ein berechtigter Einwand, und wir nehmen ihn ernst. Deshalb fragen wir keine einzelnen Arten ab, sondern gröbere Gruppen, die man mit etwas Übung gut unterscheiden kann. Außerdem bieten wir Schulungen im Internet an, und alle Teilnehmenden laden Fotos hoch, die stichprobenartig von Fachleuten überprüft werden. Einzelne Fehler fallen bei großen Datenmengen statistisch kaum ins Gewicht.",
+          "name": "Franziska Lehmann"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Peter Gruber macht seit vier Jahren mit.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann",
+          "text": "Ich bin eigentlich Bankkaufmann und hatte von Insekten keine Ahnung. Angefangen habe ich in einer Zeit, in der ich viel zu Hause war. Inzwischen erkenne ich über zwanzig Gruppen, und mein Garten sieht völlig anders aus. Ich mähe den Rasen nur noch zweimal im Jahr, und ich habe einen kleinen Teich angelegt. Meine Nachbarn haben anfangs gelacht, jetzt fragen sie mich um Rat.",
+          "name": "Peter Gruber"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Frau Lehmann, gibt es schon Ergebnisse?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Erste Trends, ja. In Städten haben wir mehr Gruppen gefunden als erwartet. Das wird daran liegen, dass Gärten und Parks vielfältiger bepflanzt sind als viele landwirtschaftliche Flächen.",
+          "name": "Franziska Lehmann"
+        },
+        {
+          "voice": "frau3",
+          "text": "Für belastbare Aussagen über Veränderungen brauchen wir aber Daten über mindestens zehn Jahre. Und ein Nebeneffekt ist fast genauso wichtig: Wer selbst zählt, wie Herr Gruber, schaut anders auf die Natur und verändert sein Verhalten.",
+          "name": "Franziska Lehmann"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Vielen Dank, Frau Lehmann. Wer mitmachen möchte, braucht übrigens keine Vorkenntnisse, nur zehn Minuten Zeit und etwas Geduld.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-10-buergerrat",
+      "kind": "audio",
+      "title": "Reportage · une convention citoyenne pour le centre-ville",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Sechs Wochenenden lang haben vierzig zufällig ausgeloste Bürgerinnen und Bürger darüber beraten, wie die Innenstadt in zwanzig Jahren aussehen soll.",
+          "name": "Reporterin"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Das Losverfahren sollte sicherstellen, dass nicht nur die üblichen Engagierten mitreden, sondern ein Querschnitt der Bevölkerung: Junge und Alte, Menschen mit und ohne Studium, Mieter und Eigentümer. Am Samstag wurden die Empfehlungen dem Stadtrat übergeben. Daniel Fuchs hat den Bürgerrat moderiert.",
+          "name": "Reporterin"
+        },
+        {
+          "voice": "mann3",
+          "text": "Meine Aufgabe war nicht, Inhalte vorzugeben, sondern dafür zu sorgen, dass alle zu Wort kommen. Am Anfang haben wir Fachleute eingeladen, die Fakten zu Verkehr, Wohnen und Klima vorgestellt haben. Danach wurde in kleinen Gruppen diskutiert, und am Ende wurde über jede Empfehlung abgestimmt. Bemerkenswert fand ich, wie sachlich die Diskussionen waren, auch bei sehr strittigen Themen.",
+          "name": "Daniel Fuchs"
+        },
+        {
+          "voice": "mann3",
+          "text": "Am strittigsten war der Autoverkehr. Am Ende hat eine knappe Mehrheit empfohlen, zwei Straßen probeweise für Autos zu sperren.",
+          "name": "Daniel Fuchs"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Ingrid Weber ist dreiundsiebzig und war zum ersten Mal politisch aktiv.",
+          "name": "Reporterin"
+        },
+        {
+          "voice": "frau3",
+          "text": "Als der Brief kam, dachte ich zuerst, das sei Werbung. Meine Tochter hat mich überredet mitzumachen. Ich habe viel gelernt, vor allem, dass man die eigene Meinung ändern darf. Ich war zum Beispiel fest überzeugt, dass wir mehr Parkplätze in der Innenstadt brauchen. Nach den Gesprächen mit den Jüngeren sehe ich das anders, vorausgesetzt, die Busse werden besser.",
+          "name": "Ingrid Weber"
+        },
+        {
+          "voice": "frau3",
+          "text": "Und ich habe Menschen kennengelernt, mit denen ich sonst nie ein Wort gewechselt hätte.",
+          "name": "Ingrid Weber"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Auch Timo Krause, einundzwanzig und Auszubildender, war anfangs skeptisch.",
+          "name": "Reporterin"
+        },
+        {
+          "voice": "mann",
+          "text": "Ich hatte Angst, dass am Ende sowieso nichts passiert. Viele aus meinem Freundeskreis haben gesagt, das sei doch nur ein Feigenblatt. Ehrlich gesagt bleibe ich da vorsichtig. Aber ich fand es gut, dass meine Stimme genauso viel gezählt hat wie die einer Architektin oder eines Professors.",
+          "name": "Timo Krause"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Zu den wichtigsten Empfehlungen gehören mehr bezahlbare Wohnungen über Geschäften in der Innenstadt, ein dichterer Busverkehr am Abend und mehr schattige Plätze mit Bäumen und Trinkbrunnen. Der Stadtrat ist an die Empfehlungen nicht gebunden. Er hat aber zugesagt, bis zum Sommer zu jeder einzelnen öffentlich Stellung zu nehmen und zu begründen, warum er sie umsetzt oder nicht.",
+          "name": "Reporterin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-11-kritik",
+      "kind": "audio",
+      "title": "Émission littéraire · deux critiques et un roman",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "In unserer Büchersendung geht es heute um den Roman Winterquartier für Kraniche von Lene Haldorf, der seit Wochen auf den Bestsellerlisten steht. Die Geschichte in Kürze: Eine Ornithologin kehrt nach dem Tod ihres Vaters in ihr Heimatdorf an der Ostsee zurück, findet seine Tagebücher und entdeckt ein Familiengeheimnis. Ulrike Brandes, Sie sind begeistert?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Absolut. Haldorf gelingt etwas Seltenes: Sie erzählt eine im Grunde stille Geschichte, und trotzdem konnte ich das Buch nicht aus der Hand legen. Die Tagebuchauszüge des Vaters sind in einer ganz anderen Sprache geschrieben als der Rest, knapper, fast nüchtern, und gerade dadurch berühren sie. Und die Naturbeschreibungen, der Zug der Kraniche im Herbst, das ist wirklich große Literatur.",
+          "name": "Ulrike Brandes"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Jakob Heine, Sie sehen das anders.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ich will gar nicht bestreiten, dass Haldorf schreiben kann. Die Kranichszenen sind schön, keine Frage. Aber mir ist der Roman zu glatt. Das sogenannte Familiengeheimnis ahnt man schon nach fünfzig Seiten, und die Figuren sind entweder ganz gut oder ganz böse. Die Mutter etwa bleibt bis zum Schluss eine Karikatur. Ich hätte mir mehr Mut zur Ambivalenz gewünscht.",
+          "name": "Jakob Heine"
+        },
+        {
+          "voice": "frau3",
+          "text": "Da muss ich widersprechen. Gerade die Mutter wird doch im letzten Drittel in ein ganz neues Licht gerückt. Man versteht plötzlich, warum sie so hart geworden ist.",
+          "name": "Ulrike Brandes"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das kommt mir zu spät und zu plötzlich. Eine einzige Szene, in der sie weint, macht noch keine vielschichtige Figur.",
+          "name": "Jakob Heine"
+        },
+        {
+          "voice": "frau3",
+          "text": "Ich finde, genau das ist die Stärke des Romans. Haldorf erklärt nicht alles sofort, sondern lässt den Lesern Zeit. Wer die Geduld aufbringt, wird am Ende belohnt.",
+          "name": "Ulrike Brandes"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und wie hat Ihnen das Ende gefallen, Herr Heine, ohne zu viel zu verraten?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann2",
+          "text": "Es ist versöhnlich, für meinen Geschmack vielleicht etwas zu versöhnlich. Aber mehr verrate ich nicht.",
+          "name": "Jakob Heine"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Sie sind sich also nicht einig. Für wen ist das Buch denn geeignet?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Für alle, die sich gern auf ein langsames Erzähltempo einlassen, und für jeden, der die Küste liebt.",
+          "name": "Ulrike Brandes"
+        },
+        {
+          "voice": "mann2",
+          "text": "Als Urlaubslektüre würde ich es durchaus empfehlen. Wer allerdings literarische Überraschungen sucht, wird eher enttäuscht sein.",
+          "name": "Jakob Heine"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Winterquartier für Kraniche von Lene Haldorf: dreihundertvierzig Seiten, vierundzwanzig Euro.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "sprecher",
+          "text": "In der nächsten Sendung stellen wir Ihnen zwei Sachbücher zum Thema Schlaf vor. Bis dahin wünschen wir Ihnen viel Freude beim Lesen.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-12-mediation",
+      "kind": "audio",
+      "title": "Reportage · une médiation entre voisins",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Laute Musik, bellende Hunde, Streit um die Hecke: Nachbarschaftskonflikte landen in Deutschland jedes Jahr tausendfach vor Gericht. Dabei ginge es oft auch anders. Katrin Sommerfeld arbeitet als Mediatorin bei einer städtischen Schlichtungsstelle.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau2",
+          "text": "Wenn Nachbarn zu uns kommen, reden sie meistens schon lange nicht mehr miteinander, sondern nur noch übereinander, oder sie schreiben sich Zettel im Treppenhaus. Unsere Aufgabe ist nicht, zu entscheiden, wer recht hat. Wir sind keine Richter. Wir sorgen dafür, dass beide Seiten einander zuhören, und helfen ihnen, selbst eine Lösung zu finden.",
+          "name": "Katrin Sommerfeld"
+        },
+        {
+          "voice": "frau2",
+          "text": "Eine Sitzung dauert meist zwei Stunden. Die Teilnahme ist freiwillig, und alles, was gesagt wird, bleibt vertraulich.",
+          "name": "Katrin Sommerfeld"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Mit Einverständnis der Beteiligten durften wir bei einer Sitzung dabei sein. Herr Hoffmann, Rentner, wohnt im Erdgeschoss. Über ihm lebt seit einem Jahr Familie Lindner mit zwei Kindern.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ich habe nichts gegen Kinder. Aber jeden Abend wird da oben bis halb zehn Klavier geübt, und am Wochenende fängt das um acht Uhr morgens an. Ich arbeite nebenbei als Pförtner, zwei Nächte in der Woche, und wenn ich dann tagsüber schlafen will, ist an Schlaf nicht zu denken.",
+          "name": "Herr Hoffmann"
+        },
+        {
+          "voice": "frau3",
+          "text": "Das wussten wir gar nicht. Wir haben nur die Zettel gefunden, auf denen stand, wir sollten gefälligst Rücksicht nehmen. Ich fand das ehrlich gesagt ziemlich unverschämt. Unsere Tochter übt eine Stunde am Tag, das ist doch normal.",
+          "name": "Frau Lindner"
+        },
+        {
+          "voice": "frau2",
+          "text": "Darf ich kurz zusammenfassen? Herr Hoffmann, für Sie geht es vor allem um die Tage nach Ihren Nachtschichten. Frau Lindner, Ihnen ist wichtig, dass Ihre Tochter überhaupt üben kann. Könnte es eine Lösung geben, die beides berücksichtigt?",
+          "name": "Katrin Sommerfeld"
+        },
+        {
+          "voice": "mann3",
+          "text": "Wenn ich vorher wüsste, wann geübt wird, wäre mir schon viel geholfen. Dann könnte ich Ohrstöpsel nehmen oder bei meiner Schwester schlafen.",
+          "name": "Herr Hoffmann"
+        },
+        {
+          "voice": "frau3",
+          "text": "Wir könnten Ihnen jeden Sonntag einen Plan für die Woche in den Briefkasten werfen. Und an den Tagen nach Ihren Nachtschichten übt sie erst ab vierzehn Uhr.",
+          "name": "Frau Lindner"
+        },
+        {
+          "voice": "mann3",
+          "text": "Das wäre fair. Und wenn es doch einmal zu laut wird, klingle ich lieber bei Ihnen, statt einen Zettel zu schreiben.",
+          "name": "Herr Hoffmann"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Am Ende unterschreiben beide eine schriftliche Vereinbarung, zunächst für drei Monate. Laut Katrin Sommerfeld enden etwa drei Viertel aller Mediationen mit einer solchen Einigung.",
+          "name": "Reporter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-13-q1",
+      "kind": "audio",
+      "title": "Dictée q1 · Diktat: Arbeit, Bildung und Gesundheit",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Ergebnisse der Studie lassen sich nicht ohne Weiteres auf alle Branchen übertragen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-13-q2",
+      "kind": "audio",
+      "title": "Dictée q2 · Diktat: Arbeit, Bildung und Gesundheit",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Hätte meine Mutter damals nachgegeben, wäre ich heute keine Dolmetscherin."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-13-q3",
+      "kind": "audio",
+      "title": "Dictée q3 · Diktat: Arbeit, Bildung und Gesundheit",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Wer länger als zwanzig Minuten wach liegt, sollte lieber aufstehen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-13-q4",
+      "kind": "audio",
+      "title": "Dictée q4 · Diktat: Arbeit, Bildung und Gesundheit",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Die Lernberichte sind zwar aufwendig, aber deutlich aussagekräftiger als Noten."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-13-q5",
+      "kind": "audio",
+      "title": "Dictée q5 · Diktat: Arbeit, Bildung und Gesundheit",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Viele Beschäftigte reduzieren ihre Arbeitszeit, weil sie die Belastung nicht mehr aushalten."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-13-q6",
+      "kind": "audio",
+      "title": "Dictée q6 · Diktat: Arbeit, Bildung und Gesundheit",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Das blaue Licht der Bildschirme dürfte eine geringere Rolle spielen als vermutet."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-14-q1",
+      "kind": "audio",
+      "title": "Dictée q1 · Diktat: Gesellschaft, Umwelt und Medien",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Der Bürgermeister sagte, man prüfe derzeit, ob die Wassertemperatur gesenkt werden könne."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-14-q2",
+      "kind": "audio",
+      "title": "Dictée q2 · Diktat: Gesellschaft, Umwelt und Medien",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Angesichts steigender Energiepreise hat das Dorf eine Genossenschaft gegründet."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-14-q3",
+      "kind": "audio",
+      "title": "Dictée q3 · Diktat: Gesellschaft, Umwelt und Medien",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Man hätte die Anwohner viel früher in die Planung einbeziehen müssen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-14-q4",
+      "kind": "audio",
+      "title": "Dictée q4 · Diktat: Gesellschaft, Umwelt und Medien",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Je mehr Menschen sich beteiligen, desto aussagekräftiger werden die gesammelten Daten."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-14-q5",
+      "kind": "audio",
+      "title": "Dictée q5 · Diktat: Gesellschaft, Umwelt und Medien",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Seriöse Redaktionen korrigieren ihre Fehler öffentlich und nennen ihre Quellen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-x-ecout-14-q6",
+      "kind": "audio",
+      "title": "Dictée q6 · Diktat: Gesellschaft, Umwelt und Medien",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Der Stadtrat ist an die Empfehlungen nicht gebunden, muss aber öffentlich Stellung nehmen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ]
+}

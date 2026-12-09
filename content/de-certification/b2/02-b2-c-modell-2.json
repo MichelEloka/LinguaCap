@@ -1,0 +1,2572 @@
+{
+  "id": "b2-c-modell-2",
+  "title": "Modell 2 · Wissen, Umwelt und Lebensstil",
+  "objective": "Modèle 2 (consommation, climat, sciences, culture, mobilité) : s’entraîner aux quatre épreuves d’une certification de niveau B2 (Lesen, Hören, Schreiben, Sprechen), avec durées, barème et seuil indicatifs. Préparer une certification (format de type Goethe-Zertifikat, telc, ÖSD). LinguaCap n’est affilié à aucun organisme certificateur.",
+  "prerequisites": [],
+  "audioProfile": "b2-suite",
+  "sources": [
+    "Épreuves originales LinguaCap, au format public des certifications (aucun sujet officiel repris)."
+  ],
+  "layer": "content/exercices/source/b2/certification-2.mjs",
+  "practice": {
+    "skill": "certification",
+    "model": 2,
+    "passPercent": 60,
+    "sections": [
+      {
+        "section": "lesen",
+        "label": "Lesen · Compréhension écrite",
+        "minutes": 65,
+        "maxPoints": 30,
+        "passPercent": 60,
+        "strategies": "Zeitplan: Teil 1 etwa 18 Minuten, Teil 2 und 3 je 12, Teil 4 etwa 13 und Teil 5 etwa 10 Minuten. Behalten Sie die Uhr im Blick. [fr?] Répartition : partie 1 environ 18 minutes, parties 2 et 3 12 chacune, partie 4 environ 13, partie 5 environ 10.\nÜberfliegen Sie jeden Text zuerst: Thema, Textsorte, Aufbau. Lesen Sie danach die Aufgaben und dann gezielt die passenden Stellen. [fr?] Survolez d’abord chaque texte (sujet, genre, plan), puis lisez les questions et les passages utiles.\nFalsche Antworten enthalten oft Wörter aus dem Text, sagen aber etwas anderes. Prüfen Sie den Sinn, nicht die Wörter. [fr?] Les mauvaises réponses reprennent souvent des mots du texte avec un autre sens : vérifiez le sens.\nTeil 3: Lesen Sie den Satz vor und nach der Lücke. Pronomen wie „dies“, „diese“ oder „dabei“ zeigen, was davor stehen muss. [fr?] Partie 3 : lisez la phrase avant et après le trou ; les pronoms et renvois indiquent ce qui précède.\nTeil 4: Fassen Sie jeden Beitrag in einem Satz zusammen, bevor Sie die Aussagen lesen. [fr?] Partie 4 : résumez chaque commentaire en une phrase avant de lire les propositions.\nTeil 5: Achten Sie auf Bedingungen und Ausnahmen: „nur“, „höchstens“, „sofern“, „es sei denn“. [fr?] Partie 5 : repérez conditions et exceptions."
+      },
+      {
+        "section": "hoeren",
+        "label": "Hören · Compréhension orale",
+        "minutes": 40,
+        "maxPoints": 30,
+        "passPercent": 60,
+        "strategies": "Nutzen Sie die Lesezeit: Unterstreichen Sie in Gedanken, wonach gefragt wird (Wer? Warum? Was ändert sich?). [fr?] Profitez du temps de lecture pour repérer ce qui est demandé.\nIn der Prüfung hören Sie Teil 1 zweimal, die Teile 2, 3 und 4 nur einmal. Spielen Sie diese Teile hier auch nur einmal ab. [fr?] À l’examen, la partie 1 passe deux fois, les parties 2, 3 et 4 une seule fois : faites de même ici.\nBei Durchsagen und Nachrichten zählen Details: Uhrzeiten, Orte, Ausnahmen. Oft wird eine erste Information später korrigiert. [fr?] Dans les annonces, les détails comptent ; une information est souvent corrigée ensuite.\nTeil 3: Merken Sie sich die Stimmen und Positionen der Personen gleich am Anfang. [fr?] Partie 3 : mémorisez dès le début les voix et les positions des intervenants.\nTeil 4: Vorträge haben einen klaren Aufbau („erstens“, „ein zweiter Trick“, „mein letzter Rat“). Folgen Sie diesen Signalen. [fr?] Partie 4 : suivez les marqueurs de structure de l’exposé."
+      },
+      {
+        "section": "schreiben",
+        "label": "Schreiben · Production écrite",
+        "minutes": 75,
+        "maxPoints": 100,
+        "passPercent": 60,
+        "strategies": "Teil 1 braucht etwa 50 Minuten, Teil 2 etwa 25. Sammeln Sie zuerst Ideen und ordnen Sie sie, bevor Sie schreiben. [fr?] Partie 1 : environ 50 minutes, partie 2 : environ 25. Rassemblez et ordonnez vos idées avant d’écrire.\nEin Absatz pro Gedanke: Leitsatz, Begründung, Beispiel. Verbinden Sie die Absätze mit Konnektoren („außerdem“, „hinzu kommt“, „dennoch“). [fr?] Un paragraphe par idée : idée principale, justification, exemple, reliés par des connecteurs.\nZeigen Sie, dass Sie die Gegenseite kennen: „Zwar …, aber …“, „Man könnte einwenden, dass …“. [fr?] Montrez que vous connaissez l’avis contraire.\nTeil 2: Nennen Sie im ersten Satz den Anlass. Formulieren Sie Probleme sachlich und Bitten höflich („Ich wäre Ihnen dankbar, wenn …“). [fr?] Partie 2 : annoncez l’objet dès la première phrase ; restez factuel et poli.\nLesen Sie zum Schluss gezielt: Verbstellung, Endungen, Kommas vor Nebensätzen. [fr?] Relisez à la fin : place du verbe, terminaisons, virgules."
+      },
+      {
+        "section": "sprechen",
+        "label": "Sprechen · Production orale",
+        "minutes": 15,
+        "maxPoints": 100,
+        "passPercent": 60,
+        "strategies": "Nutzen Sie die Vorbereitungszeit für Stichwörter zu jedem Punkt und für zwei oder drei Beispiele aus Ihrem Alltag. [fr?] Utilisez la préparation pour des mots-clés et deux ou trois exemples personnels.\nTeil 1: Sprechen Sie frei und gegliedert. Wenn Ihnen ein Wort fehlt, umschreiben Sie es: „Das ist so etwas wie …“. [fr?] Partie 1 : parlez librement et de façon structurée ; contournez un mot manquant par une périphrase.\nTeil 2: Eine Diskussion ist kein zweiter Vortrag. Greifen Sie das Gesagte auf: „Du hast gesagt, dass …, aber …“. [fr?] Partie 2 : une discussion n’est pas un second exposé ; reprenez ce que l’autre a dit.\nNützliche Wendungen: „Da ist etwas dran, allerdings …“, „Das überzeugt mich nicht ganz.“, „Könnten wir uns darauf einigen, dass …?“. [fr?] Formules pour concéder, contester et chercher un accord.\nHier hören Sie die andere Person und nehmen Ihre Antworten auf. Hören Sie zuerst ganz zu und sprechen Sie dann frei. [fr?] Ici, vous écoutez l’autre personne et enregistrez vos réponses : écoutez d’abord en entier, puis parlez librement."
+      }
+    ]
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b2-c2-lesen-1",
+      "kind": "exercise",
+      "title": "Teil 1 · Ein Forum: weniger besitzen, besser leben?",
+      "estimatedMinutes": 18,
+      "lesson": {
+        "title": "Teil 1 · Ein Forum: weniger besitzen, besser leben?",
+        "description": "Lesen Sie die vier Beiträge in einem Forum zum Thema „Weniger ist mehr? Erfahrungen mit dem Minimalismus“. Zu welcher Person passen die Aussagen 1 bis 9? Eine Person kann mehrmals die Lösung sein. [fr?] Lisez les quatre contributions d’un forum : « Moins, c’est mieux ? Expériences du minimalisme ». À quelle personne correspondent les affirmations 1 à 9 ? Une personne peut être la réponse plusieurs fois.\nZeit: etwa 18 Minuten. [fr?] Temps : environ 18 minutes.\n\nBIRTE, 36, PROJEKTMANAGERIN\nVor zwei Jahren bin ich umgezogen und musste jedes Ding in die Hand nehmen. Dabei habe ich gemerkt, wie viel ich besaß, das ich nie benutzte: drei Mixer, Kleider mit Preisschild, Kisten voller Kabel. Ich habe rund zwei Drittel verschenkt oder verkauft. Seitdem kaufe ich nach einer einfachen Regel: Wenn ich etwas haben will, warte ich dreißig Tage. Meistens ist der Wunsch dann verschwunden. Das Überraschende war für mich nicht das gesparte Geld, sondern die gewonnene Zeit. Ich muss weniger aufräumen, weniger putzen und weniger suchen.\n\nKEMAL, 52, SCHREINER\nIch kann mit dem Trend wenig anfangen. Mir kommt es so vor, als würden vor allem Leute, die sich alles leisten können, plötzlich den Verzicht entdecken und darüber Ratgeber verkaufen. Wer wenig Geld hat, ist nicht freiwillig minimalistisch. Trotzdem stimme ich in einem Punkt zu: Wir kaufen zu viel Billiges, das schnell kaputtgeht. Ich baue Möbel, die fünfzig Jahre halten. Lieber ein guter Tisch als drei schlechte. Das ist für mich kein Lebensstil, sondern gesunder Menschenverstand.\n\nLOTTE, 27, STUDENTIN\nIch wohne mit zwei anderen in einer kleinen Wohngemeinschaft, und Platz ist bei uns sowieso knapp. Viele Dinge teilen wir: Staubsauger, Bohrmaschine, sogar Bücher. Für alles andere gibt es in unserem Viertel einen Leihladen, in dem man Werkzeug, Zelte oder Spiele für ein paar Tage ausleihen kann. Was mich am Minimalismus stört, ist der Perfektionismus mancher Leute, die stolz erzählen, dass sie nur hundert Gegenstände besitzen. Es geht doch nicht ums Zählen, sondern darum, bewusster zu konsumieren.\n\nRUBEN, 44, VATER VON DREI KINDERN\nMit drei Kindern ist Minimalismus eine schöne Idee, mehr nicht. Kinder wachsen, sie brauchen jedes Jahr neue Schuhe, Jacken und Fahrräder. Was ich aber gelernt habe: Fast alles davon kaufen wir inzwischen gebraucht, auf Flohmärkten oder über Kleinanzeigen. Das spart viel Geld, und die Kinder merken keinen Unterschied. Außerdem haben wir mit den Großeltern vereinbart, dass sie zu Geburtstagen keine Spielsachen mehr schenken, sondern gemeinsame Ausflüge. Daran erinnern sich die Kinder viel länger.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer hat durch das Aussortieren vor allem Zeit gewonnen? [fr?] Qui a surtout gagné du temps en se débarrassant d’objets ?",
+          "explanation": "Birte: „Das Überraschende war für mich nicht das gesparte Geld, sondern die gewonnene Zeit.“ [fr?] Pour Birte, le vrai gain est le temps, pas l’argent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Birte",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Kemal",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Lotte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ruben",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer meint, dass vor allem Wohlhabende mit dem Verzicht Geschäfte machen? [fr?] Qui pense que ce sont surtout les gens aisés qui font commerce du renoncement ?",
+          "explanation": "Kemal: Leute, „die sich alles leisten können“, entdecken den Verzicht und wollen „darüber Ratgeber verkaufen“. [fr?] Kemal critique les gens aisés qui vendent des guides sur le renoncement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Birte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kemal",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Lotte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ruben",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wer leiht sich Dinge, die nur selten gebraucht werden? [fr?] Qui emprunte les objets dont on ne se sert que rarement ?",
+          "explanation": "Lotte nutzt einen Leihladen, „in dem man Werkzeug, Zelte oder Spiele für ein paar Tage ausleihen kann“. [fr?] Lotte emprunte outils et tentes dans une boutique de prêt.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Birte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kemal",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Lotte",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Ruben",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer kauft für die Familie überwiegend gebrauchte Sachen? [fr?] Qui achète surtout d’occasion pour sa famille ?",
+          "explanation": "Ruben: „Fast alles davon kaufen wir inzwischen gebraucht, auf Flohmärkten oder über Kleinanzeigen.“ [fr?] Ruben achète presque tout d’occasion pour ses enfants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Birte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kemal",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Lotte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ruben",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer hält langlebige Produkte für wichtiger als einen bestimmten Lebensstil? [fr?] Qui juge les produits durables plus importants qu’un style de vie ?",
+          "explanation": "Kemal: „Lieber ein guter Tisch als drei schlechte. Das ist für mich kein Lebensstil, sondern gesunder Menschenverstand.“ [fr?] Pour Kemal, acheter durable relève du bon sens, pas d’une mode.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Birte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kemal",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Lotte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ruben",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wer hat vereinbart, dass statt Spielzeug Erlebnisse geschenkt werden? [fr?] Qui a convenu d’offrir des sorties plutôt que des jouets ?",
+          "explanation": "Ruben: Die Großeltern schenken „keine Spielsachen mehr …, sondern gemeinsame Ausflüge“. [fr?] Les grands-parents offrent des sorties au lieu de jouets.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Birte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kemal",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Lotte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ruben",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Wer schiebt Kaufentscheidungen bewusst hinaus? [fr?] Qui retarde volontairement ses décisions d’achat ?",
+          "explanation": "Birte: „Wenn ich etwas haben will, warte ich dreißig Tage.“ [fr?] Birte attend trente jours avant d’acheter.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Birte",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Kemal",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Lotte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ruben",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Wer stört sich daran, dass manche ihren Besitz genau zählen? [fr?] Qui est agacé que certains comptent précisément leurs possessions ?",
+          "explanation": "Lotte kritisiert Leute, „die stolz erzählen, dass sie nur hundert Gegenstände besitzen“. Es gehe „nicht ums Zählen“. [fr?] Lotte rejette le perfectionnisme de ceux qui comptent leurs objets.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Birte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kemal",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Lotte",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Ruben",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Wer hält den Minimalismus in der eigenen Lebenslage kaum für umsetzbar? [fr?] Qui juge le minimalisme difficile à appliquer dans sa propre situation ?",
+          "explanation": "Ruben: „Mit drei Kindern ist Minimalismus eine schöne Idee, mehr nicht.“ Kemal lehnt den Trend ab, spricht aber nicht von seiner eigenen Lage. [fr?] Avec trois enfants, Ruben trouve le minimalisme irréaliste.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Birte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kemal",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Lotte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ruben",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wirtschaft"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 1,
+        "maxPoints": 9
+      }
+    },
+    {
+      "id": "b2-c2-lesen-2",
+      "kind": "exercise",
+      "title": "Teil 2 · Ein Zeitungsartikel: Stadtbäume unter Stress",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Teil 2 · Ein Zeitungsartikel: Stadtbäume unter Stress",
+        "description": "Lesen Sie den Artikel. Wählen Sie bei jeder Aufgabe die richtige Antwort: a, b oder c. [fr?] Lisez l’article. Pour chaque question, choisissez la bonne réponse : a, b ou c.\nZeit: etwa 12 Minuten. [fr?] Temps : environ 12 minutes.\n\nGRÜNE RIESEN UNTER STRESS\n\nWer an einem heißen Sommertag durch die Innenstadt geht, sucht instinktiv den Schatten. Bäume sind die wirksamsten Klimaanlagen der Städte: Eine große Linde kühlt ihre Umgebung durch Verdunstung um mehrere Grad. Doch ausgerechnet die Bäume leiden besonders unter dem Klimawandel. In vielen deutschen Städten mussten nach den Dürresommern der vergangenen Jahre Tausende Straßenbäume gefällt werden.\n\n„Ein Stadtbaum hat es ohnehin schwer“, erklärt die Landschaftsarchitektin Hanna Köster. „Seine Wurzeln haben wenig Platz, der Boden ist verdichtet, und im Winter kommt Streusalz dazu.“ Hitze und lange Trockenperioden geben vielen Bäumen dann den Rest. Besonders betroffen sind Arten, die man früher gern gepflanzt hat, etwa manche Ahornarten.\n\nDie Städte reagieren auf verschiedene Weise. Zum einen setzen sie auf sogenannte Zukunftsbäume: Arten aus Südosteuropa oder Nordamerika, die mit Hitze und Trockenheit besser zurechtkommen. Ganz unumstritten ist das nicht. Naturschützer weisen darauf hin, dass heimische Insekten mit fremden Arten oft wenig anfangen können. Köster plädiert deshalb für eine Mischung: „Wir sollten nicht alles auf eine Karte setzen. Wenn eine Art von einem neuen Schädling befallen wird, fällt sonst eine ganze Straße auf einmal aus.“\n\nZum anderen geht es um das Wasser. Bisher wurde Regenwasser in den meisten Städten so schnell wie möglich in die Kanalisation geleitet. Neue Konzepte folgen dem Prinzip der „Schwammstadt“: Unter Straßen und Plätzen werden Speicher angelegt, die Regen aufnehmen und nach und nach an die Bäume abgeben. Das ist aufwendig, beim Neubau einer Straße aber nur wenig teurer als die herkömmliche Bauweise.\n\nUnd schließlich sind auch die Bürgerinnen und Bürger gefragt. Mehrere Städte haben Gießpatenschaften eingeführt: Anwohner übernehmen die Verantwortung für einen Baum vor ihrer Haustür und gießen ihn in trockenen Wochen. Auf einer Karte im Internet sieht man, welcher Baum wann zuletzt Wasser bekommen hat. „Natürlich ersetzt das nicht die Arbeit der Gartenämter“, sagt Köster. „Aber ein junger Baum braucht in einem heißen Sommer bis zu hundert Liter pro Woche. Da hilft jede Kanne.“\n\nOb all das reicht, ist offen. Ein Baum, der heute gepflanzt wird, braucht zwanzig bis dreißig Jahre, bis er richtig Schatten spendet. „Die Bäume, die wir jetzt setzen, müssen das Klima von übermorgen aushalten“, sagt Köster. „Das ist, als würde man heute Kleidung für eine Reise kaufen, deren Ziel man noch nicht genau kennt.“",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was erfährt man im ersten Abschnitt über Stadtbäume? [fr?] Qu’apprend-on sur les arbres urbains dans le premier paragraphe ?",
+          "explanation": "„Doch ausgerechnet die Bäume leiden besonders unter dem Klimawandel.“ Sie gelten im Gegenteil als „die wirksamsten Klimaanlagen“. [fr?] Ce sont justement eux qui souffrent le plus du changement climatique.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie kühlen die Stadt weniger als moderne Klimaanlagen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie wurden in den letzten Jahren kaum noch gepflanzt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Gerade sie leiden stark unter dem veränderten Klima.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Warum haben es Bäume in der Stadt besonders schwer? [fr?] Pourquoi les arbres ont-ils la vie dure en ville ?",
+          "explanation": "Köster: „Seine Wurzeln haben wenig Platz, der Boden ist verdichtet.“ Von Gießen im Winter oder von Gebäuden ist nicht die Rede. [fr?] Racines à l’étroit, sol tassé et sel en hiver.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ihre Wurzeln haben in hartem Boden wenig Raum.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie werden im Winter zu wenig gegossen und gepflegt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie stehen meistens viel zu nah an hohen Gebäuden.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was rät Frau Köster bei der Auswahl neuer Bäume? [fr?] Que conseille Mme Köster pour choisir les nouveaux arbres ?",
+          "explanation": "„Wir sollten nicht alles auf eine Karte setzen“: Sie plädiert „für eine Mischung“, damit ein Schädling nicht eine ganze Straße zerstört. [fr?] Elle recommande de mélanger les espèces.",
+          "options": [
+            {
+              "id": "a",
+              "label": "nur noch Arten aus Südosteuropa zu pflanzen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "verschiedene Baumarten zu kombinieren",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "ausschließlich bei heimischen Arten zu bleiben",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was ist das Ziel der „Schwammstadt“? [fr?] Quel est le but de la « ville éponge » ?",
+          "explanation": "Unter Straßen entstehen Speicher, „die Regen aufnehmen und nach und nach an die Bäume abgeben“. Die schnelle Ableitung war das alte Prinzip. [fr?] Stocker la pluie pour la restituer aux arbres, au lieu de l’évacuer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Regenwasser schneller in die Kanalisation zu leiten",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "beim Bau neuer Straßen deutlich Kosten zu sparen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Regen zu speichern und an die Bäume abzugeben",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was gilt für die Gießpatenschaften? [fr?] Qu’en est-il des parrainages d’arrosage ?",
+          "explanation": "Anwohner übernehmen „die Verantwortung für einen Baum vor ihrer Haustür“. Köster betont: Das „ersetzt … nicht die Arbeit der Gartenämter“. [fr?] Les riverains arrosent l’arbre devant chez eux, sans remplacer les services municipaux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie ersetzen die Arbeit der städtischen Gartenämter.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anwohner kümmern sich um einen Baum in ihrer Nähe.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Nur junge Bäume dürfen von Anwohnern gegossen werden.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was meint Frau Köster mit dem Vergleich am Ende? [fr?] Que veut dire Mme Köster avec sa comparaison finale ?",
+          "explanation": "Ein Baum muss „das Klima von übermorgen aushalten“, so wie Kleidung für eine Reise, „deren Ziel man noch nicht genau kennt“. [fr?] On plante aujourd’hui pour un climat futur incertain.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man muss heute für ein Klima planen, das man nicht genau kennt.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Man sollte Bäume erst pflanzen, wenn das Klima wieder stabil ist.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man kann Bäume wie Kleidung jederzeit und einfach ersetzen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 2,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "b2-c2-lesen-3",
+      "kind": "exercise",
+      "title": "Teil 3 · Ein Text mit Lücken: Lernen im Schlaf",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Teil 3 · Ein Text mit Lücken: Lernen im Schlaf",
+        "description": "Lesen Sie den Text. In sechs Lücken fehlt ein Satz. Wählen Sie für jede Lücke den passenden Satz. Drei Sätze passen nirgends. [fr?] Lisez le texte. Il manque une phrase dans six trous. Choisissez pour chaque trou la phrase qui convient. Trois phrases ne vont nulle part.\nZeit: etwa 12 Minuten. [fr?] Temps : environ 12 minutes.\n\nWARUM WIR IM SCHLAF LERNEN\n\nLange galt der Schlaf als eine Art Pause, in der Körper und Gehirn einfach abschalten. Heute weiß man, dass eher das Gegenteil der Fall ist. (1) … Besonders das Gedächtnis profitiert von dieser nächtlichen Arbeit.\n\nWas wir tagsüber Neues aufnehmen, wird zunächst nur vorläufig gespeichert, in einer Region des Gehirns, die man sich wie einen Zwischenspeicher vorstellen kann. Im Tiefschlaf werden diese Inhalte noch einmal abgespielt und in andere Bereiche übertragen, wo sie dauerhaft bleiben. (2) … Wer nach dem Lernen gut schläft, kann sich am nächsten Tag deutlich besser erinnern als jemand, der wach geblieben ist.\n\nDabei wird nicht alles gleich behandelt. Das Gehirn scheint auszuwählen, was wichtig ist. (3) … Auch Informationen, von denen wir wissen, dass wir sie später brauchen, etwa für eine Prüfung, werden offenbar bevorzugt gefestigt.\n\nFür Schülerinnen, Schüler und Studierende hat das praktische Folgen. Die Nacht vor einer Prüfung durchzulernen, ist eine schlechte Strategie. (4) … Sinnvoller ist es, den Stoff über mehrere Tage zu verteilen und das Gelernte jeweils eine Nacht „setzen“ zu lassen.\n\nAuch ein kurzer Mittagsschlaf kann helfen. (5) … Wer allerdings länger als eine halbe Stunde schläft, wacht oft benommen auf und braucht eine Weile, bis er wieder konzentriert ist.\n\nBleibt die Frage, ob man im Schlaf auch ganz Neues lernen kann, etwa Vokabeln über Kopfhörer. (6) … Der Schlaf kann also festigen, was wir tagsüber gelernt haben, aber er ersetzt das Lernen nicht.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Lücke 1: Welcher Satz passt? [fr?] Trou 1 : quelle phrase convient ?",
+          "explanation": "Der Satz erklärt „das Gegenteil“ einer Pause: Das Gehirn ist aktiv. Darauf verweist danach „dieser nächtlichen Arbeit“. [fr?] La phrase explique « le contraire » d’une pause, que reprend « ce travail nocturne ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Im Traum lassen sich auf diese Weise sogar ganze Sprachen in wenigen Wochen lernen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Während wir schlafen, ist das Gehirn in bestimmten Phasen sogar besonders aktiv.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Wer zu wenig schläft, vergisst einen Teil dessen, was er gerade erst gelernt hat.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ältere Menschen brauchen nach diesen Erkenntnissen dagegen gar keinen Mittagsschlaf mehr.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Lücke 2: Welcher Satz passt? [fr?] Trou 2 : quelle phrase convient ?",
+          "explanation": "„In diesem Zusammenhang“ bezieht sich auf die Übertragung der Inhalte in dauerhafte Bereiche, also auf die Festigung der Erinnerungen. [fr?] « dans ce contexte » renvoie au transfert des souvenirs décrit juste avant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Fachleute sprechen in diesem Zusammenhang von der Festigung der Erinnerungen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Antwort der Forschung ist ernüchternd: wenn überhaupt, dann nur sehr begrenzt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Deshalb sollte man in der Nacht vor einer wichtigen Prüfung möglichst gar nicht schlafen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Schon zwanzig Minuten reichen, um neu Gelerntes besser abzuspeichern.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Lücke 3: Welcher Satz passt? [fr?] Trou 3 : quelle phrase convient ?",
+          "explanation": "Der Satz nennt ein erstes Kriterium der Auswahl (Gefühle). Der folgende Satz ergänzt mit „Auch“ ein zweites (spätere Nutzung). [fr?] Premier critère de tri (les émotions), complété ensuite par « Auch ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wer zu wenig schläft, vergisst einen Teil dessen, was er gerade erst gelernt hat.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ältere Menschen brauchen nach diesen Erkenntnissen dagegen gar keinen Mittagsschlaf mehr.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Was uns emotional berührt hat, wird zum Beispiel eher behalten als Nebensächliches.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Während wir schlafen, ist das Gehirn in bestimmten Phasen sogar besonders aktiv.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Lücke 4: Welcher Satz passt? [fr?] Trou 4 : quelle phrase convient ?",
+          "explanation": "Der Satz begründet, warum Durchlernen eine „schlechte Strategie“ ist. Der Satz „gar nicht schlafen“ widerspricht dem ganzen Text. [fr?] La phrase justifie pourquoi réviser toute la nuit est une mauvaise stratégie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Deshalb sollte man in der Nacht vor einer wichtigen Prüfung möglichst gar nicht schlafen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Schon zwanzig Minuten reichen, um neu Gelerntes besser abzuspeichern.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Fachleute sprechen in diesem Zusammenhang von der Festigung der Erinnerungen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Wer zu wenig schläft, vergisst einen Teil dessen, was er gerade erst gelernt hat.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Lücke 5: Welcher Satz passt? [fr?] Trou 5 : quelle phrase convient ?",
+          "explanation": "„Schon zwanzig Minuten“ konkretisiert den kurzen Mittagsschlaf. Danach folgt der Gegensatz: „länger als eine halbe Stunde“. [fr?] Vingt minutes suffisent ; la suite oppose une sieste trop longue.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Was uns emotional berührt hat, wird zum Beispiel eher behalten als Nebensächliches.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Schon zwanzig Minuten reichen, um neu Gelerntes besser abzuspeichern.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ältere Menschen brauchen nach diesen Erkenntnissen dagegen gar keinen Mittagsschlaf mehr.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Die Antwort der Forschung ist ernüchternd: wenn überhaupt, dann nur sehr begrenzt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Lücke 6: Welcher Satz passt? [fr?] Trou 6 : quelle phrase convient ?",
+          "explanation": "Der Satz beantwortet die Frage nach dem Lernen im Schlaf. Daraus folgt der Schluss: Schlaf „ersetzt das Lernen nicht“. Ganze Sprachen im Traum widersprechen dem. [fr?] Réponse à la question posée : apprendre en dormant ne marche guère.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Im Traum lassen sich auf diese Weise sogar ganze Sprachen in wenigen Wochen lernen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Während wir schlafen, ist das Gehirn in bestimmten Phasen sogar besonders aktiv.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Antwort der Forschung ist ernüchternd: wenn überhaupt, dann nur sehr begrenzt.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Deshalb sollte man in der Nacht vor einer wichtigen Prüfung möglichst gar nicht schlafen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wissenschaft"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 3,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "b2-c2-lesen-4",
+      "kind": "exercise",
+      "title": "Teil 4 · Leserbeiträge: freier Eintritt ins Museum?",
+      "estimatedMinutes": 13,
+      "lesson": {
+        "title": "Teil 4 · Leserbeiträge: freier Eintritt ins Museum?",
+        "description": "Eine Stadtzeitung hat gefragt: „Sollen alle städtischen Museen künftig keinen Eintritt mehr verlangen?“ Lesen Sie die sechs Beiträge. Welche Aussage passt jeweils zum Beitrag? [fr?] Un journal local a demandé : « Tous les musées municipaux doivent-ils devenir gratuits ? » Lisez les six commentaires. Quelle phrase résume chacun d’eux ?\nZeit: etwa 13 Minuten. [fr?] Temps : environ 13 minutes.\n\nKONSTANZE, MUSEUMSPÄDAGOGIN\nIch erlebe es jeden ersten Sonntag im Monat, wenn bei uns der Eintritt frei ist: Dann kommen doppelt so viele Besucher, und es sind andere Menschen. Familien mit vielen Kindern, Jugendliche in Gruppen, ältere Leute aus dem Viertel. Viele von ihnen waren noch nie in einem Museum. Zwölf Euro pro Person sind für eine Familie eben viel Geld. Freier Eintritt ist für mich deshalb vor allem eine Frage der Teilhabe.\n\nHEIKO, UNTERNEHMER\nDie Idee klingt sympathisch, aber jemand muss die Rechnung bezahlen. Fallen die Eintrittsgelder weg, fehlt den Museen Geld, und am Ende springen die Steuerzahler ein. Wer wenig verdient, sollte selbstverständlich weniger oder gar nichts zahlen, dafür gibt es ja schon Sozialpässe. Aber warum sollte ein gut verdienender Manager kostenlos eine Ausstellung besuchen? Das ist nicht sozial, das ist das Gießkannenprinzip.\n\nAMELIE, STUDENTIN\nIch glaube nicht, dass der Preis das eigentliche Problem ist. Kinos sind auch nicht billig und trotzdem voll. Viele junge Leute denken einfach, Museen seien langweilig oder nichts für sie. Da hilft kein Gratiseintritt, sondern ein besseres Programm: lange Abende mit Musik, Führungen von jungen Leuten für junge Leute, Ausstellungen zu Themen, die uns wirklich betreffen.\n\nFRANZ, EHRENAMTLICHER MUSEUMSFÜHRER\nAn den kostenlosen Sonntagen schiebt man sich bei uns durch die Säle wie im Kaufhaus beim Schlussverkauf. Vor den bekanntesten Bildern stehen die Leute in drei Reihen, Kinder rennen herum, und wer ein Bild in Ruhe betrachten möchte, hat keine Chance. Wenn das an jedem Tag so wäre, blieben ausgerechnet die Menschen weg, die sich wirklich für Kunst interessieren.\n\nDORIS, BIBLIOTHEKARIN\nNiemand käme auf die Idee, in einer öffentlichen Bibliothek Eintritt zu verlangen. Dort liest jeder kostenlos, so lange er will, und das gilt als selbstverständlicher Teil unserer Bildung. Warum sollte das bei Museen anders sein? Sie bewahren unser gemeinsames Erbe, das mit öffentlichem Geld gesammelt wurde. Es gehört allen, also sollte es auch allen offenstehen.\n\nOSKAR, 16, SCHÜLER\nIch zahle als Schüler nur drei Euro, und das finde ich völlig in Ordnung. Ehrlich gesagt glaube ich: Was gar nichts kostet, nimmt man nicht ernst. Wenn ich für etwas bezahlt habe, schaue ich es mir auch richtig an und laufe nicht nach zehn Minuten wieder hinaus. Ein kleiner Preis zeigt, dass etwas einen Wert hat.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Konstanze? [fr?] Quelle phrase résume le commentaire de Konstanze ?",
+          "explanation": "Konstanze: An freien Sonntagen kommen „andere Menschen“, viele „waren noch nie in einem Museum“. [fr?] La gratuité attire un public qui ne vient jamais d’habitude.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Freier Eintritt erreicht Menschen, die sonst nie ins Museum gehen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Kostenloser Eintritt würde die Säle überfüllen und den Besuch stören.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Museen sollten ihre Sammlungen künftig vor allem im Internet zeigen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Museen sollten wie Bibliotheken als öffentliche Bildungsorte gelten.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Heiko? [fr?] Quelle phrase résume le commentaire de Heiko ?",
+          "explanation": "Heiko: Wer wenig verdient, soll wenig oder nichts zahlen, aber nicht „ein gut verdienender Manager“. Er will gezielte Ermäßigungen statt „Gießkannenprinzip“. [fr?] Heiko préfère des réductions ciblées à une gratuité pour tous.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein kleiner Eintrittspreis sorgt dafür, dass der Besuch geschätzt wird.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ermäßigungen für Bedürftige sind gerechter als freier Eintritt für alle.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Nicht der Preis, sondern das Angebot hält viele vom Museum fern.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Eintritt sollten künftig nur noch Touristen aus dem Ausland zahlen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Amelie? [fr?] Quelle phrase résume le commentaire de Amelie ?",
+          "explanation": "Amelie: „Ich glaube nicht, dass der Preis das eigentliche Problem ist.“ Sie fordert „ein besseres Programm“. [fr?] Pour Amelie, c’est l’offre, pas le prix, qui retient les jeunes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Museen sollten wie Bibliotheken als öffentliche Bildungsorte gelten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Freier Eintritt erreicht Menschen, die sonst nie ins Museum gehen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nicht der Preis, sondern das Angebot hält viele vom Museum fern.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Museen sollten ihre Sammlungen künftig vor allem im Internet zeigen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Franz? [fr?] Quelle phrase résume le commentaire de Franz ?",
+          "explanation": "Franz beschreibt volle Säle an freien Sonntagen: Wer „in Ruhe betrachten möchte, hat keine Chance“. [fr?] Franz craint des salles bondées où l’on ne peut plus regarder les œuvres.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ermäßigungen für Bedürftige sind gerechter als freier Eintritt für alle.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Eintritt sollten künftig nur noch Touristen aus dem Ausland zahlen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein kleiner Eintrittspreis sorgt dafür, dass der Besuch geschätzt wird.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Kostenloser Eintritt würde die Säle überfüllen und den Besuch stören.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Doris? [fr?] Quelle phrase résume le commentaire de Doris ?",
+          "explanation": "Doris vergleicht Museen mit Bibliotheken, die als „selbstverständlicher Teil unserer Bildung“ kostenlos sind. [fr?] Doris compare les musées aux bibliothèques, gratuites et éducatives.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Museen sollten ihre Sammlungen künftig vor allem im Internet zeigen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Museen sollten wie Bibliotheken als öffentliche Bildungsorte gelten.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Kostenloser Eintritt würde die Säle überfüllen und den Besuch stören.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ermäßigungen für Bedürftige sind gerechter als freier Eintritt für alle.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Oskar? [fr?] Quelle phrase résume le commentaire de Oskar ?",
+          "explanation": "Oskar: „Was gar nichts kostet, nimmt man nicht ernst.“ Ein kleiner Preis „zeigt, dass etwas einen Wert hat“. [fr?] Pour Oskar, un petit prix donne de la valeur à la visite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein kleiner Eintrittspreis sorgt dafür, dass der Besuch geschätzt wird.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Eintritt sollten künftig nur noch Touristen aus dem Ausland zahlen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Freier Eintritt erreicht Menschen, die sonst nie ins Museum gehen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Nicht der Preis, sondern das Angebot hält viele vom Museum fern.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kultur"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 4,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "b2-c2-lesen-5",
+      "kind": "exercise",
+      "title": "Teil 5 · Nutzungsbedingungen: ein Lastenradverleih",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 5 · Nutzungsbedingungen: ein Lastenradverleih",
+        "description": "Sie möchten ein Lastenrad aus dem Verleih in Ihrem Stadtteil ausleihen. Lesen Sie die Nutzungsbedingungen und wählen Sie bei jeder Aufgabe die richtige Antwort. [fr?] Vous voulez emprunter un vélo cargo au service de prêt de votre quartier. Lisez les conditions d’utilisation et choisissez la bonne réponse à chaque question.\nZeit: etwa 10 Minuten. [fr?] Temps : environ 10 minutes.\n\nLASTENRÄDER IM QUARTIER · NUTZUNGSBEDINGUNGEN\n\n§ 1 Ausleihe. Die Lastenräder können von allen Personen ab 18 Jahren kostenlos ausgeliehen werden. Für die Buchung ist eine einmalige Registrierung im Internet nötig. Bei der ersten Abholung ist ein Ausweis vorzulegen.\n§ 2 Dauer. Ein Rad kann für höchstens drei Tage am Stück gebucht werden. Buchungen sind bis zu vier Wochen im Voraus möglich. Wer ein Rad weder abholt noch spätestens zwei Stunden vorher storniert, wird für einen Monat von weiteren Buchungen ausgeschlossen.\n§ 3 Nutzung. Die Räder dürfen mit höchstens 80 Kilogramm beladen werden. Kinder dürfen nur in Rädern mit Sitzbank und Gurten transportiert werden; diese sind in der Buchungsübersicht gekennzeichnet. Die Weitergabe an Dritte ist nicht gestattet.\n§ 4 Schäden. Schäden sind bei der Rückgabe zu melden. Für Schäden, die bei normalem Gebrauch entstehen, haften die Nutzenden nicht. Bei grober Fahrlässigkeit, etwa wenn das Rad nicht abgeschlossen abgestellt wird, ist eine Beteiligung an den Reparaturkosten von bis zu 150 Euro fällig.\n§ 5 Spenden. Der Verleih wird von Ehrenamtlichen betrieben und durch Spenden finanziert. Eine Spende ist willkommen, aber keine Voraussetzung für die Nutzung.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was passiert, wenn man ein gebuchtes Rad weder abholt noch rechtzeitig absagt? [fr?] Que se passe-t-il si l’on ne vient pas chercher un vélo réservé sans annuler à temps ?",
+          "explanation": "§ 2: Man „wird für einen Monat von weiteren Buchungen ausgeschlossen“. Die 150 Euro betreffen Schäden durch grobe Fahrlässigkeit. [fr?] Exclusion d’un mois ; les 150 euros concernent les dégâts par négligence.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man muss eine Gebühr von 150 Euro bezahlen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man kann das Rad einfach am nächsten Tag holen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man darf einen Monat lang nichts mehr buchen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Ein Vater möchte seine zwei Kinder mit dem Lastenrad zur Kita bringen. Was muss er beachten? [fr?] Un père veut emmener ses deux enfants à la crèche en vélo cargo. À quoi doit-il veiller ?",
+          "explanation": "§ 3: Kinder nur „in Rädern mit Sitzbank und Gurten“, die in der Übersicht gekennzeichnet sind. Drei Tage sind die Höchstdauer, nicht die Mindestdauer. [fr?] Il faut un vélo avec banquette et ceintures ; trois jours est un maximum.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er muss ein Rad mit Sitzbank und Gurten wählen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Kinder dürfen in den Lastenrädern nie mitfahren.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er muss das Rad für mindestens drei Tage buchen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wann muss man sich an den Kosten für einen Schaden beteiligen? [fr?] Quand doit-on participer aux frais d’un dégât ?",
+          "explanation": "§ 4: Nur bei „grober Fahrlässigkeit, etwa wenn das Rad nicht abgeschlossen abgestellt wird“. Normale Abnutzung ist frei, Spenden sind freiwillig. [fr?] Seulement en cas de négligence grave, par exemple vélo non attaché.",
+          "options": [
+            {
+              "id": "a",
+              "label": "bei jedem Schaden, der bei der Rückgabe auffällt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "wenn man das Rad nicht abgeschlossen abgestellt hat",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "nur dann, wenn man vorher nichts gespendet hat",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 5,
+        "maxPoints": 3
+      }
+    },
+    {
+      "id": "b2-c2-hoeren-1",
+      "kind": "exercise",
+      "title": "Teil 1 · Kurze Texte: Ansagen und Nachrichten",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 1 · Kurze Texte: Ansagen und Nachrichten",
+        "description": "Sie hören fünf kurze Texte. Zu jedem Text gibt es zwei Aufgaben. In der Prüfung hören Sie jeden Text zweimal. [fr?] Vous allez entendre cinq textes courts, chacun avec deux questions. À l’examen, chaque texte passe deux fois.\nZeit: etwa 10 Minuten. [fr?] Temps : environ 10 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: Termine beim Bürgeramt kann man auch telefonisch vereinbaren. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Termine werden „ausschließlich im Internet vergeben“, telefonisch ist das nicht möglich. [fr?] Rendez-vous uniquement en ligne.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1: Wofür braucht man keinen Termin? [fr?] Texte 1 : pour quoi n’a-t-on pas besoin de rendez-vous ?",
+          "explanation": "„Für die Abholung fertiger Ausweise brauchen Sie keinen Termin.“ Für alle Anträge dagegen schon. [fr?] Le retrait d’une pièce d’identité prête se fait sans rendez-vous.",
+          "options": [
+            {
+              "id": "a",
+              "label": "für die Abholung eines fertigen Ausweises",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "für die Anmeldung einer neuen Wohnung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "für die Beantragung eines Reisepasses",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 2: Morgen wird es bis zu 36 Grad heiß. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Der Wetterdienst warnt „vor starker Hitze mit bis zu sechsunddreißig Grad“. [fr?] Jusqu’à trente-six degrés sont annoncés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2: Was ändert sich morgen bei den Freibädern? [fr?] Texte 2 : qu’est-ce qui change demain pour les piscines en plein air ?",
+          "explanation": "Sie öffnen „ausnahmsweise schon um sieben Uhr“ und schließen „erst um einundzwanzig Uhr“. Gewitter sind nur am Abend möglich. [fr?] Horaires élargis à titre exceptionnel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie bleiben wegen der Gewitter geschlossen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Der Eintritt ist für ältere Menschen frei.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie haben länger geöffnet als sonst.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 3: Die Bibliothek legt das Buch zwei Wochen lang zurück. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Das Buch wird „zehn Tage“ zurückgelegt, nicht zwei Wochen. [fr?] Le livre est réservé dix jours.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text 3: Wo kann man das Buch ab nächster Woche abholen? [fr?] Texte 3 : où peut-on retirer le livre à partir de la semaine prochaine ?",
+          "explanation": "Die Zweigstelle ist wegen Renovierung geschlossen. Abholung dann „in der Zentralbibliothek am Marktplatz“, nicht im Rathaus. [fr?] À la bibliothèque centrale, l’annexe fermant pour travaux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "in der Zweigstelle Nord",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "in der Zentralbibliothek",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "im Rathaus am Marktplatz",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Text 4: Auch scheinbar ausgeschaltete Geräte können Strom verbrauchen. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Viele Geräte verbrauchen Strom, „wenn sie ausgeschaltet scheinen“, zum Beispiel im Bereitschaftsmodus. [fr?] Les appareils en veille consomment de l’électricité.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Text 4: Was wird zum Kühlschrank gesagt? [fr?] Texte 4 : que dit-on du réfrigérateur ?",
+          "explanation": "Ausschalten lohnt sich beim Kühlschrank nicht, aber: „Sieben Grad reichen völlig.“ Die hundert Euro betreffen Geräte im Bereitschaftsmodus. [fr?] Sept degrés suffisent ; les cent euros concernent la veille.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sieben Grad sind als Temperatur ausreichend.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Man sollte ihn über Nacht ausschalten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er kostet im Jahr etwa hundert Euro Strom.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Text 5: Am Donnerstag gibt es den ganzen Tag kein warmes Wasser. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Kein warmes Wasser nur „zwischen acht und vierzehn Uhr“. [fr?] Pas d’eau chaude seulement de huit à quatorze heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Text 5: Was kann Frau Lehmann tun, wenn sie am Donnerstag nicht zu Hause ist? [fr?] Texte 5 : que peut faire Mme Lehmann si elle est absente jeudi ?",
+          "explanation": "„Wenn Sie nicht da sind, können Sie mir Ihren Schlüssel am Mittwochabend vorbeibringen.“ [fr?] Elle peut confier sa clé au gardien mercredi soir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dem Techniker die Wohnungstür offen lassen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "den Termin einfach auf Freitag verschieben",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "dem Hausmeister ihren Schlüssel geben",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-c2-hoeren-1-text1",
+          "questionId": "q1",
+          "caption": "Text 1: Ansage des Bürgeramts",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c2-hoeren-1-text1",
+          "questionId": "q2",
+          "caption": "Text 1: Ansage des Bürgeramts",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c2-hoeren-1-text2",
+          "questionId": "q3",
+          "caption": "Text 2: Wetter im Radio",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c2-hoeren-1-text2",
+          "questionId": "q4",
+          "caption": "Text 2: Wetter im Radio",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c2-hoeren-1-text3",
+          "questionId": "q5",
+          "caption": "Text 3: Nachricht der Bibliothek",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c2-hoeren-1-text3",
+          "questionId": "q6",
+          "caption": "Text 3: Nachricht der Bibliothek",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c2-hoeren-1-text4",
+          "questionId": "q7",
+          "caption": "Text 4: Energiespartipp",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c2-hoeren-1-text4",
+          "questionId": "q8",
+          "caption": "Text 4: Energiespartipp",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c2-hoeren-1-text5",
+          "questionId": "q9",
+          "caption": "Text 5: Nachricht des Hausmeisters",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c2-hoeren-1-text5",
+          "questionId": "q10",
+          "caption": "Text 5: Nachricht des Hausmeisters",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 1,
+        "maxPoints": 10
+      }
+    },
+    {
+      "id": "b2-c2-hoeren-2",
+      "kind": "exercise",
+      "title": "Teil 2 · Ein Interview: Bienen auf dem Dach",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 2 · Ein Interview: Bienen auf dem Dach",
+        "description": "Sie hören ein Interview mit einer Imkerin, die ihre Bienen auf dem Dach eines Bürohauses hält. Wählen Sie bei jeder Aufgabe die richtige Antwort. [fr?] Vous entendez un entretien avec une apicultrice qui élève ses abeilles sur le toit d’un immeuble de bureaux. Choisissez la bonne réponse à chaque question.\nIn der Prüfung hören Sie den Text einmal. Lesen Sie jetzt die Aufgaben. [fr?] À l’examen, vous entendez le texte une seule fois. Lisez maintenant les questions.\nZeit: etwa 10 Minuten. [fr?] Temps : environ 10 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum finden Bienen in der Stadt oft gute Bedingungen? [fr?] Pourquoi les abeilles trouvent-elles souvent de bonnes conditions en ville ?",
+          "explanation": "„In der Stadt blüht es fast das ganze Jahr.“ Auf dem Land gibt es oft große Felder mit nur einer Pflanze. [fr?] En ville, il y a des fleurs presque toute l’année.",
+          "options": [
+            {
+              "id": "a",
+              "label": "In der Stadt gibt es weniger andere Insekten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Dort blüht über viele Monate hinweg etwas.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Temperaturen sind dort meist niedriger.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was erfährt man über Frau Pfeiffer? [fr?] Qu’apprend-on sur Mme Pfeiffer ?",
+          "explanation": "Eine Nachbarin „hat mir … ihre zwei Völker geschenkt“. Leben könnte sie davon „allerdings nicht“; gelernt hat sie es in einem Kurs. [fr?] Une voisine lui a donné ses deux premières colonies.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hat die Imkerei von ihren Eltern gelernt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie lebt vollständig vom Verkauf ihres Honigs.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie hat ihre ersten Bienen geschenkt bekommen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie hat Frau Pfeiffer auf die Bedenken im Haus reagiert? [fr?] Comment Mme Pfeiffer a-t-elle répondu aux inquiétudes dans l’immeuble ?",
+          "explanation": "„Ich habe dann alle Mitarbeitenden aufs Dach eingeladen und ihnen die Bienen gezeigt.“ Den Honig kaufen die Leute inzwischen selbst. [fr?] Elle a invité les salariés sur le toit pour leur montrer les abeilles.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hat den Leuten die Bienen persönlich gezeigt.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie hat die Bienenkästen an einen anderen Ort gestellt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie hat allen Mitarbeitenden Honig geschenkt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was sagt Frau Pfeiffer über Stadthonig? [fr?] Que dit Mme Pfeiffer du miel de ville ?",
+          "explanation": "Schadstoffe „findet man darin nicht mehr als in Honig vom Land“. Nur der Sommerhonig schmeckt nach Linde. [fr?] Il n’est pas plus pollué que le miel de campagne.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er enthält mehr Schadstoffe als Honig vom Land.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er schmeckt das ganze Jahr über nach Linde.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er ist nicht stärker belastet als Landhonig.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Warum sollten nicht noch mehr Menschen Bienen halten? [fr?] Pourquoi ne faudrait-il pas que davantage de gens élèvent des abeilles ?",
+          "explanation": "Zu viele Honigbienen „können … den Wildbienen sogar die Nahrung wegnehmen“. Bedroht sind die Wildbienen, nicht die Honigbiene. [fr?] Trop d’abeilles domestiques privent les abeilles sauvages de nourriture.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Honigbienen können Wildbienen die Nahrung wegnehmen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Stadtbewohner fühlen sich von Bienen zunehmend gestört.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Imkervereine haben nicht genug freie Kursplätze.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was empfiehlt Frau Pfeiffer den Hörerinnen und Hörern? [fr?] Que recommande Mme Pfeiffer aux auditeurs ?",
+          "explanation": "Heimische Blumen pflanzen, „eine Ecke wild wachsen“ lassen und auf oft gemähten Rasen verzichten. [fr?] Planter des fleurs locales et laisser un coin sauvage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "einen Kurs bei einem Imkerverein zu besuchen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "heimische Pflanzen zu setzen und Natur zuzulassen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "im Garten regelmäßig den Rasen zu mähen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-c2-hoeren-2-interview",
+          "caption": "Interview mit Johanna Pfeiffer",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 2,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "b2-c2-hoeren-3",
+      "kind": "exercise",
+      "title": "Teil 3 · Eine Diskussion: Kurzstreckenflüge verbieten?",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 3 · Eine Diskussion: Kurzstreckenflüge verbieten?",
+        "description": "Sie hören eine Radiodiskussion über ein mögliches Verbot von Inlandsflügen. Der Moderator spricht mit der Verkehrsforscherin Nina Albers und mit Jörg Kessler, dem Geschäftsführer eines Regionalflughafens. Wer sagt was? [fr?] Vous entendez un débat radiophonique sur une éventuelle interdiction des vols intérieurs. L’animateur parle avec la chercheuse en transports Nina Albers et avec Jörg Kessler, directeur d’un aéroport régional. Qui dit quoi ?\nIn der Prüfung hören Sie die Diskussion einmal. Lesen Sie jetzt die Aussagen 1 bis 6. [fr?] À l’examen, vous entendez le débat une seule fois. Lisez maintenant les affirmations 1 à 6.\nZeit: etwa 8 Minuten. [fr?] Temps : environ 8 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer sagt das? Die Wege zum Flughafen muss man bei der Reisezeit mitrechnen. [fr?] Qui dit cela ?",
+          "explanation": "Nina Albers: Der Zug ist kaum langsamer, „wenn man die Wege zum Flughafen und die Sicherheitskontrollen mitrechnet“. [fr?] Avec les trajets et les contrôles, le train n’est guère plus lent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nina Albers",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Jörg Kessler",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer sagt das? In manchen Regionen fehlt eine schnelle Verbindung mit der Bahn. [fr?] Qui dit cela ?",
+          "explanation": "Jörg Kessler: „Nicht jede Region hat einen schnellen Bahnanschluss.“ Mit dem Zug braucht man von dort über sechs Stunden. [fr?] Certaines régions n’ont pas de liaison ferroviaire rapide.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nina Albers",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Jörg Kessler",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wer sagt das? Bessere Züge wären vielleicht die bessere Antwort. [fr?] Qui dit cela ?",
+          "explanation": "Der Moderator fragt: „Ist das nicht ein Argument für bessere Züge statt für mehr Flüge?“ [fr?] C’est l’animateur qui suggère d’améliorer plutôt les trains.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Nina Albers",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Jörg Kessler",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer sagt das? Ein Verbot würde Platz an großen Flughäfen schaffen. [fr?] Qui dit cela ?",
+          "explanation": "Nina Albers: Ein Verbot hätte eine Signalwirkung „und es würde Kapazitäten an den großen Flughäfen freimachen“. [fr?] L’interdiction libérerait des créneaux dans les grands aéroports.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nina Albers",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Jörg Kessler",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer sagt das? Klimafreundliche Treibstoffe zu fördern, wäre wirksamer. [fr?] Qui dit cela ?",
+          "explanation": "Jörg Kessler: „Viel wirksamer wäre es, klimafreundliche Treibstoffe zu fördern.“ Nina Albers hält sie für noch zu teuer. [fr?] Le directeur préfère soutenir les carburants durables.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nina Albers",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Jörg Kessler",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wer sagt das? Manche Reisende schätzen, dass sie im Zug arbeiten können. [fr?] Qui dit cela ?",
+          "explanation": "Der Moderator: „Viele Geschäftsreisende sagen auch, im Zug könne man wenigstens arbeiten.“ Jörg Kessler zweifelt daran. [fr?] L’animateur rapporte cet avantage du train cité par les voyageurs d’affaires.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Nina Albers",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Jörg Kessler",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-c2-hoeren-3-diskussion",
+          "caption": "Radiodiskussion „Streitfrage“",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 3,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "b2-c2-hoeren-4",
+      "kind": "exercise",
+      "title": "Teil 4 · Ein Vortrag: Wie Gewohnheiten entstehen",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Teil 4 · Ein Vortrag: Wie Gewohnheiten entstehen",
+        "description": "Sie hören einen Vortrag über Gewohnheiten: wie sie entstehen und wie man sie ändern kann. Wählen Sie bei jeder Aufgabe die richtige Antwort. [fr?] Vous entendez un exposé sur les habitudes : comment elles naissent et comment les changer. Choisissez la bonne réponse à chaque question.\nIn der Prüfung hören Sie den Vortrag einmal. Lesen Sie jetzt die Aufgaben 1 bis 8. [fr?] À l’examen, vous entendez l’exposé une seule fois. Lisez maintenant les questions 1 à 8.\nZeit: etwa 12 Minuten. [fr?] Temps : environ 12 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was sagt der Referent über Gewohnheiten im Alltag? [fr?] Que dit le conférencier des habitudes au quotidien ?",
+          "explanation": "Gewohnheiten sind „kein Fehler, sondern eine Leistung des Gehirns. Es spart Energie“. Sie betreffen etwa die Hälfte der Handlungen. [fr?] Le cerveau économise de l’énergie en automatisant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie sind ein Zeichen fehlender Konzentration.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie helfen dem Gehirn, Energie zu sparen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie bestimmen nur einen kleinen Teil des Tages.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was ist im Beispiel mit dem Fernseher die Belohnung? [fr?] Dans l’exemple de la télévision, quelle est la récompense ?",
+          "explanation": "Auslöser: müde nach Hause kommen; Handlung: sich vor den Fernseher setzen; Belohnung: „Sie fühlen sich entspannt“. [fr?] Déclencheur, action, récompense : la détente est la récompense.",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Gefühl, sich zu entspannen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "die Rückkehr von der Arbeit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das Einschalten des Fernsehers",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Warum scheitern viele, die nur auf Willenskraft setzen? [fr?] Pourquoi beaucoup échouent-ils en ne comptant que sur la volonté ?",
+          "explanation": "„Willenskraft ist wie ein Muskel, der im Laufe des Tages ermüdet.“ Deshalb greift man abends zur Schokolade. [fr?] La volonté s’épuise au fil de la journée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil sie sich zu viele Ziele auf einmal setzen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil sie keine Belohnung für sich vorsehen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil die Willenskraft im Lauf des Tages nachlässt.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was empfiehlt der Referent, um gute Gewohnheiten zu fördern? [fr?] Que recommande le conférencier pour favoriser les bonnes habitudes ?",
+          "explanation": "„Erfolgreicher ist es, die Umgebung zu verändern“: Die gute Gewohnheit soll „die einfachste“ sein, zum Beispiel Sportschuhe neben dem Bett. [fr?] Aménager son environnement pour que la bonne habitude soit la plus simple.",
+          "options": [
+            {
+              "id": "a",
+              "label": "sich jeden Abend an seine Vorsätze zu erinnern",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die Umgebung so zu gestalten, dass sie leichtfallen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "schlechte Gewohnheiten mit Strafen zu verbinden",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wie funktioniert der zweite Trick? [fr?] Comment fonctionne la deuxième astuce ?",
+          "explanation": "Man koppelt „eine neue Gewohnheit an eine bestehende“: Nach dem Kaffee folgen die Dehnübungen. Der Kaffee ist nur der Auslöser. [fr?] On rattache la nouvelle habitude à une habitude existante.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine neue Handlung wird an eine alte Gewohnheit gebunden.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Man trinkt morgens Kaffee, um wacher zu werden.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man ersetzt jede schlechte Gewohnheit durch Sport.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was sagt der Referent über die Zahl von 21 Tagen? [fr?] Que dit le conférencier du chiffre de 21 jours ?",
+          "explanation": "„Diese Zahl ist aber nicht wissenschaftlich belegt.“ In einer Studie dauerte es im Durchschnitt über zwei Monate. [fr?] Ce chiffre n’est pas prouvé ; en moyenne, il faut plus de deux mois.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie gilt nur für sehr einfache Gewohnheiten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie wurde in einer großen Studie bestätigt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie ist wissenschaftlich nicht belegt.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Was passiert, wenn man einmal einen Tag auslässt? [fr?] Que se passe-t-il si l’on saute une journée ?",
+          "explanation": "„Wer einmal einen Tag auslässt, muss nicht von vorn beginnen.“ [fr?] Sauter un jour ne remet pas tout à zéro.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man muss mit der Gewohnheit von vorn anfangen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das hat keine großen Folgen für den Erfolg.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Gewohnheit braucht dann doppelt so lange.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Welchen Rat gibt der Referent zum Schluss? [fr?] Quel conseil le conférencier donne-t-il pour finir ?",
+          "explanation": "„Fangen Sie klein an. Nicht gleich eine Stunde Sport am Tag, sondern fünf Minuten.“ [fr?] Commencer petit, cinq minutes plutôt qu’une heure.",
+          "options": [
+            {
+              "id": "a",
+              "label": "mit kleinen Schritten zu beginnen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "sich große Ziele für das Jahr zu setzen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "jeden Tag eine Stunde Sport zu treiben",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-c2-hoeren-4-vortrag",
+          "caption": "Vortrag von Matthias Reuter",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wissenschaft"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 4,
+        "maxPoints": 8
+      }
+    },
+    {
+      "id": "b2-c2-schreiben-1",
+      "kind": "mission",
+      "title": "Teil 1 · Ein Forumsbeitrag: Lebensmittel retten",
+      "estimatedMinutes": 50,
+      "lesson": {
+        "title": "Teil 1 · Ein Forumsbeitrag: Lebensmittel retten",
+        "description": "SITUATION\nEin Verbrauchermagazin diskutiert in seinem Online-Forum die Frage: „Sollen Supermärkte gesetzlich verpflichtet werden, unverkaufte Lebensmittel zu spenden?“ [fr?] Un magazine de consommateurs pose dans son forum en ligne la question : « Les supermarchés doivent-ils être obligés par la loi de donner leurs invendus alimentaires ? »\n\nAUFGABE\nSchreiben Sie einen Forumsbeitrag (etwa 150 Wörter). Wählen Sie dafür mindestens drei der folgenden Punkte: [fr?] Écrivez une contribution (environ 150 mots) en traitant au moins trois des points suivants :\n• Ihre Meinung zu einer gesetzlichen Pflicht, mit Begründung [fr?] votre avis sur une obligation légale, justifié\n• Gründe, warum so viele Lebensmittel weggeworfen werden [fr?] pourquoi tant d’aliments sont jetés\n• Was jeder Einzelne gegen die Verschwendung tun kann [fr?] ce que chacun peut faire contre le gaspillage\n• Die Situation in Ihrem Heimatland [fr?] la situation dans votre pays\nAchten Sie auf eine Einleitung, einen klaren Aufbau mit Absätzen und einen Schluss. [fr?] Soignez l’introduction, la structure en paragraphes et la conclusion.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie einen Forumsbeitrag zur Spendenpflicht für Supermärkte (etwa 150 Wörter). Behandeln Sie mindestens drei der vier Punkte, begründen Sie Ihre Meinung und gehen Sie auf ein Gegenargument ein. [fr?] Écrivez une contribution sur l’obligation de don des supermarchés (environ 150 mots) : au moins trois des quatre points, avis justifié et réponse à une objection.",
+          "maxChars": 2000,
+          "minWords": 130
+        },
+        "checklist": [
+          "Einleitung mit Bezug zur Frage [fr?] Introduction qui reprend la question",
+          "Mindestens drei Punkte, jeweils ausgeführt [fr?] Au moins trois points développés",
+          "Ein Gegenargument und meine Antwort darauf [fr?] Une objection et ma réponse",
+          "Absätze und abwechslungsreiche Konnektoren [fr?] Paragraphes et connecteurs variés",
+          "Ein Schluss, der meine Position zusammenfasst [fr?] Une conclusion qui résume ma position"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabenerfüllung: mindestens drei Punkte, begründete Position, Gegenargument; Textsorte Forumsbeitrag [fr?] Tâche : trois points au moins, position justifiée, objection ; genre forum",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wirtschaft",
+          "thema:umwelt"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 1,
+        "maxPoints": 60
+      }
+    },
+    {
+      "id": "b2-c2-schreiben-2",
+      "kind": "mission",
+      "title": "Teil 2 · Eine Nachricht an einen Seminaranbieter",
+      "estimatedMinutes": 25,
+      "lesson": {
+        "title": "Teil 2 · Eine Nachricht an einen Seminaranbieter",
+        "description": "SITUATION\nIhre Firma hat Sie zu einem zweitägigen Seminar „Projektmanagement kompakt“ am 14. und 15. März angemeldet. In der Anmeldebestätigung von Herrn Brückner steht aber ein Termin im April, Ihr Name ist falsch geschrieben, und die Rechnung soll an Ihre Privatadresse gehen statt an die Firma. [fr?] Votre entreprise vous a inscrit à un séminaire de deux jours, les 14 et 15 mars. Mais la confirmation de M. Brückner indique une date en avril, votre nom est mal orthographié et la facture doit être envoyée à votre adresse privée au lieu de l’entreprise.\n\nAUFGABE\nSchreiben Sie Herrn Brückner eine Nachricht (etwa 100 Wörter). Beziehen Sie sich auf die Bestätigung, nennen Sie die Fehler, bitten Sie um eine korrigierte Bestätigung und fragen Sie, ob das Seminar im März stattfindet. [fr?] Écrivez un message à M. Brückner (environ 100 mots) : faites référence à la confirmation, signalez les erreurs, demandez une confirmation corrigée et vérifiez que le séminaire a bien lieu en mars.\nAchten Sie auf Betreff, Anrede, Gruß und einen höflichen, sachlichen Ton. [fr?] Soignez l’objet, la formule d’appel, la salutation et un ton poli et factuel.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie eine formelle Nachricht an Herrn Brückner (etwa 100 Wörter): Bezug auf die Bestätigung, die drei Fehler, Bitte um Korrektur, Frage zum Termin. [fr?] Écrivez un message formel à M. Brückner (environ 100 mots) : référence, les trois erreurs, demande de correction, question sur la date.",
+          "maxChars": 1400,
+          "minWords": 100
+        },
+        "checklist": [
+          "Betreff, formelle Anrede und Grußformel [fr?] Objet, formules d’appel et de salutation",
+          "Alle drei Fehler sachlich genannt [fr?] Les trois erreurs signalées avec calme",
+          "Höfliche Bitte um eine neue Bestätigung [fr?] Demande polie d’une nouvelle confirmation",
+          "Eine klare Frage zum Termin im März [fr?] Une question claire sur la date de mars"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabenerfüllung: Bezug, drei Fehler, Bitte um Korrektur, Frage zum Termin; formelles Register [fr?] Tâche : référence, erreurs, correction, date ; registre formel",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:bildung"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 2,
+        "maxPoints": 40
+      }
+    },
+    {
+      "id": "b2-c2-sprechen-1",
+      "kind": "mission",
+      "title": "Teil 1 · Einen Vortrag halten",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 1 · Einen Vortrag halten",
+        "description": "Wählen Sie ein Thema, A oder B, und halten Sie einen kurzen Vortrag (etwa vier Minuten). Beantworten Sie danach die Fragen zu Ihrem Thema. [fr?] Choisissez un sujet, A ou B, et faites un court exposé (environ quatre minutes). Répondez ensuite aux questions sur votre sujet.\n\nTHEMA A · Leben ohne eigenes Auto?\nTHEMA B · Digitale Medien im Schulunterricht?\n\nIHR VORTRAG\n1. Stellen Sie das Thema vor und nennen Sie Ihre Gliederung. [fr?] Présentez le sujet et annoncez votre plan.\n2. Beschreiben Sie mehrere Möglichkeiten oder Erfahrungen. [fr?] Décrivez plusieurs possibilités ou expériences.\n3. Wägen Sie Vor- und Nachteile ab und geben Sie Beispiele. [fr?] Pesez les avantages et les inconvénients, avec des exemples.\n4. Sagen Sie Ihre Meinung und begründen Sie sie. [fr?] Donnez votre avis et justifiez-le.\n5. Fassen Sie zusammen und beenden Sie den Vortrag. [fr?] Résumez et concluez votre exposé.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-c2-sprechen-1-auftrag",
+          "caption": "Der Prüfer erklärt die Aufgabe",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-c2-sprechen-1-fragen-a",
+          "caption": "Fragen zu Thema A",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-c2-sprechen-1-fragen-b",
+          "caption": "Fragen zu Thema B",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Halten Sie Ihren Vortrag zu Thema A oder B (etwa vier Minuten) und beantworten Sie anschließend die beiden Fragen zu Ihrem Thema. [fr?] Faites votre exposé sur le sujet A ou B (environ quatre minutes), puis répondez aux deux questions sur votre sujet.",
+          "maxSeconds": 300
+        },
+        "written": null,
+        "checklist": [
+          "Einleitung mit Gliederung [fr?] Introduction avec plan annoncé",
+          "Mehrere Möglichkeiten beschrieben [fr?] Plusieurs possibilités décrites",
+          "Vor- und Nachteile mit Beispielen [fr?] Avantages et inconvénients illustrés",
+          "Begründete Meinung und Schluss [fr?] Avis justifié et conclusion",
+          "Beide Fragen ausführlich beantwortet [fr?] Réponses développées aux deux questions"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabenerfüllung: gegliederter Vortrag mit allen fünf Punkten, begründete Meinung, Antworten auf beide Fragen [fr?] Tâche : exposé structuré, avis justifié, réponses aux questions",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt",
+          "thema:bildung"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 1,
+        "maxPoints": 50
+      }
+    },
+    {
+      "id": "b2-c2-sprechen-2",
+      "kind": "mission",
+      "title": "Teil 2 · Über ein Thema diskutieren",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Teil 2 · Über ein Thema diskutieren",
+        "description": "Sie diskutieren mit Lena über die Frage: „Sollte Fleisch durch eine höhere Steuer teurer werden?“ Hören Sie Lenas Beiträge und antworten Sie jeweils. [fr?] Vous débattez avec Lena de la question : « La viande devrait-elle coûter plus cher grâce à une taxe plus élevée ? » Écoutez chaque intervention de Lena et répondez-y.\n\nANREGUNGEN\n• Klima und Umwelt [fr?] climat et environnement\n• Haltung der Tiere [fr?] conditions d’élevage\n• Familien mit wenig Geld [fr?] familles à petit budget\n• Ernährungsgewohnheiten in Ihrem Heimatland [fr?] habitudes alimentaires dans votre pays",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-c2-sprechen-2-lena",
+          "caption": "Lena diskutiert mit Ihnen",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Diskutieren Sie mit Lena (etwa drei Minuten): Reagieren Sie auf ihre Argumente, vertreten Sie Ihre Position mit Begründungen und Beispielen und versuchen Sie am Ende, einen Kompromiss zu finden. [fr?] Débattez avec Lena (environ trois minutes) : réagissez à ses arguments, défendez votre position avec raisons et exemples, puis cherchez un compromis.",
+          "maxSeconds": 240
+        },
+        "written": null,
+        "checklist": [
+          "Ich reagiere auf jedes Argument von Lena. [fr?] Je réagis à chaque argument de Lena.",
+          "Meine Position hat Gründe und ein Beispiel. [fr?] Ma position a des raisons et un exemple.",
+          "Ich widerspreche höflich und differenziert. [fr?] Je contredis poliment et avec nuance.",
+          "Am Ende schlage ich einen Kompromiss vor. [fr?] À la fin, je propose un compromis."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabenerfüllung: Reaktion auf alle Argumente, begründete Position mit Beispiel, Kompromissvorschlag [fr?] Tâche : réactions, position argumentée, compromis",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt",
+          "thema:gesundheit"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 2,
+        "maxPoints": 50
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "b2-c2-hoeren-1-text1",
+      "kind": "audio",
+      "title": "Text 1 · Ansage des Bürgeramts",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Willkommen beim Bürgeramt. Wegen der hohen Nachfrage werden Termine ab sofort ausschließlich im Internet vergeben. Eine telefonische Terminvereinbarung ist leider nicht mehr möglich.",
+          "name": "Ansage"
+        },
+        {
+          "voice": "frau",
+          "text": "Für die Abholung fertiger Ausweise brauchen Sie keinen Termin. Kommen Sie dafür einfach montags bis freitags zwischen acht und zwölf Uhr vorbei. Für alle Anträge, zum Beispiel für einen neuen Reisepass oder die Anmeldung einer Wohnung, buchen Sie bitte einen Termin.",
+          "name": "Ansage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c2-hoeren-1-text2",
+      "kind": "audio",
+      "title": "Text 2 · Wetter im Radio",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Der Wetterdienst warnt für morgen vor starker Hitze mit bis zu sechsunddreißig Grad. Trinken Sie viel, meiden Sie die Mittagssonne, und schauen Sie bitte nach älteren Nachbarn.",
+          "name": "Radio"
+        },
+        {
+          "voice": "mann2",
+          "text": "Die städtischen Freibäder öffnen morgen ausnahmsweise schon um sieben Uhr und schließen erst um einundzwanzig Uhr. Am Abend sind einzelne Gewitter möglich.",
+          "name": "Radio"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c2-hoeren-1-text3",
+      "kind": "audio",
+      "title": "Text 3 · Nachricht der Bibliothek",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Guten Tag, hier ist die Stadtbibliothek, Zweigstelle Nord. Das Buch, das Sie vorbestellt haben, ist eingetroffen. Wir legen es zehn Tage für Sie zurück.",
+          "name": "Bibliothek"
+        },
+        {
+          "voice": "frau3",
+          "text": "Bitte beachten Sie: Unsere Zweigstelle ist ab nächster Woche wegen Renovierung geschlossen. Sie können das Buch dann in der Zentralbibliothek am Marktplatz abholen. Bringen Sie bitte Ihren Bibliotheksausweis mit.",
+          "name": "Bibliothek"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c2-hoeren-1-text4",
+      "kind": "audio",
+      "title": "Text 4 · Energiespartipp",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Unser Energiespartipp: Viele Geräte verbrauchen auch dann Strom, wenn sie ausgeschaltet scheinen, zum Beispiel Fernseher und Spielkonsolen im Bereitschaftsmodus. Ein Haushalt kann so im Jahr bis zu hundert Euro verschwenden. Abhilfe schafft eine Steckdosenleiste mit Schalter.",
+          "name": "Radio"
+        },
+        {
+          "voice": "mann",
+          "text": "Beim Kühlschrank lohnt sich das Ausschalten natürlich nicht, der muss laufen. Prüfen Sie aber, ob er richtig eingestellt ist: Sieben Grad reichen völlig.",
+          "name": "Radio"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c2-hoeren-1-text5",
+      "kind": "audio",
+      "title": "Text 5 · Nachricht des Hausmeisters",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Hallo, Frau Lehmann, hier ist Uwe Kraft, der Hausmeister. Am Donnerstag wird die Heizungsanlage gewartet. Zwischen acht und vierzehn Uhr gibt es deshalb im ganzen Haus kein warmes Wasser.",
+          "name": "Uwe Kraft"
+        },
+        {
+          "voice": "mann3",
+          "text": "Der Techniker muss außerdem kurz in jede Wohnung, um die Heizkörper zu entlüften. Wenn Sie nicht da sind, können Sie mir Ihren Schlüssel am Mittwochabend vorbeibringen. Ich wohne im Erdgeschoss links.",
+          "name": "Uwe Kraft"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c2-hoeren-2-interview",
+      "kind": "audio",
+      "title": "Interview mit einer Stadtimkerin",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Heute sind wir an einem ungewöhnlichen Arbeitsplatz: auf dem Dach eines Bürohauses mitten in der Stadt. Hier stehen sechs Bienenvölker, und um die kümmert sich Johanna Pfeiffer. Frau Pfeiffer, Bienen in der Großstadt, passt das überhaupt zusammen?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Besser, als viele denken. In der Stadt blüht es fast das ganze Jahr: in Parks, auf Balkonen, an Straßenbäumen. Auf dem Land gibt es dagegen oft riesige Felder mit nur einer Pflanze, und wenn die verblüht ist, finden die Bienen wochenlang kaum Nahrung. Außerdem werden in der Stadt weniger Pflanzenschutzmittel eingesetzt.",
+          "name": "Johanna Pfeiffer"
+        },
+        {
+          "voice": "mann",
+          "text": "Wie sind Sie zur Imkerei gekommen?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Durch Zufall. Ich bin eigentlich Grafikerin. Vor acht Jahren hat mir eine Nachbarin, die aus Altersgründen aufhören wollte, ihre zwei Völker geschenkt. Ich hatte keine Ahnung und habe dann einen Kurs beim Imkerverein gemacht. Heute ist es mein zweites Standbein. Leben könnte ich davon allerdings nicht.",
+          "name": "Johanna Pfeiffer"
+        },
+        {
+          "voice": "mann",
+          "text": "Viele Menschen haben Angst vor Bienenstichen. Gab es keine Beschwerden im Haus?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Am Anfang gab es tatsächlich Bedenken. Ich habe dann alle Mitarbeitenden aufs Dach eingeladen und ihnen die Bienen gezeigt. Honigbienen sind sehr friedlich, solange man sie nicht stört. In acht Jahren wurde hier niemand gestochen, außer mir selbst natürlich. Inzwischen sind die Leute eher stolz auf „ihre“ Bienen und kaufen den Honig zu Weihnachten als Geschenk.",
+          "name": "Johanna Pfeiffer"
+        },
+        {
+          "voice": "mann",
+          "text": "Schmeckt Stadthonig eigentlich anders?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ja, er ist meist vielfältiger, weil die Bienen so viele verschiedene Pflanzen besuchen. Mein Sommerhonig schmeckt zum Beispiel stark nach Linde. Und bevor Sie fragen: Abgase oder Schadstoffe findet man darin nicht mehr als in Honig vom Land. Das haben mehrere Untersuchungen gezeigt.",
+          "name": "Johanna Pfeiffer"
+        },
+        {
+          "voice": "mann",
+          "text": "Es heißt oft, Stadtimker würden die Bienen retten. Stimmt das?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Da muss ich widersprechen. Die Honigbiene ist nicht vom Aussterben bedroht, sie wird ja von Menschen gehalten. Bedroht sind die Wildbienen, und von denen gibt es in Deutschland über fünfhundert Arten. Wenn in einer Stadt zu viele Honigbienen leben, können sie den Wildbienen sogar die Nahrung wegnehmen. Deshalb sollten nicht noch mehr Leute Bienenkästen aufstellen.",
+          "name": "Johanna Pfeiffer"
+        },
+        {
+          "voice": "mann",
+          "text": "Was kann man denn stattdessen tun?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Pflanzen Sie heimische Blumen auf den Balkon, lassen Sie im Garten eine Ecke wild wachsen, und verzichten Sie auf Rasen, der jede Woche gemäht wird. Davon profitieren alle Insekten, nicht nur meine Bienen.",
+          "name": "Johanna Pfeiffer"
+        },
+        {
+          "voice": "mann",
+          "text": "Frau Pfeiffer, vielen Dank, und viel Erfolg bei der nächsten Ernte.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c2-hoeren-3-diskussion",
+      "kind": "audio",
+      "title": "Radiodiskussion · Kurzstreckenflüge verbieten?",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Guten Abend und willkommen bei „Streitfrage“. Heute geht es um Flüge innerhalb Deutschlands. Einige Nachbarländer haben Kurzstreckenflüge verboten, wenn es eine schnelle Zugverbindung gibt. Sollten wir das auch tun? Bei mir sind die Verkehrsforscherin Nina Albers und Jörg Kessler, Geschäftsführer eines Regionalflughafens. Frau Albers, warum sind Sie für ein Verbot?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau",
+          "text": "Weil Kurzstreckenflüge pro Kilometer besonders klimaschädlich sind. Start und Landung verbrauchen am meisten Treibstoff, und bei kurzen Strecken fallen sie stark ins Gewicht. Gleichzeitig ist der Zug auf vielen dieser Strecken kaum langsamer, wenn man die Wege zum Flughafen und die Sicherheitskontrollen mitrechnet.",
+          "name": "Nina Albers"
+        },
+        {
+          "voice": "mann3",
+          "text": "Das gilt vielleicht zwischen großen Städten. Aber nicht jede Region hat einen schnellen Bahnanschluss. Bei uns braucht man mit dem Zug in die Hauptstadt über sechs Stunden, mit dem Flugzeug eine. Für die Unternehmen in unserer Region ist der Flughafen ein wichtiger Standortfaktor.",
+          "name": "Jörg Kessler"
+        },
+        {
+          "voice": "mann2",
+          "text": "Aber ist das nicht ein Argument für bessere Züge statt für mehr Flüge?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann3",
+          "text": "Natürlich brauchen wir bessere Züge. Nur: Neue Bahnstrecken dauern zwanzig Jahre. Bis dahin können wir die Menschen nicht einfach abhängen.",
+          "name": "Jörg Kessler"
+        },
+        {
+          "voice": "frau",
+          "text": "Da stimme ich Ihnen teilweise zu. Ein Verbot ist nur dort sinnvoll, wo es eine echte Alternative gibt, sagen wir: unter vier Stunden Bahnfahrt. Für Ihre Region würde es also gar nicht gelten.",
+          "name": "Nina Albers"
+        },
+        {
+          "voice": "mann2",
+          "text": "Wie viel würde ein solches Verbot denn überhaupt bringen?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau",
+          "text": "Ehrlich gesagt: weniger, als viele denken. Inlandsflüge machen nur einen kleinen Teil der Emissionen des Luftverkehrs aus, die großen Mengen entstehen auf der Langstrecke. Aber ein Verbot hätte eine Signalwirkung, und es würde Kapazitäten an den großen Flughäfen freimachen.",
+          "name": "Nina Albers"
+        },
+        {
+          "voice": "mann3",
+          "text": "Signalwirkung, das ist mir zu wenig. Wenn ein Verbot kaum etwas fürs Klima bringt, aber Arbeitsplätze kostet, ist es schlechte Politik. Viel wirksamer wäre es, klimafreundliche Treibstoffe zu fördern.",
+          "name": "Jörg Kessler"
+        },
+        {
+          "voice": "frau",
+          "text": "Die sind leider noch sehr teuer und nur in kleinen Mengen verfügbar. Darauf zu warten, hieße, erst einmal nichts zu tun.",
+          "name": "Nina Albers"
+        },
+        {
+          "voice": "mann2",
+          "text": "Viele Geschäftsreisende sagen auch, im Zug könne man wenigstens arbeiten.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann3",
+          "text": "Wenn das Internet funktioniert, ja. Und wenn man einen Sitzplatz bekommt.",
+          "name": "Jörg Kessler"
+        },
+        {
+          "voice": "frau",
+          "text": "Das sind lösbare Probleme. Und Videokonferenzen haben gezeigt, dass viele Dienstreisen gar nicht nötig sind.",
+          "name": "Nina Albers"
+        },
+        {
+          "voice": "mann2",
+          "text": "Zum Schluss: Wo könnten Sie beide sich treffen?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann3",
+          "text": "Bei den Zügen. Wenn die Bahn wirklich schneller wird, steigen die Leute von selbst um, ganz ohne Verbot.",
+          "name": "Jörg Kessler"
+        },
+        {
+          "voice": "frau",
+          "text": "Und ich würde ergänzen: Dann sollten Bahnfahrkarten aber auch günstiger sein als Flugtickets. Heute ist es oft umgekehrt.",
+          "name": "Nina Albers"
+        },
+        {
+          "voice": "mann2",
+          "text": "Vielen Dank Ihnen beiden.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c2-hoeren-4-vortrag",
+      "kind": "audio",
+      "title": "Vortrag · Wie Gewohnheiten entstehen",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Meine Damen und Herren, ich freue mich, dass Sie heute Abend hier sind, obwohl Sie vielleicht lieber auf dem Sofa säßen. Und damit sind wir schon beim Thema: Gewohnheiten. Mein Name ist Matthias Reuter, ich bin Psychologe, und ich möchte Ihnen erklären, warum es so schwer ist, Gewohnheiten zu ändern, und wie es trotzdem gelingen kann.",
+          "name": "Matthias Reuter"
+        },
+        {
+          "voice": "mann",
+          "text": "Beginnen wir mit einer Schätzung: Ungefähr die Hälfte unserer täglichen Handlungen folgt einer Gewohnheit. Wir denken nicht darüber nach, wie wir uns die Zähne putzen oder welchen Weg wir zur Arbeit nehmen. Das ist kein Fehler, sondern eine Leistung des Gehirns. Es spart Energie, indem es wiederkehrende Abläufe automatisiert.",
+          "name": "Matthias Reuter"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann",
+          "text": "Eine Gewohnheit besteht aus drei Teilen: einem Auslöser, einer Handlung und einer Belohnung. Ein Beispiel: Sie kommen müde von der Arbeit nach Hause, das ist der Auslöser. Sie setzen sich vor den Fernseher, das ist die Handlung. Und Sie fühlen sich entspannt, das ist die Belohnung. Je öfter dieser Kreislauf abläuft, desto fester wird er.",
+          "name": "Matthias Reuter"
+        },
+        {
+          "voice": "mann",
+          "text": "Viele versuchen, eine schlechte Gewohnheit allein mit Willenskraft abzulegen. Das funktioniert selten lange. Willenskraft ist wie ein Muskel, der im Laufe des Tages ermüdet. Deshalb greifen wir gerade abends, wenn wir erschöpft sind, zur Schokolade oder zum Handy.",
+          "name": "Matthias Reuter"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann",
+          "text": "Erfolgreicher ist es, die Umgebung zu verändern. Wer weniger Süßes essen will, sollte es gar nicht erst kaufen. Wer morgens joggen möchte, stellt die Sportschuhe am Abend vorher neben das Bett. Wir tun meistens das, was am einfachsten ist. Also sollten wir dafür sorgen, dass die gute Gewohnheit die einfachste ist.",
+          "name": "Matthias Reuter"
+        },
+        {
+          "voice": "mann",
+          "text": "Ein zweiter Trick besteht darin, eine neue Gewohnheit an eine bestehende zu koppeln. Zum Beispiel: Immer nachdem ich mir morgens Kaffee gekocht habe, mache ich zwei Minuten Dehnübungen. Der Kaffee wird so zum Auslöser für die neue Handlung.",
+          "name": "Matthias Reuter"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann",
+          "text": "Und wie lange dauert es, bis eine neue Gewohnheit sitzt? Oft hört man von einundzwanzig Tagen. Diese Zahl ist aber nicht wissenschaftlich belegt. In einer Studie brauchten die Teilnehmenden im Durchschnitt über zwei Monate, und die Unterschiede zwischen den Personen waren enorm. Die gute Nachricht: Wer einmal einen Tag auslässt, muss nicht von vorn beginnen.",
+          "name": "Matthias Reuter"
+        },
+        {
+          "voice": "mann",
+          "text": "Mein letzter Rat: Fangen Sie klein an. Nicht gleich eine Stunde Sport am Tag, sondern fünf Minuten. Kleine Erfolge motivieren, große Vorsätze scheitern dagegen oft schon in der ersten Woche. Und jetzt dürfen Sie gern nach Hause auf Ihr Sofa. Vielen Dank.",
+          "name": "Matthias Reuter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c2-sprechen-1-auftrag",
+      "kind": "audio",
+      "title": "Einen Vortrag halten · Aufgabe",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Bitte halten Sie jetzt Ihren Vortrag zu dem Thema, das Sie gewählt haben. Sie haben etwa vier Minuten Zeit. Danach stelle ich Ihnen noch zwei Fragen.",
+          "name": "Prüfer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c2-sprechen-1-fragen-a",
+      "kind": "audio",
+      "title": "Fragen zu Thema A · Leben ohne Auto",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Vielen Dank für Ihren Vortrag. Meine erste Frage: Ist ein Leben ohne Auto auf dem Land überhaupt realistisch?",
+          "name": "Prüfer"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und meine zweite Frage: Was müssten die Städte tun, damit mehr Menschen auf ihr Auto verzichten?",
+          "name": "Prüfer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c2-sprechen-1-fragen-b",
+      "kind": "audio",
+      "title": "Fragen zu Thema B · Digitale Medien in der Schule",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Vielen Dank für Ihren Vortrag. Meine erste Frage: Sollten Kinder in der Grundschule noch mit der Hand schreiben lernen?",
+          "name": "Prüfer"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und meine zweite Frage: Wie haben Sie selbst in der Schule mit digitalen Medien gelernt?",
+          "name": "Prüfer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c2-sprechen-2-lena",
+      "kind": "audio",
+      "title": "Diskussion mit Lena · Fleisch teurer machen?",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Diskutieren Sie jetzt mit Lena über eine höhere Steuer auf Fleisch. Lena beginnt.",
+          "name": "Prüfer"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau2",
+          "text": "Also, ich bin da ehrlich gesagt hin- und hergerissen. Einerseits ist Fleisch eindeutig zu billig. Der Preis im Supermarkt enthält ja nicht die Schäden für Klima und Umwelt. Wie siehst du das?",
+          "name": "Lena"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "frau2",
+          "text": "Andererseits mache ich mir Sorgen um Familien mit wenig Geld. Für die wäre eine solche Steuer doch ungerecht, oder?",
+          "name": "Lena"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich habe gelesen, man könnte das Geld aus der Steuer den Bauern geben, damit sie bessere Ställe bauen. Das fände ich eigentlich sinnvoll. Was meinst du?",
+          "name": "Lena"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "frau2",
+          "text": "Wie ist das eigentlich in deinem Heimatland? Wird dort viel Fleisch gegessen?",
+          "name": "Lena"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "frau2",
+          "text": "Gut, ganz einig sind wir uns nicht. Gibt es einen Kompromiss, mit dem wir beide leben könnten?",
+          "name": "Lena"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ]
+}

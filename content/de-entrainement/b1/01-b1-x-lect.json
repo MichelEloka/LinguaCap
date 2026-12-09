@@ -1,0 +1,2794 @@
+{
+  "id": "b1-x-lect",
+  "title": "Lesen · Compréhension écrite",
+  "objective": "Comprendre des textes de 200 à 400 mots (blog, courrier, article, forum, avis, règlement, interview) : idée principale, informations précises, opinions et intentions, distinguer ce que le texte dit de ce qu’il ne dit pas.",
+  "prerequisites": [],
+  "audioProfile": "b1-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/b1/lect.mjs",
+  "practice": {
+    "skill": "lecture"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b1-x-lect-01",
+      "kind": "exercise",
+      "title": "Un blog : ma première année à Graz",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Un blog : ma première année à Graz",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\nSituation: Daniela ist vor einem Jahr aus Portugal nach Österreich gezogen. In ihrem Blog erzählt sie von ihren Erfahrungen. [fr] Situation : Daniela s’est installée en Autriche il y a un an. Sur son blog, elle raconte son expérience.\n\nEIN JAHR IN GRAZ – WAS ICH GELERNT HABE\n\nVor genau einem Jahr bin ich mit zwei Koffern aus Porto nach Graz gekommen. Ich hatte eine Stelle als Ingenieurin in einer kleinen Firma gefunden, aber ich kannte niemanden in der Stadt. Mein Deutsch war damals ziemlich schlecht: Ich hatte nur einen Kurs von drei Monaten gemacht.\n\nDie ersten Wochen waren schwierig. Die Wohnungssuche dauerte länger, als ich gedacht hatte, deshalb wohnte ich zuerst in einem kleinen Zimmer bei einer älteren Dame. Frau Hofer war sehr streng: Nach zweiundzwanzig Uhr durfte ich nicht mehr duschen! Trotzdem bin ich ihr heute dankbar, denn sie hat jeden Abend mit mir Deutsch gesprochen und mir viele österreichische Wörter erklärt. Hier sagt man zum Beispiel „Paradeiser“ statt „Tomaten“.\n\nBei der Arbeit war das Problem nicht die Sprache, sondern die Kultur. In meiner alten Firma in Porto haben sich alle geduzt, hier sagten die Kollegen am Anfang „Sie“ zu mir. Ich fand das zuerst ziemlich kalt. Heute weiß ich, dass es nur höflich ist: Nach zwei Monaten hat mir mein Chef das Du angeboten, und seitdem ist alles viel lockerer.\n\nFreunde zu finden war nicht leicht. Geholfen hat mir am Ende ein Chor. Ich singe nicht besonders gut, aber dort trifft man jede Woche die gleichen Leute, und nach der Probe gehen wir oft zusammen etwas trinken.\n\nMein Tipp für alle, die neu in einer Stadt sind: Sucht euch ein Hobby mit festen Terminen, zum Beispiel in einem Verein oder einem Kurs. Ein einziges Fest oder ein Abend in einer Bar reicht nicht, um Leute wirklich kennenzulernen. Und habt Geduld, mit euch selbst und mit der neuen Sprache.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Worum geht es in dem Text vor allem? [fr] De quoi parle surtout le texte ?",
+          "explanation": "Daniela fait le bilan de sa première année à Graz : logement, travail, amis, avec un conseil final. Le logement et les mots autrichiens ne sont que des parties du texte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um die Probleme bei der Wohnungssuche in Österreich.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um Unterschiede zwischen dem Deutsch in Österreich und in Deutschland.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Um das erste Jahr einer Frau in einer neuen Stadt.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Daniela hatte schon vor ihrer Ankunft in Graz eine Arbeitsstelle. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« Ich hatte eine Stelle als Ingenieurin … gefunden » : le plus-que-parfait montre que le poste était trouvé avant son arrivée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Warum ist Daniela Frau Hofer heute dankbar? [fr] Pourquoi Daniela est-elle aujourd’hui reconnaissante envers Mme Hofer ?",
+          "explanation": "« Trotzdem bin ich ihr heute dankbar, denn sie hat jeden Abend mit mir Deutsch gesprochen » : denn donne la raison. Au contraire, Mme Hofer interdisait de se doucher après 22 heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil sie jeden Abend mit ihr Deutsch gesprochen hat.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Weil sie ihr eine günstige Wohnung gesucht hat.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil sie ihr abends das Duschen erlaubt hat.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "In Danielas Firma in Graz duzen sich alle Kollegen vom ersten Tag an. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« … hier sagten die Kollegen am Anfang „Sie“ zu mir » : au début, on la vouvoyait. Le chef a proposé le tutoiement (das Du anbieten) seulement après deux mois.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Im Chor hat Daniela auch andere Portugiesen kennengelernt. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Daniela dit qu’on y retrouve chaque semaine les mêmes personnes, mais elle ne dit rien de leur nationalité : l’information n’est pas dans le texte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was möchte die Autorin mit dem letzten Absatz erreichen? [fr] Que veut obtenir l’autrice avec le dernier paragraphe ?",
+          "explanation": "Le paragraphe commence par « Mein Tipp für alle, die neu in einer Stadt sind » : elle conseille un loisir régulier et de la patience. Elle dit au contraire qu’une soirée dans un bar ne suffit pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie möchte andere Neuankömmlinge zu einem Fest einladen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie möchte erklären, warum sie nach Portugal zurückgeht.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie möchte zeigen, dass Bars der beste Ort für Kontakte sind.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sie möchte Menschen in ihrer Lage praktische Tipps geben.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:neuanfang",
+          "gram:praeteritum-perfekt"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b1-x-lect-02",
+      "kind": "exercise",
+      "title": "Courrier des lecteurs : une amitié qui change",
+      "estimatedMinutes": 13,
+      "lesson": {
+        "title": "Courrier des lecteurs : une amitié qui change",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\nSituation: In einer Zeitschrift beantwortet eine Psychologin Briefe von Leserinnen und Lesern. [fr] Situation : dans un magazine, une psychologue répond aux lettres des lecteurs.\n\nSEIT IHRER HOCHZEIT MELDET SICH MEINE BESTE FREUNDIN KAUM NOCH\n\nLiebe Frau Brückner,\nich kenne meine Freundin Nina seit der Grundschule. Wir haben zusammen Abitur gemacht, sind zusammen nach Hamburg gezogen und haben drei Jahre in einer WG gewohnt. Seit sie vor einem Jahr geheiratet hat, hat sich alles verändert. Früher haben wir fast jeden Tag telefoniert, heute antwortet sie auf meine Nachrichten oft erst nach Tagen. Letzten Monat hatte ich Geburtstag, und sie hat mir nur eine kurze Nachricht geschickt. Ich ärgere mich darüber, aber ich bin auch traurig. Soll ich ihr sagen, dass sie mich verletzt hat, oder mache ich dann alles noch schlimmer?\nJana, 29\n\nLiebe Jana,\nich kann gut verstehen, dass Sie enttäuscht sind. Eine so lange Freundschaft ist etwas sehr Wertvolles. Trotzdem ist es ganz normal, dass sich Freundschaften verändern, wenn sich das Leben eines Menschen verändert. Eine Heirat, ein neuer Job oder ein Kind kosten viel Zeit und Energie. Das bedeutet nicht unbedingt, dass Nina Sie weniger mag.\nIch rate Ihnen, offen mit ihr zu sprechen, aber nicht per Nachricht, sondern bei einem Treffen. Machen Sie ihr keine Vorwürfe, sondern erzählen Sie von Ihren Gefühlen: „Ich vermisse dich“ klingt ganz anders als „Du meldest dich nie“. Fragen Sie sie auch, wie es ihr geht. Vielleicht hat sie selbst Sorgen, von denen Sie nichts wissen.\nUnd noch etwas: Warten Sie nicht nur darauf, dass Nina sich meldet. Pflegen Sie auch Ihre anderen Kontakte. Dann hängt Ihr Glück nicht von einer einzigen Person ab.\nHerzliche Grüße, Ihre Karin Brückner",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum schreibt Jana an Frau Brückner? [fr] Pourquoi Jana écrit-elle à Mme Brückner ?",
+          "explanation": "Le titre résume le problème : depuis son mariage, la meilleure amie de Jana « meldet sich kaum noch » (ne donne presque plus de nouvelles). C’est Nina qui s’est mariée, pas Jana.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ihre beste Freundin hat seit der Hochzeit wenig Zeit für sie.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie hat Streit mit ihrem Mann und sucht Hilfe.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie möchte wissen, wie man eine Hochzeit organisiert.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Jana und Nina haben früher zusammen gewohnt. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« … und haben drei Jahre in einer WG gewohnt » : elles ont partagé un appartement pendant trois ans à Hambourg.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Nina hat Janas Geburtstag ganz vergessen. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Nina n’a pas oublié l’anniversaire : « sie hat mir nur eine kurze Nachricht geschickt ». Jana est déçue que ce soit seulement un court message.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was rät Frau Brückner? [fr] Que conseille Mme Brückner ?",
+          "explanation": "« Ich rate Ihnen, offen mit ihr zu sprechen, aber nicht per Nachricht, sondern bei einem Treffen » et « erzählen Sie von Ihren Gefühlen ». Elle déconseille justement le message écrit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Jana soll Nina eine lange Nachricht schreiben.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Jana soll Nina eine Zeit lang nicht kontaktieren.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Jana soll Nina treffen und von ihren Gefühlen erzählen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Warum nennt Frau Brückner das Beispiel „Ich vermisse dich“? [fr] Pourquoi Mme Brückner donne-t-elle l’exemple « Ich vermisse dich » ?",
+          "explanation": "La phrase précédente dit « Machen Sie ihr keine Vorwürfe, sondern erzählen Sie von Ihren Gefühlen ». « Je te manque » parle de soi ; « Du meldest dich nie » est un reproche.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um zu zeigen, dass Jana zu viele Nachrichten schreibt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um zu zeigen, wie man ohne Vorwürfe über Gefühle spricht.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Um zu erklären, wie sich Jana entschuldigen soll.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welche Meinung vertritt Frau Brückner insgesamt? [fr] Quelle opinion Mme Brückner défend-elle dans l’ensemble ?",
+          "explanation": "Pour elle, il est « ganz normal, dass sich Freundschaften verändern », et elle conseille d’en parler. Elle conseille aussi d’entretenir d’autres amitiés, mais en plus, pas à la place de Nina.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nina hat keine Lust mehr auf diese Freundschaft.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Jana sollte nach dieser Enttäuschung neue Freunde suchen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Verheiratete Menschen haben keine Zeit für Freunde.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Freundschaften ändern sich, aber man kann darüber sprechen.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen",
+          "gram:reflexive-verben"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-lect-03",
+      "kind": "exercise",
+      "title": "Un courrier de la gérance : des travaux",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Un courrier de la gérance : des travaux",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\nSituation: Alle Mieter im Haus haben diesen Brief von der Hausverwaltung bekommen. [fr] Situation : tous les locataires de l’immeuble ont reçu cette lettre de la gérance.\n\nINFORMATION ZUR ERNEUERUNG DER WASSERLEITUNGEN\n\nSehr geehrte Mieterinnen und Mieter der Ahornstraße 5,\nwie wir Ihnen schon im Frühjahr angekündigt haben, werden in unserem Haus ab Montag, dem 3. Juni, die alten Wasserleitungen erneuert. Die Leitungen sind über sechzig Jahre alt, und in den letzten Monaten gab es mehrere Wasserschäden.\nDie Arbeiten dauern voraussichtlich drei Wochen und werden in drei Abschnitten durchgeführt:\n• 3. bis 7. Juni: Keller und Erdgeschoss\n• 10. bis 14. Juni: erster und zweiter Stock\n• 17. bis 21. Juni: dritter Stock und Dachgeschoss\nIn der Woche, in der Ihre Wohnung an der Reihe ist, wird das Wasser jeweils von 8 bis 16 Uhr abgestellt. Am Abend und am Wochenende haben Sie normal Wasser. Bitte füllen Sie morgens einige Flaschen mit Trinkwasser ab.\nDamit die Handwerker in Ihr Bad und Ihre Küche kommen können, muss in dieser Woche jemand zu Hause sein, oder Sie geben uns einen Schlüssel. Die Schlüssel können bis zum 31. Mai bei Herrn Wolf, unserem Hausmeister, abgegeben werden (Erdgeschoss links, Montag bis Freitag von 7 bis 9 Uhr).\nWährend der Arbeiten kann es laut werden, und es wird Staub geben. Die Firma schützt Ihre Möbel mit Folie. Kleine Schränke im Bad sollten Sie vorher ausräumen.\nAls Ausgleich für die Unannehmlichkeiten wird Ihre Miete im Juni um zehn Prozent reduziert. Bei Fragen erreichen Sie uns telefonisch von Montag bis Donnerstag zwischen 9 und 12 Uhr.\nMit freundlichen Grüßen\nIhre Hausverwaltung Kessler",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist das Ziel dieses Briefes? [fr] Quel est le but de cette lettre ?",
+          "explanation": "La lettre annonce le remplacement des conduites d’eau et explique ce que cela change pour les locataires : coupures d’eau, clés, bruit, réduction de loyer. Il n’y a ni réunion ni demande d’aide.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Mieter zu einer Versammlung über die Leitungen einladen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Mieter um Hilfe bei den Reparaturen im Keller bitten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Mieter über Bauarbeiten im Haus und ihre Folgen informieren.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Frau Ilić wohnt im zweiten Stock. Wann hat sie tagsüber kein Wasser? [fr] Mme Ilić habite au deuxième étage. Quand n’a-t-elle pas d’eau dans la journée ?",
+          "explanation": "Le deuxième étage est traité « 10. bis 14. Juni : erster und zweiter Stock », et l’eau est coupée « jeweils von 8 bis 16 Uhr ». Le soir, l’eau revient normalement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Vom 3. bis 7. Juni, von 8 bis 16 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Vom 10. bis 14. Juni, von 8 bis 16 Uhr",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Vom 17. bis 21. Juni, den ganzen Tag",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Vom 10. bis 14. Juni, auch am Abend",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Am Wochenende haben die Mieter normal Wasser. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« Am Abend und am Wochenende haben Sie normal Wasser » : l’eau n’est coupée qu’en semaine, de 8 h à 16 h.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer tagsüber arbeitet, muss sich in dieser Woche Urlaub nehmen. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Il y a une autre solution : laisser une clé au concierge (« oder Sie geben uns einen Schlüssel ») jusqu’au 31 mai.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Die Firma putzt nach den Arbeiten alle Wohnungen. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "La lettre parle de bruit, de poussière et de bâches pour protéger les meubles, mais pas d’un nettoyage après les travaux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was bekommen die Mieter als Ausgleich? [fr] Que reçoivent les locataires en compensation ?",
+          "explanation": "« Als Ausgleich … wird Ihre Miete im Juni um zehn Prozent reduziert » : le loyer de juin baisse de 10 %. C’est un passif : wird … reduziert.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Zehn Prozent weniger Miete im Juni",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Eine kostenlose Reinigung der Wohnung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Einen Monat ohne Miete",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-lect-03-hausverwaltung",
+          "caption": "Brief der Hausverwaltung",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "gram:passiv"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-lect-04",
+      "kind": "exercise",
+      "title": "Des conseils pour l’entretien d’embauche",
+      "estimatedMinutes": 13,
+      "lesson": {
+        "title": "Des conseils pour l’entretien d’embauche",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\nSituation: Sie haben bald ein Vorstellungsgespräch und lesen dazu einen Ratgeber in einer Zeitschrift. [fr] Situation : vous avez bientôt un entretien d’embauche et vous lisez des conseils dans un magazine.\n\nSO GELINGT IHR VORSTELLUNGSGESPRÄCH\n\nEine Einladung zum Vorstellungsgespräch ist schon ein Erfolg: Ihre Bewerbung hat überzeugt. Jetzt kommt es darauf an, auch persönlich einen guten Eindruck zu machen. Die Karriereberaterin Sabine Krull hat für uns die wichtigsten Tipps gesammelt.\n\n(A) „Viele Bewerber lesen die Internetseite der Firma erst am Abend vorher“, erzählt Krull. „Das ist zu spät.“ Wer weiß, was die Firma herstellt, wer die Kunden sind und welche Pläne es gibt, kann bessere Fragen stellen und zeigt echtes Interesse.\n\n(B) Fast immer kommt die Frage nach den eigenen Stärken und Schwächen. Hier sollte man ehrlich sein, aber nicht naiv. Eine gute Antwort nennt eine echte Schwäche und erklärt, was man dagegen tut: „Ich bin manchmal ungeduldig, deshalb plane ich meine Projekte heute genauer.“\n\n(C) Pünktlichkeit ist selbstverständlich, aber zu früh zu kommen ist auch nicht ideal. Zehn Minuten vorher am Empfang zu sein, reicht völlig. Wer den Weg nicht kennt, sollte ihn am Tag vorher einmal ausprobieren.\n\n(D) Am Ende des Gesprächs fragen die meisten Personalchefs: „Haben Sie noch Fragen?“ Wer jetzt „Nein“ sagt, verschenkt eine Chance. Fragen Sie zum Beispiel, wie die Einarbeitung aussieht oder wie ein typischer Arbeitstag im Team abläuft. Nach dem Gehalt fragt man besser erst im zweiten Gespräch.\n\n(E) Und wenn es trotzdem nicht klappt? „Dann bitten Sie freundlich um eine Rückmeldung“, rät Krull. „Viele Firmen erklären gern, warum sie sich für jemand anderen entschieden haben. Daraus lernt man am meisten.“",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Welche Überschrift passt zu welchem Absatz? Ordnen Sie zu. [fr] Quel titre convient à quel paragraphe ? Associez.",
+          "explanation": "A : bien connaître l’entreprise ; B : la question des points faibles ; C : la ponctualité (dix minutes avant) ; D : les questions du candidat à la fin ; E : demander un retour après un refus (die Absage).",
+          "pairs": [
+            {
+              "left": "Absatz A",
+              "right": "Sich gut über die Firma informieren"
+            },
+            {
+              "left": "Absatz B",
+              "right": "Ehrlich über Schwächen sprechen"
+            },
+            {
+              "left": "Absatz C",
+              "right": "Zur richtigen Zeit da sein"
+            },
+            {
+              "left": "Absatz D",
+              "right": "Selbst Fragen stellen"
+            },
+            {
+              "left": "Absatz E",
+              "right": "Aus einer Absage lernen"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Laut Frau Krull reicht es, die Internetseite der Firma am Abend vor dem Gespräch zu lesen. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Krull dit justement que beaucoup de candidats le font et ajoute « Das ist zu spät » : c’est trop tard.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie sollte man auf die Frage nach den Schwächen antworten? [fr] Comment faut-il répondre à la question sur les points faibles ?",
+          "explanation": "« Eine gute Antwort nennt eine echte Schwäche und erklärt, was man dagegen tut ». sollte exprime le conseil : « Hier sollte man ehrlich sein, aber nicht naiv ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man sagt, dass man eigentlich keine Schwächen hat.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man nennt eine echte Schwäche und sagt, was man dagegen tut.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Man spricht lieber nur über seine Stärken.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Man sollte etwa zehn Minuten vor dem Termin ankommen. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« Zehn Minuten vorher am Empfang zu sein, reicht völlig » : arriver trop tôt n’est pas idéal non plus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welche Frage stellt man im ersten Gespräch besser noch nicht? [fr] Quelle question vaut-il mieux ne pas encore poser au premier entretien ?",
+          "explanation": "« Nach dem Gehalt fragt man besser erst im zweiten Gespräch » : das Gehalt, le salaire. Les autres questions sont justement conseillées dans le paragraphe D.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wie sieht ein typischer Arbeitstag aus?",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wie läuft die Einarbeitung ab?",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wie viel verdient man in dieser Position?",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Mit wem arbeite ich im Team zusammen?",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Frau Krull hat früher selbst als Personalchefin gearbeitet. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Le texte la présente seulement comme « Karriereberaterin » (conseillère de carrière) ; son passé professionnel n’est pas mentionné.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit",
+          "gram:sollte-ratschlag"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-lect-05",
+      "kind": "exercise",
+      "title": "Une enquête : les jeunes bougent-ils assez ?",
+      "estimatedMinutes": 13,
+      "lesson": {
+        "title": "Une enquête : les jeunes bougent-ils assez ?",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\nSituation: Eine Lokalzeitung berichtet über ein Schulprojekt. Sehen Sie sich auch die Grafik an. [fr] Situation : un journal local présente un projet scolaire. Regardez aussi le graphique.\n\nBEWEGEN SICH JUGENDLICHE ZU WENIG?\n\nEine Stunde Bewegung am Tag: Das empfehlen Ärztinnen und Ärzte für Kinder und Jugendliche. Doch wie viele schaffen das wirklich? Schülerinnen und Schüler einer Gesamtschule in Kiel wollten es genau wissen. Im Rahmen eines Projekts haben sie 600 Jugendliche zwischen 11 und 17 Jahren an ihrer Schule und an drei Nachbarschulen befragt.\n\nDas Ergebnis: Nur 28 Prozent der Befragten bewegen sich an jedem Tag mindestens eine Stunde. Bei den 11- bis 13-Jährigen sind es noch 41 Prozent, bei den 14- bis 15-Jährigen 25 Prozent und bei den 16- bis 17-Jährigen nur noch 17 Prozent. Je älter die Jugendlichen werden, desto weniger bewegen sie sich also.\n\nAls Gründe nannten die älteren Schüler vor allem Zeitmangel: Sie haben mehr Unterricht, mehr Hausaufgaben und oft schon einen Nebenjob. Viele hören außerdem mit ihrem Vereinssport auf, weil Training und Schule schwer zusammenpassen. Fast die Hälfte sagte, sie würde gern mehr Sport machen, wenn es mehr Angebote am späten Abend gäbe.\n\nÜberrascht hat die Projektgruppe ein anderes Ergebnis: Wer mit dem Fahrrad zur Schule fährt, erreicht die empfohlene Stunde viel häufiger als Jugendliche, die mit dem Bus oder dem Auto kommen. „Der Schulweg ist eine einfache Möglichkeit, jeden Tag aktiv zu sein“, sagt die Lehrerin Marion Thiel, die das Projekt betreut hat. Die Schule will deshalb mehr sichere Fahrradständer aufstellen und im Herbst eine Fahrradwoche organisieren. Die Ergebnisse wurden auch dem Stadtrat vorgestellt, der nun über neue Radwege in der Nähe der Schulen diskutiert.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer hat die Befragung durchgeführt? [fr] Qui a mené l’enquête ?",
+          "explanation": "« Schülerinnen und Schüler einer Gesamtschule in Kiel … haben … befragt » : ce sont des élèves, dans le cadre d’un projet. Les médecins donnent seulement la recommandation d’une heure par jour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine Gruppe von Kinderärztinnen und -ärzten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Der Stadtrat und mehrere Sportvereine.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Schülerinnen und Schüler im Rahmen eines Projekts.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie viel Prozent der 14- bis 15-Jährigen bewegen sich jeden Tag mindestens eine Stunde? [fr] Quel pourcentage des 14-15 ans bouge au moins une heure par jour ?",
+          "explanation": "Le texte et le graphique donnent 25 % pour les 14-15 ans. 41 % concerne les 11-13 ans, 17 % les 16-17 ans et 28 % l’ensemble des jeunes interrogés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "41 Prozent",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "28 Prozent",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "17 Prozent",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "25 Prozent",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Je älter die Jugendlichen sind, desto mehr Sport treiben sie. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "C’est l’inverse : « Je älter die Jugendlichen werden, desto weniger bewegen sie sich ». Le pourcentage passe de 41 % à 17 %.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was würde vielen Jugendlichen helfen, mehr Sport zu machen? [fr] Qu’est-ce qui aiderait beaucoup de jeunes à faire plus de sport ?",
+          "explanation": "« … sie würde gern mehr Sport machen, wenn es mehr Angebote am späten Abend gäbe » : c’est un Konjunktiv II (würde, gäbe) qui exprime une condition irréelle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mehr Sportangebote am späten Abend",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Weniger Hausaufgaben am Wochenende",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Kostenlose Kurse in einem Verein",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer mit dem Fahrrad zur Schule kommt, erreicht die empfohlene Stunde öfter. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« Wer mit dem Fahrrad zur Schule fährt, erreicht die empfohlene Stunde viel häufiger » que ceux qui viennent en bus ou en voiture.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Marion Thiel unterrichtet an der Schule Sport. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Marion Thiel est présentée comme « die Lehrerin …, die das Projekt betreut hat ». La matière qu’elle enseigne n’est pas indiquée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-lect-05-grafik",
+          "caption": "Ergebnisse der Befragung",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:je-desto"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b1-x-lect-06",
+      "kind": "exercise",
+      "title": "Un forum : étudier en travaillant",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Un forum : étudier en travaillant",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\nSituation: Tarek überlegt, neben dem Beruf zu studieren. Er fragt in einem Forum nach Erfahrungen. [fr] Situation : Tarek pense à faire des études tout en travaillant. Il demande l’avis d’autres personnes sur un forum.\n\nFORUM: FERNSTUDIUM NEBEN DEM BERUF – EURE ERFAHRUNGEN?\n\nTarek_B: Hallo zusammen! Ich bin 34, arbeite Vollzeit als Elektriker und überlege, neben dem Beruf ein Fernstudium in Elektrotechnik anzufangen. Meine Frau findet die Idee gut, aber wir haben zwei kleine Kinder. Ist das realistisch? Wie viele Stunden pro Woche muss man lernen? Und lohnt sich das am Ende wirklich? Danke für eure Erfahrungen!\n\nMiriam K.: Ich habe mein Fernstudium letztes Jahr abgeschlossen, nach viereinhalb Jahren statt drei. Ehrlich gesagt: Mit einem Vollzeitjob braucht man mindestens 15 Stunden pro Woche. Ich habe jeden Morgen vor der Arbeit gelernt, weil ich abends zu müde war. Geholfen hat mir auch eine Lerngruppe im Internet. Es war anstrengend, aber heute bin ich Teamleiterin und verdiene deutlich mehr.\n\nUwe63: Ich rate eher ab, zumindest mit kleinen Kindern. Ich habe nach zwei Semestern aufgehört, weil ich meine Familie kaum noch gesehen habe. Vielleicht wäre eine kürzere Weiterbildung besser, zum Beispiel zum Meister. Die dauert neben dem Beruf etwa zwei Jahre, und oft gibt es dafür finanzielle Hilfe. Studieren kannst du später immer noch, wenn die Kinder größer sind.\n\nSofia_R: Bevor du dich entscheidest, sprich unbedingt mit deinem Chef! Bei mir hat die Firma die Hälfte der Kosten übernommen, und vor Prüfungen habe ich ein paar Tage frei bekommen. Obwohl es oft stressig war, habe ich es nie bereut. Bei manchen Hochschulen kann man außerdem vier Wochen kostenlos testen.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was möchte Tarek von den anderen wissen? [fr] Que veut savoir Tarek ?",
+          "explanation": "Tarek demande « Ist das realistisch? », combien d’heures il faut et si cela vaut la peine, avec un emploi à plein temps et deux jeunes enfants. Il ne cherche ni école précise ni nouvel emploi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Welche Hochschule das beste Fernstudium anbietet.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wie er als Elektriker eine neue Stelle findet.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ob ein Fernstudium neben Beruf und Familie machbar ist.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "match",
+          "prompt": "Wer sagt was? Ordnen Sie zu. [fr] Qui dit quoi ? Associez.",
+          "explanation": "Miriam a terminé « nach viereinhalb Jahren statt drei » ; Uwe a arrêté après deux semestres (« habe … aufgehört ») ; l’entreprise de Sofia a payé la moitié des frais.",
+          "pairs": [
+            {
+              "left": "Miriam",
+              "right": "Ich habe länger gebraucht als geplant."
+            },
+            {
+              "left": "Uwe",
+              "right": "Ich habe das Studium abgebrochen."
+            },
+            {
+              "left": "Sofia",
+              "right": "Mein Arbeitgeber hat mich unterstützt."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Miriam hat abends nach der Arbeit gelernt. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« Ich habe jeden Morgen vor der Arbeit gelernt, weil ich abends zu müde war » : elle étudiait le matin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was schlägt Uwe vor? [fr] Que propose Uwe ?",
+          "explanation": "« Vielleicht wäre eine kürzere Weiterbildung besser, zum Beispiel zum Meister » : environ deux ans en travaillant, souvent avec une aide financière. Il ne parle pas de réduire son temps de travail.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine kürzere Weiterbildung statt eines Studiums",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ein Studium an einer Hochschule in der Nähe",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weniger Stunden in der Woche zu arbeiten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Sofias Firma hat einen Teil des Studiums bezahlt. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« Bei mir hat die Firma die Hälfte der Kosten übernommen » : die Hälfte, la moitié.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was haben Miriam und Sofia gemeinsam? [fr] Qu’ont en commun Miriam et Sofia ?",
+          "explanation": "Miriam : « Es war anstrengend, aber heute … verdiene deutlich mehr » ; Sofia : « Obwohl es oft stressig war, habe ich es nie bereut ». C’est Uwe qui déconseille les études avec de jeunes enfants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie raten Tarek wegen der Kinder vom Studium ab.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie meinen, man muss nur wenige Stunden lernen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie fanden das Studium anstrengend, aber lohnend.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Sie haben schneller als geplant abgeschlossen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-lect-06-forum",
+          "caption": "Forum: Fernstudium neben dem Beruf",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lernen",
+          "gram:obwohl-trotzdem"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-lect-07",
+      "kind": "exercise",
+      "title": "Un avis aux voyageurs : bus de remplacement",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Un avis aux voyageurs : bus de remplacement",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\nSituation: Sie fahren jeden Tag mit dem Zug zur Arbeit. Am Bahnhof hängt diese Information. [fr] Situation : vous allez au travail en train tous les jours. Cet avis est affiché à la gare.\n\nFAHRGASTINFORMATION: BAUARBEITEN ZWISCHEN NEUSTADT UND WIESENFELD\n\nLiebe Fahrgäste,\nvom 8. bis zum 26. Juli wird die Strecke zwischen Neustadt und Wiesenfeld modernisiert. Die Signale stammen noch aus den 1970er-Jahren; neue Gleise und Signale sorgen danach für schnellere und pünktlichere Verbindungen. Während der Bauarbeiten fahren zwischen den beiden Städten keine Züge. Stattdessen setzen wir Busse ein.\nWas bedeutet das für Sie?\n• Die Busse fahren auf dem Bahnhofsvorplatz ab, nicht am Busbahnhof. Folgen Sie den gelben Schildern.\n• Die Fahrt mit dem Bus dauert etwa 25 Minuten länger. Bitte planen Sie mehr Zeit ein, besonders wenn Sie in Wiesenfeld einen Anschlusszug erreichen müssen.\n• Fahrräder können in den Bussen leider nicht mitgenommen werden. Für Radfahrer gibt es nur am Wochenende einen Sonderbus mit Anhänger (Abfahrt in Neustadt um 9.15 und um 15.15 Uhr).\n• Rollstuhlfahrer melden sich bitte mindestens einen Tag vorher bei unserem Service-Telefon, damit wir einen passenden Bus schicken können.\n• Ihre Fahrkarten und Monatskarten gelten auch in den Bussen.\nWegen Arbeiten an einer Straßenbrücke fällt in der Nacht vom 19. auf den 20. Juli auch der letzte Bus um 23.40 Uhr aus. Fahrgäste können dann ein Taxi nehmen; die Kosten werden gegen Quittung bis 50 Euro erstattet.\nWir bitten um Ihr Verständnis und wünschen Ihnen trotz allem eine gute Fahrt.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum fahren im Juli keine Züge zwischen Neustadt und Wiesenfeld? [fr] Pourquoi n’y a-t-il pas de trains en juillet entre Neustadt et Wiesenfeld ?",
+          "explanation": "« … wird die Strecke zwischen Neustadt und Wiesenfeld modernisiert » : on pose de nouvelles voies et de nouveaux signaux. Passif : wird … modernisiert.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil zu wenige Fahrgäste mitfahren.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil die Strecke modernisiert wird.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Weil viele Lokführer krank sind.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Die Ersatzbusse fahren am Busbahnhof ab. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« Die Busse fahren auf dem Bahnhofsvorplatz ab, nicht am Busbahnhof » : ils partent du parvis de la gare, signalés par des panneaux jaunes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Herr Lang möchte an einem Dienstag mit Bus und Fahrrad nach Wiesenfeld fahren. Was stimmt? [fr] M. Lang veut aller à Wiesenfeld un mardi, en bus avec son vélo. Qu’est-ce qui est juste ?",
+          "explanation": "Les vélos ne vont pas dans les bus normaux, et le bus spécial avec remorque circule « nur am Wochenende ». La réservation la veille concerne les personnes en fauteuil roulant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er nimmt den Sonderbus um 9.15 Uhr.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er nimmt das Fahrrad im normalen Bus mit.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Das ist an einem Dienstag nicht möglich.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Er muss sich einen Tag vorher anmelden.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Mit einer Monatskarte darf man auch die Busse benutzen. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« Ihre Fahrkarten und Monatskarten gelten auch in den Bussen » : gelten, être valable.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was sollen Rollstuhlfahrer tun? [fr] Que doivent faire les personnes en fauteuil roulant ?",
+          "explanation": "« Rollstuhlfahrer melden sich bitte mindestens einen Tag vorher bei unserem Service-Telefon » : au moins un jour avant, donc au plus tard la veille, pour avoir un bus adapté.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sich spätestens am Vortag telefonisch melden",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ein Taxi nehmen und die Quittung schicken",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Den Sonderbus am Wochenende nehmen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was passiert in der Nacht vom 19. auf den 20. Juli? [fr] Que se passe-t-il dans la nuit du 19 au 20 juillet ?",
+          "explanation": "« … fällt … auch der letzte Bus um 23.40 Uhr aus » ; le taxi est remboursé sur quittance jusqu’à 50 euros (« gegen Quittung bis 50 Euro erstattet »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es fahren wieder Züge, weil die Arbeiten ruhen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Der letzte Bus fährt später als sonst.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Alle Busse sind in dieser Nacht kostenlos.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Der letzte Bus fällt aus, ein Taxi wird bezahlt.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-lect-07-aushang",
+          "caption": "Aushang am Bahnhof",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:unterwegs",
+          "gram:passiv"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b1-x-lect-08",
+      "kind": "exercise",
+      "title": "Un téléphone d’occasion : bonne idée ?",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Un téléphone d’occasion : bonne idée ?",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\nSituation: Ihr Handy ist kaputt. In einer Verbraucherzeitschrift lesen Sie diesen Artikel. [fr] Situation : votre téléphone est cassé. Vous lisez cet article dans un magazine de consommateurs.\n\nAUS ZWEITER HAND: LOHNT SICH EIN GEBRAUCHTES HANDY?\n\nEin neues Smartphone kostet heute schnell 800 Euro oder mehr. Kein Wunder, dass immer mehr Menschen zu sogenannten „generalüberholten“ Geräten greifen. Das sind gebrauchte Handys, die von Fachfirmen geprüft, gereinigt und, wenn nötig, repariert wurden. Sie sind oft 30 bis 50 Prozent günstiger als neue Geräte.\n\nAuch für die Umwelt ist das eine gute Nachricht. Für die Herstellung eines Smartphones braucht man viel Energie, Wasser und seltene Metalle. Wer sein Handy zwei Jahre länger nutzt oder ein gebrauchtes kauft, spart also nicht nur Geld.\n\nDoch es gibt auch Risiken. Unsere Testerinnen und Tester haben bei fünf Händlern je drei Geräte bestellt. Die meisten Handys waren in gutem Zustand. Bei zwei Geräten war der Akku aber so schwach, dass er nicht einmal einen Tag hielt. Ein Händler hatte außerdem verschwiegen, dass das Display schon einmal ausgetauscht worden war.\n\nWorauf sollte man also achten? Erstens: Kaufen Sie nur bei Händlern, die mindestens zwölf Monate Garantie geben. Zweitens: Die Kapazität des Akkus sollte bei mindestens 85 Prozent liegen; seriöse Händler geben diesen Wert an. Drittens: Prüfen Sie, wie lange der Hersteller noch Updates für das Modell anbietet. Ein günstiges Handy ohne Sicherheitsupdates kann am Ende teuer werden.\n\nUnser Fazit: Ein generalüberholtes Handy ist für die meisten Menschen eine gute Wahl. Wer aber unbedingt das allerneueste Modell möchte, muss weiterhin den vollen Preis bezahlen.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist ein „generalüberholtes“ Handy? [fr] Qu’est-ce qu’un téléphone « generalüberholt » ?",
+          "explanation": "Le texte le définit : « gebrauchte Handys, die von Fachfirmen geprüft, gereinigt und, wenn nötig, repariert wurden » : un téléphone d’occasion reconditionné par des professionnels.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein gebrauchtes Handy, das geprüft und repariert wurde.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ein neues Handy mit einem kleinen Fehler.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein altes Modell, das man nicht mehr kaufen kann.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Generalüberholte Handys sind immer mindestens 50 Prozent billiger als neue. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Ils sont « oft 30 bis 50 Prozent günstiger » : souvent de 30 à 50 % moins chers, donc pas toujours la moitié du prix.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Warum ist ein gebrauchtes Handy gut für die Umwelt? [fr] Pourquoi un téléphone d’occasion est-il bon pour l’environnement ?",
+          "explanation": "La fabrication d’un téléphone consomme « viel Energie, Wasser und seltene Metalle » : acheter d’occasion évite d’en fabriquer un neuf. Le texte ne parle ni de consommation électrique ni de pièces recyclées.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil es weniger Strom verbraucht.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil es aus recycelten Teilen besteht.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil weniger neue Geräte hergestellt werden.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Bei dem Test hatten zwei Handys einen schwachen Akku. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« Bei zwei Geräten war der Akku aber so schwach, dass er nicht einmal einen Tag hielt. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Ergänzen Sie die Zahlen aus dem Text. [fr] Complétez avec les nombres du texte.",
+          "text": "Garantie: mindestens [[1]] Monate. Kapazität des Akkus: mindestens [[2]] Prozent.",
+          "explanation": "Les deux premiers conseils : une garantie d’au moins douze mois (« mindestens zwölf Monate Garantie ») et une batterie à au moins 85 % de sa capacité.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "12",
+                "zwölf"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "85",
+                "fünfundachtzig"
+              ],
+              "size": 15,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welche Meinung vertritt der Artikel? [fr] Quelle opinion l’article défend-il ?",
+          "explanation": "Le « Fazit » dit qu’un téléphone reconditionné est « für die meisten Menschen eine gute Wahl », à condition de suivre les trois conseils. Un seul vendeur sur cinq avait caché un défaut.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man sollte nie ein gebrauchtes Handy kaufen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein gebrauchtes Handy lohnt sich, mit etwas Vorsicht.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Nur das neueste Modell ist sicher genug.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Fast alle Händler verschweigen Mängel.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:konsum",
+          "gram:partizip-als-adjektiv"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-lect-09",
+      "kind": "exercise",
+      "title": "La presse locale : un podcast d’élèves",
+      "estimatedMinutes": 13,
+      "lesson": {
+        "title": "La presse locale : un podcast d’élèves",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\nSituation: Eine Lokalzeitung stellt ein Schulprojekt vor. [fr] Situation : un journal local présente un projet scolaire.\n\nSCHÜLER MACHEN RADIO FÜR IHR VIERTEL\n\nJeden zweiten Freitag erscheint eine neue Folge von „Hörbar Nordstadt“. Der Podcast wird nicht von Journalisten gemacht, sondern von zwölf Schülerinnen und Schülern der neunten Klasse einer Realschule. In jeder Folge stellen sie Menschen aus ihrem Stadtteil vor: den Bäcker, der seit vierzig Jahren um drei Uhr aufsteht, eine Hebamme oder einen jungen Mann, der ein Reparatur-Café gegründet hat.\n\nDie Idee hatte ihre Deutschlehrerin, Katrin Albrecht. „Viele Jugendliche informieren sich nur noch über kurze Videos“, sagt sie. „Ich wollte, dass sie selbst erleben, wie viel Arbeit hinter einer guten Nachricht steckt.“ Die Schüler lernen, Interviews vorzubereiten, Fragen zu stellen und Informationen zu überprüfen. Bevor eine Folge online geht, müssen jede Zahl und jeder Name von mindestens zwei Personen kontrolliert werden.\n\nDass das wichtig ist, haben sie selbst erfahren. In der dritten Folge behaupteten sie, dass das alte Schwimmbad im Viertel abgerissen wird. Sie hatten das von einem Nachbarn gehört, aber nicht nachgefragt. Am nächsten Tag rief jemand von der Stadt an: Das Schwimmbad wird nicht abgerissen, sondern renoviert. „Das war peinlich“, erzählt die fünfzehnjährige Leonie. „Aber seitdem fragen wir immer bei der offiziellen Stelle nach.“\n\nInzwischen hören rund 800 Menschen jede Folge. Besonders stolz sind die Jugendlichen auf eine Folge über ältere Menschen, die allein leben: Danach haben sich mehrere Nachbarn gemeldet, die nun regelmäßig Besuche machen. Im nächsten Schuljahr soll das Projekt weitergehen, dann mit einer neuen Klasse.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer macht den Podcast „Hörbar Nordstadt“? [fr] Qui réalise le podcast « Hörbar Nordstadt » ?",
+          "explanation": "« Der Podcast wird nicht von Journalisten gemacht, sondern von zwölf Schülerinnen und Schülern der neunten Klasse », avec leur professeure d’allemand, qui a eu l’idée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine Schulklasse mit ihrer Lehrerin",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Junge Journalisten einer Lokalzeitung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ältere Menschen aus dem Viertel",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Vor jeder Veröffentlichung prüfen mindestens zwei Personen die Fakten. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« Bevor eine Folge online geht, müssen jede Zahl und jeder Name von mindestens zwei Personen kontrolliert werden. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was war der Fehler in der dritten Folge? [fr] Quelle a été l’erreur du troisième épisode ?",
+          "explanation": "Ils avaient entendu la nouvelle d’un voisin, « aber nicht nachgefragt » : ils n’ont pas vérifié. La piscine n’est pas démolie mais rénovée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Schüler haben einen falschen Namen genannt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie haben das Schwimmbad ohne Erlaubnis besucht.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie haben eine Information nicht überprüft.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Das alte Schwimmbad im Viertel wird abgerissen. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "La ville a corrigé l’information : « Das Schwimmbad wird nicht abgerissen, sondern renoviert. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was haben die Schüler aus dem Fehler gelernt? [fr] Qu’ont appris les élèves de cette erreur ?",
+          "explanation": "Leonie : « Aber seitdem fragen wir immer bei der offiziellen Stelle nach » : depuis, ils vérifient auprès de la source officielle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie sprechen nicht mehr mit Nachbarn.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie fragen jetzt immer bei offiziellen Stellen nach.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie machen keine Folgen mehr über die Stadt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welche Wirkung hatte die Folge über ältere Menschen? [fr] Quel effet a eu l’épisode sur les personnes âgées ?",
+          "explanation": "« Danach haben sich mehrere Nachbarn gemeldet, die nun regelmäßig Besuche machen » : l’épisode a eu un effet concret dans le quartier.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mehr Menschen haben den Podcast abonniert.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Stadt hat ein Seniorenzentrum geplant.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Schüler haben einen Preis gewonnen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Einige Nachbarn besuchen jetzt ältere Menschen.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:medien",
+          "gram:dass-ob-redewiedergabe"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b1-x-lect-10",
+      "kind": "exercise",
+      "title": "Une information de la commune : le tri bio",
+      "estimatedMinutes": 11,
+      "lesson": {
+        "title": "Une information de la commune : le tri bio",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\nSituation: Diese Information der Gemeinde liegt in Ihrem Briefkasten. [fr] Situation : cette information de la commune est dans votre boîte aux lettres.\n\nAB 1. JANUAR: DIE BIOTONNE KOMMT\n\nLiebe Bürgerinnen und Bürger,\nab dem 1. Januar bekommt jeder Haushalt in unserer Gemeinde eine braune Biotonne. Bisher landen Essensreste und Gartenabfälle oft im Restmüll. Dort werden sie verbrannt, obwohl man aus ihnen wertvollen Kompost und sogar Biogas herstellen kann. Nach unseren Messungen besteht fast ein Drittel unseres Restmülls aus solchen Abfällen.\n\nWAS GEHÖRT IN DIE BIOTONNE?\n• Obst- und Gemüsereste, Kaffeesatz und Teebeutel\n• Reste von gekochtem Essen, auch Fleisch und Fisch in kleinen Mengen\n• Rasenschnitt, Laub und kleine Zweige\n\nWAS GEHÖRT NICHT HINEIN?\n• Plastiktüten, auch sogenannte „Bio-Plastiktüten“\n• Katzenstreu, Asche und Windeln\n\nHÄUFIGE FRAGEN\nMuss ich mehr bezahlen? Nein. Die Gebühr für die Biotonne ist schon in der Müllgebühr enthalten. Wer weniger Restmüll hat, kann sogar eine kleinere graue Tonne bestellen und dadurch sparen.\nWann wird die Biotonne geleert? Von April bis Oktober jede Woche, von November bis März alle zwei Wochen, jeweils am Dienstag.\nWas hilft gegen schlechten Geruch? Wickeln Sie Essensreste in Zeitungspapier, und stellen Sie die Tonne in den Schatten.\nKann die Tonne im Winter draußen bleiben? Ja. Damit der Inhalt nicht am Boden festfriert, legen Sie am besten etwas Zeitungspapier oder Laub unten in die Tonne.\nIch habe einen eigenen Komposthaufen. Brauche ich trotzdem eine Biotonne? Wer im eigenen Garten kompostiert, kann sich von der Biotonne befreien lassen. Dafür genügt ein kurzes Formular auf unserer Internetseite.\nIhre Gemeindeverwaltung",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum führt die Gemeinde die Biotonne ein? [fr] Pourquoi la commune introduit-elle la poubelle bio ?",
+          "explanation": "Aujourd’hui, les déchets alimentaires sont brûlés avec les ordures ménagères, « obwohl man aus ihnen wertvollen Kompost und sogar Biogas herstellen kann » : la commune veut les valoriser.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Damit Bioabfälle verwertet werden.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Weil der Restmüll teurer wird.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil die Gärten zu viel Laub haben.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was darf man in die Biotonne werfen? [fr] Que peut-on mettre dans la poubelle bio ?",
+          "explanation": "Les sachets de thé et le marc de café (der Kaffeesatz) sont dans la première liste. Les sacs plastiques, même « bio », la cendre et les couches sont interdits.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine Bio-Plastiktüte mit Gemüseresten",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Asche aus dem Kamin",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Gebrauchte Windeln",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Teebeutel und Kaffeesatz",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Für die Biotonne muss man extra bezahlen. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« Die Gebühr für die Biotonne ist schon in der Müllgebühr enthalten » : elle est comprise dans la taxe sur les déchets.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Im Winter wird die Biotonne seltener geleert als im Sommer. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "D’avril à octobre, elle est vidée chaque semaine ; de novembre à mars, seulement toutes les deux semaines.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was empfiehlt die Gemeinde gegen schlechten Geruch? [fr] Que conseille la commune contre les mauvaises odeurs ?",
+          "explanation": "« Wickeln Sie Essensreste in Zeitungspapier » : envelopper les restes dans du papier journal, et mettre la poubelle à l’ombre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Tonne jeden Tag zu waschen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Essensreste in Zeitung einzupacken",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Nur Gartenabfälle hineinzuwerfen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Herr Weiß kompostiert seine Abfälle im eigenen Garten. Was kann er tun? [fr] M. Weiß fait son compost dans son jardin. Que peut-il faire ?",
+          "explanation": "« Wer im eigenen Garten kompostiert, kann sich von der Biotonne befreien lassen » grâce à un court formulaire en ligne. sich befreien lassen, se faire dispenser.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Seinen Kompost in die Biotonne werfen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Eine größere graue Tonne bestellen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Formular ausfüllen und keine Biotonne nehmen.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-lect-10-biotonne",
+          "caption": "Information der Gemeinde",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt",
+          "gram:passiv"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b1-x-lect-11",
+      "kind": "exercise",
+      "title": "Une interview : lire avec des enfants",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Une interview : lire avec des enfants",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\nSituation: Im Gemeindeblatt erscheint ein Interview mit einem Mann, der sich ehrenamtlich engagiert. [fr] Situation : le bulletin municipal publie l’interview d’un homme qui fait du bénévolat.\n\n„DIE KINDER WARTEN SCHON AUF MICH“\n\nSeit drei Jahren ist Gerhard Brenner, 71, Lesepate an einer Grundschule in Augsburg. Jeden Dienstag liest er mit Kindern, die beim Lesen noch Schwierigkeiten haben. Wir haben mit ihm gesprochen.\n\nHerr Brenner, wie sind Sie Lesepate geworden?\nAls ich in Rente gegangen bin, hatte ich plötzlich sehr viel Zeit. Meine Enkel wohnen in Kanada, deshalb sehe ich sie nur einmal im Jahr. In der Zeitung habe ich dann eine Anzeige gesehen: Die Schule suchte Menschen, die Kindern beim Lesen helfen. Ich habe sofort angerufen.\n\nWie läuft so ein Vormittag ab?\nIch arbeite immer mit zwei Kindern, jeweils eine halbe Stunde. Zuerst lesen wir zusammen eine Geschichte, dann sprechen wir darüber. Am Anfang wollte ein Junge kein einziges Wort laut lesen. Heute bringt er mir Bücher mit, die er selbst ausgesucht hat. Das ist für mich der schönste Lohn.\n\nBraucht man dafür eine besondere Ausbildung?\nNein. Man muss Kinder mögen und geduldig sein. Die Schule bietet aber am Anfang einen kurzen Kurs an, in dem man Tipps bekommt, zum Beispiel, wie man ein Kind lobt. Wichtig ist auch, dass man regelmäßig kommt. Die Kinder verlassen sich auf einen.\n\nWas würden Sie Menschen sagen, die noch zögern?\nProbieren Sie es aus! Man gibt ein bis zwei Stunden pro Woche und bekommt so viel zurück. Viele denken, sie hätten nichts zu bieten. Aber Zeit und Aufmerksamkeit sind für diese Kinder sehr wertvoll.\n\nDie Schule sucht noch weitere Lesepatinnen und Lesepaten. Interessierte können sich im Sekretariat melden.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist ein Lesepate? [fr] Qu’est-ce qu’un « Lesepate » ?",
+          "explanation": "M. Brenner lit chaque mardi avec des enfants « die beim Lesen noch Schwierigkeiten haben », bénévolement. Pate veut dire parrain.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Rentner, der Bücher für eine Schule kauft.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein Lehrer, der Kurse für Senioren gibt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Freiwilliger, der mit Kindern das Lesen übt.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Herr Brenner hat durch eine Zeitungsanzeige von dem Projekt erfahren. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« In der Zeitung habe ich dann eine Anzeige gesehen » : une annonce de l’école qui cherchait des bénévoles.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Herr Brenner sieht seine Enkel jede Woche. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Ses petits-enfants vivent au Canada : « deshalb sehe ich sie nur einmal im Jahr ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Worüber freut sich Herr Brenner besonders? [fr] Qu’est-ce qui fait particulièrement plaisir à M. Brenner ?",
+          "explanation": "Le garçon qui refusait de lire « bringt … mir Bücher mit, die er selbst ausgesucht hat. Das ist für mich der schönste Lohn. » Le Lohn (récompense) est ici symbolique : il n’est pas payé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Junge bringt ihm jetzt selbst Bücher mit.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Schule bezahlt ihn für seine Arbeit.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Kinder lesen ihm jeden Tag vor.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was braucht man laut Herrn Brenner als Lesepate? [fr] Selon M. Brenner, de quoi a-t-on besoin pour être « Lesepate » ?",
+          "explanation": "« Man muss Kinder mögen und geduldig sein » et « Wichtig ist auch, dass man regelmäßig kommt ». Il répond « Nein » à la question sur une formation particulière.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine pädagogische Ausbildung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Geduld und Regelmäßigkeit",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Gute Kenntnisse in Literatur",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Viel freie Zeit am Wochenende",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Herr Brenner war früher Lehrer von Beruf. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "L’interview dit seulement qu’il est à la retraite (« Als ich in Rente gegangen bin ») ; son ancien métier n’est pas mentionné.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft",
+          "gram:relativsaetze"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b1-x-lect-12",
+      "kind": "exercise",
+      "title": "Le programme d’une nuit de la culture",
+      "estimatedMinutes": 11,
+      "lesson": {
+        "title": "Le programme d’une nuit de la culture",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\nSituation: Sie möchten am Samstagabend etwas unternehmen und lesen das Programm der Kulturnacht. [fr] Situation : vous voulez sortir samedi soir et vous lisez le programme de la nuit de la culture.\n\nLANGE NACHT DER KULTUR – SAMSTAG, 14. SEPTEMBER\n\nEinmal im Jahr öffnen Museen, Theater und Galerien in unserer Stadt bis Mitternacht ihre Türen. Mit einem einzigen Ticket für 12 Euro (ermäßigt 8 Euro, Kinder unter 12 Jahren frei) können Sie alle Veranstaltungen besuchen. Zwischen den Orten fahren kostenlose Shuttlebusse alle 15 Minuten.\n• Stadtmuseum, 18–24 Uhr: Führungen „Unsere Stadt im Mittelalter“ zu jeder vollen Stunde, um 21 Uhr Vortrag über die alte Stadtmauer.\n• Theater am Fluss, 19 und 22 Uhr: Kurzstücke junger Autorinnen, je 45 Minuten; Platzkarten nur an der Abendkasse, die Plätze sind begrenzt.\n• Galerie Lichthof, 18–23 Uhr: Fotografien aus 50 Jahren Stadtgeschichte; um 20 Uhr spricht der Fotograf über seine Arbeit.\n• Musikschule, 18–21 Uhr: Instrumente ausprobieren für Kinder und Erwachsene, Mitmachkonzert um 20 Uhr.\n• Stadtbibliothek, 20–24 Uhr: „Krimis bei Kerzenlicht“ – Lesungen im Halbdunkel, nicht für Kinder unter 14 Jahren.\nTickets bekommen Sie in der Touristeninformation am Marktplatz und an allen Veranstaltungsorten. Wer mit dem Auto kommt, parkt am besten kostenlos am Stadion und nimmt von dort den Shuttlebus. Bis auf die Galerie Lichthof, die im ersten Stock liegt und keinen Aufzug hat, sind alle Orte für Rollstuhlfahrer gut zugänglich.\nFalls es regnet, finden alle Programmpunkte wie geplant statt; nur das Feuerwerk am Fluss um Mitternacht fällt dann aus. Unser Tipp: Planen Sie nicht zu viel! Wer drei oder vier Orte in Ruhe besucht, hat meistens mehr von dem Abend.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Welcher Ort passt zu welcher Person? Ordnen Sie zu. [fr] Quel lieu convient à quelle personne ? Associez.",
+          "explanation": "École de musique : instruments à essayer pour enfants et adultes ; musée : visites sur le Moyen Âge ; bibliothèque : romans policiers, à partir de 14 ans (Lena a 16 ans) ; théâtre : pièces courtes de jeunes autrices.",
+          "pairs": [
+            {
+              "left": "Frau Ito möchte mit ihrer achtjährigen Tochter Musik machen.",
+              "right": "Musikschule"
+            },
+            {
+              "left": "Herr Kral interessiert sich für die Stadt im Mittelalter.",
+              "right": "Stadtmuseum"
+            },
+            {
+              "left": "Lena, 16, liebt spannende Kriminalgeschichten.",
+              "right": "Stadtbibliothek"
+            },
+            {
+              "left": "Paul sieht gern neue Theaterstücke.",
+              "right": "Theater am Fluss"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie viel bezahlt eine Familie mit zwei Erwachsenen und einem zehnjährigen Kind? [fr] Combien paie une famille de deux adultes et un enfant de dix ans ?",
+          "explanation": "Chaque adulte paie 12 euros et les enfants de moins de 12 ans entrent gratuitement (« Kinder unter 12 Jahren frei ») : 2 × 12 = 24 euros.",
+          "options": [
+            {
+              "id": "a",
+              "label": "32 Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "36 Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "24 Euro",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "20 Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Für die Shuttlebusse braucht man ein extra Ticket. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Les navettes entre les lieux sont « kostenlos », gratuites.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Im Theater kann man die Plätze nicht im Voraus reservieren. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "« Platzkarten nur an der Abendkasse » : les places se prennent seulement à la caisse, le soir même.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was passiert, wenn es am Abend regnet? [fr] Que se passe-t-il s’il pleut ce soir-là ?",
+          "explanation": "« Falls es regnet, finden alle Programmpunkte wie geplant statt; nur das Feuerwerk … fällt dann aus. » falls introduit une condition, comme wenn.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nur das Feuerwerk fällt aus.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die ganze Kulturnacht wird verschoben.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man bekommt sein Geld zurück.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Um wie viel Uhr kann man den Fotografen hören? [fr] À quelle heure peut-on écouter le photographe ?",
+          "explanation": "À la Galerie Lichthof, « um 20 Uhr spricht der Fotograf über seine Arbeit ». À 21 heures, c’est la conférence du musée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um 18 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um 20 Uhr",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Um 21 Uhr",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Um 23 Uhr",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-x-lect-12-programm",
+          "caption": "Programm der Kulturnacht",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kultur",
+          "gram:wenn-falls"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b1-x-lect-13",
+      "kind": "exercise",
+      "title": "Article : la fin du sac plastique ?",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Article : la fin du sac plastique ?",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\n\nSTRATEGIE\n[fr] Stratégie\nLesen Sie zuerst den Titel und den ersten Absatz: Worum geht es? [fr] Lisez d’abord le titre et le premier paragraphe : de quoi s’agit-il ?\nLesen Sie dann eine Frage und suchen Sie die passende Stelle im Text. [fr] Lisez ensuite une question et cherchez le passage qui y répond.\nAchten Sie auf Zahlen: Wofür steht jede Zahl genau? [fr] Attention aux nombres : à quoi correspond exactement chacun ?\n\nKommt das Aus für die Plastiktüte?\n\n(1) Im Mai 2011 hat die Europäische Kommission in Brüssel eine Online-Befragung gestartet. Alle Bürgerinnen und Bürger der EU, aber auch Firmen, die Verpackungen herstellen, konnten im Internet ihre Meinung sagen. Die Frage war: Was soll die EU gegen die vielen Plastiktüten tun?\n\n(2) Nach der Statistik benutzte damals jeder Mensch in der EU pro Jahr etwa 500 Plastiktüten. Die meisten Tüten wurden nur ein einziges Mal benutzt und landeten danach im Müll. Allein im Jahr 2008 wurden in Europa 3,4 Millionen Tonnen Plastik nur für Tragetaschen produziert.\n\n(3) Das ist ein Problem für die Umwelt, denn Plastik hält sehr lange. Auch wenn man eine alte Tüte schon lange nicht mehr erkennt, bleiben kleine Plastikteile im Boden und im Wasser. Die Kommission hat ausgerechnet, dass allein im Mittelmeer etwa 250 Milliarden kleine Plastikteile schwimmen. Zusammen wiegen sie rund 500 Tonnen. Die Kommission erklärte dazu: „Vor 50 Jahren kannte man Plastiktüten für den einmaligen Gebrauch praktisch nicht. Heute benutzen wir sie für ein paar Minuten, danach belasten sie jahrzehntelang unsere Umwelt.“\n\n(4) Ob es bald höhere Steuern auf Plastiktüten oder sogar ein Verbot geben würde, war damals noch offen. Das hing davon ab, ob sich die Mitgliedsstaaten der EU einigen konnten.\n\n(5) In Deutschland gab es schon eine Verordnung für Verpackungen: Die Firmen, die Plastiktüten herstellten, mussten für die Entsorgung und das Recycling bezahlen. Deshalb kostete eine Tüte im Geschäft bis zu 30 Cent. Das Ergebnis: In Deutschland benutzte jeder Mensch nur etwa 65 Tüten pro Jahr, also viel weniger als der Durchschnitt in der EU.\n\nTexte adapté de « Europäische Union: Kommt das Aus für die Plastiktüte? » (Wikinews, contributeurs de l’article), licence CC BY 2.5 : https://de.wikinews.org/wiki/Europ%C3%A4ische_Union:_Kommt_das_Aus_f%C3%BCr_die_Plastikt%C3%BCte%3F.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Worum geht es in dem Text? [fr] De quoi parle le texte ?",
+          "explanation": "Le paragraphe 1 pose le sujet : la Commission lance une consultation en ligne (« Online-Befragung ») pour savoir quoi faire contre les sacs plastique. Aucune interdiction n’est décidée : « war damals noch offen » (paragraphe 4). En Allemagne, le prix existe déjà, ce n’est pas un projet.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die EU hat Plastiktüten in allen Ländern verboten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die EU fragt, was man gegen Plastiktüten tun kann.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Deutschland will Plastiktüten teurer machen als andere.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Bei der Online-Befragung konnten auch Firmen ihre Meinung sagen. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Vrai : « Alle Bürgerinnen und Bürger der EU, aber auch Firmen, die Verpackungen herstellen, konnten im Internet ihre Meinung sagen. » Les fabricants d’emballages étaient donc consultés eux aussi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Die meisten Plastiktüten wurden mehrmals benutzt. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Faux : « Die meisten Tüten wurden nur ein einziges Mal benutzt » (paragraphe 2). Le passif « wurden … benutzt » décrit ce qui arrivait aux sacs : on ne les utilisait qu’une fois.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welche Aussage über die Zahlen im Text ist richtig? [fr] Quelle affirmation sur les nombres du texte est juste ?",
+          "explanation": "Le nombre 500 apparaît deux fois : 500 sacs par personne et par an dans l’UE (paragraphe 2) et 500 tonnes, le poids total des particules en Méditerranée (paragraphe 3). Il y a 250 milliards de particules, et un Allemand n’utilise qu’environ 65 sacs par an.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Mensch in der EU benutzte pro Jahr etwa 500 Tüten.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ein Mensch in Deutschland benutzte pro Jahr 500 Tüten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Im Mittelmeer schwimmen 500 Milliarden Plastikteile.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Die meisten Deutschen nehmen zum Einkaufen eine eigene Tasche mit. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Non mentionné : le texte explique pourquoi on utilise peu de sacs en Allemagne (ils coûtent jusqu’à 30 centimes), mais il ne dit rien sur des sacs personnels. Ne déduisez pas ce que le texte ne dit pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Warum benutzte man in Deutschland weniger Tüten als im EU-Durchschnitt? [fr] Pourquoi utilisait-on moins de sacs en Allemagne que la moyenne de l’UE ?",
+          "explanation": "Paragraphe 5 : les fabricants paient pour l’élimination et le recyclage, « deshalb kostet eine Tüte im Geschäft bis zu 30 Cent ». « Das Ergebnis » introduit la conséquence : environ 65 sacs par personne. Le texte ne parle ni d’interdiction ni de magasins sans sacs.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil die Geschäfte keine Plastiktüten mehr anboten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil Plastiktüten in Deutschland schon verboten waren.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil die Tüten im Geschäft bis zu 30 Cent kosteten.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt",
+          "gram:passiv"
+        ],
+        "difficulty": 2
+      },
+      "credits": [
+        "libre/wikinews/eu-plastiktuete.txt"
+      ]
+    },
+    {
+      "id": "b1-x-lect-14",
+      "kind": "exercise",
+      "title": "Reportage : un cabinet médical sur roues",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Reportage : un cabinet médical sur roues",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\n\nSTRATEGIE\n[fr] Stratégie\nLesen Sie zuerst den Titel und den ersten Absatz: Worum geht es? [fr] Lisez d’abord le titre et le premier paragraphe : de quoi s’agit-il ?\nLesen Sie dann eine Frage und suchen Sie die passende Stelle im Text. [fr] Lisez ensuite une question et cherchez le passage qui y répond.\nSuchen Sie im Text Wörter wie „deshalb“, „trotzdem“ und „weil“: Sie zeigen Gründe und Folgen. [fr] Repérez « deshalb », « trotzdem » et « weil » : ils indiquent les causes et les conséquences.\n\nEine Arztpraxis auf Rädern\n\n(1) Viele obdachlose Menschen gehen nicht zum Arzt, obwohl sie krank sind. Sie haben oft offene Wunden an den Beinen, Probleme mit der Haut oder Läuse. Trotzdem gehen sie nicht in eine normale Praxis, weil sie sich schämen: Sie möchten ihren kranken Körper keinem Hausarzt zeigen. Ein kirchlicher Sozialverband in Nordrhein-Westfalen hatte deshalb eine Idee: Wenn die Menschen nicht zum Arzt kommen, fährt der Arzt eben zu den Menschen.\n\n(2) Im Oktober 2007 startete der Verband in der Stadt Witten sein Arzt-Mobil. Es fuhr regelmäßig zu den Orten, an denen sich Obdachlose aufhielten. Dort konnten sie sich untersuchen und behandeln lassen. Ab Februar 2008 sollte das Arzt-Mobil auch nach Hagen und in den Süden des Ennepe-Ruhr-Kreises fahren. Eine Beratungsstelle für Wohnungslose schätzte damals, dass allein im Süden des Kreises etwa 700 Menschen ohne Wohnung lebten.\n\n(3) Das Fahrzeug hat der Verband nicht selbst gekauft. Eine soziale Einrichtung aus Essen hatte einen neuen Wagen bekommen und hat ihren alten Kleinbus verschenkt. Er war schon 15 Jahre alt. Danach wurde er zu einem kleinen Behandlungszimmer umgebaut.\n\n(4) Trotzdem kostete das Projekt Geld: Versicherung, Benzin, Reparaturen und medizinisches Material kosteten zusammen etwa 10.000 Euro im Jahr. Dieses Geld sollte vor allem durch Spenden zusammenkommen.\n\n(5) Außerdem brauchte das Arzt-Mobil Menschen, die mitmachen. Der Verband suchte deshalb freiwillige Helfer, vor allem zwei Ärztinnen oder Ärzte und zwei medizinische Assistentinnen oder Assistenten. Wer helfen wollte, konnte sich direkt beim Verband melden.\n\nTexte adapté de « Mobile Arztpraxis im Ennepe-Ruhr-Kreis unterwegs » (Wikinews, contributeurs de l’article), licence CC BY 2.5 : https://de.wikinews.org/wiki/Mobile_Arztpraxis_im_Ennepe-Ruhr-Kreis_unterwegs.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was war das Ziel des Arzt-Mobils? [fr] Quel était le but du cabinet médical mobile ?",
+          "explanation": "Paragraphes 1 et 2 : les sans-abri ne vont pas chez le médecin, donc le médecin vient à eux ; l’Arzt-Mobil allait là où ils se trouvaient (« zu den Orten, an denen sich Obdachlose aufhielten ») et on les y soignait. Le texte ne parle ni d’hôpital ni de logement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es sollte kranke Obdachlose schnell ins Krankenhaus bringen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Es sollte ärztliche Hilfe zu Menschen auf der Straße bringen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Es sollte für obdachlose Menschen eine neue Wohnung finden.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Warum gehen viele Obdachlose nicht in eine normale Arztpraxis? [fr] Pourquoi beaucoup de sans-abri ne vont-ils pas dans un cabinet ordinaire ?",
+          "explanation": "Paragraphe 1 : « weil sie sich schämen: Sie möchten ihren kranken Körper keinem Hausarzt zeigen ». Le texte ne parle ni d’interdiction ni du prix d’une consultation : ne répondez pas avec ce que vous imaginez.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil Arztpraxen keine Obdachlosen behandeln dürfen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil ein Besuch beim Hausarzt sehr viel Geld kostet.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil sie sich schämen, ihren kranken Körper zu zeigen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Das Arzt-Mobil fuhr zuerst nur in Witten. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Vrai : « Im Oktober 2007 startete der Verband in der Stadt Witten sein Arzt-Mobil » (paragraphe 2). Hagen et le sud du district devaient s’ajouter seulement à partir de février 2008 (« ab Februar 2008 sollte … auch … »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Der Verband hat für das Projekt einen neuen Kleinbus gekauft. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Faux : « Das Fahrzeug hat der Verband nicht selbst gekauft. » C’est un minibus de 15 ans, offert par un organisme social d’Essen, puis transformé en salle de soins (paragraphe 3).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Die meisten Obdachlosen in der Region sind Männer. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Non mentionné : le texte donne seulement une estimation, environ 700 personnes sans logement dans le sud du district, sans dire s’il s’agit surtout d’hommes ou de femmes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wofür brauchte das Projekt etwa 10.000 Euro im Jahr? [fr] À quoi servent les quelque 10 000 euros par an ?",
+          "explanation": "Paragraphe 4 : « Versicherung, Benzin, Reparaturen und medizinisches Material kosteten zusammen etwa 10.000 Euro im Jahr. » Les médecins recherchés sont des bénévoles (« freiwillige Helfer »), et le véhicule a été offert.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Für Versicherung, Benzin, Reparaturen und Material.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Für den Lohn der Ärztinnen und Ärzte im Arzt-Mobil.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Für den Kauf eines neuen Fahrzeugs in einigen Jahren.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft",
+          "thema:gesundheit"
+        ],
+        "difficulty": 2
+      },
+      "credits": [
+        "libre/wikinews/arzt-mobil.txt"
+      ]
+    },
+    {
+      "id": "b1-x-lect-15",
+      "kind": "exercise",
+      "title": "Article : soixante jours au lit pour la recherche",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Article : soixante jours au lit pour la recherche",
+        "description": "Lesen Sie den Text. Beantworten Sie dann die Fragen. [fr] Lisez le texte, puis répondez aux questions.\n\nSTRATEGIE\n[fr] Stratégie\nLesen Sie zuerst den Titel und den ersten Absatz: Worum geht es? [fr] Lisez d’abord le titre et le premier paragraphe : de quoi s’agit-il ?\nLesen Sie dann eine Frage und suchen Sie die passende Stelle im Text. [fr] Lisez ensuite une question et cherchez le passage qui y répond.\nDer Text erzählt im Präteritum: suchte, sollten, blieben, mussten. [fr] Le texte raconte au prétérit : suchte, sollten, blieben, mussten.\n\n60 Tage im Bett – für die Raumfahrt\n\n(1) Im Dezember 2004 suchte die Europäische Weltraumagentur Freiwillige für eine ungewöhnliche Studie: Frauen zwischen 25 und 40 Jahren sollten 60 Tage lang im Bett liegen. Die Studie sollte ab Ende Februar 2005 in Toulouse in Frankreich stattfinden. Die Europäer arbeiteten dabei mit Weltraumagenturen aus den USA, aus Frankreich und aus Kanada zusammen.\n\n(2) Warum liegt man für die Raumfahrt im Bett? Wer sehr lange liegt, verliert Muskeln und Knochenmasse, und auch Blutdruck und Herzschlag verändern sich. Ähnliches passiert bei Astronautinnen und Astronauten, die lange im Weltraum sind, zum Beispiel auf einem Flug zum Mars. Die Forscher wollten herausfinden, ob Ernährung und Sportübungen diese Veränderungen bremsen können, besonders bei Frauen.\n\n(3) Nicht jede Frau konnte mitmachen. Die Teilnehmerinnen durften nicht rauchen, mussten gesund sein und eine Reihe von psychologischen Tests bestehen. Denn die Studie ist nur sinnvoll, wenn alle bis zum Ende durchhalten.\n\n(4) Zwei Monate lang blieben die Frauen 24 Stunden am Tag in speziellen Betten. Das Kopfende war sechs Grad nach unten geneigt. Alles mussten sie im Liegen machen: essen, duschen und auch ihre Freizeit verbringen. Jede Teilnehmerin hatte einen Fernseher, einen Laptop mit Internet und ein Telefon. Immer zwei Frauen teilten sich ein Zimmer, und Krankenschwestern waren immer da, wenn jemand Hilfe brauchte. Die Organisatoren empfahlen, die Zeit mit geistigen Aktivitäten zu füllen.\n\n(5) Leicht war das nicht. Der Leiter des Forschungsinstituts warnte: Die ersten Tage können unangenehm sein, und manche Menschen bekommen am Anfang Kopf- oder Bauchschmerzen. Deshalb wurden die Frauen die ganze Zeit von Ärzten überwacht.\n\n(6) Die Forscher hofften, dass die Ergebnisse nicht nur der Raumfahrt helfen, sondern auch Menschen, die wegen einer Krankheit lange im Bett liegen müssen, und allen, die bei der Arbeit sehr viel sitzen.\n\nTexte adapté de « ESA sucht Freiwillige für Simulation von Langzeitweltraumflügen » (Wikinews, contributeurs de l’article), licence CC BY 2.5 : https://de.wikinews.org/wiki/ESA_sucht_Freiwillige_f%C3%BCr_Simulation_von_Langzeitweltraumfl%C3%BCgen.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was wollten die Forscher mit der Studie herausfinden? [fr] Que voulaient découvrir les chercheurs avec cette étude ?",
+          "explanation": "Paragraphe 2 : « Die Forscher wollten herausfinden, ob Ernährung und Sportübungen diese Veränderungen bremsen können » ; les changements sont la perte de muscles et d’os, la tension et le rythme cardiaque. Le lit incliné est un moyen de l’étude, pas sa question.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ob Frauen besser schlafen, wenn das Bett geneigt ist.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wie viele Frauen zwei Monate im Bett bleiben möchten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ob Essen und Sport den Körper beim Liegen schützen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Auch Männer konnten sich für die Studie melden. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Faux : l’agence cherchait des « Frauen zwischen 25 und 40 Jahren » (paragraphe 1), et l’étude voulait des résultats « besonders bei Frauen » (paragraphe 2).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Warum mussten die Teilnehmerinnen psychologische Tests machen? [fr] Pourquoi les participantes devaient-elles passer des tests psychologiques ?",
+          "explanation": "Paragraphe 3 : « Denn die Studie ist nur sinnvoll, wenn alle bis zum Ende durchhalten. » « Denn » donne la raison des tests. Le Mars n’est cité que comme exemple de long voyage (paragraphe 2) : les participantes ne partent pas dans l’espace.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil die Studie nur sinnvoll ist, wenn alle bis zum Ende bleiben.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Weil die Frauen später als Astronautinnen zum Mars fliegen sollten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil die Forscher vor allem Gefühle im Weltraum messen wollten.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Jede Teilnehmerin hatte einen Laptop mit Internet. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Vrai : « Jede Teilnehmerin hatte einen Fernseher, einen Laptop mit Internet und ein Telefon » (paragraphe 4).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Die Teilnehmerinnen bekamen für die Studie Geld. Richtig, falsch oder steht nicht im Text? [fr] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Non mentionné : le texte décrit les conditions (âge, santé, tests, chambre, matériel), mais ne dit pas si les participantes étaient payées. C’est plausible, mais le texte n’en dit rien.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wem sollen die Ergebnisse außerdem helfen? [fr] À qui les résultats doivent-ils aussi servir ?",
+          "explanation": "Paragraphe 6 : les résultats doivent aussi aider « Menschen, die wegen einer Krankheit lange im Bett liegen müssen », et les personnes qui restent beaucoup assises au travail. Le texte ne parle ni du travail de nuit ni des sportives blessées.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ärzten, die in der Nacht im Krankenhaus arbeiten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kranken, die lange im Bett liegen müssen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sportlerinnen, die nach einer Verletzung trainieren.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:praeteritum-perfekt"
+        ],
+        "difficulty": 2
+      },
+      "credits": [
+        "libre/wikinews/esa-liegestudie.txt"
+      ]
+    }
+  ],
+  "media": [
+    {
+      "key": "b1-x-lect-03-hausverwaltung",
+      "kind": "image",
+      "title": "Courrier de la gérance",
+      "alt": "Une lettre de la gérance : remplacement des conduites d’eau du 3 au 21 juin, étage par étage ; eau coupée de 8 h à 16 h la semaine concernée ; clés à laisser au concierge avant le 31 mai ; loyer de juin réduit de 10 %.",
+      "image": {
+        "layout": "document",
+        "title": "Erneuerung der Wasserleitungen",
+        "subtitle": "Hausverwaltung Kessler · Ahornstraße 5",
+        "icon": "wrench",
+        "size": 24,
+        "rows": [
+          [
+            "3. bis 7. Juni",
+            "Keller und Erdgeschoss"
+          ],
+          [
+            "10. bis 14. Juni",
+            "erster und zweiter Stock"
+          ],
+          [
+            "17. bis 21. Juni",
+            "dritter Stock und Dachgeschoss"
+          ]
+        ],
+        "lines": [
+          {
+            "icon": "droplets",
+            "text": "Wasser in Ihrer Woche jeweils von 8 bis 16 Uhr abgestellt"
+          },
+          {
+            "icon": "key-round",
+            "text": "Schlüssel bis 31. Mai bei Herrn Wolf (Hausmeister) abgeben"
+          },
+          {
+            "icon": "piggy-bank",
+            "text": "Miete im Juni 10 Prozent niedriger"
+          }
+        ]
+      }
+    },
+    {
+      "key": "b1-x-lect-05-grafik",
+      "kind": "image",
+      "title": "Graphique : jeunes qui bougent une heure par jour",
+      "alt": "Un graphique en barres : part des jeunes qui bougent au moins une heure par jour, 41 % chez les 11-13 ans, 25 % chez les 14-15 ans, 17 % chez les 16-17 ans, 28 % pour l’ensemble.",
+      "image": {
+        "layout": "chart",
+        "title": "Mindestens eine Stunde Bewegung pro Tag",
+        "unit": "%",
+        "highlight": 3,
+        "bars": [
+          {
+            "label": "11–13 Jahre",
+            "value": 41
+          },
+          {
+            "label": "14–15 Jahre",
+            "value": 25
+          },
+          {
+            "label": "16–17 Jahre",
+            "value": 17
+          },
+          {
+            "label": "alle Befragten",
+            "value": 28
+          }
+        ],
+        "source": "Befragung von 600 Jugendlichen, Projektgruppe einer Kieler Gesamtschule"
+      }
+    },
+    {
+      "key": "b1-x-lect-06-forum",
+      "kind": "image",
+      "title": "Forum : études à distance",
+      "alt": "Un fil de forum : Tarek demande s’il peut étudier en travaillant avec deux jeunes enfants ; Miriam a réussi en quatre ans et demi ; Uwe a abandonné et conseille une formation courte ; Sofia a été aidée par son employeur.",
+      "image": {
+        "layout": "forum",
+        "title": "Fernstudium neben dem Beruf – eure Erfahrungen?",
+        "icon": "graduation-cap",
+        "size": 19,
+        "posts": [
+          {
+            "author": "Tarek_B",
+            "text": "Hallo zusammen! Ich bin 34, arbeite Vollzeit als Elektriker und überlege, neben dem Beruf ein Fernstudium in Elektrotechnik anzufangen. …"
+          },
+          {
+            "author": "Miriam K.",
+            "text": "Ich habe mein Fernstudium letztes Jahr abgeschlossen, nach viereinhalb Jahren statt drei. …"
+          },
+          {
+            "author": "Uwe63",
+            "text": "Ich rate eher ab, zumindest mit kleinen Kindern. Ich habe nach zwei Semestern aufgehört, weil ich meine Familie kaum noch gesehen habe. …"
+          },
+          {
+            "author": "Sofia_R",
+            "text": "Bevor du dich entscheidest, sprich unbedingt mit deinem Chef! …"
+          }
+        ]
+      }
+    },
+    {
+      "key": "b1-x-lect-07-aushang",
+      "kind": "image",
+      "title": "Avis aux voyageurs",
+      "alt": "Un avis de la gare : pas de trains entre Neustadt et Wiesenfeld du 8 au 26 juillet, bus de remplacement depuis le parvis, 25 minutes de plus, pas de vélos sauf bus spécial le week-end, billets valables.",
+      "image": {
+        "layout": "document",
+        "variant": "sign",
+        "title": "Bauarbeiten 8.–26. Juli",
+        "subtitle": "Neustadt – Wiesenfeld: Busse statt Züge",
+        "icon": "bus",
+        "size": 24,
+        "lines": [
+          {
+            "icon": "map-pin",
+            "text": "Abfahrt auf dem Bahnhofsvorplatz (gelbe Schilder)"
+          },
+          {
+            "icon": "clock",
+            "text": "Fahrt etwa 25 Minuten länger"
+          },
+          {
+            "icon": "bike",
+            "text": "Fahrräder nur im Sonderbus am Wochenende (9.15 und 15.15 Uhr)"
+          },
+          {
+            "icon": "phone",
+            "text": "Rollstuhlfahrer: bitte einen Tag vorher anmelden"
+          },
+          {
+            "icon": "ticket",
+            "text": "Fahrkarten und Monatskarten gelten auch im Bus"
+          }
+        ]
+      }
+    },
+    {
+      "key": "b1-x-lect-10-biotonne",
+      "kind": "image",
+      "title": "Information sur la poubelle bio",
+      "alt": "Un dépliant de la commune : la poubelle bio arrive au 1er janvier ; ce qui peut y aller (épluchures, thé, café, restes cuits, herbe) et ce qui est interdit (sacs plastiques, litière, cendre, couches).",
+      "image": {
+        "layout": "document",
+        "title": "Die Biotonne kommt",
+        "subtitle": "ab 1. Januar · Ihre Gemeindeverwaltung",
+        "icon": "recycle",
+        "size": 24,
+        "rows": [
+          [
+            "Ja",
+            "Obst, Gemüse, Kaffeesatz, Teebeutel, Essensreste, Rasenschnitt, Laub"
+          ],
+          [
+            "Nein",
+            "Plastiktüten (auch „Bio“), Katzenstreu, Asche, Windeln"
+          ],
+          [
+            "Leerung",
+            "dienstags: April–Oktober jede Woche, sonst alle zwei Wochen"
+          ]
+        ],
+        "footer": "Keine Extrakosten · Eigener Kompost? Befreiung mit Formular möglich"
+      }
+    },
+    {
+      "key": "b1-x-lect-12-programm",
+      "kind": "image",
+      "title": "Programme de la nuit de la culture",
+      "alt": "Un tableau du programme de la nuit de la culture du 14 septembre : musée, théâtre, galerie, école de musique et bibliothèque, avec horaires et activités ; billet unique à 12 euros.",
+      "image": {
+        "layout": "table",
+        "title": "Lange Nacht der Kultur",
+        "subtitle": "Samstag, 14. September · Ticket 12 Euro",
+        "icon": "theater",
+        "size": 21,
+        "columns": [
+          "Ort",
+          "Zeit",
+          "Programm"
+        ],
+        "rows": [
+          [
+            "Stadtmuseum",
+            "18–24 Uhr",
+            "Führungen „Unsere Stadt im Mittelalter“ zu jeder vollen Stunde, um 21 Uhr Vortrag über die alte Stadtmauer"
+          ],
+          [
+            "Theater am Fluss",
+            "19 und 22 Uhr",
+            "Kurzstücke junger Autorinnen, je 45 Minuten; Platzkarten nur an der Abendkasse, die Plätze sind begrenzt"
+          ],
+          [
+            "Galerie Lichthof",
+            "18–23 Uhr",
+            "Fotografien aus 50 Jahren Stadtgeschichte; um 20 Uhr spricht der Fotograf über seine Arbeit"
+          ],
+          [
+            "Musikschule",
+            "18–21 Uhr",
+            "Instrumente ausprobieren für Kinder und Erwachsene, Mitmachkonzert um 20 Uhr"
+          ],
+          [
+            "Stadtbibliothek",
+            "20–24 Uhr",
+            "„Krimis bei Kerzenlicht“ – Lesungen im Halbdunkel, nicht für Kinder unter 14 Jahren"
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,2374 @@
+{
+  "id": "a2-c-modell-2",
+  "title": "Modell 2 · Reisen und Freizeit",
+  "objective": "Modèle 2 « Reisen und Freizeit » : s’entraîner aux quatre épreuves d’une certification de niveau A2 (Lesen, Hören, Schreiben, Sprechen), avec durées, barème et seuil indicatifs. Préparer une certification (format de type Goethe-Zertifikat, telc, ÖSD). LinguaCap n’est affilié à aucun organisme certificateur.",
+  "prerequisites": [],
+  "audioProfile": "a2-suite",
+  "sources": [
+    "Épreuves originales LinguaCap, au format public des certifications (aucun sujet officiel repris)."
+  ],
+  "layer": "content/exercices/source/a2/certification-2.mjs",
+  "practice": {
+    "skill": "certification",
+    "model": 2,
+    "passPercent": 60,
+    "sections": [
+      {
+        "section": "lesen",
+        "label": "Lesen · Compréhension écrite",
+        "minutes": 30,
+        "maxPoints": 20,
+        "passPercent": 60,
+        "strategies": "• Commencez par les questions : soulignez mentalement le mot important (qui ? quand ? pourquoi ? combien ?), puis cherchez-le dans le texte.\n• Les questions suivent l’ordre du texte : si vous ne trouvez pas une réponse, passez à la suivante et revenez-y à la fin.\n• Attention aux pièges : une réponse fausse reprend souvent un mot du texte (un âge, un lieu, un jour) dans une autre situation.\n• Teil 2 : le nom d’un étage ne suffit pas ; lisez toute la ligne (où s’inscrire, où acheter, où manger).\n• Teil 4 : vérifiez chaque détail de la situation (prix, jour, âge, animal) ; pour une personne, aucune annonce ne convient.\n• Gérez le temps : environ 7 à 8 minutes par partie, et 2 minutes à la fin pour vérifier."
+      },
+      {
+        "section": "hoeren",
+        "label": "Hören · Compréhension orale",
+        "minutes": 30,
+        "maxPoints": 20,
+        "passPercent": 60,
+        "strategies": "• Lisez la question avant d’écouter et cherchez ce qui change d’une réponse à l’autre : un jour, un prix, un lieu, une couleur.\n• À l’examen, les parties 1, 3 et 4 s’entendent deux fois, la partie 2 une seule fois : dans l’application, répondez après une écoute, puis vérifiez.\n• On entend souvent plusieurs informations : la première n’est pas toujours la bonne (« in Blau leider nicht mehr … dann nehme ich die rote »).\n• Teil 2 : notez rapidement un mot par jour pendant l’écoute ; les jours viennent dans l’ordre.\n• Teil 4 : lisez les cinq affirmations avant l’écoute ; elles suivent l’ordre de l’interview."
+      },
+      {
+        "section": "schreiben",
+        "label": "Schreiben · Production écrite",
+        "minutes": 30,
+        "maxPoints": 20,
+        "passPercent": 60,
+        "strategies": "• Avant d’écrire, notez pour chacun des trois points deux ou trois mots allemands : c’est votre plan.\n• Registre : du, Liebe … / Hallo … et Viele Grüße pour une amie ; Sie, Sehr geehrte Frau … et Mit freundlichen Grüßen pour une enseignante ou une administration.\n• Pour raconter, utilisez le Perfekt (Ich habe … besucht, Wir sind … gefahren) ; pour expliquer, weil ou denn.\n• Gérez le temps : environ 12 minutes pour le message, 18 minutes pour le courriel, dont 3 minutes pour relire (verbe en 2e position, majuscules aux noms).\n• Formules utiles : Vielen Dank für …, Leider kann ich nicht kommen, weil …, Könnten Sie mir bitte sagen, …?"
+      },
+      {
+        "section": "sprechen",
+        "label": "Sprechen · Production orale",
+        "minutes": 15,
+        "maxPoints": 20,
+        "passPercent": 60,
+        "strategies": "• Teil 1 : transformez chaque carte en vraie question (« Wann hast du Geburtstag? », « Reist du gern? ») ; répondez en deux phrases, pas en un mot.\n• Teil 2 : les quatre mots-clés sont votre plan ; racontez au Perfekt (« Ich bin nach … gefahren », « Wir haben … besucht ») et donnez un détail par point.\n• Teil 3 : regardez d’abord votre agenda ; refusez avec une raison (« Um halb drei geht es leider nicht, da bin ich beim Friseur ») et proposez autre chose.\n• Formules utiles : Wie wäre es um …? · Das passt mir gut. · Was meinst du? · Gute Idee, so machen wir es!\n• Dans l’application : écoutez d’abord le son en entier, puis enregistrez votre réponse en une seule fois, sans lire un texte écrit."
+      }
+    ]
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "a2-c2-lesen-1",
+      "kind": "exercise",
+      "title": "Teil 1 · Ein Zeitungsartikel",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 1 · Ein Zeitungsartikel",
+        "description": "Lisez l’article de journal, puis choisissez la bonne réponse : a, b ou c.\n\nMIT DEM FAHRRAD AN DEN BODENSEE\nFreiburg.\n\nViele Familien fahren in den Sommerferien mit dem Auto in den Urlaub. Familie Berger aus Freiburg hat es dieses Jahr anders gemacht: Die Eltern und ihre zwei Kinder, Lina (10) und Moritz (13), sind mit dem Fahrrad an den Bodensee gefahren. Für die 160 Kilometer haben sie vier Tage gebraucht. „Am ersten Tag hat es den ganzen Tag geregnet, und die Kinder wollten wieder nach Hause“, erzählt die Mutter, Katrin Berger. „Aber dann ist das Wetter besser geworden.“\n\nAm Abend haben sie auf Campingplätzen oder in kleinen Pensionen geschlafen. Das Gepäck war schwer, deshalb haben sie nur wenige Kleider mitgenommen. Am schönsten war für Moritz das Baden im See, für Lina das Eis jeden Tag. Zurück sind sie mit dem Zug gefahren. „Nächstes Jahr fahren wir wieder mit dem Rad“, sagt der Vater. „Dann vielleicht an die Ostsee.“",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wie ist Familie Berger an den Bodensee gefahren?",
+          "explanation": "« … sind mit dem Fahrrad an den Bodensee gefahren. » Le train, c’est pour le retour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mit dem Auto",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mit dem Fahrrad",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Mit dem Zug",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie lange haben sie für den Weg gebraucht?",
+          "explanation": "« Für die 160 Kilometer haben sie vier Tage gebraucht. » Dix et treize sont les âges des enfants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Vier Tage",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Zehn Tage",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Dreizehn Tage",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was war am ersten Tag?",
+          "explanation": "« Am ersten Tag hat es den ganzen Tag geregnet » : il a plu toute la journée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Kinder waren krank.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Fahrräder waren kaputt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Das Wetter war schlecht.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Warum hatten sie nur wenige Kleider dabei?",
+          "explanation": "« Das Gepäck war schwer, deshalb haben sie nur wenige Kleider mitgenommen. » Deshalb introduit la conséquence.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie konnten im Hotel waschen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das Gepäck war schwer.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Es war sehr warm.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was hat Lina am besten gefallen?",
+          "explanation": "« Am schönsten war für Moritz das Baden im See, für Lina das Eis jeden Tag. » La baignade, c’est pour son frère.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Eis",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Das Baden im See",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Der Campingplatz",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-c2-lesen-1-artikel",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "gram:perfekt-haben-sein"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 1,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c2-lesen-2",
+      "kind": "exercise",
+      "title": "Teil 2 · Im Kulturzentrum",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Teil 2 · Im Kulturzentrum",
+        "description": "Vous êtes au centre culturel « Alte Mühle ». Lisez le panneau d’orientation et les situations 1 à 5. Où allez-vous ? Choisissez a, b ou c.\n\nKULTURZENTRUM ALTE MÜHLE · WEGWEISER\n3. Stock: Kursräume: Malen, Fotografie, Nähen · Dachterrasse\n2. Stock: Tanzsaal: Salsa, Hip-Hop, Tanzen für Senioren · Yoga\n1. Stock: Bibliothek: Bücher, Zeitungen, Filme · Computerraum mit Internet\nErdgeschoss: Information · Anmeldung für alle Kurse · Konzertsaal\nUntergeschoss: Café „Mühlrad“ · Garderobe · Toiletten",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Sie möchten einen Fotokurs machen und sich dafür anmelden.",
+          "explanation": "On s’inscrit à tous les cours au rez-de-chaussée (« Anmeldung für alle Kurse »). Le cours de photo a lieu au 3e étage, mais on ne s’y inscrit pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "3. Stock",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Erdgeschoss",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "1. Stock",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Sie möchten eine Zeitung lesen.",
+          "explanation": "Les journaux sont à la bibliothèque, au 1er étage (« Bibliothek: Bücher, Zeitungen, Filme »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Untergeschoss",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "2. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "1. Stock",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Ihre Mutter ist siebzig Jahre alt und möchte gern tanzen.",
+          "explanation": "La salle de danse est au 2e étage, avec un cours « Tanzen für Senioren ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "2. Stock",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "3. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Erdgeschoss",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Sie haben Durst und möchten etwas trinken.",
+          "explanation": "Le café « Mühlrad » est au sous-sol.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Erdgeschoss",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Untergeschoss",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "3. Stock",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Sie möchten lernen, wie man Kleidung selbst näht. Sie sind schon angemeldet.",
+          "explanation": "Vous êtes déjà inscrit : vous allez directement en salle de cours, au 3e étage (« Kursräume: … Nähen »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "1. Stock",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Erdgeschoss",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "3. Stock",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-c2-lesen-2-wegweiser",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:verbes-prepositions",
+          "gram:wechselpraepositionen-wo-wohin"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 2,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c2-lesen-3",
+      "kind": "exercise",
+      "title": "Teil 3 · Eine E-Mail",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 3 · Eine E-Mail",
+        "description": "Lisez le courriel de Nele à Carla, puis choisissez la bonne réponse : a, b ou c.\n\nLiebe Carla,\nviele Grüße aus Salzburg! Ich bin seit Dienstag hier, zusammen mit meiner Schwester Jana. Die Reise mit dem Zug hat sieben Stunden gedauert, aber das war okay: Ich habe ein ganzes Buch gelesen. Unser Hotel liegt mitten in der Altstadt. Leider war unser erstes Zimmer direkt über einer Bar, und wir konnten nachts nicht schlafen. Zum Glück haben wir am nächsten Tag ein anderes Zimmer bekommen, zum Hof. Jetzt ist alles super!\nDas Wetter ist nicht so gut, es regnet fast jeden Tag. Deshalb waren wir oft in Museen und Cafés. Morgen wollen wir aber auf einen Berg fahren, wenn es nicht regnet.\nIch komme am Sonntag um 18.40 Uhr am Hauptbahnhof an. Kannst du mich vielleicht abholen? Mein Koffer ist sehr schwer!\nLiebe Grüße\nNele",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Mit wem ist Nele in Salzburg?",
+          "explanation": "« … zusammen mit meiner Schwester Jana ». Carla est l’amie à qui elle écrit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mit ihrer Freundin Carla",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mit ihrer Schwester",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Mit ihrer Mutter",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was hat Nele im Zug gemacht?",
+          "explanation": "« Ich habe ein ganzes Buch gelesen. » Elle n’a pas pu dormir, mais c’était à l’hôtel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hat gelesen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie hat geschlafen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie hat gegessen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Warum haben die beiden ein anderes Zimmer bekommen?",
+          "explanation": "La première chambre était juste au-dessus d’un bar : « wir konnten nachts nicht schlafen ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Zimmer war zu klein.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das Zimmer war zu teuer.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Es war nachts zu laut.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was haben Nele und Jana bei Regen oft gemacht?",
+          "explanation": "« Deshalb waren wir oft in Museen und Cafés. » La montagne, c’est pour demain, s’il ne pleut pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie sind im Hotel geblieben.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie waren in Museen und Cafés.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie sind auf einen Berg gefahren.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was soll Carla am Sonntag machen?",
+          "explanation": "« Ich komme am Sonntag um 18.40 Uhr am Hauptbahnhof an. Kannst du mich vielleicht abholen? »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Einen Koffer kaufen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nach Salzburg fahren",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nele am Bahnhof abholen",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "gram:connecteurs-weil-denn-deshalb-trotzdem"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 3,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c2-lesen-4",
+      "kind": "exercise",
+      "title": "Teil 4 · Anzeigen",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Teil 4 · Anzeigen",
+        "description": "Cinq personnes cherchent quelque chose. Lisez les six annonces A à F. Quelle annonce convient à chaque personne ? Pour une personne, aucune annonce ne convient : choisissez alors « Keine Anzeige ».\n\nANZEIGE A\nFahrradverleih am Bahnhof: Stadträder und E-Bikes ab 12 Euro pro Tag. Täglich von 8 bis 20 Uhr geöffnet.\n\nANZEIGE B\nDie „Wanderfreunde Nord“ suchen neue Mitglieder! Wir wandern jeden zweiten Sonntag in den Bergen. Alle sind willkommen.\n\nANZEIGE C\nFerienwohnung an der Nordsee: zwei Zimmer, für vier Personen, Haustiere erlaubt. Noch frei im Juli und im September.\n\nANZEIGE D\nKochkurs „Küche aus Italien“: Samstag von 10 bis 14 Uhr. Wir kochen zusammen ein Menü mit vier Gängen. 45 Euro.\n\nANZEIGE E\nFerienprogramm für Kinder von 6 bis 12 Jahren: Spiele, Ausflüge und Basteln, Montag bis Freitag, 8 bis 16 Uhr.\n\nANZEIGE F\nGitarrenunterricht für Anfänger und Fortgeschrittene, auch online. Die erste Stunde ist kostenlos!",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Familie Okafor möchte im Juli eine Woche Urlaub am Meer machen. Ihr Hund soll mitkommen.",
+          "explanation": "Annonce C : un logement de vacances au bord de la mer du Nord, libre en juillet, où les animaux sont acceptés (« Haustiere erlaubt »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige A",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige C",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige D",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Herr Reiter ist neu in der Stadt. Er möchte am Wochenende in der Natur sein und neue Leute kennenlernen.",
+          "explanation": "Annonce B : un groupe de randonnée qui marche le dimanche en montagne et cherche de nouveaux membres.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige B",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige D",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Frau Lund arbeitet im Sommer. Ihr Sohn ist acht Jahre alt und hat Ferien. Er soll am Tag nicht allein zu Hause sein.",
+          "explanation": "Annonce E : un programme de vacances pour les enfants de 6 à 12 ans, du lundi au vendredi, de 8 h à 16 h.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige A",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige B",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige E",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Ben möchte Klavier spielen lernen.",
+          "explanation": "L’annonce F propose des cours de guitare, pas de piano : aucune annonce ne convient à Ben.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige C",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige D",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Sara und Ali sind zwei Tage in der Stadt. Sie möchten sie mit dem Fahrrad ansehen, aber sie haben keine Fahrräder dabei.",
+          "explanation": "Annonce A : une location de vélos à la gare, ouverte tous les jours.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige A",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige B",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige E",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "thema:verbes-prepositions"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 4,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c2-hoeren-1",
+      "kind": "exercise",
+      "title": "Teil 1 · Ansagen und Nachrichten",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 1 · Ansagen und Nachrichten",
+        "description": "Vous entendez cinq textes courts : annonces, message au téléphone, radio.\nLisez la question, écoutez, puis choisissez la bonne réponse : a, b ou c. À l’examen, vous entendez chaque texte deux fois.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Von welchem Gleis fährt heute der Zug nach Würzburg?",
+          "explanation": "« … fährt heute von Gleis sieben. » L’annonce est faite sur le quai 4 ; 10 h 12 est l’heure du départ.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Gleis 4",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Gleis 7",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Gleis 12",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Ab wann ist die Praxis wieder geöffnet?",
+          "explanation": "Le cabinet est fermé du 1er au 14 août : « Ab dem fünfzehnten August sind wir wieder für Sie da. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ab dem 1. August",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ab dem 14. August",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ab dem 15. August",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie wird das Wetter am Sonntag?",
+          "explanation": "« Am Sonntag scheint dann endlich die Sonne, und es wird warm. » Frais et sec, c’est samedi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sonnig und warm",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Kühl und trocken",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Regnerisch und kalt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wann möchte Ulla nach Lissabon fliegen?",
+          "explanation": "En mai, le vol est trop cher ; en automne, elle n’a pas de congés : « fliegen wir im Juni? »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Im Mai",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Im Juni",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Im Herbst",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was können die Besucher heute noch bis 19 Uhr machen?",
+          "explanation": "Le musée ferme dans quinze minutes et reste fermé lundi ; seul le café est ouvert « bis neunzehn Uhr ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Ausstellung ansehen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Karten für Montag kaufen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Im Café etwas trinken",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-c2-hoeren-1-gleis",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c2-hoeren-1-praxis",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c2-hoeren-1-wetter",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c2-hoeren-1-flug",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c2-hoeren-1-museum",
+          "questionId": "q5",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "gram:vor-seit-von-bis"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 1,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c2-hoeren-2",
+      "kind": "exercise",
+      "title": "Teil 2 · Eine Woche in Hamburg",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Teil 2 · Eine Woche in Hamburg",
+        "description": "Sara raconte à Tim sa semaine à Hambourg.\nQu’a-t-elle fait chaque jour ? Lisez d’abord les questions, puis écoutez. À l’examen, vous entendez la conversation une seule fois.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was hat Sara am Montag gemacht?",
+          "explanation": "Elle voulait faire le tour du port, mais il pleuvait : « Deshalb bin ich ins Museum gegangen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hat eine Hafenrundfahrt gemacht.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie ist ins Museum gegangen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie ist im Hotel geblieben.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sie ist ins Musical gegangen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was hat Sara am Dienstag gemacht?",
+          "explanation": "« Die habe ich dann am Dienstag gemacht » : le tour du port, le mardi, quand il a fait beau.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hat eine Freundin besucht.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie ist ins Museum gegangen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie hat Geschenke gekauft.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sie hat eine Hafenrundfahrt gemacht.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was hat Sara am Mittwoch gemacht?",
+          "explanation": "Les billets de la comédie musicale étaient trop chers ; mercredi, elle était à un concert gratuit dans le parc.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie war auf einem Konzert.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie ist ins Musical gegangen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie ist Fahrrad gefahren.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sie hat eine Freundin besucht.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was hat Sara am Donnerstag gemacht?",
+          "explanation": "« Am Donnerstag habe ich meine alte Freundin Birgit besucht. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hat Geschenke gekauft.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie ist ins Museum gegangen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie hat eine Freundin besucht.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Sie ist im Hotel geblieben.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was hat Sara am Freitag gemacht?",
+          "explanation": "Vendredi matin, elle a acheté des cadeaux pour sa famille, puis elle est rentrée en train.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie ist ins Musical gegangen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie hat Geschenke gekauft.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie hat eine Hafenrundfahrt gemacht.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sie ist Fahrrad gefahren.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-c2-hoeren-2-hamburg",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "gram:perfekt-haben-sein"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 2,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c2-hoeren-3",
+      "kind": "exercise",
+      "title": "Teil 3 · Kurze Gespräche",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 3 · Kurze Gespräche",
+        "description": "Vous entendez cinq petites conversations. Lisez la question, puis écoutez.\nChoisissez la bonne réponse : a, b ou c. À l’examen, vous entendez chaque conversation deux fois.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Bis wann gibt es morgen Frühstück?",
+          "explanation": "En semaine jusqu’à 10 h, le week-end jusqu’à 11 h ; demain, c’est samedi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bis 6.30 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Bis 10 Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bis 11 Uhr",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie viel bezahlt die Frau für die Fahrkarte?",
+          "explanation": "Le prix normal est de 58 euros ; elle est étudiante : « dann kostet die Fahrkarte nur neununddreißig Euro ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "58 Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "39 Euro",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "29 Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie oft soll die Frau die Tabletten nehmen?",
+          "explanation": "« Dreimal am Tag, immer nach dem Essen. » Cinq, c’est le nombre de jours au maximum.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Dreimal am Tag",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Fünfmal am Tag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Einmal am Tag",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welche Jacke kauft die Frau?",
+          "explanation": "Il n’y en a plus en bleu, et elle a déjà une veste noire : « Dann nehme ich die rote. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die blaue",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die schwarze",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die rote",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wohin fahren die beiden im Sommer?",
+          "explanation": "Ils sont déjà allés trois fois à la Baltique, et la Suisse est trop chère : « Lieber nach Österreich. » – « Einverstanden! »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nach Österreich",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "An die Ostsee",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "In die Schweiz",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-c2-hoeren-3-fruehstueck",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c2-hoeren-3-fahrkarte",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c2-hoeren-3-apotheke",
+          "questionId": "q3",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c2-hoeren-3-jacke",
+          "questionId": "q4",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a2-c2-hoeren-3-ferien",
+          "questionId": "q5",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "thema:einkaufen"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 3,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c2-hoeren-4",
+      "kind": "exercise",
+      "title": "Teil 4 · Ein Interview im Radio",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Teil 4 · Ein Interview im Radio",
+        "description": "Vous entendez une interview à la radio. Lisez d’abord les affirmations 1 à 5.\nVrai (Richtig) ou faux (Falsch) ? À l’examen, vous entendez l’interview deux fois.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Frau Engel macht schon seit ihrer Kindheit Sport.",
+          "explanation": "Elle a commencé à courir à cinquante ans : « Vorher habe ich nie Sport gemacht. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Ihr Arzt hat gesagt, sie soll mehr für ihre Gesundheit tun.",
+          "explanation": "« … mein Arzt hat gesagt: Sie müssen mehr für Ihre Gesundheit tun. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Am Anfang konnte sie nur kurz laufen.",
+          "explanation": "« In der ersten Woche konnte ich nur fünf Minuten laufen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Beim Lauftreff laufen alle sehr schnell.",
+          "explanation": "« Man muss nicht schnell sein: Wir laufen langsam und reden dabei. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Man muss für den Lauftreff nichts bezahlen.",
+          "explanation": "« Was kostet das? » – « Nichts. » Il n’y a pas non plus d’inscription.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-c2-hoeren-4-interview",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:praeteritum-modalverben-sein-haben"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 4,
+        "maxPoints": 5
+      }
+    },
+    {
+      "id": "a2-c2-schreiben-1",
+      "kind": "mission",
+      "title": "Teil 1 · Eine kurze Nachricht schreiben",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Teil 1 · Eine kurze Nachricht schreiben",
+        "description": "Vous êtes en vacances. Votre voisine Anke arrose les plantes de votre appartement.\nVous lui écrivez un SMS.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Écrivez un message de 20 à 30 mots à Anke. Écrivez sur chaque point : 1) remerciez-la pour son aide ; 2) racontez vos vacances (temps, une activité) ; 3) dites quand vous rentrez.",
+          "maxChars": 500,
+          "minWords": 20
+        },
+        "checklist": [
+          "Je commence par « Hallo Anke » ou « Liebe Anke » et je termine par une salutation.",
+          "Je remercie Anke pour les plantes.",
+          "Je raconte mes vacances avec le temps et une activité (au Perfekt).",
+          "Je donne le jour de mon retour."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : remerciement, récit des vacances, date de retour ; registre du, salutation et fin",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "gram:perfekt-haben-sein"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 1,
+        "maxPoints": 10
+      }
+    },
+    {
+      "id": "a2-c2-schreiben-2",
+      "kind": "mission",
+      "title": "Teil 2 · Eine E-Mail an die Kursleiterin",
+      "estimatedMinutes": 18,
+      "lesson": {
+        "title": "Teil 2 · Eine E-Mail an die Kursleiterin",
+        "description": "Votre professeure d’allemand, Frau Roth, organise samedi une excursion en montagne avec le cours.\nVous ne pouvez pas venir. Vous lui écrivez un courriel.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Écrivez un courriel d’environ 40 mots à Frau Roth (registre poli : Sie). Écrivez sur chaque point : 1) remerciez pour l’invitation et dites que vous ne pouvez pas venir ; 2) expliquez pourquoi ; 3) demandez s’il y aura une autre excursion plus tard.",
+          "maxChars": 800,
+          "minWords": 30
+        },
+        "checklist": [
+          "Je commence par « Sehr geehrte Frau Roth » et je termine par « Mit freundlichen Grüßen » et mon nom.",
+          "Je remercie pour l’invitation et je dis que je ne peux pas venir.",
+          "J’explique la raison (weil ou denn).",
+          "Je pose poliment ma question sur une autre excursion."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : remerciement et refus, raison, question sur une autre excursion ; registre Sie et formules du courriel",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:verbes-prepositions",
+          "gram:demande-polie-koennte-waere"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 2,
+        "maxPoints": 10
+      }
+    },
+    {
+      "id": "a2-c2-sprechen-1",
+      "kind": "mission",
+      "title": "Teil 1 · Fragen zur Person",
+      "estimatedMinutes": 4,
+      "lesson": {
+        "title": "Teil 1 · Fragen zur Person",
+        "description": "Écoutez Nadia, votre interlocutrice : elle vous pose quatre questions. Ensuite, enregistrez-vous : répondez à ses questions, puis posez-lui quatre questions avec vos cartes.\n\nVOS CARTES\nGeburtstag? · Reisen? · Lieblingsessen? · Sport?",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "a2-c2-sprechen-1-nadia",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-c2-sprechen-1-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Répondez aux quatre questions de Nadia, puis posez-lui une question avec chacune de vos quatre cartes.",
+          "maxSeconds": 150
+        },
+        "written": null,
+        "checklist": [
+          "Je réponds aux quatre questions de Nadia par une ou deux phrases.",
+          "Je pose une question avec chaque carte (quatre questions).",
+          "Je tutoie Nadia (du) du début à la fin."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : quatre réponses adaptées et quatre questions justes avec les cartes",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : phrases reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : adapté au sujet, formules d’usage",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, temps du passé justes",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : claires et compréhensibles",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen",
+          "gram:registre-du-sie"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 1,
+        "maxPoints": 4
+      }
+    },
+    {
+      "id": "a2-c2-sprechen-2",
+      "kind": "mission",
+      "title": "Teil 2 · Über sich sprechen",
+      "estimatedMinutes": 5,
+      "lesson": {
+        "title": "Teil 2 · Über sich sprechen",
+        "description": "Écoutez l’examinatrice. Ensuite, enregistrez-vous : parlez de vos dernières vacances pendant une à deux minutes, à l’aide des quatre mots-clés, puis répondez à sa dernière question.\n\nVOTRE CARTE · IHR LETZTER URLAUB\nWohin? · Mit wem? · Was gemacht? · Wetter?",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "a2-c2-sprechen-2-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-c2-sprechen-2-karte",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Racontez vos dernières vacances à l’aide des quatre mots-clés, puis répondez à la question de l’examinatrice : où aimeriez-vous voyager un jour, et pourquoi ?",
+          "maxSeconds": 180
+        },
+        "written": null,
+        "checklist": [
+          "Je parle des quatre mots-clés.",
+          "Je raconte au Perfekt avec des détails (un lieu, une activité, un souvenir).",
+          "Je relie mes phrases (und, aber, denn, deshalb).",
+          "Je réponds à la dernière question avec une raison."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : les quatre mots-clés traités avec des détails, réponse à la question finale",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : phrases reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : adapté au sujet, formules d’usage",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, temps du passé justes",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : claires et compréhensibles",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:reisen",
+          "gram:perfekt-haben-sein"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 2,
+        "maxPoints": 8
+      }
+    },
+    {
+      "id": "a2-c2-sprechen-3",
+      "kind": "mission",
+      "title": "Teil 3 · Gemeinsam etwas planen",
+      "estimatedMinutes": 6,
+      "lesson": {
+        "title": "Teil 3 · Gemeinsam etwas planen",
+        "description": "Votre amie Lea fête son anniversaire vendredi soir. Lukas et vous voulez lui acheter un cadeau ensemble, vendredi après-midi (il faut environ une heure). Écoutez Lukas, votre interlocuteur. Ensuite, enregistrez-vous : regardez votre agenda, répondez à ses propositions, trouvez un moment libre pour vous deux, puis proposez un cadeau.\n\nVOTRE AGENDA · FREITAG\n8.00–13.00 Uhr: Arbeit\n13.00–14.30 Uhr: frei\n14.30–15.30 Uhr: Friseur\n15.30–17.00 Uhr: frei\n17.00–18.00 Uhr: Schwimmen mit Emma\nab 19.00 Uhr: Geburtstagsparty bei Lea",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "a2-c2-sprechen-3-lukas",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a2-c2-sprechen-3-kalender",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Réagissez aux propositions de Lukas en vous servant de votre agenda, proposez un moment où vous êtes libres tous les deux, puis proposez un cadeau pour Lea.",
+          "maxSeconds": 180
+        },
+        "written": null,
+        "checklist": [
+          "Je réponds à Lukas avec mon agenda (je peux, je ne peux pas, pourquoi).",
+          "Je propose un moment où nous sommes libres tous les deux.",
+          "Je propose un cadeau et je dis pourquoi il plaira à Lea.",
+          "Je conclus : nous sommes d’accord."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : réactions aux propositions, moment commun trouvé, idée de cadeau",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : phrases reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : adapté au sujet, formules d’usage",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, temps du passé justes",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : claires et compréhensibles",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:beziehungen",
+          "gram:vor-seit-von-bis"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 3,
+        "maxPoints": 8
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "a2-c2-lesen-1-artikel",
+      "kind": "image",
+      "title": "Zeitungsartikel · Mit dem Fahrrad an den Bodensee",
+      "alt": "Article de journal « Mit dem Fahrrad an den Bodensee » : une famille de Fribourg-en-Brisgau part en vacances à vélo.",
+      "image": {
+        "layout": "article",
+        "kicker": "Freiburg",
+        "title": "Mit dem Fahrrad an den Bodensee",
+        "paragraphs": [
+          "Viele Familien fahren in den Sommerferien mit dem Auto in den Urlaub. Familie Berger aus Freiburg hat es dieses Jahr anders gemacht: Die Eltern und ihre zwei Kinder, Lina (10) und Moritz (13), sind mit dem Fahrrad an den Bodensee gefahren. Für die 160 Kilometer haben sie vier Tage gebraucht. „Am ersten Tag hat es den ganzen Tag geregnet, und die Kinder wollten wieder nach Hause“, erzählt die Mutter, Katrin Berger. „Aber dann ist das Wetter besser geworden.“",
+          "Am Abend haben sie auf Campingplätzen oder in kleinen Pensionen geschlafen. Das Gepäck war schwer, deshalb haben sie nur wenige Kleider mitgenommen. Am schönsten war für Moritz das Baden im See, für Lina das Eis jeden Tag. Zurück sind sie mit dem Zug gefahren. „Nächstes Jahr fahren wir wieder mit dem Rad“, sagt der Vater. „Dann vielleicht an die Ostsee.“"
+        ],
+        "icon": "bike"
+      }
+    },
+    {
+      "key": "a2-c2-lesen-2-wegweiser",
+      "kind": "image",
+      "title": "Wegweiser · Kulturzentrum Alte Mühle",
+      "alt": "Panneau d’orientation d’un centre culturel sur cinq niveaux : salles de cours au 3e, danse au 2e, bibliothèque au 1er, information et inscriptions au rez-de-chaussée, café et vestiaire au sous-sol.",
+      "image": {
+        "layout": "table",
+        "icon": "signpost",
+        "title": "Alte Mühle · Wegweiser",
+        "columns": [
+          "Etage",
+          "Räume"
+        ],
+        "rows": [
+          [
+            "3. Stock",
+            "Kursräume: Malen, Fotografie, Nähen · Dachterrasse"
+          ],
+          [
+            "2. Stock",
+            "Tanzsaal: Salsa, Hip-Hop, Tanzen für Senioren · Yoga"
+          ],
+          [
+            "1. Stock",
+            "Bibliothek: Bücher, Zeitungen, Filme · Computerraum mit Internet"
+          ],
+          [
+            "Erdgeschoss",
+            "Information · Anmeldung für alle Kurse · Konzertsaal"
+          ],
+          [
+            "Untergeschoss",
+            "Café „Mühlrad“ · Garderobe · Toiletten"
+          ]
+        ],
+        "rowIcons": [
+          "palette",
+          "music",
+          "library",
+          "info",
+          "coffee"
+        ],
+        "size": 24
+      }
+    },
+    {
+      "key": "a2-c2-hoeren-1-gleis",
+      "kind": "audio",
+      "title": "Ansage 1 · Am Bahnhof",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Achtung an Gleis vier: Der Regionalexpress nach Würzburg, Abfahrt zehn Uhr zwölf, fährt heute von Gleis sieben. Ich wiederhole: Der Regionalexpress nach Würzburg fährt heute von Gleis sieben."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-hoeren-1-praxis",
+      "kind": "audio",
+      "title": "Ansage 2 · Am Telefon",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Guten Tag, Sie sind verbunden mit der Praxis Dr. Seidel. Wir haben vom ersten bis zum vierzehnten August Urlaub. Wenn Sie schnell einen Arzt brauchen, gehen Sie bitte zu Dr. Petersen in der Bahnhofstraße zwölf. Ab dem fünfzehnten August sind wir wieder für Sie da.",
+          "name": "Praxis Dr. Seidel"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-hoeren-1-wetter",
+      "kind": "audio",
+      "title": "Ansage 3 · Im Radio",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Und jetzt das Wetter für das Wochenende: Am Samstag bleibt es trocken, aber kühl, mit nur zwölf Grad. Am Sonntag scheint dann endlich die Sonne, und es wird warm, bis zu zwanzig Grad. Nur im Norden kann es am Abend regnen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-hoeren-1-flug",
+      "kind": "audio",
+      "title": "Ansage 4 · Nachricht von Ulla",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Hallo Kemal, hier ist Ulla. Ich habe gerade im Internet geschaut: Der Flug nach Lissabon ist im Mai viel zu teuer. Was meinst du, fliegen wir im Juni? Da kostet er nur hundertzwanzig Euro. Im Herbst habe ich leider keinen Urlaub. Ruf mich bitte heute Abend an!",
+          "name": "Ulla"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-hoeren-1-museum",
+      "kind": "audio",
+      "title": "Ansage 5 · Im Museum",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Liebe Besucherinnen und Besucher, das Museum schließt in fünfzehn Minuten. Bitte gehen Sie langsam zum Ausgang. Unser Café im Erdgeschoss ist heute noch bis neunzehn Uhr geöffnet. Morgen, am Montag, bleibt das Museum geschlossen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-hoeren-2-hamburg",
+      "kind": "audio",
+      "title": "Gespräch · Eine Woche in Hamburg",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Hallo Sara! Du warst doch letzte Woche in Hamburg. Wie war es?",
+          "name": "Tim"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Super! Am Montag wollte ich eigentlich eine Hafenrundfahrt machen, aber es hat stark geregnet. Deshalb bin ich ins Museum gegangen.",
+          "name": "Sara"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Und die Hafenrundfahrt?",
+          "name": "Tim"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Die habe ich dann am Dienstag gemacht. Da war das Wetter wieder schön.",
+          "name": "Sara"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Warst du auch im Musical?",
+          "name": "Tim"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Nein, die Karten waren mir zu teuer. Aber am Mittwoch war ich auf einem Konzert im Park. Das war kostenlos!",
+          "name": "Sara"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Und am Donnerstag?",
+          "name": "Tim"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Am Donnerstag habe ich meine alte Freundin Birgit besucht. Sie wohnt jetzt in Hamburg. Wir haben zusammen gekocht.",
+          "name": "Sara"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Und Freitag war dein letzter Tag?",
+          "name": "Tim"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Ja. Am Vormittag habe ich noch Geschenke für meine Familie gekauft, und am Nachmittag bin ich mit dem Zug zurückgefahren.",
+          "name": "Sara"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Das klingt wirklich toll!",
+          "name": "Tim"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-hoeren-3-fruehstueck",
+      "kind": "audio",
+      "title": "Gespräch 1 · Im Hotel",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Guten Abend. Wann gibt es morgen Frühstück?",
+          "name": "Gast"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau3",
+          "text": "Von halb sieben bis zehn Uhr. Am Wochenende gibt es Frühstück bis elf Uhr.",
+          "name": "Rezeption"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Morgen ist Samstag, oder? Prima, dann kann ich lange schlafen.",
+          "name": "Gast"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-hoeren-3-fahrkarte",
+      "kind": "audio",
+      "title": "Gespräch 2 · Am Fahrkartenschalter",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Eine Fahrkarte nach Köln, bitte. Hin und zurück.",
+          "name": "Kundin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Das kostet achtundfünfzig Euro. Sind Sie Studentin? Dann gibt es eine Ermäßigung.",
+          "name": "Verkäufer"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Ja, hier ist mein Studentenausweis.",
+          "name": "Kundin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Gut, dann kostet die Fahrkarte nur neununddreißig Euro.",
+          "name": "Verkäufer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-hoeren-3-apotheke",
+      "kind": "audio",
+      "title": "Gespräch 3 · In der Apotheke",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Wie oft muss ich die Tabletten nehmen?",
+          "name": "Kundin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Dreimal am Tag, immer nach dem Essen. Und bitte nicht länger als fünf Tage.",
+          "name": "Apotheker"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Gut, vielen Dank.",
+          "name": "Kundin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-hoeren-3-jacke",
+      "kind": "audio",
+      "title": "Gespräch 4 · Im Kleidergeschäft",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Entschuldigung, haben Sie diese Jacke auch in Größe achtunddreißig?",
+          "name": "Kundin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "In Blau leider nicht mehr. Wir haben sie nur noch in Schwarz und in Rot.",
+          "name": "Verkäuferin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau3",
+          "text": "Eine schwarze Jacke habe ich schon. Dann nehme ich die rote.",
+          "name": "Kundin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-hoeren-3-ferien",
+      "kind": "audio",
+      "title": "Gespräch 5 · Pläne für den Sommer",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Fahren wir im Sommer wieder an die Ostsee?",
+          "name": "Mann"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Ach nein, da waren wir schon dreimal. Ich möchte mal in die Berge.",
+          "name": "Frau"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "In die Berge? Na gut. Aber nicht in die Schweiz, das ist zu teuer. Lieber nach Österreich.",
+          "name": "Mann"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Einverstanden!",
+          "name": "Frau"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-hoeren-4-interview",
+      "kind": "audio",
+      "title": "Interview · Sport für alle",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Heute ist Doris Engel bei uns. Frau Engel, Sie leiten jeden Mittwoch einen Lauftreff im Stadtpark. Seit wann laufen Sie?",
+          "name": "Moderator"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Ich habe erst mit fünfzig Jahren angefangen, also vor acht Jahren. Vorher habe ich nie Sport gemacht. Aber mein Arzt hat gesagt: Sie müssen mehr für Ihre Gesundheit tun.",
+          "name": "Doris Engel"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und war das am Anfang schwer?",
+          "name": "Moderator"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Sehr! In der ersten Woche konnte ich nur fünf Minuten laufen. Aber ich bin jeden zweiten Tag gelaufen, und nach drei Monaten habe ich schon dreißig Minuten geschafft.",
+          "name": "Doris Engel"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecher",
+          "text": "Wer kommt zu Ihrem Lauftreff?",
+          "name": "Moderator"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Alle! Junge und alte Leute, Studenten, Rentner. Die jüngste Läuferin ist neunzehn, der älteste Läufer ist einundachtzig. Man muss nicht schnell sein: Wir laufen langsam und reden dabei.",
+          "name": "Doris Engel"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecher",
+          "text": "Was kostet das?",
+          "name": "Moderator"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Nichts. Man muss sich auch nicht anmelden. Man kommt einfach am Mittwoch um achtzehn Uhr zum Eingang vom Stadtpark.",
+          "name": "Doris Engel"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-sprechen-1-nadia",
+      "kind": "audio",
+      "title": "Fragen zur Person · les questions de Nadia",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil eins. Ihre Gesprächspartnerin heißt Nadia. Sie stellt Ihnen vier Fragen. Antworten Sie bitte.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "frau2",
+          "text": "Wann stehst du am Morgen auf?",
+          "name": "Nadia"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Wie kommst du zur Arbeit oder zum Kurs?",
+          "name": "Nadia"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Was ist deine Lieblingsjahreszeit?",
+          "name": "Nadia"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Was hast du gestern Abend gemacht?",
+          "name": "Nadia"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Danke. Jetzt fragen Sie Nadia. Ihre Karten sind: Geburtstag, Reisen, Lieblingsessen und Sport.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-sprechen-1-karten",
+      "kind": "image",
+      "title": "Karten · Fragen zur Person",
+      "alt": "Quatre cartes « Fragen zur Person » : Geburtstag, Reisen, Lieblingsessen, Sport.",
+      "image": {
+        "layout": "cards",
+        "size": 30,
+        "cards": [
+          {
+            "icon": "cake",
+            "title": "Fragen zur Person",
+            "lines": [
+              {
+                "text": "Geburtstag?"
+              }
+            ]
+          },
+          {
+            "icon": "plane",
+            "title": "Fragen zur Person",
+            "lines": [
+              {
+                "text": "Reisen?"
+              }
+            ]
+          },
+          {
+            "icon": "utensils",
+            "title": "Fragen zur Person",
+            "lines": [
+              {
+                "text": "Lieblingsessen?"
+              }
+            ]
+          },
+          {
+            "icon": "dumbbell",
+            "title": "Fragen zur Person",
+            "lines": [
+              {
+                "text": "Sport?"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "a2-c2-sprechen-2-pruefung",
+      "kind": "audio",
+      "title": "Über sich sprechen · consigne de l’examinatrice",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil zwei. Ihre Karte hat das Thema: Ihr letzter Urlaub. Erzählen Sie bitte von Ihrem letzten Urlaub.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Sprechen Sie über diese Punkte: Wohin sind Sie gefahren? Mit wem? Was haben Sie gemacht? Und wie war das Wetter?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Am Ende habe ich noch eine Frage: Wohin möchten Sie gern einmal reisen, und warum?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-sprechen-2-karte",
+      "kind": "image",
+      "title": "Karte · Ihr letzter Urlaub",
+      "alt": "Carte « Ihr letzter Urlaub » avec quatre mots-clés : où, avec qui, ce que vous avez fait, le temps qu’il faisait.",
+      "image": {
+        "layout": "document",
+        "icon": "luggage",
+        "title": "Ihr letzter Urlaub",
+        "lines": [
+          {
+            "text": "Wohin?"
+          },
+          {
+            "text": "Mit wem?"
+          },
+          {
+            "text": "Was gemacht?"
+          },
+          {
+            "text": "Wetter?"
+          }
+        ],
+        "size": 34,
+        "center": true
+      }
+    },
+    {
+      "key": "a2-c2-sprechen-3-lukas",
+      "kind": "audio",
+      "title": "Gemeinsam etwas planen · les propositions de Lukas",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil drei. Ihre Freundin Lea hat am Freitag Geburtstag. Sie und Lukas möchten am Freitagnachmittag zusammen ein Geschenk kaufen. Finden Sie eine Zeit.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "mann",
+          "text": "Hallo! Lea hat ja am Freitag Geburtstag. Ich arbeite am Freitag bis zwei Uhr. Geht es bei dir um halb drei?",
+          "name": "Lukas"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann",
+          "text": "Schade. Ich habe bis fünf Uhr Zeit, dann muss ich zum Zahnarzt. Wann kannst du denn?",
+          "name": "Lukas"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann",
+          "text": "Gut. Und was schenken wir Lea? Sie liest gern und mag Pflanzen. Was meinst du?",
+          "name": "Lukas"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-c2-sprechen-3-kalender",
+      "kind": "image",
+      "title": "Ihr Kalender · Freitag",
+      "alt": "Votre agenda de vendredi : travail de 8 h à 13 h, libre de 13 h à 14 h 30, coiffeur de 14 h 30 à 15 h 30, libre de 15 h 30 à 17 h, piscine avec Emma de 17 h à 18 h, fête d’anniversaire chez Lea à partir de 19 h.",
+      "image": {
+        "layout": "table",
+        "icon": "calendar-days",
+        "title": "Freitag",
+        "subtitle": "Mein Kalender",
+        "columns": [
+          "Zeit",
+          "Termin"
+        ],
+        "rows": [
+          [
+            "8.00–13.00 Uhr",
+            "Arbeit"
+          ],
+          [
+            "13.00–14.30 Uhr",
+            "–"
+          ],
+          [
+            "14.30–15.30 Uhr",
+            "Friseur"
+          ],
+          [
+            "15.30–17.00 Uhr",
+            "–"
+          ],
+          [
+            "17.00–18.00 Uhr",
+            "Schwimmen mit Emma"
+          ],
+          [
+            "ab 19.00 Uhr",
+            "Geburtstagsparty bei Lea"
+          ]
+        ],
+        "size": 28
+      }
+    }
+  ]
+}

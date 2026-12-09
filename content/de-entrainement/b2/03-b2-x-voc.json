@@ -1,0 +1,5008 @@
+{
+  "id": "b2-x-voc",
+  "title": "Wortschatz · Vocabulaire",
+  "objective": "Élargir et préciser le vocabulaire du cours B2 (parcours de vie, travail, formation, santé, logement, médias, climat, consommation, recherche, démocratie, culture, médiation) : collocations, locutions verbo-nominales, prépositions, familles de mots, registres et expressions imagées.",
+  "prerequisites": [],
+  "audioProfile": "b2-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/b2/voc.mjs",
+  "practice": {
+    "skill": "vocabulaire"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b2-x-voc-01",
+      "kind": "exercise",
+      "title": "Lebenswege: auswandern, ankommen, Fuß fassen",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Lebenswege: auswandern, ankommen, Fuß fassen",
+        "description": "Lernen Sie Wörter rund um Lebenswege und Migration. [fr?] Apprenez le vocabulaire des parcours de vie et de la migration.\n\nMERKEN\n• auswandern, die Auswanderung, die Rückkehr, die Herkunft [fr?] émigrer, l’émigration, le retour, l’origine\n• Fuß fassen, sich einleben, sich zugehörig fühlen [fr?] s’implanter, s’acclimater, se sentir chez soi\n• bereuen, bedauern; rückblickend, im Nachhinein [fr?] regretter ; avec le recul",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Ordnen Sie die Wörter den Erklärungen zu. [fr?] Associez les mots aux définitions.",
+          "explanation": "Auswandern ist das Gegenteil von einwandern. Die Rückkehr kommt von zurückkehren. Die Herkunft bezeichnet den Ursprung eines Menschen. Mehrsprachig (die Mehrsprachigkeit) sind Menschen, die mehrere Sprachen verwenden. Eine Umschulung macht man, wenn man den Beruf wechselt. [fr?] émigrer, le retour, l’origine, plurilingue, la reconversion professionnelle.",
+          "pairs": [
+            {
+              "left": "auswandern",
+              "right": "das eigene Land verlassen, um woanders zu leben"
+            },
+            {
+              "left": "die Rückkehr",
+              "right": "das Zurückkommen in die Heimat"
+            },
+            {
+              "left": "die Herkunft",
+              "right": "das Land oder die Familie, aus der man stammt"
+            },
+            {
+              "left": "mehrsprachig",
+              "right": "im Alltag mit mehreren Sprachen lebend"
+            },
+            {
+              "left": "die Umschulung",
+              "right": "eine Ausbildung für einen neuen Beruf"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was bedeutet „in einem neuen Land Fuß fassen“? [fr?] Que signifie cette expression ?",
+          "explanation": "„Fuß fassen“ heißt: an einem neuen Ort oder in einem neuen Beruf heimisch und erfolgreich werden, etwa durch Arbeit, Wohnung und Freunde. Mit Wandern hat die Wendung nichts zu tun. [fr?] s’implanter, trouver sa place.",
+          "options": [
+            {
+              "id": "a",
+              "label": "sich dort eine stabile Existenz aufbauen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "das ganze Land zu Fuß und ohne Auto erkunden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "dort nur kurze Zeit bleiben",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "schnell wieder abreisen wollen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Rückblickend … ich nur, dass ich nicht früher Deutsch gelernt habe.“ [fr?] Quel verbe convient ?",
+          "explanation": "„Etwas bereuen“ heißt: traurig sein, dass man etwas getan oder nicht getan hat; ein Synonym ist „bedauern“. Bewerten (beurteilen), beweisen (zeigen, dass etwas wahr ist) und bewahren (behalten) passen nicht. [fr?] regretter.",
+          "options": [
+            {
+              "id": "a",
+              "label": "bewerte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "bereue",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "beweise",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "bewahre",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Ergänzen Sie mit Wörtern aus: den Schritt wagen, sich einleben, sich zugehörig fühlen. [fr?] Complétez avec la bonne forme de ces expressions.",
+          "text": "Lange hat Amal gezögert, dann hat sie den Schritt [[1]] und ist nach Graz gezogen. Nach einem Jahr hatte sie sich gut [[2]], aber erst seit sie im Chor singt, fühlt sie sich wirklich [[3]].",
+          "explanation": "Den Schritt wagen (Partizip II: gewagt) heißt, sich trotz eines Risikos für etwas Neues zu entscheiden. Sich einleben (eingelebt) bedeutet, sich an eine neue Umgebung gewöhnen. Sich zugehörig fühlen: das Gefühl haben, Teil einer Gruppe zu sein. [fr?] oser franchir le pas, s’acclimater, se sentir appartenir à un groupe.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "gewagt"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "eingelebt"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "zugehörig"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was bedeutet „ins kalte Wasser springen“? [fr?] Que signifie cette expression ?",
+          "explanation": "Wer „ins kalte Wasser springt“, beginnt etwas Neues, ohne genau zu wissen, was ihn erwartet, zum Beispiel eine Stelle im Ausland ohne Sprachkenntnisse. Das Gegenteil wäre, vorsichtig und gut vorbereitet anzufangen. [fr?] se jeter à l’eau.",
+          "options": [
+            {
+              "id": "a",
+              "label": "im Winter schwimmen gehen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "etwas Neues ohne Vorbereitung beginnen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "aus Angst einen Fehler nicht zugeben wollen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "vorsichtig und langsam anfangen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Welches Nomen gehört zu welchem Verb oder Adjektiv? [fr?] Quel nom correspond à quel verbe ou adjectif ?",
+          "explanation": "-ung bildet Nomen aus Verben: die Auswanderung, die Anerkennung. Aus Adjektiven auf -ig wird ein Nomen auf -keit: die Mehrsprachigkeit. Unregelmäßig sind die Rückkehr und die Herkunft (von kommen). [fr?] émigration, reconnaissance, plurilinguisme, retour, origine.",
+          "pairs": [
+            {
+              "left": "auswandern",
+              "right": "die Auswanderung"
+            },
+            {
+              "left": "anerkennen",
+              "right": "die Anerkennung"
+            },
+            {
+              "left": "mehrsprachig",
+              "right": "die Mehrsprachigkeit"
+            },
+            {
+              "left": "zurückkehren",
+              "right": "die Rückkehr"
+            },
+            {
+              "left": "herkommen",
+              "right": "die Herkunft"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "„Die Anerkennung ihres Abschlusses hat über ein Jahr gedauert.“ Was ist gemeint? [fr?] Que veut dire la phrase ?",
+          "explanation": "Die Anerkennung eines Abschlusses ist ein offizielles Verfahren: Eine Behörde prüft, ob ein ausländisches Diplom einem deutschen entspricht. „Anerkennung“ kann auch Wertschätzung bedeuten, hier geht es aber um das Verfahren. [fr?] la reconnaissance (l’équivalence) d’un diplôme.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hat ein Jahr lang für den Abschluss gelernt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Alle haben ihr zum Abschluss gratuliert.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie hat ihr Diplom im Ausland verloren.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ihr Diplom gilt jetzt offiziell auch hier.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Seine Kindheit auf dem Bauernhof hat ihn stark …“ [fr?] Quel mot convient ?",
+          "explanation": "„Jemanden prägen“ heißt: seinen Charakter oder seine Art zu denken dauerhaft beeinflussen. Eine Kindheit, eine Begegnung oder ein Land kann einen Menschen prägen. [fr?] marquer, façonner.",
+          "options": [
+            {
+              "id": "a",
+              "label": "geprüft",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "gepflegt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "geprägt",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "gedrückt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Heimweh, im Nachhinein, Wendepunkt. [fr?] Complétez avec : Heimweh, im Nachhinein, Wendepunkt.",
+          "text": "Die ersten Monate in Kanada waren schwer, ich hatte oft [[1]]. Die neue Stelle war dann der [[2]]: Plötzlich hatte ich Kollegen und Freunde. [[3]] bin ich froh, dass ich geblieben bin.",
+          "explanation": "Heimweh haben: die Heimat vermissen. Der Wendepunkt: der Moment, ab dem sich alles ändert. Im Nachhinein (rückblickend): wenn man später zurückschaut. [fr?] le mal du pays, le tournant, avec le recul.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Heimweh"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Wendepunkt"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Im Nachhinein"
+              ],
+              "size": 14,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welcher Satz drückt Bedauern über die Vergangenheit aus? [fr?] Quelle phrase exprime un regret sur le passé ?",
+          "explanation": "Konjunktiv II der Vergangenheit mit Modalverb: „Ich hätte … lernen sollen“ bedeutet, dass man es nicht getan hat und es bedauert. Die anderen Sätze sprechen über die Zukunft, eine Erlaubnis oder die Gegenwart. [fr?] j’aurais dû apprendre la langue plus tôt.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ich hätte früher die Sprache lernen sollen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ich werde bald die Sprache lernen müssen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ich habe früher die Sprache lernen dürfen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ich kann jetzt die Sprache gut sprechen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lebenswege",
+          "gram:konjunktiv2-vergangenheit"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b2-x-voc-02",
+      "kind": "exercise",
+      "title": "Arbeitswelt: Homeoffice, Erreichbarkeit, Automatisierung",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Arbeitswelt: Homeoffice, Erreichbarkeit, Automatisierung",
+        "description": "Lernen Sie Wörter rund um die Arbeitswelt von heute. [fr?] Apprenez le vocabulaire du monde du travail actuel.\n\nMERKEN\n• der Feierabend, die Überstunden, die Kernarbeitszeit [fr?] la fin de journée, les heures supplémentaires, les plages fixes\n• der Betriebsrat, die Geschäftsleitung, die Beschäftigten [fr?] le comité d’entreprise, la direction, les salariés\n• eine Regelung treffen, eine Software einführen, Beschäftigte schulen [fr?] fixer une règle, introduire un logiciel, former",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Ordnen Sie die Wörter den Erklärungen zu. [fr?] Associez les mots aux définitions.",
+          "explanation": "Nach Feierabend beginnt die Freizeit. Überstunden kann man oft später abbauen. Der Betriebsrat verhandelt mit der Geschäftsleitung. In der Kernarbeitszeit, etwa von 10 bis 15 Uhr, sind alle da. Beim Fachkräftemangel finden Firmen kaum qualifiziertes Personal. [fr?] fin de journée, heures sup., comité d’entreprise, plage fixe, pénurie de main-d’œuvre qualifiée.",
+          "pairs": [
+            {
+              "left": "der Feierabend",
+              "right": "das Ende des Arbeitstages"
+            },
+            {
+              "left": "die Überstunden",
+              "right": "Arbeit über die vereinbarte Zeit hinaus"
+            },
+            {
+              "left": "der Betriebsrat",
+              "right": "gewählte Vertretung der Beschäftigten"
+            },
+            {
+              "left": "die Kernarbeitszeit",
+              "right": "Zeit, in der alle anwesend sein müssen"
+            },
+            {
+              "left": "der Fachkräftemangel",
+              "right": "Es fehlen qualifizierte Arbeitskräfte."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was bedeutet „nach Feierabend abschalten“? [fr?] Que signifie cette expression ?",
+          "explanation": "„Abschalten“ heißt hier im übertragenen Sinn: nicht mehr an die Arbeit denken, sich entspannen. Wörtlich bedeutet es auch „ein Gerät ausmachen“, aber in dieser Wendung geht es um den Kopf. [fr?] décrocher, se détendre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "den Computer im Büro ausmachen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "früher als die Kollegen gehen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sich nach der Arbeit gedanklich erholen",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "abends noch schnell die letzten E-Mails beantworten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: automatisiert, ersetzt, geschult. [fr?] Complétez avec : automatisiert, ersetzt, geschult.",
+          "text": "Viele Routinetätigkeiten werden heute [[1]]. Der Mensch wird dadurch aber nicht einfach [[2]]. Allerdings müssen die Beschäftigten für die neuen Programme [[3]] werden.",
+          "explanation": "Passiv mit „werden“ und Partizip II: automatisiert (von Maschinen erledigt), ersetzt (durch etwas anderes abgelöst), geschult (ausgebildet). Mit Modalverb steht „werden“ am Ende: müssen … geschult werden. [fr?] automatiser, remplacer, former.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "automatisiert"
+              ],
+              "size": 14,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "ersetzt"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "geschult"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welches Nomen passt? „Die Geschäftsleitung und der Betriebsrat haben eine … zum Homeoffice unterschrieben.“ [fr?] Quel nom convient ?",
+          "explanation": "Eine Vereinbarung (von vereinbaren) ist ein schriftliches Abkommen zwischen zwei Seiten; im Betrieb heißt sie Betriebsvereinbarung. Bereitschaft, Erschöpfung und Erreichbarkeit kann man nicht unterschreiben. [fr?] un accord.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Vereinbarung",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Bereitschaft",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Erschöpfung",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Erreichbarkeit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "„Die Erreichbarkeit nach 18 Uhr ist freiwillig.“ Was heißt das? [fr?] Que signifie cette phrase ?",
+          "explanation": "Erreichbarkeit (von erreichbar sein) bedeutet, dass man per Telefon oder E-Mail kontaktiert werden kann. Freiwillig heißt: Man darf, muss aber nicht. Es gibt also keine Pflicht, abends zu antworten, aber auch kein Verbot zu arbeiten. [fr?] la joignabilité est facultative.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Büro ist nach 18 Uhr geschlossen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wer abends noch arbeitet, bekommt dafür mehr Geld.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nach 18 Uhr darf niemand mehr arbeiten.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Abends muss niemand ans Telefon gehen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Welches Verb passt? Ordnen Sie zu. [fr?] Quel verbe convient ? Associez.",
+          "explanation": "Feste Verbindungen: eine Regelung treffen (festlegen), Überstunden abbauen (durch freie Zeit ausgleichen), eine Software einführen (neu verwenden), Beschäftigte schulen (ausbilden), den Fachkräftemangel bekämpfen. [fr?] fixer une règle, récupérer des heures, introduire, former, lutter contre la pénurie.",
+          "pairs": [
+            {
+              "left": "eine Regelung",
+              "right": "treffen"
+            },
+            {
+              "left": "Überstunden",
+              "right": "abbauen"
+            },
+            {
+              "left": "eine neue Software",
+              "right": "einführen"
+            },
+            {
+              "left": "die Beschäftigten",
+              "right": "schulen"
+            },
+            {
+              "left": "den Fachkräftemangel",
+              "right": "bekämpfen"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Welches Adjektiv passt? „Die Entscheidung der Chefin war für alle …: Sie hat ihre Gründe genau erklärt.“ [fr?] Quel adjectif convient ?",
+          "explanation": "„Nachvollziehbar“ heißt: Man kann verstehen, warum etwas so ist, weil es gut begründet ist. „Bevormundet“ beschreibt Menschen, denen andere Entscheidungen abnehmen; „unverkennbar“ heißt eindeutig erkennbar. [fr?] compréhensible.",
+          "options": [
+            {
+              "id": "a",
+              "label": "bevormundet",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "nachvollziehbar",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "erschöpft",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "unverkennbar",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Ein Mitarbeiter sagt: „Ich lasse mich nicht bevormunden!“ Was meint er? [fr?] Que veut dire ce salarié ?",
+          "explanation": "„Jemanden bevormunden“ heißt, ihm vorschreiben, was er tun soll, als wäre er nicht selbstständig. Der Mitarbeiter wehrt sich also gegen zu viel Kontrolle. [fr?] infantiliser, mettre sous tutelle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er will selbst entscheiden, wie er arbeitet.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er möchte keine Überstunden mehr machen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er braucht mehr Hilfe von seinem Team.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Er will nicht mehr im Homeoffice arbeiten.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Beschäftigte, Erschöpfung, Viertagewoche. [fr?] Complétez avec : Beschäftigte, Erschöpfung, Viertagewoche.",
+          "text": "In einer Umfrage gaben viele [[1]] an, dass sie sich am Freitag oft müde fühlen. Die Firma testet deshalb die [[2]], um die [[3]] der Mitarbeitenden zu verringern.",
+          "explanation": "Die Beschäftigten (nominalisiertes Partizip: viele Beschäftigte) sind die Angestellten. Die Viertagewoche: vier statt fünf Arbeitstage. Die Erschöpfung: sehr starke Müdigkeit. [fr?] les salariés, la semaine de quatre jours, l’épuisement.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Beschäftigte"
+              ],
+              "size": 13,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Viertagewoche"
+              ],
+              "size": 14,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Erschöpfung"
+              ],
+              "size": 12,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Was ist eine „Routinetätigkeit“? [fr?] Qu’est-ce qu’une « Routinetätigkeit » ?",
+          "explanation": "Die Routine ist das, was man immer wieder gleich macht. Routinetätigkeiten lassen sich deshalb leicht automatisieren, zum Beispiel Daten eingeben oder Rechnungen prüfen. [fr?] une tâche répétitive.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine Arbeit, für die man viel Kreativität braucht",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "eine Aufgabe, die sich immer gleich wiederholt",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "eine Tätigkeit für erfahrene Fachkräfte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "eine Aufgabe, die nur einmal vorkommt",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeitswelt"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b2-x-voc-03",
+      "kind": "exercise",
+      "title": "Bildung: Ausbildung, Studium, Weiterbildung",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Bildung: Ausbildung, Studium, Weiterbildung",
+        "description": "Lernen Sie Wörter rund um Schule, Ausbildung und Studium. [fr?] Apprenez le vocabulaire de l’école, de la formation et des études.\n\nMERKEN\n• die duale Ausbildung: Ausbildungsbetrieb und Berufsschule [fr?] la formation en alternance : entreprise et école professionnelle\n• eine Prüfung ablegen, Leistungen anrechnen, Wissen vermitteln [fr?] passer un examen, valider des acquis, transmettre des savoirs\n• die Chancengleichheit, die Durchlässigkeit, die Akademisierung [fr?] l’égalité des chances, la perméabilité, l’académisation",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Ordnen Sie die Wörter den Erklärungen zu. [fr?] Associez les mots aux définitions.",
+          "explanation": "Ein berufsbegleitendes Studium macht man neben dem Job. Quereinsteiger kommen aus einem anderen Bereich. Die Zulassung bekommt man, wenn man die Voraussetzungen erfüllt. Ein Studienabbruch beendet das Studium ohne Abschluss. [fr?] en cours d’emploi, personne en reconversion, admission, abandon des études, frais de scolarité.",
+          "pairs": [
+            {
+              "left": "berufsbegleitend",
+              "right": "neben der Arbeit"
+            },
+            {
+              "left": "der Quereinsteiger",
+              "right": "wechselt ohne passende Ausbildung in einen Beruf"
+            },
+            {
+              "left": "die Zulassung",
+              "right": "die Erlaubnis, ein Studium zu beginnen"
+            },
+            {
+              "left": "der Studienabbruch",
+              "right": "das vorzeitige Beenden eines Studiums"
+            },
+            {
+              "left": "die Studiengebühr",
+              "right": "Geld, das man für das Studium bezahlen muss"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Sie hat die Meisterprüfung im letzten Jahr …“ [fr?] Quel verbe convient ?",
+          "explanation": "„Eine Prüfung ablegen“ ist die formelle Variante von „eine Prüfung machen“. „Bestehen“ bedeutet, dass man sie mit Erfolg abschließt. Zugelassen wird man zu einer Prüfung, man legt sie aber ab. [fr?] passer un examen.",
+          "options": [
+            {
+              "id": "a",
+              "label": "angerechnet",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "abgelegt",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "vermittelt",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "zugelassen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "„Leistungen aus der Ausbildung können auf das Studium angerechnet werden.“ Was bedeutet das? [fr?] Que signifie cette phrase ?",
+          "explanation": "„Anrechnen“ heißt: etwas berücksichtigen und mitzählen. Wer schon eine Ausbildung hat, muss manche Kurse im Studium nicht mehr belegen. [fr?] prendre en compte, valider des acquis.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie zählen für das Studium mit.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie kosten im Studium extra.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie werden im Studium wiederholt.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sie werden für das Studium verlangt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Bilden Sie die Nomen. [fr?] Formez les noms.",
+          "text": "gleiche Chancen → die Chancen[[1]] · durchlässig → die [[2]] · akademisieren → die [[3]]",
+          "explanation": "Aus Adjektiven entstehen Nomen auf -heit oder -keit: gleich → die Gleichheit (die Chancengleichheit), durchlässig → die Durchlässigkeit (man kann zwischen Bildungswegen wechseln). Verben auf -ieren bilden Nomen auf -ierung: die Akademisierung. [fr?] égalité des chances, perméabilité entre filières, académisation.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "gleichheit"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Durchlässigkeit"
+              ],
+              "size": 16,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Akademisierung"
+              ],
+              "size": 15,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was ist eine Fachkraft? [fr?] Qu’est-ce qu’une « Fachkraft » ?",
+          "explanation": "Eine Fachkraft hat eine Qualifikation in ihrem Bereich, meist eine Berufsausbildung oder ein Studium. Der Fachkräftemangel bedeutet, dass solche Personen fehlen. [fr?] un professionnel qualifié.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ein Lehrer an einer Berufsschule",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ein Student im ersten Semester",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "jemand mit Berufsausbildung oder Studium",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "eine Person ohne feste Stelle und ohne Vertrag",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Welches Verb passt? Ordnen Sie zu. [fr?] Quel verbe convient ? Associez.",
+          "explanation": "Wissen vermitteln (weitergeben), sich einschreiben (sich an der Hochschule anmelden), eine Ausbildung abschließen (beenden), ein Referat halten (vortragen), einen Antrag stellen (offiziell beantragen). [fr?] transmettre, s’inscrire, terminer, faire un exposé, déposer une demande.",
+          "pairs": [
+            {
+              "left": "Wissen",
+              "right": "vermitteln"
+            },
+            {
+              "left": "sich für einen Studiengang",
+              "right": "einschreiben"
+            },
+            {
+              "left": "eine Ausbildung",
+              "right": "abschließen"
+            },
+            {
+              "left": "ein Referat",
+              "right": "halten"
+            },
+            {
+              "left": "einen Antrag auf Zulassung",
+              "right": "stellen"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Viele junge Menschen stehen nach dem Abitur unter großem …: Studium oder Ausbildung?“ [fr?] Quel mot convient ?",
+          "explanation": "Der Entscheidungsdruck ist der Druck, eine wichtige Wahl treffen zu müssen. „Unter Druck stehen“ ist eine feste Verbindung. [fr?] la pression du choix.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Studienabbruch",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Lernzeit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Abschluss",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Entscheidungsdruck",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "„Lebenslanges Lernen“ bedeutet, … [fr?] « Lebenslanges Lernen » signifie …",
+          "explanation": "Lebenslanges Lernen heißt, dass Bildung nach Schule und Ausbildung weitergeht, etwa durch Weiterbildungen im Beruf. Man muss dafür nicht an der Universität bleiben. [fr?] la formation tout au long de la vie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dass man sein ganzes Leben an der Uni studiert.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "dass man sich auch im Beruf immer weiterbildet.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "dass Kinder sehr früh in die Schule gehen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "dass man nur aus eigenen Fehlern lernt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Ausbildungsbetrieb, Berufsschule, Hochschule. [fr?] Complétez avec : Ausbildungsbetrieb, Berufsschule, Hochschule.",
+          "text": "In der dualen Ausbildung arbeitet Jonas drei Tage pro Woche in seinem [[1]] und lernt zwei Tage in der [[2]]. Später möchte er an einer [[3]] Elektrotechnik studieren.",
+          "explanation": "Die duale Ausbildung hat zwei Lernorte: den Ausbildungsbetrieb (Praxis) und die Berufsschule (Theorie). Eine Hochschule ist eine Universität oder Fachhochschule. [fr?] l’entreprise formatrice, l’école professionnelle, l’établissement supérieur.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Ausbildungsbetrieb"
+              ],
+              "size": 19,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Berufsschule"
+              ],
+              "size": 13,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Hochschule"
+              ],
+              "size": 11,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Eine abgeschlossene Ausbildung ist … für die Meisterprüfung.“ [fr?] Quel mot convient ?",
+          "explanation": "Eine Voraussetzung ist eine Bedingung, die man erfüllen muss, bevor man etwas tun darf. Die Zulassung ist dagegen die offizielle Erlaubnis, die man bekommt, wenn man die Voraussetzungen erfüllt. [fr?] une condition préalable.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine Voraussetzung",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "eine Zulassung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ein Abschluss",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "eine Durchlässigkeit",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:bildung",
+          "gram:nominalisierung"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b2-x-voc-04",
+      "kind": "exercise",
+      "title": "Gesundheit: Stress, Schlaf und Erholung",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Gesundheit: Stress, Schlaf und Erholung",
+        "description": "Lernen Sie Wörter rund um Stress, Schlaf und Erholung. [fr?] Apprenez le vocabulaire du stress, du sommeil et de la récupération.\n\nMERKEN\n• die Ursache und die Folge; sich auswirken auf [fr?] la cause et la conséquence ; avoir des effets sur\n• unter Druck stehen, Stress abbauen, einer Krankheit vorbeugen [fr?] être sous pression, réduire le stress, prévenir une maladie\n• Er dürfte überarbeitet sein. (Vermutung) [fr?] Il est sans doute surmené. (supposition)",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Ordnen Sie die Wörter den Erklärungen zu. [fr?] Associez les mots aux définitions.",
+          "explanation": "Schlafmangel entsteht oft durch Schichtdienst. In die Notaufnahme kommt man bei einem Unfall oder akuten Beschwerden. Eine Auszeit nimmt man sich zur Erholung. In der Packungsbeilage stehen Dosierung und Nebenwirkungen. [fr?] manque de sommeil, travail posté, urgences, pause longue, notice.",
+          "pairs": [
+            {
+              "left": "der Schlafmangel",
+              "right": "zu wenig Schlaf über längere Zeit"
+            },
+            {
+              "left": "der Schichtdienst",
+              "right": "Arbeit zu wechselnden Zeiten, auch nachts"
+            },
+            {
+              "left": "die Notaufnahme",
+              "right": "Abteilung im Krankenhaus für akute Fälle"
+            },
+            {
+              "left": "die Auszeit",
+              "right": "eine Pause von mehreren Wochen oder Monaten"
+            },
+            {
+              "left": "die Packungsbeilage",
+              "right": "Informationen, die bei einem Medikament liegen"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welche Präposition passt? „Dauerhafter Stress wirkt sich negativ … die Gesundheit aus.“ [fr?] Quelle préposition convient ?",
+          "explanation": "„Sich auswirken auf“ + Akkusativ: einen Effekt auf etwas haben. Das Nomen dazu ist „die Auswirkung auf“. [fr?] avoir des répercussions sur.",
+          "options": [
+            {
+              "id": "a",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "über",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "auf",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "für",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: ausgeschlafen, erschöpft, Rhythmus. [fr?] Complétez avec : ausgeschlafen, erschöpft, Rhythmus.",
+          "text": "Seit sie im Schichtdienst arbeitet, ist ihr [[1]] völlig durcheinander. Morgens ist sie selten [[2]], und abends fühlt sie sich oft [[3]].",
+          "explanation": "Der Rhythmus (Schlaf-wach-Rhythmus) gerät bei wechselnden Schichten durcheinander. Ausgeschlafen: nach genug Schlaf erholt. Erschöpft: völlig müde, ohne Kraft. [fr?] le rythme, reposé, épuisé.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Rhythmus"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "ausgeschlafen"
+              ],
+              "size": 14,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "erschöpft"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was bedeutet „gereizt“? „Nach drei Nachtschichten ist Tom oft gereizt.“ [fr?] Que signifie « gereizt » ?",
+          "explanation": "„Gereizt“ beschreibt eine schlechte Stimmung: Man reagiert schnell nervös oder ärgerlich. Müdigkeit kann eine Ursache sein, aber das Wort selbst bedeutet „ungeduldig, leicht verärgert“. [fr?] irritable, à cran.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er wird schnell ärgerlich und ungeduldig.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er ist sehr müde und schläft sofort ein.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er hat Lust, etwas Neues zu erleben.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Er hat Schmerzen in den Augen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welches Nomen ist das Gegenteil von „die Ursache“? [fr?] Quel nom est le contraire de « die Ursache » ?",
+          "explanation": "Die Ursache ist der Grund oder Auslöser für etwas, die Folge ist das Ergebnis: Schlafmangel ist eine Ursache, Konzentrationsprobleme sind eine Folge. [fr?] la cause, la conséquence.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Belastung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "der Grund",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "der Auslöser",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "die Folge",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Was passt zusammen? Ordnen Sie zu. [fr?] Qu’est-ce qui va ensemble ? Associez.",
+          "explanation": "Feste Verbindungen: unter Druck stehen, Stress abbauen (verringern), einer Krankheit vorbeugen (mit Dativ), eine Pause einlegen (machen), einen Arzt aufsuchen (zum Arzt gehen, formell). [fr?] être sous pression, réduire le stress, prévenir, faire une pause, consulter un médecin.",
+          "pairs": [
+            {
+              "left": "unter Druck",
+              "right": "stehen"
+            },
+            {
+              "left": "Stress",
+              "right": "abbauen"
+            },
+            {
+              "left": "einer Krankheit",
+              "right": "vorbeugen"
+            },
+            {
+              "left": "eine Pause",
+              "right": "einlegen"
+            },
+            {
+              "left": "einen Arzt",
+              "right": "aufsuchen"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "„Die Wirkung des Mittels ist umstritten.“ Was heißt das? [fr?] Que signifie cette phrase ?",
+          "explanation": "„Umstritten“ (von streiten) heißt: Es gibt Argumente dafür und dagegen, Fachleute diskutieren noch. Das Gegenteil ist „unumstritten“ oder „bewiesen“. [fr?] controversé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Wirkung ist wissenschaftlich bewiesen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Fachleute sind sich darüber nicht einig.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Das Mittel ist in Deutschland verboten.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Niemand hat die Wirkung je untersucht.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Was ist ein Bereitschaftsdienst? [fr?] Qu’est-ce qu’un « Bereitschaftsdienst » ?",
+          "explanation": "Im Bereitschaftsdienst ist man nicht ständig im Einsatz, muss aber bereit sein, bei einem Notfall sofort zu arbeiten, zum Beispiel als Ärztin im Krankenhaus. [fr?] la garde, l’astreinte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man arbeitet freiwillig und ohne Bezahlung.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man hat nach einer Nachtschicht frei.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man muss auch nachts für Notfälle bereit sein.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Man arbeitet nur am Vormittag.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Belastung, Erholung, Warnsignal. [fr?] Complétez avec : Belastung, Erholung, Warnsignal.",
+          "text": "Dauerhafter Stress ist eine große [[1]] für den Körper. Wer ständig schlecht schläft, sollte das als [[2]] ernst nehmen und sich bewusst Zeit für [[3]] nehmen.",
+          "explanation": "Die Belastung: das, was den Körper oder die Psyche schwer belastet. Das Warnsignal: ein Zeichen, dass etwas nicht stimmt. Die Erholung: die Zeit, in der man wieder Kraft sammelt. [fr?] la charge, le signal d’alerte, la récupération.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Belastung"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Warnsignal"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Erholung"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "„Er dürfte überarbeitet sein.“ Was drückt „dürfte“ hier aus? [fr?] Qu’exprime « dürfte » ici ?",
+          "explanation": "„Dürfte“ (Konjunktiv II von dürfen) drückt hier eine Vermutung aus: Er ist wahrscheinlich überarbeitet. Eine Erlaubnis wäre „Er darf früher gehen“. [fr?] une supposition : il est probablement surmené.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine Vermutung",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "eine Erlaubnis",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ein Verbot",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "einen Wunsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:modalverben-subjektiv"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b2-x-voc-05",
+      "kind": "exercise",
+      "title": "Wohnen: Mieten, Viertel und Wohnungsnot",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Wohnen: Mieten, Viertel und Wohnungsnot",
+        "description": "Lernen Sie Wörter rund um Wohnungsmarkt und Stadtentwicklung. [fr?] Apprenez le vocabulaire du marché du logement et de la ville.\n\nMERKEN\n• die Kaltmiete, der Mietspiegel, der Leerstand, die Wohnungsnot [fr?] le loyer hors charges, la grille des loyers, la vacance, la crise du logement\n• aufgrund, infolge, angesichts, innerhalb, außerhalb + Genitiv [fr?] prépositions suivies du génitif\n• in Kraft treten, in Anspruch nehmen, Kritik üben an [fr?] entrer en vigueur, recourir à, critiquer",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Ordnen Sie die Wörter den Erklärungen zu. [fr?] Associez les mots aux définitions.",
+          "explanation": "Kaltmiete plus Nebenkosten ergibt die Warmmiete. Der Mietspiegel zeigt, welche Miete ortsüblich ist. Leerstand gibt es eher auf dem Land. Die Kaution bekommt man beim Auszug zurück. Altbauten haben oft hohe Decken. [fr?] loyer hors charges, grille des loyers, logements vacants, dépôt de garantie, immeuble ancien.",
+          "pairs": [
+            {
+              "left": "die Kaltmiete",
+              "right": "Miete ohne Heizung und Nebenkosten"
+            },
+            {
+              "left": "der Mietspiegel",
+              "right": "Übersicht über die üblichen Mieten einer Stadt"
+            },
+            {
+              "left": "der Leerstand",
+              "right": "Wohnungen, in denen niemand wohnt"
+            },
+            {
+              "left": "die Kaution",
+              "right": "Geld als Sicherheit für den Vermieter"
+            },
+            {
+              "left": "der Altbau",
+              "right": "ein Haus, das vor langer Zeit gebaut wurde"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was bedeutet „Gentrifizierung“? [fr?] Que signifie « Gentrifizierung » ?",
+          "explanation": "Bei der Gentrifizierung wird ein Viertel saniert und „angesagt“; die Mieten steigen, und Menschen mit wenig Geld müssen wegziehen. Man sagt auch: Sie werden verdrängt. [fr?] la gentrification.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine Stadt baut neue Sozialwohnungen am Stadtrand.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein Viertel wird teurer, und ärmere Bewohner müssen wegziehen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Junge Leute ziehen aufs Land, weil es dort ruhiger ist.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Alte Häuser werden abgerissen und nicht ersetzt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: aufgrund, außerhalb, innerhalb. [fr?] Complétez avec : aufgrund, außerhalb, innerhalb.",
+          "text": "[[1]] der hohen Mieten wohnen viele Familien inzwischen [[2]] der Stadt. [[3]] eines Jahres sind die Preise dort um zehn Prozent gestiegen.",
+          "explanation": "Alle drei Präpositionen stehen mit dem Genitiv. Aufgrund nennt den Grund (wie „wegen“), außerhalb einen Ort draußen, innerhalb einen Zeitraum oder einen Ort drinnen. [fr?] en raison de, en dehors de, en l’espace de.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Aufgrund",
+                "Wegen",
+                "Infolge",
+                "Angesichts"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "außerhalb"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Innerhalb"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welches Adjektiv passt? „Die Stadt muss mehr … Wohnungen bauen, damit sich auch Familien mit wenig Einkommen eine Wohnung leisten können.“ [fr?] Quel adjectif convient ?",
+          "explanation": "„Bezahlbar“ heißt: Man kann es bezahlen, es ist nicht zu teuer. „Sich etwas leisten können“ drückt dasselbe aus Sicht der Mieter aus. „Angesagt“ bedeutet modern und beliebt. [fr?] abordable.",
+          "options": [
+            {
+              "id": "a",
+              "label": "bezahlbare",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "angesagte",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "möblierte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "leerstehende",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was bedeutet „Das Viertel hat eine gute Anbindung“? [fr?] Que signifie cette phrase ?",
+          "explanation": "Die Anbindung (an den Verkehr) beschreibt, wie gut ein Ort mit öffentlichen Verkehrsmitteln oder über Straßen erreichbar ist. Pendler achten besonders darauf. [fr?] la desserte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Nachbarn kennen sich gut und helfen sich.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Es gibt viele Geschäfte und Restaurants.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man kommt mit Bus und Bahn schnell in die Stadt.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Die Häuser sind gut gegen Kälte gedämmt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Was passt zusammen? Ordnen Sie zu. [fr?] Qu’est-ce qui va ensemble ? Associez.",
+          "explanation": "Nomen-Verb-Verbindungen: in Kraft treten (gültig werden), etwas in Anspruch nehmen (nutzen), Kritik üben an (kritisieren), eine Entscheidung treffen (entscheiden). Die Mietpreisbremse begrenzt die Miete bei neuen Verträgen. [fr?] entrer en vigueur, recourir à, critiquer, décider ; l’encadrement des loyers.",
+          "pairs": [
+            {
+              "left": "Die neue Mietpreisbremse tritt",
+              "right": "im Januar in Kraft."
+            },
+            {
+              "left": "Viele Mieter nehmen",
+              "right": "die Beratung des Mietervereins in Anspruch."
+            },
+            {
+              "left": "Die Initiative übt",
+              "right": "scharfe Kritik an den Plänen."
+            },
+            {
+              "left": "Der Stadtrat trifft",
+              "right": "nächste Woche eine Entscheidung."
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "„Viele Alteingesessene werden aus dem Viertel verdrängt.“ Was passiert mit ihnen? [fr?] Que leur arrive-t-il ?",
+          "explanation": "„Verdrängen“ heißt: jemanden von seinem Platz wegdrücken. Alteingesessene, also Menschen, die schon lange im Viertel wohnen, müssen gehen, oft wegen steigender Mieten. [fr?] évincer ; les habitants de longue date.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie ziehen freiwillig in ein schöneres Viertel.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie kaufen ihre Wohnungen von der Stadt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie gründen eine Bürgerinitiative.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sie müssen gegen ihren Willen wegziehen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Welche Präposition passt? „… der Bauarbeiten ist die Straße bis Juni gesperrt.“ [fr?] Quelle préposition convient ?",
+          "explanation": "„Infolge“ mit Genitiv nennt eine Ursache und ihre Folge, ähnlich wie „aufgrund“ oder „wegen“. Es ist typisch für die Schriftsprache, etwa in Bekanntmachungen. [fr?] à la suite de.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Infolge",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anstelle",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Außerhalb",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Innerhalb",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Eigentumswohnung, Wohnungsnot, Zuzug. [fr?] Complétez avec : Eigentumswohnung, Wohnungsnot, Zuzug.",
+          "text": "Durch den starken [[1]] junger Familien wächst die Stadt schnell. Es gibt zu wenige Wohnungen, man spricht schon von [[2]]. Wer genug Geld hat, kauft eine [[3]], statt zu mieten.",
+          "explanation": "Der Zuzug (von zuziehen): Menschen ziehen in eine Stadt. Die Wohnungsnot: Es gibt viel zu wenige Wohnungen. Die Eigentumswohnung gehört dem Bewohner selbst. [fr?] l’arrivée de nouveaux habitants, la crise du logement, l’appartement en propriété.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Zuzug"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Wohnungsnot"
+              ],
+              "size": 12,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Eigentumswohnung"
+              ],
+              "size": 17,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Was bedeutet „ein Haus sanieren“? [fr?] Que signifie « ein Haus sanieren » ?",
+          "explanation": "„Sanieren“ heißt, ein altes Gebäude grundlegend instand setzen: neue Fenster, Heizung, Dämmung. Danach steigen oft die Mieten, was die Gentrifizierung verstärkt. [fr?] rénover, réhabiliter.",
+          "options": [
+            {
+              "id": "a",
+              "label": "es zuerst verkaufen und danach abreißen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "es an Studenten vermieten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "es renovieren und modernisieren",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "es neu bauen lassen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "gram:genitivpraepositionen",
+          "gram:nomen-verb-verbindungen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-voc-06",
+      "kind": "exercise",
+      "title": "Medien: Falschmeldungen, Quellen und Daten",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Medien: Falschmeldungen, Quellen und Daten",
+        "description": "Lernen Sie Wörter rund um Nachrichten, soziale Medien und Datenschutz. [fr?] Apprenez le vocabulaire de l’information, des réseaux et des données.\n\nMERKEN\n• behaupten, bestreiten, einräumen, richtigstellen [fr?] affirmer, contester, admettre, rectifier\n• laut der Studie = der Studie zufolge; angeblich [fr?] selon l’étude ; soi-disant\n• eine Einwilligung widerrufen, Auskunft verlangen, Daten löschen [fr?] retirer son consentement, demander des informations, effacer",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Ordnen Sie die Wörter den Erklärungen zu. [fr?] Associez les mots aux définitions.",
+          "explanation": "Eine irreführende Schlagzeile führt in die Irre, eine reißerische will vor allem Klicks. Glaubwürdige Quellen nennen Belege. Ein Faktencheck prüft Behauptungen. Ohne Einwilligung dürfen persönliche Daten meist nicht genutzt werden. [fr?] trompeur, racoleur, crédible, vérification des faits, consentement.",
+          "pairs": [
+            {
+              "left": "irreführend",
+              "right": "so, dass man etwas Falsches glaubt"
+            },
+            {
+              "left": "reißerisch",
+              "right": "übertrieben, um Aufmerksamkeit zu bekommen"
+            },
+            {
+              "left": "glaubwürdig",
+              "right": "so, dass man der Quelle vertrauen kann"
+            },
+            {
+              "left": "der Faktencheck",
+              "right": "die Überprüfung von Behauptungen"
+            },
+            {
+              "left": "die Einwilligung",
+              "right": "die Zustimmung, etwa zur Nutzung von Daten"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Der Minister hat den Fehler inzwischen …: Die Zahlen waren falsch.“ [fr?] Quel verbe convient ?",
+          "explanation": "„Etwas einräumen“ heißt: zugeben, dass etwas stimmt, oft nach anfänglichem Zögern. Das Gegenteil ist „bestreiten“ (sagen, dass etwas nicht stimmt). [fr?] admettre, reconnaître.",
+          "options": [
+            {
+              "id": "a",
+              "label": "bestritten",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "eingeräumt",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "verbreitet",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "widerrufen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "„Der Studie zufolge nutzen Jugendliche täglich drei Stunden soziale Medien.“ Welches Wort hat dieselbe Bedeutung wie „zufolge“? [fr?] Quel mot a le même sens que « zufolge » ?",
+          "explanation": "„Zufolge“ steht meist nach dem Nomen und verlangt den Dativ: der Studie zufolge = laut der Studie. Beide Wörter nennen die Quelle einer Information. [fr?] selon, d’après.",
+          "options": [
+            {
+              "id": "a",
+              "label": "trotz",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "statt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "laut",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "wegen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Auskunft, löschen, widerrufen. [fr?] Complétez avec : Auskunft, löschen, widerrufen.",
+          "text": "Sie können Ihre Einwilligung jederzeit [[1]]. Außerdem haben Sie das Recht, [[2]] über Ihre gespeicherten Daten zu verlangen und die Daten [[3]] zu lassen.",
+          "explanation": "Typische Formulierungen im Datenschutz: eine Einwilligung widerrufen (zurücknehmen), Auskunft verlangen (Informationen fordern), Daten löschen lassen (entfernen lassen). [fr?] retirer son consentement, demander des informations, faire effacer.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "widerrufen"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Auskunft"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "löschen"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welcher Satz gibt eine fremde Aussage neutral wieder? [fr?] Quelle phrase rapporte un propos de façon neutre ?",
+          "explanation": "In der Presse gibt man fremde Aussagen mit dem Konjunktiv I wieder: „die Meldung sei falsch“. So zeigt der Journalist, dass er nur berichtet. „Behauptete“, „bestimmt“ und „doch“ bewerten die Aussage. [fr?] le Konjunktiv I marque le discours rapporté.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Der Sprecher sagte, die Meldung sei falsch.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Der Sprecher sagte, die Meldung ist bestimmt falsch.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Der Sprecher behauptete, die Meldung wäre ja falsch.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Der Sprecher sagt, die Meldung war doch falsch.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Was bedeuten die Verben? Ordnen Sie zu. [fr?] Que signifient les verbes ? Associez.",
+          "explanation": "Journalisten recherchieren, bevor sie berichten. Wer etwas behauptet, muss es belegen; wer es bestreitet, widerspricht. Eine Falschmeldung wird richtiggestellt, Werbung muss gekennzeichnet werden. [fr?] affirmer, contester, enquêter, rectifier, signaler.",
+          "pairs": [
+            {
+              "left": "behaupten",
+              "right": "etwas als wahr hinstellen, ohne Beweis"
+            },
+            {
+              "left": "bestreiten",
+              "right": "sagen, dass etwas nicht stimmt"
+            },
+            {
+              "left": "recherchieren",
+              "right": "Informationen sammeln und prüfen"
+            },
+            {
+              "left": "richtigstellen",
+              "right": "einen Fehler öffentlich korrigieren"
+            },
+            {
+              "left": "kennzeichnen",
+              "right": "mit einem Hinweis markieren"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Was ist ein Algorithmus in sozialen Medien? [fr?] Qu’est-ce qu’un algorithme sur les réseaux sociaux ?",
+          "explanation": "Ein Algorithmus ist eine Rechenvorschrift. In sozialen Medien bestimmt er, welche Beiträge oben erscheinen, oft nach dem, was man vorher angeklickt hat. Reißerische Inhalte verbreiten sich dadurch schneller. [fr?] un algorithme de recommandation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine Person, die Falschmeldungen löscht",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "eine Regel für den Datenschutz in Europa",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ein Werbespot vor einem Video",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "ein Programm, das die Beiträge auswählt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Der Beitrag war als Werbung nicht …, deshalb musste die Influencerin eine Strafe zahlen.“ [fr?] Quel mot convient ?",
+          "explanation": "„Kennzeichnen“ heißt: deutlich markieren, zum Beispiel mit dem Hinweis „Anzeige“ oder „Werbung“. Wer Werbung nicht kennzeichnet, führt das Publikum in die Irre. [fr?] signaler comme publicité.",
+          "options": [
+            {
+              "id": "a",
+              "label": "gekennzeichnet",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "recherchiert",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "beleidigt",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "gelöscht",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Anonymität, Meinungsfreiheit, Zensur. [fr?] Complétez avec : Anonymität, Meinungsfreiheit, Zensur.",
+          "text": "Manche fordern eine Klarnamenpflicht im Netz. Kritiker sagen, die [[1]] schütze Menschen, die sonst Angst hätten. Wenn Plattformen zu viele Beiträge löschen, sprechen andere von [[2]]. Beide Seiten berufen sich auf die [[3]].",
+          "explanation": "Die Anonymität: Man schreibt ohne seinen echten Namen (Klarname). Die Zensur: Inhalte werden unterdrückt. Die Meinungsfreiheit: das Recht, seine Meinung frei zu sagen. [fr?] l’anonymat, la censure, la liberté d’expression.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Anonymität"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Zensur"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Meinungsfreiheit"
+              ],
+              "size": 17,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "„Angeblich hat der Bürgermeister den Bericht nie gelesen.“ Was zeigt „angeblich“? [fr?] Que montre « angeblich » ?",
+          "explanation": "„Angeblich“ zeigt, dass jemand etwas behauptet, der Sprecher aber nicht garantiert, dass es stimmt. Ähnlich wirkt „soll“ im subjektiven Sinn: Er soll den Bericht nie gelesen haben. [fr?] soi-disant, à ce qu’on dit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Information ist offiziell bestätigt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Information ist nicht überprüft.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Der Bürgermeister hat es selbst gesagt.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Die Zeitung ist gegen den Bürgermeister.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:medien",
+          "gram:konjunktiv1-redewiedergabe"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-voc-07",
+      "kind": "exercise",
+      "title": "Umwelt: Klima, Energie und Sanierung",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Umwelt: Klima, Energie und Sanierung",
+        "description": "Lernen Sie Wörter rund um Klimaschutz und Energiewende. [fr?] Apprenez le vocabulaire de la protection du climat et de la transition énergétique.\n\nMERKEN\n• die Energiewende, erneuerbare Energien, die Wärmepumpe, der Ausstoß [fr?] la transition énergétique, les renouvelables, la pompe à chaleur, les émissions\n• dämmen ≠ dämpfen; fördern ≠ fordern [fr?] isoler ≠ atténuer ; soutenir ≠ exiger\n• sich auszahlen, in Kauf nehmen, auf lange Sicht [fr?] être rentable, accepter un inconvénient, à long terme",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Ordnen Sie die Wörter den Erklärungen zu. [fr?] Associez les mots aux définitions.",
+          "explanation": "Zur Energiewende gehören Windräder, Solaranlagen und Wärmepumpen. Der CO2-Ausstoß soll sinken. Eine Energiegenossenschaft gehört ihren Mitgliedern. Vor einer Sanierung erstellt ein Experte oft ein Gutachten. [fr?] transition énergétique, pompe à chaleur, émissions, coopérative, expertise.",
+          "pairs": [
+            {
+              "left": "die Energiewende",
+              "right": "Umstieg von Kohle und Öl auf erneuerbare Energien"
+            },
+            {
+              "left": "die Wärmepumpe",
+              "right": "Heizung, die Wärme aus Luft oder Erde nutzt"
+            },
+            {
+              "left": "der Ausstoß",
+              "right": "die Menge an Gasen, die in die Luft gelangt"
+            },
+            {
+              "left": "die Genossenschaft",
+              "right": "Zusammenschluss von Mitgliedern mit gemeinsamen Zielen"
+            },
+            {
+              "left": "das Gutachten",
+              "right": "Bewertung durch einen Experten"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Wir haben das Dach … und sparen jetzt viel Heizenergie.“ [fr?] Quel verbe convient ?",
+          "explanation": "„Dämmen“ heißt, ein Haus gegen Wärmeverlust schützen (die Dämmung). „Dämpfen“ bedeutet dagegen leiser oder schwächer machen, etwa Geräusche, oder Gemüse im Dampf garen. [fr?] isoler thermiquement ; dämpfen = atténuer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "gefördert",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "geschätzt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "gedämmt",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "gedämpft",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "„Die Investition zahlt sich auf lange Sicht aus.“ Was bedeutet das? [fr?] Que signifie cette phrase ?",
+          "explanation": "„Sich auszahlen“ heißt: sich lohnen, einen Gewinn bringen. „Auf lange Sicht“ bedeutet: nicht sofort, sondern nach längerer Zeit. [fr?] être rentable à long terme.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie lohnt sich nach einigen Jahren.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie muss sofort bezahlt werden.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie kostet am Ende mehr als geplant.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sie wird vom Staat ganz bezahlt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Ergänzen Sie die Präpositionen. [fr?] Complétez avec les prépositions.",
+          "text": "Viele Menschen verzichten [[1]] Flugreisen. Die Maßnahmen wirken sich positiv [[2]] das Klima aus. Die Bürgerinitiative setzt sich [[3]] mehr Windräder ein.",
+          "explanation": "verzichten auf + Akkusativ (etwas nicht nehmen oder tun), sich auswirken auf + Akkusativ (Folgen haben für), sich einsetzen für + Akkusativ (kämpfen für). [fr?] renoncer à, avoir des effets sur, s’engager pour.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "auf"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "auf"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "für"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "„Für günstigen Ökostrom nehmen wir ein Windrad in der Nähe in Kauf.“ Was bedeutet „in Kauf nehmen“? [fr?] Que signifie « in Kauf nehmen » ?",
+          "explanation": "„In Kauf nehmen“ heißt, einen Nachteil bewusst akzeptieren, weil man etwas anderes will. Mit Einkaufen hat die Wendung nichts zu tun. [fr?] accepter un inconvénient.",
+          "options": [
+            {
+              "id": "a",
+              "label": "etwas besonders günstig kaufen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "einen Nachteil akzeptieren",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "etwas selbst bezahlen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "etwas strikt ablehnen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Was bedeuten die Adjektive? Ordnen Sie zu. [fr?] Que signifient les adjectifs ? Associez.",
+          "explanation": "Komposita erklären sich oft selbst: klima + neutral, Sanierung + bedürftig (etwas brauchen), Energie + effizient. Treibhausgase wie CO2 erwärmen das Klima. [fr?] neutre en carbone, renouvelable, à rénover, économe en énergie.",
+          "pairs": [
+            {
+              "left": "klimaneutral",
+              "right": "ohne zusätzliche Treibhausgase in der Bilanz"
+            },
+            {
+              "left": "erneuerbar",
+              "right": "immer wieder neu verfügbar, wie Sonne oder Wind"
+            },
+            {
+              "left": "sanierungsbedürftig",
+              "right": "in schlechtem Zustand, muss renoviert werden"
+            },
+            {
+              "left": "energieeffizient",
+              "right": "braucht für die gleiche Leistung wenig Energie"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Der Staat … den Einbau von Wärmepumpen mit Zuschüssen.“ [fr?] Quel verbe convient ?",
+          "explanation": "„Fördern“ (mit ö) heißt unterstützen, oft mit Geld (die Förderung). „Fordern“ (mit o) bedeutet verlangen. Die beiden Verben werden oft verwechselt. [fr?] soutenir financièrement ≠ exiger.",
+          "options": [
+            {
+              "id": "a",
+              "label": "fordert",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "verzichtet",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "dämmt",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "fördert",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "„Wir müssen ohnehin ein neues Dach bauen.“ Was bedeutet „ohnehin“? [fr?] Que signifie « ohnehin » ?",
+          "explanation": "„Ohnehin“ bedeutet „sowieso“: Das ist auf jeden Fall nötig, unabhängig von anderen Gründen. Darum kann man die Dämmung gleich mitmachen. [fr?] de toute façon.",
+          "options": [
+            {
+              "id": "a",
+              "label": "trotzdem",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "sowieso",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "vielleicht",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "ohne Hilfe",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: einsparen, erneuerbare, Verbrauch. [fr?] Complétez avec : einsparen, erneuerbare, Verbrauch.",
+          "text": "Seit wir die Wärmepumpe haben, ist unser [[1]] an Gas auf null gesunken. Wir konnten etwa 800 Euro pro Jahr [[2]] und nutzen fast nur noch [[3]] Energien.",
+          "explanation": "Der Verbrauch (von verbrauchen) an Gas. Einsparen: weniger ausgeben oder verbrauchen. Erneuerbare Energien (Plural, ohne Artikel: Endung -e) stammen aus Sonne, Wind oder Wasser. [fr?] la consommation, économiser, les énergies renouvelables.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Verbrauch"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "einsparen"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "erneuerbare"
+              ],
+              "size": 12,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "„Die Nachbarn werden die Solaranlage wohl schon bestellt haben.“ Was drückt der Satz aus? [fr?] Qu’exprime cette phrase ?",
+          "explanation": "Futur II mit „wohl“ drückt eine Vermutung über die Vergangenheit aus: Ich nehme an, dass die Nachbarn die Anlage schon bestellt haben. Eine sichere Tatsache stünde im Perfekt ohne „wohl“. [fr?] une supposition sur le passé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine Vermutung über etwas Vergangenes",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "einen festen Plan für die nahe Zukunft",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "eine höfliche Bitte an die Nachbarn",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "eine sichere Tatsache",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt",
+          "gram:futur2-vermutung"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-voc-08",
+      "kind": "exercise",
+      "title": "Wirtschaft: Werbung, Verträge und Verbraucherrechte",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Wirtschaft: Werbung, Verträge und Verbraucherrechte",
+        "description": "Lernen Sie Wörter rund um Konsum, Werbung und Verträge. [fr?] Apprenez le vocabulaire de la consommation, de la publicité et des contrats.\n\nMERKEN\n• das Widerrufsrecht, die Kündigungsfrist, die Mindestlaufzeit [fr?] le droit de rétractation, le préavis, la durée minimale\n• werben mit, den Eindruck erwecken, hereinfallen auf [fr?] faire valoir, donner l’impression, se faire avoir\n• Es sieht aus, als ob es natürlich wäre. [fr?] On dirait que c’est naturel (mais ce ne l’est pas).",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Ordnen Sie die Wörter den Erklärungen zu. [fr?] Associez les mots aux définitions.",
+          "explanation": "Beim Onlinekauf gilt meist ein Widerrufsrecht von 14 Tagen. Ein Handyvertrag hat oft eine Mindestlaufzeit und eine Kündigungsfrist. Bei einer Versicherung zahlt man eine Selbstbeteiligung. Siegel sollen Qualität zeigen. [fr?] droit de rétractation, durée minimale, préavis, franchise, label.",
+          "pairs": [
+            {
+              "left": "das Widerrufsrecht",
+              "right": "das Recht, einen Kauf innerhalb einer Frist rückgängig zu machen"
+            },
+            {
+              "left": "die Mindestlaufzeit",
+              "right": "die kürzeste Dauer eines Vertrags"
+            },
+            {
+              "left": "die Kündigungsfrist",
+              "right": "die Zeit zwischen Kündigung und Vertragsende"
+            },
+            {
+              "left": "die Selbstbeteiligung",
+              "right": "der Teil des Schadens, den man selbst bezahlt"
+            },
+            {
+              "left": "das Siegel",
+              "right": "ein Zeichen, das eine bestimmte Qualität garantieren soll"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was bedeutet „Der Schein trügt“? [fr?] Que signifie « Der Schein trügt » ?",
+          "explanation": "„Der Schein“ ist hier der äußere Eindruck, „trügen“ heißt täuschen. Die Redewendung warnt: Was gut aussieht, muss nicht gut sein, zum Beispiel ein Produkt mit grüner Verpackung. [fr?] les apparences sont trompeuses.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Etwas sieht besser aus, als es wirklich ist.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ein gefälschter Geldschein ist im Umlauf.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Rechnung des Händlers ist nicht korrekt.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Die Lampe im Schaufenster ist zu hell.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: erwecken, hereinfallen, werben. [fr?] Complétez avec : erwecken, hereinfallen, werben.",
+          "text": "Viele Firmen [[1]] mit Begriffen wie „natürlich“. Sie wollen den Eindruck [[2]], das Produkt sei besonders umweltfreundlich. Wer nicht genau hinsieht, kann leicht darauf [[3]].",
+          "explanation": "werben mit + Dativ (mit etwas Reklame machen), den Eindruck erwecken (entstehen lassen), auf etwas hereinfallen (sich täuschen lassen). Nach „wollen“ und „kann“ steht der Infinitiv am Ende. [fr?] faire valoir, donner l’impression, se faire avoir.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "werben"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "erwecken"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "hereinfallen"
+              ],
+              "size": 13,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Der Händler hat uns aus … einen Gutschein gegeben, obwohl die Garantie abgelaufen war.“ [fr?] Quel mot convient ?",
+          "explanation": "„Aus Kulanz“ heißt: freiwillig, aus Entgegenkommen, ohne gesetzliche Pflicht. Die Gewährleistung ist dagegen ein Recht des Käufers, das zwei Jahre gilt. [fr?] par geste commercial.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Gewährleistung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Selbstbeteiligung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Kulanz",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Frist",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "„Die Verpackung sieht aus, als ob das Produkt aus reiner Natur wäre.“ Was meint der Satz? [fr?] Que veut dire la phrase ?",
+          "explanation": "„Als ob“ mit Konjunktiv II beschreibt einen irrealen Vergleich: Es scheint so, ist aber wahrscheinlich nicht so. Der Satz kritisiert also eine irreführende Verpackung. [fr?] comme si : comparaison irréelle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Produkt ist garantiert natürlich.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Der Eindruck ist wahrscheinlich falsch.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Verpackung ist aus Papier.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Das Produkt kommt direkt vom Bauernhof.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Welches Verb passt? Ordnen Sie zu. [fr?] Quel verbe convient ? Associez.",
+          "explanation": "einen Vertrag kündigen (beenden), eine Frist einhalten (respektieren), einen Streit beilegen (beenden), jemandem entgegenkommen (Kompromissbereitschaft zeigen), einen Antrag stellen. [fr?] résilier, respecter un délai, régler un litige, faire un geste, déposer une demande.",
+          "pairs": [
+            {
+              "left": "einen Vertrag",
+              "right": "kündigen"
+            },
+            {
+              "left": "eine Frist",
+              "right": "einhalten"
+            },
+            {
+              "left": "einen Streit",
+              "right": "beilegen"
+            },
+            {
+              "left": "dem Kunden",
+              "right": "entgegenkommen"
+            },
+            {
+              "left": "einen Antrag",
+              "right": "stellen"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Welches Adjektiv passt? „Seit dem Skandal sind viele Verbraucher … gegenüber Siegeln.“ [fr?] Quel adjectif convient ?",
+          "explanation": "„Misstrauisch gegenüber“ mit Dativ: kein Vertrauen haben. „Gegenüber“ kann vor oder nach dem Nomen stehen: gegenüber Siegeln oder Siegeln gegenüber. [fr?] méfiant envers.",
+          "options": [
+            {
+              "id": "a",
+              "label": "abhängig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "verantwortlich",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "zufrieden",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "misstrauisch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Was ist die „Lebensdauer“ eines Geräts? [fr?] Qu’est-ce que la « Lebensdauer » d’un appareil ?",
+          "explanation": "Die Lebensdauer ist die Zeit, in der ein Produkt benutzt werden kann, bevor es kaputtgeht. Eine kurze Lebensdauer ist schlecht für die Umwelt und für die Verbraucher. [fr?] la durée de vie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Zeit, in der es funktioniert",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "die Zeit, bis es geliefert wird",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "die Zeit, in der man es umtauschen darf",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "die Zeit, die man zum Aufbau braucht",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Hersteller, Kaufentscheidung, Verbraucher. [fr?] Complétez avec : Hersteller, Kaufentscheidung, Verbraucher.",
+          "text": "Laut einer Umfrage spielt der Preis für viele [[1]] die wichtigste Rolle bei der [[2]]. Deshalb versuchen [[3]], ihre Produkte möglichst günstig anzubieten.",
+          "explanation": "Der Verbraucher (die Verbraucherin) kauft und nutzt Produkte. Die Kaufentscheidung: die Wahl, etwas zu kaufen. Der Hersteller produziert die Ware. [fr?] le consommateur, la décision d’achat, le fabricant.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Verbraucher"
+              ],
+              "size": 12,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Kaufentscheidung"
+              ],
+              "size": 17,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Hersteller"
+              ],
+              "size": 11,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welcher Satz passt in eine formelle Reklamation? [fr?] Quelle phrase convient dans une réclamation formelle ?",
+          "explanation": "„Andernfalls sehe ich mich gezwungen, … zu …“ ist eine höfliche, aber klare Ankündigung von Konsequenzen in formellen Briefen. Die anderen Sätze sind umgangssprachlich oder drohen unhöflich. [fr?] Faute de quoi, je me verrai contraint de…",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sonst schalte ich sofort meinen Anwalt ein, verstanden?",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wenn nicht, dann ist das echt nicht mehr lustig.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Andernfalls sehe ich mich gezwungen, einen Anwalt einzuschalten.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Ansonsten melde ich mich halt wieder bei Ihnen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wirtschaft",
+          "gram:als-ob"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-voc-09",
+      "kind": "exercise",
+      "title": "Wissenschaft: Studien, Daten und Ergebnisse",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Wissenschaft: Studien, Daten und Ergebnisse",
+        "description": "Lernen Sie Wörter rund um Forschung und Studien. [fr?] Apprenez le vocabulaire de la recherche et des études scientifiques.\n\nMERKEN\n• Daten erheben, auswerten; einen Effekt nachweisen [fr?] collecter, analyser des données ; démontrer un effet\n• der Zusammenhang ist noch keine Ursache [fr?] une corrélation n’est pas une cause\n• Die Daten sind anonymisiert. (Zustandspassiv) [fr?] Les données sont anonymisées. (état)",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Ordnen Sie die Wörter den Erklärungen zu. [fr?] Associez les mots aux définitions.",
+          "explanation": "Eine Studie untersucht eine Stichprobe und vergleicht sie mit einer Kontrollgruppe. Die Ergebnisse erscheinen in einer Fachzeitschrift. Laien verstehen Fachbegriffe oft nicht. Eine Erkenntnis ist ein neues Wissen. [fr?] échantillon, groupe témoin, profane, revue spécialisée, connaissance.",
+          "pairs": [
+            {
+              "left": "die Stichprobe",
+              "right": "eine ausgewählte Gruppe, die untersucht wird"
+            },
+            {
+              "left": "die Kontrollgruppe",
+              "right": "Gruppe ohne Behandlung, zum Vergleich"
+            },
+            {
+              "left": "der Laie",
+              "right": "jemand ohne Fachwissen"
+            },
+            {
+              "left": "die Fachzeitschrift",
+              "right": "Zeitschrift für Fachleute eines Gebiets"
+            },
+            {
+              "left": "die Erkenntnis",
+              "right": "neues Wissen, das man gewonnen hat"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Die Forschenden haben Daten von 2000 Personen …“ [fr?] Quel verbe convient ?",
+          "explanation": "„Daten erheben“ heißt, Daten systematisch sammeln, etwa durch Fragebögen oder Messungen (die Erhebung). „Erhöhen“ bedeutet größer machen. [fr?] collecter des données.",
+          "options": [
+            {
+              "id": "a",
+              "label": "erhöht",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "erhoben",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "erzogen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "ernannt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie das Partizip II von: auswerten, begutachten, nachweisen. [fr?] Complétez avec le participe passé de ces verbes.",
+          "text": "Zuerst müssen die Daten [[1]] werden. Dann wird der Artikel von anderen Fachleuten [[2]]. Erst wenn ein Effekt mehrmals [[3]] wurde, gilt er als sicher.",
+          "explanation": "Passiv mit Partizip II: ausgewertet (analysiert), begutachtet (von Fachleuten geprüft, im sogenannten Peer-Review), nachgewiesen (bewiesen). Bei trennbaren Verben steht -ge- in der Mitte. [fr?] analyser, évaluer par des pairs, démontrer.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "ausgewertet"
+              ],
+              "size": 12,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "begutachtet"
+              ],
+              "size": 12,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "nachgewiesen"
+              ],
+              "size": 13,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "„Ein Zusammenhang ist noch keine Ursache.“ Was bedeutet das? [fr?] Que signifie cette phrase ?",
+          "explanation": "Ein Zusammenhang (eine Korrelation) bedeutet nur, dass zwei Dinge gemeinsam vorkommen. Ob das eine das andere verursacht, muss man erst nachweisen, etwa mit einer Kontrollgruppe. [fr?] une corrélation n’est pas une causalité.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine Studie braucht mindestens zwei Gruppen, um gültig zu sein.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wer keine Ursache findet, hat schlecht geforscht und muss neu anfangen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Jede Ursache hat immer mehrere Folgen, die man messen kann.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Zwei Dinge können zusammen auftreten, ohne dass eins das andere bewirkt.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Die Studie kommt zu dem …, dass Bewegung das Gedächtnis verbessert.“ [fr?] Quel mot convient ?",
+          "explanation": "„Zu dem Schluss kommen, dass …“ heißt: etwas als Ergebnis feststellen. Man sagt auch „zu dem Ergebnis kommen“. „Schluss“ bedeutet hier Folgerung, nicht Ende; „Abschluss“ ist das Ende einer Ausbildung oder eines Projekts. [fr?] conclure que.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Schluss",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ende",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ziel",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Abschluss",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Welches Nomen gehört zu welchem Verb? Ordnen Sie zu. [fr?] Quel nom correspond à quel verbe ? Associez.",
+          "explanation": "Nomen auf -ung sind feminin: die Untersuchung, die Erfindung, die Forschung. Nomen auf -nis sind neutral oder feminin: das Ergebnis, aber die Erkenntnis. [fr?] examen, connaissance, invention, recherche, résultat.",
+          "pairs": [
+            {
+              "left": "untersuchen",
+              "right": "die Untersuchung"
+            },
+            {
+              "left": "erkennen",
+              "right": "die Erkenntnis"
+            },
+            {
+              "left": "erfinden",
+              "right": "die Erfindung"
+            },
+            {
+              "left": "forschen",
+              "right": "die Forschung"
+            },
+            {
+              "left": "ergeben",
+              "right": "das Ergebnis"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "„Die Daten sind anonymisiert.“ Was bedeutet das? [fr?] Que signifie cette phrase ?",
+          "explanation": "Das Zustandspassiv (sein + Partizip II) beschreibt das Ergebnis einer Handlung: Die Daten wurden anonymisiert, jetzt sind sie anonymisiert. Namen und andere persönliche Merkmale sind entfernt. [fr?] anonymisé : état qui résulte d’une action.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Daten wurden von den Forschenden noch nicht ausgewertet.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Daten sind inzwischen gelöscht worden.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man kann nicht erkennen, zu welcher Person sie gehören.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Niemand darf die Daten lesen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Was ist „Bürgerwissenschaft“? [fr?] Qu’est-ce que la « Bürgerwissenschaft » ?",
+          "explanation": "Bei der Bürgerwissenschaft beteiligen sich Laien an echten Forschungsprojekten, indem sie zum Beispiel Beobachtungen melden oder Daten sammeln. [fr?] les sciences participatives.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Laien sammeln Daten für die Forschung, etwa über Vögel.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Bürger stimmen darüber ab, welche Forschung der Staat bezahlt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wissenschaftler erklären ihre Ergebnisse in einfacher Sprache.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Studenten forschen an der Universität für ihre Abschlussarbeit.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Ergebnisse, Studie, veröffentlicht. [fr?] Complétez avec : Ergebnisse, Studie, veröffentlicht.",
+          "text": "Die [[1]] wurde letzte Woche in einer Fachzeitschrift [[2]]. Die [[3]] überraschen: Kinder, die viel draußen spielen, sehen besser.",
+          "explanation": "Eine Studie wird veröffentlicht (öffentlich gemacht, publiziert). Die Ergebnisse (Plural) zeigen, was die Forschenden herausgefunden haben. [fr?] l’étude, publiée, les résultats.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Studie"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "veröffentlicht"
+              ],
+              "size": 15,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Ergebnisse"
+              ],
+              "size": 11,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Die neue Methode hat sich in der Praxis noch nicht …“ [fr?] Quel verbe convient ?",
+          "explanation": "„Sich durchsetzen“ heißt: allgemein akzeptiert und verwendet werden. Neue Erfindungen brauchen oft Jahre, bis sie sich durchsetzen. „Sich herausstellen“ bedeutet sich zeigen: Es hat sich herausgestellt, dass … [fr?] s’imposer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "herausgestellt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "durchgesetzt",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "erfolgt",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "überprüft",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wissenschaft",
+          "gram:zustandspassiv"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-voc-10",
+      "kind": "exercise",
+      "title": "Gesellschaft: Beteiligung und Demokratie",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Gesellschaft: Beteiligung und Demokratie",
+        "description": "Lernen Sie Wörter rund um Demokratie und Bürgerbeteiligung. [fr?] Apprenez le vocabulaire de la démocratie et de la participation citoyenne.\n\nMERKEN\n• der Bürgerrat, das Losverfahren, die Petition, die Wahlbeteiligung [fr?] l’assemblée citoyenne, le tirage au sort, la pétition, la participation\n• einen Beschluss fassen, zu Wort kommen, Stellung nehmen zu [fr?] prendre une décision, prendre la parole, prendre position\n• Wer sich engagiert, wird gehört. [fr?] Celui qui s’engage est entendu.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Ordnen Sie die Wörter den Erklärungen zu. [fr?] Associez les mots aux définitions.",
+          "explanation": "Die Mitglieder eines Bürgerrats werden oft im Losverfahren bestimmt. Eine niedrige Wahlbeteiligung kann ein Zeichen von Politikverdrossenheit sein. Eine Petition braucht viele Unterschriften. [fr?] assemblée citoyenne, tirage au sort, taux de participation, pétition, désaffection pour la politique.",
+          "pairs": [
+            {
+              "left": "der Bürgerrat",
+              "right": "ausgewählte Bürger beraten über ein Thema"
+            },
+            {
+              "left": "das Losverfahren",
+              "right": "Auswahl durch Zufall"
+            },
+            {
+              "left": "die Wahlbeteiligung",
+              "right": "Anteil der Wahlberechtigten, die wählen"
+            },
+            {
+              "left": "die Petition",
+              "right": "schriftliche Bitte an ein Parlament, mit Unterschriften"
+            },
+            {
+              "left": "die Politikverdrossenheit",
+              "right": "Enttäuschung und Desinteresse an der Politik"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "„Die Empfehlung des Bürgerrats ist nicht bindend.“ Was bedeutet das? [fr?] Que signifie cette phrase ?",
+          "explanation": "„Bindend“ heißt verpflichtend. Eine nicht bindende Empfehlung ist ein Rat: Die Politik kann ihr folgen, muss aber nicht. [fr?] contraignant ; ici, simple recommandation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Der Stadtrat muss ihr nicht folgen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Empfehlung wurde noch nicht geschrieben.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Alle Bürger müssen sich daran halten.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Der Bürgerrat hat keine Empfehlung gegeben.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie die Präpositionen. [fr?] Complétez avec les prépositions.",
+          "text": "Viele Jugendliche wollen sich stärker [[1]] Entscheidungen beteiligen und Einfluss [[2]] die Politik nehmen. Sie setzen sich vor allem [[3]] den Klimaschutz ein.",
+          "explanation": "sich beteiligen an + Dativ (mitmachen bei), Einfluss nehmen auf + Akkusativ (beeinflussen), sich einsetzen für + Akkusativ (kämpfen für). [fr?] participer à, influer sur, s’engager pour.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "an"
+              ],
+              "size": 3,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "auf"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "für"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Der Stadtrat hat einstimmig einen Beschluss …“ [fr?] Quel verbe convient ?",
+          "explanation": "„Einen Beschluss fassen“ heißt, offiziell etwas entscheiden, etwa in einem Gremium. „Einstimmig“ bedeutet: Alle stimmen dafür. Bei einer Entscheidung sagt man dagegen „eine Entscheidung treffen“. [fr?] prendre une décision (en assemblée).",
+          "options": [
+            {
+              "id": "a",
+              "label": "gestellt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "gehalten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "gefasst",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "gegeben",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was ist eine Enthaltung bei einer Abstimmung? [fr?] Qu’est-ce qu’une « Enthaltung » lors d’un vote ?",
+          "explanation": "Wer sich enthält (die Enthaltung), gibt keine Stimme für oder gegen einen Antrag ab. Das Ergebnis lautet dann zum Beispiel: zehn Ja-Stimmen, zwei Nein-Stimmen, eine Enthaltung. [fr?] l’abstention.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man stimmt gegen den Antrag und begründet das.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man stimmt für den Antrag.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man darf nicht abstimmen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Man stimmt weder dafür noch dagegen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Was passt zusammen? Ordnen Sie zu. [fr?] Qu’est-ce qui va ensemble ? Associez.",
+          "explanation": "zu Wort kommen (sprechen dürfen), Stellung nehmen zu (seine Meinung sagen), Verantwortung übernehmen, eine Petition unterschreiben, eine Sitzung vertagen (auf später verschieben). [fr?] prendre la parole, prendre position, assumer, signer, ajourner.",
+          "pairs": [
+            {
+              "left": "zu Wort",
+              "right": "kommen"
+            },
+            {
+              "left": "Stellung",
+              "right": "nehmen"
+            },
+            {
+              "left": "Verantwortung",
+              "right": "übernehmen"
+            },
+            {
+              "left": "eine Petition",
+              "right": "unterschreiben"
+            },
+            {
+              "left": "eine Sitzung",
+              "right": "vertagen"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Ihr … gegen das Projekt ist berechtigt: Die Kosten wurden nie genau berechnet.“ [fr?] Quel mot convient ?",
+          "explanation": "Ein Einwand (von einwenden) ist ein Gegenargument. „Berechtigt“ heißt: Es gibt gute Gründe dafür. Typisch: „Der Einwand ist berechtigt, aber …“. [fr?] une objection fondée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Auftrag",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einwand",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Beitrag",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Einfluss",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "„Wer sich engagiert, wird gehört.“ Was bedeutet der Satz? [fr?] Que signifie cette phrase ?",
+          "explanation": "Ein Relativsatz mit „wer“ bezeichnet eine allgemeine Person: „Wer sich engagiert, …“ = „Jeder, der sich engagiert, …“. Der Hauptsatz folgt nach dem Komma. [fr?] celui qui… = toute personne qui…",
+          "options": [
+            {
+              "id": "a",
+              "label": "Jeder, der sich engagiert, wird gehört.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Nur wer wählt, darf sich engagieren.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man muss sich engagieren, um zu wählen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Niemand hört auf engagierte Menschen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Kompromiss, Mehrheit, Stimme. [fr?] Complétez avec : Kompromiss, Mehrheit, Stimme.",
+          "text": "Bei der Abstimmung hatte keine Seite die [[1]]. Am Ende fand man einen [[2]]: Der Park bleibt, aber ein kleiner Teil wird bebaut. Jede [[3]] hat gezählt.",
+          "explanation": "Die Mehrheit: mehr als die Hälfte der Stimmen. Der Kompromiss: eine Lösung, bei der beide Seiten nachgeben. Die Stimme: das, was jede Person bei einer Wahl abgibt. [fr?] la majorité, le compromis, la voix.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Mehrheit"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Kompromiss"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Stimme"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Die Stadt stellt den Vereinen kostenlos Räume zur …“ [fr?] Quel mot convient ?",
+          "explanation": "„Etwas zur Verfügung stellen“ heißt, etwas anbieten, damit andere es benutzen können. „Zur Sprache bringen“ (ein Thema ansprechen) und „jemanden zur Rede stellen“ (eine Erklärung verlangen) sind andere feste Verbindungen. [fr?] mettre à disposition.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sprache",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Verfügung",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Rede",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Beteiligung",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft",
+          "gram:relativsaetze-wer-was"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-voc-11",
+      "kind": "exercise",
+      "title": "Kultur: Bücher, Filme und Kritiken",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Kultur: Bücher, Filme und Kritiken",
+        "description": "Lernen Sie Wörter, um über Bücher und Filme zu sprechen. [fr?] Apprenez le vocabulaire pour parler de livres et de films.\n\nMERKEN\n• fesselnd, vielschichtig ≠ langatmig, vorhersehbar, kitschig [fr?] captivant, riche ≠ long, prévisible, mièvre\n• handeln von, abweichen von, Kritik üben an [fr?] traiter de, s’écarter de, critiquer\n• den Nerv der Zeit treffen, zum Nachdenken anregen [fr?] être dans l’air du temps, faire réfléchir",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Ordnen Sie die Wörter den Erklärungen zu. [fr?] Associez les mots aux définitions.",
+          "explanation": "Diese Adjektive sind typisch für Rezensionen. Positiv: fesselnd, vielschichtig. Negativ: langatmig, vorhersehbar, kitschig. [fr?] captivant, long et ennuyeux, prévisible, riche et complexe, mièvre.",
+          "pairs": [
+            {
+              "left": "fesselnd",
+              "right": "so spannend, dass man nicht aufhören kann"
+            },
+            {
+              "left": "langatmig",
+              "right": "zu lang und deshalb langweilig"
+            },
+            {
+              "left": "vorhersehbar",
+              "right": "man weiß schon vorher, wie es endet"
+            },
+            {
+              "left": "vielschichtig",
+              "right": "mit vielen Ebenen und Bedeutungen"
+            },
+            {
+              "left": "kitschig",
+              "right": "übertrieben gefühlvoll und süßlich"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was ist die „Vorlage“ einer Verfilmung? [fr?] Qu’est-ce que la « Vorlage » d’une adaptation ?",
+          "explanation": "Die Vorlage ist das Original, meist ein Roman, nach dem ein Film gedreht wird. Der Film weicht oft von der Vorlage ab, zum Beispiel beim Ende. [fr?] l’œuvre originale adaptée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die erste öffentliche Vorführung im Kino",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "das Buch, auf dem der Film beruht",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "die Werbung vor dem Film",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "die Liste der Schauspieler",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie die Präpositionen. [fr?] Complétez avec les prépositions.",
+          "text": "Der Roman handelt [[1]] einer Familie im Krieg. Die Regisseurin weicht stark [[2]] der Vorlage ab, und der Kritiker übt deutliche Kritik [[3]] ihrer Version.",
+          "explanation": "handeln von + Dativ (zum Thema haben), abweichen von + Dativ (anders sein als), Kritik üben an + Dativ (kritisieren). [fr?] traiter de, s’écarter de, critiquer.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "von"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "von"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "an"
+              ],
+              "size": 3,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was bedeutet „eine Lanze für jemanden brechen“? [fr?] Que signifie cette expression ?",
+          "explanation": "Die Redewendung kommt aus der Ritterzeit. Heute heißt „eine Lanze für jemanden oder etwas brechen“: sich öffentlich dafür einsetzen, es verteidigen. [fr?] prendre la défense de quelqu’un.",
+          "options": [
+            {
+              "id": "a",
+              "label": "jemanden öffentlich verteidigen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "mit jemandem einen Streit beginnen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "jemanden heftig kritisieren",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "jemanden zu einem Kampf auffordern",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "„Der Film trifft den Nerv der Zeit.“ Was bedeutet das? [fr?] Que signifie cette phrase ?",
+          "explanation": "„Den Nerv der Zeit treffen“ heißt: genau das ausdrücken, was die Menschen im Moment bewegt. Mit Nervosität hat die Wendung nichts zu tun. [fr?] être en phase avec son époque.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er ist für viele Zuschauer viel zu brutal.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er spielt in der Vergangenheit.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er behandelt ein sehr aktuelles Thema.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Er macht die Zuschauer nervös.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Ordnen Sie die Wörter den Erklärungen zu. [fr?] Associez les mots aux définitions.",
+          "explanation": "Die Handlung spielt an einem Ort, die Hauptfigur steht im Mittelpunkt. Eine Rezension bewertet ein Werk. Ein Debüt ist der erste Roman oder Film. Im Kino sieht man den Film auf der Leinwand. [fr?] l’intrigue, le personnage principal, la critique, la première œuvre, l’écran.",
+          "pairs": [
+            {
+              "left": "die Handlung",
+              "right": "was in einer Geschichte passiert"
+            },
+            {
+              "left": "die Hauptfigur",
+              "right": "die wichtigste Person einer Geschichte"
+            },
+            {
+              "left": "die Rezension",
+              "right": "eine Kritik in einer Zeitung"
+            },
+            {
+              "left": "das Debüt",
+              "right": "das erste Werk einer Künstlerin"
+            },
+            {
+              "left": "die Leinwand",
+              "right": "die Fläche, auf der der Film im Kino läuft"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Welches Wort passt? „Der Roman ist nicht nur unterhaltsam, er regt auch zum … an.“ [fr?] Quel mot convient ?",
+          "explanation": "„Zum Nachdenken anregen“ heißt: Man denkt nach dem Lesen über ein Thema weiter nach. „Anregen zu“ mit Dativ bedeutet motivieren zu. [fr?] faire réfléchir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nachgeben",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nachlassen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nachholen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Nachdenken",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Was bedeutet „Diesen Film sollte man sich nicht entgehen lassen“? [fr?] Que signifie cette phrase ?",
+          "explanation": "„Sich etwas nicht entgehen lassen“ heißt: eine Gelegenheit nicht verpassen. Die Kritik empfiehlt den Film also sehr. Synonym: Der Film ist sehenswert. [fr?] à ne pas manquer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man sollte ihn unbedingt sehen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Man sollte früh aus dem Kino gehen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man sollte ihn lieber nicht sehen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Man sollte ihn zweimal hintereinander sehen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Drehbuch, Hauptrolle, Untertiteln. [fr?] Complétez avec : Drehbuch, Hauptrolle, Untertiteln.",
+          "text": "Die junge Schauspielerin spielt die [[1]] wirklich überzeugend. Das [[2]] stammt von der Autorin des Romans selbst. Im Kino läuft der Film im Original mit [[3]].",
+          "explanation": "Die Hauptrolle spielt die wichtigste Figur. Das Drehbuch ist der Text, nach dem der Film gedreht wird. Untertitel (Dativ Plural nach „mit“: Untertiteln) zeigen den Text unten im Bild. [fr?] le rôle principal, le scénario, les sous-titres.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Hauptrolle"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Drehbuch"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Untertiteln"
+              ],
+              "size": 12,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welche Modalpartikel passt? „Das ist … ein großartiges Buch, das musst du lesen!“ [fr?] Quelle particule modale convient ?",
+          "explanation": "„Ja“ in einem Aussagesatz drückt Erstaunen oder Nachdruck aus: „Das ist ja toll!“. „Denn“ und „etwa“ stehen in Fragen, „bloß“ verstärkt eine Warnung oder einen Wunsch. [fr?] particule d’étonnement ou d’insistance.",
+          "options": [
+            {
+              "id": "a",
+              "label": "denn",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ja",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "etwa",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "bloß",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kultur",
+          "gram:modalpartikeln"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-voc-12",
+      "kind": "exercise",
+      "title": "Zusammenleben: Konflikte ansprechen und lösen",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Zusammenleben: Konflikte ansprechen und lösen",
+        "description": "Lernen Sie Wörter, um Konflikte sachlich anzusprechen. [fr?] Apprenez le vocabulaire pour aborder un conflit de façon factuelle.\n\nMERKEN\n• die Mediation, das Anliegen, die Sichtweise, das Bedürfnis [fr?] la médiation, la demande, le point de vue, le besoin\n• in Konflikt geraten, zur Sprache bringen, in Frage stellen [fr?] entrer en conflit, aborder, remettre en question\n• Wäre es denkbar, dass …? Ich habe den Eindruck, dass … [fr?] Serait-il envisageable que… ? J’ai l’impression que…",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Ordnen Sie die Wörter den Erklärungen zu. [fr?] Associez les mots aux définitions.",
+          "explanation": "In der Mediation hilft eine neutrale Person beiden Seiten. Vorurteile erschweren das Gespräch. Mit einer Ich-Botschaft beschreibt man das eigene Bedürfnis, ohne das Gegenüber anzugreifen. [fr?] médiation, préjugé, interlocuteur, message en « je », besoin.",
+          "pairs": [
+            {
+              "left": "die Mediation",
+              "right": "Konfliktlösung mit einer neutralen dritten Person"
+            },
+            {
+              "left": "das Vorurteil",
+              "right": "eine Meinung über andere, ohne sie zu kennen"
+            },
+            {
+              "left": "das Gegenüber",
+              "right": "die Person, mit der man spricht"
+            },
+            {
+              "left": "die Ich-Botschaft",
+              "right": "man spricht über eigene Gefühle statt über Fehler der anderen"
+            },
+            {
+              "left": "das Bedürfnis",
+              "right": "etwas, das man braucht oder sich wünscht"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welche Formulierung ist eine Ich-Botschaft? [fr?] Quelle formulation est un message en « je » ?",
+          "explanation": "Eine Ich-Botschaft beschreibt die eigene Situation und das eigene Gefühl („Ich kann schlecht schlafen …“), ohne den anderen anzugreifen. „Sie sind …“ und „Sie nehmen nie …“ sind Vorwürfe. [fr?] un message en « je ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie sind wirklich der lauteste Nachbar im ganzen Haus.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie nehmen nie Rücksicht auf die anderen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ich kann schlecht schlafen, wenn es nachts laut ist.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Man weiß ja, dass Sie immer feiern.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was bedeutet „jemanden in eine Schublade stecken“? [fr?] Que signifie cette expression ?",
+          "explanation": "Wer andere „in eine Schublade steckt“, ordnet sie einer Kategorie zu, ohne sie wirklich zu kennen, also aufgrund eines Vorurteils. [fr?] mettre quelqu’un dans une case.",
+          "options": [
+            {
+              "id": "a",
+              "label": "jemanden nach einem Vorurteil beurteilen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "jemanden aus der Gruppe ausschließen wollen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "jemandem ein Geheimnis verraten",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "jemanden vor anderen verstecken",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: gebracht, geraten, gestellt. [fr?] Complétez avec : gebracht, geraten, gestellt.",
+          "text": "Herr Kühn ist mit seiner Nachbarin in Konflikt [[1]]. In der Mediation hat er das Problem endlich zur Sprache [[2]]. Die Nachbarin hat seine Darstellung aber in Frage [[3]].",
+          "explanation": "Funktionsverbgefüge: in Konflikt geraten (mit), etwas zur Sprache bringen (ansprechen), etwas in Frage stellen (bezweifeln). Das Partizip II steht am Satzende; „geraten“ bildet das Perfekt mit „sein“. [fr?] entrer en conflit, aborder, remettre en question.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "geraten"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "gebracht"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "gestellt"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welcher Satz ist am diplomatischsten? [fr?] Quelle phrase est la plus diplomatique ?",
+          "explanation": "Der Konjunktiv II („Wäre es denkbar, …?“) macht eine Bitte vorsichtig und lässt dem anderen Raum. Imperativ, „muss“ und eine vorwurfsvolle Frage wirken dagegen konfrontativ. [fr?] Serait-il envisageable de… ?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Stellen Sie die Musik ab 22 Uhr endlich leiser!",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wäre es denkbar, die Musik ab 22 Uhr leiser zu stellen?",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Musik muss ab 22 Uhr leiser sein, das wissen Sie.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Warum ist Ihre Musik nach 22 Uhr immer so laut?",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Welches Verb passt? Ordnen Sie zu. [fr?] Quel verbe convient ? Associez.",
+          "explanation": "vermitteln zwischen (als neutrale Person helfen), aufeinander zugehen (sich annähern), einen Streit schlichten (beenden), seinen Ärger herunterschlucken (nicht zeigen), ein Missverständnis aufklären (klären). [fr?] servir de médiateur, faire un pas l’un vers l’autre, apaiser, ravaler sa colère, dissiper.",
+          "pairs": [
+            {
+              "left": "zwischen zwei Parteien",
+              "right": "vermitteln"
+            },
+            {
+              "left": "aufeinander",
+              "right": "zugehen"
+            },
+            {
+              "left": "einen Streit",
+              "right": "schlichten"
+            },
+            {
+              "left": "seinen Ärger",
+              "right": "herunterschlucken"
+            },
+            {
+              "left": "ein Missverständnis",
+              "right": "aufklären"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Die Mediatorin sagt: „Ich habe den Eindruck, dass Sie sich übergangen fühlen.“ Was macht sie? [fr?] Que fait la médiatrice ?",
+          "explanation": "„Ich habe den Eindruck, dass …“ formuliert eine Beobachtung vorsichtig, nicht als Tatsache. „Sich übergangen fühlen“ heißt: das Gefühl haben, dass man nicht beachtet wird. [fr?] j’ai l’impression que vous vous sentez ignoré.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie macht der Person einen Vorwurf.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie beendet das Gespräch.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie gibt einer Seite recht.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sie spricht ein Gefühl vorsichtig an.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Was bedeutet „sachlich bleiben“? [fr?] Que signifie « sachlich bleiben » ?",
+          "explanation": "„Sachlich“ heißt: an der Sache, also an den Fakten orientiert, nicht emotional oder persönlich. Das Gegenteil ist „unsachlich“ oder „persönlich werden“. [fr?] rester factuel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ruhig über Fakten sprechen, ohne Beleidigungen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "möglichst schnell das Thema des Gesprächs wechseln",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "nur über Dinge und nie über Menschen sprechen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "seine Meinung für sich behalten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: Anliegen, Sichtweise, Vereinbarung. [fr?] Complétez avec : Anliegen, Sichtweise, Vereinbarung.",
+          "text": "Zuerst erklärt jede Seite ihre [[1]]. Dann formulieren beide ihr wichtigstes [[2]]. Am Ende schreiben sie eine [[3]], die beide unterschreiben.",
+          "explanation": "Die Sichtweise: wie jemand eine Situation sieht. Das Anliegen: das, worum man bittet. Die Vereinbarung: die schriftliche Einigung am Ende der Mediation. [fr?] le point de vue, la demande, l’accord.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Sichtweise"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Anliegen"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Vereinbarung"
+              ],
+              "size": 13,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welches Adjektiv passt? „Bei Kritik reagiert er sehr …: Schon kleine Bemerkungen verletzen ihn.“ [fr?] Quel adjectif convient ?",
+          "explanation": "„Empfindlich“ heißt: Man wird leicht verletzt oder gekränkt. „Sachlich“ und „neutral“ beschreiben eine ruhige, unparteiische Haltung; „einverstanden“ heißt zustimmend. [fr?] susceptible.",
+          "options": [
+            {
+              "id": "a",
+              "label": "sachlich",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "neutral",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "empfindlich",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "einverstanden",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:zusammenleben",
+          "gram:diplomatie-konjunktiv2"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-voc-13",
+      "kind": "exercise",
+      "title": "Wortschatz: Nomen-Verb-Verbindungen",
+      "estimatedMinutes": 14,
+      "lesson": {
+        "title": "Wortschatz: Nomen-Verb-Verbindungen",
+        "description": "Lernen Sie feste Verbindungen aus Nomen und Verb: Sie sind typisch für formelle Texte. [fr?] Apprenez les locutions nom + verbe, typiques des textes formels.\n\nMERKEN\n• in Kraft treten, in Anspruch nehmen, zur Verfügung stellen [fr?] entrer en vigueur, recourir à, mettre à disposition\n• Das Nomen trägt die Bedeutung, das Verb ist fast leer. [fr?] Le nom porte le sens, le verbe est presque vide.\n• Kritik üben an = kritisieren; Einfluss nehmen auf = beeinflussen [fr?] équivalents verbaux simples",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Welches Verb passt? Ordnen Sie zu. [fr?] Quel verbe convient ? Associez.",
+          "explanation": "Bezug nehmen auf (sich beziehen auf), etwas in Erwägung ziehen (überlegen), Wert legen auf (wichtig finden), zur Debatte stehen (diskutiert werden), einer Sache Rechnung tragen (sie berücksichtigen). [fr?] se référer à, envisager, accorder de l’importance à, être en discussion, tenir compte de.",
+          "pairs": [
+            {
+              "left": "Bezug",
+              "right": "nehmen auf"
+            },
+            {
+              "left": "etwas in Erwägung",
+              "right": "ziehen"
+            },
+            {
+              "left": "Wert",
+              "right": "legen auf"
+            },
+            {
+              "left": "zur Debatte",
+              "right": "stehen"
+            },
+            {
+              "left": "einer Sache",
+              "right": "Rechnung tragen"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welches einfache Verb entspricht „etwas zur Sprache bringen“? [fr?] Quel verbe simple correspond à « etwas zur Sprache bringen » ?",
+          "explanation": "„Etwas zur Sprache bringen“ heißt, ein Thema ansprechen, also zum ersten Mal erwähnen. Versprechen (zusagen), widersprechen (das Gegenteil sagen) und nachsprechen (wiederholen) bedeuten etwas anderes. [fr?] aborder un sujet.",
+          "options": [
+            {
+              "id": "a",
+              "label": "versprechen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ansprechen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "widersprechen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "nachsprechen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "fill",
+          "prompt": "Ergänzen Sie das Funktionsverb im Partizip II. [fr?] Complétez avec le verbe support au participe passé.",
+          "text": "Die neue Regel ist am 1. März in Kraft [[1]]. Viele Beschäftigte haben das Angebot schon in Anspruch [[2]]. Die Firma hat allen einen Laptop zur Verfügung [[3]].",
+          "explanation": "in Kraft treten (gültig werden; Perfekt mit „sein“: ist … getreten), in Anspruch nehmen (nutzen), zur Verfügung stellen (geben, bereitstellen). [fr?] entrer en vigueur, recourir à, mettre à disposition.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "getreten"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "genommen"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "gestellt"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Die Diskussion ist völlig außer Kontrolle …“ [fr?] Quel verbe convient ?",
+          "explanation": "„Geraten“ zeigt in Funktionsverbgefügen, dass man ungewollt in einen meist negativen Zustand kommt: außer Kontrolle geraten, in Streit geraten, in Schwierigkeiten geraten. [fr?] échapper à tout contrôle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "geraten",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "gekommen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "gegangen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "gestellt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "„Die Stadt hat den Bau einer neuen Schule in Angriff genommen.“ Was bedeutet das? [fr?] Que signifie cette phrase ?",
+          "explanation": "„Etwas in Angriff nehmen“ heißt, mit einer größeren Aufgabe beginnen. Trotz des Wortes „Angriff“ hat die Wendung nichts mit Kampf oder Kritik zu tun. [fr?] entreprendre, s’attaquer à.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Stadt hat den Bau abgelehnt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Stadt hat den Bau kritisiert.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Stadt hat mit dem Bau begonnen.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Die Stadt hat den Bau verschoben.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Welches einfache Verb hat dieselbe Bedeutung? Ordnen Sie zu. [fr?] Quel verbe simple a le même sens ? Associez.",
+          "explanation": "Funktionsverbgefüge drücken oft dasselbe aus wie ein einfaches Verb, klingen aber formeller: Kritik üben an = kritisieren, zum Abschluss bringen = abschließen, Einfluss nehmen auf = beeinflussen. [fr?] équivalents verbaux simples.",
+          "pairs": [
+            {
+              "left": "Kritik üben an",
+              "right": "kritisieren"
+            },
+            {
+              "left": "eine Frage stellen",
+              "right": "fragen"
+            },
+            {
+              "left": "Hilfe leisten",
+              "right": "helfen"
+            },
+            {
+              "left": "zum Abschluss bringen",
+              "right": "abschließen"
+            },
+            {
+              "left": "Einfluss nehmen auf",
+              "right": "beeinflussen"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Welches Nomen passt? „Die Mitarbeitenden haben ihre Unzufriedenheit deutlich zum … gebracht.“ [fr?] Quel nom convient ?",
+          "explanation": "„Etwas zum Ausdruck bringen“ heißt, etwas deutlich zeigen oder sagen. „Zum Einsatz bringen“ (einsetzen) und „zum Abschluss bringen“ (beenden) passen nicht zu einem Gefühl. [fr?] exprimer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Abschluss",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einsatz",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anlass",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ausdruck",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Ergänzen Sie das passende Nomen. [fr?] Complétez avec le nom qui convient.",
+          "text": "Bitte nehmen Sie zur [[1]], dass das Büro am Freitag geschlossen ist. Ihr Vorschlag kommt für uns leider nicht in [[2]].",
+          "explanation": "Etwas zur Kenntnis nehmen (registrieren, formell). Nicht in Frage kommen (nicht möglich oder nicht akzeptabel sein). [fr?] prendre acte ; être hors de question.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Kenntnis"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Frage"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Welches Verb passt? „Die Kollegin hat mich mit ihren Fragen ziemlich in Verlegenheit …“ [fr?] Quel verbe convient ?",
+          "explanation": "„Jemanden in Verlegenheit bringen“ heißt, ihn in eine peinliche Situation bringen. Mit „geraten“ ändert sich die Perspektive: Ich bin in Verlegenheit geraten (Perfekt mit „sein“, ohne Objekt). [fr?] mettre dans l’embarras.",
+          "options": [
+            {
+              "id": "a",
+              "label": "gebracht",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "gestellt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "genommen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "geraten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "„Das Thema findet in der Öffentlichkeit kaum Beachtung.“ Was bedeutet das? [fr?] Que signifie cette phrase ?",
+          "explanation": "„Beachtung finden“ ist die passivische Variante von „beachten“: Etwas wird beachtet. „Kaum Beachtung finden“ heißt also, dass sich nur wenige dafür interessieren. [fr?] ne guère retenir l’attention.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Thema ist streng geheim.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kaum jemand interessiert sich dafür.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Viele Menschen protestieren dagegen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Darüber wird täglich berichtet.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeitswelt",
+          "gram:funktionsverbgefuege",
+          "gram:nomen-verb-verbindungen"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-voc-14",
+      "kind": "exercise",
+      "title": "Wortschatz: Adjektive und Nomen mit Präposition",
+      "estimatedMinutes": 14,
+      "lesson": {
+        "title": "Wortschatz: Adjektive und Nomen mit Präposition",
+        "description": "Lernen Sie Adjektive und Nomen immer mit ihrer Präposition. [fr?] Apprenez toujours les adjectifs et les noms avec leur préposition.\n\nMERKEN\n• abhängig von, stolz auf, interessiert an, zufrieden mit [fr?] dépendant de, fier de, intéressé par, satisfait de\n• bekannt für, verantwortlich für, gespannt auf [fr?] connu pour, responsable de, impatient de découvrir\n• die Angst vor, die Sorge um, die Nachfrage nach [fr?] la peur de, le souci de, la demande de",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Welche Präposition passt zum Adjektiv? Ordnen Sie zu. [fr?] Quelle préposition va avec l’adjectif ? Associez.",
+          "explanation": "abhängig von + Dativ, stolz auf + Akkusativ, beliebt bei + Dativ, typisch für + Akkusativ, interessiert an + Dativ. Diese Präpositionen lernt man am besten mit einem Beispielsatz. [fr?] dépendant de, fier de, apprécié de, typique de, intéressé par.",
+          "pairs": [
+            {
+              "left": "abhängig",
+              "right": "von"
+            },
+            {
+              "left": "stolz",
+              "right": "auf"
+            },
+            {
+              "left": "beliebt",
+              "right": "bei"
+            },
+            {
+              "left": "typisch",
+              "right": "für"
+            },
+            {
+              "left": "interessiert",
+              "right": "an"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "fill",
+          "prompt": "Ergänzen Sie die Präpositionen. [fr?] Complétez avec les prépositions.",
+          "text": "Die Firma ist [[1]] ausländische Fachkräfte angewiesen. Viele Bewerber sind [[2]] einem Umzug bereit, wenn sie [[3]] dem Gehalt zufrieden sind.",
+          "explanation": "angewiesen sein auf + Akkusativ (brauchen), bereit sein zu + Dativ oder mit zu-Infinitiv, zufrieden sein mit + Dativ. [fr?] dépendre de, prêt à, satisfait de.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "auf"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "zu"
+              ],
+              "size": 3,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "mit"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Präposition passt? „Die Verbraucher sind zunehmend überzeugt … der Qualität regionaler Produkte.“ [fr?] Quelle préposition convient ?",
+          "explanation": "Überzeugt sein von + Dativ: etwas für richtig oder gut halten. Das Nomen dazu lautet „die Überzeugung von“. [fr?] convaincu de.",
+          "options": [
+            {
+              "id": "a",
+              "label": "von",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "über",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "für",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welcher Satz ist richtig? [fr?] Quelle phrase est correcte ?",
+          "explanation": "Bekannt für + Akkusativ: berühmt wegen etwas. „Bekannt mit“ + Dativ heißt dagegen, eine Person kennen: Ich bin mit ihr bekannt. [fr?] connu pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Region ist mit ihrem Wein bekannt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Region ist für ihren Wein bekannt.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Region ist von ihrem Wein bekannt.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Die Region ist an ihrem Wein bekannt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "match",
+          "prompt": "Welche Präposition passt zum Nomen? Ordnen Sie zu. [fr?] Quelle préposition va avec le nom ? Associez.",
+          "explanation": "Nomen behalten oft die Präposition des Verbs oder Adjektivs: die Nachfrage nach (fragen nach), die Angst vor, der Einfluss auf, die Kritik an, die Sorge um (sich sorgen um). [fr?] la demande de, la peur de, l’influence sur, la critique de, le souci de.",
+          "pairs": [
+            {
+              "left": "die Nachfrage",
+              "right": "nach"
+            },
+            {
+              "left": "die Angst",
+              "right": "vor"
+            },
+            {
+              "left": "der Einfluss",
+              "right": "auf"
+            },
+            {
+              "left": "die Kritik",
+              "right": "an"
+            },
+            {
+              "left": "die Sorge",
+              "right": "um"
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welche Präposition passt? „Wir sind Ihnen sehr dankbar … Ihre schnelle Hilfe.“ [fr?] Quelle préposition convient ?",
+          "explanation": "Dankbar sein für + Akkusativ (die Sache), die Person steht im Dativ: Ich bin Ihnen dankbar für Ihre Hilfe. [fr?] reconnaissant pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "über",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "für",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "mit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Ergänzen Sie die passenden Präpositionen. [fr?] Complétez avec les prépositions qui conviennent.",
+          "text": "Viele Kunden sind enttäuscht [[1]] dem neuen Modell. Der Hersteller ist aber offen [[2]] Verbesserungsvorschläge und reagiert empfindlich [[3]] Kritik.",
+          "explanation": "enttäuscht von + Dativ (oder über + Akkusativ: über das neue Modell), offen für + Akkusativ, empfindlich auf + Akkusativ reagieren (oder empfindlich gegenüber + Dativ). [fr?] déçu par, ouvert à, sensible à.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "von"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "für"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "auf",
+                "gegenüber"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Welches Adjektiv passt? „Die Kunden sind … auf das neue Smartphone.“ [fr?] Quel adjectif convient ?",
+          "explanation": "Gespannt sein auf + Akkusativ: neugierig auf etwas Zukünftiges warten. Die anderen Adjektive verlangen andere Präpositionen: interessiert an, zufrieden mit, überzeugt von. [fr?] impatient de découvrir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "interessiert",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "zufrieden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "überzeugt",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "gespannt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Welcher Satz ist richtig? [fr?] Quelle phrase est correcte ?",
+          "explanation": "Verantwortlich für + Akkusativ: zuständig sein, die Verantwortung tragen. Auch das Nomen behält die Präposition: die Verantwortung für. [fr?] responsable de.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wer ist für die Bestellung verantwortlich?",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Wer ist an der Bestellung verantwortlich?",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wer ist über die Bestellung verantwortlich?",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Wer ist mit der Bestellung verantwortlich?",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welche Präposition passt? „Im Vergleich … dem Vorjahr ist der Umsatz gestiegen.“ [fr?] Quelle préposition convient ?",
+          "explanation": "„Im Vergleich zu“ (seltener: mit) + Dativ dient dazu, Zahlen zu vergleichen, etwa in Grafiken. Synonym: verglichen mit. [fr?] par rapport à.",
+          "options": [
+            {
+              "id": "a",
+              "label": "von",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "zu",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "über",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wirtschaft",
+          "gram:adjektive-mit-praepositionen"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-voc-15",
+      "kind": "exercise",
+      "title": "Wortschatz: Register und Nominalstil",
+      "estimatedMinutes": 14,
+      "lesson": {
+        "title": "Wortschatz: Register und Nominalstil",
+        "description": "Unterscheiden Sie Alltagssprache, formelle Sprache und Nominalstil. [fr?] Distinguez langue courante, langue soutenue et style nominal.\n\nMERKEN\n• erläutern, betonen, veranschaulichen, erfolgen [fr?] expliquer, souligner, illustrer, avoir lieu\n• nachdem → nach, während → bei, obwohl → trotz, um … zu → zu [fr?] conjonction → préposition + nom\n• umgangssprachlich: abhauen, kriegen, echt krass [fr?] familier",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Welcher formelle Ausdruck entspricht dem Alltagsausdruck? Ordnen Sie zu. [fr?] Quelle expression soutenue correspond à l’expression courante ? Associez.",
+          "explanation": "In Vorträgen und Berichten klingen diese Verben formeller: veranschaulichen (mit Beispielen zeigen), vereinfachen, etwas auf den Punkt bringen (das Wesentliche sagen), erwerben (kaufen), übermitteln (senden). [fr?] illustrer, simplifier, résumer l’essentiel, acquérir, transmettre.",
+          "pairs": [
+            {
+              "left": "zeigen, wie etwas funktioniert",
+              "right": "veranschaulichen"
+            },
+            {
+              "left": "einfacher machen",
+              "right": "vereinfachen"
+            },
+            {
+              "left": "kurz und klar sagen",
+              "right": "auf den Punkt bringen"
+            },
+            {
+              "left": "kaufen",
+              "right": "erwerben"
+            },
+            {
+              "left": "schicken",
+              "right": "übermitteln"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welche Formulierung passt in einen wissenschaftlichen Bericht? [fr?] Quelle formulation convient dans un rapport scientifique ?",
+          "explanation": "In wissenschaftlichen Texten formuliert man vorsichtig und unpersönlich: „Die Ergebnisse deuten darauf hin, dass …“. Umgangssprache („echt krass“), persönliche Meinungen und Verallgemeinerungen („Jeder weiß …“) passen nicht. [fr?] Les résultats laissent penser que…",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Ergebnisse deuten darauf hin, dass …",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Wir haben echt krasse Sachen herausgefunden: …",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ich glaube einfach mal, dass …",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Jeder weiß doch eigentlich, dass …",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Wendung ist die Nominalisierung von „Nachdem die Daten ausgewertet worden waren, …“? [fr?] Quelle tournure nominale correspond ?",
+          "explanation": "Im Nominalstil wird ein Nebensatz zu einer Präpositionalgruppe: nachdem → nach + Dativ, während → bei, bevor → vor, obwohl → trotz. Aus dem Verb „auswerten“ wird „die Auswertung“. [fr?] style nominal : nachdem → nach + nom.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bei der Auswertung der Daten …",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nach der Auswertung der Daten …",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Vor der Auswertung der Daten …",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Trotz der Auswertung der Daten …",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Formen Sie in den Nominalstil um: Ergänzen Sie die Nomen. [fr?] Passez au style nominal : complétez avec les noms.",
+          "text": "weil die Kosten gestiegen sind → wegen des [[1]] der Kosten · wenn man die Regeln nicht einhält → bei [[2]] der Regeln · bevor das Projekt beginnt → vor [[3]] des Projekts",
+          "explanation": "wegen + Genitiv: wegen des Anstiegs (steigen → der Anstieg); bei Nichteinhaltung (einhalten → die Einhaltung, verneint mit „Nicht-“); vor Beginn (beginnen → der Beginn). Typisch für Verträge und Berichte. [fr?] hausse, non-respect, début.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Anstiegs",
+                "Anstieges"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Nichteinhaltung"
+              ],
+              "size": 16,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Beginn",
+                "dem Beginn"
+              ],
+              "size": 11,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welche Formulierung passt in eine Sitzung mit der Geschäftsleitung? [fr?] Quelle formulation convient lors d’une réunion avec la direction ?",
+          "explanation": "„Ich würde vorschlagen, … zu …“ ist ein höflicher, sachlicher Vorschlag im Konjunktiv II. Die anderen Sätze sind umgangssprachlich, unhöflich oder ein direkter Befehl. [fr?] Je proposerais de reporter ce point.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Lass uns das mal später machen, okay?",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das Thema nervt, wir hören jetzt auf.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ich würde vorschlagen, das Thema zu vertagen.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Vertagen Sie das Thema, und zwar sofort.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Was passt zusammen? Ordnen Sie zu. [fr?] Qu’est-ce qui va ensemble ? Associez.",
+          "explanation": "Typische Umformungen: wenn → bei, während → während + Genitiv, obwohl → trotz, um … zu → zu + Nomen (zur Einsparung). Der Nominalstil ist kompakter, aber schwerer zu lesen. [fr?] équivalences entre style verbal et style nominal.",
+          "pairs": [
+            {
+              "left": "wenn man den Antrag annimmt",
+              "right": "bei Annahme des Antrags"
+            },
+            {
+              "left": "während das Gebäude saniert wird",
+              "right": "während der Sanierung des Gebäudes"
+            },
+            {
+              "left": "obwohl es Proteste gab",
+              "right": "trotz der Proteste"
+            },
+            {
+              "left": "um Kosten zu sparen",
+              "right": "zur Einsparung von Kosten"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Welches Verb ist umgangssprachlich? [fr?] Quel verbe est familier ?",
+          "explanation": "„Abhauen“ ist salopp und bedeutet schnell weggehen oder fliehen. „Weggehen“ ist neutral, „sich entfernen“ und „aufbrechen“ klingen eher gehoben oder schriftsprachlich. [fr?] familier : se tirer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "weggehen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "sich entfernen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "aufbrechen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "abhauen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Ein Referent sagt: „Mit anderen Worten: …“. Was folgt? [fr?] Un conférencier dit « Mit anderen Worten: … ». Que suit-il ?",
+          "explanation": "„Mit anderen Worten“ kündigt eine Umformulierung an: Der Sprecher sagt dasselbe noch einmal, meist einfacher. Eine Zusammenfassung am Ende leitet man mit „Zusammenfassend lässt sich sagen …“ ein. [fr?] autrement dit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dieselbe Idee, einfacher gesagt",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "ein völlig neues Thema des Vortrags",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "eine Frage an das Publikum",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "die Zusammenfassung am Schluss",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie: betont, erfolgt, erläutert. [fr?] Complétez avec : betont, erfolgt, erläutert.",
+          "text": "Im ersten Teil [[1]] die Referentin die Methode. Dabei [[2]] sie, dass die Daten anonymisiert sind. Die Veröffentlichung der Ergebnisse [[3]] im Herbst.",
+          "explanation": "Formelle Verben in Berichten: erläutern (genau erklären), betonen (als wichtig hervorheben), erfolgen (stattfinden, geschehen; typisch im Nominalstil: Die Veröffentlichung erfolgt im Herbst). [fr?] expliquer, souligner, avoir lieu.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "erläutert"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "betont"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "erfolgt"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welcher Satz ist im Nominalstil? [fr?] Quelle phrase est au style nominal ?",
+          "explanation": "Im Nominalstil steht die Handlung im Nomen („die Einführung“), das Verb ist schwach („erfolgt“). Die anderen Sätze sind verbal: aktiv, passiv oder umgangssprachlich. [fr?] style nominal.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wir führen das neue System im Mai ein.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Im Mai wird das neue System eingeführt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Einführung des neuen Systems erfolgt im Mai.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Das neue System kommt im Mai.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wissenschaft",
+          "gram:nominalstil"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-voc-16",
+      "kind": "exercise",
+      "title": "Wortschatz: Redewendungen im Alltag",
+      "estimatedMinutes": 14,
+      "lesson": {
+        "title": "Wortschatz: Redewendungen im Alltag",
+        "description": "Lernen Sie häufige Redewendungen und ihre Bedeutung. [fr?] Apprenez des expressions imagées courantes et leur sens.\n\nMERKEN\n• Da ist etwas dran. Das ist nicht von der Hand zu weisen. [fr?] Il y a du vrai là-dedans. C’est indéniable.\n• unterm Strich, unter vier Augen, auf dem Laufenden [fr?] au bout du compte, en tête-à-tête, au courant\n• das Handtuch werfen, den Kopf in den Sand stecken [fr?] jeter l’éponge, faire l’autruche",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Was bedeuten die Redewendungen? Ordnen Sie zu. [fr?] Que signifient les expressions ? Associez.",
+          "explanation": "Diese Bilder sind im Alltag sehr häufig. Die Nase voll haben: genug haben. Auf die Nerven gehen: nerven. Ins Fettnäpfchen treten: etwas Unpassendes sagen. Den Faden verlieren: nicht mehr weiterwissen. Auf keinen grünen Zweig kommen: keinen Erfolg haben. [fr?] en avoir assez, taper sur les nerfs, faire une gaffe, perdre le fil, ne pas réussir.",
+          "pairs": [
+            {
+              "left": "die Nase voll haben",
+              "right": "genug von etwas haben"
+            },
+            {
+              "left": "jemandem auf die Nerven gehen",
+              "right": "jemanden stören und ärgern"
+            },
+            {
+              "left": "ins Fettnäpfchen treten",
+              "right": "aus Versehen etwas Peinliches sagen"
+            },
+            {
+              "left": "den Faden verlieren",
+              "right": "nicht mehr wissen, was man sagen wollte"
+            },
+            {
+              "left": "auf keinen grünen Zweig kommen",
+              "right": "keinen Erfolg haben"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "„Unterm Strich hat sich die Reise gelohnt.“ Was bedeutet „unterm Strich“? [fr?] Que signifie « unterm Strich » ?",
+          "explanation": "„Unterm Strich“ kommt aus der Buchhaltung: Unter dem Strich steht das Ergebnis einer Rechnung. Die Wendung bedeutet „alles in allem, am Ende“. [fr?] au bout du compte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ganz am Anfang",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "alles in allem",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "nur knapp",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "im Geheimen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Ihr Kollege bringt ein gutes Gegenargument. Wie reagieren Sie anerkennend? [fr?] Comment réagissez-vous pour reconnaître l’argument ?",
+          "explanation": "„Da ist etwas dran“ heißt: Das Argument ist teilweise richtig. Formeller: „Das ist nicht von der Hand zu weisen.“ „Das ist mir zu hoch“ bedeutet dagegen, dass man etwas nicht versteht. [fr?] il y a du vrai là-dedans.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Da ist etwas dran.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Da ist nichts zu machen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Das ist mir zu hoch.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Das geht Sie nichts an.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Ergänzen Sie das fehlende Wort der Redewendung. [fr?] Complétez avec le mot qui manque dans l’expression.",
+          "text": "Statt das Problem zu lösen, steckt er den Kopf in den [[1]]. Nach drei Absagen wollte sie schon das [[2]] werfen, aber dann hat es doch geklappt.",
+          "explanation": "Den Kopf in den Sand stecken: ein Problem nicht sehen wollen. Das Handtuch werfen (aus dem Boxsport): aufgeben. [fr?] faire l’autruche ; jeter l’éponge.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Sand"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Handtuch"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "„Mit dem Fahrrad zur Arbeit: So schlage ich zwei Fliegen mit einer Klappe.“ Was meint die Person? [fr?] Que veut dire la personne ?",
+          "explanation": "„Zwei Fliegen mit einer Klappe schlagen“ heißt: mit einer Sache zwei Vorteile erreichen, hier Bewegung und Arbeitsweg. [fr?] faire d’une pierre deux coups.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie ärgert sich über die Insekten unterwegs.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie fährt doppelt so schnell wie mit dem Bus.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie erreicht zwei Ziele mit einer Handlung.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Sie muss zweimal am Tag zur Arbeit fahren.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Welche Redewendung passt zur Situation? Ordnen Sie zu. [fr?] Quelle expression convient à la situation ? Associez.",
+          "explanation": "Tomaten auf den Augen haben: etwas Offensichtliches nicht sehen. Etwas unter den Teppich kehren: etwas verheimlichen. Mit dem falschen Fuß aufstehen: schlechte Laune haben. Auf dem Laufenden bleiben: immer informiert sein. [fr?] ne pas voir l’évidence, étouffer une affaire, se lever du pied gauche, rester informé.",
+          "pairs": [
+            {
+              "left": "Lena sieht die Brille nicht, obwohl sie direkt vor ihr liegt.",
+              "right": "Sie hat Tomaten auf den Augen."
+            },
+            {
+              "left": "Die Firma verschweigt einen Fehler.",
+              "right": "Sie kehrt ihn unter den Teppich."
+            },
+            {
+              "left": "Tom ist heute von Anfang an schlecht gelaunt.",
+              "right": "Er ist mit dem falschen Fuß aufgestanden."
+            },
+            {
+              "left": "Mia informiert sich jeden Tag über die Projekte.",
+              "right": "Sie bleibt auf dem Laufenden."
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "„Ich nehme dir das nicht übel.“ Was bedeutet der Satz? [fr?] Que signifie cette phrase ?",
+          "explanation": "„Jemandem etwas übel nehmen“ heißt, wegen etwas verärgert oder gekränkt sein. Verneint bedeutet es: Ich verzeihe dir, ich bin dir nicht böse. [fr?] je ne t’en veux pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ich finde das nicht schlecht.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ich nehme dein Geschenk nicht an.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Mir geht es nicht schlecht.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ich bin dir nicht böse.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Welche Wendung passt? „Seit Monaten schiebt die Stadt die Renovierung …“ [fr?] Quelle expression convient ?",
+          "explanation": "„Etwas auf die lange Bank schieben“ heißt: etwas immer wieder verschieben, nicht erledigen. Man „kehrt“ etwas unter den Teppich und „setzt“ etwas in den Sand (man scheitert damit). [fr?] remettre à plus tard, indéfiniment.",
+          "options": [
+            {
+              "id": "a",
+              "label": "auf die lange Bank",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "unter den Teppich",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "in den Sand",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "aus der Hand",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "fill",
+          "prompt": "Ergänzen Sie das fehlende Wort der Redewendung. [fr?] Complétez avec le mot qui manque dans l’expression.",
+          "text": "Das Argument ist nicht von der [[1]] zu weisen. Darüber sollten wir aber lieber unter vier [[2]] sprechen.",
+          "explanation": "„Das ist nicht von der Hand zu weisen“ (formell): Das kann man nicht ablehnen, es stimmt. „Unter vier Augen“: nur zu zweit, vertraulich. [fr?] c’est indéniable ; en tête-à-tête.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Hand"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Augen"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Welche Redewendung bedeutet „viel Glück haben“? [fr?] Quelle expression signifie « avoir beaucoup de chance » ?",
+          "explanation": "„Schwein haben“ heißt umgangssprachlich: Glück haben. „Einen Kater haben“ bedeutet Kopfschmerzen nach zu viel Alkohol, „einen Vogel haben“ verrückt sein, „einen Bärenhunger haben“ sehr hungrig sein. [fr?] avoir de la chance ; avoir la gueule de bois ; être fou ; avoir une faim de loup.",
+          "options": [
+            {
+              "id": "a",
+              "label": "einen Kater haben",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Schwein haben",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "einen Vogel haben",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "einen Bärenhunger haben",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lebenswege"
+        ],
+        "difficulty": 3
+      }
+    }
+  ],
+  "media": []
+}

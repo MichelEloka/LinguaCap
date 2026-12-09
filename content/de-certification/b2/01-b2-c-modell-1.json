@@ -1,0 +1,2582 @@
+{
+  "id": "b2-c-modell-1",
+  "title": "Modell 1 · Arbeit und Zusammenleben",
+  "objective": "Modèle 1 (monde du travail, logement, vie en société, médias) : s’entraîner aux quatre épreuves d’une certification de niveau B2 (Lesen, Hören, Schreiben, Sprechen), avec durées, barème et seuil indicatifs. Préparer une certification (format de type Goethe-Zertifikat, telc, ÖSD). LinguaCap n’est affilié à aucun organisme certificateur.",
+  "prerequisites": [],
+  "audioProfile": "b2-suite",
+  "sources": [
+    "Épreuves originales LinguaCap, au format public des certifications (aucun sujet officiel repris)."
+  ],
+  "layer": "content/exercices/source/b2/certification-1.mjs",
+  "practice": {
+    "skill": "certification",
+    "model": 1,
+    "passPercent": 60,
+    "sections": [
+      {
+        "section": "lesen",
+        "label": "Lesen · Compréhension écrite",
+        "minutes": 65,
+        "maxPoints": 30,
+        "passPercent": 60,
+        "strategies": "Zeitplan: Teil 1 etwa 18 Minuten, Teil 2 und 3 je 12, Teil 4 etwa 13 und Teil 5 etwa 10 Minuten. [fr?] Répartition : partie 1 environ 18 minutes, parties 2 et 3 12 chacune, partie 4 environ 13, partie 5 environ 10.\nLesen Sie zuerst die Aufgaben und markieren Sie in Gedanken die Schlüsselwörter. Lesen Sie dann gezielt. [fr?] Lisez d’abord les questions et repérez les mots-clés, puis lisez le texte de façon ciblée.\nDie Lösungen stehen fast nie wörtlich im Text. Suchen Sie Umschreibungen und Synonyme. [fr?] Les réponses sont presque toujours reformulées : cherchez les synonymes et les paraphrases.\nTeil 1: Eine Person kann mehrmals die Lösung sein. Lesen Sie im Zweifel den passenden Abschnitt noch einmal. [fr?] Partie 1 : une même personne peut être la réponse plusieurs fois ; en cas de doute, relisez le passage concerné.\nTeil 3: Achten Sie auf Verweiswörter wie „dann“, „dagegen“, „deshalb“ oder „auch“ vor und nach der Lücke. [fr?] Partie 3 : observez les mots de liaison et les renvois avant et après le trou.\nTeil 4 und 5: Unterscheiden Sie Meinung und Information, Regel und Ausnahme („grundsätzlich“, „sofern“, „außer“). [fr?] Parties 4 et 5 : distinguez avis et information, règle et exception."
+      },
+      {
+        "section": "hoeren",
+        "label": "Hören · Compréhension orale",
+        "minutes": 40,
+        "maxPoints": 30,
+        "passPercent": 60,
+        "strategies": "Lesen Sie vor jedem Text die Aufgaben und stellen Sie sich die Situation vor: Wer spricht, wo, worüber? [fr?] Avant chaque texte, lisez les questions et imaginez la situation : qui parle, où, de quoi ?\nIn der Prüfung hören Sie Teil 1 zweimal, die Teile 2, 3 und 4 nur einmal. Spielen Sie diese Teile hier auch nur einmal ab. [fr?] À l’examen, la partie 1 passe deux fois, les parties 2, 3 et 4 une seule fois : faites de même ici.\nBei Interviews und Vorträgen folgen die Aufgaben dem Verlauf. Haben Sie eine Antwort verpasst, gehen Sie zur nächsten Aufgabe weiter. [fr?] Dans les entretiens et exposés, les questions suivent l’ordre du texte : si vous en manquez une, passez à la suivante.\nTeil 3: Achten Sie auf Signale wie „Ich frage mich …“, „Kritiker sagen …“ oder „Da muss ich widersprechen“. [fr?] Partie 3 : repérez qui exprime un doute, rapporte une critique ou contredit.\nHören Sie auf Einschränkungen: „allerdings“, „nur wenn“, „noch nicht“, „nicht für jeden“. Dort steckt oft die Lösung. [fr?] Écoutez les restrictions : la réponse se cache souvent là."
+      },
+      {
+        "section": "schreiben",
+        "label": "Schreiben · Production écrite",
+        "minutes": 75,
+        "maxPoints": 100,
+        "passPercent": 60,
+        "strategies": "Teil 1 braucht etwa 50 Minuten, Teil 2 etwa 25. Planen Sie bei beiden Teilen einige Minuten für das Korrekturlesen ein. [fr?] Partie 1 : environ 50 minutes, partie 2 : environ 25 ; gardez quelques minutes pour vous relire.\nPlan eines Forumsbeitrags: Einleitung mit Bezug zum Thema, Ihre Position, zwei oder drei Argumente mit Beispielen, Gegenargument, Schluss. [fr?] Plan d’une contribution : introduction, position, deux ou trois arguments illustrés, objection, conclusion.\nWählen Sie die Punkte, zu denen Sie wirklich etwas zu sagen haben, und behandeln Sie sie ausführlich statt alle nur kurz. [fr?] Choisissez les points où vous avez vraiment des idées et développez-les plutôt que de tout survoler.\nNützliche Wendungen: „Meiner Ansicht nach …“, „Dafür spricht, dass …“, „Dem lässt sich entgegenhalten, dass …“, „Alles in allem …“. [fr?] Formules utiles pour donner son avis, argumenter, nuancer et conclure.\nTeil 2: formelle Anrede, Betreff, höflicher Ton im Konjunktiv II („Wäre es möglich, …?“) und eine klare Bitte am Ende. [fr?] Partie 2 : formules formelles, objet, ton poli au Konjunktiv II et demande claire à la fin."
+      },
+      {
+        "section": "sprechen",
+        "label": "Sprechen · Production orale",
+        "minutes": 15,
+        "maxPoints": 100,
+        "passPercent": 60,
+        "strategies": "In der Prüfung haben Sie Vorbereitungszeit. Machen Sie sich zu jedem Punkt Stichwörter, aber schreiben Sie keine ganzen Sätze. [fr?] À l’examen, vous avez un temps de préparation : préparez des mots-clés, pas des phrases entières.\nTeil 1: Gliedern Sie Ihren Vortrag hörbar: „Zuerst möchte ich …“, „Ein weiterer Punkt ist …“, „Zum Schluss …“. Etwa vier Minuten. [fr?] Partie 1 : annoncez le plan de votre exposé ; environ quatre minutes.\nTeil 2: Reagieren Sie direkt auf die Argumente der anderen Person, bevor Sie Ihre eigenen nennen. [fr?] Partie 2 : réagissez d’abord aux arguments de l’autre avant d’avancer les vôtres.\nWidersprechen Sie höflich: „Da bin ich anderer Meinung, weil …“, „Das sehe ich etwas anders.“, „Da haben Sie recht, aber …“. [fr?] Formules pour contredire poliment.\nHier hören Sie die andere Person und nehmen Ihre Antworten auf. Hören Sie zuerst ganz zu und sprechen Sie dann frei. [fr?] Ici, vous écoutez l’autre personne et enregistrez vos réponses : écoutez d’abord en entier, puis parlez librement."
+      }
+    ]
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b2-c1-lesen-1",
+      "kind": "exercise",
+      "title": "Teil 1 · Ein Forum: Geld oder Sinn im Beruf?",
+      "estimatedMinutes": 18,
+      "lesson": {
+        "title": "Teil 1 · Ein Forum: Geld oder Sinn im Beruf?",
+        "description": "Lesen Sie die vier Beiträge in einem Forum zum Thema „Wie wichtig ist Geld bei der Berufswahl?“. Zu welcher Person passen die Aussagen 1 bis 9? Eine Person kann mehrmals die Lösung sein. [fr?] Lisez les quatre contributions d’un forum : « Quelle place l’argent a-t-il dans le choix d’un métier ? ». À quelle personne correspondent les affirmations 1 à 9 ? Une personne peut être la réponse plusieurs fois.\nZeit: etwa 18 Minuten. [fr?] Temps : environ 18 minutes.\n\nJONAS, 34, KRANKENPFLEGER\nAls ich mit zwanzig meine Ausbildung angefangen habe, haben mir alle abgeraten: zu viel Stress, zu wenig Geld. Sie hatten in beiden Punkten recht, und trotzdem würde ich den Beruf wieder wählen. Wenn ein Patient, dem es sehr schlecht ging, nach drei Wochen auf eigenen Beinen nach Hause geht, weiß ich, wofür ich arbeite. Allerdings ärgert es mich, dass gesellschaftlich so wichtige Berufe so schlecht bezahlt werden. Das ist keine Frage der persönlichen Einstellung, sondern eine politische Entscheidung. Wer junge Leute für die Pflege gewinnen will, muss die Gehälter erhöhen, sonst bleiben sie irgendwann ganz weg. Begeisterung allein bezahlt keine Miete.\n\nKATJA, 41, STEUERBERATERIN\nIch gebe es offen zu: Ich habe Wirtschaft studiert, weil man damit gut verdient. Meine eigentliche Leidenschaft war die Musik, aber meine Eltern waren Musiker, und ich habe erlebt, wie oft das Geld am Monatsende knapp war. Heute habe ich eine sichere Stelle, ein eigenes Büro und genug Zeit für meinen Chor am Wochenende. Ich finde, man muss Beruf und Leidenschaft nicht zwingend verbinden. Ein Hobby bleibt manchmal nur deshalb schön, weil man nicht davon leben muss. Wer das für eine traurige Haltung hält, hat vermutlich nie Existenzangst gehabt.\n\nMALTE, 23, LEHRAMTSSTUDENT\nIch werde oft gefragt, ob ich mir mein Studium gut überlegt habe. Ehrlich gesagt verstehe ich die Frage nicht ganz, denn Lehrkräfte verdienen hierzulande nicht schlecht. Wichtiger finde ich, ob man mit dem Druck umgehen kann: große Klassen, anspruchsvolle Eltern, ständig neue Reformen. Mein Rat an Jüngere wäre deshalb: Macht Praktika, bevor ihr euch entscheidet. Ich habe drei Monate an einer Schule verbracht, und erst danach wusste ich, dass ich das wirklich will. Ein gutes Gehalt nützt wenig, wenn man jeden Morgen mit Bauchschmerzen zur Arbeit geht.\n\nSELIN, 29, GRAFIKDESIGNERIN\nNach dem Studium habe ich in einer großen Werbeagentur angefangen, das Gehalt war hervorragend. Aber nach zwei Jahren war ich völlig erschöpft: Überstunden, Wochenendarbeit, Projekte, hinter denen ich nicht stand. Heute arbeite ich selbstständig und verdiene etwa ein Drittel weniger. Ich bereue den Schritt keinen Tag. Trotzdem möchte ich niemandem raten, einfach nur seinem Herzen zu folgen. Ich konnte nur kündigen, weil ich vorher Geld gespart hatte. Mein Tipp: Erst finanziell absichern, dann den Traum verfolgen. Geld ist nicht alles, aber ohne Geld ist vieles schwer.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer fordert, dass die Politik für bessere Gehälter sorgt? [fr?] Qui demande que les responsables politiques améliorent les salaires ?",
+          "explanation": "Jonas: „Das ist keine Frage der persönlichen Einstellung, sondern eine politische Entscheidung.“ Die Gehälter in der Pflege müssten steigen. [fr?] Jonas voit dans les bas salaires un choix politique et réclame des hausses.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Jonas",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Katja",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Malte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Selin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer hat den Beruf vor allem aus finanziellen Gründen gewählt? [fr?] Qui a choisi son métier surtout pour des raisons financières ?",
+          "explanation": "Katja: „Ich habe Wirtschaft studiert, weil man damit gut verdient.“ Sie wollte die Geldsorgen ihrer Eltern vermeiden. [fr?] Katja a choisi ses études parce qu’elles rapportent bien.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Jonas",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Katja",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Malte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Selin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wer empfiehlt, vor der Berufswahl praktische Erfahrungen zu sammeln? [fr?] Qui conseille d’acquérir une expérience pratique avant de choisir ?",
+          "explanation": "Malte: „Macht Praktika, bevor ihr euch entscheidet.“ Selins Tipp betrifft dagegen das Sparen, nicht die Praxis. [fr?] Malte conseille des stages ; le conseil de Selin porte sur l’épargne.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Jonas",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Katja",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Malte",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Selin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer hat für mehr Lebensqualität auf einen Teil des Einkommens verzichtet? [fr?] Qui a renoncé à une partie de ses revenus pour mieux vivre ?",
+          "explanation": "Selin hat die gut bezahlte Stelle verlassen und verdient als Selbstständige „etwa ein Drittel weniger“, bereut es aber nicht. [fr?] Selin gagne un tiers de moins depuis qu’elle est indépendante et ne le regrette pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Jonas",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Katja",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Malte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Selin",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer meint, dass ein Hobby seinen Reiz verlieren kann, wenn man davon leben muss? [fr?] Qui pense qu’une passion peut perdre son charme si l’on doit en vivre ?",
+          "explanation": "Katja: „Ein Hobby bleibt manchmal nur deshalb schön, weil man nicht davon leben muss.“ [fr?] Katja garde la musique comme loisir pour qu’elle reste un plaisir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Jonas",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Katja",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Malte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Selin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wer warnt davor, ohne finanzielle Reserven den Job aufzugeben? [fr?] Qui met en garde contre le fait de quitter son emploi sans réserves financières ?",
+          "explanation": "Selin: „Ich konnte nur kündigen, weil ich vorher Geld gespart hatte. Mein Tipp: Erst finanziell absichern, dann den Traum verfolgen.“ [fr?] Selin conseille de se constituer d’abord une réserve d’argent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Jonas",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Katja",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Malte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Selin",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Wer hält die Belastung im Beruf für wichtiger als die Bezahlung? [fr?] Qui juge la charge de travail plus importante que le salaire ?",
+          "explanation": "Malte: „Wichtiger finde ich, ob man mit dem Druck umgehen kann.“ Das Gehalt ist für ihn zweitrangig. [fr?] Pour Malte, supporter la pression compte plus que le salaire.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Jonas",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Katja",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Malte",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Selin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Wer würde trotz Stress und niedrigem Lohn wieder denselben Beruf wählen? [fr?] Qui choisirait de nouveau le même métier malgré le stress et le bas salaire ?",
+          "explanation": "Jonas: Die Warnungen vor Stress und wenig Geld waren berechtigt, „und trotzdem würde ich den Beruf wieder wählen“. [fr?] Jonas reconnaît le stress et le bas salaire, mais referait le même choix.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Jonas",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Katja",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Malte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Selin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Wer war in der ersten Stelle trotz gutem Gehalt unzufrieden? [fr?] Qui était insatisfait dans son premier poste malgré un bon salaire ?",
+          "explanation": "Selin: Das Gehalt in der Werbeagentur war „hervorragend“, aber nach zwei Jahren war sie „völlig erschöpft“. [fr?] Selin était bien payée dans l’agence, mais épuisée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Jonas",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Katja",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Malte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Selin",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeitswelt"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 1,
+        "maxPoints": 9
+      }
+    },
+    {
+      "id": "b2-c1-lesen-2",
+      "kind": "exercise",
+      "title": "Teil 2 · Ein Zeitungsartikel: Zimmer gegen Hilfe",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Teil 2 · Ein Zeitungsartikel: Zimmer gegen Hilfe",
+        "description": "Lesen Sie den Artikel. Wählen Sie bei jeder Aufgabe die richtige Antwort: a, b oder c. [fr?] Lisez l’article. Pour chaque question, choisissez la bonne réponse : a, b ou c.\nZeit: etwa 12 Minuten. [fr?] Temps : environ 12 minutes.\n\nUNTER EINEM DACH: WENN JUNG UND ALT ZUSAMMENWOHNEN\n\nAls Renate Albrecht vor drei Jahren ihren Mann verlor, war ihr die Vierzimmerwohnung plötzlich zu groß und zu still. Ins Seniorenheim wollte die heute 78-Jährige aber auf keinen Fall. Durch eine Zeitungsanzeige stieß sie auf ein Projekt, das in vielen Universitätsstädten inzwischen Schule macht: „Zimmer gegen Hilfe“. Das Prinzip ist einfach. Studierende ziehen bei älteren Menschen ein, zahlen kaum Miete und helfen dafür im Alltag, beim Einkaufen, im Garten oder bei Computerfragen. Als Faustregel gilt: eine Stunde Hilfe pro Monat für jeden Quadratmeter Wohnfläche. Pflegeleistungen sind ausdrücklich ausgeschlossen.\n\nSeit anderthalb Jahren wohnt der Maschinenbaustudent Farid bei Frau Albrecht. Er bewohnt zwanzig Quadratmeter und hilft dafür ungefähr zwanzig Stunden im Monat. „Am Anfang war es ungewohnt, mit einer fremden Person die Küche zu teilen“, erzählt er. „Inzwischen kochen wir oft zusammen, und sie liest meine Hausarbeiten Korrektur, weil sie früher Lehrerin war.“ Frau Albrecht lacht: „Er ist sehr ordentlich. Nur mit der Pünktlichkeit hapert es noch.“\n\nOrganisiert werden die Wohnpartnerschaften meist von Studierendenwerken oder Seniorenbüros. Sie führen ausführliche Gespräche mit beiden Seiten und achten darauf, dass Gewohnheiten und Erwartungen zusammenpassen. „Wer früh schlafen geht, sollte nicht mit jemandem zusammenwohnen, der nachts Musik macht“, sagt Birgit Hansen vom Seniorenbüro Lindenau. Nach der Vermittlung bleibt das Büro Ansprechpartner, falls es Konflikte gibt. Das kommt vor, aber seltener als befürchtet: Nur etwa jede zehnte Partnerschaft wird vorzeitig beendet.\n\nGanz ohne Kritik ist das Modell nicht. Manche befürchten, dass ältere Menschen auf diese Weise verbergen, wie hilfsbedürftig sie wirklich sind, obwohl sie eigentlich professionelle Pflege bräuchten. Andere sehen die Gefahr, dass Studierende zu billigen Haushaltshilfen werden. Hansen kennt diese Einwände: „Deshalb gibt es klare schriftliche Vereinbarungen. Und wenn jemand Pflege braucht, vermitteln wir an andere Stellen.“\n\nFür die Städte hat das Modell einen zusätzlichen Vorteil: In Universitätsstädten fehlen Tausende Zimmer, während viele ältere Menschen allein in großen Wohnungen leben. Ein neues Gebäude entsteht durch „Zimmer gegen Hilfe“ zwar nicht. Doch jede Partnerschaft schafft ein Zimmer, das es auf dem Markt sonst nicht gegeben hätte.\n\nFrau Albrecht hat jedenfalls keine Zweifel: „Ich fühle mich nicht mehr allein, und ich habe wieder eine Aufgabe.“ Und Farid? Er wird im Herbst sein Studium abschließen. Ausziehen möchte er trotzdem erst, wenn ein Nachfolger gefunden ist.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was erfährt man über Frau Albrecht? [fr?] Qu’apprend-on sur Mme Albrecht ?",
+          "explanation": "Nach dem Tod ihres Mannes war die Wohnung „zu groß und zu still“, ins Seniorenheim wollte sie „auf keinen Fall“. Von Verkauf oder Krankheit ist nicht die Rede. [fr?] Veuve, elle refusait la maison de retraite et cherchait une autre solution.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie suchte nach dem Tod ihres Mannes eine Alternative zum Heim.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie wollte ihre große Wohnung so schnell wie möglich verkaufen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie brauchte nach einer Krankheit dringend Hilfe bei der Pflege.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was gilt für die Studierenden im Projekt? [fr?] Qu’est-ce qui vaut pour les étudiants du projet ?",
+          "explanation": "Faustregel: „eine Stunde Hilfe pro Monat für jeden Quadratmeter“. Pflege ist ausdrücklich ausgeschlossen, und Miete zahlen sie „kaum“. [fr?] Une heure d’aide par mois et par mètre carré ; pas de soins, presque pas de loyer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie übernehmen auch einfache Aufgaben in der Pflege.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ihre Hilfe richtet sich nach der Größe ihres Zimmers.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie zahlen eine Miete wie auf dem freien Wohnungsmarkt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie beschreibt Farid das Zusammenleben? [fr?] Comment Farid décrit-il la vie commune ?",
+          "explanation": "„Am Anfang war es ungewohnt …“, „inzwischen kochen wir oft zusammen“. Frau Albrecht lobt seine Ordnung, nur die Pünktlichkeit fehlt. [fr?] D’abord inhabituel, puis beaucoup de choses en commun ; il est ordonné, mais peu ponctuel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Frau Albrecht kritisiert ihn oft, weil er so unordentlich ist.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er hilft ihr vor allem bei Briefen an Behörden und Ämter.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anfangs war es ungewohnt, heute machen sie vieles gemeinsam.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welche Aufgabe haben die Seniorenbüros? [fr?] Quel est le rôle des bureaux pour seniors ?",
+          "explanation": "Sie führen Gespräche und „achten darauf, dass Gewohnheiten und Erwartungen zusammenpassen“. Bei Konflikten bleiben sie Ansprechpartner, sie beenden nichts. [fr?] Ils vérifient avant la mise en relation que les habitudes concordent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie kontrollieren regelmäßig, ob die Studierenden genug helfen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie prüfen vorher, ob die Gewohnheiten beider Seiten passen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie beenden eine Partnerschaft, sobald es Streit gibt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welche Kritik gibt es an dem Modell? [fr?] Quelle critique fait-on à ce modèle ?",
+          "explanation": "Manche befürchten, dass ältere Menschen „verbergen, wie hilfsbedürftig sie wirklich sind“. Die schriftlichen Vereinbarungen gelten als Lösung, nicht als Problem. [fr?] On craint que le dispositif masque un vrai besoin de soins.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Studierenden hätten zu wenig Zeit für ihr Studium.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Verträge zwischen den Partnern seien zu kompliziert.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Es könnte verdecken, dass jemand eigentlich Pflege braucht.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welchen Nutzen hat das Modell für die Städte? [fr?] Quel avantage le modèle présente-t-il pour les villes ?",
+          "explanation": "„Ein neues Gebäude entsteht … zwar nicht. Doch jede Partnerschaft schafft ein Zimmer, das es auf dem Markt sonst nicht gegeben hätte.“ [fr?] Chaque binôme libère une chambre sans construction nouvelle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es macht zusätzlichen Wohnraum verfügbar, ohne dass gebaut wird.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Es senkt die Kosten der Städte für Seniorenheime deutlich.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Es führt dazu, dass mehr Studierende in die Stadt ziehen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "thema:zusammenleben"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 2,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "b2-c1-lesen-3",
+      "kind": "exercise",
+      "title": "Teil 3 · Ein Text mit Lücken: Small Talk",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Teil 3 · Ein Text mit Lücken: Small Talk",
+        "description": "Lesen Sie den Text. In sechs Lücken fehlt ein Satz. Wählen Sie für jede Lücke den passenden Satz. Drei Sätze passen nirgends. [fr?] Lisez le texte. Il manque une phrase dans six trous. Choisissez pour chaque trou la phrase qui convient. Trois phrases ne vont nulle part.\nZeit: etwa 12 Minuten. [fr?] Temps : environ 12 minutes.\n\nDIE UNTERSCHÄTZTE KUNST DES SMALL TALKS\n\nViele Menschen halten Small Talk für überflüssig. Das Gespräch über das Wetter oder die Anreise gilt als oberflächlich, manche empfinden es sogar als Zeitverschwendung. (1) … Kommunikationsforscher sehen das allerdings anders. Ihrer Ansicht nach erfüllt das kurze, unverbindliche Gespräch eine wichtige soziale Funktion: Es signalisiert Offenheit und schafft eine Grundlage für Vertrauen.\n\nBesonders deutlich wird das im Berufsleben. Wer vor einer Besprechung ein paar freundliche Worte mit den Kolleginnen und Kollegen wechselt, erleichtert den Einstieg in schwierige Themen. (2) … Auch in Vorstellungsgesprächen spielen die ersten Minuten eine größere Rolle, als viele Bewerberinnen und Bewerber glauben.\n\nDoch worüber spricht man? Bewährt haben sich Themen, zu denen jeder etwas sagen kann, ohne viel von sich preiszugeben: die Anreise, die Stadt, ein aktuelles Sportereignis. (3) … Politik, Religion, Geld und Krankheiten gelten dagegen als heikel, zumindest solange man sein Gegenüber kaum kennt.\n\nEbenso wichtig wie die Wahl des Themas ist die Haltung. Ein guter Small Talk ist kein Monolog. (4) … Offene Fragen, auf die man nicht nur mit Ja oder Nein antworten kann, halten das Gespräch in Gang.\n\nHinzu kommen kulturelle Unterschiede. In manchen Ländern ist ein ausführliches Gespräch vor einem Geschäftstermin selbstverständlich, in anderen kommt man schneller zur Sache. (5) … Wer international arbeitet, sollte sich deshalb vorher informieren.\n\nUnd wenn einem partout nichts einfällt? Fachleute raten zur Gelassenheit. (6) … Oft genügt schon ein aufmerksamer Blick auf die Umgebung, um ein neues Gespräch zu beginnen.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Lücke 1: Welcher Satz passt? [fr?] Trou 1 : quelle phrase convient ?",
+          "explanation": "Der Satz gibt die Meinung der Kritiker wieder („heißt es dann“) und bereitet den Gegensatz vor: „Kommunikationsforscher sehen das allerdings anders.“ [fr?] La phrase cite l’avis des sceptiques, que contredit la phrase suivante.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Deshalb sollte man im Beruf grundsätzlich auf private Gespräche verzichten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wer nichts Wichtiges zu sagen habe, solle lieber schweigen, heißt es dann.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Was hier als höflich gilt, kann dort schnell als aufdringlich empfunden werden.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Am besten bereitet man eine Liste mit festen Sätzen vor und lernt sie auswendig.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Lücke 2: Welcher Satz passt? [fr?] Trou 2 : quelle phrase convient ?",
+          "explanation": "Nach dem Beispiel aus dem Berufsleben stützt der Satz die These mit Studien über Teams. „Auf private Gespräche verzichten“ widerspricht dem ganzen Absatz. [fr?] La phrase appuie l’exemple professionnel par des études sur les équipes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wer zuhört und Interesse am Gegenüber zeigt, wirkt sympathischer als ein Vielredner.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Deshalb sollte man im Beruf grundsätzlich auf private Gespräche verzichten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Eine kurze Pause im Gespräch ist kein Drama, auch wenn sie sich peinlich anfühlt.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Studien zeigen, dass Teams, die sich auch privat austauschen, oft besser zusammenarbeiten.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Lücke 3: Welcher Satz passt? [fr?] Trou 3 : quelle phrase convient ?",
+          "explanation": "„Auch ein Kompliment …“ ergänzt die Liste der bewährten Themen. Fragen nach dem Gehalt passen nicht, denn Geld gilt im nächsten Satz als heikel. [fr?] Le compliment complète la liste des sujets sûrs ; l’argent est justement un sujet délicat.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Auch ein Kompliment für die Räume oder das Essen ist meist ein guter Anfang.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Fragen nach dem Gehalt sind deshalb in jeder Situation ein ideales Gesprächsthema.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wer nichts Wichtiges zu sagen habe, solle lieber schweigen, heißt es dann.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Was hier als höflich gilt, kann dort schnell als aufdringlich empfunden werden.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Lücke 4: Welcher Satz passt? [fr?] Trou 4 : quelle phrase convient ?",
+          "explanation": "„Kein Monolog“ verlangt Zuhören und Interesse am Gegenüber. Auswendig gelernte Sätze widersprechen der Idee eines echten Gesprächs. [fr?] Pas de monologue : il faut écouter l’autre, pas réciter des phrases apprises.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am besten bereitet man eine Liste mit festen Sätzen vor und lernt sie auswendig.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Studien zeigen, dass Teams, die sich auch privat austauschen, oft besser zusammenarbeiten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wer zuhört und Interesse am Gegenüber zeigt, wirkt sympathischer als ein Vielredner.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Eine kurze Pause im Gespräch ist kein Drama, auch wenn sie sich peinlich anfühlt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Lücke 5: Welcher Satz passt? [fr?] Trou 5 : quelle phrase convient ?",
+          "explanation": "„hier … dort“ greift den Vergleich zwischen Ländern auf. Daraus folgt der Rat, sich vorher zu informieren. [fr?] « hier … dort » reprend la comparaison entre pays.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Was hier als höflich gilt, kann dort schnell als aufdringlich empfunden werden.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Auch ein Kompliment für die Räume oder das Essen ist meist ein guter Anfang.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Fragen nach dem Gehalt sind deshalb in jeder Situation ein ideales Gesprächsthema.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Wer nichts Wichtiges zu sagen habe, solle lieber schweigen, heißt es dann.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Lücke 6: Welcher Satz passt? [fr?] Trou 6 : quelle phrase convient ?",
+          "explanation": "Zur „Gelassenheit“ passt der beruhigende Satz über Pausen. Eine auswendig gelernte Liste wäre das Gegenteil von Gelassenheit. [fr?] La phrase sur les silences illustre le conseil de rester serein.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am besten bereitet man eine Liste mit festen Sätzen vor und lernt sie auswendig.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wer zuhört und Interesse am Gegenüber zeigt, wirkt sympathischer als ein Vielredner.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Deshalb sollte man im Beruf grundsätzlich auf private Gespräche verzichten.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Eine kurze Pause im Gespräch ist kein Drama, auch wenn sie sich peinlich anfühlt.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeitswelt"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 3,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "b2-c1-lesen-4",
+      "kind": "exercise",
+      "title": "Teil 4 · Leserbeiträge: ein soziales Pflichtjahr?",
+      "estimatedMinutes": 13,
+      "lesson": {
+        "title": "Teil 4 · Leserbeiträge: ein soziales Pflichtjahr?",
+        "description": "Ein Magazin hat gefragt: „Sollen alle jungen Erwachsenen nach der Schule ein soziales Pflichtjahr leisten?“ Lesen Sie die sechs Beiträge. Welche Aussage passt jeweils zum Beitrag? [fr?] Un magazine a demandé : « Tous les jeunes adultes doivent-ils faire une année de service social obligatoire après l’école ? » Lisez les six commentaires. Quelle phrase résume chacun d’eux ?\nZeit: etwa 13 Minuten. [fr?] Temps : environ 13 minutes.\n\nHENRIKE, LEHRERIN\nAn unserem Gymnasium kennen viele Jugendliche nur Menschen, die ähnlich leben wie sie. Wer ein Jahr in einem Pflegeheim, einer Behindertenwerkstatt oder einem Sportverein im Nachbarviertel verbringt, lernt Lebenswirklichkeiten kennen, die ihm sonst verschlossen blieben. Genau das brauchen wir in einer Gesellschaft, die immer weiter auseinanderdriftet.\n\nPAUL, 19\nIch habe nach dem Abitur freiwillig ein Jahr in einer Kita gearbeitet, und es war das beste Jahr meines Lebens. Aber gerade deshalb bin ich gegen einen Zwang. Ich war motiviert, weil ich es mir ausgesucht hatte. Wer gezwungen wird, sitzt die Zeit ab, und davon haben weder die Kinder noch die Alten etwas.\n\nGERDA, LEITERIN EINES PFLEGEHEIMS\nNatürlich fehlen uns helfende Hände. Aber jedes Jahr Hunderte junger Menschen ohne Vorkenntnisse einzuarbeiten, das schaffen wir mit unserem Personal gar nicht. Wer soll sie anleiten? Ich fürchte, dass man sie am Ende einfach dort einsetzt, wo gerade jemand fehlt, als günstige Arbeitskraft, ohne dass sie etwas lernen.\n\nNADINE, MUTTER\nMeine Tochter möchte Medizin studieren und hat lange für ihre Noten gearbeitet. Ein zusätzliches Pflichtjahr bedeutet für sie: ein Jahr später ins Studium, ein Jahr später in den Beruf. Junge Menschen stehen schon jetzt unter genug Druck. Wer helfen will, kann das auch neben dem Studium tun.\n\nTIMO, VOLKSWIRT\nEin Pflichtjahr für einen ganzen Jahrgang würde jedes Jahr Milliarden kosten: Taschengeld, Versicherung, Unterkunft, Betreuung. Für die Hälfte des Geldes könnte man die bestehenden Freiwilligendienste so attraktiv machen, dass sich viel mehr junge Leute von selbst melden. Das wäre klüger als jeder Zwang.\n\nWERNER, 63\nIch habe damals statt des Wehrdienstes Zivildienst in einem Krankenhaus geleistet. Ich war achtzehn, ziemlich bequem und hatte keine Ahnung vom Leben. Dort habe ich gelernt, Verantwortung zu übernehmen. Heute würde ich so ein Jahr für alle einführen, für Frauen und Männer gleichermaßen.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Henrike? [fr?] Quelle phrase résume le commentaire de Henrike ?",
+          "explanation": "Henrike: Im Pflichtjahr lernen Jugendliche „Lebenswirklichkeiten kennen, die ihm sonst verschlossen blieben“. [fr?] Henrike y voit la rencontre d’autres milieux sociaux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Pflichtjahr bringt junge Menschen mit anderen Lebenswelten zusammen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ein Pflichtjahr verzögert unnötig den Einstieg in Studium und Beruf.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Junge Menschen sollten dieses Jahr lieber im Ausland verbringen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Es wäre sinnvoller, die bestehenden freiwilligen Dienste zu stärken.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Paul? [fr?] Quelle phrase résume le commentaire de Paul ?",
+          "explanation": "Paul war motiviert, „weil ich es mir ausgesucht hatte“. Wer gezwungen wird, „sitzt die Zeit ab“. Er spricht von seinem eigenen freiwilligen Jahr, nicht vom Zivildienst. [fr?] Paul : l’engagement n’a de valeur que s’il est choisi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die eigenen Erfahrungen aus dem früheren Zivildienst sprechen dafür.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Soziales Engagement hat nur dann einen Wert, wenn es freiwillig ist.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ohne gute Betreuung werden die Jugendlichen zu billigen Hilfskräften.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ein solches Pflichtjahr sollte nur für junge Männer eingeführt werden.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Gerda? [fr?] Quelle phrase résume le commentaire de Gerda ?",
+          "explanation": "Gerda fragt: „Wer soll sie anleiten?“ Sie fürchtet, dass die Jugendlichen „als günstige Arbeitskraft“ eingesetzt werden. [fr?] Gerda craint que, faute d’encadrement, les jeunes servent de main-d’œuvre bon marché.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es wäre sinnvoller, die bestehenden freiwilligen Dienste zu stärken.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein Pflichtjahr bringt junge Menschen mit anderen Lebenswelten zusammen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ohne gute Betreuung werden die Jugendlichen zu billigen Hilfskräften.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Junge Menschen sollten dieses Jahr lieber im Ausland verbringen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Nadine? [fr?] Quelle phrase résume le commentaire de Nadine ?",
+          "explanation": "Nadine: „ein Jahr später ins Studium, ein Jahr später in den Beruf“. Ihr Hauptargument ist die Verzögerung. [fr?] Nadine craint un an de retard pour les études et le métier.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Soziales Engagement hat nur dann einen Wert, wenn es freiwillig ist.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein solches Pflichtjahr sollte nur für junge Männer eingeführt werden.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die eigenen Erfahrungen aus dem früheren Zivildienst sprechen dafür.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ein Pflichtjahr verzögert unnötig den Einstieg in Studium und Beruf.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Timo? [fr?] Quelle phrase résume le commentaire de Timo ?",
+          "explanation": "Timo will das Geld lieber in „die bestehenden Freiwilligendienste“ stecken. Er argumentiert mit den Kosten, nicht mit der Motivation. [fr?] Timo préfère renforcer les services volontaires existants, moins coûteux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Junge Menschen sollten dieses Jahr lieber im Ausland verbringen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Es wäre sinnvoller, die bestehenden freiwilligen Dienste zu stärken.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ein Pflichtjahr verzögert unnötig den Einstieg in Studium und Beruf.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Soziales Engagement hat nur dann einen Wert, wenn es freiwillig ist.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Werner? [fr?] Quelle phrase résume le commentaire de Werner ?",
+          "explanation": "Werner hat im Zivildienst gelernt, „Verantwortung zu übernehmen“. Er will das Jahr ausdrücklich für Frauen und Männer, also nicht nur für Männer. [fr?] Werner s’appuie sur son service civil et veut l’année pour tous, femmes et hommes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die eigenen Erfahrungen aus dem früheren Zivildienst sprechen dafür.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ein solches Pflichtjahr sollte nur für junge Männer eingeführt werden.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Pflichtjahr bringt junge Menschen mit anderen Lebenswelten zusammen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ohne gute Betreuung werden die Jugendlichen zu billigen Hilfskräften.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 4,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "b2-c1-lesen-5",
+      "kind": "exercise",
+      "title": "Teil 5 · Eine Richtlinie: mobiles Arbeiten",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 5 · Eine Richtlinie: mobiles Arbeiten",
+        "description": "Sie haben eine neue Stelle und lesen die Richtlinie Ihrer Firma zum mobilen Arbeiten. Wählen Sie bei jeder Aufgabe die richtige Antwort. [fr?] Vous avez un nouveau poste et lisez la règle de votre entreprise sur le travail mobile. Choisissez la bonne réponse à chaque question.\nZeit: etwa 10 Minuten. [fr?] Temps : environ 10 minutes.\n\nRICHTLINIE ZUM MOBILEN ARBEITEN (AUSZUG)\n\n§ 1 Geltungsbereich. Die Richtlinie gilt für alle Beschäftigten mit unbefristetem Vertrag nach Ende der Probezeit. Auszubildende sind ausgenommen.\n§ 2 Umfang. Mobiles Arbeiten ist an bis zu zwei Tagen pro Woche möglich. Die Tage werden mit der direkten Führungskraft mindestens eine Woche im Voraus abgestimmt. An Teamtagen, die die Abteilung festlegt, ist die Anwesenheit im Büro verpflichtend.\n§ 3 Erreichbarkeit. Während der Kernzeit von 10 bis 15 Uhr sind die Beschäftigten telefonisch und per Chat erreichbar. Außerhalb dieser Zeit besteht keine Pflicht, Nachrichten zu beantworten.\n§ 4 Ausstattung. Das Unternehmen stellt Laptop und Headset zur Verfügung. Für Büromöbel und Internetanschluss wird eine monatliche Pauschale von 20 Euro gezahlt. Private Geräte dürfen aus Sicherheitsgründen nicht dienstlich genutzt werden.\n§ 5 Arbeitsort. Mobil gearbeitet werden kann grundsätzlich überall in Deutschland, sofern die Vertraulichkeit gewahrt bleibt. Arbeit aus dem Ausland bedarf der vorherigen Genehmigung durch die Personalabteilung.\n§ 6 Arbeitszeit und Unfälle. Die gesetzlichen Regeln zu Arbeitszeit und Pausen gelten auch beim mobilen Arbeiten. Unfälle während der Arbeit sind unverzüglich der Personalabteilung zu melden.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was gilt für die Planung der mobilen Arbeitstage? [fr?] Qu’est-ce qui vaut pour la planification des jours de travail mobile ?",
+          "explanation": "§ 2: Die Tage werden „mindestens eine Woche im Voraus abgestimmt“. An Teamtagen ist die Anwesenheit „verpflichtend“, ein Antrag ist nicht vorgesehen. [fr?] Les jours se fixent au moins une semaine à l’avance ; présence obligatoire les jours d’équipe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man spricht sie spätestens eine Woche vorher mit der Führungskraft ab.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Man kann sie jeden Morgen spontan per Chat bei der Führungskraft anmelden.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "An Teamtagen darf man auf Antrag ebenfalls zu Hause arbeiten.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was regelt die Richtlinie zur Ausstattung? [fr?] Que prévoit la règle pour l’équipement ?",
+          "explanation": "§ 4: „eine monatliche Pauschale von 20 Euro“, also ein fester Betrag, keine volle Erstattung. Private Geräte sind ausdrücklich verboten. [fr?] Un forfait mensuel de 20 euros ; appareils privés interdits.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Beschäftigte dürfen ihren privaten Laptop für die Arbeit nutzen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Firma bezahlt Möbel und Internetanschluss in voller Höhe.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Für Möbel und Internet gibt es einen festen Betrag pro Monat.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Eine Kollegin möchte zwei Wochen bei ihrer Familie in Spanien arbeiten. Was muss sie tun? [fr?] Une collègue veut travailler deux semaines depuis sa famille en Espagne. Que doit-elle faire ?",
+          "explanation": "§ 5: „Arbeit aus dem Ausland bedarf der vorherigen Genehmigung durch die Personalabteilung.“ „Grundsätzlich überall“ gilt nur innerhalb Deutschlands. [fr?] Travailler depuis l’étranger exige l’accord préalable du service du personnel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie muss nur ihr Team rechtzeitig über die Reise informieren.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie braucht vorher die Zustimmung der Personalabteilung.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Nichts, denn sie darf grundsätzlich überall mobil arbeiten.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeitswelt"
+        ],
+        "difficulty": 2,
+        "section": "lesen",
+        "teil": 5,
+        "maxPoints": 3
+      }
+    },
+    {
+      "id": "b2-c1-hoeren-1",
+      "kind": "exercise",
+      "title": "Teil 1 · Kurze Texte: Nachrichten und Durchsagen",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 1 · Kurze Texte: Nachrichten und Durchsagen",
+        "description": "Sie hören fünf kurze Texte. Zu jedem Text gibt es zwei Aufgaben. In der Prüfung hören Sie jeden Text zweimal. [fr?] Vous allez entendre cinq textes courts, chacun avec deux questions. À l’examen, chaque texte passe deux fois.\nZeit: etwa 10 Minuten. [fr?] Temps : environ 10 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: Herr Okafor wird zu einem ersten Vorstellungsgespräch eingeladen. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Frau Brandt lädt ihn „zu einem zweiten Gespräch“ ein, diesmal mit dem Abteilungsleiter. [fr?] Il s’agit d’un deuxième entretien.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1: Was soll Herr Okafor mitbringen? [fr?] Texte 1 : qu’est-ce que M. Okafor doit apporter ?",
+          "explanation": "„Bringen Sie bitte Ihre Zeugnisse im Original mit.“ Die Belege kann er später schicken, eine Präsentation ist diesmal nicht nötig. [fr?] Les originaux des certificats ; les justificatifs peuvent suivre, pas de présentation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "seine Zeugnisse im Original",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "die Belege für die Fahrtkosten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "eine kurze Präsentation über sich",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 2: Die Bauarbeiten an der Straßenbahnlinie dauern drei Wochen. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Die Linie vier wird „für drei Wochen“ durch Busse ersetzt. [fr?] Le tramway est remplacé par des bus pendant trois semaines.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2: Was wird Fahrgästen mit Rollstuhl empfohlen? [fr?] Texte 2 : que conseille-t-on aux voyageurs en fauteuil roulant ?",
+          "explanation": "Fahrgästen mit Kinderwagen oder Rollstuhl wird empfohlen, „die Linie sieben zu nutzen“, weil die Ersatzbusse nicht barrierefrei sind. [fr?] Ils doivent prendre la ligne sept, les bus de remplacement n’étant pas accessibles.",
+          "options": [
+            {
+              "id": "a",
+              "label": "früher am Tag loszufahren",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die Ersatzbusse zu benutzen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "eine andere Linie zu nehmen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 3: Die Vorstellung fällt heute wegen einer technischen Störung aus. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Die Vorstellung beginnt nur „etwa zwanzig Minuten später“, sie findet statt. [fr?] Le spectacle commence vingt minutes plus tard, il n’est pas annulé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text 3: Was können Zuschauer tun, die nicht warten möchten? [fr?] Texte 3 : que peuvent faire les spectateurs qui ne veulent pas attendre ?",
+          "explanation": "Wer nicht warten möchte, kann die Karte an der Kasse „gegen einen Gutschein umtauschen“. Geld gibt es ausdrücklich nicht zurück. [fr?] Échange du billet contre un bon ; pas de remboursement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ihr Geld an der Kasse sofort zurückbekommen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ihre Karte gegen einen Gutschein tauschen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "eine spätere Vorstellung am selben Abend sehen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Text 4: Die Augen werden trocken, weil man vor dem Bildschirm seltener blinzelt. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Das liegt „weniger am Bildschirm selbst als daran, dass wir … seltener blinzeln“. [fr?] On cligne moins des yeux en se concentrant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Text 4: Was sagt der Sprecher über Brillen mit Blaulichtfilter? [fr?] Texte 4 : que dit l’animateur des lunettes à filtre de lumière bleue ?",
+          "explanation": "Sie „bringen nach aktuellem Wissensstand dagegen wenig“. Kinder werden nicht erwähnt. [fr?] Selon l’état actuel des connaissances, elles servent peu.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie nützen nach heutigem Wissen wenig.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie sind vor allem für Kinder sinnvoll.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man sollte sie öfter am Tag absetzen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Text 5: Frau Yilmaz ist morgen den ganzen Tag zu Hause. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Sie fährt „ab morgen früh für eine Woche“ weg; zu Hause ist sie nur heute Abend bis neun Uhr. [fr?] Elle part demain matin pour une semaine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Text 5: Wo kann Herr Wendt das Paket abholen, wenn er heute keine Zeit hat? [fr?] Texte 5 : où M. Wendt peut-il retirer le colis s’il n’a pas le temps aujourd’hui ?",
+          "explanation": "Sonst gibt sie das Paket „bei Familie Sommer im Erdgeschoss“ ab. [fr?] Chez la famille Sommer, au rez-de-chaussée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "in der Postfiliale um die Ecke",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "bei einer Familie im Haus",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "im Büro der Hausverwaltung",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-c1-hoeren-1-text1",
+          "questionId": "q1",
+          "caption": "Text 1: Nachricht einer Personalabteilung",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c1-hoeren-1-text1",
+          "questionId": "q2",
+          "caption": "Text 1: Nachricht einer Personalabteilung",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c1-hoeren-1-text2",
+          "questionId": "q3",
+          "caption": "Text 2: Verkehrsinformation",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c1-hoeren-1-text2",
+          "questionId": "q4",
+          "caption": "Text 2: Verkehrsinformation",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c1-hoeren-1-text3",
+          "questionId": "q5",
+          "caption": "Text 3: Durchsage im Theater",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c1-hoeren-1-text3",
+          "questionId": "q6",
+          "caption": "Text 3: Durchsage im Theater",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c1-hoeren-1-text4",
+          "questionId": "q7",
+          "caption": "Text 4: Gesundheitstipp im Radio",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c1-hoeren-1-text4",
+          "questionId": "q8",
+          "caption": "Text 4: Gesundheitstipp im Radio",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c1-hoeren-1-text5",
+          "questionId": "q9",
+          "caption": "Text 5: Nachricht einer Nachbarin",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "b2-c1-hoeren-1-text5",
+          "questionId": "q10",
+          "caption": "Text 5: Nachricht einer Nachbarin",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 1,
+        "maxPoints": 10
+      }
+    },
+    {
+      "id": "b2-c1-hoeren-2",
+      "kind": "exercise",
+      "title": "Teil 2 · Ein Interview: Streit unter Nachbarn",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Teil 2 · Ein Interview: Streit unter Nachbarn",
+        "description": "Sie hören ein Interview mit einer Mediatorin, die bei Konflikten zwischen Nachbarn vermittelt. Wählen Sie bei jeder Aufgabe die richtige Antwort. [fr?] Vous entendez un entretien avec une médiatrice qui intervient dans les conflits de voisinage. Choisissez la bonne réponse à chaque question.\nIn der Prüfung hören Sie den Text einmal. Lesen Sie jetzt die Aufgaben. [fr?] À l’examen, vous entendez le texte une seule fois. Lisez maintenant les questions.\nZeit: etwa 10 Minuten. [fr?] Temps : environ 10 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum ist Frau Roth Mediatorin geworden? [fr?] Pourquoi Mme Roth est-elle devenue médiatrice ?",
+          "explanation": "In der Kanzlei merkte sie: „Die Leute wollten gar nicht unbedingt recht bekommen, sie wollten gehört werden.“ Als Juristin hat sie zunächst durchaus gearbeitet. [fr?] Les gens voulaient surtout être écoutés ; elle a d’abord été juriste.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie wollte nach dem Studium auf keinen Fall als Juristin arbeiten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie merkte, dass viele Menschen vor allem gehört werden wollten.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie hatte selbst lange Streit mit ihren eigenen Nachbarn.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was sagt Frau Roth über die Ursachen der Konflikte? [fr?] Que dit Mme Roth des causes des conflits ?",
+          "explanation": "„Der eigentliche Anlass“ ist oft nicht das Problem: Die Leute grüßen sich seit Jahren nicht oder fühlten sich einmal ungerecht behandelt. Häufigster Grund ist Lärm, nicht Grillgeruch. [fr?] Derrière le prétexte se cache souvent un ancien différend ; la cause la plus fréquente reste le bruit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Hinter dem Anlass steckt oft ein älterer Konflikt.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Meist geht es um Geld für gemeinsame Reparaturen im Haus.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Der häufigste Grund sind Gerüche vom Grillen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Rolle hat die Mediatorin im Gespräch? [fr?] Quel rôle la médiatrice joue-t-elle dans l’entretien ?",
+          "explanation": "„Meine Aufgabe ist nicht, zu entscheiden, wer recht hat. Ich sorge nur dafür, dass beide einander wirklich zuhören. Die Lösung müssen sie selbst finden.“ [fr?] Elle veille à l’écoute mutuelle ; elle ne tranche pas et ne propose pas de solution.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie entscheidet am Ende, wer recht hat.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie schlägt beiden Seiten eine fertige Lösung vor.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie sorgt dafür, dass beide einander zuhören.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Warum halten sich die Nachbarn an die Vereinbarungen? [fr?] Pourquoi les voisins respectent-ils les accords ?",
+          "explanation": "„Weil die Leute die Regeln selbst aufgestellt haben, halten sie sich auch daran.“ [fr?] Ils ont fixé les règles eux-mêmes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil sie die Regeln selbst aufgestellt haben.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Weil sonst die Hausverwaltung die Wohnung kündigen kann.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil die Mediatorin regelmäßig kontrolliert.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was gilt, wenn ein Nachbar keine Mediation möchte? [fr?] Que se passe-t-il si un voisin ne veut pas de médiation ?",
+          "explanation": "„Mediation ist immer freiwillig. Ich kann niemanden zwingen.“ Die Hausverwaltung kann sie nur anregen und bezahlen. [fr?] La médiation est toujours volontaire ; la gérance peut seulement la suggérer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Hausverwaltung kann ihn dazu verpflichten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er muss dann die gesamten Kosten tragen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Mediation kann nicht stattfinden.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was rät Frau Roth den Hörerinnen und Hörern? [fr?] Que conseille Mme Roth aux auditeurs ?",
+          "explanation": "„Reden Sie miteinander, bevor der Ärger zu groß wird. Und zwar persönlich.“ Ein Zettel im Treppenhaus wirke „fast immer wie ein Angriff“. [fr?] Parler tôt et de vive voix ; un mot écrit passe pour une attaque.",
+          "options": [
+            {
+              "id": "a",
+              "label": "den Nachbarn höflich eine schriftliche Nachricht zu hinterlassen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Probleme früh und persönlich im Gespräch anzusprechen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "sich sofort an eine Schlichtungsstelle zu wenden",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-c1-hoeren-2-interview",
+          "caption": "Interview mit Dagmar Roth",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:zusammenleben"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 2,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "b2-c1-hoeren-3",
+      "kind": "exercise",
+      "title": "Teil 3 · Eine Diskussion: die Vier-Tage-Woche",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 3 · Eine Diskussion: die Vier-Tage-Woche",
+        "description": "Sie hören eine Radiodiskussion über die Vier-Tage-Woche. Die Moderatorin spricht mit dem Unternehmer Ralf Dornbusch und der Arbeitspsychologin Petra Lindholm. Wer sagt was? [fr?] Vous entendez un débat radiophonique sur la semaine de quatre jours. L’animatrice parle avec le chef d’entreprise Ralf Dornbusch et la psychologue du travail Petra Lindholm. Qui dit quoi ?\nIn der Prüfung hören Sie die Diskussion einmal. Lesen Sie jetzt die Aussagen 1 bis 6. [fr?] À l’examen, vous entendez le débat une seule fois. Lisez maintenant les affirmations 1 à 6.\nZeit: etwa 8 Minuten. [fr?] Temps : environ 8 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer sagt das? Die bisherigen Studien sind nicht unbedingt repräsentativ. [fr?] Qui dit cela ?",
+          "explanation": "Petra Lindholm: An den Versuchen nahmen Firmen teil, „die ohnehin von der Idee überzeugt waren“. [fr?] Les entreprises testées étaient déjà convaincues : les résultats ne valent pas forcément pour toutes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ralf Dornbusch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Petra Lindholm",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer sagt das? Die neue Arbeitszeit hat die Suche nach Personal erleichtert. [fr?] Qui dit cela ?",
+          "explanation": "Ralf Dornbusch: Früher „manchmal null Bewerbungen“, heute „zehn bis fünfzehn“ pro Stelle. [fr?] Depuis la semaine de quatre jours, il reçoit bien plus de candidatures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ralf Dornbusch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Petra Lindholm",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wer sagt das? Bei Betrieben mit Kundenkontakt ist das Modell schwer vorstellbar. [fr?] Qui dit cela ?",
+          "explanation": "Die Moderatorin: „Ich frage mich, wie das im Handwerk gehen soll. Ihre Kunden wollen doch auch freitags bedient werden.“ [fr?] L’animatrice doute que l’artisanat puisse fermer le vendredi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ralf Dornbusch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Petra Lindholm",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer sagt das? Ohne neue Arbeitsorganisation führt weniger Zeit zu mehr Belastung. [fr?] Qui dit cela ?",
+          "explanation": "Petra Lindholm: Wer dieselbe Arbeit in vier Tagen erledigen soll, „ist am Ende erschöpfter als vorher“. [fr?] Sans réorganisation, la même charge en quatre jours épuise davantage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ralf Dornbusch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Petra Lindholm",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer sagt das? Einige Beschäftigte haben sich für ein anderes Modell entschieden. [fr?] Qui dit cela ?",
+          "explanation": "Ralf Dornbusch: „Zwei Kollegen wollten lieber fünf kürzere Tage arbeiten“, und die Firma hat es ermöglicht. [fr?] Deux salariés ont préféré cinq journées plus courtes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ralf Dornbusch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Petra Lindholm",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wer sagt das? Manche halten weniger Arbeit für wirtschaftlich nicht tragbar. [fr?] Qui dit cela ?",
+          "explanation": "Die Moderatorin gibt die Kritik wieder: „Kritiker sagen, die Wirtschaft könne sich weniger Arbeit gar nicht leisten.“ [fr?] L’animatrice rapporte l’objection économique des critiques.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ralf Dornbusch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Petra Lindholm",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-c1-hoeren-3-diskussion",
+          "caption": "Radiodiskussion „Arbeit im Wandel“",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeitswelt"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 3,
+        "maxPoints": 6
+      }
+    },
+    {
+      "id": "b2-c1-hoeren-4",
+      "kind": "exercise",
+      "title": "Teil 4 · Ein Vortrag: Warum Falschmeldungen so schnell sind",
+      "estimatedMinutes": 12,
+      "lesson": {
+        "title": "Teil 4 · Ein Vortrag: Warum Falschmeldungen so schnell sind",
+        "description": "Sie hören einen Vortrag über die Verbreitung von Falschmeldungen im Internet. Wählen Sie bei jeder Aufgabe die richtige Antwort. [fr?] Vous entendez un exposé sur la diffusion des fausses nouvelles sur Internet. Choisissez la bonne réponse à chaque question.\nIn der Prüfung hören Sie den Vortrag einmal. Lesen Sie jetzt die Aufgaben 1 bis 8. [fr?] À l’examen, vous entendez l’exposé une seule fois. Lisez maintenant les questions 1 à 8.\nZeit: etwa 12 Minuten. [fr?] Temps : environ 12 minutes.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was zeigt das Beispiel mit dem Leitungswasser? [fr?] Que montre l’exemple de l’eau du robinet ?",
+          "explanation": "„Die Richtigstellung der Stadtwerke erreichte dagegen nur einen Bruchteil dieser Menschen.“ [fr?] Le démenti n’a touché qu’une petite partie du public.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Korrektur erreichte viel weniger Menschen als die Falschmeldung.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Stadtwerke reagierten erst nach mehreren Tagen auf die Meldung.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Supermärkte hatten die Falschmeldung selbst verbreitet.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Warum werden Falschmeldungen oft geteilt? [fr?] Pourquoi partage-t-on souvent les fausses nouvelles ?",
+          "explanation": "Sie sind „neuer und überraschender“ und lösen „starke Gefühle aus, vor allem Angst und Empörung“. [fr?] Elles surprennent et suscitent peur et indignation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil sie meist von bekannten Personen stammen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil sie kürzer sind als echte Nachrichten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil sie überraschen und Gefühle auslösen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Rolle spielen die Programme der Plattformen? [fr?] Quel rôle jouent les programmes des plateformes ?",
+          "explanation": "Die Programme zeigen „bevorzugt Inhalte, auf die viele Menschen reagieren“. Ob ein Beitrag stimmt, spielt keine Rolle. [fr?] Les contenus qui font réagir sont davantage montrés, vrais ou faux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie löschen aufgeregte Beiträge besonders schnell.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie zeigen Beiträge mit vielen Reaktionen häufiger.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie prüfen jeden Beitrag automatisch auf Fehler.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer verbreitet Falschmeldungen laut der Forschung vor allem? [fr?] Selon la recherche, qui diffuse surtout les fausses nouvelles ?",
+          "explanation": "Nicht vor allem Bots: „Den größten Teil der Arbeit erledigen ganz normale Menschen, die etwas teilen, ohne es vorher zu prüfen.“ [fr?] Ce sont surtout des gens ordinaires qui partagent sans vérifier.",
+          "options": [
+            {
+              "id": "a",
+              "label": "gewöhnliche Nutzer, die Inhalte ungeprüft teilen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "automatische Programme, die Beiträge erzeugen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Journalisten, die unter großem Zeitdruck stehen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was meint die Referentin mit dem Vergleich mit einer Impfung? [fr?] Que veut dire la conférencière en comparant cela à un vaccin ?",
+          "explanation": "„Man zeigt Menschen vorher, mit welchen Tricks Falschmeldungen arbeiten.“ Faktenprüfungen kommen laut Vortrag oft zu spät. [fr?] On montre les ruses à l’avance, comme on vaccine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man sollte Falschmeldungen gleich nach dem Erscheinen löschen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man erklärt Menschen im Voraus die typischen Tricks.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Man muss Faktenprüfungen schneller veröffentlichen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was ergab der Versuch mit dem Online-Spiel? [fr?] Qu’a montré l’essai avec le jeu en ligne ?",
+          "explanation": "Das Spiel machte die Teilnehmenden skeptischer, aber „der Effekt ließ nach einigen Wochen nach“. Er muss aufgefrischt werden. [fr?] L’effet s’estompe après quelques semaines.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Wirkung hielt viele Jahre lang an.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Teilnehmenden fanden das Spiel zu lang.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Wirkung ließ nach einiger Zeit nach.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Warum sollte man eine Falschmeldung nicht ständig wiederholen? [fr?] Pourquoi ne faut-il pas répéter sans cesse une fausse nouvelle ?",
+          "explanation": "„Je öfter wir eine Behauptung hören, desto vertrauter und damit glaubwürdiger erscheint sie uns.“ [fr?] Plus on entend une affirmation, plus elle paraît crédible.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil sie dadurch glaubwürdiger wirken kann.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Weil die Leser sonst das Interesse verlieren.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil Plattformen Wiederholungen sperren.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Was rät die Referentin zum Schluss? [fr?] Que conseille la conférencière pour finir ?",
+          "explanation": "„Warten Sie zehn Sekunden und fragen Sie sich: Wer hat das veröffentlicht? Und gibt es eine zweite Quelle?“ [fr?] Faire une pause de dix secondes et vérifier la source.",
+          "options": [
+            {
+              "id": "a",
+              "label": "gar keine Nachrichten mehr zu teilen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "vor dem Teilen kurz innezuhalten",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "empörende Beiträge sofort zu melden",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-c1-hoeren-4-vortrag",
+          "caption": "Vortrag von Corinna Wegner",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:medien"
+        ],
+        "difficulty": 2,
+        "section": "hoeren",
+        "teil": 4,
+        "maxPoints": 8
+      }
+    },
+    {
+      "id": "b2-c1-schreiben-1",
+      "kind": "mission",
+      "title": "Teil 1 · Ein Forumsbeitrag: Wahlrecht ab 16?",
+      "estimatedMinutes": 50,
+      "lesson": {
+        "title": "Teil 1 · Ein Forumsbeitrag: Wahlrecht ab 16?",
+        "description": "SITUATION\nSie schreiben einen Beitrag für das Diskussionsforum einer Online-Zeitung. Das Thema lautet: „Sollen Jugendliche schon ab 16 Jahren bei allen Wahlen ihre Stimme abgeben dürfen?“ [fr?] Vous écrivez une contribution pour le forum d’un journal en ligne sur le thème : « Les jeunes doivent-ils pouvoir voter à toutes les élections dès 16 ans ? »\n\nAUFGABE\nSchreiben Sie einen Forumsbeitrag (etwa 150 Wörter). Wählen Sie dafür mindestens drei der folgenden Punkte: [fr?] Écrivez une contribution (environ 150 mots) en traitant au moins trois des points suivants :\n• Ihre Meinung zum Wahlrecht ab 16, mit Begründung [fr?] votre avis sur le droit de vote à 16 ans, justifié\n• Wie sich junge Menschen heute politisch informieren [fr?] comment les jeunes s’informent aujourd’hui sur la politique\n• Die Situation in Ihrem Heimatland [fr?] la situation dans votre pays\n• Ein mögliches Gegenargument und Ihre Antwort darauf [fr?] une objection possible et votre réponse\nAchten Sie auf eine Einleitung, einen klaren Aufbau mit Absätzen und einen Schluss. [fr?] Soignez l’introduction, la structure en paragraphes et la conclusion.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie einen Forumsbeitrag zum Wahlrecht ab 16 (etwa 150 Wörter). Behandeln Sie mindestens drei der vier Punkte, begründen Sie Ihre Meinung und gehen Sie auf ein Gegenargument ein. [fr?] Écrivez une contribution de forum sur le vote à 16 ans (environ 150 mots) : au moins trois des quatre points, avis justifié et réponse à une objection.",
+          "maxChars": 2000,
+          "minWords": 130
+        },
+        "checklist": [
+          "Einleitung mit Bezug zum Thema [fr?] Introduction qui pose le sujet",
+          "Mindestens drei Punkte, jeweils ausgeführt [fr?] Au moins trois points développés",
+          "Ein Gegenargument und meine Antwort darauf [fr?] Une objection et ma réponse",
+          "Absätze und abwechslungsreiche Konnektoren [fr?] Paragraphes et connecteurs variés",
+          "Ein Schluss, der meine Position zusammenfasst [fr?] Une conclusion qui résume ma position"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabenerfüllung: mindestens drei Punkte, begründete Position, Gegenargument; Textsorte Forumsbeitrag [fr?] Tâche : trois points au moins, position justifiée, objection ; genre forum",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 1,
+        "maxPoints": 60
+      }
+    },
+    {
+      "id": "b2-c1-schreiben-2",
+      "kind": "mission",
+      "title": "Teil 2 · Eine Nachricht an die Vorgesetzte",
+      "estimatedMinutes": 25,
+      "lesson": {
+        "title": "Teil 2 · Eine Nachricht an die Vorgesetzte",
+        "description": "SITUATION\nIhre Vorgesetzte, Frau Weinert, hat Sie gebeten, nächste Woche von Dienstag bis Donnerstag eine Gruppe von Kunden aus dem Ausland zu betreuen. Genau in dieser Zeit besuchen Sie aber eine Weiterbildung, die schon seit Monaten genehmigt ist. [fr?] Votre supérieure, Mme Weinert, vous a demandé de vous occuper la semaine prochaine, du mardi au jeudi, d’un groupe de clients étrangers. Or vous suivez à ces dates une formation acceptée depuis des mois.\n\nAUFGABE\nSchreiben Sie Frau Weinert eine Nachricht (etwa 100 Wörter). Bedauern Sie höflich, dass Sie die Aufgabe nicht übernehmen können, erklären Sie die Situation und machen Sie einen Vorschlag, wie die Kunden trotzdem gut betreut werden. [fr?] Écrivez un message à Mme Weinert (environ 100 mots) : regrettez poliment de ne pas pouvoir accepter, expliquez la situation et proposez une solution pour que les clients soient bien accueillis.\nAchten Sie auf Anrede, Gruß und einen höflichen, sachlichen Ton. [fr?] Soignez la formule d’appel, la salutation et un ton poli et factuel.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [],
+      "mission": {
+        "oral": null,
+        "written": {
+          "prompt": "Schreiben Sie eine formelle Nachricht an Frau Weinert (etwa 100 Wörter): Bedauern, Erklärung der Situation, konkreter Vorschlag für die Betreuung der Kunden. [fr?] Écrivez un message formel à Mme Weinert (environ 100 mots) : regret, explication, proposition concrète pour accueillir les clients.",
+          "maxChars": 1400,
+          "minWords": 100
+        },
+        "checklist": [
+          "Formelle Anrede und Grußformel [fr?] Formules d’appel et de salutation formelles",
+          "Ich bedauere höflich und nenne den Grund. [fr?] Je m’excuse poliment et donne la raison.",
+          "Ein konkreter Vorschlag, zum Beispiel eine Kollegin [fr?] Une proposition concrète, par exemple une collègue",
+          "Höfliche Bitte im Konjunktiv II [fr?] Une demande polie au Konjunktiv II"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabenerfüllung: Bedauern, Erklärung, konkreter Vorschlag; formelles, höfliches Register [fr?] Tâche : regret, explication, proposition ; registre formel et poli",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+            "maxPoints": 5
+          }
+        ]
+      },
+      "competences": [
+        "expression-ecrite"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeitswelt"
+        ],
+        "difficulty": 2,
+        "section": "schreiben",
+        "teil": 2,
+        "maxPoints": 40
+      }
+    },
+    {
+      "id": "b2-c1-sprechen-1",
+      "kind": "mission",
+      "title": "Teil 1 · Einen Vortrag halten",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Teil 1 · Einen Vortrag halten",
+        "description": "Wählen Sie ein Thema, A oder B, und halten Sie einen kurzen Vortrag (etwa vier Minuten). Beantworten Sie danach die Fragen zu Ihrem Thema. [fr?] Choisissez un sujet, A ou B, et faites un court exposé (environ quatre minutes). Répondez ensuite aux questions sur votre sujet.\n\nTHEMA A · Nach der Ausbildung ein Jahr im Ausland arbeiten?\nTHEMA B · Wohnen in der Stadt oder auf dem Land?\n\nIHR VORTRAG\n1. Stellen Sie das Thema vor und nennen Sie Ihre Gliederung. [fr?] Présentez le sujet et annoncez votre plan.\n2. Beschreiben Sie mehrere Möglichkeiten oder Lebensmodelle. [fr?] Décrivez plusieurs possibilités ou modes de vie.\n3. Wägen Sie Vor- und Nachteile ab und geben Sie Beispiele. [fr?] Pesez les avantages et les inconvénients, avec des exemples.\n4. Sagen Sie Ihre Meinung und begründen Sie sie. [fr?] Donnez votre avis et justifiez-le.\n5. Fassen Sie zusammen und beenden Sie den Vortrag. [fr?] Résumez et concluez votre exposé.",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-c1-sprechen-1-auftrag",
+          "caption": "Die Prüferin erklärt die Aufgabe",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-c1-sprechen-1-fragen-a",
+          "caption": "Fragen zu Thema A",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "b2-c1-sprechen-1-fragen-b",
+          "caption": "Fragen zu Thema B",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Halten Sie Ihren Vortrag zu Thema A oder B (etwa vier Minuten) und beantworten Sie anschließend die beiden Fragen zu Ihrem Thema. [fr?] Faites votre exposé sur le sujet A ou B (environ quatre minutes), puis répondez aux deux questions sur votre sujet.",
+          "maxSeconds": 300
+        },
+        "written": null,
+        "checklist": [
+          "Einleitung mit Gliederung [fr?] Introduction avec plan annoncé",
+          "Mehrere Möglichkeiten beschrieben [fr?] Plusieurs possibilités décrites",
+          "Vor- und Nachteile mit Beispielen [fr?] Avantages et inconvénients illustrés",
+          "Begründete Meinung und Schluss [fr?] Avis justifié et conclusion",
+          "Beide Fragen ausführlich beantwortet [fr?] Réponses développées aux deux questions"
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabenerfüllung: gegliederter Vortrag mit allen fünf Punkten, begründete Meinung, Antworten auf beide Fragen [fr?] Tâche : exposé structuré, avis justifié, réponses aux questions",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeitswelt",
+          "thema:wohnen"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 1,
+        "maxPoints": 50
+      }
+    },
+    {
+      "id": "b2-c1-sprechen-2",
+      "kind": "mission",
+      "title": "Teil 2 · Über ein Thema diskutieren",
+      "estimatedMinutes": 7,
+      "lesson": {
+        "title": "Teil 2 · Über ein Thema diskutieren",
+        "description": "Sie diskutieren mit Daniel über die Frage: „Sollten Bewerbungen grundsätzlich ohne Foto, Namen und Alter verschickt werden?“ Hören Sie Daniels Beiträge und antworten Sie jeweils. [fr?] Vous débattez avec Daniel de la question : « Les candidatures devraient-elles être envoyées sans photo, sans nom et sans âge ? » Écoutez chaque intervention de Daniel et répondez-y.\n\nANREGUNGEN\n• Chancengleichheit bei der Auswahl [fr?] égalité des chances lors de la sélection\n• Aufwand für die Unternehmen [fr?] charge de travail pour les entreprises\n• Was passiert beim Vorstellungsgespräch? [fr?] que se passe-t-il à l’entretien ?\n• Erfahrungen in Ihrem Heimatland [fr?] expériences dans votre pays",
+        "transcript": null
+      },
+      "questions": [],
+      "placements": [
+        {
+          "media": "b2-c1-sprechen-2-daniel",
+          "caption": "Daniel diskutiert mit Ihnen",
+          "usage": "audio",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "mission": {
+        "oral": {
+          "prompt": "Diskutieren Sie mit Daniel (etwa drei Minuten): Reagieren Sie auf seine Argumente, vertreten Sie Ihre Position mit Begründungen und Beispielen und versuchen Sie am Ende, einen Kompromiss zu finden. [fr?] Débattez avec Daniel (environ trois minutes) : réagissez à ses arguments, défendez votre position avec raisons et exemples, puis cherchez un compromis.",
+          "maxSeconds": 240
+        },
+        "written": null,
+        "checklist": [
+          "Ich reagiere auf jedes Argument von Daniel. [fr?] Je réagis à chaque argument de Daniel.",
+          "Meine Position hat Gründe und ein Beispiel. [fr?] Ma position a des raisons et un exemple.",
+          "Ich widerspreche höflich und differenziert. [fr?] Je contredis poliment et avec nuance.",
+          "Am Ende schlage ich einen Kompromiss vor. [fr?] À la fin, je propose un compromis."
+        ],
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabenerfüllung: Reaktion auf alle Argumente, begründete Position mit Beispiel, Kompromissvorschlag [fr?] Tâche : réactions, position argumentée, compromis",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+            "maxPoints": 4
+          }
+        ]
+      },
+      "competences": [
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeitswelt",
+          "thema:gesellschaft"
+        ],
+        "difficulty": 2,
+        "section": "sprechen",
+        "teil": 2,
+        "maxPoints": 50
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "b2-c1-hoeren-1-text1",
+      "kind": "audio",
+      "title": "Text 1 · Nachricht einer Personalabteilung",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Guten Tag, Herr Okafor, hier spricht Simone Brandt aus der Personalabteilung. Vielen Dank noch einmal für das angenehme Gespräch letzte Woche. Wir würden Sie gern zu einem zweiten Gespräch einladen, diesmal zusammen mit dem Abteilungsleiter.",
+          "name": "Simone Brandt"
+        },
+        {
+          "voice": "frau",
+          "text": "Wir dachten an Dienstag um vierzehn Uhr. Bringen Sie bitte Ihre Zeugnisse im Original mit. Eine Präsentation müssen Sie diesmal nicht vorbereiten. Die Fahrtkosten erstatten wir Ihnen, die Belege können Sie uns auch später schicken.",
+          "name": "Simone Brandt"
+        },
+        {
+          "voice": "frau",
+          "text": "Falls der Termin nicht passt, schreiben Sie mir bitte bis Freitag eine kurze E-Mail. Auf Wiederhören!",
+          "name": "Simone Brandt"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c1-hoeren-1-text2",
+      "kind": "audio",
+      "title": "Text 2 · Verkehrsinformation",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Eine Information der Verkehrsbetriebe: Ab Montag wird die Straßenbahnlinie vier wegen Gleisarbeiten für drei Wochen zwischen Hauptbahnhof und Messe durch Busse ersetzt. Die Busse fahren alle zehn Minuten, die Fahrt dauert etwa eine Viertelstunde länger.",
+          "name": "Radio"
+        },
+        {
+          "voice": "mann",
+          "text": "Da die Ersatzbusse leider nicht barrierefrei sind, wird Fahrgästen mit Kinderwagen oder Rollstuhl empfohlen, in dieser Zeit die Linie sieben zu nutzen. Wir bitten um Verständnis.",
+          "name": "Radio"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c1-hoeren-1-text3",
+      "kind": "audio",
+      "title": "Text 3 · Durchsage im Theater",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Sehr geehrte Damen und Herren, wegen einer Störung der Bühnentechnik beginnt die heutige Vorstellung etwa zwanzig Minuten später. Um die verlorene Zeit auszugleichen, entfällt die Pause.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "frau2",
+          "text": "Wer nicht warten möchte, kann seine Karte an der Abendkasse gegen einen Gutschein umtauschen. Eine Rückerstattung des Eintrittspreises ist leider nicht möglich. Wir bitten um Ihr Verständnis.",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c1-hoeren-1-text4",
+      "kind": "audio",
+      "title": "Text 4 · Gesundheitstipp",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Und hier unser Gesundheitstipp: Wer täglich viele Stunden am Bildschirm arbeitet, klagt oft über trockene, müde Augen. Das liegt weniger am Bildschirm selbst als daran, dass wir beim konzentrierten Lesen seltener blinzeln.",
+          "name": "Radio"
+        },
+        {
+          "voice": "mann3",
+          "text": "Fachleute empfehlen deshalb, etwa alle zwanzig Minuten kurz in die Ferne zu schauen. Auch genug trinken und regelmäßig lüften hilft. Brillen mit Blaulichtfilter bringen nach aktuellem Wissensstand dagegen wenig.",
+          "name": "Radio"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c1-hoeren-1-text5",
+      "kind": "audio",
+      "title": "Text 5 · Nachricht einer Nachbarin",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Hallo, Herr Wendt, hier ist Ayla Yilmaz aus dem dritten Stock. Der Paketdienst hat heute Mittag ein Paket für Sie bei mir abgegeben. Ich fahre allerdings ab morgen früh für eine Woche weg.",
+          "name": "Ayla Yilmaz"
+        },
+        {
+          "voice": "frau3",
+          "text": "Heute Abend bin ich bis neun Uhr zu Hause, da können Sie gern klingeln. Sonst gebe ich das Paket bei Familie Sommer im Erdgeschoss ab, ich habe schon mit ihnen gesprochen. Schönen Abend noch!",
+          "name": "Ayla Yilmaz"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c1-hoeren-2-interview",
+      "kind": "audio",
+      "title": "Interview mit einer Mediatorin",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "In unserer Reihe „Berufe, die verbinden“ begrüße ich heute Dagmar Roth. Sie ist Mediatorin und hilft seit zwölf Jahren Nachbarn, die sich zerstritten haben. Frau Roth, wie kommt man zu so einem Beruf?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Bei mir war es eher ein Umweg. Ich habe Jura studiert und einige Jahre in einer Kanzlei gearbeitet. Dort habe ich gemerkt, dass viele Prozesse eigentlich überflüssig waren. Die Leute wollten gar nicht unbedingt recht bekommen, sie wollten gehört werden. Also habe ich eine Ausbildung zur Mediatorin gemacht.",
+          "name": "Dagmar Roth"
+        },
+        {
+          "voice": "mann",
+          "text": "Worüber streiten Nachbarn denn am häufigsten?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Ganz klar: über Lärm. Danach kommen Gerüche, etwa vom Grillen auf dem Balkon, und Streit um gemeinsam genutzte Flächen wie den Hof oder den Fahrradkeller. Interessant ist, dass der eigentliche Anlass oft gar nicht das Problem ist. Wenn ich nachfrage, stellt sich häufig heraus, dass sich die Leute seit Jahren nicht grüßen oder sich einmal ungerecht behandelt gefühlt haben.",
+          "name": "Dagmar Roth"
+        },
+        {
+          "voice": "mann",
+          "text": "Wie läuft eine Mediation ab?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Zuerst spreche ich mit jeder Seite einzeln. Dann treffen wir uns zu dritt an einem neutralen Ort, nie in einer der beiden Wohnungen. Jeder darf ausreden, ohne unterbrochen zu werden. Meine Aufgabe ist nicht, zu entscheiden, wer recht hat. Ich sorge nur dafür, dass beide einander wirklich zuhören. Die Lösung müssen sie selbst finden.",
+          "name": "Dagmar Roth"
+        },
+        {
+          "voice": "mann",
+          "text": "Und das funktioniert?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Erstaunlich oft. In etwa zwei Dritteln der Fälle unterschreiben beide am Ende eine schriftliche Vereinbarung, zum Beispiel: Musik nur bis zweiundzwanzig Uhr, dafür darf am Samstagnachmittag gefeiert werden. Das klingt banal. Aber weil die Leute die Regeln selbst aufgestellt haben, halten sie sich auch daran.",
+          "name": "Dagmar Roth"
+        },
+        {
+          "voice": "mann",
+          "text": "Was passiert, wenn eine Seite nicht mitmachen will?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Dann kann ich nichts tun. Mediation ist immer freiwillig, ich kann niemanden zwingen, sich an einen Tisch zu setzen. Manchmal hilft es aber, wenn die Hausverwaltung die Mediation anregt und die Kosten übernimmt.",
+          "name": "Dagmar Roth"
+        },
+        {
+          "voice": "mann",
+          "text": "Apropos Kosten: Wer bezahlt Sie eigentlich?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Das ist unterschiedlich. In vielen Städten gibt es kostenlose Angebote, oft mit ehrenamtlichen Schlichtern. Wenn ich privat beauftragt werde, teilen sich die Parteien in der Regel das Honorar. Das hat auch einen psychologischen Effekt: Wer etwas bezahlt, nimmt die Sache ernster.",
+          "name": "Dagmar Roth"
+        },
+        {
+          "voice": "mann",
+          "text": "Haben Sie zum Schluss einen Tipp für unsere Hörerinnen und Hörer?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Reden Sie miteinander, bevor der Ärger zu groß wird. Und zwar persönlich, nicht mit einem Zettel im Treppenhaus. Ein Zettel wirkt fast immer wie ein Angriff, auch wenn er freundlich gemeint ist.",
+          "name": "Dagmar Roth"
+        },
+        {
+          "voice": "mann",
+          "text": "Frau Roth, vielen Dank für das Gespräch.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c1-hoeren-3-diskussion",
+      "kind": "audio",
+      "title": "Radiodiskussion · Die Vier-Tage-Woche",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Willkommen zu „Arbeit im Wandel“. Immer mehr Unternehmen testen die Vier-Tage-Woche, oft bei vollem Lohn. Ist das die Zukunft oder ein teurer Trend? Bei mir sind Ralf Dornbusch, der eine Firma für Gebäudetechnik mit achtzig Beschäftigten leitet, und die Arbeitspsychologin Petra Lindholm.",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau",
+          "text": "Herr Dornbusch, Sie haben die Vier-Tage-Woche vor einem Jahr eingeführt. Warum?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ganz ehrlich: aus Not. Wir haben kaum noch Fachkräfte gefunden. Auf manche Stellenanzeigen kam keine einzige Bewerbung. Seit wir die Vier-Tage-Woche anbieten, bekommen wir für jede Stelle zehn bis fünfzehn Bewerbungen. Allein das hat sich schon gelohnt.",
+          "name": "Ralf Dornbusch"
+        },
+        {
+          "voice": "frau",
+          "text": "Frau Lindholm, was sagt die Forschung?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Die bisherigen Ergebnisse sind ermutigend. Die Beschäftigten sind weniger gestresst, und es gibt weniger Krankheitstage. Man muss aber vorsichtig sein: An den meisten Versuchen haben Firmen teilgenommen, die ohnehin von der Idee überzeugt waren. Ob das Modell überall funktioniert, wissen wir noch nicht.",
+          "name": "Petra Lindholm"
+        },
+        {
+          "voice": "frau",
+          "text": "Ich frage mich, wie das im Handwerk gehen soll. Ihre Kunden wollen doch auch freitags bedient werden.",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Natürlich. Deshalb hat bei uns nicht jeder freitags frei, die Teams wechseln sich ab. Das war am Anfang ein riesiger Planungsaufwand, und ein paar Kunden haben sich auch beschwert. Inzwischen läuft es.",
+          "name": "Ralf Dornbusch"
+        },
+        {
+          "voice": "frau2",
+          "text": "Das ist ein wichtiger Punkt. Eine Vier-Tage-Woche funktioniert nur, wenn man die Arbeit neu organisiert. Wer einfach dieselbe Arbeit in vier statt in fünf Tagen erledigen soll, ist am Ende erschöpfter als vorher. Unnötige Besprechungen streichen, klare Prioritäten setzen: Das ist entscheidend.",
+          "name": "Petra Lindholm"
+        },
+        {
+          "voice": "frau",
+          "text": "Kritiker sagen, die Wirtschaft könne sich weniger Arbeit gar nicht leisten, gerade jetzt, wo überall Fachkräfte fehlen.",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das Argument kenne ich. Aber bei uns ist die Produktivität nicht gesunken. Die Leute sind konzentrierter, weil sie wissen, dass der Freitag frei ist. Ich will aber nicht verschweigen, dass es nicht für jeden passt. Zwei Kollegen wollten lieber fünf kürzere Tage arbeiten, und das haben wir ihnen auch ermöglicht.",
+          "name": "Ralf Dornbusch"
+        },
+        {
+          "voice": "frau2",
+          "text": "Flexibilität ist ohnehin der Schlüssel. Eltern kleiner Kinder brauchen zum Beispiel oft eher kürzere Tage als einen freien Tag. Ein starres Modell für alle wäre falsch, egal ob mit vier oder mit fünf Tagen.",
+          "name": "Petra Lindholm"
+        },
+        {
+          "voice": "frau",
+          "text": "Sollte der Staat die Vier-Tage-Woche gesetzlich vorschreiben?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Nein. Das sollten Arbeitgeber und Beschäftigte gemeinsam aushandeln, Branche für Branche.",
+          "name": "Petra Lindholm"
+        },
+        {
+          "voice": "mann2",
+          "text": "Auf keinen Fall. Ein Gesetz würde kleine Betriebe überfordern. Wer es ausprobieren will, sollte es tun, aber freiwillig.",
+          "name": "Ralf Dornbusch"
+        },
+        {
+          "voice": "frau",
+          "text": "Dann bleibt mir nur zu sagen: Wir bleiben gespannt. Vielen Dank Ihnen beiden.",
+          "name": "Moderatorin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c1-hoeren-4-vortrag",
+      "kind": "audio",
+      "title": "Vortrag · Warum Falschmeldungen so schnell sind",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Guten Abend, meine Damen und Herren, und herzlich willkommen zu unserer Vortragsreihe „Wissen für alle“. Mein Name ist Corinna Wegner. Mein Thema heute ist eine Frage, die viele von Ihnen sicher schon beschäftigt hat: Warum verbreiten sich Falschmeldungen im Internet so schnell, oft schneller als die Wahrheit?",
+          "name": "Corinna Wegner"
+        },
+        {
+          "voice": "frau",
+          "text": "Lassen Sie mich mit einem Beispiel beginnen. Vor einigen Jahren kursierte in einer Großstadt die Meldung, das Leitungswasser sei verseucht. Innerhalb von zwei Stunden wurde sie zehntausendfach geteilt, und in manchen Supermärkten waren die Wasserflaschen ausverkauft. Die Richtigstellung der Stadtwerke erreichte dagegen nur einen Bruchteil dieser Menschen.",
+          "name": "Corinna Wegner"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau",
+          "text": "Woran liegt das? Erstens: Falschmeldungen sind meist neuer und überraschender als echte Nachrichten, und was uns überrascht, wollen wir mit anderen teilen. Zweitens lösen sie starke Gefühle aus, vor allem Angst und Empörung. Beiträge, die wütend machen, werden besonders häufig weitergeleitet.",
+          "name": "Corinna Wegner"
+        },
+        {
+          "voice": "frau",
+          "text": "Drittens spielt die Technik eine Rolle. Die Programme der Plattformen zeigen uns bevorzugt Inhalte, auf die viele Menschen reagieren. Das bedeutet: Je aufgeregter ein Beitrag ist, desto mehr Menschen sehen ihn. Ob er stimmt, spielt dabei keine Rolle.",
+          "name": "Corinna Wegner"
+        },
+        {
+          "voice": "frau",
+          "text": "Häufig wird angenommen, dass vor allem automatische Programme, sogenannte Bots, für die Verbreitung verantwortlich sind. Die Forschung zeigt aber ein anderes Bild: Den größten Teil der Arbeit erledigen ganz normale Menschen, die etwas teilen, ohne es vorher zu prüfen. Oft sogar in guter Absicht, weil sie Freunde und Familie warnen wollen.",
+          "name": "Corinna Wegner"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau",
+          "text": "Was kann man also tun? Faktenprüfungen sind wichtig, kommen aber oft zu spät. Vielversprechender ist ein Ansatz, den man mit einer Impfung vergleichen kann. Man zeigt Menschen vorher, mit welchen Tricks Falschmeldungen arbeiten: dramatische Überschriften, angebliche Experten, aus dem Zusammenhang gerissene Bilder. Wer diese Tricks kennt, fällt seltener darauf herein.",
+          "name": "Corinna Wegner"
+        },
+        {
+          "voice": "frau",
+          "text": "In Versuchen reichte schon ein kurzes Online-Spiel von etwa fünfzehn Minuten, um die Teilnehmenden deutlich skeptischer zu machen. Allerdings ließ der Effekt nach einigen Wochen nach. Er muss also regelmäßig aufgefrischt werden, ganz ähnlich wie eine Impfung.",
+          "name": "Corinna Wegner"
+        },
+        {
+          "voice": "frau",
+          "text": "Und noch etwas: Wer eine Falschmeldung richtigstellen will, sollte sie nicht ständig wiederholen. Denn je öfter wir eine Behauptung hören, desto vertrauter und damit glaubwürdiger erscheint sie uns, selbst wenn wir gleichzeitig hören, dass sie falsch ist. Besser ist es, mit den richtigen Fakten zu beginnen.",
+          "name": "Corinna Wegner"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau",
+          "text": "Zum Schluss ein ganz praktischer Rat: Bevor Sie das nächste Mal etwas teilen, das Sie empört, warten Sie zehn Sekunden und fragen Sie sich: Wer hat das veröffentlicht? Und gibt es eine zweite Quelle? Diese kleine Pause ist vermutlich das wirksamste Mittel gegen Falschmeldungen, und sie kostet nichts. Vielen Dank.",
+          "name": "Corinna Wegner"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c1-sprechen-1-auftrag",
+      "kind": "audio",
+      "title": "Einen Vortrag halten · Aufgabe",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Bitte halten Sie jetzt Ihren Vortrag zu dem Thema, das Sie gewählt haben. Sie haben etwa vier Minuten Zeit. Danach stelle ich Ihnen noch zwei Fragen.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c1-sprechen-1-fragen-a",
+      "kind": "audio",
+      "title": "Fragen zu Thema A · Ein Jahr im Ausland",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Vielen Dank für Ihren Vortrag. Meine erste Frage: Glauben Sie, dass Arbeitgeber Erfahrungen im Ausland wirklich so hoch schätzen, wie oft behauptet wird?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und meine zweite Frage: Was sollte man vorher unbedingt klären, bevor man ins Ausland geht?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c1-sprechen-1-fragen-b",
+      "kind": "audio",
+      "title": "Fragen zu Thema B · Stadt oder Land",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Vielen Dank für Ihren Vortrag. Meine erste Frage: Hat sich durch die Arbeit von zu Hause etwas an der Entscheidung zwischen Stadt und Land verändert?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und meine zweite Frage: Wo möchten Sie selbst in zwanzig Jahren leben, und warum?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-c1-sprechen-2-daniel",
+      "kind": "audio",
+      "title": "Diskussion mit Daniel · Bewerbungen ohne Foto",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Diskutieren Sie jetzt mit Daniel über anonyme Bewerbungen. Daniel beginnt.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann3",
+          "text": "Also, ich bin ehrlich gesagt für anonyme Bewerbungen. Es gibt Untersuchungen, nach denen Menschen mit ausländisch klingendem Namen seltener zu Vorstellungsgesprächen eingeladen werden, bei gleicher Qualifikation. Das finde ich ungerecht. Wie siehst du das?",
+          "name": "Daniel"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "mann3",
+          "text": "Ein Kollege von mir arbeitet in einer Personalabteilung. Er sagt, das sei viel zu aufwendig, weil man alle Unterlagen erst schwärzen müsse. Das verstehe ich, aber mit digitalen Formularen geht das doch eigentlich ganz einfach, oder?",
+          "name": "Daniel"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "mann3",
+          "text": "Andererseits: Spätestens beim Vorstellungsgespräch sieht man sich ja doch. Dann kommen die Vorurteile vielleicht einfach eine Runde später. Was meinst du, bringt das überhaupt etwas?",
+          "name": "Daniel"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "mann3",
+          "text": "Wie ist das eigentlich in deinem Heimatland? Schickt man da ein Foto mit?",
+          "name": "Daniel"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "mann3",
+          "text": "Gut, wir sehen das also nicht ganz gleich. Gibt es vielleicht einen Mittelweg, mit dem wir beide leben könnten?",
+          "name": "Daniel"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ]
+}

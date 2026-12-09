@@ -273,7 +273,7 @@ function verify(dest, registryFile) {
     } else {
       const buffer = readFileSync(file);
       if (digest('sha1', buffer) !== entry.sha1 || digest('sha256', buffer) !== entry.sha256) problems.push('empreinte différente');
-      if (!sniff(buffer)) problems.push('type refusé');
+      if (!sniff(buffer) && !(entry.type === 'text' && isUtf8Text(buffer))) problems.push('type refusé');
     }
     if (problems.length) {
       errors++;
@@ -304,4 +304,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.error(error.message);
     process.exitCode = 1;
   });
+}
+
+/** Texte libre (Wikinews) : UTF-8 valide, sans octet nul. */
+function isUtf8Text(buffer) {
+  if (buffer.includes(0)) return false;
+  try { new TextDecoder('utf-8', { fatal: true }).decode(buffer); return true; } catch { return false; }
 }

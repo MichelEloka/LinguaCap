@@ -1,0 +1,5209 @@
+{
+  "id": "a1-x-voc",
+  "title": "Wortschatz · Vocabulaire",
+  "objective": "Mémoriser et reconnaître le vocabulaire du cours A1 (salutations, nombres, cours, journée, travail, santé, repas, loisirs, famille, logement, ville et transports), avec l’article et le pluriel des noms.",
+  "prerequisites": [],
+  "audioProfile": "a1-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/a1/voc.mjs",
+  "practice": {
+    "skill": "vocabulaire"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "a1-x-voc-01",
+      "kind": "exercise",
+      "title": "Saluer et prendre congé",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Saluer et prendre congé",
+        "description": "Choisissez la formule qui convient au moment de la journée et à la personne.\n\nÀ RETENIR\n• Le matin, la journée, le soir, la nuit : la formule change.\n• Entre amis, on est plus familier qu’avec une personne qu’on vouvoie.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Regardez l’image : quelle salutation convient ?",
+          "explanation": "Le soleil se lève : c’est le matin. On dit « Guten Morgen! » jusqu’à 10 heures environ. « Guten Abend! » s’emploie le soir et « Gute Nacht! » seulement avant d’aller dormir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Gute Nacht!",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Guten Abend!",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Guten Morgen!",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Regardez l’image : vous allez dormir. Que dites-vous à votre famille ?",
+          "explanation": "Avant d’aller dormir, on dit « Gute Nacht! » (bonne nuit). Nacht est féminin : on dit « Gute Nacht », sans -n, mais « Guten Morgen », « Guten Tag », « Guten Abend ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Gute Nacht!",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Guten Morgen!",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Hallo!",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "match",
+          "prompt": "Associez chaque formule à sa traduction.",
+          "explanation": "Freut mich! se dit quand on fait connaissance ; Wie geht’s? est familier ; Bis bald! annonce qu’on se reverra bientôt ; Das tut mir leid! exprime un regret.",
+          "pairs": [
+            {
+              "left": "Freut mich!",
+              "right": "Enchanté(e) !"
+            },
+            {
+              "left": "Wie geht’s?",
+              "right": "Comment ça va ?"
+            },
+            {
+              "left": "Bis bald!",
+              "right": "À bientôt !"
+            },
+            {
+              "left": "Das tut mir leid!",
+              "right": "Je suis désolé(e) !"
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Il est 17 heures, le cours est fini. Vous partez et vous saluez poliment votre professeure.",
+          "explanation": "Pour prendre congé poliment, on dit « Auf Wiedersehen! ». « Freut mich! » se dit quand on fait connaissance, et « Guten Morgen! » ne convient pas à 17 heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Freut mich, Frau Klein!",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Auf Wiedersehen, Frau Klein!",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Guten Morgen, Frau Klein!",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "fill",
+          "prompt": "Complétez avec : Morgen, Abend, Nacht.",
+          "text": "Um 7 Uhr: Guten [[1]]! Um 20 Uhr: Guten [[2]]! Um 23 Uhr, im Bett: Gute [[3]]!",
+          "explanation": "Morgen (le matin), Abend (le soir), Nacht (la nuit). Ce sont des noms : ils prennent une majuscule. Gute Nacht, sans -n, car die Nacht est féminin.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Morgen"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Abend"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Nacht"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Écoutez le mot. Que signifie-t-il ?",
+          "explanation": "On entend « Tschüs! » : au revoir, entre amis ou en famille. Avec une personne qu’on vouvoie, on dit plutôt « Auf Wiedersehen! ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bonne nuit !",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Enchanté !",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Au revoir !",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Vous voulez demander à un ami comment il va.",
+          "explanation": "« Wie geht’s? » : comment ça va ? (familier). « Wie heißt du? » demande le prénom, « Wo wohnst du? » le lieu où l’on habite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wie geht’s?",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Wie heißt du?",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wo wohnst du?",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Votre amie vous demande : « Wie geht’s? » Que répondez-vous ?",
+          "explanation": "À « Wie geht’s? », on répond par exemple « Gut, danke! » (bien, merci). « Ich heiße Mia. » répond à « Wie heißt du? » et « Aus Lyon. » à « Woher kommst du? ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ich heiße Mia.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Gut, danke!",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Aus Lyon.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Regardez l’image. Paul vous présente Lena. Que dites-vous ?",
+          "explanation": "Quand on vous présente quelqu’un, vous dites « Freut mich! » (enchanté(e)). « Das tut mir leid! » exprime un regret ; « Gute Nacht! » se dit avant d’aller dormir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Freut mich!",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Gute Nacht!",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Das tut mir leid!",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Regardez l’image. Il est midi, vous entrez dans une boulangerie. Que dites-vous ?",
+          "explanation": "Dans la journée, dans un magasin, on dit « Guten Tag! ». « Guten Abend! » se dit le soir et « Gute Nacht! » avant d’aller dormir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Guten Abend!",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Gute Nacht!",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Guten Tag!",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-voc-01-morgen",
+          "questionId": "q1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-01-nacht",
+          "questionId": "q2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-01-tschuess",
+          "questionId": "q6",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-01-vorstellen",
+          "questionId": "q9",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-01-tag",
+          "questionId": "q10",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture",
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:hallo"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-voc-02",
+      "kind": "exercise",
+      "title": "Nom, origine et langues",
+      "estimatedMinutes": 8,
+      "lesson": {
+        "title": "Nom, origine et langues",
+        "description": "Trouvez les mots pour dire votre nom, votre origine et vos langues, et pour faire répéter ou épeler.\n\nÀ RETENIR\n• Le pluriel des noms s’apprend avec le nom : das Land, die Länder.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Associez chaque mot à sa traduction.",
+          "explanation": "Pluriels : die Vornamen, die Nachnamen, die Buchstaben, die Länder, die Dörfer. Un nom s’apprend toujours avec son article.",
+          "pairs": [
+            {
+              "left": "der Vorname",
+              "right": "le prénom"
+            },
+            {
+              "left": "der Nachname",
+              "right": "le nom de famille"
+            },
+            {
+              "left": "der Buchstabe",
+              "right": "la lettre"
+            },
+            {
+              "left": "das Land",
+              "right": "le pays"
+            },
+            {
+              "left": "das Dorf",
+              "right": "le village"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Vous n’avez pas compris. Vous demandez poliment de répéter.",
+          "explanation": "« Wie bitte? » (pardon ?) fait répéter poliment. « Wie heißt du? » demande le prénom et « Wo ist das? » demande un lieu.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wie bitte?",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Wie heißt du?",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wo ist das?",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "On vous dit : « Können Sie das bitte buchstabieren? » Que vous demande-t-on ?",
+          "explanation": "buchstabieren veut dire épeler, lettre par lettre (der Buchstabe : la lettre). On répond par exemple : « K, A, R, I, M. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "d’épeler le mot",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "de parler plus fort",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "d’écrire une phrase",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Complétez avec « lentement » (1) et « encore une fois » (2).",
+          "text": "Sprechen Sie bitte [[1]]. Und sagen Sie das bitte [[2]].",
+          "explanation": "langsam : lentement. noch einmal : encore une fois (à l’oral aussi « nochmal »). Deux formules utiles quand on apprend une langue.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "langsam"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "noch einmal",
+                "nochmal",
+                "noch mal"
+              ],
+              "size": 12,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Regardez l’image. La professeure demande ensuite : « Und woher kommen Sie? » Que répond Karim ?",
+          "explanation": "« Woher? » (d’où ?) demande l’origine : on répond « Aus … » (aus Marokko, aus Frankreich). « Ich wohne in Köln. » répond à « Wo wohnen Sie? ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ich wohne in Köln.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Aus Marokko.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ich heiße Karim.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Quel mot désigne le lieu où l’on habite ?",
+          "explanation": "der Wohnort (pluriel : die Wohnorte), le lieu de résidence, vient de wohnen (habiter). die Herkunft est l’origine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Herkunft",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "der Nachname",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "der Wohnort",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Écoutez le mot. Que signifie-t-il ?",
+          "explanation": "On entend « die Sprache » : la langue (pluriel : die Sprachen). Welche Sprachen sprichst du? Quelles langues parles-tu ? La ville se dit die Stadt, le pays das Land.",
+          "options": [
+            {
+              "id": "a",
+              "label": "la ville",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "le pays",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "la langue",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec : Deutsch, Französisch.",
+          "text": "Paul kommt aus Frankreich. Er spricht [[1]]. Jetzt lernt er [[2]] in einem Kurs in Wien.",
+          "explanation": "Paul vient de France : il parle français (Französisch). À Vienne, il apprend l’allemand (Deutsch). Les noms de langues prennent une majuscule.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Französisch"
+              ],
+              "size": 12,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Deutsch"
+              ],
+              "size": 8,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Quelle question pose-t-on pour connaître l’origine de quelqu’un ?",
+          "explanation": "« Woher kommst du? » : d’où viens-tu ? « Wo wohnst du? » demande le lieu où l’on habite, « Welche Sprachen sprichst du? » les langues parlées.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wo wohnst du?",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Woher kommst du?",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Welche Sprachen sprichst du?",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Quel est le pluriel de « das Land » ?",
+          "explanation": "das Land, die Länder : pluriel en -er, avec Umlaut (a devient ä). Même modèle : das Dorf, die Dörfer ; das Buch, die Bücher.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Lande",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die Landen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "die Lände",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "die Länder",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-voc-02-herkunft",
+          "questionId": "q5",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-02-sprache",
+          "questionId": "q7",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture",
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:abc",
+          "thema:hallo"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-voc-03",
+      "kind": "exercise",
+      "title": "Nombres, couleurs et coordonnées",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Nombres, couleurs et coordonnées",
+        "description": "Écoutez les nombres, nommez les couleurs et retrouvez les mots d’une fiche de coordonnées.\n\nÀ RETENIR\n• 13 à 19 : l’unité d’abord, puis -zehn (siebzehn).\n• 20, 30, 40… : -zig (vierzig), sauf dreißig.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Écoutez. Quel nombre entendez-vous ?",
+          "explanation": "siebzehn = 17 : sieben + zehn, sans le -en de sieben. 70 se dit siebzig, 7 sieben et 27 siebenundzwanzig.",
+          "options": [
+            {
+              "id": "a",
+              "label": "70",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "17",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "7",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "27",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Écoutez. Quel nombre entendez-vous ?",
+          "explanation": "vierzig = 40 : la finale -zig marque les dizaines. 14 se dit vierzehn (finale -zehn), 44 vierundvierzig.",
+          "options": [
+            {
+              "id": "a",
+              "label": "14",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "4",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "40",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "44",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Regardez l’image. De quelle couleur est la pomme ?",
+          "explanation": "rot : rouge. Der Apfel ist rot. Les couleurs s’écrivent avec une minuscule après le verbe sein.",
+          "options": [
+            {
+              "id": "a",
+              "label": "grün",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "rot",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "blau",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Regardez l’image. De quelle couleur est la feuille ?",
+          "explanation": "grün : vert. Das Blatt (la feuille) ist grün. schwarz veut dire noir, weiß blanc.",
+          "options": [
+            {
+              "id": "a",
+              "label": "grün",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "schwarz",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "weiß",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Regardez l’image. De quelle couleur est la voiture ?",
+          "explanation": "blau : bleu. Das Auto (la voiture) ist blau. Le mot se prononce « blaou ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "rot",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "schwarz",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "blau",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Regardez l’image. De quelle couleur est le chat ?",
+          "explanation": "schwarz : noir. Die Katze (le chat) ist schwarz. Attention à la graphie : s-c-h-w-a-r-z.",
+          "options": [
+            {
+              "id": "a",
+              "label": "weiß",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "schwarz",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "grün",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "match",
+          "prompt": "Lena remplit une fiche d’inscription. Associez chaque mot à l’information de Lena.",
+          "explanation": "Sur une fiche : Vorname (prénom), Nachname (nom de famille), Straße (rue, avec le numéro), Postleitzahl (code postal), Stadt (ville).",
+          "pairs": [
+            {
+              "left": "der Vorname",
+              "right": "Lena"
+            },
+            {
+              "left": "der Nachname",
+              "right": "Wolf"
+            },
+            {
+              "left": "die Straße",
+              "right": "Lindenstraße 12"
+            },
+            {
+              "left": "die Postleitzahl",
+              "right": "79098"
+            },
+            {
+              "left": "die Stadt",
+              "right": "Freiburg"
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Écrivez les nombres en lettres.",
+          "text": "12 = [[1]] · 30 = [[2]]",
+          "explanation": "zwölf (12) est un nombre à part, comme elf (11). Les dizaines finissent en -zig, sauf dreißig (30), écrit avec ß.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "zwölf"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "dreißig",
+                "dreissig"
+              ],
+              "size": 9,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "On vous demande : « Wie alt sind Sie? » Que veut-on savoir ?",
+          "explanation": "alt veut dire âgé : « Wie alt sind Sie? » demande l’âge. On répond « Ich bin 25 (Jahre alt). »",
+          "options": [
+            {
+              "id": "a",
+              "label": "votre âge",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "votre adresse",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "votre numéro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Comment dit-on « le numéro de portable » ?",
+          "explanation": "die Handynummer (pluriel : die Handynummern) : das Handy (le portable) + die Nummer. Le dernier mot donne l’article : die.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Postleitzahl",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die Adresse",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "die Handynummer",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-voc-03-siebzehn",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-03-vierzig",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-03-rot",
+          "questionId": "q3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-03-gruen",
+          "questionId": "q4",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-03-blau",
+          "questionId": "q5",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-03-schwarz",
+          "questionId": "q6",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Buntstifte in vielen Farben",
+          "media": "a1-x-voc-03-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture",
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:zahlen"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-voc-04",
+      "kind": "exercise",
+      "title": "Les objets de la salle de cours",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Les objets de la salle de cours",
+        "description": "Regardez les vignettes et trouvez le nom des objets du cours, avec leur article et leur pluriel.\n\nÀ RETENIR\n• Dans un mot composé, le dernier mot donne l’article : das Wort + das Buch → das Wörterbuch.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Regardez l’image et choisissez le bon mot.",
+          "explanation": "das Buch, le livre (pluriel : die Bücher). das Heft est le cahier, der Stift le stylo ou le crayon.",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Heft",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "das Buch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "der Stift",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Regardez l’image et choisissez le bon mot.",
+          "explanation": "der Bleistift, le crayon à papier (pluriel : die Bleistifte). die Tafel est le tableau, das Handy le téléphone portable.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Bleistift",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "die Tafel",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das Handy",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Regardez l’image et choisissez le bon mot.",
+          "explanation": "die Uhr, l’horloge ou la montre (pluriel : die Uhren). Le même mot sert pour l’heure : acht Uhr.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Lampe",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die Tür",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "die Uhr",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Regardez l’image et choisissez le bon mot.",
+          "explanation": "die Tür, la porte (pluriel : die Türen). das Fenster est la fenêtre, die Tasche le sac.",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Fenster",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die Tür",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "die Tasche",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "match",
+          "prompt": "Regardez les vignettes A à D. Associez chaque vignette à son mot.",
+          "explanation": "A : die Tasche (le sac), B : das Handy (le portable), C : die Lampe (la lampe), D : die Tafel (le tableau). Pluriels : Taschen, Handys, Lampen, Tafeln.",
+          "pairs": [
+            {
+              "left": "Vignette A",
+              "right": "die Tasche"
+            },
+            {
+              "left": "Vignette B",
+              "right": "das Handy"
+            },
+            {
+              "left": "Vignette C",
+              "right": "die Lampe"
+            },
+            {
+              "left": "Vignette D",
+              "right": "die Tafel"
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Quel est l’article de « Wörterbuch » ?",
+          "explanation": "das Wörterbuch (le dictionnaire) : das Wort + das Buch. Dans un mot composé, c’est le dernier mot qui donne l’article.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Complétez : « ein Stuhl, zwei … »",
+          "explanation": "der Stuhl, die Stühle : pluriel en -e avec Umlaut (u devient ü). Comme der Raum, die Räume.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Stuhle",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Stühle",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Stühlen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Stuhls",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec : Heft, Kuli, Wörterbuch.",
+          "text": "Mit dem [[1]] schreibe ich. Ins [[2]] schreibe ich die Hausaufgabe. Im [[3]] suche ich ein Wort.",
+          "explanation": "On écrit avec le Kuli (stylo à bille), on fait ses devoirs dans le Heft (cahier) et on cherche un mot dans le Wörterbuch (dictionnaire).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Kuli"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Heft"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Wörterbuch"
+              ],
+              "size": 11,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Écoutez le mot. Que signifie-t-il ?",
+          "explanation": "On entend « das Fenster » : la fenêtre. Le pluriel est identique : die Fenster. La porte se dit die Tür, le tableau die Tafel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "la fenêtre",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "la porte",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "le tableau",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Quel mot ne va pas avec les autres ?",
+          "explanation": "der Montag (lundi) est un jour de la semaine. Kuli, Bleistift et Stift servent tous à écrire.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Kuli",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "der Bleistift",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "der Stift",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "der Montag",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-voc-04-buch",
+          "questionId": "q1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-04-bleistift",
+          "questionId": "q2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-04-uhr",
+          "questionId": "q3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-04-tuer",
+          "questionId": "q4",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-04-objekte",
+          "questionId": "q5",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-04-fenster",
+          "questionId": "q9",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture",
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kurs",
+          "gram:articles-ein-kein-pluriel"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-voc-05",
+      "kind": "exercise",
+      "title": "Les jours et l’heure",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Les jours et l’heure",
+        "description": "Jours de la semaine, moments de la journée et heure : choisissez, associez et complétez.\n\nÀ RETENIR\n• halb drei = 2 h 30 : on compte la demi-heure vers l’heure suivante.\n• Les jours sont masculins : der Montag, am Montag.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "fill",
+          "prompt": "Complétez la semaine.",
+          "text": "Montag, [[1]], Mittwoch, Donnerstag, Freitag, [[2]], Sonntag",
+          "explanation": "Lundi Montag, mardi Dienstag, mercredi Mittwoch, jeudi Donnerstag, vendredi Freitag, samedi Samstag (dans le nord aussi Sonnabend), dimanche Sonntag.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Dienstag"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Samstag",
+                "Sonnabend"
+              ],
+              "size": 10,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "match",
+          "prompt": "Regardez les horloges A à D. Associez chaque horloge à l’heure.",
+          "explanation": "halb neun : 8 h 30 (une demi-heure avant neuf heures). Viertel nach zwei : 2 h 15. Viertel vor sieben : 6 h 45. neun Uhr : 9 h pile.",
+          "pairs": [
+            {
+              "left": "Horloge A",
+              "right": "Es ist halb neun."
+            },
+            {
+              "left": "Horloge B",
+              "right": "Es ist Viertel nach zwei."
+            },
+            {
+              "left": "Horloge C",
+              "right": "Es ist Viertel vor sieben."
+            },
+            {
+              "left": "Horloge D",
+              "right": "Es ist neun Uhr."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "On vous dit « halb drei ». Quelle heure est-il ?",
+          "explanation": "halb drei veut dire « la moitié vers trois heures » : 2 h 30. C’est un piège fréquent pour les francophones.",
+          "options": [
+            {
+              "id": "a",
+              "label": "3 h 30",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "2 h 30",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "3 h 00",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Quel mot désigne le samedi et le dimanche ensemble ?",
+          "explanation": "das Wochenende, le week-end : die Woche (la semaine) + das Ende (la fin). Le dernier mot donne l’article : das.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Woche",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "der Monat",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das Wochenende",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Il est 19 heures, vous dînez. Quel moment de la journée est-ce ?",
+          "explanation": "der Abend, le soir. On y prend das Abendessen (le dîner). der Morgen est le matin, die Nacht la nuit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Morgen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "der Abend",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "die Nacht",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Écoutez. Quel jour entendez-vous ?",
+          "explanation": "On entend « Donnerstag » : jeudi. Ne le confondez pas avec Dienstag (mardi), qui commence aussi par D.",
+          "options": [
+            {
+              "id": "a",
+              "label": "mardi",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "samedi",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "dimanche",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "jeudi",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "« Der Kurs beginnt am Mittwoch um neun Uhr. » Quand commence le cours ?",
+          "explanation": "am Mittwoch : mercredi ; um neun Uhr : à 9 heures. 19 heures se dirait neunzehn Uhr (ou sieben Uhr abends).",
+          "options": [
+            {
+              "id": "a",
+              "label": "lundi à 9 h",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "mercredi à 19 h",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "mercredi à 9 h",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez avec : Morgen, Nachmittag, Nacht.",
+          "text": "Ich frühstücke am [[1]]. Am [[2]] gehe ich in die Bibliothek. In der [[3]] schlafe ich.",
+          "explanation": "On prend le petit-déjeuner le matin (am Morgen), on travaille l’après-midi (am Nachmittag) et on dort la nuit (in der Nacht : die Nacht est féminin).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Morgen"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Nachmittag"
+              ],
+              "size": 11,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Nacht"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Comment demande-t-on l’heure ?",
+          "explanation": "« Wie spät ist es? » : quelle heure est-il ? « Wie alt bist du? » demande l’âge et « Wann ist das? » demande quand a lieu quelque chose.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wie spät ist es?",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Wie alt bist du?",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wann ist das?",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Quel est l’article des jours de la semaine (Montag, Freitag…) ?",
+          "explanation": "Tous les jours de la semaine sont masculins : der Montag, der Freitag. Avec un jour, on dit am : am Montag (lundi).",
+          "options": [
+            {
+              "id": "a",
+              "label": "der",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "die",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-voc-05-uhrzeiten",
+          "questionId": "q2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-05-donnerstag",
+          "questionId": "q6",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture",
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kurs",
+          "thema:alltag"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-voc-06",
+      "kind": "exercise",
+      "title": "Ma journée : les verbes du quotidien",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Ma journée : les verbes du quotidien",
+        "description": "Regardez les vignettes et trouvez ce que font les personnes au cours de la journée.\n\nÀ RETENIR\n• Verbes séparables : aufstehen → Ich stehe um 7 Uhr auf. La particule va à la fin.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Regardez l’image. Que fait Jonas à 6 h 30 ?",
+          "explanation": "aufwachen : se réveiller. Er wacht auf : la particule auf va à la fin de la phrase. kochen veut dire faire la cuisine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er wacht auf.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er kocht.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er kauft ein.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Regardez l’image. Que fait Mia ?",
+          "explanation": "duschen : se doucher. Sie duscht. frühstücken veut dire prendre le petit-déjeuner, schlafen dormir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie frühstückt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie duscht.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie schläft.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Regardez l’image. Que fait la famille Berger le soir ?",
+          "explanation": "fernsehen : regarder la télévision. Verbe séparable et irrégulier : ich sehe fern, er sieht fern, sie sehen fern.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie kaufen ein.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie stehen auf.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie sehen fern.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Regardez l’image. Que fait Ben le samedi ?",
+          "explanation": "einkaufen : faire les courses. Er kauft ein. anrufen veut dire téléphoner, fernsehen regarder la télévision.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er kauft ein.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er ruft an.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er sieht fern.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Regardez l’image. Que fait Lea ?",
+          "explanation": "anrufen : téléphoner, appeler. Sie ruft ihre Mutter an : la particule an va à la fin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie kocht.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie ruft an.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie duscht.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "match",
+          "prompt": "Associez chaque verbe à sa traduction.",
+          "explanation": "aufwachen (se réveiller) puis aufstehen (se lever) ; frühstücken le matin ; kochen pour le repas ; le soir, nach Hause kommen et ins Bett gehen.",
+          "pairs": [
+            {
+              "left": "aufstehen",
+              "right": "se lever"
+            },
+            {
+              "left": "frühstücken",
+              "right": "prendre le petit-déjeuner"
+            },
+            {
+              "left": "kochen",
+              "right": "faire la cuisine"
+            },
+            {
+              "left": "ins Bett gehen",
+              "right": "aller se coucher"
+            },
+            {
+              "left": "nach Hause kommen",
+              "right": "rentrer à la maison"
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez avec le verbe aufstehen.",
+          "text": "Ich [[1]] um sieben Uhr [[2]].",
+          "explanation": "aufstehen est séparable : le verbe conjugué (stehe) est en deuxième position, la particule auf à la fin de la phrase.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "stehe"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "auf"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Quel repas prend-on à midi ?",
+          "explanation": "das Mittagessen, le déjeuner (der Mittag : midi). das Frühstück est le petit-déjeuner, das Abendessen le dîner.",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Frühstück",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "das Abendessen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das Mittagessen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Écoutez le mot. Que signifie-t-il ?",
+          "explanation": "On entend « schlafen » : dormir. Verbe irrégulier : ich schlafe, du schläfst, er schläft.",
+          "options": [
+            {
+              "id": "a",
+              "label": "cuisiner",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "se doucher",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "travailler",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "dormir",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "fill",
+          "prompt": "Complétez avec : zuerst, dann.",
+          "text": "[[1]] dusche ich, [[2]] frühstücke ich.",
+          "explanation": "zuerst : d’abord ; dann : ensuite. Après ces mots, le verbe reste en deuxième position : Zuerst dusche ich.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Zuerst"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "dann"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-voc-06-aufwachen",
+          "questionId": "q1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-06-duschen",
+          "questionId": "q2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-06-fernsehen",
+          "questionId": "q3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-06-einkaufen",
+          "questionId": "q4",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-06-anrufen",
+          "questionId": "q5",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-06-schlafen",
+          "questionId": "q9",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Der Wecker: Der Tag beginnt.",
+          "media": "a1-x-voc-06-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture",
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:alltag",
+          "gram:verbes-separables"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-voc-07",
+      "kind": "exercise",
+      "title": "Métiers et horaires",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Métiers et horaires",
+        "description": "Métiers, lieux de travail et horaires : choisissez, associez et complétez.\n\nÀ RETENIR\n• Le féminin d’un métier se forme souvent avec -in : der Verkäufer, die Verkäuferin.\n• Après sein, pas d’article devant le métier : Ich bin Fahrer.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Regardez l’image. Quel métier utilise cet objet ?",
+          "explanation": "der Arzt (le médecin, pluriel : die Ärzte ; au féminin die Ärztin) utilise un stéthoscope. der Fahrer est le chauffeur.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Arzt",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "der Fahrer",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "der Verkäufer",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Regardez l’image. Tim conduit ce bus toute la journée. Tim ist …",
+          "explanation": "Tim est chauffeur : Er ist Fahrer (ou Busfahrer). Pas d’article devant un métier après sein.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Verkäufer.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Fahrer.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Student.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Regardez l’image. Sara travaille dans un restaurant. Que dit-elle ?",
+          "explanation": "die Köchin (la cuisinière ; au masculin der Koch) porte une toque. die Lehrerin est l’enseignante, die Ärztin la médecin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ich bin Lehrerin.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ich bin Ärztin.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ich bin Köchin.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Lukas est vendeur. Il vend des livres. Où travaille-t-il ?",
+          "explanation": "der Buchladen (pluriel : die Buchläden), la librairie : das Buch + der Laden (le magasin). Lukas arbeitet in einem Buchladen.",
+          "options": [
+            {
+              "id": "a",
+              "label": "bei einer Firma",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "in einem Buchladen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "in einem Kino",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "match",
+          "prompt": "Associez chaque mot à sa traduction.",
+          "explanation": "Pluriels : die Berufe, die Firmen, die Läden, die Unis, die Jobs. Was sind Sie von Beruf? Quel est votre métier ?",
+          "pairs": [
+            {
+              "left": "der Beruf",
+              "right": "le métier"
+            },
+            {
+              "left": "die Firma",
+              "right": "l’entreprise"
+            },
+            {
+              "left": "der Laden",
+              "right": "le magasin"
+            },
+            {
+              "left": "die Uni",
+              "right": "l’université"
+            },
+            {
+              "left": "der Job",
+              "right": "le petit boulot"
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec : von, bis.",
+          "text": "Ich arbeite [[1]] neun [[2]] fünf Uhr.",
+          "explanation": "von … bis … : de … à … pour une plage horaire. Ich arbeite von neun bis fünf Uhr : je travaille de 9 h à 17 h.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "von"
+              ],
+              "size": 4,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "bis"
+              ],
+              "size": 4,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "« Ich arbeite als Verkäufer. » Que signifie « als » ici ?",
+          "explanation": "als + métier : en tant que, comme. Ich arbeite als Verkäufer : je travaille comme vendeur. « Chez » se dirait bei : bei einer Firma.",
+          "options": [
+            {
+              "id": "a",
+              "label": "en tant que",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "chez quelqu’un",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "à côté de",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Quel est le féminin de « der Verkäufer » ?",
+          "explanation": "On ajoute -in au masculin et l’article devient die : der Verkäufer, die Verkäuferin (pluriel : die Verkäuferinnen). L’Umlaut reste.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Verkäufer",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die Verkauferin",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "die Verkäuferin",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "das Verkäuferin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Écoutez le mot. Que signifie-t-il ?",
+          "explanation": "On entend « die Arbeit » : le travail. Le verbe est arbeiten (travailler) : Ich arbeite bei einer Firma.",
+          "options": [
+            {
+              "id": "a",
+              "label": "le magasin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "l’entreprise",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "l’université",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "le travail",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Une collègue vous demande : « Hast du heute Zeit? » Que veut-elle savoir ?",
+          "explanation": "Zeit haben : avoir le temps, être libre. Pour l’heure, on demande « Wie spät ist es? » ; pour la faim, « Hast du Hunger? ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "l’heure qu’il est",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "si tu es libre",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "si tu as faim",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-voc-07-arzt",
+          "questionId": "q1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-07-fahrer",
+          "questionId": "q2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-07-koechin",
+          "questionId": "q3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-07-arbeit",
+          "questionId": "q9",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture",
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeit"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-voc-08",
+      "kind": "exercise",
+      "title": "Le corps et la santé",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Le corps et la santé",
+        "description": "Nommez les parties du corps, dites où vous avez mal et trouvez de l’aide.\n\nÀ RETENIR\n• Ich habe Kopfschmerzen. = Mein Kopf tut weh. (J’ai mal à la tête.)",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Regardez l’image et choisissez le bon mot.",
+          "explanation": "die Hand, la main (pluriel : die Hände). der Fuß est le pied, das Ohr l’oreille.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Fuß",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "das Ohr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "die Hand",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Regardez l’image et choisissez le bon mot.",
+          "explanation": "das Ohr, l’oreille (pluriel : die Ohren). das Auge est l’œil, der Kopf la tête.",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Ohr",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "das Auge",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "der Kopf",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Regardez l’image et choisissez le bon mot.",
+          "explanation": "das Auge, l’œil (pluriel : die Augen). der Hals est la gorge ou le cou.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Hals",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "das Auge",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "die Hand",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "match",
+          "prompt": "Associez chaque phrase à sa traduction.",
+          "explanation": "der Kopf + die Schmerzen → die Kopfschmerzen ; der Hals → die Halsschmerzen. der Husten : la toux. … tut weh : … fait mal (der Fuß : le pied).",
+          "pairs": [
+            {
+              "left": "Ich habe Kopfschmerzen.",
+              "right": "J’ai mal à la tête."
+            },
+            {
+              "left": "Ich habe Halsschmerzen.",
+              "right": "J’ai mal à la gorge."
+            },
+            {
+              "left": "Ich habe Husten.",
+              "right": "Je tousse."
+            },
+            {
+              "left": "Mein Fuß tut weh.",
+              "right": "J’ai mal au pied."
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Regardez l’image. Où achetez-vous ce médicament ?",
+          "explanation": "On achète les médicaments in der Apotheke (la pharmacie). die Bibliothek est la bibliothèque, die Bäckerei la boulangerie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "in der Bibliothek",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "in der Apotheke",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "in der Bäckerei",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec : Termin, Praxis.",
+          "text": "Ich bin krank. Ich rufe in der [[1]] an und möchte einen [[2]] beim Arzt.",
+          "explanation": "die Praxis, le cabinet médical (in der Praxis) ; der Termin, le rendez-vous (einen Termin, masculin à l’accusatif).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Praxis"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Termin"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "« Seit gestern habe ich Husten. » Depuis quand cette personne tousse-t-elle ?",
+          "explanation": "seit : depuis ; gestern : hier. Depuis ce matin se dirait seit heute Morgen, depuis lundi seit Montag.",
+          "options": [
+            {
+              "id": "a",
+              "label": "depuis hier",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "depuis ce matin",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "depuis lundi",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "La pharmacie est fermée. Elle n’est pas …",
+          "explanation": "offen : ouvert. Die Apotheke ist nicht offen. krank veut dire malade, müde fatigué : ils parlent de personnes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "krank",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "müde",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "offen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Écoutez le mot. Quelle partie du corps est-ce ?",
+          "explanation": "On entend « der Bauch » : le ventre. Mein Bauch tut weh, ou Ich habe Bauchschmerzen. La tête se dit der Kopf, la gorge der Hals.",
+          "options": [
+            {
+              "id": "a",
+              "label": "la tête",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "le ventre",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "la gorge",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "le dos",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Vous ne pouvez pas venir au cours. Vous écrivez : « Ich bin heute … »",
+          "explanation": "krank : malade. teuer (cher) se dit d’un prix et ruhig (calme) d’un lieu ou d’une personne : ils n’expliquent pas une absence.",
+          "options": [
+            {
+              "id": "a",
+              "label": "krank.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "teuer.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ruhig.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-voc-08-hand",
+          "questionId": "q1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-08-ohr",
+          "questionId": "q2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-08-auge",
+          "questionId": "q3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-08-apotheke",
+          "questionId": "q5",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-08-bauch",
+          "questionId": "q9",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture",
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:sante"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-voc-09",
+      "kind": "exercise",
+      "title": "Manger et boire",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Manger et boire",
+        "description": "Aliments et boissons : regardez les vignettes et choisissez le bon mot avec son article.\n\nÀ RETENIR\n• das Obst (les fruits) et das Gemüse (les légumes) sont des noms singuliers.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Regardez l’image et choisissez le bon mot.",
+          "explanation": "der Apfel, la pomme (pluriel : die Äpfel). die Kartoffel est la pomme de terre, das Brot le pain.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Kartoffel",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "der Apfel",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "das Brot",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Regardez l’image et choisissez le bon mot.",
+          "explanation": "das Ei, l’œuf (pluriel : die Eier). der Käse est le fromage, die Milch le lait.",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Ei",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "der Käse",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "die Milch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Regardez l’image et choisissez le bon mot.",
+          "explanation": "der Fisch, le poisson (pluriel : die Fische). das Fleisch est la viande, das Gemüse les légumes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Fleisch",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "das Gemüse",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "der Fisch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Regardez l’image et choisissez le bon mot.",
+          "explanation": "der Käse, le fromage. die Butter est le beurre, der Kuchen le gâteau.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Butter",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "der Käse",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "der Kuchen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "match",
+          "prompt": "Regardez les vignettes A à D. Associez chaque vignette à son mot.",
+          "explanation": "A : die Milch (le lait), B : der Kaffee (le café), C : das Wasser (l’eau), D : der Kuchen (le gâteau ; ein Stück Kuchen, une part).",
+          "pairs": [
+            {
+              "left": "Vignette A",
+              "right": "die Milch"
+            },
+            {
+              "left": "Vignette B",
+              "right": "der Kaffee"
+            },
+            {
+              "left": "Vignette C",
+              "right": "das Wasser"
+            },
+            {
+              "left": "Vignette D",
+              "right": "der Kuchen"
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez avec : Brot, Saft.",
+          "text": "Zum Frühstück esse ich ein [[1]] mit Butter und ich trinke einen [[2]].",
+          "explanation": "On mange das Brot (le pain : ein Brot) et on boit der Saft (le jus : einen Saft, masculin à l’accusatif).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Brot",
+                "Brötchen"
+              ],
+              "size": 9,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Saft"
+              ],
+              "size": 5,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Quel mot désigne les fruits en général ?",
+          "explanation": "das Obst : les fruits (Äpfel, Bananen…). das Gemüse : les légumes (Kartoffeln, Tomaten…). Les deux sont singuliers en allemand.",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Obst",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "das Gemüse",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das Fleisch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Complétez : « ein Ei, zwei … »",
+          "explanation": "das Ei, die Eier : pluriel en -er. Attention : das Eis est la glace (à manger) !",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eie",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Eis",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Eier",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Écoutez le mot. Que signifie-t-il ?",
+          "explanation": "On entend « die Nudeln » : les pâtes (au singulier : die Nudel). Les œufs se disent die Eier, la soupe die Suppe, le pain das Brot.",
+          "options": [
+            {
+              "id": "a",
+              "label": "les œufs",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "la soupe",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "le pain",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "les pâtes",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Au café, vous commandez poliment : « Ich … einen Tee, bitte. »",
+          "explanation": "Ich möchte… : je voudrais (forme polie). On ne mange pas (essen) un thé, et kosten (coûter) parle d’un prix.",
+          "options": [
+            {
+              "id": "a",
+              "label": "esse",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "möchte",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "koste",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-voc-09-apfel",
+          "questionId": "q1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-09-ei",
+          "questionId": "q2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-09-fisch",
+          "questionId": "q3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-09-kaese",
+          "questionId": "q4",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-09-getraenke",
+          "questionId": "q5",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-09-nudeln",
+          "questionId": "q9",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Frühstück im Café",
+          "media": "a1-x-voc-09-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture",
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:essen"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-voc-10",
+      "kind": "exercise",
+      "title": "Faire les courses : quantités et prix",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Faire les courses : quantités et prix",
+        "description": "Quantités, prix et paiement : choisissez, écoutez et complétez.\n\nÀ RETENIR\n• Après un nombre, Kilo et Stück restent au singulier : zwei Kilo, drei Stück.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Regardez l’image et choisissez le bon mot.",
+          "explanation": "die Flasche, la bouteille (pluriel : die Flaschen) : eine Flasche Wasser. das Stück est le morceau, die Rechnung l’addition.",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Stück",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die Flasche",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "die Rechnung",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Regardez l’image. Comment payez-vous ?",
+          "explanation": "mit Karte : par carte (die Karte). bar : en espèces ; zusammen : ensemble, en tout.",
+          "options": [
+            {
+              "id": "a",
+              "label": "bar",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "zusammen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "mit Karte",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Regardez l’image. Au café, vous voulez payer. Que demandez-vous ?",
+          "explanation": "die Rechnung : l’addition. « Die Rechnung, bitte! » Au café, die Karte est la carte des boissons, das Angebot une promotion.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Rechnung",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "die Karte",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das Angebot",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Complétez avec : Kilo, Stück.",
+          "text": "Ich möchte ein [[1]] Kartoffeln und zwei [[2]] Kuchen, bitte.",
+          "explanation": "ein Kilo Kartoffeln : un kilo de pommes de terre. zwei Stück Kuchen : deux parts de gâteau. Après un nombre, Kilo et Stück restent au singulier.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Kilo"
+              ],
+              "size": 5,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Stück"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Une cliente dit : « Das ist aber teuer! » Comment trouve-t-elle le prix ?",
+          "explanation": "teuer : cher, le prix est élevé. Le contraire est billig (bon marché). « Exact » se dirait « Das stimmt. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "bas",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "élevé",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "exact",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Écoutez. Combien coûte le vélo ?",
+          "explanation": "dreihundertfünfzig : drei + hundert (300), puis fünfzig (50) = 350 €. 315 se dit dreihundertfünfzehn, 530 fünfhundertdreißig.",
+          "options": [
+            {
+              "id": "a",
+              "label": "315 €",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "350 €",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "530 €",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "305 €",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "match",
+          "prompt": "Associez chaque mot à sa traduction.",
+          "explanation": "teuer et billig sont contraires. zusammen : en tout (Das macht zusammen 12 Euro). das Angebot : l’offre, la promotion. bezahlen : payer.",
+          "pairs": [
+            {
+              "left": "teuer",
+              "right": "cher"
+            },
+            {
+              "left": "billig",
+              "right": "bon marché"
+            },
+            {
+              "left": "zusammen",
+              "right": "en tout"
+            },
+            {
+              "left": "das Angebot",
+              "right": "la promotion"
+            },
+            {
+              "left": "bezahlen",
+              "right": "payer"
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Vous demandez : « Was kostet das? » Que voulez-vous savoir ?",
+          "explanation": "kosten : coûter. « Was kostet das? » : combien ça coûte ? On répond par un prix : Das kostet drei Euro.",
+          "options": [
+            {
+              "id": "a",
+              "label": "le prix",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "l’heure",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "le chemin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Quel nombre est « tausend » ?",
+          "explanation": "tausend : mille (1 000). hundert : cent (100). 10 000 se dit zehntausend.",
+          "options": [
+            {
+              "id": "a",
+              "label": "100",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "10 000",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "1 000",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Au café, le serveur demande : « Was möchten Sie? » Que répondez-vous ?",
+          "explanation": "On commande avec « Ich nehme… » ou « Ich möchte… ». « Ich zahle bar. » se dit au moment de payer, « Das stimmt. » confirme une information.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ich zahle bar.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das stimmt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ich nehme einen Tee.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-voc-10-flasche",
+          "questionId": "q1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-10-karte",
+          "questionId": "q2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-10-rechnung",
+          "questionId": "q3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-10-preis",
+          "questionId": "q6",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Obst und Gemüse in Kisten",
+          "media": "a1-x-voc-10-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture",
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:essen",
+          "thema:montants"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-voc-11",
+      "kind": "exercise",
+      "title": "Loisirs et météo",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Loisirs et météo",
+        "description": "Activités de temps libre, lieux de sortie et temps qu’il fait : regardez les vignettes et choisissez.\n\nÀ RETENIR\n• gern : aimer faire ; lieber : préférer faire. Ich lese gern, aber ich schwimme lieber.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Regardez l’image. Que fait Nina le dimanche ?",
+          "explanation": "Rad fahren : faire du vélo (das Rad, das Fahrrad). Sie fährt Rad. schwimmen veut dire nager, spazieren gehen se promener.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie schwimmt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie fährt Rad.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie geht spazieren.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Regardez l’image. Où va Max ?",
+          "explanation": "das Schwimmbad, la piscine (schwimmen + das Bad) : ins Schwimmbad (= in das). das Kino est le cinéma.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ins Kino",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "in den Supermarkt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ins Schwimmbad",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Regardez l’image. Où vont Ali et Jana ce soir ?",
+          "explanation": "das Kino, le cinéma (pluriel : die Kinos) : ins Kino gehen, aller au cinéma.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ins Kino",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "in die Uni",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "in den Laden",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Regardez l’image. Quel est le loisir de Lina ?",
+          "explanation": "spielen : jouer, d’un instrument (Gitarre, la guitare) comme d’un sport (Fußball, le football).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie spielt Fußball.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie spielt Gitarre.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie kocht gern.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Regardez l’image. Quel temps fait-il ?",
+          "explanation": "regnen : pleuvoir. Es regnet : il pleut. Die Sonne scheint : le soleil brille ; heiß : très chaud.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Sonne scheint.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Es ist heiß.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Es regnet.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Regardez l’image. Quel temps fait-il ?",
+          "explanation": "die Sonne : le soleil ; scheinen : briller. Die Sonne scheint. kalt veut dire froid.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es ist kalt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Sonne scheint.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Es regnet heute.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "fill",
+          "prompt": "Complétez avec : gern, lieber.",
+          "text": "Ich spiele [[1]] Fußball, aber ich schwimme [[2]].",
+          "explanation": "gern : aimer faire quelque chose ; lieber : préférer. Ich spiele gern Fußball, aber ich schwimme lieber : je préfère nager.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "gern",
+                "gerne"
+              ],
+              "size": 6,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "lieber"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "match",
+          "prompt": "Associez chaque verbe à sa traduction.",
+          "explanation": "Verbes de loisirs. lesen est irrégulier : ich lese, du liest, er liest. spazieren gehen : Wir gehen im Park spazieren.",
+          "pairs": [
+            {
+              "left": "lesen",
+              "right": "lire"
+            },
+            {
+              "left": "tanzen",
+              "right": "danser"
+            },
+            {
+              "left": "schwimmen",
+              "right": "nager"
+            },
+            {
+              "left": "spazieren gehen",
+              "right": "se promener"
+            },
+            {
+              "left": "spielen",
+              "right": "jouer"
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Écoutez le mot. Que signifie-t-il ?",
+          "explanation": "On entend « das Wetter » : le temps qu’il fait, la météo. Wie ist das Wetter? Quel temps fait-il ? Le loisir se dit das Hobby, le plaisir der Spaß.",
+          "options": [
+            {
+              "id": "a",
+              "label": "la météo",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "le loisir",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "le plaisir",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Vous demandez : « Hast du am Samstag Zeit? » Votre ami répond : « Leider nicht. » Que veut-il dire ?",
+          "explanation": "leider : malheureusement. « Leider nicht » : malheureusement non, il n’est pas libre. « Ja, gern! » voudrait dire oui, avec plaisir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Oui, avec plaisir.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Peut-être samedi.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Malheureusement non.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-voc-11-rad",
+          "questionId": "q1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-11-schwimmbad",
+          "questionId": "q2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-11-kino",
+          "questionId": "q3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-11-gitarre",
+          "questionId": "q4",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-11-regen",
+          "questionId": "q5",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-11-sonne",
+          "questionId": "q6",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-11-wetter",
+          "questionId": "q9",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture",
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:freizeit"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-voc-12",
+      "kind": "exercise",
+      "title": "La famille et les fêtes",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "La famille et les fêtes",
+        "description": "Les membres de la famille, les fêtes et les invitations : associez, choisissez et complétez.\n\nÀ RETENIR\n• die Eltern (les parents), die Geschwister (frères et sœurs) et die Großeltern n’ont qu’un pluriel.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Associez chaque mot à sa traduction.",
+          "explanation": "Pluriels : die Väter, die Mütter, die Brüder, die Schwestern, die Töchter, die Söhne. Attention : die Tochter est la fille (l’enfant).",
+          "pairs": [
+            {
+              "left": "der Vater",
+              "right": "le père"
+            },
+            {
+              "left": "die Mutter",
+              "right": "la mère"
+            },
+            {
+              "left": "der Bruder",
+              "right": "le frère"
+            },
+            {
+              "left": "die Schwester",
+              "right": "la sœur"
+            },
+            {
+              "left": "die Tochter",
+              "right": "la fille"
+            },
+            {
+              "left": "der Sohn",
+              "right": "le fils"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Les parents de mes parents sont mes …",
+          "explanation": "die Großeltern : les grands-parents (groß + die Eltern). die Eltern sont les parents, die Geschwister les frères et sœurs.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Geschwister.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Großeltern.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Eltern.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Le frère de ma mère est mon …",
+          "explanation": "der Onkel, l’oncle (pluriel : die Onkel). La sœur de ma mère est meine Tante (la tante).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Onkel.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Bruder.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Vater.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sohn.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "fill",
+          "prompt": "Complétez avec : Eltern, Geschwister.",
+          "text": "Mein Bruder und meine Schwester sind meine [[1]]. Mein Vater und meine Mutter sind meine [[2]].",
+          "explanation": "die Geschwister : frères et sœurs ; die Eltern : le père et la mère. Ces deux mots s’emploient au pluriel.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Geschwister"
+              ],
+              "size": 12,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Eltern"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "« Lisa ist ledig. » Qu’apprend-on sur Lisa ?",
+          "explanation": "ledig : célibataire. Le contraire est verheiratet (marié). Deux enfants se dirait zwei Kinder.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Elle est mariée.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Elle a deux enfants.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Elle est célibataire.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Regardez l’image. Emil a son anniversaire aujourd’hui. Que lui dit Jana ?",
+          "explanation": "« Herzlichen Glückwunsch! » : joyeux anniversaire, félicitations. « Frohe Weihnachten! » se dit à Noël, « Gute Nacht! » avant d’aller dormir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Frohe Weihnachten!",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Herzlichen Glückwunsch!",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Gute Nacht!",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Complétez : « das Kind, die … »",
+          "explanation": "das Kind, die Kinder : pluriel en -er. Kindern est la forme du datif pluriel (mit den Kindern), pas le pluriel simple.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kinds",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kinde",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Kindern",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Kinder",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "fill",
+          "prompt": "Complétez l’invitation avec : Einladung, feiern, mitbringen.",
+          "text": "Liebe Anna, hier ist meine [[1]]: Am Samstag [[2]] wir meinen Geburtstag. Kannst du einen Kuchen [[3]]? Viele Grüße, Tom",
+          "explanation": "die Einladung : l’invitation ; feiern : fêter (wir feiern) ; mitbringen : apporter, à l’infinitif à la fin après kannst du.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Einladung"
+              ],
+              "size": 10,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "feiern"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "mitbringen"
+              ],
+              "size": 11,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Écoutez le mot. Que signifie-t-il ?",
+          "explanation": "On entend « der Geburtstag » : l’anniversaire (pluriel : die Geburtstage). Le cadeau se dit das Geschenk, la fête das Fest ou die Party.",
+          "options": [
+            {
+              "id": "a",
+              "label": "le cadeau",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "la fête",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "l’anniversaire",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "l’invitation",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Pour l’anniversaire d’un ami, vous apportez quelque chose dans un joli papier. C’est …",
+          "explanation": "das Geschenk : le cadeau (pluriel : die Geschenke). die Einladung est l’invitation, das Datum la date.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ein Geschenk.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "eine Einladung.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ein Datum.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-voc-12-fest",
+          "questionId": "q6",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-12-geburtstag",
+          "questionId": "q9",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Heute feiern wir!",
+          "media": "a1-x-voc-12-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture",
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:familie"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a1-x-voc-13",
+      "kind": "exercise",
+      "title": "Le logement et les meubles",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Le logement et les meubles",
+        "description": "Pièces, meubles et petites annonces de logement : regardez, choisissez et complétez.\n\nÀ RETENIR\n• Les contraires vont par paires : hell / dunkel, teuer / billig.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Regardez l’image et choisissez le bon mot.",
+          "explanation": "das Bett, le lit (pluriel : die Betten). das Sofa est le canapé, der Tisch la table.",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Sofa",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "der Tisch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das Bett",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Regardez l’image et choisissez le bon mot.",
+          "explanation": "das Sofa, le canapé (pluriel : die Sofas). der Stuhl est la chaise, die Küche la cuisine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Sofa",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "der Stuhl",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "die Küche",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Regardez l’image. Dans quelle pièce se trouve cet objet ?",
+          "explanation": "La baignoire est dans das Bad, la salle de bains (im Bad = in dem Bad). die Küche est la cuisine, der Balkon le balcon.",
+          "options": [
+            {
+              "id": "a",
+              "label": "in der Küche",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "im Bad",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "auf dem Balkon",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Regardez l’image. Dans quelle pièce se trouve cet objet ?",
+          "explanation": "Le réfrigérateur (der Kühlschrank) est in der Küche, dans la cuisine (die Küche, pluriel : die Küchen).",
+          "options": [
+            {
+              "id": "a",
+              "label": "im Bad",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "auf dem Balkon",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "in der Küche",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "match",
+          "prompt": "Regardez les vignettes A à D. Associez chaque vignette à son mot.",
+          "explanation": "A : die Lampe (la lampe), B : das Fahrrad (le vélo), C : die Tür (la porte), D : das Haus (la maison). Pluriels : Lampen, Fahrräder, Türen, Häuser.",
+          "pairs": [
+            {
+              "left": "Vignette A",
+              "right": "die Lampe"
+            },
+            {
+              "left": "Vignette B",
+              "right": "das Fahrrad"
+            },
+            {
+              "left": "Vignette C",
+              "right": "die Tür"
+            },
+            {
+              "left": "Vignette D",
+              "right": "das Haus"
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez l’annonce avec : Zimmer, Balkon, Miete.",
+          "text": "Schöne Wohnung: drei [[1]], Küche, Bad und ein [[2]]. Die [[3]] ist 850 Euro.",
+          "explanation": "das Zimmer (pluriel identique : drei Zimmer) ; der Balkon (ein Balkon) ; die Miete, le loyer (die Miete ist 850 Euro).",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Zimmer"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Balkon"
+              ],
+              "size": 7,
+              "hint": null
+            },
+            {
+              "id": "3",
+              "accept": [
+                "Miete"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Quel est le contraire de « hell » ?",
+          "explanation": "hell : clair, lumineux ; dunkel : sombre. ruhig veut dire calme et billig bon marché.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ruhig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "dunkel",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "billig",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Une annonce dit : « Die Wohnung ist ruhig. » Comment est l’appartement ?",
+          "explanation": "ruhig : calme, sans bruit. Clair se dit hell et cher teuer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "calme",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "clair",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "cher",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Écoutez le mot. Que signifie-t-il ?",
+          "explanation": "On entend « der Schreibtisch » : le bureau (le meuble). C’est une table pour écrire : schreiben + der Tisch.",
+          "options": [
+            {
+              "id": "a",
+              "label": "la chaise",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "la table",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "le bureau",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "le canapé",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Vous cherchez un logement pas cher. L’annonce dit : « Die Wohnung ist sehr … »",
+          "explanation": "billig : bon marché, pas cher. teuer veut dire cher, dunkel sombre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "teuer.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "billig.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "dunkel.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-voc-13-bett",
+          "questionId": "q1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-13-sofa",
+          "questionId": "q2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-13-bad",
+          "questionId": "q3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-13-kueche",
+          "questionId": "q4",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-13-dinge",
+          "questionId": "q5",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-13-schreibtisch",
+          "questionId": "q9",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture",
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:stadt",
+          "thema:montants"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "a1-x-voc-14",
+      "kind": "exercise",
+      "title": "En ville, en bus et en train",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "En ville, en bus et en train",
+        "description": "Lieux de la ville, chemin et transports : regardez, écoutez et choisissez.\n\nÀ RETENIR\n• einsteigen (monter), aussteigen (descendre), umsteigen (changer) : verbes séparables.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Regardez l’image. Avant de prendre le train, vous achetez …",
+          "explanation": "die Fahrkarte : le billet (pluriel : die Fahrkarten). die Haltestelle est l’arrêt, das Gleis la voie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine Fahrkarte.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "eine Haltestelle.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ein Gleis.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Regardez la flèche. Comment allez-vous ?",
+          "explanation": "geradeaus : tout droit. links : à gauche ; um die Ecke : au coin de la rue.",
+          "options": [
+            {
+              "id": "a",
+              "label": "links",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "um die Ecke",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "geradeaus",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Regardez la flèche. Au feu, vous tournez …",
+          "explanation": "links : à gauche. An der Ampel links abbiegen : tourner à gauche au feu. rechts veut dire à droite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "rechts.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "links.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "geradeaus.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Regardez l’image. Vous faites les courses. Où allez-vous ?",
+          "explanation": "der Supermarkt (pluriel : die Supermärkte) : in den Supermarkt gehen. die Apotheke est la pharmacie, der Bahnhof la gare.",
+          "options": [
+            {
+              "id": "a",
+              "label": "in die Apotheke",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "zur Haltestelle",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "zum Bahnhof",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "in den Supermarkt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "match",
+          "prompt": "Associez chaque verbe à sa traduction.",
+          "explanation": "Verbes séparables : Ich steige ein, ich steige aus, der Zug fährt ab, er kommt an. zu Fuß gehen : aller à pied.",
+          "pairs": [
+            {
+              "left": "einsteigen",
+              "right": "monter (dans le bus)"
+            },
+            {
+              "left": "aussteigen",
+              "right": "descendre (du bus)"
+            },
+            {
+              "left": "abfahren",
+              "right": "partir"
+            },
+            {
+              "left": "ankommen",
+              "right": "arriver"
+            },
+            {
+              "left": "zu Fuß gehen",
+              "right": "aller à pied"
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "fill",
+          "prompt": "Complétez le panneau d’affichage avec : Abfahrt, Gleis.",
+          "text": "Zug nach Hamburg · [[1]]: 9.15 Uhr · [[2]] 4",
+          "explanation": "die Abfahrt : le départ (avec l’heure) ; das Gleis : la voie (avec le numéro). L’arrivée se dit die Ankunft.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "Abfahrt"
+              ],
+              "size": 8,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Gleis"
+              ],
+              "size": 6,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Au guichet, vous voulez un billet aller-retour. Que dites-vous ?",
+          "explanation": "hin und zurück : aller-retour. nur hin : aller simple. die Ankunft est l’heure d’arrivée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Einmal nur hin, bitte.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einmal hin und zurück, bitte.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Wann ist die Ankunft, bitte?",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "On vous dit : « Die Apotheke ist gegenüber. » Où est la pharmacie ?",
+          "explanation": "gegenüber : en face. À gauche se dit links, tout droit geradeaus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "en face",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "à gauche",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "tout droit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Écoutez le mot. Que signifie-t-il ?",
+          "explanation": "On entend « die Haltestelle » : l’arrêt de bus ou de tram (halten : s’arrêter). Le feu se dit die Ampel, la gare der Bahnhof, le coin die Ecke.",
+          "options": [
+            {
+              "id": "a",
+              "label": "le feu",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "l’arrêt",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "la gare",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "le coin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Vous êtes dans le bus 5, mais vous devez prendre le tram 2. Que devez-vous faire ?",
+          "explanation": "umsteigen : changer (de bus, de train). Hier steigen Sie in die Straßenbahn 2 um. einsteigen veut dire monter, ankommen arriver.",
+          "options": [
+            {
+              "id": "a",
+              "label": "einsteigen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ankommen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "umsteigen",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-voc-14-fahrkarte",
+          "questionId": "q1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-14-geradeaus",
+          "questionId": "q2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-14-links",
+          "questionId": "q3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-14-supermarkt",
+          "questionId": "q4",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-voc-14-haltestelle",
+          "questionId": "q9",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "usage": "illustration",
+          "caption": "Die Straßenbahn kommt gleich.",
+          "media": "a1-x-voc-14-foto",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture",
+        "ecoute"
+      ],
+      "practice": {
+        "tags": [
+          "thema:stadt",
+          "thema:transports"
+        ],
+        "difficulty": 3
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "a1-x-voc-01-morgen",
+      "kind": "image",
+      "title": "Le lever du soleil",
+      "alt": "Un soleil se lève à l’horizon : c’est le matin, vers 7 heures.",
+      "image": {
+        "layout": "single",
+        "icon": "sunrise"
+      }
+    },
+    {
+      "key": "a1-x-voc-01-nacht",
+      "kind": "image",
+      "title": "La nuit",
+      "alt": "Une lune et une étoile dans le ciel : c’est la nuit, l’heure d’aller dormir.",
+      "image": {
+        "layout": "single",
+        "icon": "moon-star"
+      }
+    },
+    {
+      "key": "a1-x-voc-01-tschuess",
+      "kind": "audio",
+      "title": "Écoute : un mot",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Tschüs!"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-01-vorstellen",
+      "kind": "image",
+      "title": "Paul présente une amie",
+      "alt": "Dans une fête, Paul présente une amie : « Das ist Lena. » Lena attend votre réponse.",
+      "image": {
+        "layout": "scene",
+        "setting": "party",
+        "people": [
+          {
+            "name": "Paul",
+            "say": "Das ist Lena."
+          },
+          {
+            "name": "Lena"
+          }
+        ],
+        "items": [
+          "party-popper"
+        ]
+      }
+    },
+    {
+      "key": "a1-x-voc-01-tag",
+      "kind": "image",
+      "title": "Le milieu de la journée",
+      "alt": "Un grand soleil : c’est le milieu de la journée, vers midi.",
+      "image": {
+        "layout": "single",
+        "icon": "sun"
+      }
+    },
+    {
+      "key": "a1-x-voc-02-herkunft",
+      "kind": "image",
+      "title": "À l’accueil du cours",
+      "alt": "Dans une salle de cours, la professeure demande « Wie heißen Sie? » et Karim répond « Karim Haddad. ».",
+      "image": {
+        "layout": "scene",
+        "setting": "classroom",
+        "people": [
+          {
+            "name": "Lehrerin",
+            "say": "Wie heißen Sie?"
+          },
+          {
+            "name": "Karim",
+            "say": "Karim Haddad."
+          }
+        ],
+        "items": [
+          "book-open"
+        ]
+      }
+    },
+    {
+      "key": "a1-x-voc-02-sprache",
+      "kind": "audio",
+      "title": "Écoute : un mot",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "die Sprache"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-03-siebzehn",
+      "kind": "audio",
+      "title": "Écoute : un mot",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "siebzehn"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-03-vierzig",
+      "kind": "audio",
+      "title": "Écoute : un mot",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "vierzig"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-03-rot",
+      "kind": "image",
+      "title": "Une pomme",
+      "alt": "Une pomme rouge sur un fond clair.",
+      "image": {
+        "layout": "single",
+        "icon": "apple",
+        "color": "#e03131"
+      }
+    },
+    {
+      "key": "a1-x-voc-03-gruen",
+      "kind": "image",
+      "title": "Une feuille",
+      "alt": "Une feuille d’arbre verte.",
+      "image": {
+        "layout": "single",
+        "icon": "leaf",
+        "color": "#2f9e44"
+      }
+    },
+    {
+      "key": "a1-x-voc-03-blau",
+      "kind": "image",
+      "title": "Une voiture",
+      "alt": "Une voiture bleue vue de côté.",
+      "image": {
+        "layout": "single",
+        "icon": "car",
+        "color": "#1c7ed6"
+      }
+    },
+    {
+      "key": "a1-x-voc-03-schwarz",
+      "kind": "image",
+      "title": "Un chat",
+      "alt": "Un chat noir assis.",
+      "image": {
+        "layout": "single",
+        "icon": "cat",
+        "color": "#212529"
+      }
+    },
+    {
+      "key": "a1-x-voc-04-buch",
+      "kind": "image",
+      "title": "Un objet du cours",
+      "alt": "Un livre fermé, vu de face.",
+      "image": {
+        "layout": "single",
+        "icon": "book"
+      }
+    },
+    {
+      "key": "a1-x-voc-04-bleistift",
+      "kind": "image",
+      "title": "Un objet pour écrire",
+      "alt": "Un crayon à papier taillé, posé en biais.",
+      "image": {
+        "layout": "single",
+        "icon": "pencil"
+      }
+    },
+    {
+      "key": "a1-x-voc-04-uhr",
+      "kind": "image",
+      "title": "Un objet au mur",
+      "alt": "Une horloge ronde avec ses deux aiguilles.",
+      "image": {
+        "layout": "single",
+        "icon": "clock"
+      }
+    },
+    {
+      "key": "a1-x-voc-04-tuer",
+      "kind": "image",
+      "title": "Dans la salle de cours",
+      "alt": "Une porte entrouverte.",
+      "image": {
+        "layout": "single",
+        "icon": "door-open"
+      }
+    },
+    {
+      "key": "a1-x-voc-04-objekte",
+      "kind": "image",
+      "title": "Quatre objets",
+      "alt": "Quatre vignettes : A, un sac à main ; B, un téléphone portable ; C, une lampe de bureau ; D, un tableau sur pied.",
+      "image": {
+        "layout": "grid",
+        "items": [
+          {
+            "icon": "handbag",
+            "label": "A"
+          },
+          {
+            "icon": "smartphone",
+            "label": "B"
+          },
+          {
+            "icon": "lamp-desk",
+            "label": "C"
+          },
+          {
+            "icon": "presentation",
+            "label": "D"
+          }
+        ]
+      }
+    },
+    {
+      "key": "a1-x-voc-04-fenster",
+      "kind": "audio",
+      "title": "Écoute : un mot",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "das Fenster"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-05-uhrzeiten",
+      "kind": "image",
+      "title": "Quatre horloges",
+      "alt": "Quatre horloges : A indique 8 h 30, B 2 h 15, C 6 h 45 et D 9 h pile.",
+      "image": {
+        "layout": "clocks",
+        "items": [
+          {
+            "time": "08:30",
+            "label": "A"
+          },
+          {
+            "time": "14:15",
+            "label": "B"
+          },
+          {
+            "time": "18:45",
+            "label": "C"
+          },
+          {
+            "time": "21:00",
+            "label": "D"
+          }
+        ]
+      }
+    },
+    {
+      "key": "a1-x-voc-05-donnerstag",
+      "kind": "audio",
+      "title": "Écoute : un mot",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Donnerstag"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-06-aufwachen",
+      "kind": "image",
+      "title": "Le matin de Jonas",
+      "alt": "Un réveil qui sonne.",
+      "image": {
+        "layout": "single",
+        "icon": "alarm-clock"
+      }
+    },
+    {
+      "key": "a1-x-voc-06-duschen",
+      "kind": "image",
+      "title": "Dans la salle de bains",
+      "alt": "Une pomme de douche d’où coule l’eau.",
+      "image": {
+        "layout": "single",
+        "icon": "shower-head"
+      }
+    },
+    {
+      "key": "a1-x-voc-06-fernsehen",
+      "kind": "image",
+      "title": "Le soir chez les Berger",
+      "alt": "Un téléviseur allumé.",
+      "image": {
+        "layout": "single",
+        "icon": "tv"
+      }
+    },
+    {
+      "key": "a1-x-voc-06-einkaufen",
+      "kind": "image",
+      "title": "Le samedi de Ben",
+      "alt": "Un panier à provisions.",
+      "image": {
+        "layout": "single",
+        "icon": "shopping-basket"
+      }
+    },
+    {
+      "key": "a1-x-voc-06-anrufen",
+      "kind": "image",
+      "title": "Lea et son téléphone",
+      "alt": "Un combiné de téléphone avec des ondes : un appel en cours.",
+      "image": {
+        "layout": "single",
+        "icon": "phone-call"
+      }
+    },
+    {
+      "key": "a1-x-voc-06-schlafen",
+      "kind": "audio",
+      "title": "Écoute : un mot",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "schlafen"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-07-arzt",
+      "kind": "image",
+      "title": "Un objet de travail",
+      "alt": "Un stéthoscope.",
+      "image": {
+        "layout": "single",
+        "icon": "stethoscope"
+      }
+    },
+    {
+      "key": "a1-x-voc-07-fahrer",
+      "kind": "image",
+      "title": "Le véhicule de Tim",
+      "alt": "Un autobus vu de face.",
+      "image": {
+        "layout": "single",
+        "icon": "bus-front"
+      }
+    },
+    {
+      "key": "a1-x-voc-07-koechin",
+      "kind": "image",
+      "title": "Le travail de Sara",
+      "alt": "Une toque de cuisinier.",
+      "image": {
+        "layout": "single",
+        "icon": "chef-hat"
+      }
+    },
+    {
+      "key": "a1-x-voc-07-arbeit",
+      "kind": "audio",
+      "title": "Écoute : un mot",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "die Arbeit"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-08-hand",
+      "kind": "image",
+      "title": "Une partie du corps",
+      "alt": "Une main ouverte, paume visible.",
+      "image": {
+        "layout": "single",
+        "icon": "hand"
+      }
+    },
+    {
+      "key": "a1-x-voc-08-ohr",
+      "kind": "image",
+      "title": "Une partie du corps",
+      "alt": "Une oreille.",
+      "image": {
+        "layout": "single",
+        "icon": "ear"
+      }
+    },
+    {
+      "key": "a1-x-voc-08-auge",
+      "kind": "image",
+      "title": "Une partie du corps",
+      "alt": "Un œil grand ouvert.",
+      "image": {
+        "layout": "single",
+        "icon": "eye"
+      }
+    },
+    {
+      "key": "a1-x-voc-08-apotheke",
+      "kind": "image",
+      "title": "Des médicaments",
+      "alt": "Une gélule et un comprimé, des médicaments.",
+      "image": {
+        "layout": "single",
+        "icon": "pill"
+      }
+    },
+    {
+      "key": "a1-x-voc-08-bauch",
+      "kind": "audio",
+      "title": "Écoute : un mot",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "der Bauch"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-09-apfel",
+      "kind": "image",
+      "title": "Un fruit",
+      "alt": "Une pomme avec sa queue et une feuille.",
+      "image": {
+        "layout": "single",
+        "icon": "apple"
+      }
+    },
+    {
+      "key": "a1-x-voc-09-ei",
+      "kind": "image",
+      "title": "Un aliment",
+      "alt": "Un œuf entier.",
+      "image": {
+        "layout": "single",
+        "icon": "egg"
+      }
+    },
+    {
+      "key": "a1-x-voc-09-fisch",
+      "kind": "image",
+      "title": "Un aliment",
+      "alt": "Un poisson.",
+      "image": {
+        "layout": "single",
+        "icon": "fish"
+      }
+    },
+    {
+      "key": "a1-x-voc-09-kaese",
+      "kind": "image",
+      "title": "Un aliment",
+      "alt": "Un morceau de fromage à trous.",
+      "image": {
+        "layout": "single",
+        "icon": "cheese"
+      }
+    },
+    {
+      "key": "a1-x-voc-09-getraenke",
+      "kind": "image",
+      "title": "Au petit-déjeuner",
+      "alt": "Quatre vignettes : A, une brique de lait ; B, une tasse fumante de café ; C, un verre d’eau ; D, une part de gâteau.",
+      "image": {
+        "layout": "grid",
+        "items": [
+          {
+            "icon": "milk",
+            "label": "A"
+          },
+          {
+            "icon": "coffee",
+            "label": "B"
+          },
+          {
+            "icon": "glass-water",
+            "label": "C"
+          },
+          {
+            "icon": "cake-slice",
+            "label": "D"
+          }
+        ]
+      }
+    },
+    {
+      "key": "a1-x-voc-09-nudeln",
+      "kind": "audio",
+      "title": "Écoute : un mot",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "die Nudeln"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-10-flasche",
+      "kind": "image",
+      "title": "Au magasin",
+      "alt": "Une bouteille fermée.",
+      "image": {
+        "layout": "single",
+        "icon": "bottle-wine"
+      }
+    },
+    {
+      "key": "a1-x-voc-10-karte",
+      "kind": "image",
+      "title": "Au moment de payer",
+      "alt": "Une carte bancaire.",
+      "image": {
+        "layout": "single",
+        "icon": "credit-card"
+      }
+    },
+    {
+      "key": "a1-x-voc-10-rechnung",
+      "kind": "image",
+      "title": "À la fin du repas",
+      "alt": "Un ticket avec le total à payer.",
+      "image": {
+        "layout": "single",
+        "icon": "receipt"
+      }
+    },
+    {
+      "key": "a1-x-voc-10-preis",
+      "kind": "audio",
+      "title": "Écoute : un prix",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Das Fahrrad kostet dreihundertfünfzig Euro."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-11-rad",
+      "kind": "image",
+      "title": "Le dimanche de Nina",
+      "alt": "Une bicyclette.",
+      "image": {
+        "layout": "single",
+        "icon": "bike"
+      }
+    },
+    {
+      "key": "a1-x-voc-11-schwimmbad",
+      "kind": "image",
+      "title": "La sortie de Max",
+      "alt": "Une échelle au bord d’un bassin, avec des vagues.",
+      "image": {
+        "layout": "single",
+        "icon": "waves-ladder"
+      }
+    },
+    {
+      "key": "a1-x-voc-11-kino",
+      "kind": "image",
+      "title": "La soirée d’Ali et Jana",
+      "alt": "Un clap de cinéma.",
+      "image": {
+        "layout": "single",
+        "icon": "clapperboard"
+      }
+    },
+    {
+      "key": "a1-x-voc-11-gitarre",
+      "kind": "image",
+      "title": "Le loisir de Lina",
+      "alt": "Une guitare.",
+      "image": {
+        "layout": "single",
+        "icon": "guitar"
+      }
+    },
+    {
+      "key": "a1-x-voc-11-regen",
+      "kind": "image",
+      "title": "Le temps aujourd’hui",
+      "alt": "Un nuage noir et de la pluie.",
+      "image": {
+        "layout": "single",
+        "icon": "cloud-rain"
+      }
+    },
+    {
+      "key": "a1-x-voc-11-sonne",
+      "kind": "image",
+      "title": "Le temps aujourd’hui",
+      "alt": "Un grand soleil dans un ciel sans nuage.",
+      "image": {
+        "layout": "single",
+        "icon": "sun"
+      }
+    },
+    {
+      "key": "a1-x-voc-11-wetter",
+      "kind": "audio",
+      "title": "Écoute : un mot",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "das Wetter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-12-fest",
+      "kind": "image",
+      "title": "Une fête d’anniversaire",
+      "alt": "À une fête avec un gâteau, un cadeau et des confettis, Emil dit « Ich habe heute Geburtstag! ».",
+      "image": {
+        "layout": "scene",
+        "setting": "party",
+        "people": [
+          {
+            "name": "Emil",
+            "say": "Ich habe heute Geburtstag!"
+          },
+          {
+            "name": "Jana"
+          }
+        ],
+        "items": [
+          "cake",
+          "gift"
+        ]
+      }
+    },
+    {
+      "key": "a1-x-voc-12-geburtstag",
+      "kind": "audio",
+      "title": "Écoute : un mot",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "der Geburtstag"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-13-bett",
+      "kind": "image",
+      "title": "Un meuble",
+      "alt": "Un grand lit avec deux oreillers.",
+      "image": {
+        "layout": "single",
+        "icon": "bed-double"
+      }
+    },
+    {
+      "key": "a1-x-voc-13-sofa",
+      "kind": "image",
+      "title": "Un meuble",
+      "alt": "Un canapé à deux places.",
+      "image": {
+        "layout": "single",
+        "icon": "sofa"
+      }
+    },
+    {
+      "key": "a1-x-voc-13-bad",
+      "kind": "image",
+      "title": "Dans une pièce",
+      "alt": "Une baignoire.",
+      "image": {
+        "layout": "single",
+        "icon": "bath"
+      }
+    },
+    {
+      "key": "a1-x-voc-13-kueche",
+      "kind": "image",
+      "title": "Dans une pièce",
+      "alt": "Un réfrigérateur.",
+      "image": {
+        "layout": "single",
+        "icon": "refrigerator"
+      }
+    },
+    {
+      "key": "a1-x-voc-13-dinge",
+      "kind": "image",
+      "title": "Dans l’appartement",
+      "alt": "Quatre vignettes : A, une lampe de bureau ; B, un vélo ; C, une porte fermée ; D, une maison.",
+      "image": {
+        "layout": "grid",
+        "items": [
+          {
+            "icon": "lamp-desk",
+            "label": "A"
+          },
+          {
+            "icon": "bike",
+            "label": "B"
+          },
+          {
+            "icon": "door-closed",
+            "label": "C"
+          },
+          {
+            "icon": "house",
+            "label": "D"
+          }
+        ]
+      }
+    },
+    {
+      "key": "a1-x-voc-13-schreibtisch",
+      "kind": "audio",
+      "title": "Écoute : un mot",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "der Schreibtisch"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-14-fahrkarte",
+      "kind": "image",
+      "title": "À la gare",
+      "alt": "Un billet de transport.",
+      "image": {
+        "layout": "single",
+        "icon": "ticket"
+      }
+    },
+    {
+      "key": "a1-x-voc-14-geradeaus",
+      "kind": "image",
+      "title": "Un panneau",
+      "alt": "Une grosse flèche qui pointe vers le haut : on continue sans tourner.",
+      "image": {
+        "layout": "single",
+        "icon": "arrow-big-up"
+      }
+    },
+    {
+      "key": "a1-x-voc-14-links",
+      "kind": "image",
+      "title": "Un panneau",
+      "alt": "Une flèche qui monte puis tourne vers la gauche.",
+      "image": {
+        "layout": "single",
+        "icon": "corner-up-left"
+      }
+    },
+    {
+      "key": "a1-x-voc-14-supermarkt",
+      "kind": "image",
+      "title": "Les courses",
+      "alt": "Un chariot de supermarché.",
+      "image": {
+        "layout": "single",
+        "icon": "shopping-cart"
+      }
+    },
+    {
+      "key": "a1-x-voc-14-haltestelle",
+      "kind": "audio",
+      "title": "Écoute : un mot",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "die Haltestelle"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-voc-03-foto",
+      "kind": "image",
+      "title": "Des crayons de couleur",
+      "alt": "Une rangée de crayons de couleur en bois posés en biais sur un fond noir : rouge, orange, jaune, violet, vert, bleu, marron et noir.",
+      "photo": {
+        "file": "libre/commons/a1-buntstifte.jpg"
+      },
+      "credit": "Dietmar Rabich, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buntstifte_--_2021_--_9164.jpg"
+    },
+    {
+      "key": "a1-x-voc-06-foto",
+      "kind": "image",
+      "title": "Un réveil sur une table",
+      "alt": "Un réveil noir à deux cloches posé sur une table de jardin en bois, devant un mur de briques claires, au soleil du matin.",
+      "photo": {
+        "file": "libre/commons/a1-wecker.jpg"
+      },
+      "credit": "Szűcs László (Unsplash), Wikimedia Commons",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Alarm_clock_on_a_chair_(Unsplash).jpg"
+    },
+    {
+      "key": "a1-x-voc-09-foto",
+      "kind": "image",
+      "title": "Un petit déjeuner au café",
+      "alt": "Sur un plateau en bois sombre, un croissant nappé de chocolat et un grand verre de café au lait mousseux, avec quelques grains de café.",
+      "photo": {
+        "file": "libre/commons/a1-fruehstueck.jpg"
+      },
+      "credit": "Sofiya Levchenko (Unsplash), Wikimedia Commons",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Breakfast_(Unsplash_c07dv6i8P4Q).jpg"
+    },
+    {
+      "key": "a1-x-voc-10-foto",
+      "kind": "image",
+      "title": "Fruits et légumes en cagettes",
+      "alt": "Des cagettes de légumes et de fruits (courgettes, aubergines, radis, carottes, pommes de terre, tomates, pêches) et une pile de sacs en papier.",
+      "photo": {
+        "file": "libre/commons/a1-gemuese.jpg"
+      },
+      "credit": "Cossacks, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gemuese-auswahl-quer.jpg"
+    },
+    {
+      "key": "a1-x-voc-12-foto",
+      "kind": "image",
+      "title": "Un gâteau avec deux bougies",
+      "alt": "Un gâteau au chocolat garni de crème, de copeaux de chocolat et de cerises, avec deux bougies roses, sur une assiette rouge et dorée.",
+      "photo": {
+        "file": "libre/commons/a1-geburtstagskuchen.jpg"
+      },
+      "credit": "Brassluff, Wikimedia Commons",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Icing_around_Cherry_Topping_on_a_Birthday_Cake_with_Candles.jpg"
+    },
+    {
+      "key": "a1-x-voc-14-foto",
+      "kind": "image",
+      "title": "Un tramway au coucher du soleil",
+      "alt": "Un tramway vert et blanc à côté d’un quai couvert avec des bancs, sous un ciel rose de fin de journée ; un autre tram arrive au loin.",
+      "photo": {
+        "file": "libre/commons/a1-strassenbahn.jpg"
+      },
+      "credit": "freestocks.org (Unsplash), Wikimedia Commons",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Olsztyn,_Poland_(Unsplash_9nxbSS-lK1o).jpg"
+    }
+  ]
+}

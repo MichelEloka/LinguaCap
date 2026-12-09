@@ -1,0 +1,2450 @@
+{
+  "id": "a1-x-pron",
+  "title": "Aussprache · Prononciation",
+  "objective": "Entendre et prononcer les sons de l’allemand qui posent problème à un francophone : voyelles longues et brèves, ü et ö, diphtongues, les deux ch, le h, z et st, puis l’accent de mot, les nombres et la mélodie des questions.",
+  "prerequisites": [],
+  "audioProfile": "a1-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/a1/pron.mjs",
+  "practice": {
+    "skill": "prononciation"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "a1-x-pron-01",
+      "kind": "exercise",
+      "title": "Voyelles longues et brèves",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Voyelles longues et brèves",
+        "description": "Écoutez chaque mot et choisissez celui que vous entendez. Répondez ensuite à la question sur la règle, puis répétez les phrases à voix haute : écoutez chaque modèle autant de fois que nécessaire. Tenez les voyelles longues, coupez net les voyelles brèves.\n\nRAPPEL\n• En allemand, la durée de la voyelle change le sens du mot : die Miete (le loyer, i long) et die Mitte (le milieu, i bref).\n• Voyelle longue : avec un h muet (fahren, Uhr), une voyelle double (Tee, Boot), ie (Miete, hier) ou devant une seule consonne (Tag, Name).\n• Voyelle brève : devant une consonne double ou plusieurs consonnes (Bett, kommen, Tisch, Stadt).\n• Le e long est un « é » tenu (Tee) ; le e bref ressemble à « è » (Bett). Le o long est fermé comme dans « beau » (Boot) ; le o bref est ouvert comme dans « bol » (kommen).",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « Miete » (le loyer) : ie note un i long, tenu comme dans « mie ». Dans Mitte (le milieu), le i est bref, coupé par tt ; Matte (le tapis de sol) a un a.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mitte",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Miete",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Matte",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « Bett » (le lit) : e bref et ouvert, proche de « è », coupé net par tt. Beet (la plate-bande) a un e long et fermé, comme un « é » tenu ; Bad (la salle de bains) a un a long.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Beet",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Bad",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bett",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Dans quel mot la voyelle accentuée est-elle longue ?",
+          "explanation": "Dans fahren, le h muet placé après le a annonce un a long : « faa-ren ». Dans Stadt et kommen, la voyelle est suivie de plusieurs consonnes ou d’une consonne double : elle est brève.",
+          "options": [
+            {
+              "id": "a",
+              "label": "fahren",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Stadt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "kommen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Die Miete ist nicht teuer.",
+          "accept": [
+            "Die Miete ist nicht teuer."
+          ],
+          "explanation": "Tenez le i long de Miete (« mii »), puis coupez court le i de ist et de nicht. Le eu de teuer se dit « oï ».",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Das Bett ist neu und schön.",
+          "accept": [
+            "Das Bett ist neu und schön."
+          ],
+          "explanation": "Bett : e bref, proche de « è », coupé net. Ne l’allongez pas : Beet, avec un e long, est un autre mot (la plate-bande).",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich trinke Tee mit Milch.",
+          "accept": [
+            "Ich trinke Tee mit Milch."
+          ],
+          "explanation": "Tee : e long et fermé, un « é » tenu, comme l’annonce la voyelle double. trinke, mit et Milch ont des i brefs, un peu plus ouverts que le i français.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Wir kommen morgen um zehn.",
+          "accept": [
+            "Wir kommen morgen um zehn.",
+            "Wir kommen morgen um 10."
+          ],
+          "explanation": "kommen et morgen : o bref et ouvert, comme dans « bol ». zehn : e long, le h muet allonge la voyelle (« tséén »).",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Wann fährt die Bahn?",
+          "accept": [
+            "Wann fährt die Bahn?"
+          ],
+          "explanation": "Bahn : a long, signalé par le h muet. wann : a bref, coupé par nn. fährt : ä long, comme un « è » tenu.",
+          "voice": "sprecherin",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-pron-01-miete",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-01-bett",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-01-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-01-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-01-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-01-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-01-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:vokallaenge",
+          "thema:voyelles"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-pron-02",
+      "kind": "exercise",
+      "title": "ü et u : le « u » et le « ou » français",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "ü et u : le « u » et le « ou » français",
+        "description": "Écoutez chaque mot et choisissez celui que vous entendez, associez les mots à leur sens, puis répétez les phrases à voix haute.\n\nRAPPEL\n• Bonne nouvelle : le ü allemand est le « u » français de « lune ». Tür se dit presque comme « tur », avec un u long.\n• Le piège est le u sans tréma : il se dit « ou ». Buch et gut se disent avec « ou », jamais avec le u français.\n• Le i reste « i » : vier, Kino.\n• Les deux points changent le mot : Kuchen (le gâteau) et Küchen (les cuisines), für (pour) et vier (quatre).",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « für » (pour) : c’est le u français, lèvres arrondies et avancées. vier (quatre) a un i, lèvres écartées ; fuhr (il roulait) a un « ou » long.",
+          "options": [
+            {
+              "id": "a",
+              "label": "vier",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "für",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "fuhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « Kuchen » (le gâteau) : le u se dit « ou ». Küchen (les cuisines) a un ü, le u français ; kochen (cuisiner) a un o bref.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Küchen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "kochen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Kuchen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "match",
+          "prompt": "Associez chaque mot à sa traduction.",
+          "explanation": "Tür et Tier, für et vier ne diffèrent que par la voyelle : ü (le u français) ou i. Un ü prononcé « i » change donc le sens du mot.",
+          "pairs": [
+            {
+              "left": "die Tür",
+              "right": "la porte"
+            },
+            {
+              "left": "das Tier",
+              "right": "l’animal"
+            },
+            {
+              "left": "für",
+              "right": "pour"
+            },
+            {
+              "left": "vier",
+              "right": "quatre"
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Die Tür ist grün.",
+          "accept": [
+            "Die Tür ist grün."
+          ],
+          "explanation": "Tür et grün : dites un u français bien long, lèvres arrondies. Le r final de Tür s’entend à peine, comme un a très bref.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich habe fünf Bücher.",
+          "accept": [
+            "Ich habe fünf Bücher.",
+            "Ich habe 5 Bücher."
+          ],
+          "explanation": "fünf : ü bref ; Bücher : ü long. Gardez les lèvres arrondies comme pour le u français. Après ü, le ch de Bücher est un souffle doux, comme dans ich.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Das Buch ist gut.",
+          "accept": [
+            "Das Buch ist gut."
+          ],
+          "explanation": "Buch et gut se disent avec « ou », jamais avec le u français. Après u, le ch de Buch se forme au fond de la bouche, comme un r français soufflé.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich bin heute sehr müde.",
+          "accept": [
+            "Ich bin heute sehr müde."
+          ],
+          "explanation": "müde : ü long, comme dans « mur », lèvres arrondies. heute se dit « hoïte », avec un h soufflé ; dans sehr, le h est muet.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Zum Frühstück esse ich Kuchen.",
+          "accept": [
+            "Zum Frühstück esse ich Kuchen."
+          ],
+          "explanation": "Frühstück : un ü long (früh), puis un ü bref (stück). Kuchen : « ou » long. Ne le confondez pas avec Küchen, les cuisines.",
+          "voice": "sprecher",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-pron-02-fuer",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-02-kuchen",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-02-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-02-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-02-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-02-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-02-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:umlaute",
+          "thema:voyelles"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-pron-03",
+      "kind": "exercise",
+      "title": "ö et ä : schön, spät, Käse",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "ö et ä : schön, spät, Käse",
+        "description": "Écoutez chaque mot et choisissez celui que vous entendez. Répondez ensuite à la question sur la règle, puis répétez les phrases à voix haute : écoutez chaque modèle autant de fois que nécessaire.\n\nRAPPEL\n• Le ö allemand est le « eu » français. Long et fermé comme dans « peu » : schön, hören. Bref et ouvert comme dans « peur » : zwölf, möchte.\n• Pour le trouver : dites « é », puis arrondissez les lèvres sans bouger la langue.\n• Sans tréma, o se dit « o » : schon (déjà) et schön (beau) sont deux mots différents.\n• Le ä se dit « è » : long dans spät et Käse, bref dans Äpfel.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « schön » (beau) : le ö est le « eu » de « peu », lèvres arrondies. schon (déjà) a un o simple ; Schein (le billet) a la diphtongue ei, « aï ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "schön",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "schon",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Schein",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « können » (pouvoir) : ö bref, le « eu » de « peur ». kennen (connaître) a un e, lèvres écartées ; kommen (venir) a un o.",
+          "options": [
+            {
+              "id": "a",
+              "label": "kennen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "kommen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "können",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Quel mot se prononce avec le son « eu » de « peu » ?",
+          "explanation": "hören (entendre) : le ö long est le « eu » de « peu ». Hotel a un o simple et Herr un e bref. En allemand, c’est le tréma de ö qui annonce ce son.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Hotel",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "hören",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Herr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Zwei Brötchen, bitte.",
+          "accept": [
+            "Zwei Brötchen, bitte.",
+            "2 Brötchen, bitte."
+          ],
+          "explanation": "Brötchen : ö long, le « eu » de « peu ». Le ch de -chen est un souffle doux près du palais, comme dans ich.",
+          "voice": "sprecherin",
+          "threshold": 80
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich möchte ein Stück Käse.",
+          "accept": [
+            "Ich möchte ein Stück Käse."
+          ],
+          "explanation": "möchte : ö bref, le « eu » de « peur ». Stück : ü bref. Käse : ä long, comme un « è » tenu ; le s entre deux voyelles se dit comme un z français.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Es ist schon spät.",
+          "accept": [
+            "Es ist schon spät."
+          ],
+          "explanation": "schon garde un o simple, sans l’arrondi de « eu ». spät : ä long, un « è » tenu ; au début du mot, sp se dit « chp ».",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Wir hören gern Musik.",
+          "accept": [
+            "Wir hören gern Musik."
+          ],
+          "explanation": "hören : ö long, lèvres arrondies. Musik est accentué sur la fin : mu-SIK, et son u se dit « ou ».",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Meine Tochter ist zwölf.",
+          "accept": [
+            "Meine Tochter ist zwölf.",
+            "Meine Tochter ist 12."
+          ],
+          "explanation": "zwölf : ö bref, le « eu » de « peur », suivi de lf. Tochter : o bref, et après o, le ch se forme au fond de la bouche.",
+          "voice": "sprecherin",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-pron-03-schoen",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-03-koennen",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-03-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-03-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-03-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-03-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-03-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:umlaute",
+          "thema:voyelles",
+          "thema:essen"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-pron-04",
+      "kind": "exercise",
+      "title": "ei, ie, eu et au : nein ou neun ?",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "ei, ie, eu et au : nein ou neun ?",
+        "description": "Écoutez chaque mot et choisissez celui que vous entendez, associez les mots à leur prononciation, puis répétez les phrases à voix haute.\n\nRAPPEL\n• ei se dit « aï » : nein, zwei, klein.\n• ie est un i long : sie, vier, hier. Le e ne se prononce pas.\n• eu et äu se disent « oï » : neun, heute, Häuser.\n• au se dit « aou », d’un seul souffle : Haus, auch, blau.\n• Attention aux nombres : nein (non) et neun (neuf) ne diffèrent que par ce son.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « neun » (neuf) : eu se dit « oï ». nein (non) se dit « naïn », et nun (maintenant) « noun ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "nein",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "nun",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "neun",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « leider » (malheureusement) : ei se dit « aï ». Dans Lieder (les chansons), ie est un i long ; lauter (plus fort) commence par « aou ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Lieder",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "leider",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "lauter",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "match",
+          "prompt": "Associez chaque mot à sa prononciation approchée.",
+          "explanation": "ei se lit « aï », eu « oï », u seul « ou » et au « aou ». nein (non) et neun (neuf) ne se confondent donc pas.",
+          "pairs": [
+            {
+              "left": "nein",
+              "right": "« naïn »"
+            },
+            {
+              "left": "neun",
+              "right": "« noïn »"
+            },
+            {
+              "left": "nun",
+              "right": "« noun »"
+            },
+            {
+              "left": "Haus",
+              "right": "« haous »"
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Mein Haus ist klein.",
+          "accept": [
+            "Mein Haus ist klein."
+          ],
+          "explanation": "mein et klein : ei se dit « aï », en un seul son. Haus : au se dit « aou », et le h se souffle.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Heute habe ich keine Zeit.",
+          "accept": [
+            "Heute habe ich keine Zeit."
+          ],
+          "explanation": "heute : eu se dit « oï ». keine et Zeit : ei se dit « aï » ; le z de Zeit se dit « ts ».",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Die Wohnung hat vier Zimmer.",
+          "accept": [
+            "Die Wohnung hat vier Zimmer.",
+            "Die Wohnung hat 4 Zimmer."
+          ],
+          "explanation": "vier : ie est un i long, « fiia » ; le v se dit f. Wohnung : o long, le h ne se prononce pas.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Nein, ich komme um neun.",
+          "accept": [
+            "Nein, ich komme um neun.",
+            "Nein, ich komme um 9."
+          ],
+          "explanation": "Faites bien la différence : nein (« naïn ») veut dire non, neun (« noïn ») veut dire neuf.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Auf Wiedersehen, bis heute Abend!",
+          "accept": [
+            "Auf Wiedersehen, bis heute Abend!"
+          ],
+          "explanation": "auf : « aouf ». Wiedersehen : ie est un i long. heute : « hoïte ». Abend commence par une voyelle bien attaquée, sans liaison avec heute.",
+          "voice": "sprecher",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-pron-04-neun",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-04-leider",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-04-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-04-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-04-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-04-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-04-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:diphthonge",
+          "thema:voyelles",
+          "thema:zahlen"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "a1-x-pron-05",
+      "kind": "exercise",
+      "title": "ch : le souffle de ich et celui de ach",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "ch : le souffle de ich et celui de ach",
+        "description": "Écoutez chaque mot et choisissez celui que vous entendez. Répondez ensuite à la question sur la règle, puis répétez les phrases à voix haute : écoutez chaque modèle autant de fois que nécessaire.\n\nRAPPEL\n• Après a, o, u et au, le ch se forme au fond de la bouche, à l’endroit du r français, mais sans voix : un r soufflé. Buch, acht, noch, auch.\n• Après i, e, ä, ö, ü, ei, eu, et après l, n ou r, c’est un souffle doux près du palais : ich, nicht, Milch, Bücher. Pour le trouver, chuchotez le « y » de « yeux » en soufflant fort.\n• Ne dites pas « iche » à la française : Kirche (l’église) deviendrait Kirsche (la cerise).\n• -chen se dit toujours avec le ch de ich : Brötchen, Mädchen. chs se dit « ks » : sechs.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « Kirche » (l’église) : après r, le ch est le souffle doux de ich. Kirsche (la cerise) contient sch, le « ch » de « chat » ; Küche (la cuisine) commence par « kü ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kirsche",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kirche",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Küche",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « auch » (aussi) : après au, le ch se forme au fond de la bouche. euch (vous) a le souffle doux de ich, après eu ; Bauch (le ventre) commence par b.",
+          "options": [
+            {
+              "id": "a",
+              "label": "auch",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "euch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bauch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Dans quel mot le ch se prononce-t-il comme dans ich ?",
+          "explanation": "Après l, comme dans Milch, le ch est le souffle doux de ich. Dans Nacht (après a) et Buch (après u), il se forme au fond de la bouche.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nacht",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Buch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Milch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich möchte Milch.",
+          "accept": [
+            "Ich möchte Milch."
+          ],
+          "explanation": "Trois fois le même souffle doux : ich, möchte, Milch. La langue reste près du palais, comme pour i ; ne dites pas « iche ».",
+          "voice": "sprecherin",
+          "threshold": 80
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich suche das Buch.",
+          "accept": [
+            "Ich suche das Buch."
+          ],
+          "explanation": "ich : souffle doux près du palais. suche et Buch : après u, le souffle part du fond de la bouche, comme un r français sans voix.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Gute Nacht und bis morgen!",
+          "accept": [
+            "Gute Nacht und bis morgen!"
+          ],
+          "explanation": "Nacht : après a, le ch se forme au fond de la bouche. Soufflez sans faire vibrer la gorge, puis finissez par un t net.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Um acht Uhr koche ich.",
+          "accept": [
+            "Um acht Uhr koche ich.",
+            "Um 8 Uhr koche ich."
+          ],
+          "explanation": "acht et koche : ch du fond de la bouche, après a et o. ich : souffle doux. Uhr se dit « oua », le h est muet.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Wir brauchen sechs Brötchen.",
+          "accept": [
+            "Wir brauchen sechs Brötchen.",
+            "Wir brauchen 6 Brötchen."
+          ],
+          "explanation": "brauchen : après au, ch du fond de la bouche. sechs se dit « zèks » : chs = ks. Brötchen : le ch doux de -chen.",
+          "voice": "sprecherin",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-pron-05-kirche",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-05-auch",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-05-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-05-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-05-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-05-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-05-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:ich-ach",
+          "thema:rythme"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-pron-06",
+      "kind": "exercise",
+      "title": "Le h soufflé et la voyelle bien attaquée",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "Le h soufflé et la voyelle bien attaquée",
+        "description": "Écoutez chaque mot et choisissez celui que vous entendez. Répondez ensuite à la question sur la règle, puis répétez les phrases à voix haute : écoutez chaque modèle autant de fois que nécessaire.\n\nRAPPEL\n• En début de mot ou de syllabe, le h s’entend : c’est un souffle, comme quand on rit « ha ha ». Haus, hier, heute, Hallo. Avec la main devant la bouche, vous sentez l’air passer.\n• Sans h, c’est un autre mot : heiß (très chaud) et Eis (la glace), Haus (la maison) et aus (hors de).\n• Après une voyelle, le h ne se prononce pas : il allonge la voyelle. sehen, gehen, Uhr, fahren.\n• Un mot qui commence par une voyelle s’attaque nettement, avec un petit coup de gorge, sans liaison : « Er | ist | alt », jamais « é-ris-talt ».",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « heiß » (très chaud) : le mot commence par un souffle, le h. Eis (la glace) commence directement par la voyelle ; weiß (blanc) commence par un son v.",
+          "options": [
+            {
+              "id": "a",
+              "label": "heiß",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Eis",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "weiß",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « aus » (hors de) : pas de souffle, la voyelle est attaquée nettement. Haus (la maison) commence par le souffle du h ; Maus (la souris) par un m.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Haus",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Maus",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "aus",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Dans quel mot le h ne se prononce-t-il pas ?",
+          "explanation": "Dans gehen, le h suit une voyelle : on ne le prononce pas, il allonge le e. Dans hier et heute, le h ouvre le mot : on le souffle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "hier",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "gehen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "heute",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Hallo, wie heißt du?",
+          "accept": [
+            "Hallo, wie heißt du?"
+          ],
+          "explanation": "Hallo et heißt commencent par un souffle : expirez légèrement avant la voyelle. Ne le supprimez pas comme le h du français.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Ich habe heute Zeit.",
+          "accept": [
+            "Ich habe heute Zeit."
+          ],
+          "explanation": "habe et heute : deux h soufflés. Gardez ich court, avec le souffle doux près du palais, puis enchaînez sur le souffle du h.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Wie viel Uhr ist es?",
+          "accept": [
+            "Wie viel Uhr ist es?"
+          ],
+          "explanation": "Uhr : le h ne se prononce pas, il allonge le u (« oua »). Dans « ist es », pas de liaison : attaquez nettement le e de es.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Er ist alt, aber sehr nett.",
+          "accept": [
+            "Er ist alt, aber sehr nett."
+          ],
+          "explanation": "Quatre mots commencent par une voyelle : er, ist, alt, aber. Attaquez chacun nettement, sans liaison. Dans sehr, le h est muet.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Am Abend essen wir zu Hause.",
+          "accept": [
+            "Am Abend essen wir zu Hause."
+          ],
+          "explanation": "Am, Abend, essen : trois voyelles d’attaque, sans liaison. Hause commence par un h soufflé : on dit « zu Hause », pas « zou ause ».",
+          "voice": "sprecher",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-pron-06-heiss",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-06-aus",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-06-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-06-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-06-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-06-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-06-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:h-anlaut",
+          "thema:hallo"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-pron-07",
+      "kind": "exercise",
+      "title": "z, sch, sp, st, w et v : les consonnes du début",
+      "estimatedMinutes": 9,
+      "lesson": {
+        "title": "z, sch, sp, st, w et v : les consonnes du début",
+        "description": "Écoutez chaque mot et choisissez celui que vous entendez. Répondez ensuite à la question sur la règle, puis répétez les phrases à voix haute : écoutez chaque modèle autant de fois que nécessaire.\n\nRAPPEL\n• z se dit « ts » : Zeit, zehn, Zug. Ne le prononcez pas comme le z français.\n• s devant une voyelle se dit comme le z français : sieben, Sonntag. ß et ss se disent comme un s dur : Straße, essen.\n• sch se dit comme le « ch » de « chat » : Schule, Tisch.\n• Au début d’un mot, sp et st se disent « chp » et « cht » : spielen, Stadt. Ailleurs, on dit « sp » et « st » : ist, Fenster.\n• w se dit comme le v français : Wasser, wir. v se dit le plus souvent f : vier, Vater.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « Zeit » (le temps) : z se dit « ts ». seit (depuis) commence par un s doux, comme le z français ; weit (loin) commence par un son v.",
+          "options": [
+            {
+              "id": "a",
+              "label": "seit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Zeit",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "weit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « vier » (quatre) : le v se dit f. wir (nous) commence par un son v, noté w ; Bier (la bière) commence par b.",
+          "options": [
+            {
+              "id": "a",
+              "label": "wir",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Bier",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "vier",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Dans quel mot entend-on « cht » ?",
+          "explanation": "Au début d’un mot, st se dit « cht » : Stadt. Dans ist et Fenster, st n’ouvre pas le mot : on dit « st », comme en français.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Stadt",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "ist",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Fenster",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Der Zug kommt um zehn.",
+          "accept": [
+            "Der Zug kommt um zehn.",
+            "Der Zug kommt um 10."
+          ],
+          "explanation": "Zug et zehn commencent par « ts » : la langue touche les dents, puis l’air siffle. Le g final de Zug se dit presque k.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Wir spielen am Sonntag.",
+          "accept": [
+            "Wir spielen am Sonntag."
+          ],
+          "explanation": "wir : w se dit comme le v français. spielen : sp au début du mot se dit « chp ». Sonntag : s devant une voyelle se dit comme un z français.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Die Schule ist in der Stadt.",
+          "accept": [
+            "Die Schule ist in der Stadt."
+          ],
+          "explanation": "Schule : sch se dit comme le « ch » de « chat ». Stadt : « cht » au début du mot. Mais ist garde un st simple.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Sieben Stühle stehen im Zimmer.",
+          "accept": [
+            "Sieben Stühle stehen im Zimmer.",
+            "7 Stühle stehen im Zimmer."
+          ],
+          "explanation": "sieben : s doux, comme le z français. Stühle et stehen : « cht ». Zimmer : z se dit « ts ».",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Mein Vater trinkt gern Wasser.",
+          "accept": [
+            "Mein Vater trinkt gern Wasser."
+          ],
+          "explanation": "Vater commence par un son f, Wasser par un son v (la lettre w). Dans Wasser, ss se dit comme un s dur.",
+          "voice": "sprecherin",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-pron-07-zeit",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-07-vier",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-07-q4",
+          "usage": "audio",
+          "questionId": "q4",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-07-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-07-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-07-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-07-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:s-laute",
+          "laut:pf-ts",
+          "thema:rythme",
+          "thema:stadt"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "a1-x-pron-08",
+      "kind": "exercise",
+      "title": "Nombres, accent de mot et mélodie des questions",
+      "estimatedMinutes": 10,
+      "lesson": {
+        "title": "Nombres, accent de mot et mélodie des questions",
+        "description": "Écoutez les nombres et choisissez celui que vous entendez, répondez aux questions sur l’accent et la mélodie, puis répétez les phrases à voix haute.\n\nRAPPEL\n• L’accent tombe le plus souvent sur la première syllabe : WAS-ser, AL-ter, BAHN-hof. Le français accentue la fin du mot : résistez à cette habitude.\n• Les préfixes be-, ge- et ver- ne sont jamais accentués : ge-BURTS-tag. Certains mots venus d’autres langues sont accentués plus loin : a-po-THE-ke, mu-SIK.\n• De 13 à 19, on entend -zehn : vierzehn (14). Les dizaines finissent par -zig : vierzig (40), mais dreißig (30). Dans vierzehn et vierzig, le i est bref.\n• Question avec un mot en W (wo, wann, wie) : la voix descend à la fin. Question fermée (réponse oui ou non) : elle monte.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « vierzig » (40) : la fin -zig se dit « tsich », avec le ch de ich. vierzehn (14) finit par « tséén », avec un e long ; vierhundert (400) est plus long.",
+          "options": [
+            {
+              "id": "a",
+              "label": "vier",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "vierzehn",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "vierhundert",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "vierzig",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Écoutez et choisissez le mot entendu.",
+          "explanation": "On entend « dreizehn » (13) : -zehn, avec « ts » et un e long. dreißig (30) se dit avec un s dur et finit par « sich » ; dreihundert (300) est plus long.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dreizehn",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "dreißig",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "dreihundert",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Où tombe l’accent dans Geburtstag ?",
+          "explanation": "Geburtstag (l’anniversaire) se dit ge-BURTS-tag : le préfixe ge- n’est jamais accentué. Accentuer -tag, la fin du mot, comme en français, gêne la compréhension.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sur ge-",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sur -burts-",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sur -tag",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Kommst du heute? À la fin de cette question, que fait la voix ?",
+          "explanation": "Kommst du heute? attend la réponse oui ou non : la voix monte à la fin. Elle descend dans une question avec un mot en W, comme Wann kommst du?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Elle descend",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Elle reste plate",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Elle monte",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Das kostet vierzehn Euro.",
+          "accept": [
+            "Das kostet vierzehn Euro.",
+            "Das kostet 14 Euro."
+          ],
+          "explanation": "VIER-zehn : accent sur vier, avec un i bref, puis « tséén ». Euro se dit « oïro », accentué sur la première syllabe.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q6",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Meine Mutter ist vierzig.",
+          "accept": [
+            "Meine Mutter ist vierzig.",
+            "Meine Mutter ist 40."
+          ],
+          "explanation": "VIER-zig : accent sur vier, i bref ; -zig se dit « tsich ». Mutter : u se dit « ou », et le -er final comme un a bref.",
+          "voice": "sprecherin",
+          "threshold": 75
+        },
+        {
+          "id": "q7",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Wo ist die Apotheke?",
+          "accept": [
+            "Wo ist die Apotheke?"
+          ],
+          "explanation": "Question en W : la voix descend à la fin. Apotheke est accentué sur THE : a-po-THE-ke, avec un e long ; th se dit t.",
+          "voice": "sprecher",
+          "threshold": 75
+        },
+        {
+          "id": "q8",
+          "type": "speak",
+          "prompt": "Écoutez, puis répétez à voix haute.",
+          "text": "Haben Sie am Samstag Zeit?",
+          "accept": [
+            "Haben Sie am Samstag Zeit?"
+          ],
+          "explanation": "Question fermée : la voix monte sur Zeit. Samstag est accentué sur la première syllabe : SAMS-tag ; le g final se dit presque k.",
+          "voice": "sprecherin",
+          "threshold": 75
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-x-pron-08-vierzig",
+          "questionId": "q1",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-08-dreizehn",
+          "questionId": "q2",
+          "transcriptVisibility": "after_answer",
+          "usage": "audio",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-08-q5",
+          "usage": "audio",
+          "questionId": "q5",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-08-q6",
+          "usage": "audio",
+          "questionId": "q6",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-08-q7",
+          "usage": "audio",
+          "questionId": "q7",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        },
+        {
+          "media": "a1-x-pron-08-q8",
+          "usage": "audio",
+          "questionId": "q8",
+          "transcriptVisibility": "on_demand",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "ecoute",
+        "expression-orale"
+      ],
+      "practice": {
+        "tags": [
+          "laut:zahlen",
+          "laut:wortakzent",
+          "laut:satzmelodie",
+          "thema:zahlen"
+        ],
+        "difficulty": 3
+      }
+    }
+  ],
+  "media": [
+    {
+      "key": "a1-x-pron-01-miete",
+      "kind": "audio",
+      "title": "Mot à reconnaître : voyelle longue ou brève",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Miete"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-01-bett",
+      "kind": "audio",
+      "title": "Mot à reconnaître : voyelle longue ou brève",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Bett"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-02-fuer",
+      "kind": "audio",
+      "title": "Mot à reconnaître : ü, u ou i",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "für"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-02-kuchen",
+      "kind": "audio",
+      "title": "Mot à reconnaître : ü, u ou o",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Kuchen"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-03-schoen",
+      "kind": "audio",
+      "title": "Mot à reconnaître : ö, o ou ei",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "schön"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-03-koennen",
+      "kind": "audio",
+      "title": "Mot à reconnaître : ö, e ou o",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "können"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-04-neun",
+      "kind": "audio",
+      "title": "Mot à reconnaître : ei, eu ou u",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "neun"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-04-leider",
+      "kind": "audio",
+      "title": "Mot à reconnaître : ei, ie ou au",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "leider"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-05-kirche",
+      "kind": "audio",
+      "title": "Mot à reconnaître : ch ou sch",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Kirche"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-05-auch",
+      "kind": "audio",
+      "title": "Mot à reconnaître : les deux ch",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "auch"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-06-heiss",
+      "kind": "audio",
+      "title": "Mot à reconnaître : avec ou sans h",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "heiß"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-06-aus",
+      "kind": "audio",
+      "title": "Mot à reconnaître : avec ou sans h",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "aus"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-07-zeit",
+      "kind": "audio",
+      "title": "Mot à reconnaître : z, s ou w",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Zeit"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-07-vier",
+      "kind": "audio",
+      "title": "Mot à reconnaître : v, w ou b",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "vier"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-08-vierzig",
+      "kind": "audio",
+      "title": "Nombre à reconnaître",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "vierzig"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-08-dreizehn",
+      "kind": "audio",
+      "title": "Nombre à reconnaître",
+      "audioProfile": "a1-debut",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "dreizehn"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-01-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Voyelles longues et brèves",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Miete ist nicht teuer."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-01-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Voyelles longues et brèves",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Das Bett ist neu und schön."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-01-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Voyelles longues et brèves",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich trinke Tee mit Milch."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-01-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Voyelles longues et brèves",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wir kommen morgen um zehn."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-01-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Voyelles longues et brèves",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Wann fährt die Bahn?"
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-02-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · ü et u : le « u » et le « ou » français",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Die Tür ist grün."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-02-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · ü et u : le « u » et le « ou » français",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich habe fünf Bücher."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-02-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · ü et u : le « u » et le « ou » français",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Das Buch ist gut."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-02-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · ü et u : le « u » et le « ou » français",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich bin heute sehr müde."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-02-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · ü et u : le « u » et le « ou » français",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Zum Frühstück esse ich Kuchen."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-03-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · ö et ä : schön, spät, Käse",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Zwei Brötchen, bitte."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-03-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · ö et ä : schön, spät, Käse",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ich möchte ein Stück Käse."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-03-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · ö et ä : schön, spät, Käse",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Es ist schon spät."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-03-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · ö et ä : schön, spät, Käse",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wir hören gern Musik."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-03-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · ö et ä : schön, spät, Käse",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Meine Tochter ist zwölf."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-04-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · ei, ie, eu et au : nein ou neun ?",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Mein Haus ist klein."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-04-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · ei, ie, eu et au : nein ou neun ?",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Heute habe ich keine Zeit."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-04-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · ei, ie, eu et au : nein ou neun ?",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Die Wohnung hat vier Zimmer."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-04-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · ei, ie, eu et au : nein ou neun ?",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Nein, ich komme um neun."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-04-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · ei, ie, eu et au : nein ou neun ?",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Auf Wiedersehen, bis heute Abend!"
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-05-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · ch : le souffle de ich et celui de ach",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich möchte Milch."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-05-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · ch : le souffle de ich et celui de ach",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Ich suche das Buch."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-05-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · ch : le souffle de ich et celui de ach",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Gute Nacht und bis morgen!"
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-05-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · ch : le souffle de ich et celui de ach",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Um acht Uhr koche ich."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-05-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · ch : le souffle de ich et celui de ach",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Wir brauchen sechs Brötchen."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-06-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · Le h soufflé et la voyelle bien attaquée",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Hallo, wie heißt du?"
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-06-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Le h soufflé et la voyelle bien attaquée",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ich habe heute Zeit."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-06-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Le h soufflé et la voyelle bien attaquée",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wie viel Uhr ist es?"
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-06-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Le h soufflé et la voyelle bien attaquée",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Er ist alt, aber sehr nett."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-06-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Le h soufflé et la voyelle bien attaquée",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Am Abend essen wir zu Hause."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-07-q4",
+      "kind": "audio",
+      "title": "Modèle à répéter q4 · z, sch, sp, st, w et v : les consonnes du début",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Der Zug kommt um zehn."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-07-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · z, sch, sp, st, w et v : les consonnes du début",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wir spielen am Sonntag."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-07-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · z, sch, sp, st, w et v : les consonnes du début",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Schule ist in der Stadt."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-07-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · z, sch, sp, st, w et v : les consonnes du début",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Sieben Stühle stehen im Zimmer."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-07-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · z, sch, sp, st, w et v : les consonnes du début",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Mein Vater trinkt gern Wasser."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-08-q5",
+      "kind": "audio",
+      "title": "Modèle à répéter q5 · Nombres, accent de mot et mélodie des questions",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Das kostet vierzehn Euro."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-08-q6",
+      "kind": "audio",
+      "title": "Modèle à répéter q6 · Nombres, accent de mot et mélodie des questions",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Meine Mutter ist vierzig."
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-08-q7",
+      "kind": "audio",
+      "title": "Modèle à répéter q7 · Nombres, accent de mot et mélodie des questions",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Wo ist die Apotheke?"
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-x-pron-08-q8",
+      "kind": "audio",
+      "title": "Modèle à répéter q8 · Nombres, accent de mot et mélodie des questions",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Haben Sie am Samstag Zeit?"
+        }
+      ],
+      "audioProfile": "a1-debut",
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ]
+}

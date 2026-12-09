@@ -1,0 +1,2876 @@
+{
+  "id": "b2-x-lect",
+  "title": "Lesen · Compréhension écrite",
+  "objective": "Comprendre des textes de 350 à 600 mots (portrait, forum, commentaire, règlement, lettres de lecteurs, articles, interview, courriels, programme) : position de l’auteur, arguments, informations précises, intentions et sous-entendus.",
+  "prerequisites": [],
+  "audioProfile": "b2-suite",
+  "sources": [
+    "Exercices originaux LinguaCap."
+  ],
+  "layer": "content/exercices/source/b2/lect.mjs",
+  "practice": {
+    "skill": "lecture"
+  },
+  "vocabulary": [],
+  "activities": [
+    {
+      "id": "b2-x-lect-01",
+      "kind": "exercise",
+      "title": "Porträt: Drei Sprachen am Küchentisch",
+      "estimatedMinutes": 14,
+      "lesson": {
+        "title": "Porträt: Drei Sprachen am Küchentisch",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\nSituation: Ein Familienmagazin stellt eine mehrsprachige Familie vor. [fr?] Situation : un magazine pour les familles présente une famille plurilingue.\n\nDREI SPRACHEN AM KÜCHENTISCH\n\n(A) Beim Abendessen der Familie Nowak-Ferreira in Leipzig geht es lebhaft zu. Der siebenjährige Tomás erzählt seiner Mutter auf Portugiesisch von der Schule, fragt seinen Vater auf Polnisch nach dem Salz und streitet sich mit seiner Schwester Ana auf Deutsch darüber, wer morgen mit dem Hund rausgehen muss. „Für Besucher klingt das chaotisch“, sagt die Mutter, Juliana Ferreira, die vor zwölf Jahren aus Brasilien nach Deutschland kam. „Für uns ist es ganz normal.“\n\n(B) Selbstverständlich war das nicht immer. Als Tomás mit drei Jahren kaum sprach, riet eine Kinderärztin den Eltern, sich auf eine einzige Sprache zu konzentrieren. „Hätten wir damals auf sie gehört, hätten wir zu Hause nur noch Deutsch gesprochen, eine Sprache, die keiner von uns beiden wirklich gut beherrschte“, erinnert sich der Vater, Piotr Nowak. Stattdessen holten sich die Eltern Rat bei einer Sprachtherapeutin. Ihre Einschätzung: Mehrsprachigkeit verursacht keine Sprachstörungen. Manche Kinder beginnen etwas später zu sprechen, holen den Rückstand aber in der Regel schnell auf. Ein halbes Jahr später redete Tomás ohne Pause, und zwar in drei Sprachen.\n\n(C) Seitdem folgt die Familie einer einfachen Regel: Jeder Elternteil spricht mit den Kindern seine eigene Muttersprache. Untereinander sprechen Juliana und Piotr Deutsch, weil das die Sprache ist, in der sie sich kennengelernt haben, in einem Integrationskurs. Fachleute nennen dieses Modell „eine Person, eine Sprache“. Es funktioniere aber nur, wenn die Kinder genug Kontakt mit jeder Sprache hätten, betont die Sprachtherapeutin. Deshalb telefonieren die Kinder jeden Sonntag per Video mit den Großeltern in Porto Alegre und Krakau, und in den Sommerferien reist die Familie abwechselnd nach Polen und nach Brasilien.\n\n(D) Doch Mehrsprachigkeit ist auch Arbeit. Ana, die mittlerweile zwölf ist, antwortet ihrer Mutter immer öfter auf Deutsch. „Das ist typisch für dieses Alter“, sagt Juliana. „Die Sprache der Freunde wird plötzlich wichtiger als die Sprache der Familie.“ Sie besteht trotzdem darauf, dass zu Hause Portugiesisch gesprochen wird, und hat für Ana eine brasilianische Jugendserie gefunden, von der ihre Tochter inzwischen begeistert ist.\n\n(E) Ob sich der Aufwand lohnt? Piotr muss nicht lange überlegen. „Unsere Kinder können mit ihren Großeltern über alles reden, nicht nur über das Wetter. Das ist für mich das wichtigste Argument.“ Und Ana hat ihre eigene Antwort gefunden: Sie möchte später Dolmetscherin werden.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Welche Überschrift passt zu welchem Absatz? Ordnen Sie zu. [fr?] Quel intertitre convient à quel paragraphe ? Associez.",
+          "explanation": "A beschreibt eine typische Szene beim Essen, B den Rat der Kinderärztin und die Entscheidung der Eltern, C das Modell „eine Person, eine Sprache“, D die Schwierigkeiten mit der zwölfjährigen Ana, E die Bilanz der Familie. [fr?] Scène du dîner, conseil non suivi, règle familiale, adolescence, bilan.",
+          "pairs": [
+            {
+              "left": "Absatz A",
+              "right": "Ein ganz normales Abendessen"
+            },
+            {
+              "left": "Absatz B",
+              "right": "Ein Rat, dem die Eltern nicht folgten"
+            },
+            {
+              "left": "Absatz C",
+              "right": "Eine Regel für alle"
+            },
+            {
+              "left": "Absatz D",
+              "right": "Wenn die Kinder größer werden"
+            },
+            {
+              "left": "Absatz E",
+              "right": "Warum sich die Mühe lohnt"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Die Kinderärztin hatte den Eltern empfohlen, mit Tomás nur eine Sprache zu sprechen. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Richtig: Sie „riet … den Eltern, sich auf eine einzige Sprache zu konzentrieren“. [fr?] Vrai : la pédiatre conseillait une seule langue.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was drückt Piotr Nowak mit dem Satz „Hätten wir damals auf sie gehört, …“ aus? [fr?] Qu’exprime Piotr Nowak avec cette phrase ?",
+          "explanation": "Der Konjunktiv II der Vergangenheit („hätten … gehört, hätten … gesprochen“) beschreibt etwas, das nicht passiert ist. Die Eltern haben nicht auf die Ärztin gehört, und Piotr erklärt, warum das gut war: Sie hätten sonst in einer Sprache gesprochen, die sie nicht gut beherrschten. Ganz ohne Deutsch waren sie nicht, sie haben sich ja in einem Integrationskurs kennengelernt. [fr?] Konjunktiv II passé : une situation qui ne s’est pas produite. Les parents n’ont pas suivi le conseil, et s’en félicitent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Eltern bedauern, dass sie dem Rat der Ärztin gefolgt sind.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Eltern sind froh, dass sie dem Rat nicht gefolgt sind.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Eltern sprechen heute zu Hause nur noch Deutsch.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Die Eltern konnten damals überhaupt kein Deutsch.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Juliana und Piotr haben sich in Leipzig kennengelernt. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Steht nicht im Text: Wir erfahren nur, dass sie sich in einem Integrationskurs kennengelernt haben. In welcher Stadt das war, sagt der Artikel nicht. [fr?] Non mentionné : on sait seulement qu’ils se sont rencontrés dans un cours d’intégration.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Unter welcher Bedingung funktioniert das Modell „eine Person, eine Sprache“ laut der Sprachtherapeutin? [fr?] À quelle condition le modèle « une personne, une langue » fonctionne-t-il selon l’orthophoniste ?",
+          "explanation": "Die Therapeutin wird in indirekter Rede zitiert: „Es funktioniere aber nur, wenn die Kinder genug Kontakt mit jeder Sprache hätten.“ Deshalb die Videotelefonate und die Reisen. [fr?] Il faut un contact suffisant avec chaque langue : d’où les appels vidéo et les voyages.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wenn die Kinder mit jeder Sprache genug Kontakt haben.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Wenn die Eltern untereinander dieselbe Sprache sprechen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wenn die Kinder früh eine zweisprachige Schule besuchen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wie reagiert Juliana darauf, dass Ana ihr oft auf Deutsch antwortet? [fr?] Comment Juliana réagit-elle quand Ana lui répond souvent en allemand ?",
+          "explanation": "Juliana findet das Verhalten zwar „typisch für dieses Alter“, „besteht trotzdem darauf“, dass zu Hause Portugiesisch gesprochen wird, und motiviert Ana mit einer brasilianischen Jugendserie. Sie akzeptiert es also nicht einfach. [fr?] Elle comprend, mais maintient le portugais et motive sa fille avec une série brésilienne.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie akzeptiert es einfach, weil es für das Alter typisch ist.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie spricht seitdem selbst Deutsch mit ihrer Tochter.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie verbietet Ana den Kontakt mit deutschen Freunden.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sie bleibt beim Portugiesischen und sucht neue Anreize.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:lebenswege",
+          "gram:konjunktiv2-vergangenheit"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-lect-02",
+      "kind": "exercise",
+      "title": "Forum: Vier Tage arbeiten, und dann?",
+      "estimatedMinutes": 13,
+      "lesson": {
+        "title": "Forum: Vier Tage arbeiten, und dann?",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\nSituation: In einem Forum für Berufstätige diskutieren Nutzerinnen und Nutzer über die Vier-Tage-Woche. [fr?] Situation : sur un forum de professionnels, des utilisateurs discutent de la semaine de quatre jours.\n\nFORUM ARBEITSLEBEN: VIER-TAGE-WOCHE – WER HAT ERFAHRUNGEN?\n\nJonas_HR: Unsere Geschäftsführung überlegt, ab dem nächsten Jahr eine Vier-Tage-Woche einzuführen, bei vollem Gehalt und mit 36 statt 40 Stunden. Ich arbeite in der Personalabteilung und soll bis Ende des Monats Argumente sammeln. Bei uns gibt es Büroarbeitsplätze, aber auch einen Kundenservice, der von Montag bis Freitag erreichbar sein muss. Wer hat so ein Modell schon ausprobiert? Was hat funktioniert, was nicht?\n\nBirgit_S: Wir haben vor zwei Jahren umgestellt, und ich möchte nicht mehr zurück. Der freie Freitag ist für mich echte Erholung, nicht nur Zeit für Einkäufe und Arzttermine. Das Erstaunliche: Wir schaffen in vier Tagen fast genauso viel wie früher in fünf. Allerdings haben wir dafür auch unsere Besprechungen radikal gekürzt. Wer früher drei Meetings am Tag hatte, hat heute vielleicht eins. Das dürfte der eigentliche Grund für den Erfolg sein.\n\nMurat_K: Ich will niemandem die Freude verderben, aber bei uns hat es nicht geklappt. Wir sind ein kleines Handwerksunternehmen, und unsere Kunden wollen nun mal auch freitags jemanden erreichen. Am Ende haben die Kollegen ihre freien Tage untereinander getauscht, und keiner wusste mehr, wer wann da ist. Nach einem Jahr haben wir das Experiment beendet. Für Büros mag das Modell passen, für Betriebe wie unseren eher nicht.\n\nFrau_Lindqvist: @Jonas_HR: Der Kundenservice muss kein Hindernis sein. Bei uns sind die freien Tage gestaffelt: Die eine Hälfte des Teams hat montags frei, die andere freitags. So sind wir an fünf Tagen erreichbar. Wichtig ist nur, dass das gut geplant und von Anfang an klar geregelt wird. Und noch ein Tipp: Führt das Modell zuerst für sechs Monate als Pilotphase ein und fragt danach alle Beteiligten. Dann kann man immer noch nachsteuern.\n\nPaul_R: Mal eine kritische Stimme: 36 Stunden in vier Tagen bedeuten neun Stunden pro Tag. Das muss man erst einmal durchhalten. Ich habe zwei kleine Kinder und muss jeden Nachmittag um vier an der Kita sein. Ein langer Arbeitstag ist für mich schwieriger als ein kurzer Arbeitstag mehr. Ich würde mir eher wünschen, dass man zwischen verschiedenen Modellen wählen kann.\n\nJonas_HR: Danke euch allen! Die gestaffelten freien Tage und die Pilotphase werde ich auf jeden Fall vorschlagen. Und Pauls Punkt ist berechtigt: Vielleicht bieten wir am Ende beides an.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum schreibt Jonas den ersten Beitrag? [fr?] Pourquoi Jonas écrit-il le premier message ?",
+          "explanation": "Jonas „soll bis Ende des Monats Argumente sammeln“, weil die Geschäftsführung die Vier-Tage-Woche „überlegt“. Er fragt nach Erfahrungen, nicht nach Unterstützung für eine eigene Meinung. [fr?] Il rassemble des arguments pour une décision de sa direction.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er sammelt Erfahrungen für eine Entscheidung in seiner Firma.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er möchte seine Chefs von der Vier-Tage-Woche überzeugen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er sucht eine neue Stelle mit einer Vier-Tage-Woche.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Er beschwert sich über zu lange Arbeitstage in seiner Firma.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "match",
+          "prompt": "Wer sagt was? Ordnen Sie zu. [fr?] Qui dit quoi ? Associez.",
+          "explanation": "Birgit nennt die gekürzten Besprechungen, Murat berichtet vom Ende des Experiments, Frau Lindqvist von gestaffelten freien Tagen, Paul von seinen Kindern und der Kita um vier Uhr. [fr?] Réunions réduites, essai abandonné, jours libres échelonnés, contraintes familiales.",
+          "pairs": [
+            {
+              "left": "Birgit",
+              "right": "Weniger Besprechungen haben das Modell möglich gemacht."
+            },
+            {
+              "left": "Murat",
+              "right": "In meinem Betrieb wurde das Modell wieder abgeschafft."
+            },
+            {
+              "left": "Frau Lindqvist",
+              "right": "Man kann die freien Tage im Team verteilen."
+            },
+            {
+              "left": "Paul",
+              "right": "Lange Arbeitstage passen schlecht zu meinem Familienleben."
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie ist Birgits Satz „Das dürfte der eigentliche Grund für den Erfolg sein“ zu verstehen? [fr?] Comment comprendre la phrase de Birgit ?",
+          "explanation": "„Dürfte“ drückt hier eine Vermutung aus, keine Erlaubnis: Birgit hält es für wahrscheinlich, dass die gekürzten Besprechungen den Erfolg erklären. Sicher ist sie sich nicht, und eine Forderung stellt sie auch nicht. [fr?] dürfte = supposition (« cela doit sans doute être… »), pas une permission.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie ist sicher, dass der freie Freitag der Grund für den Erfolg ist.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie fordert, dass alle Firmen weniger Besprechungen erlauben.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie vermutet, dass vor allem die kürzeren Besprechungen entscheidend sind.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Murats Firma hat die Vier-Tage-Woche nach einem Jahr wieder beendet. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Richtig: „Nach einem Jahr haben wir das Experiment beendet.“ [fr?] Vrai : l’essai a pris fin au bout d’un an.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "In Frau Lindqvists Firma hat das ganze Team freitags frei. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Falsch: Die freien Tage sind „gestaffelt“, die eine Hälfte hat montags frei, die andere freitags. So bleibt die Firma an fünf Tagen erreichbar. [fr?] Faux : une moitié de l’équipe a son lundi, l’autre son vendredi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welche Haltung zeigt Jonas am Ende der Diskussion? [fr?] Quelle attitude Jonas montre-t-il à la fin de la discussion ?",
+          "explanation": "Jonas will die gestaffelten Tage (Frau Lindqvist) und die Pilotphase vorschlagen und hält Pauls Einwand für berechtigt. Er übernimmt also Vorschläge von mehreren Personen. [fr?] Il reprend des idées de plusieurs participants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er hält die Vier-Tage-Woche inzwischen für unrealistisch.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er will nur das Modell von Birgits Firma übernehmen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er wartet zuerst die Entscheidung der Geschäftsführung ab.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Er greift Ideen aus mehreren Beiträgen auf.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:arbeitswelt",
+          "gram:modalverben-subjektiv"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b2-x-lect-03",
+      "kind": "exercise",
+      "title": "Kommentar: Handyverbot an Schulen",
+      "estimatedMinutes": 15,
+      "lesson": {
+        "title": "Kommentar: Handyverbot an Schulen",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\nSituation: In einer Tageszeitung kommentiert eine Redakteurin einen Beschluss der Landesregierung. [fr?] Situation : dans un quotidien, une journaliste commente une décision du gouvernement régional.\n\nWEG MIT DEM HANDY – UND DANN?\nEin Kommentar von Sabine Rehwald\n\n(1) Ab dem kommenden Schuljahr sollen Smartphones an allen Schulen des Landes tabu sein, im Unterricht ebenso wie in den Pausen. So hat es die Landesregierung in der vergangenen Woche beschlossen. Eltern und Lehrkräfte reagieren überwiegend erleichtert, und auf den ersten Blick ist das verständlich: Wer einmal gesehen hat, wie eine ganze Klasse in der großen Pause schweigend auf Bildschirme starrt, wünscht sich den Schulhof von früher zurück.\n\n(2) Tatsächlich sprechen einige Argumente für das Verbot. Lehrerinnen und Lehrer berichten seit Jahren, dass die Konzentration ihrer Schüler nachlässt, sobald ein Handy auf dem Tisch liegt, selbst dann, wenn es ausgeschaltet ist. Hinzu kommt das Problem des Cybermobbings: Beleidigende Fotos und Videos entstehen nicht selten auf dem Schulgelände und verbreiten sich innerhalb von Minuten. Ein Verbot kann solche Fälle zumindest erschweren. Manche Schulen, die Handys bereits verbannt haben, berichten außerdem, dass in den Pausen wieder mehr gespielt und geredet wird.\n\n(3) Und doch macht es sich die Landesregierung zu leicht. Denn das eigentliche Problem verschwindet nicht, nur weil das Handy morgens in der Tasche bleibt. Spätestens um 13 Uhr ist es wieder da, und mit ihm alles, was Kinder und Jugendliche überfordert: endlose Videos, Gruppenchats, in denen niemand eingreift, und Nachrichten, deren Herkunft keiner prüft. Wer Schülern das Handy wegnimmt, ohne ihnen zu zeigen, wie man verantwortungsvoll damit umgeht, schiebt die Verantwortung lediglich an die Eltern weiter. Viele von ihnen sind damit ebenso überfordert wie ihre Kinder.\n\n(4) Dabei zeigen Schulen, die schon länger eigene Regeln haben, wie es besser gehen könnte. An einer Gesamtschule in Norddeutschland etwa haben Schüler, Eltern und Lehrkräfte gemeinsam eine Handyordnung erarbeitet. In den unteren Klassen bleiben die Geräte im Schließfach, ab Klasse neun dürfen sie im Unterricht gezielt eingesetzt werden, zum Beispiel für Recherchen. Gleichzeitig gibt es in jedem Jahrgang Stunden, in denen über Datenschutz, Werbung und Falschmeldungen gesprochen wird. Weil die Regeln gemeinsam beschlossen wurden, werden sie auch eher eingehalten.\n\n(5) Ein landesweites Verbot mag ein sinnvoller erster Schritt sein. Ein Ersatz für Medienbildung ist es nicht. Wenn die Landesregierung es ernst meint, muss sie den Schulen Zeit, Geld und gut ausgebildete Lehrkräfte geben, damit sie Kinder auf ein Leben vorbereiten können, zu dem das Smartphone nun einmal dazugehört.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Welche Position vertritt die Autorin? [fr?] Quelle position l’autrice défend-elle ?",
+          "explanation": "Die Autorin erkennt Vorteile des Verbots an (Absatz 2) und nennt es in Absatz 5 „einen sinnvollen ersten Schritt“. Ihr Hauptargument lautet aber: „Ein Ersatz für Medienbildung ist es nicht.“ [fr?] Une première étape utile, mais pas un substitut à l’éducation aux médias.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Verbot ist falsch, weil Handys im Unterricht nützlich sind.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das Verbot allein reicht nicht, Schulen brauchen Medienbildung.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Das Verbot sollte auch nach dem Unterricht gelten.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Über Handyregeln sollten allein die Eltern entscheiden.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Laut Absatz 2 kann ein Handy Schüler sogar ablenken, wenn es ausgeschaltet ist. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Richtig: Die Konzentration lässt nach, „sobald ein Handy auf dem Tisch liegt, selbst dann, wenn es ausgeschaltet ist“. [fr?] Vrai : même éteint, le téléphone posé sur la table gêne la concentration.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Worauf bezieht sich „mit ihm“ in Absatz 3? [fr?] À quoi renvoie « mit ihm » dans le paragraphe 3 ?",
+          "explanation": "Im Satz davor steht: „Spätestens um 13 Uhr ist es wieder da.“ Gemeint ist das Handy, das morgens in der Tasche bleibt. „Mit ihm“ (= mit dem Handy) kommen auch Videos, Gruppenchats und ungeprüfte Nachrichten zurück. [fr?] Renvoi : « es » puis « mit ihm » désignent le téléphone.",
+          "options": [
+            {
+              "id": "a",
+              "label": "auf das Handy",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "auf das eigentliche Problem",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "auf den Nachmittag",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was kritisiert die Autorin mit dem Satz, die Landesregierung schiebe die Verantwortung „an die Eltern weiter“? [fr?] Que critique l’autrice en disant que la responsabilité est renvoyée aux parents ?",
+          "explanation": "Wenn die Schule nur verbietet und nicht erklärt, müssen die Familien den Umgang mit dem Handy allein vermitteln. Der nächste Satz zeigt, warum das ein Problem ist: Viele Eltern „sind damit ebenso überfordert wie ihre Kinder“. [fr?] Le problème retombe sur des familles souvent elles-mêmes dépassées.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Dass Eltern ihren Kindern zu früh ein Handy kaufen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Dass Eltern bei den Regeln nicht mitentscheiden dürfen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Dass Lehrkräfte die Handys einsammeln müssen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Dass das Problem bei oft überforderten Familien landet.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "An der Gesamtschule in Norddeutschland gibt es seit der neuen Handyordnung weniger Cybermobbing. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Steht nicht im Text: Der Absatz sagt nur, dass die Regeln „eher eingehalten“ werden. Über Cybermobbing an dieser Schule erfahren wir nichts. [fr?] Non mentionné : on sait seulement que les règles sont mieux respectées.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Warum funktionieren die Regeln an der Gesamtschule laut der Autorin gut? [fr?] Pourquoi les règles fonctionnent-elles bien dans cette école ?",
+          "explanation": "„Weil die Regeln gemeinsam beschlossen wurden, werden sie auch eher eingehalten.“ Schüler, Eltern und Lehrkräfte haben die Handyordnung zusammen erarbeitet. Ab Klasse neun werden die Handys im Unterricht sogar genutzt. [fr?] Parce que les règles ont été élaborées ensemble.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil sie besonders streng kontrolliert werden.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil die Schüler ihre Handys nie brauchen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil alle Beteiligten sie gemeinsam beschlossen haben.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:bildung",
+          "gram:textkohaerenz"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-lect-04",
+      "kind": "exercise",
+      "title": "Magazin: Feierabend, aber richtig",
+      "estimatedMinutes": 15,
+      "lesson": {
+        "title": "Magazin: Feierabend, aber richtig",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\nSituation: Ein Gesundheitsmagazin berichtet über eine Befragung zum Thema Erholung. Sehen Sie sich auch die Grafik an. [fr?] Situation : un magazine santé présente une enquête sur la récupération. Regardez aussi le graphique.\n\nABSCHALTEN WILL GELERNT SEIN\n\nDer Laptop ist zugeklappt, die Bürotür geschlossen, und trotzdem kreisen die Gedanken weiter um die Arbeit. So geht es vielen: In einer Online-Befragung, die ein Forschungsteam einer Universitätsklinik im vergangenen Herbst unter 2.400 Berufstätigen durchgeführt hat, gaben 48 Prozent an, nach Feierabend nur schwer abschalten zu können. Fast jeder Dritte liest abends regelmäßig dienstliche E-Mails, viele tun das auch am Wochenende.\n\nDass das auf Dauer nicht gesund ist, lässt sich gut belegen. Wer gedanklich nie von der Arbeit loskommt, schläft schlechter, ist häufiger gereizt und fühlt sich am nächsten Morgen weniger erholt. Fachleute sprechen von „fehlender Distanzierung“: Der Körper sitzt zwar auf dem Sofa, der Kopf aber noch im Büro. Betroffen sind oft gerade Menschen, die ihre Arbeit sehr mögen, denn sie merken häufig gar nicht, dass sie ständig daran denken.\n\nKann man den Stress der Woche also einfach im Urlaub ausgleichen? Ganz so einfach ist es nicht. Zwar fühlen sich die meisten Menschen nach zwei Wochen am Meer deutlich besser. Doch der Effekt ist nicht von Dauer: Schon nach wenigen Arbeitstagen ist er oft kaum noch zu messen. Die Folgen von Dauerstress, etwa ein höheres Risiko für Bluthochdruck, sind mit einem langen Urlaub im Jahr nicht aus der Welt zu schaffen.\n\nWas ist also zu tun? Die Psychologin Dr. Miriam Ostendorf, die die Befragung geleitet hat, empfiehlt kleine Rituale, die den Arbeitstag bewusst beenden: den Schreibtisch aufräumen, eine Liste für den nächsten Tag schreiben oder ein Stück zu Fuß nach Hause gehen. Wer im Homeoffice arbeitet, sollte den Laptop nach Feierabend außer Sichtweite stellen. Besonders gut erhole man sich bei Tätigkeiten, die den Kopf ganz in Anspruch nähmen, etwa beim Sport, beim Musizieren oder beim Kochen für Freunde. Das Smartphone dagegen sei ein „Erholungskiller“: „Wer auf dem Sofa noch kurz die Mails liest, holt die Arbeit zurück ins Wohnzimmer.“\n\nAuch Arbeitgeber könnten einen Beitrag leisten, meint Ostendorf. In Betrieben mit klaren Regeln zur Erreichbarkeit, zum Beispiel ohne E-Mails nach 19 Uhr, fiel es 37 Prozent der Beschäftigten schwer abzuschalten, in Betrieben ohne solche Regeln 54 Prozent. Am höchsten lag der Wert bei Führungskräften, nämlich bei 61 Prozent. Eine klare Regel sei für viele wirksamer als jeder Ratgeber.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Worum geht es in dem Artikel vor allem? [fr?] De quoi parle surtout l’article ?",
+          "explanation": "Der Artikel beschreibt das Problem (nach Feierabend nicht abschalten können), erklärt die Folgen und gibt Ratschläge. Den Urlaub erwähnt er nur, um zu zeigen, dass er allein nicht reicht; von Gesetzen ist keine Rede. [fr?] Décrocher après le travail : problème, conséquences, conseils.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um die Vorteile eines langen Urlaubs.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um neue Gesetze für das Homeoffice.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Um Erholung nach der Arbeit und Wege dazu.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "fill",
+          "prompt": "Ergänzen Sie die Angaben aus dem Text. [fr?] Complétez avec les informations du texte.",
+          "text": "[[1]] Prozent der Befragten können nach Feierabend nur schwer abschalten. Fast jeder [[2]] liest abends regelmäßig dienstliche E-Mails.",
+          "explanation": "„… gaben 48 Prozent an, nach Feierabend nur schwer abschalten zu können. Fast jeder Dritte liest abends regelmäßig dienstliche E-Mails.“ [fr?] 48 % ont du mal à décrocher ; près d’un sur trois lit ses courriels le soir.",
+          "blanks": [
+            {
+              "id": "1",
+              "accept": [
+                "48",
+                "achtundvierzig"
+              ],
+              "size": 15,
+              "hint": null
+            },
+            {
+              "id": "2",
+              "accept": [
+                "Dritte",
+                "dritte"
+              ],
+              "size": 7,
+              "hint": null
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was bedeutet „fehlende Distanzierung“ in diesem Text? [fr?] Que signifie « fehlende Distanzierung » dans ce texte ?",
+          "explanation": "Der Text erklärt den Begriff gleich selbst: „Der Körper sitzt zwar auf dem Sofa, der Kopf aber noch im Büro.“ Es geht um gedankliche, nicht um räumliche Distanz. [fr?] Le corps est à la maison, la tête encore au bureau.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Zu wenig Kontakt mit Kollegen nach der Arbeit.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man ist zu Hause, denkt aber weiter an die Arbeit.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ein zu langer Weg zwischen Wohnung und Büro.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Stress, der durch Streit in der Familie entsteht.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Ein langer Urlaub gleicht alle Folgen von Dauerstress aus. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Falsch: Die Folgen von Dauerstress „sind mit einem langen Urlaub im Jahr nicht aus der Welt zu schaffen“. „Sein … zu“ ersetzt hier ein Passiv mit „können“: Sie können nicht beseitigt werden. [fr?] Faux : sein … zu = ne peuvent pas être effacées.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Dr. Ostendorf arbeitet selbst im Homeoffice. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Steht nicht im Text: Wir erfahren nur, dass sie die Befragung geleitet hat und welche Ratschläge sie gibt, nicht aber, wie sie selbst arbeitet. [fr?] Non mentionné : rien sur sa propre façon de travailler.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zu den Ergebnissen der Befragung? [fr?] Quelle affirmation correspond aux résultats de l’enquête ?",
+          "explanation": "Text und Grafik zeigen: Führungskräfte 61 Prozent, Betriebe ohne Regeln 54 Prozent, alle Befragten 48 Prozent, Betriebe mit Regeln 37 Prozent. Regeln helfen also, lösen das Problem aber nicht für alle. [fr?] Cadres 61 %, sans règles 54 %, ensemble 48 %, avec règles 37 %.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ohne Regeln zur Erreichbarkeit fällt das Abschalten leichter.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weniger als ein Drittel aller Befragten kann schlecht abschalten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Mit klaren Regeln hat niemand mehr ein Problem damit.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Führungskräften fällt das Abschalten am schwersten.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-lect-04-grafik",
+          "caption": "Ergebnisse der Befragung",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:passiversatz"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-lect-05",
+      "kind": "exercise",
+      "title": "Nutzungsordnung: Gästewohnung und Gemeinschaftsraum",
+      "estimatedMinutes": 14,
+      "lesson": {
+        "title": "Nutzungsordnung: Gästewohnung und Gemeinschaftsraum",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\nSituation: Sie sind neues Mitglied einer Wohnungsgenossenschaft und lesen die Regeln für die gemeinsamen Räume. [fr?] Situation : vous êtes nouveau membre d’une coopérative d’habitation et vous lisez le règlement des espaces communs.\n\nNUTZUNGSORDNUNG FÜR GEMEINSCHAFTSRAUM UND GÄSTEWOHNUNG\nWohnungsgenossenschaft Lindenhof, gültig ab 1. März\n\nDie Wohnungsgenossenschaft Lindenhof bietet ihren Mitgliedern nicht nur Wohnungen mit dauerhaft bezahlbaren Mieten, sondern auch Räume für ein lebendiges Miteinander. Damit diese Räume allen zur Verfügung stehen und in gutem Zustand bleiben, gelten die folgenden Regeln. Sie wurden von der Mitgliederversammlung beschlossen und sind für alle Nutzerinnen und Nutzer verbindlich.\n\n§ 1 Nutzungsberechtigung\nDer Gemeinschaftsraum und die Gästewohnung können von allen Mitgliedern genutzt werden, die in einem der Häuser der Genossenschaft wohnen. Eine Weitergabe der Nutzung an Dritte, zum Beispiel an Freunde oder Vereine ohne Mitgliedschaft, ist nicht gestattet. Ausnahmen bedürfen der Zustimmung des Vorstands.\n\n§ 2 Reservierung\nDie Reservierung erfolgt über das Buchungsportal der Genossenschaft oder persönlich im Büro der Hausverwaltung. Eine Buchung ist frühestens sechs Monate im Voraus möglich. Zur Gewährleistung einer gerechten Verteilung darf jeder Haushalt die Gästewohnung höchstens dreimal pro Kalenderjahr für jeweils bis zu sieben Nächte buchen. Liegen mehrere Anfragen für denselben Zeitraum vor, werden Haushalte bevorzugt, die die Gästewohnung im laufenden Jahr noch nicht genutzt haben. Eine Stornierung ist bis 14 Tage vor dem Termin kostenlos; danach wird die Hälfte der Gebühr fällig.\n\n§ 3 Gebühren\nFür die Nutzung werden folgende Gebühren erhoben:\n• Gästewohnung: 25 Euro pro Nacht, zuzüglich einer einmaligen Reinigungspauschale von 30 Euro\n• Gemeinschaftsraum, private Feier: 40 Euro pro Tag\n• Gemeinschaftsraum, offene Angebote für alle Mitglieder (Spieleabend, Sprachcafé, Reparaturtreff): kostenlos\nDie Einnahmen werden ausschließlich für die Instandhaltung und Ausstattung der Räume verwendet.\n\n§ 4 Ruhezeiten und Ordnung\nIm Gemeinschaftsraum ist ab 22 Uhr auf Zimmerlautstärke zu achten; Veranstaltungen müssen spätestens um Mitternacht beendet sein. Der Raum ist nach der Nutzung besenrein zu übergeben, das Geschirr gespült in die Schränke zurückzustellen. Abfälle sind von den Nutzenden selbst zu entsorgen. Das Rauchen ist in allen Gemeinschaftsräumen untersagt, Haustiere sind in der Gästewohnung nicht erlaubt.\n\n§ 5 Schlüssel und Haftung\nDie Schlüssel werden am Tag der Nutzung im Büro der Hausverwaltung ausgegeben und sind am folgenden Werktag bis 10 Uhr zurückzugeben. Bei Verlust eines Schlüssels haftet die Person, die gebucht hat, für die Kosten einer neuen Schließanlage. Schäden an Einrichtung und Inventar sind unverzüglich zu melden.\n\n§ 6 Verstöße\nBei wiederholten oder schweren Verstößen gegen diese Ordnung kann der Vorstand ein Nutzungsverbot von bis zu zwölf Monaten aussprechen.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wozu dient diese Nutzungsordnung vor allem? [fr?] À quoi sert surtout ce règlement ?",
+          "explanation": "Die Einleitung nennt das Ziel: Die Räume sollen „allen zur Verfügung stehen und in gutem Zustand bleiben“. Die Paragrafen regeln Buchung, Gebühren, Ordnung und Schlüssel. Die offenen Angebote werden nur als Beispiel für kostenlose Nutzung genannt. [fr?] Il organise l’usage équitable et soigneux des espaces communs.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie erklärt, wie man Mitglied der Genossenschaft wird.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie informiert über eine Erhöhung der Mieten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie regelt die faire Nutzung der gemeinsamen Räume.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Sie lädt die Mitglieder zu offenen Angeboten ein.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Familie Kaya bucht die Gästewohnung für drei Nächte. Wie viel bezahlt sie insgesamt? [fr?] La famille Kaya réserve le logement d’invités pour trois nuits. Combien paie-t-elle en tout ?",
+          "explanation": "Drei Nächte zu je 25 Euro ergeben 75 Euro. Dazu kommt die einmalige Reinigungspauschale von 30 Euro („zuzüglich“): 105 Euro. [fr?] 3 × 25 € + 30 € de forfait ménage = 105 €.",
+          "options": [
+            {
+              "id": "a",
+              "label": "75 Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "105 Euro",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "120 Euro",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "55 Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Ein Mitglied darf den Gemeinschaftsraum ohne Weiteres seinem Sportverein überlassen. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Falsch: Eine „Weitergabe der Nutzung an Dritte“, etwa an Vereine ohne Mitgliedschaft, „ist nicht gestattet“. Ausnahmen „bedürfen der Zustimmung des Vorstands“, also nicht „ohne Weiteres“. [fr?] Faux : interdit, sauf accord du conseil d’administration.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer eine Woche vor dem Termin storniert, muss die Hälfte der Gebühr bezahlen. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Richtig: Kostenlos ist eine Stornierung nur „bis 14 Tage vor dem Termin; danach wird die Hälfte der Gebühr fällig“. [fr?] Vrai : gratuit seulement jusqu’à 14 jours avant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "match",
+          "prompt": "In welchem Paragrafen finden diese Personen eine Antwort? Ordnen Sie zu. [fr?] Dans quel article ces personnes trouvent-elles une réponse ? Associez.",
+          "explanation": "§ 5 regelt Schlüssel und Haftung, § 2 die Buchung (höchstens sechs Monate im Voraus, Mai für Dezember ist also zu früh), § 4 die Ordnung und den Müll, § 6 die Verstöße, § 3 die Gebühren und ihre Verwendung. [fr?] Clés, réservation, ordre, infractions, redevances.",
+          "pairs": [
+            {
+              "left": "Jemand hat den Schlüssel verloren.",
+              "right": "§ 5"
+            },
+            {
+              "left": "Ein Nachbar möchte im Mai schon für Dezember buchen.",
+              "right": "§ 2"
+            },
+            {
+              "left": "Nach einer Feier steht der Müll noch im Raum.",
+              "right": "§ 4"
+            },
+            {
+              "left": "Ein Mitglied hat mehrmals gegen die Regeln verstoßen.",
+              "right": "§ 6"
+            },
+            {
+              "left": "Jemand fragt, wofür die Gebühren verwendet werden.",
+              "right": "§ 3"
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was lässt sich aus der Ordnung über die Genossenschaft schließen? [fr?] Que peut-on en déduire sur la coopérative ?",
+          "explanation": "Die Regeln „wurden von der Mitgliederversammlung beschlossen“: Die Mitglieder entscheiden also mit. Die Einnahmen fließen „ausschließlich“ in die Räume, und es gibt auch offene, kostenlose Angebote. [fr?] Les règles sont votées par l’assemblée des membres.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Mitglieder bestimmen wichtige Regeln selbst mit.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Gästewohnung ist vor allem für Touristen gedacht.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Genossenschaft verdient mit den Räumen viel Geld.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Im Gemeinschaftsraum finden nur private Feiern statt.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-lect-05-ordnung",
+          "caption": "Nutzungsordnung: das Wichtigste",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wohnen",
+          "gram:nominalstil",
+          "gram:passiversatz"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-lect-06",
+      "kind": "exercise",
+      "title": "Bericht: Wenn die Stimme am Telefon lügt",
+      "estimatedMinutes": 14,
+      "lesson": {
+        "title": "Bericht: Wenn die Stimme am Telefon lügt",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\nSituation: Eine Regionalzeitung berichtet über eine neue Betrugsmasche. [fr?] Situation : un journal régional présente une nouvelle forme d’escroquerie.\n\nDER ENKELTRICK BEKOMMT EINE NEUE STIMME\n\nAls am vergangenen Dienstag gegen 19 Uhr das Telefon klingelte, war Helga M. sofort beunruhigt. Am anderen Ende war ihr Enkel Felix, zumindest klang es so. Er habe einen Unfall gehabt, schluchzte die Stimme, eine Frau sei verletzt, und er brauche sofort 8.000 Euro für einen Anwalt. Dann übernahm ein angeblicher Polizeibeamter das Gespräch. Die 78-Jährige hatte das Geld bereits bei ihrer Bank abgehoben, als ihre Tochter zufällig anrief. Felix, so stellte sich heraus, saß zu diesem Zeitpunkt entspannt in einer Vorlesung in Münster.\n\nFälle wie dieser häufen sich, wie die Polizei auf Nachfrage bestätigte. Neu sei vor allem die Qualität der Täuschung, erklärt ein Sprecher. Mit frei verfügbaren Programmen ließen sich Stimmen inzwischen so echt nachahmen, dass selbst enge Verwandte den Unterschied kaum bemerkten. Dafür genügten oft schon wenige Sekunden Tonmaterial, etwa aus einem Video, das jemand in sozialen Netzwerken veröffentlicht habe. Früher hätten solche Fälschungen teure Technik und viel Fachwissen erfordert, heute reiche ein gewöhnlicher Laptop.\n\nFür die Täter ist das ein großer Fortschritt. Beim klassischen Enkeltrick mussten sie hoffen, dass ihre Opfer die Stimme am Telefon nicht genau erkannten oder Unterschiede auf eine schlechte Verbindung schoben. Heute können sie die Stimme eines bestimmten Familienmitglieds verwenden. Hinzu kommt, dass die Anrufer gezielt Zeitdruck erzeugen: Wer glaubt, ein Angehöriger sei in Gefahr, denkt nicht lange nach.\n\nWie kann man sich schützen? Die Polizei rät, bei überraschenden Geldforderungen grundsätzlich misstrauisch zu sein, auch dann, wenn die Stimme vertraut klingt. Man solle das Gespräch beenden und die betreffende Person unter der bekannten Nummer zurückrufen. Als besonders wirksam gilt ein Familienpasswort: ein Wort, das nur die engsten Angehörigen kennen und das in einem echten Notfall jeder nennen könnte. Wichtig sei außerdem, dass Familien offen über solche Betrugsversuche sprächen. Viele Opfer schämten sich und meldeten sich deshalb erst spät oder gar nicht.\n\nHelga M. hat aus ihrem Erlebnis Konsequenzen gezogen. Ihre Familie hat inzwischen ein Passwort vereinbart, und Felix hat die Videos, in denen er spricht, aus seinen Profilen gelöscht. „Ich habe immer gedacht, so etwas passiert nur anderen“, sagt sie. „Jetzt erzähle ich jedem davon, damit es nicht noch mehr Leuten passiert.“ Auch ihre Freundinnen aus dem Seniorentreff hat sie inzwischen gewarnt.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Worum geht es in dem Bericht? [fr?] De quoi parle ce reportage ?",
+          "explanation": "Der Fall von Helga M. ist ein Beispiel für den „Enkeltrick“ mit einer täuschend echt nachgeahmten Stimme. Den Unfall hat es nie gegeben, und die Programme werden von den Tätern benutzt, nicht von der Polizei. [fr?] Une escroquerie téléphonique avec des voix imitées ; l’accident n’a jamais eu lieu.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um eine neue Form des Telefonbetrugs mit nachgeahmten Stimmen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Um einen Verkehrsunfall, an dem ein Student beteiligt war.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Um ein neues Programm, mit dem die Polizei Täter findet.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Um die Gefahren sozialer Netzwerke für Kinder.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Helga M. hatte das geforderte Geld schon von der Bank geholt. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Richtig: „Die 78-Jährige hatte das Geld bereits bei ihrer Bank abgehoben, als ihre Tochter zufällig anrief.“ Das Plusquamperfekt zeigt: Das Abheben war vor dem Anruf der Tochter. [fr?] Vrai : elle avait déjà retiré l’argent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was ist laut Polizei neu an dieser Betrugsmasche? [fr?] Qu’est-ce qui est nouveau dans cette arnaque selon la police ?",
+          "explanation": "Der Sprecher wird im Konjunktiv I zitiert: „Neu sei vor allem die Qualität der Täuschung“; Stimmen „ließen sich … so echt nachahmen“. Falsche Polizisten gehören schon zum klassischen Trick. [fr?] La nouveauté : des voix imitées de façon très réaliste.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Täter geben sich am Telefon als Polizisten aus.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Täter rufen vor allem am späten Abend an.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Stimmen klingen täuschend echt.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Die Täter im Fall von Helga M. wurden inzwischen gefasst. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Steht nicht im Text: Der Bericht sagt nichts darüber, ob die Polizei die Anrufer gefunden hat. [fr?] Non mentionné : rien sur une arrestation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Warum gilt ein Familienpasswort als besonders wirksam? [fr?] Pourquoi un mot de passe familial est-il jugé particulièrement efficace ?",
+          "explanation": "Es ist „ein Wort, das nur die engsten Angehörigen kennen“. Eine nachgeahmte Stimme kann echt klingen, das Passwort kennen die Täter aber nicht. [fr?] Seuls les vrais proches le connaissent, pas les escrocs.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil die Polizei damit jeden Anruf prüfen kann.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil man damit das Telefon für Fremde sperrt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil es die Stimme des Anrufers verändert.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Weil nur echte Angehörige es kennen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Warum erzählt Helga M. heute jedem von ihrem Erlebnis? [fr?] Pourquoi Helga M. raconte-t-elle aujourd’hui son histoire à tout le monde ?",
+          "explanation": "„… damit es nicht noch mehr Leuten passiert“: „damit“ nennt ihr Ziel. Sie macht damit genau das, was die Polizei empfiehlt, und schweigt nicht wie viele Opfer, die sich schämen. [fr?] Elle veut prévenir les autres (damit = but).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil sie sich für ihr Verhalten schämt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil sie andere Menschen warnen möchte.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Weil die Polizei sie darum gebeten hat.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Weil sie ihr Geld zurückbekommen möchte.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:medien",
+          "gram:konjunktiv1-redewiedergabe"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-lect-07",
+      "kind": "exercise",
+      "title": "Leserbriefe: Windräder am Waldrand",
+      "estimatedMinutes": 14,
+      "lesson": {
+        "title": "Leserbriefe: Windräder am Waldrand",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\nSituation: Die Gemeinde Hohenfeld plant vier Windräder in einem Waldgebiet, dem Eichenberg. Die Lokalzeitung druckt Briefe ihrer Leserinnen und Leser zu diesem Thema. [fr?] Situation : la commune de Hohenfeld prévoit quatre éoliennes dans une forêt. Le journal local publie des lettres de lecteurs.\n\nLESERBRIEFE: VIER WINDRÄDER FÜR DEN EICHENBERG?\n\nBrief A: Ich unterstütze die Energiewende, und zwar nicht erst seit gestern: Auf unserem Dach liegt seit Jahren eine Solaranlage. Gerade deshalb ärgere ich mich über die Art, wie dieses Projekt geplant wurde. Die Bürgerinnen und Bürger haben aus der Zeitung davon erfahren, als die Verträge mit dem Betreiber schon fast unterschrieben waren. Bis heute weiß niemand genau, wie hoch die Anlagen werden und wie weit sie von den ersten Häusern entfernt stehen sollen. Auch wenn die Windräder am Ende sinnvoll sein sollten: Ein solches Vorgehen zerstört Vertrauen. Ich fordere den Gemeinderat auf, vor einer Entscheidung eine Bürgerversammlung einzuberufen.\n– Dr. Karin Seidel, Hohenfeld\n\nBrief B: Wer am Eichenberg spazieren geht, weiß, was hier auf dem Spiel steht. Für jedes Windrad müsste fast ein Hektar Wald gerodet werden, dazu kämen breite Zufahrtswege für die Baufahrzeuge. Im Gutachten ist von einem Rotmilan-Paar die Rede, das in unmittelbarer Nähe brütet. Außerdem würde man die Anlagen bei klarem Wetter von fast jedem Punkt im Tal aus sehen. Ich bin nicht grundsätzlich gegen Windkraft, aber warum muss es ausgerechnet ein Wald sein? Entlang der Autobahn gibt es genügend Flächen, auf denen niemand spazieren geht.\n– Thomas Engel, Ortsteil Mühlbach\n\nBrief C: Ich lese in diesem Streit viel über Spazierwege, aber wenig über die Zukunft. Selbst wenn ein Stück Wald verloren geht: Die Folgen der Erderwärmung werden für den Wald viel schlimmer sein. Schon heute sterben am Eichenberg die Fichten, weil die Sommer zu trocken sind. Außerdem bekäme die Gemeinde jedes Jahr Geld vom Betreiber, das sie zum Beispiel in die Sanierung der Schule stecken könnte. Meine Generation wird mit den Entscheidungen leben müssen, die jetzt getroffen werden. Ich hoffe, dass der Gemeinderat den Mut hat, Ja zu sagen.\n– Leonie Brandt, 17, Hohenfeld\n\nBrief D: In der ganzen Diskussion fehlt mir ein Punkt: Wer verdient eigentlich an den Windrädern? Bisher soll das Projekt von einem großen Energieunternehmen gebaut werden, das auch die Gewinne erhält. In anderen Gemeinden haben sich Bürgerinnen und Bürger zu einer Energiegenossenschaft zusammengeschlossen und die Anlagen selbst finanziert. Dann bleibt das Geld im Ort, und die Akzeptanz ist erfahrungsgemäß viel höher. Ich selbst würde mich sofort beteiligen, auch wenn ich dem Projekt bisher eher skeptisch gegenüberstand. Warum versuchen wir das nicht auch?\n– Werner Haas, Landwirt, Hohenfeld",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Welche Aussage passt zu welchem Brief? Ordnen Sie zu. [fr?] Quelle affirmation correspond à quelle lettre ? Associez.",
+          "explanation": "A kritisiert, dass die Bürger „aus der Zeitung davon erfahren“ haben; B schlägt Flächen an der Autobahn vor; C sagt, die Erderwärmung werde für den Wald „viel schlimmer sein“; D wünscht sich eine Energiegenossenschaft. [fr?] Information tardive, autre emplacement, climat, coopérative citoyenne.",
+          "pairs": [
+            {
+              "left": "Brief A",
+              "right": "Die Bürger wurden viel zu spät informiert."
+            },
+            {
+              "left": "Brief B",
+              "right": "Es gibt bessere Standorte als den Wald."
+            },
+            {
+              "left": "Brief C",
+              "right": "Der Klimawandel schadet dem Wald mehr als die Windräder."
+            },
+            {
+              "left": "Brief D",
+              "right": "Die Menschen im Ort sollten selbst an den Anlagen verdienen."
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Frau Seidel ist grundsätzlich gegen erneuerbare Energien. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Falsch: Sie schreibt „Ich unterstütze die Energiewende“ und hat selbst eine Solaranlage. Sie kritisiert nur die Art, wie das Projekt geplant wurde. [fr?] Faux : elle soutient la transition énergétique, mais critique la méthode.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was befürchtet Herr Engel? [fr?] Que craint M. Engel ?",
+          "explanation": "Er nennt die Rodung von „fast einem Hektar Wald“ pro Windrad, die Zufahrtswege und das brütende Rotmilan-Paar. Die Autobahn erwähnt er nur als besseren Standort. [fr?] Il craint le défrichement et la gêne pour les oiseaux (milan royal).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Dass die Strompreise in Hohenfeld steigen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Dass die Autobahn ausgebaut werden muss.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Dass Wald zerstört und Tiere gestört werden.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Dass die Gemeinde zu wenig Geld bekommt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Leonie Brandt engagiert sich in einer Umweltgruppe. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Steht nicht im Text: Wir kennen nur ihr Alter, ihren Wohnort und ihre Meinung, nicht aber ihr Engagement. [fr?] Non mentionné : rien sur un engagement associatif.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welche Haltung hat Werner Haas zu den Windrädern? [fr?] Quelle position Werner Haas a-t-il sur les éoliennes ?",
+          "explanation": "Er war „bisher eher skeptisch“, würde sich aber „sofort beteiligen“, wenn die Bürger die Anlagen über eine Genossenschaft selbst finanzieren. Seine Zustimmung hängt also von einer Bedingung ab. „Auch wenn“ leitet hier einen Gegensatz ein. [fr?] Il serait pour, à condition que les habitants en profitent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er wäre unter anderen Bedingungen dafür.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er lehnt sie ab, weil er als Landwirt Flächen verliert.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er ist begeistert und will sofort mit dem Bau beginnen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Er interessiert sich vor allem für den Schutz der Vögel.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "In welchem Punkt sind sich Frau Seidel und Herr Haas einig? [fr?] Sur quel point Mme Seidel et M. Haas sont-ils d’accord ?",
+          "explanation": "Frau Seidel fordert eine Bürgerversammlung vor der Entscheidung, Herr Haas eine Bürgergenossenschaft. Beide wollen, dass die Einwohner mehr mitreden oder mitmachen können. [fr?] Tous deux veulent davantage associer les habitants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Windräder sollten an der Autobahn stehen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Bürger sollten stärker beteiligt werden.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Der Wald ist wichtiger als der Klimaschutz.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt",
+          "gram:konzessiv-auch-wenn"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-lect-08",
+      "kind": "exercise",
+      "title": "Wirtschaft: Die Reise der zurückgeschickten Pakete",
+      "estimatedMinutes": 15,
+      "lesson": {
+        "title": "Wirtschaft: Die Reise der zurückgeschickten Pakete",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\nSituation: Ein Wirtschaftsmagazin beschäftigt sich mit Rücksendungen im Onlinehandel. Sehen Sie sich auch die Grafik an. [fr?] Situation : un magazine économique s’intéresse aux retours dans le commerce en ligne. Regardez aussi le graphique.\n\nHIN UND ZURÜCK\n\n(A) Drei Paar Schuhe bestellen, eins behalten, zwei zurückschicken: Für viele Kundinnen und Kunden ist das längst normal. Die Rücksendung ist bei den meisten Händlern kostenlos, und wer im Internet einkauft, kann die Ware vorher weder anfassen noch anprobieren. Kleidung wird deshalb oft gleich in mehreren Größen bestellt. Nach einer Befragung, die ein Marktforschungsinstitut für dieses Magazin unter 30 Onlinehändlern durchgeführt hat, kommt im Bereich Mode und Schuhe inzwischen fast jedes zweite Paket zurück, genauer gesagt 46 Prozent. Bei Möbeln und Wohnaccessoires sind es rund zwölf Prozent, bei Elektronik zehn und bei Büchern nur vier Prozent.\n\n(B) Was für die Kundschaft bequem ist, verursacht für die Händler erhebliche Kosten. Jedes zurückgeschickte Paket muss geöffnet, geprüft, gegebenenfalls gereinigt und neu verpackt werden. Je günstiger ein Artikel ist, desto weniger lohnt sich dieser Aufwand. Hinzu kommen die Versandkosten für den Rückweg, die fast immer der Händler trägt. Für ein T-Shirt, das zehn Euro kostet, kann die Bearbeitung einer Rücksendung teurer sein als das Produkt selbst. Manche Händler verkaufen solche Waren deshalb kistenweise an Restpostenhändler weiter, andere spenden sie.\n\n(C) Auch die Umwelt zahlt einen Preis. Zurückgeschickte Pakete legen zusätzliche Kilometer zurück, und viele Artikel werden zweimal verpackt. Besonders problematisch ist, dass ein Teil der Ware gar nicht mehr verkauft, sondern entsorgt wird. Wie groß dieser Anteil ist, lässt sich nur schätzen, denn die meisten Unternehmen veröffentlichen dazu keine Zahlen. Fachleute gehen aber davon aus, dass jedes Jahr mehrere Millionen zurückgeschickte Artikel im Müll landen, darunter auch neuwertige.\n\n(D) Inzwischen versuchen viele Händler gegenzusteuern. Einige verlangen eine Gebühr für Rücksendungen, was allerdings riskant ist: Wer zahlen muss, bestellt womöglich bei der Konkurrenz. Erfolgversprechender scheint ein anderer Ansatz zu sein. Ausführliche Größentabellen, Fotos der Ware an Menschen mit unterschiedlicher Figur und Bewertungen wie „fällt klein aus“ helfen der Kundschaft, gleich das Richtige zu bestellen. Ein Händler für Outdoor-Kleidung berichtet, er habe die Rücksendungen auf diese Weise innerhalb eines Jahres um ein Viertel gesenkt.\n\n(E) Am Ende liegt es aber auch an uns selbst. Wer bewusst bestellt, nur die Größe wählt, die er wirklich braucht, und nicht schon bei der Bestellung die Rücksendung einplant, spart nicht nur den Händlern Kosten. Denn eines ist klar: Kostenlos ist eine Rücksendung nur für den, der sie verschickt.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Welche Überschrift passt zu welchem Absatz? Ordnen Sie zu. [fr?] Quel intertitre convient à quel paragraphe ? Associez.",
+          "explanation": "A nennt die Quoten nach Warengruppen, B die Kosten der Bearbeitung, C die Folgen für die Umwelt, D die Lösungen der Händler (Gebühr riskant, Informationen wirksamer), E den Appell an die Käufer. [fr?] Chiffres, coûts, environnement, solutions, appel aux clients.",
+          "pairs": [
+            {
+              "left": "Absatz A",
+              "right": "Wer wie viel zurückschickt"
+            },
+            {
+              "left": "Absatz B",
+              "right": "Teurer als das Produkt"
+            },
+            {
+              "left": "Absatz C",
+              "right": "Die ökologischen Folgen"
+            },
+            {
+              "left": "Absatz D",
+              "right": "Bessere Informationen statt Gebühren"
+            },
+            {
+              "left": "Absatz E",
+              "right": "Die Verantwortung der Kundschaft"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welche Aussage stimmt laut Text und Grafik? [fr?] Quelle affirmation est juste d’après le texte et le graphique ?",
+          "explanation": "Bücher haben mit vier Prozent den niedrigsten Wert. „Fast jedes zweite Paket“ (46 Prozent) betrifft Mode und Schuhe, nicht Elektronik (zehn Prozent); Möbel liegen bei zwölf Prozent. [fr?] Livres 4 %, mode 46 %, meubles 12 %, électronique 10 %.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bücher werden am seltensten zurückgeschickt.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Bei Elektronik kommt fast jedes zweite Paket zurück.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Möbel werden häufiger zurückgeschickt als Kleidung.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "In allen Warengruppen liegt der Anteil unter zehn Prozent.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Je billiger ein Artikel ist, desto weniger lohnt sich die Bearbeitung einer Rücksendung. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Richtig: „Je günstiger ein Artikel ist, desto weniger lohnt sich dieser Aufwand.“ Beispiel: Beim T-Shirt für zehn Euro kann die Bearbeitung mehr kosten als das Produkt. [fr?] Vrai : je … desto, plus l’article est bon marché, moins le traitement est rentable.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Es ist genau bekannt, wie viele zurückgeschickte Artikel entsorgt werden. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Falsch: Der Anteil „lässt sich nur schätzen“, weil die meisten Unternehmen keine Zahlen veröffentlichen. „Sich lassen“ ersetzt hier ein Passiv mit „können“. [fr?] Faux : on ne peut que l’estimer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Warum ist eine Gebühr für Rücksendungen für Händler riskant? [fr?] Pourquoi des frais de retour sont-ils risqués pour les commerçants ?",
+          "explanation": "„Wer zahlen muss, bestellt womöglich bei der Konkurrenz.“ Händler könnten also Kunden verlieren. Von einem Verbot ist im Text keine Rede. [fr?] Les clients pourraient aller chez un concurrent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil sie gesetzlich nicht erlaubt ist.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil Kunden dann woanders bestellen könnten.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Weil ihre Verwaltung zu teuer ist.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was meint der Autor mit dem letzten Satz? [fr?] Que veut dire l’auteur avec la dernière phrase ?",
+          "explanation": "Für den Kunden ist die Rücksendung kostenlos, aber die Händler zahlen die Bearbeitung (Absatz B) und die Umwelt die zusätzlichen Transporte und den Müll (Absatz C). Eine Gebühr fordert der Autor nicht, er nennt sie sogar riskant. [fr?] Le retour n’est gratuit que pour le client ; les commerçants et l’environnement paient.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Händler sollten für jede Rücksendung Geld verlangen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Rücksendungen kosten die Kunden in Wahrheit viel Geld.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nur große Händler können kostenlose Rücksendungen anbieten.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Andere tragen die Kosten: Händler und Umwelt.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-lect-08-grafik",
+          "caption": "Rücksendungen nach Warengruppe",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wirtschaft",
+          "gram:je-desto-umso",
+          "gram:nominalisierung"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-lect-09",
+      "kind": "exercise",
+      "title": "Wissenschaft: Warum Stadtvögel anders singen",
+      "estimatedMinutes": 15,
+      "lesson": {
+        "title": "Wissenschaft: Warum Stadtvögel anders singen",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\nSituation: In einem Wissensmagazin lesen Sie einen Artikel über ein Forschungsprojekt. [fr?] Situation : dans un magazine scientifique, vous lisez un article sur un projet de recherche.\n\nKONZERT GEGEN DEN LÄRM\n\nWer früh morgens durch eine Großstadt geht, hört sie überall: Amseln auf Dachrinnen, Meisen in Parks, Rotkehlchen zwischen parkenden Autos. Doch der Gesang dieser Stadtvögel unterscheidet sich deutlich von dem ihrer Artgenossen auf dem Land. Das ist das Ergebnis einer seit drei Jahren laufenden Untersuchung, an der die Biologin Dr. Lena Hartwig und ihr Team gemeinsam mit mehreren hundert Freiwilligen arbeiten.\n\nFür das Projekt nehmen Bürgerinnen und Bürger in zwölf Städten und den umliegenden Dörfern mit ihren Smartphones Vogelstimmen auf und laden die Aufnahmen auf eine Plattform hoch. Dort werden sie von einem eigens entwickelten Programm analysiert, das die Art erkennt und Tonhöhe und Lautstärke misst; Ort und Uhrzeit werden bei jeder Aufnahme automatisch gespeichert. Mehr als 60.000 Aufnahmen sind auf diese Weise bereits zusammengekommen, eine Datenmenge, die ein Forschungsteam allein nie hätte sammeln können.\n\nDie Auswertung zeigt ein klares Muster. Die in der Stadt lebenden Amseln singen im Durchschnitt höher und lauter als die auf dem Land beobachteten Tiere. „Der Verkehrslärm besteht vor allem aus tiefen Tönen“, erklärt Hartwig. „Wer höher singt, wird trotz des Lärms gehört.“ Manche Vögel haben zudem ihre Gesangszeiten verschoben: In der Nähe stark befahrener Straßen beginnen Rotkehlchen oft schon mitten in der Nacht zu singen, wenn es noch ruhig ist. Bei Kohlmeisen und Buchfinken fanden die Forschenden ähnliche Unterschiede, wenn auch weniger deutlich.\n\nOb diese Anpassung den Tieren nützt, ist allerdings umstritten. Auf der einen Seite gelingt es ihnen so, Weibchen anzulocken und ihr Revier zu verteidigen. Auf der anderen Seite kostet lautes Singen viel Energie, und ein höherer Gesang wird von Weibchen möglicherweise als weniger attraktiv empfunden. Erste Hinweise darauf haben Versuche mit Kohlmeisen ergeben, die allerdings noch bestätigt werden müssen. Hinzu kommt, dass Vögel, die nachts singen, weniger Zeit zum Ausruhen haben.\n\nFür Hartwig ist das Projekt auch in anderer Hinsicht ein Erfolg. Viele Teilnehmende hätten berichtet, dass sie ihre Umgebung seitdem bewusster wahrnähmen. Eine Lehrerin aus Kassel habe mit ihrer Klasse sogar eine Karte der Vogelstimmen ihres Viertels erstellt. „Die Forschung profitiert von den Daten, die Menschen von der Aufmerksamkeit“, sagt Hartwig. Im nächsten Jahr soll das Projekt auf Fledermäuse ausgeweitet werden, deren Rufe sich mit speziellen Mikrofonen aufnehmen lassen.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist das Hauptergebnis der Untersuchung? [fr?] Quel est le résultat principal de l’étude ?",
+          "explanation": "Schon der erste Absatz nennt das Ergebnis: Der Gesang der Stadtvögel „unterscheidet sich deutlich von dem ihrer Artgenossen auf dem Land“. Nachts singen manche Rotkehlchen in der Stadt, nicht auf dem Land. [fr?] Les oiseaux des villes chantent différemment.",
+          "options": [
+            {
+              "id": "a",
+              "label": "In den Städten gibt es immer weniger Vögel.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Vögel auf dem Land singen vor allem nachts.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Stadtvögel singen anders als Vögel auf dem Land.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Verkehrslärm macht Vögel auf Dauer krank.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Die Aufnahmen werden von Freiwilligen mit ihren Smartphones gemacht. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Richtig: „Bürgerinnen und Bürger … nehmen mit ihren Smartphones Vogelstimmen auf.“ Ein Programm analysiert sie danach. [fr?] Vrai : des citoyens enregistrent avec leur smartphone.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Warum singen Amseln in der Stadt höher? [fr?] Pourquoi les merles chantent-ils plus aigu en ville ?",
+          "explanation": "Hartwig erklärt: Der Verkehrslärm „besteht vor allem aus tiefen Tönen. Wer höher singt, wird trotz des Lärms gehört.“ [fr?] Le bruit de la circulation est grave ; un chant aigu s’entend mieux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil sie in der Stadt kleiner sind als auf dem Land.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil hohe Töne sich vom tiefen Verkehrslärm abheben.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Weil sie die Gesänge anderer Vogelarten nachahmen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Dass Weibchen hohen Gesang weniger attraktiv finden, ist bereits sicher bewiesen. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Falsch: Der Text sagt „möglicherweise“ und spricht von „ersten Hinweisen“, die „noch bestätigt werden müssen“. Es handelt sich also um eine Vermutung. [fr?] Faux : ce n’est qu’une hypothèse à confirmer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was bedeutet der Ausdruck „eine seit drei Jahren laufende Untersuchung“? [fr?] Que signifie cette expression ?",
+          "explanation": "Im Partizipialattribut steht das Partizip I „laufend“: Die Untersuchung läuft noch. Als Relativsatz: eine Untersuchung, die seit drei Jahren läuft. „Seit“ zeigt, dass sie vor drei Jahren begonnen hat und bis heute andauert. [fr?] Participe I épithète = action en cours : une étude qui dure depuis trois ans.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine Untersuchung, die vor drei Jahren beendet wurde",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "eine Untersuchung, die drei Jahre dauern soll",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "eine Untersuchung, die alle drei Jahre wiederholt wird",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "eine Untersuchung, die vor drei Jahren begann und noch dauert",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was meint Hartwig mit dem Satz „Die Forschung profitiert von den Daten, die Menschen von der Aufmerksamkeit“? [fr?] Que veut dire Hartwig avec cette phrase ?",
+          "explanation": "Im zweiten Teil des Satzes fehlt das Verb, es gilt weiter: Die Menschen profitieren von der Aufmerksamkeit. Die Forschung bekommt Daten, die Teilnehmenden nehmen ihre Umgebung bewusster wahr. [fr?] Les deux parties y gagnent : données pour la recherche, attention pour les participants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Beide Seiten haben einen Nutzen von dem Projekt.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Freiwilligen werden für ihre Daten bezahlt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Forscher brauchen mehr Aufmerksamkeit der Medien.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Nur aufmerksame Menschen dürfen am Projekt teilnehmen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wissenschaft",
+          "gram:partizipialattribut"
+        ],
+        "difficulty": 3
+      }
+    },
+    {
+      "id": "b2-x-lect-10",
+      "kind": "exercise",
+      "title": "Interview: Ausgelost und mittendrin",
+      "estimatedMinutes": 14,
+      "lesson": {
+        "title": "Interview: Ausgelost und mittendrin",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\nSituation: Die Stadt Waldbrück hat einen Bürgerrat zur Zukunft der Innenstadt eingerichtet. Das Stadtmagazin spricht mit einer Teilnehmerin. [fr?] Situation : la ville de Waldbrück a créé une assemblée citoyenne sur l’avenir du centre-ville. Le magazine municipal interroge une participante.\n\n„ICH HÄTTE NIE GEDACHT, DASS MAN MICH FRAGT“\n\nIm Frühjahr hat die Stadt per Los 40 Einwohnerinnen und Einwohner ausgewählt, die an sechs Samstagen Vorschläge zur Zukunft der Innenstadt erarbeitet haben. Eine von ihnen ist Sevgi Arslan, 46, Krankenpflegerin und Mutter von zwei Kindern.\n\nFrau Arslan, wie haben Sie reagiert, als der Brief von der Stadt kam?\nEhrlich gesagt hielt ich ihn zuerst für Werbung. Dann habe ich gelesen, dass ich zufällig ausgewählt worden war, und dachte: Warum ausgerechnet ich? Ich war nie in einer Partei und bin nicht einmal regelmäßig wählen gegangen. Mein Mann hat mich schließlich überredet, die Einladung anzunehmen.\n\nWie lief die Arbeit im Bürgerrat ab?\nAm Anfang haben uns Fachleute informiert, zum Beispiel über den Verkehr, über leerstehende Geschäfte und über die Finanzen der Stadt. Danach haben wir in kleinen Gruppen diskutiert, immer mit einer Moderatorin, die darauf geachtet hat, dass alle zu Wort kommen. Zwischen den Treffen konnten wir außerdem Fragen an die Verwaltung schicken, die bis zum nächsten Samstag beantwortet wurden. Das war wichtig, denn in meiner Gruppe saßen ein Student, ein Rentner, eine Unternehmerin und ein Busfahrer. Wir hätten uns sonst wahrscheinlich nie kennengelernt.\n\nGab es Streit?\nNatürlich, vor allem beim Thema Parkplätze. Die Unternehmerin hatte Angst, dass ohne Parkplätze keine Kunden mehr kommen. Der Student wollte die Innenstadt am liebsten ganz für Autos sperren. Am Ende haben wir einen Kompromiss gefunden: weniger Parkplätze auf der Straße, dafür ein günstigeres Parkhaus am Rand der Altstadt und kostenlose Busse am Samstag. Was mich beeindruckt hat: Keiner hat den anderen lächerlich gemacht. Man hat zugehört, auch wenn man anderer Meinung war.\n\nWas passiert jetzt mit Ihren Vorschlägen?\nWir haben dem Stadtrat einen Bericht mit zwölf Empfehlungen übergeben. Der Stadtrat ist nicht verpflichtet, sie umzusetzen, aber er muss zu jeder Empfehlung öffentlich Stellung nehmen. Das finde ich fair. Wenn eine Idee abgelehnt wird, wollen wir wenigstens wissen, warum.\n\nHat sich durch den Bürgerrat etwas für Sie verändert?\nJa. Ich lese die Lokalzeitung jetzt viel aufmerksamer, und bei der letzten Kommunalwahl bin ich zum ersten Mal seit Jahren wieder wählen gegangen. Ich habe gemerkt, dass Politik nicht nur etwas für andere ist. Und meinen Kindern kann ich jetzt erklären, wie in unserer Stadt Entscheidungen getroffen werden.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wie wurden die Mitglieder des Bürgerrats ausgewählt? [fr?] Comment les membres de l’assemblée citoyenne ont-ils été choisis ?",
+          "explanation": "„Im Frühjahr hat die Stadt per Los 40 Einwohnerinnen und Einwohner ausgewählt“; Frau Arslan sagt selbst, sie sei „zufällig ausgewählt worden“. [fr?] Par tirage au sort (per Los).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie wurden zufällig ausgelost.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie wurden von den Einwohnern gewählt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie haben sich bei der Stadt beworben.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sie wurden von den Parteien vorgeschlagen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Frau Arslan war vor dem Bürgerrat politisch sehr aktiv. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Falsch: Sie war „nie in einer Partei“ und ist „nicht einmal regelmäßig wählen gegangen“. [fr?] Faux : ni parti, ni vote régulier.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Aufgabe hatte die Moderatorin? [fr?] Quel était le rôle de la modératrice ?",
+          "explanation": "Sie hat „darauf geachtet, dass alle zu Wort kommen“. „Zu Wort kommen“ ist eine Nomen-Verb-Verbindung und bedeutet: die Möglichkeit haben zu sprechen. [fr?] zu Wort kommen = avoir la parole.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hat die Fachleute zu den Treffen eingeladen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie hat am Ende über die Vorschläge entschieden.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie hat dafür gesorgt, dass jeder mitreden konnte.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "match",
+          "prompt": "Was passt zu wem? Ordnen Sie zu. [fr?] Qu’est-ce qui correspond à qui ? Associez.",
+          "explanation": "Die Unternehmerin hatte Angst, „dass ohne Parkplätze keine Kunden mehr kommen“; der Student wollte die Innenstadt „ganz für Autos sperren“; der Stadtrat „muss … öffentlich Stellung nehmen“; der Mann hat sie „überredet, die Einladung anzunehmen“. [fr?] La cheffe d’entreprise, l’étudiant, le conseil municipal, le mari.",
+          "pairs": [
+            {
+              "left": "die Unternehmerin",
+              "right": "befürchtete, dass die Kunden wegbleiben"
+            },
+            {
+              "left": "der Student",
+              "right": "wollte eine autofreie Innenstadt"
+            },
+            {
+              "left": "der Stadtrat",
+              "right": "muss zu jeder Empfehlung Stellung nehmen"
+            },
+            {
+              "left": "Frau Arslans Mann",
+              "right": "hat sie zum Mitmachen überredet"
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Der Stadtrat hat bereits mehrere Empfehlungen umgesetzt. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Steht nicht im Text: Der Bericht wurde übergeben, aber ob schon etwas umgesetzt wurde, sagt Frau Arslan nicht. [fr?] Non mentionné : on ne sait pas ce qui a été réalisé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was zeigt das Ende des Interviews? [fr?] Que montre la fin de l’interview ?",
+          "explanation": "Sie liest die Lokalzeitung „viel aufmerksamer“ und ist „zum ersten Mal seit Jahren wieder wählen gegangen“. Von einer Partei oder einem Amt im Stadtrat spricht sie nicht. [fr?] L’expérience a éveillé son intérêt pour la politique.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Frau Arslan möchte jetzt in eine Partei eintreten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Frau Arslan ist von der Politik enttäuscht.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Frau Arslan will selbst in den Stadtrat.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Der Bürgerrat hat Frau Arslans Interesse an Politik geweckt.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesellschaft",
+          "gram:nomen-verb-verbindungen"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b2-x-lect-11",
+      "kind": "exercise",
+      "title": "E-Mails: Streit um den Balkon",
+      "estimatedMinutes": 14,
+      "lesson": {
+        "title": "E-Mails: Streit um den Balkon",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\nSituation: Herr Albers fühlt sich durch den Zigarettenrauch seiner Nachbarin gestört und schreibt an die Hausverwaltung. Lesen Sie seine E-Mail und die Antwort. [fr?] Situation : M. Albers est gêné par la fumée de cigarette de sa voisine et écrit à la gérance. Lisez son courriel et la réponse.\n\nE-MAIL 1\nBetreff: Zigarettenrauch, Wohnung 2. OG links\n\nSehr geehrte Damen und Herren,\nich wende mich an Sie, weil ich mir nicht mehr anders zu helfen weiß. Seit etwa einem halben Jahr raucht die Mieterin der Wohnung unter uns mehrmals täglich auf ihrem Balkon, auch spät abends. Der Rauch zieht direkt in unser Schlafzimmer, sodass wir im Sommer kaum noch lüften können. Unsere Tochter ist zwei Jahre alt und hat Asthma.\nIch habe inzwischen sogar ein Protokoll geführt: Allein in der letzten Woche hat sie an fünf Abenden nach 22 Uhr auf dem Balkon geraucht. Ich habe die Nachbarin zweimal freundlich angesprochen. Beim ersten Mal hat sie versprochen, Rücksicht zu nehmen, beim zweiten Mal hat sie mir einfach die Tür vor der Nase zugemacht. Ich erwarte, dass Sie ihr das Rauchen auf dem Balkon untersagen. Andernfalls behalte ich mir vor, die Miete zu mindern.\nMit freundlichen Grüßen\nJan Albers\n\nE-MAIL 2\nBetreff: AW: Zigarettenrauch, Wohnung 2. OG links\n\nSehr geehrter Herr Albers,\nvielen Dank für Ihre Nachricht. Wir können gut nachvollziehen, dass die Situation für Ihre Familie belastend ist, gerade mit Blick auf die Gesundheit Ihrer Tochter. Auch uns liegt viel daran, dass in unseren Häusern ein gutes Miteinander herrscht.\nWir müssen Sie allerdings darauf hinweisen, dass das Rauchen auf dem eigenen Balkon grundsätzlich erlaubt ist. Wir können es der Mieterin daher nicht einfach verbieten. Gerichte haben in Einzelfällen zwar feste rauchfreie Zeiten festgelegt, wenn Nachbarn erheblich beeinträchtigt waren. Ein solches Verfahren dauert jedoch lange und belastet das Verhältnis im Haus meist dauerhaft. Auch von einer Mietminderung würden wir Ihnen abraten, solange die Frage nicht geklärt ist, da Sie damit unter Umständen einen Rechtsstreit mit uns riskieren.\nWir würden Ihnen stattdessen gern ein Gespräch mit einer neutralen Person vorschlagen. Die Stadt bietet eine kostenlose Nachbarschaftsmediation an, die in vielen Fällen erfolgreich ist: Beide Seiten schildern ihre Sicht, und gemeinsam wird nach einer Lösung gesucht, etwa nach festen Zeiten, in denen nicht geraucht wird. Ein erstes Gespräch ist in der Regel innerhalb von drei bis vier Wochen möglich. Ihr Protokoll ist dabei übrigens sehr hilfreich; bitte führen Sie es weiter. Wären Sie bereit, an einem solchen Gespräch teilzunehmen? Dann würden wir uns auch an Ihre Nachbarin wenden.\nMit freundlichen Grüßen\nClaudia Reimers, Hausverwaltung Nordring",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was verlangt Herr Albers von der Hausverwaltung? [fr?] Qu’exige M. Albers de la gérance ?",
+          "explanation": "„Ich erwarte, dass Sie ihr das Rauchen auf dem Balkon untersagen.“ Die Mietminderung ist nur eine Drohung für den Fall, dass die Hausverwaltung nichts tut; das Gespräch schlägt erst Frau Reimers vor. [fr?] Il exige l’interdiction de fumer sur le balcon.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Dass sie ihm eine andere Wohnung anbietet.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Dass sie ein Gespräch mit der Nachbarin organisiert.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Dass sie seine Miete sofort senkt.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Dass sie der Nachbarin das Rauchen auf dem Balkon verbietet.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Herr Albers hat noch nie mit der Nachbarin über das Problem gesprochen. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Falsch: Er hat sie „zweimal freundlich angesprochen“; beim zweiten Mal hat sie die Tür zugemacht. [fr?] Faux : il lui a parlé deux fois.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Funktion hat der Satz „Andernfalls behalte ich mir vor, die Miete zu mindern“? [fr?] Quelle est la fonction de cette phrase ?",
+          "explanation": "„Andernfalls“ bedeutet: wenn Sie das nicht tun. Herr Albers kündigt eine Konsequenz an, um die Hausverwaltung zum Handeln zu bewegen. Das ist eine Drohung, keine Bitte. [fr?] C’est une menace : « sinon, je me réserve le droit de réduire le loyer ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Herr Albers bittet höflich um Rat.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Herr Albers übt Druck auf die Hausverwaltung aus.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Herr Albers entschuldigt sich für seine Beschwerde.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Laut Hausverwaltung ist das Rauchen auf dem eigenen Balkon grundsätzlich erlaubt. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Richtig: „… dass das Rauchen auf dem eigenen Balkon grundsätzlich erlaubt ist.“ Nur in Einzelfällen haben Gerichte rauchfreie Zeiten festgelegt. [fr?] Vrai : c’est permis en principe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wie antwortet Frau Reimers auf die Forderung von Herrn Albers? [fr?] Comment Mme Reimers répond-elle à la demande de M. Albers ?",
+          "explanation": "Sie zeigt Verständnis, erklärt, warum sie das Rauchen nicht verbieten kann, und schlägt eine Mediation vor. Der Konjunktiv II („würden … abraten“, „würden … vorschlagen“, „Wären Sie bereit“) macht Ablehnung und Vorschlag höflicher. [fr?] Refus poli et proposition de médiation ; le Konjunktiv II adoucit le ton.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie lehnt sie höflich ab und schlägt eine Alternative vor.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie lehnt sie ab und beendet den Kontakt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie erfüllt die Forderung sofort.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sie leitet die Beschwerde an ein Gericht weiter.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Die Nachbarin hat sich ihrerseits auch schon über Herrn Albers beschwert. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Steht nicht im Text: Wir erfahren nichts über eine Beschwerde der Nachbarin. Die Hausverwaltung will sich erst an sie wenden, wenn Herr Albers einverstanden ist. [fr?] Non mentionné : rien sur une plainte de la voisine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:zusammenleben",
+          "gram:diplomatie-konjunktiv2"
+        ],
+        "difficulty": 2
+      }
+    },
+    {
+      "id": "b2-x-lect-12",
+      "kind": "exercise",
+      "title": "Programm: Buch- und Filmtage am See",
+      "estimatedMinutes": 14,
+      "lesson": {
+        "title": "Programm: Buch- und Filmtage am See",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\nSituation: Sie planen ein Wochenende bei den Buch- und Filmtagen in Uferbach und lesen das Programm mit den Hinweisen der Veranstalter. [fr?] Situation : vous prévoyez un week-end au festival du livre et du film d’Uferbach et lisez le programme et les informations pratiques.\n\nBUCH- UND FILMTAGE AM SEE – 12. BIS 14. SEPTEMBER\n\nZum zehnten Mal laden die Buch- und Filmtage in die Kleinstadt Uferbach ein. Im Mittelpunkt steht in diesem Jahr das Thema „Aufbrüche“: Geschichten von Menschen, die ihr Leben neu beginnen, freiwillig oder gezwungenermaßen. Neben Lesungen und Filmvorführungen gibt es Gespräche, bei denen das Publikum ausdrücklich zum Mitdiskutieren eingeladen ist. Wer Literatur und Kino gleichermaßen liebt, kommt hier voll auf seine Kosten. Die meisten Veranstaltungen dauern etwa 90 Minuten, sodass man an einem Tag gut drei oder vier davon besuchen kann.\n\nFREITAG, 12. SEPTEMBER\n• 19.00 Uhr, Stadthalle: Eröffnung mit der Lesung „Siebzehn Koffer“. Die Autorin erzählt von einer Familie, die nach dem Krieg ihr Dorf verlassen musste. Anschließend Empfang im Foyer. 12 Euro.\n• 21.30 Uhr, Kino Lichtspiel: „Winter in Kautokeino“ (Spielfilm, 104 Minuten), über eine junge Ärztin, die in ein Dorf im hohen Norden zieht. Originalfassung mit deutschen Untertiteln. 9 Euro.\nSAMSTAG, 13. SEPTEMBER\n• 10.30 Uhr, Stadtbibliothek: „Erste Seiten“. Jugendliche ab 14 Jahren lesen eigene Texte und bekommen Rückmeldungen von einer Lektorin. Eintritt frei, Anmeldung erforderlich.\n• 15.00 Uhr, Kino Lichtspiel: „Vom Buch zum Film“. Gespräch mit einer Drehbuchautorin und einem Romanautor darüber, was bei einer Verfilmung verloren geht und was dazukommt. 6 Euro.\n• 20.00 Uhr, Seebühne: „Kino unter Sternen“. Ein restaurierter Stummfilm aus dem Jahr 1927 über eine Auswandererfamilie, live begleitet von einem Klaviertrio. 14 Euro. Bei Regen in der Stadthalle.\nSONNTAG, 14. SEPTEMBER\n• 11.00 Uhr, Café Ufer: Literarisches Frühstück. Buchhändlerinnen stellen ihre Lieblingsromane des Jahres vor. 18 Euro mit Frühstück, nur im Vorverkauf.\n• 16.00 Uhr, Kino Lichtspiel: Kurzfilme aus der Region, ausgewählt vom Publikum. Eintritt frei, Spenden erbeten.\n\nHINWEISE\nEin Festivalpass für alle Veranstaltungen kostet 45 Euro (ermäßigt 30 Euro für Schüler, Studierende und Menschen mit Behinderung) und gilt nicht für das Literarische Frühstück. Karten gibt es im Vorverkauf in der Buchhandlung am Markt und online; Restkarten an der Abendkasse, die jeweils eine Stunde vor Beginn öffnet. Alle Veranstaltungsorte sind barrierefrei zugänglich, mit Ausnahme des Café Ufer, das nur über eine Treppe zu erreichen ist. Für Gäste mit Hörbehinderung werden die Gespräche am Samstag in Gebärdensprache übersetzt. Zwischen dem Bahnhof und der Seebühne fährt an allen drei Tagen ein kostenloser Pendelbus, und wer mit dem Fahrrad kommt, findet an allen Veranstaltungsorten Abstellplätze.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "match",
+          "prompt": "Welche Veranstaltung passt zu welcher Person? Ordnen Sie zu. [fr?] Quel événement convient à quelle personne ? Associez.",
+          "explanation": "„Erste Seiten“ ist für Jugendliche ab 14 mit eigenen Texten; „Vom Buch zum Film“ behandelt Verfilmungen; „Kino unter Sternen“ zeigt einen Stummfilm mit Klaviertrio; beim Frühstück werden Romane vorgestellt; die Kurzfilme aus der Region sind kostenlos. [fr?] Lecture de jeunes, adaptation, film muet en musique, petit-déjeuner littéraire, courts métrages gratuits.",
+          "pairs": [
+            {
+              "left": "Mira, 15, schreibt Gedichte und möchte sie vorstellen.",
+              "right": "„Erste Seiten“"
+            },
+            {
+              "left": "Herr Wolff interessiert sich dafür, wie aus einem Roman ein Film wird.",
+              "right": "„Vom Buch zum Film“"
+            },
+            {
+              "left": "Frau Demir liebt alte Filme und Live-Musik.",
+              "right": "„Kino unter Sternen“"
+            },
+            {
+              "left": "Familie Huber sucht Tipps für neue Bücher und frühstückt gern gemütlich.",
+              "right": "Literarisches Frühstück"
+            },
+            {
+              "left": "Jonas möchte Filme aus seiner Gegend sehen und hat wenig Geld.",
+              "right": "Kurzfilme aus der Region"
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Eine Studentin kauft einen Festivalpass und möchte auch zum Literarischen Frühstück. Wie viel bezahlt sie insgesamt? [fr?] Une étudiante achète un pass et veut aussi aller au petit-déjeuner littéraire. Combien paie-t-elle en tout ?",
+          "explanation": "Der ermäßigte Pass kostet 30 Euro, gilt aber „nicht für das Literarische Frühstück“. Dafür kommen 18 Euro dazu: 48 Euro. [fr?] Pass réduit 30 € + petit-déjeuner 18 € = 48 €.",
+          "options": [
+            {
+              "id": "a",
+              "label": "30 Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "48 Euro",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "63 Euro",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "45 Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Der Spielfilm am Freitagabend läuft in der Originalsprache mit deutschen Untertiteln. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Richtig: „Originalfassung mit deutschen Untertiteln“; in der Tabelle steht dafür die Abkürzung OmU (Original mit Untertiteln). [fr?] Vrai : version originale sous-titrée en allemand.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Das Literarische Frühstück ist für Rollstuhlfahrer gut erreichbar. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Falsch: Alle Orte sind barrierefrei, „mit Ausnahme des Café Ufer, das nur über eine Treppe zu erreichen ist“. Dort findet das Frühstück statt. [fr?] Faux : le Café Ufer n’est accessible que par un escalier.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was passiert, wenn es am Samstagabend regnet? [fr?] Que se passe-t-il s’il pleut samedi soir ?",
+          "explanation": "Beim „Kino unter Sternen“ auf der Seebühne steht: „Bei Regen in der Stadthalle.“ Die Vorführung wird also nur verlegt. [fr?] Elle a lieu à la Stadthalle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Vorführung fällt aus.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie wird auf Sonntag verschoben.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie findet in der Stadthalle statt.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Die Autorin der Eröffnungslesung stammt selbst aus einer Familie, die ihr Dorf verlassen musste. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Steht nicht im Text: Wir wissen nur, wovon ihr Buch erzählt, nicht, ob die Geschichte etwas mit ihrer eigenen Familie zu tun hat. [fr?] Non mentionné : on connaît le sujet du livre, pas la biographie de l’autrice.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-x-lect-12-programm",
+          "caption": "Programm der Buch- und Filmtage",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:kultur",
+          "gram:relativsaetze-wer-was"
+        ],
+        "difficulty": 1
+      }
+    },
+    {
+      "id": "b2-x-lect-13",
+      "kind": "exercise",
+      "title": "Zu wenig Schlaf: Was zwei Studien zeigen",
+      "estimatedMinutes": 14,
+      "lesson": {
+        "title": "Zu wenig Schlaf: Was zwei Studien zeigen",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\n\nSTRATEGIE\n[fr?] Stratégie\nLesen Sie zuerst Überschrift, Vorspann und den letzten Absatz: Worum geht es, und wohin will der Text? [fr?] Lisez d’abord le titre, le chapeau et le dernier paragraphe : de quoi s’agit-il, et où le texte veut-il en venir ?\nAchten Sie auf den Konjunktiv I („gleiche … aus“, „steige“, „solle“): Hier gibt der Text die Thesen der Forscher wieder. [fr?] Repérez le subjonctif I : le texte y rapporte les thèses des chercheurs, sans les reprendre à son compte.\n\nWER ZU WENIG SCHLÄFT, ZAHLT DRAUF\nZwei Studien aus Kanada und Deutschland zeigen, wie eng Schlaf, Körpergewicht und Gesundheit zusammenhängen.\n\n(A) Dass Schlafmangel müde und unkonzentriert macht, weiß jeder. Zwei Forschergruppen haben im Frühjahr 2006 jedoch Ergebnisse vorgelegt, die weiter gehen: Wer dauerhaft zu wenig oder zur falschen Zeit schläft, riskiert offenbar auch Übergewicht – und greift womöglich eher zur Zigarette.\n\n(B) An der Universität Laval im kanadischen Québec untersuchten Wissenschaftler 422 Schulkinder im Alter von fünf bis zehn Jahren. Ihr Befund: Kinder, die weniger als zehn Stunden pro Nacht schlafen, haben ein dreieinhalbmal so hohes Risiko, übergewichtig zu werden, wie Kinder, die mehr als zwölf Stunden schlafen. Als mögliche Ursache nennen die Forscher den Hormonhaushalt: Sowohl das Hormon Leptin, das den Stoffwechsel anregt und das Hungergefühl dämpft, als auch das Hormon Ghrelin, das den Appetit steigert, reagieren auf Schlafmangel.\n\n(C) Bemerkenswert ist, was die Studie außerdem prüfte. Die Forscher erfassten auch, wie viel die Kinder fernsahen, am Computer spielten oder Sport trieben, ob die Eltern selbst übergewichtig waren und wie hoch Bildungsstand und Einkommen der Familie waren. Keiner dieser Faktoren spielte jedoch eine so große Rolle wie die Schlafdauer.\n\n(D) Zu einem verwandten Ergebnis kamen Fachleute eines Münchner Zentrums für Chronobiologie, die sich mit der „inneren Uhr“ des Menschen beschäftigen. Sie werteten zunächst die Schlafgewohnheiten von 40 000 Menschen aus und befragten anschließend 500 Freiwillige genauer. Ihre These: Wer als Erwachsener zu wenig schläft oder nicht zu den Zeiten, die seine innere Uhr vorgibt, gleiche dieses Defizit auf andere Weise aus – mit Kaffee, mit Alkohol und eben auch mit Nikotin. Zudem steige die Wahrscheinlichkeit, Übergewicht zu bekommen oder an Diabetes zu erkranken, wenn der innere Schlafrhythmus gestört werde.\n\n(E) Die Konsequenzen, die beide Gruppen ziehen, fallen unterschiedlich aus. Aus Kanada kommt ein Rat an die Eltern: Sie sollten ihren Kindern genügend Zeit zum Schlafen lassen. Die Münchner Forscher gehen weiter und plädieren für flexiblere Schul- und Arbeitszeiten, damit jeder seinen Schlaf an die eigenen Bedürfnisse anpassen könne. Die Schule solle später beginnen, damit auch die „Nachteulen“, die abends lange wach sind und morgens nur schwer aus dem Bett kommen, durch ihre angeblich „falschen“ Schlafzeiten keine Nachteile hätten.\n\nTexte adapté de « Studien: Schlafmangel fördert das Rauchen und macht dick » (Wikinews, contributeurs de l’article), licence CC BY 2.5 : https://de.wikinews.org/wiki/Studien:_Schlafmangel_f%C3%B6rdert_das_Rauchen_und_macht_dick.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist die zentrale Aussage des Textes? [fr?] Quelle est l’idée centrale du texte ?",
+          "explanation": "Absatz A fasst die These zusammen: Schlafmangel macht nicht nur müde, sondern erhöht offenbar auch das Risiko für Übergewicht und Rauchen. Ein Vergleich mit früheren Jahrzehnten fehlt; Fernsehen und Computerspiele spielen laut Absatz C eine geringere Rolle als die Schlafdauer; und einen Verzicht auf Kaffee empfiehlt niemand. [fr?] « weit über … hinausgehen » : bien au-delà de la simple fatigue, c’est l’idée du chapeau et du paragraphe A.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Schlafmangel hat Folgen, die weit über die Müdigkeit hinausgehen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Kinder schlafen heute deutlich weniger als noch vor zwanzig Jahren.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Übergewicht entsteht vor allem durch Fernsehen und Computerspiele.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Erwachsene sollten abends ganz auf Kaffee und Alkohol verzichten.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "An der kanadischen Studie nahmen Kinder zwischen fünf und zehn Jahren teil. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Richtig: „422 Schulkinder im Alter von fünf bis zehn Jahren“ (Absatz B). [fr?] La tranche d’âge est donnée au paragraphe B.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Rolle spielten Fernsehen, Sport und das Einkommen der Familie in der kanadischen Studie? [fr?] Quel rôle la télévision, le sport et le revenu de la famille jouaient-ils dans l’étude canadienne ?",
+          "explanation": "Absatz C: Die Forscher haben diese Faktoren durchaus erfasst, doch „keiner dieser Faktoren spielte jedoch eine so große Rolle wie die Schlafdauer“. Sie wurden also untersucht, erwiesen sich aber als weniger wichtig. Über die Gründe für den Schlafmangel sagt der Text nichts. [fr?] « keine so große Rolle wie » : un rôle moins important que la durée du sommeil.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie waren für das Gewicht der Kinder wichtiger als der Schlaf.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie wurden in der Studie bewusst nicht berücksichtigt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie waren weniger bedeutsam als die Dauer des Schlafs.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Sie erklärten, warum die Kinder zu wenig geschlafen hatten.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie wirkt laut Text das Hormon Leptin? [fr?] Selon le texte, quel est l’effet de la leptine ?",
+          "explanation": "Absatz B: Leptin ist das Hormon, „das den Stoffwechsel anregt und das Hungergefühl dämpft“. Den Appetit steigert dagegen Ghrelin – die beiden Relativsätze genau unterscheiden! Vom Einschlafen ist nicht die Rede. [fr?] Attention aux deux relatives : la leptine freine la faim, la ghréline augmente l’appétit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es steigert den Appetit und lässt Kinder mehr essen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Es regt den Stoffwechsel an und dämpft den Hunger.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Es sorgt dafür, dass man abends schneller einschläft.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Es entsteht nur bei Kindern, die lange genug schlafen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Die Münchner Forscher raten, abends keinen Kaffee mehr zu trinken. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Steht nicht im Text: Kaffee wird in Absatz D nur als eines der Mittel genannt, mit denen Erwachsene fehlenden Schlaf ausgleichen. Einen Rat dazu geben die Forscher nicht; sie fordern andere Schul- und Arbeitszeiten. [fr?] Le café est cité comme constat, pas comme conseil.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was fordert die Münchner Forschergruppe? [fr?] Que réclame le groupe de chercheurs munichois ?",
+          "explanation": "Absatz E: Die Münchner „plädieren für flexiblere Schul- und Arbeitszeiten“, und die Schule solle später beginnen. Nicht die Nachteulen sollen sich also anpassen, sondern die Zeiten. Der Rat an die Eltern kommt aus Kanada, und von zehn Stunden ist nur bei Kindern die Rede. [fr?] « plädieren für » = plaider pour : ce sont les horaires qui doivent s’adapter.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eltern sollten ihre Kinder abends früher ins Bett schicken.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nachteulen sollten ihren Rhythmus an die Schule anpassen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Erwachsene sollten jede Nacht mindestens zehn Stunden schlafen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Schul- und Arbeitszeiten sollten flexibler gestaltet werden.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:gesundheit",
+          "gram:konjunktiv1-redewiedergabe"
+        ],
+        "difficulty": 3
+      },
+      "credits": [
+        "libre/wikinews/schlafmangel-studien.txt"
+      ]
+    },
+    {
+      "id": "b2-x-lect-14",
+      "kind": "exercise",
+      "title": "Rätselhaftes Bienensterben in den USA",
+      "estimatedMinutes": 14,
+      "lesson": {
+        "title": "Rätselhaftes Bienensterben in den USA",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\n\nSTRATEGIE\n[fr?] Stratégie\nLesen Sie zuerst Überschrift, Vorspann und den letzten Absatz: Worum geht es, und wohin will der Text? [fr?] Lisez d’abord le titre, le chapeau et le dernier paragraphe : de quoi s’agit-il, et où le texte veut-il en venir ?\nUnterscheiden Sie: Was ist beobachtet worden, und was sind nur Vermutungen („könnte“, „vermuten“, „wahrscheinlich“)? [fr?] Distinguez ce qui a été observé de ce qui n’est qu’hypothèse (« könnte », « vermuten », « wahrscheinlich »).\n\nWO SIND DIE BIENEN GEBLIEBEN?\nIn vielen Bundesstaaten der USA verschwinden Honigbienen in großer Zahl. Über die Gründe rätseln Imker und Forscher.\n\n(A) Im Februar 2007 schlugen Imker in den Vereinigten Staaten Alarm: In 24 Bundesstaaten war die Zahl der Honigbienen stark zurückgegangen. Je nach Region fehlten zwischen 30 und 70 Prozent der Tiere; die größten Verluste meldete Texas. Zum Vergleich: Außerhalb der Saison gilt ein Verlust von etwa 20 Prozent als normal. Ähnliche Auffälligkeiten hatte es zwar schon früher gegeben, doch sie waren stets regional begrenzt geblieben. Die Imker sprachen deshalb von der ersten landesweiten Krise dieser Art.\n\n(B) Die Folgen reichen weit über die Imkerei hinaus. Einer Studie zufolge bestäuben Honigbienen in den USA jedes Jahr Pflanzen im Wert von 14 Milliarden Dollar, vor allem Obst, Gemüse und Nüsse. Gefährdet war etwa die einträgliche Mandelernte in Kalifornien. Im Bundesstaat Michigan werden 125 verschiedene Nutzpflanzen angebaut, von denen bis zu 65 auf die Bestäubung durch Bienen angewiesen sind. Für die Imker selbst steht zudem ihr Einkommen auf dem Spiel.\n\n(C) Rätselhaft ist vor allem, wie die Bienen verschwinden. Beobachtet wurde, dass die Insekten ihre Stöcke verließen, um Pollen und Nektar zu sammeln, und nicht mehr zurückkehrten. Wissenschaftler halten es für wahrscheinlich, dass sie draußen auf den Feldern sterben – an Erschöpfung, an Kälte oder weil sie die Orientierung verlieren. Ein Bienenexperte aus Florida hält eine andere Frage für entscheidend: Warum verlassen die Tiere ihren Stock überhaupt? Honigbienen seien ausgesprochen soziale Insekten, die ihre Königin und die Brut nicht ohne Weiteres im Stich ließen.\n\n(D) An Erklärungsversuchen mangelt es nicht. Manche Forscher vermuten Viren, Pilze oder verunreinigtes Bienenfutter. Untersucht werden auch Pestizide, die in der Europäischen Union bereits verboten sind und den Orientierungssinn der Bienen stören könnten. Ebenso könnte die Zucht eine Rolle spielen: Bienen, die speziell für die schon im Februar blühenden Mandelbäume gezüchtet werden, leben kürzer. Mittel gegen Milben, die die Bienenstöcke befallen, könnten wiederum die Fähigkeit der Königinnen beeinträchtigen, Eier zu legen. Und weil manche Imker ihre Völker von Küste zu Küste quer durch das Land transportieren, könnte deren Immunsystem geschwächt werden; Viren und Milben würden sich so leichter verbreiten.\n\n(E) Der Vizepräsident eines amerikanischen Imkerverbands sieht zudem wirtschaftliche Ursachen. Weil Importe aus China und Argentinien die Einnahmen aus dem Honigverkauf stark verringert hätten, sähen sich viele Imker gezwungen, im ganzen Land Verträge mit Landwirten über die Bestäubung ihrer Felder abzuschließen. Seine Bilanz: „Es gibt weniger Imker, weniger Bienen, aber mehr Früchte, die bestäubt werden sollen.“\n\nTexte adapté de « Rätselhaftes Verschwinden von Honigbienen in 24 US-Bundesstaaten » (Wikinews, contributeurs de l’article), licence CC BY 2.5 : https://de.wikinews.org/wiki/R%C3%A4tselhaftes_Verschwinden_von_Honigbienen_in_24_US-Bundesstaaten.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was unterschied das Bienensterben von 2007 von früheren Fällen? [fr?] Qu’est-ce qui distinguait la mortalité de 2007 des cas précédents ?",
+          "explanation": "Absatz A: Frühere Auffälligkeiten „waren stets regional begrenzt geblieben“; deshalb sprachen die Imker „von der ersten landesweiten Krise dieser Art“. Verluste außerhalb der Saison sind normal (etwa 20 Prozent), und die Ursache ist gerade unbekannt. [fr?] « landesweit » = à l’échelle du pays, par opposition à « regional begrenzt ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Zum ersten Mal starben Bienen auch außerhalb der Saison.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Es betraf das ganze Land und nicht nur einzelne Regionen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Imker konnten die Ursache erstmals genau bestimmen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Erstmals verschwanden Bienen auch in Texas und Florida.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Warum ist das Verschwinden der Bienen auch ein Problem für die Landwirtschaft? [fr?] Pourquoi la disparition des abeilles pose-t-elle aussi problème à l’agriculture ?",
+          "explanation": "Absatz B: Bienen bestäuben Pflanzen im Wert von 14 Milliarden Dollar; in Michigan sind bis zu 65 von 125 Nutzpflanzen „auf die Bestäubung durch Bienen angewiesen“. Ohne Bestäubung keine Früchte – deshalb ist etwa die Mandelernte gefährdet. Milben schaden den Bienen, sie werden nicht von ihnen gefressen. [fr?] « angewiesen sein auf » = dépendre de.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil die Bauern den Honig der Bienen als Futter für ihre Tiere brauchen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil die Bienen auf den Feldern gefährliche Schädlinge und Milben fressen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil viele Nutzpflanzen auf die Bestäubung durch Bienen angewiesen sind.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Weil Mandelbäume in Kalifornien nur dort wachsen, wo es viele Imker gibt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Man hat beobachtet, dass Bienen ihren Stock verlassen und nicht zurückkehren. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Richtig: „Beobachtet wurde, dass die Insekten ihre Stöcke verließen … und nicht mehr zurückkehrten“ (Absatz C). Dass sie auf den Feldern sterben, ist dagegen nur eine Vermutung („halten es für wahrscheinlich“). [fr?] Observation, puis hypothèse : le texte les distingue.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Warum hält der Experte aus Florida das Verhalten der Bienen für besonders rätselhaft? [fr?] Pourquoi l’expert de Floride trouve-t-il le comportement des abeilles particulièrement mystérieux ?",
+          "explanation": "Absatz C, im Konjunktiv I wiedergegeben: Honigbienen „seien ausgesprochen soziale Insekten, die ihre Königin und die Brut nicht ohne Weiteres im Stich ließen“. Gerade deshalb ist ihr Wegfliegen so unerklärlich. Über Florida selbst oder eine gemeinsame Zucht sagt der Text nichts. [fr?] « im Stich lassen » = abandonner.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil soziale Insekten ihre Königin und Brut normalerweise nicht verlassen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Weil Bienen bei Kälte grundsätzlich nicht aus ihrem warmen Stock fliegen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil die verschwundenen Bienen alle aus derselben speziellen Zucht stammen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Weil in Florida bisher überhaupt keine Bienenvölker verschwunden sind.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Die in der EU verbotenen Pestizide sind nachweislich die Ursache des Bienensterbens. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Falsch: Diese Pestizide „werden untersucht“ und „könnten“ den Orientierungssinn stören (Absatz D). Bewiesen ist nichts; der Text nennt sie als eine von vielen möglichen Erklärungen. [fr?] « könnten » : simple hypothèse, pas une preuve (« nachweislich »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welchen Zusammenhang sieht der Vizepräsident des Imkerverbands? [fr?] Quel lien le vice-président de l’association d’apiculteurs établit-il ?",
+          "explanation": "Absatz E: Wegen der Importe sind die Einnahmen aus dem Honig gesunken; deshalb schließen viele Imker im ganzen Land Bestäubungsverträge mit Landwirten – mit Folgen für die Bienen (vgl. die Transporte in Absatz D). Mehr Früchte müssen bestäubt werden, nicht weniger. [fr?] Moins de revenus du miel, donc plus de contrats de pollinisation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weniger Imker, weil die Landwirte jetzt selbst Bienen halten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mehr Bienen, weil Honig aus China und Argentinien teurer ist.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weniger Früchte, weil die Landwirte keine Verträge mehr schließen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Mehr Bestäubungsaufträge, weil der Honigverkauf weniger einbringt.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:umwelt",
+          "thema:wirtschaft"
+        ],
+        "difficulty": 3
+      },
+      "credits": [
+        "libre/wikinews/honigbienen-verschwinden.txt"
+      ]
+    },
+    {
+      "id": "b2-x-lect-15",
+      "kind": "exercise",
+      "title": "Seegraskugeln sammeln Plastik im Mittelmeer",
+      "estimatedMinutes": 14,
+      "lesson": {
+        "title": "Seegraskugeln sammeln Plastik im Mittelmeer",
+        "description": "Lesen Sie den Text und beantworten Sie die Fragen. [fr?] Lisez le texte et répondez aux questions.\n\nSTRATEGIE\n[fr?] Stratégie\nLesen Sie zuerst Überschrift, Vorspann und den letzten Absatz: Worum geht es, und wohin will der Text? [fr?] Lisez d’abord le titre, le chapeau et le dernier paragraphe : de quoi s’agit-il, et où le texte veut-il en venir ?\nLesen Sie Zahlen besonders genau: Worauf bezieht sich jede Prozentangabe? [fr?] Lisez les chiffres très attentivement : à quoi chaque pourcentage se rapporte-t-il ?\n\nKUGELN AUS SEEGRAS GEGEN PLASTIKMÜLL\nEine Studie aus Barcelona zeigt, wie die Natur im Mittelmeer auf die Verschmutzung der Meere reagiert.\n\n(A) Wer an einem Strand des Mittelmeers spazieren geht, findet oft braune, faserige Kugeln im Sand. Man nennt sie „Neptunbälle“. Forscherinnen und Forscher der Universität Barcelona haben herausgefunden, dass diese unscheinbaren Gebilde eine erstaunliche Rolle spielen: Sie nehmen Mikroplastik vom Meeresboden auf und befördern es an Land.\n\n(B) Die Kugeln entstehen aus dem Neptungras, einer Seegrasart, die im Mittelmeer ausgedehnte Unterwasserwiesen bildet. Diese Wiesen wirken wie ein natürlicher Filter: Sie verlangsamen die Strömung, sodass Partikel, darunter auch Mikroplastik, auf dem Meeresboden hängen bleiben. Wirft das Seegras im Herbst seine Blätter ab, formen die Wellen aus den faserigen Resten dichte Kugeln, die schließlich an den Strand gespült werden. Die Forscher sprechen von einer Art „Rückgabe des Mülls durch das Meer“.\n\n(C) Für ihre Untersuchung sammelte das Team in den Jahren 2018 und 2019 an vier Stränden auf Mallorca angespültes Seegras. In der Hälfte der losen Blätter ließen sich Plastikteilchen nachweisen, und zwar bis zu 600 Stück pro Kilogramm. Bei den Neptunbällen ergab sich ein anderes Bild: Nur 17 Prozent von ihnen enthielten überhaupt Plastik, dafür aber fast 1 500 Teile pro Kilogramm. Hochgerechnet könnten die Seegraswiesen des Mittelmeers jedes Jahr bis zu 900 Millionen Plastikteilchen aus dem Wasser filtern.\n\n(D) Die Leiterin der Studie, eine Meeresbiologin, warnt allerdings davor, darin eine Lösung des Plastikproblems zu sehen. Man habe das nie als einen Weg betrachtet, den Müll aus dem Meer zu entfernen. Ansetzen müsse man vielmehr an der Quelle, also bei einer geringeren Produktion von Plastik. Zugleich rät sie davon ab, die angespülten Bälle von den Stränden zu entfernen: Sie brächten Feuchtigkeit und Nährstoffe an den Strand, und wer sie wegwerfe, störe das Ökosystem dort.\n\n(E) Die Studie unterstreicht, wie wertvoll Seegraswiesen sind. Sie filtern nicht nur Plastik, sondern senken auch den Gehalt an Kohlendioxid im Wasser, schützen die Küsten und bieten zahlreichen Meereslebewesen einen Lebensraum. Weltweit sind diese Ökosysteme jedoch stark bedroht, durch die Bebauung der Küsten ebenso wie durch die Verschmutzung der Meere.\n\nTexte adapté de « „Neptunbälle“: Seegras sammelt Plastikmüll » (Wikinews, contributeurs de l’article), licence CC BY 2.5 : https://de.wikinews.org/wiki/%E2%80%9ENeptunb%C3%A4lle%E2%80%9C:_Seegras_sammelt_Plastikm%C3%BCll.",
+        "transcript": null
+      },
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was haben die Forscher in Barcelona herausgefunden? [fr?] Qu’ont découvert les chercheurs de Barcelone ?",
+          "explanation": "Absatz A: Die Bälle „nehmen Mikroplastik vom Meeresboden auf und befördern es an Land“. Das Seegras zersetzt das Plastik nicht, es hält es nur fest; und die Bälle entstehen aus abgeworfenen Blättern, unabhängig vom Müll. [fr?] Les boules transportent le plastique vers la plage, elles ne le détruisent pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Neptunbälle gibt es erst, seit im Mittelmeer Plastikmüll treibt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Seegras zersetzt Plastik im Meerwasser innerhalb weniger Wochen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Neptunbälle befördern Mikroplastik vom Meeresboden an den Strand.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Seegraswiesen geben Mikroplastik an das Wasser ab und verschmutzen es.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie entstehen die Neptunbälle? [fr?] Comment les boules de Neptune se forment-elles ?",
+          "explanation": "Absatz B: „Wirft das Seegras im Herbst seine Blätter ab, formen die Wellen aus den faserigen Resten dichte Kugeln.“ Das Plastik verfängt sich darin, ist aber nicht der Ausgangsstoff. [fr?] « Wirft das Seegras … ab, … » : condition sans « wenn », verbe en tête (= « Wenn das Seegras … abwirft »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Fische bauen aus Seegras und Sand kleine Nester am Meeresboden.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Wellen formen aus abgeworfenen Seegrasblättern dichte Kugeln.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Seegras wächst an flachen Stränden in einer runden Form nach oben.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Strömungen rollen Plastikteile zusammen, an denen Seegras klebt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Die Studienleiterin sieht in den Neptunbällen eine Lösung für das weltweite Plastikproblem. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Falsch: Sie „warnt allerdings davor, darin eine Lösung des Plastikproblems zu sehen“ (Absatz D). Ansetzen müsse man an der Quelle, bei der Produktion. [fr?] « warnen davor, … zu » : mettre en garde contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Auf Mallorca werden die Neptunbälle regelmäßig von den Stränden entfernt. Richtig, falsch oder steht nicht im Text? [fr?] Vrai, faux ou non mentionné dans le texte ?",
+          "explanation": "Steht nicht im Text: Mallorca ist nur der Ort, an dem die Proben gesammelt wurden. Die Forscherin rät davon ab, die Bälle zu entfernen, sagt aber nicht, ob das dort geschieht. [fr?] Un conseil ne dit rien de ce qui se fait réellement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steht nicht im Text",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welche Aussage zu den Messwerten trifft zu? [fr?] Quelle affirmation sur les mesures est exacte ?",
+          "explanation": "Absatz C: Plastik fand sich in der Hälfte der losen Blätter (bis zu 600 Teile pro Kilogramm), aber nur in 17 Prozent der Bälle – in diesen allerdings mit fast 1 500 Teilen pro Kilogramm. „Dafür aber“ markiert den Gegensatz. [fr?] Moins souvent, mais en bien plus grande concentration.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die meisten Neptunbälle enthielten Plastik, die losen Blätter kaum.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "In den losen Blättern war die Menge pro Kilogramm am höchsten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bälle und Blätter enthielten etwa gleich viel Plastik pro Kilogramm.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Plastik war in den Bällen seltener, dort aber viel stärker konzentriert.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Warum rät die Forscherin, die Bälle am Strand liegen zu lassen? [fr?] Pourquoi la chercheuse conseille-t-elle de laisser les boules sur la plage ?",
+          "explanation": "Absatz D, im Konjunktiv I: Die Bälle „brächten Feuchtigkeit und Nährstoffe an den Strand, und wer sie wegwerfe, störe das Ökosystem dort“. Von weiteren Studien oder Badegästen ist nicht die Rede. [fr?] Elles apportent humidité et nutriments à l’écosystème de la plage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil sie dem Strand Feuchtigkeit und Nährstoffe bringen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Weil sie das Plastik sonst wieder an das Meer abgeben.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil man sie später für weitere Studien sammeln möchte.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Weil sie die Badegäste vor dem heißen Sand schützen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "placements": [],
+      "competences": [
+        "lecture"
+      ],
+      "practice": {
+        "tags": [
+          "thema:wissenschaft",
+          "thema:umwelt"
+        ],
+        "difficulty": 3
+      },
+      "credits": [
+        "libre/wikinews/neptunbaelle-seegras.txt"
+      ]
+    }
+  ],
+  "media": [
+    {
+      "key": "b2-x-lect-04-grafik",
+      "kind": "image",
+      "title": "Graphique : difficulté à décrocher après le travail",
+      "alt": "Un graphique en barres : part des actifs qui ont du mal à décrocher après le travail, 37 % avec des règles sur la joignabilité, 54 % sans règles, 61 % chez les cadres, 48 % pour l’ensemble.",
+      "image": {
+        "layout": "chart",
+        "title": "Nach Feierabend schwer abschalten",
+        "unit": "%",
+        "highlight": 3,
+        "bars": [
+          {
+            "label": "mit Regeln zur Erreichbarkeit",
+            "value": 37
+          },
+          {
+            "label": "ohne Regeln",
+            "value": 54
+          },
+          {
+            "label": "Führungskräfte",
+            "value": 61
+          },
+          {
+            "label": "alle Befragten",
+            "value": 48
+          }
+        ],
+        "source": "Online-Befragung von 2.400 Berufstätigen, Forschungsteam einer Universitätsklinik"
+      }
+    },
+    {
+      "key": "b2-x-lect-05-ordnung",
+      "kind": "image",
+      "title": "Règlement : l’essentiel",
+      "alt": "Un encadré du règlement de la coopérative : tarifs du logement d’invités et de la salle commune, réservation au plus six mois à l’avance et trois fois par an, calme à partir de 22 heures, clés à rendre le jour ouvré suivant avant 10 heures.",
+      "image": {
+        "layout": "document",
+        "title": "Gemeinschaftsraum und Gästewohnung",
+        "subtitle": "Wohnungsgenossenschaft Lindenhof · das Wichtigste",
+        "icon": "key-round",
+        "size": 22,
+        "rows": [
+          [
+            "Gästewohnung",
+            "25 € pro Nacht + 30 € Reinigung"
+          ],
+          [
+            "Gemeinschaftsraum, Feier",
+            "40 € pro Tag"
+          ],
+          [
+            "Offene Angebote",
+            "kostenlos"
+          ]
+        ],
+        "lines": [
+          {
+            "icon": "calendar",
+            "text": "Buchung höchstens 6 Monate im Voraus, Gästewohnung höchstens 3-mal pro Jahr"
+          },
+          {
+            "icon": "moon",
+            "text": "Ab 22 Uhr Zimmerlautstärke, Ende spätestens um Mitternacht"
+          },
+          {
+            "icon": "clock",
+            "text": "Schlüssel am nächsten Werktag bis 10 Uhr zurückgeben"
+          }
+        ],
+        "footer": "Stornierung bis 14 Tage vorher kostenlos, danach 50 % der Gebühr"
+      }
+    },
+    {
+      "key": "b2-x-lect-08-grafik",
+      "kind": "image",
+      "title": "Graphique : retours de colis selon le type de produit",
+      "alt": "Un graphique en barres : part des commandes renvoyées, 46 % pour la mode et les chaussures, 12 % pour les meubles et la décoration, 10 % pour l’électronique, 4 % pour les livres.",
+      "image": {
+        "layout": "chart",
+        "title": "Anteil zurückgeschickter Bestellungen",
+        "unit": "%",
+        "highlight": 0,
+        "bars": [
+          {
+            "label": "Mode und Schuhe",
+            "value": 46
+          },
+          {
+            "label": "Möbel und Wohnen",
+            "value": 12
+          },
+          {
+            "label": "Elektronik",
+            "value": 10
+          },
+          {
+            "label": "Bücher",
+            "value": 4
+          }
+        ],
+        "source": "Befragung von 30 Onlinehändlern durch ein Marktforschungsinstitut"
+      }
+    },
+    {
+      "key": "b2-x-lect-12-programm",
+      "kind": "image",
+      "title": "Programme du festival du livre et du film",
+      "alt": "Un tableau du programme du 12 au 14 septembre : jour et heure, lieu, événement et prix, de la lecture d’ouverture du vendredi aux courts métrages gratuits du dimanche.",
+      "image": {
+        "layout": "table",
+        "title": "Buch- und Filmtage am See",
+        "subtitle": "12. bis 14. September · Festivalpass 45 € (ermäßigt 30 €)",
+        "icon": "clapperboard",
+        "size": 19,
+        "columns": [
+          "Wann",
+          "Wo",
+          "Was",
+          "Eintritt"
+        ],
+        "rows": [
+          [
+            "Fr 19.00",
+            "Stadthalle",
+            "Eröffnung: Lesung „Siebzehn Koffer“, danach Empfang",
+            "12 €"
+          ],
+          [
+            "Fr 21.30",
+            "Kino Lichtspiel",
+            "Spielfilm „Winter in Kautokeino“ (OmU, 104 Min.)",
+            "9 €"
+          ],
+          [
+            "Sa 10.30",
+            "Stadtbibliothek",
+            "„Erste Seiten“: Jugendliche ab 14 lesen eigene Texte",
+            "frei, mit Anmeldung"
+          ],
+          [
+            "Sa 15.00",
+            "Kino Lichtspiel",
+            "„Vom Buch zum Film“: Gespräch",
+            "6 €"
+          ],
+          [
+            "Sa 20.00",
+            "Seebühne",
+            "„Kino unter Sternen“: Stummfilm mit Klaviertrio",
+            "14 €"
+          ],
+          [
+            "So 11.00",
+            "Café Ufer",
+            "Literarisches Frühstück",
+            "18 €, nur Vorverkauf"
+          ],
+          [
+            "So 16.00",
+            "Kino Lichtspiel",
+            "Kurzfilme aus der Region",
+            "frei, Spende erbeten"
+          ]
+        ]
+      }
+    }
+  ]
+}

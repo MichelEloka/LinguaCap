@@ -1,0 +1,133 @@
+{
+  "levelId": "b1",
+  "format": 6,
+  "kind": "practice",
+  "layer": null,
+  "source": "content/exercices/source/b1",
+  "bank": {
+    "title": "Exercices B1",
+    "description": "Séries corrigées et productions pour s’entraîner librement au niveau B1, classées par compétence : compréhension écrite et orale, vocabulaire, grammaire, prononciation, production écrite et orale."
+  },
+  "tags": {
+    "thema": {
+      "neuanfang": "Nouveau départ",
+      "beziehungen": "Relations et sentiments",
+      "wohnen": "Vivre dans un immeuble",
+      "arbeit": "Offre d’emploi et entretien",
+      "gesundheit": "Santé et prévention",
+      "lernen": "Formation et études",
+      "unterwegs": "Voyages et imprévus",
+      "konsum": "Achats et réclamations",
+      "medien": "S’informer, vérifier une information",
+      "umwelt": "Environnement et quartier",
+      "gesellschaft": "Engagement et associations",
+      "kultur": "Sorties culturelles et fêtes"
+    },
+    "gram": {
+      "praeteritum-perfekt": "Präteritum à l’écrit, Perfekt à l’oral",
+      "plusquamperfekt-nachdem": "Plusquamperfekt et nachdem",
+      "als-wenn": "als ou wenn (fait unique ou répété)",
+      "verben-mit-praepositionen": "verbes à préposition",
+      "da-wo-pronominaladverb": "pronoms adverbiaux (darauf, worüber)",
+      "reflexive-verben": "verbes pronominaux (accusatif, datif)",
+      "relativsaetze": "relatives (nominatif, accusatif, datif, avec préposition)",
+      "wechselpraepositionen": "prépositions mixtes (stellen/stehen, legen/liegen)",
+      "konjunktiv2-hoeflichkeit": "Konjunktiv II de politesse (könnten, würden, hätte gern)",
+      "indirekte-fragen": "interrogatives indirectes (ob, mot interrogatif)",
+      "n-deklination": "n-Deklination (Kollege, Kunde)",
+      "wenn-falls": "conditions : wenn, falls",
+      "sollte-ratschlag": "conseil avec sollte",
+      "brauchen-zu": "brauchen … zu, nicht müssen",
+      "um-zu-damit": "but : um … zu, damit",
+      "zu-infinitiv": "infinitif avec zu",
+      "ohne-statt-zu": "ohne … zu, statt … zu",
+      "obwohl-trotzdem": "concession : obwohl, trotzdem",
+      "genitiv-praepositionen": "génitif : wegen, trotz, während, statt",
+      "passiv": "passif présent, prétérit, avec verbe de modalité",
+      "lassen": "etwas machen lassen",
+      "dass-ob-redewiedergabe": "rapporter : dass, ob, laut",
+      "temporale-nebensaetze": "subordonnées de temps (bevor, während, seitdem, bis, sobald)",
+      "nominalisierung": "formation des noms (-ung, -heit, -keit)",
+      "konjunktiv2-irreal": "Konjunktiv II irréel (wenn ich … hätte, wäre, würde)",
+      "komparativ-attributiv": "comparatif et superlatif épithètes",
+      "je-desto": "je … desto",
+      "zweiteilige-konnektoren": "connecteurs doubles (sowohl … als auch, weder … noch…)",
+      "relativsaetze-was-wo": "relatives avec was et wo",
+      "adjektivdeklination": "déclinaison de l’adjectif, y compris sans article",
+      "partizip-als-adjektiv": "participes I et II employés comme adjectifs",
+      "futur-1": "Futur I (projet, supposition)"
+    },
+    "laut": {
+      "alphabet": "alphabet et épellation",
+      "vokallaenge": "voyelles longues et courtes",
+      "umlaute": "voyelles infléchies ä, ö, ü",
+      "diphthonge": "diphtongues ei, ie, eu, äu, au",
+      "ich-ach": "ch de ich et de ach",
+      "r-laut": "le r et le r vocalisé",
+      "s-laute": "s, ß, z, sch, st, sp",
+      "h-anlaut": "h aspiré et attaque vocalique",
+      "auslautverhaertung": "b, d, g en fin de mot",
+      "ng-nk": "ng et nk",
+      "pf-ts": "pf, z (ts), qu",
+      "zahlen": "nombres (vierzehn, vierzig…)",
+      "wortakzent": "accent de mot (composés, verbes séparables)",
+      "satzakzent": "accent de phrase",
+      "satzmelodie": "mélodie de la phrase (questions, affirmations)",
+      "rhythmus": "rythme et enchaînements"
+    }
+  },
+  "settings": {
+    "expectedCompetences": [
+      "lecture",
+      "ecoute",
+      "expression-ecrite",
+      "expression-orale"
+    ],
+    "successCriteria": "Entraînement libre : une série est réussie à partir de 60 % de bonnes réponses ; en dessous, ou si des questions sont à revoir, elle revient dans « À revoir ». Les productions sont corrigées sur une grille de 20 points.",
+    "passPercent": 60,
+    "reviewMinutes": 0,
+    "midtermMinutes": 0,
+    "finalMinutes": 0
+  },
+  "assessments": [],
+  "media": [],
+  "plannedOrder": [
+    "lect",
+    "ecout",
+    "voc",
+    "gram",
+    "pron",
+    "ecrit",
+    "oral"
+  ],
+  "modules": [
+    {
+      "id": "b1-x-lect",
+      "file": "01-b1-x-lect.json"
+    },
+    {
+      "id": "b1-x-ecout",
+      "file": "02-b1-x-ecout.json"
+    },
+    {
+      "id": "b1-x-voc",
+      "file": "03-b1-x-voc.json"
+    },
+    {
+      "id": "b1-x-gram",
+      "file": "04-b1-x-gram.json"
+    },
+    {
+      "id": "b1-x-pron",
+      "file": "05-b1-x-pron.json"
+    },
+    {
+      "id": "b1-x-ecrit",
+      "file": "06-b1-x-ecrit.json"
+    },
+    {
+      "id": "b1-x-oral",
+      "file": "07-b1-x-oral.json"
+    }
+  ]
+}

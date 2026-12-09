@@ -1,4 +1,5 @@
-// Lecture des contenus pédagogiques (content/de) partagée par l'importeur, le rendu des images et les contrôles.
+// Lecture des contenus pédagogiques (content/de) partagée par l'importeur, le rendu des images et les contrôles. Toute
+// lecture accepte une autre racine de niveaux (aperçu, banques d'exercices content/de-entrainement et content/de-certification).
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +8,34 @@ export const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const contentDir = join(root, 'content', 'de');
 export const audioDir = join(contentDir, 'media', 'audio');
 export const imageDir = join(contentDir, 'media', 'images');
+/** Dossiers des médias d'une racine de niveaux : <racine>/media/audio et <racine>/media/images. */
+export function mediaDirectories(base = contentDir) {
+  return { audio: join(base, 'media', 'audio'), images: join(base, 'media', 'images') };
+}
+
+/**
+ * Banques de l'espace exercices (format 6, plan P2 §7.6) : sources content/exercices/source, construites par
+ * build-exercices.mjs dans deux racines, une par genre de version du catalogue. Les cours (content/de) ont le genre course.
+ */
+export const exercicesDir = join(root, 'content', 'exercices');
+export const BANKS = Object.freeze({
+  entrainement: Object.freeze({ name: 'entrainement', kind: 'practice', folder: 'de-entrainement', directory: join(root, 'content', 'de-entrainement') }),
+  certification: Object.freeze({ name: 'certification', kind: 'certification', folder: 'de-certification', directory: join(root, 'content', 'de-certification') }),
+});
+/**
+ * Banque d'essai de la recette (build-exercices.mjs --essai) : mêmes racines sous content/exercices/essai, sons et images
+ * versionnés ; importée seulement sur une pile locale (importContent({ bank, base: ESSAI_DIRS.entrainement })).
+ */
+export const ESSAI_DIRS = Object.freeze({
+  entrainement: join(exercicesDir, 'essai', 'de-entrainement'),
+  certification: join(exercicesDir, 'essai', 'de-certification'),
+});
+/** Banque désignée par son nom (entrainement, certification) ou par son genre (practice, certification), sinon null. */
+export const bankOf = (value) => Object.values(BANKS).find((bank) => bank.name === value || bank.kind === value) ?? null;
+/** Genre d'un niveau construit : course (formats 3 à 5), practice ou certification (format 6). */
+export const levelKind = (level) => level?.kind ?? 'course';
+/** Registre des ressources libres des banques (lot M1), lu avec celui des niveaux B. */
+export const exercicesRegistryFile = join(exercicesDir, 'libre', 'registre.json');
 /**
  * V2 de référence (A1, A2), source de la construction V4 : modules JSON et MP3 d'origine. Les enregistrements natifs
  * de content/de sont tirés de ces MP3 (ralentis au besoin) et portent souvent la même clé : ils ne doivent pas les écraser.
@@ -31,11 +60,17 @@ export function sourceFile(path) {
 }
 export const isLibre = (path) => String(path ?? '').startsWith('libre/');
 
-/** Registre des fichiers téléchargés : chemin « libre/… » → entrée (empreinte, source, auteur, licence, URL…). */
-export function loadRegistry(file = registryFile) {
-  if (!existsSync(file)) return new Map();
-  const registry = JSON.parse(readFileSync(file, 'utf8'));
-  return new Map((registry.files ?? []).map((entry) => [entry.path, entry]));
+/**
+ * Registre des fichiers téléchargés : chemin « libre/… » → entrée (empreinte, source, auteur, licence, URL…). Sans
+ * argument, celui des niveaux B (content/b/libre) complété par celui des banques (content/exercices/libre) : un chemin
+ * déjà inscrit au premier n'est pas remplacé.
+ */
+export function loadRegistry(file) {
+  const read = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')).files ?? [] : []);
+  if (file) return new Map(read(file).map((entry) => [entry.path, entry]));
+  const registry = new Map(read(registryFile).map((entry) => [entry.path, entry]));
+  for (const entry of read(exercicesRegistryFile)) if (!registry.has(entry.path)) registry.set(entry.path, entry);
+  return registry;
 }
 
 /**
@@ -169,6 +204,6 @@ export function audioManifest(directory = audioDir) {
 }
 
 /** Les photos et dessins repris d'un manuel sont en JPEG, les illustrations composées en PNG. */
-export function imageFile(media) {
-  return join(imageDir, `${media.key}.${media.photo ? 'jpg' : 'png'}`);
+export function imageFile(media, directory = imageDir) {
+  return join(directory, `${media.key}.${media.photo ? 'jpg' : 'png'}`);
 }
