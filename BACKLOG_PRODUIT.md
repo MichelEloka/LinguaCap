@@ -4,6 +4,11 @@ Ce backlog prolonge le [backlog du MVP](PLAN_FONCTIONNALITES.md). Il rassemble l
 
 Règle de priorité fixée par le responsable produit : **l’interface passe avant tout, puis les correctifs, puis les fonctionnalités.**
 
+**Périmètre du MVP** (décision du responsable produit, 9 décembre 2026) : le MVP s’arrête à **EVO-023** (fiches numérotées
+jusqu’à EVO-023). Après la vague en cours (EVO-014, 048, 049, 016, 017, 019), il reste EVO-018, 020, 021, 022 et 023 ; les
+mises à jour seront ensuite déployées ensemble. Hors MVP : la monétisation (EVO-024), EVO-050 (après la monétisation),
+EVO-025 à 032 et EVO-052 à 054.
+
 ## Légende
 
 **Priorité**
@@ -27,7 +32,7 @@ Règle de priorité fixée par le responsable produit : **l’interface passe av
 
 ## Vue d’ensemble (éléments à traiter)
 
-✅ livré : en production. ✅ fait, à déployer : terminé et vérifié sur `develop`, en attente du déploiement. ◐ en partie / base : une partie existe déjà dans l’application (audit du code du 24 novembre 2026) ; il reste ce que décrit la fiche au-delà de cette base.
+✅ livré : en production. ✅ fait, à déployer : terminé et vérifié sur `develop`, en attente du déploiement. (en cours) : en cours de réalisation. ◐ en partie / base : une partie existe déjà dans l’application (audit du code du 24 novembre 2026) ; il reste ce que décrit la fiche au-delà de cette base.
 
 | ID | Élément | Priorité | Complexité | Dépend de |
 |---|---|---|---|---|
@@ -43,26 +48,26 @@ Règle de priorité fixée par le responsable produit : **l’interface passe av
 | EVO-042 | Fiabiliser la mise en pause dans le suivi | P1 · ✅ fait, à déployer | S | — |
 | EVO-043 | Validation de la prononciation et de la répétition à voix haute | P2 · ✅ fait, à déployer | XL | — |
 | EVO-044 | Corrigé détaillé après un exercice (juste, faux, pourquoi) | P2 · ✅ fait, à déployer | L | — |
-| EVO-045 | Espace exercices par niveau et par type | P2 · ◐ en partie : bibliothèque par niveau, compétences, recherche, entraînement au bilan | M | — |
+| EVO-045 | Espace exercices par niveau et par type | P2 · ✅ fait, à déployer | M | — |
 | EVO-046 | Alphabet et phonétique pour les débutants totaux | P2 · ✅ fait, à déployer | M | EVO-043 |
-| EVO-047 | Cartes de révision des mots déjà appris | P2 · ◐ base prête : lexique « Me tester », carnet de mots | L | EVO-055 |
-| EVO-011 | Centre de notifications | P2 · ◐ en partie : pastilles Contrats et Mon contrat, compteurs de l’accueil professeur | M | — |
-| EVO-012 | Messagerie dans les deux sens | P2 · ◐ base : encouragements du professeur vers l’élève | M | — |
-| EVO-013 | Questions sur un élément du cours | P2 | M | EVO-011, EVO-012 |
-| EVO-014 | Le professeur modifie, complète ou propose une séance à tout moment | P2 · ◐ en partie : jours, ajout et retrait de cours, avenant, pause, niveau suivant, séquence proposée | L | — |
-| EVO-015 | Profil modifiable | P2 · ◐ base : questionnaire du professeur réenregistrable (sans écran de profil) | S | — |
-| EVO-048 | Signalement d’un contenu (bogue, erreur, contenu inapproprié) | P2 | M | — |
-| EVO-049 | Suppression d’un compte | P2 · ◐ base : désactivation par l’administration | M | — |
-| EVO-050 | Comptes gratuits avec avis obligatoire, avis facultatif pour les autres | P2 | M | — |
-| EVO-016 | Inscription publique validée par l’administration | P2 | M | EVO-036, EVO-033 |
-| EVO-017 | Examens de passage de niveau exigeants, en plusieurs variantes | P2 · ◐ base : un examen blanc à 4 parties avec seuil | XL | — |
+| EVO-047 | Cartes de révision des mots déjà appris | P2 · ✅ fait, à déployer | L | EVO-055 |
+| EVO-011 | Centre de notifications | P2 · ✅ fait, à déployer | M | — |
+| EVO-012 | Messagerie dans les deux sens | P2 · ✅ fait, à déployer | M | — |
+| EVO-013 | Questions sur un élément du cours | P2 · ✅ fait, à déployer | M | EVO-011, EVO-012 |
+| EVO-014 | Le professeur modifie, complète ou propose une séance à tout moment | P2 · ◐ en partie : jours, ajout et retrait de cours, avenant, pause, niveau suivant, séquence proposée · (en cours) | L | — |
+| EVO-015 | Profil modifiable | P2 · ✅ fait, à déployer | S | — |
+| EVO-048 | Signalement d’un contenu (bogue, erreur, contenu inapproprié) | P2 · (en cours) | M | — |
+| EVO-049 | Suppression d’un compte | P2 · ◐ base : désactivation par l’administration · (en cours) | M | — |
+| EVO-050 | Comptes gratuits avec avis obligatoire, avis facultatif pour les autres | P2 · reporté après la monétisation (hors MVP) | M | EVO-024 |
+| EVO-016 | Inscription publique validée par l’administration | P2 · (en cours) | M | EVO-036, EVO-033 |
+| EVO-017 | Examens de passage de niveau exigeants, en plusieurs variantes | P2 · ◐ base : un examen blanc à 4 parties avec seuil · (en cours) | XL | — |
 | EVO-051 | Cours B1 et B2 complets, niveaux dynamiques | P3 · ✅ fait, à déployer | XL | EVO-041 |
 | EVO-052 | Le professeur construit ses cours | P3 · ◐ en partie : ajout de modules et d’activités, rythme, avenant | XL | EVO-033, EVO-014 |
 | EVO-053 | Ressources classées par niveau | P3 · ◐ en partie : bibliothèque et Ciné-club par niveau | S | — |
 | EVO-054 | Clés API : automatisation de l’administration et services tiers | P3 | L | — |
 | EVO-055 | Ciné-club : s’entraîner avec un film (Nicos Weg) et carnet de mots | P2 · ✅ fait, à déployer | L | EVO-051 |
-| EVO-018 | Séries d’examens blancs d’entraînement | P3 · ◐ en partie : entraînement libre au bilan intermédiaire, sans corrigé | L | EVO-017 |
-| EVO-019 | Équivalences avec les certificats connus | P3 | S | — |
+| EVO-018 | Séries d’examens blancs d’entraînement | P3 · ◐ en partie : entraînement libre au bilan intermédiaire et épreuves de type certification par partie, avec corrigé | L | EVO-017 |
+| EVO-019 | Équivalences avec les certificats connus | P3 · (en cours) | S | — |
 | EVO-020 | Préparation aux certificats au format réel | P3 | XL | EVO-017, EVO-018 |
 | EVO-021 | Objectif « obtenir un certificat » | P3 | M | EVO-020 |
 | EVO-022 | Suiveur d’un élève (parent, tuteur) | P3 | M | EVO-015 |
@@ -133,39 +138,40 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 - ✅ **EVO-044 Corrigé détaillé.** Après un exercice, l’application montre pour chaque question ce qui est juste et ce qui est faux, la bonne réponse et **pourquoi**.
   - Les explications des quelque 565 questions sont générées, relues par l’équipe avant publication, puis modifiables dans l’éditeur du catalogue.
   - Pour la bibliothèque, la règle « aucun corrigé révélé » de l’entraînement est revue.
-- **EVO-045 Espace exercices.** Un espace dédié, indépendant des cours, organisé par niveau et par type : vocabulaire, grammaire, compréhension écrite, compréhension orale, prononciation. Il prolonge la bibliothèque.
+- ✅ **EVO-045 Espace exercices.** Un espace dédié, indépendant des cours, organisé par niveau et par type : vocabulaire, grammaire, compréhension écrite, compréhension orale, prononciation. Il prolonge la bibliothèque.
 - ✅ **EVO-046 Alphabet et phonétique.** Pour un débutant total, le parcours commence par l’alphabet, les sons propres à la langue et la lecture à voix haute, avec répétition validée (EVO-043). *Fait avec la V4 : l’A1 commence par « Das Alphabet », « Voyelles » et « Consonnes et rythme », chacun avec six répétitions validées.*
-- **EVO-047 Cartes de révision.** Jeux de cartes sur les mots déjà appris (genre, sens, prononciation), insérés au fil du parcours. La répétition espacée sert à faire retenir.
+- ✅ **EVO-047 Cartes de révision.** Jeux de cartes sur les mots déjà appris (genre, sens, prononciation), insérés au fil du parcours. La répétition espacée sert à faire retenir.
 
 **Échanges**
 
-- **EVO-011 Centre de notifications.** Une cloche dans la barre du haut avec un compteur. Elle signale les contrats à décider, les questions d’élèves, les messages, les copies à corriger, les changements de planning et les signalements.
-- **EVO-012 Messagerie dans les deux sens.** L’élève répond aux messages de son professeur : fil par élève, accusé de lecture, notification.
-- **EVO-013 Questions sur le cours.** L’élève pose une question rattachée à un élément précis d’une activité. Le professeur est notifié dans son tableau de bord et répond. La réponse s’affiche sous l’élément.
-- **EVO-014 Séance enrichie, modifiée ou proposée par le professeur.** Le professeur clique sur une séance à venir d’un élève et peut :
+- ✅ **EVO-011 Centre de notifications.** Une cloche dans la barre du haut avec un compteur. Elle signale les contrats à décider, les questions d’élèves, les messages, les copies à corriger, les changements de planning et les signalements.
+- ✅ **EVO-012 Messagerie dans les deux sens.** L’élève répond aux messages de son professeur : fil par élève, accusé de lecture, notification.
+- ✅ **EVO-013 Questions sur le cours.** L’élève pose une question rattachée à un élément précis d’une activité. Le professeur est notifié dans son tableau de bord et répond. La réponse s’affiche sous l’élément.
+- **EVO-014 Séance enrichie, modifiée ou proposée par le professeur.** *(en cours)* Le professeur clique sur une séance à venir d’un élève et peut :
   - **modifier son planning** : date, ordre, retrait ou ajout d’activités ;
   - la compléter avec ses propres ressources : document, image, son, lien, consigne.
 
   Il peut aussi **proposer un cours à son élève à tout moment**, en dehors du planning.
 
   *Déjà livré* : jours de l’élève modifiables par le professeur, ajout de modules ou d’activités au parcours et retrait d’un ajout, avenant au contrat, pause et reprise, passage au niveau suivant, séquence du Ciné-club proposée à un élève. *Reste* : ouvrir une séance à venir pour en changer la date, l’ordre ou les activités ; les ressources propres du professeur ; un cours proposé hors planning ; la note jointe à un ajout visible par l’élève.
-- **EVO-015 Profil modifiable** par chaque utilisateur : nom, photo, présentation, langues enseignées, disponibilité pour de nouveaux élèves, adresse e-mail, mot de passe, notifications.
+- ✅ **EVO-015 Profil modifiable** par chaque utilisateur : nom, photo, présentation, langues enseignées, disponibilité pour de nouveaux élèves, adresse e-mail, mot de passe, notifications.
 
 **Administration et confiance**
 
-- **EVO-048 Signalement d’un contenu.** Depuis chaque activité ou écran, l’utilisateur signale un problème : bogue, erreur dans le contenu, son ou image défectueux, contenu inapproprié. Les signalements forment une file pour l’administration (état, réponse, élément concerné).
-- **EVO-049 Suppression d’un compte.** Par l’administration, ou à la demande de l’utilisateur. Les données personnelles sont effacées et les statistiques anonymisées sont conservées.
-- **EVO-050 Comptes gratuits et avis sur l’expérience.**
+- **EVO-048 Signalement d’un contenu.** *(en cours)* Depuis chaque activité ou écran, l’utilisateur signale un problème : bogue, erreur dans le contenu, son ou image défectueux, contenu inapproprié. Les signalements forment une file pour l’administration (état, réponse, élément concerné).
+- **EVO-049 Suppression d’un compte.** *(en cours)* Par l’administration, ou à la demande de l’utilisateur. Les données personnelles sont effacées et les statistiques anonymisées sont conservées.
+- **EVO-050 Comptes gratuits et avis sur l’expérience.** *Reporté (décision du 9 décembre 2026) : à faire après la mise en
+  place de la monétisation (EVO-024), dans une évolution ultérieure, hors de ce MVP.*
   - L’administration accorde des comptes gratuits. Le bénéficiaire est **prévenu dès l’ouverture** qu’un avis sur son expérience sera exigé.
   - Après la période d’essai (14 jours par exemple), l’avis est demandé, avec rappels.
   - Sans avis sous 7 jours, le compte est suspendu jusqu’à ce que l’avis soit donné.
   - Pour les autres utilisateurs, l’avis est facultatif.
   - L’administration dispose d’un tableau des avis.
-- **EVO-016 Inscription publique.** L’élève autonome et le professeur s’inscrivent sans invitation : rôle, langue (avec drapeaux), conditions d’utilisation, vérification de l’e-mail. **L’administration valide les comptes** avant leur ouverture. L’invitation par un professeur reste possible.
+- **EVO-016 Inscription publique.** *(en cours)* L’élève autonome et le professeur s’inscrivent sans invitation : rôle, langue (avec drapeaux), conditions d’utilisation, vérification de l’e-mail. **L’administration valide les comptes** avant leur ouverture. L’invitation par un professeur reste possible.
 
 **Examens**
 
-- **EVO-017 Examens de passage de niveau.**
+- **EVO-017 Examens de passage de niveau.** *(en cours)*
   - Au moins 3 variantes par niveau ; après un échec, l’élève passe une variante qu’il n’a pas encore eue.
   - Épreuves longues et exigeantes, au format des certificats (lecture, écoute, écrit, oral), avec durée réelle, barème et seuil par épreuve.
   - **À rassembler d’abord** : les fichiers sources (manuels, enregistrements, sujets) qui serviront aux exercices et aux examens.
@@ -205,7 +211,10 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - **Automatiser l’administration** : l’administration crée des clés pour piloter LinguaCap par scripts (import de contenus, comptes, invitations, exports) sans mot de passe. Clés à droits limités, révocables et journalisées.
   - **Services tiers** : les clés des services externes (synthèse vocale, IA, paiement, e-mails) sont saisies dans l’administration et stockées chiffrées, plutôt que dans l’infrastructure.
 - **EVO-018 Examens blancs d’entraînement.** Séries dédiées, distinctes des examens de passage, en libre accès avec corrigé.
-- **EVO-019 Équivalences avec les certificats.** Pour chaque niveau : Goethe-Zertifikat, telc, TestDaF et ÖSD pour l’allemand, puis DELF/DALF, DELE, CILS, TOEFL, IELTS et Cambridge selon la langue.
+  *Déjà fait (EVO-045)* : entraînement libre au bilan intermédiaire et épreuves de type certification par partie (deux modèles
+  par niveau), avec corrigé question par question après la remise. *Reste* : des examens blancs complets en une seule séance,
+  minutés comme l’épreuve réelle.
+- **EVO-019 Équivalences avec les certificats.** *(en cours)* Pour chaque niveau : Goethe-Zertifikat, telc, TestDaF et ÖSD pour l’allemand, puis DELF/DALF, DELE, CILS, TOEFL, IELTS et Cambridge selon la langue.
 - **EVO-020 Préparation aux certificats.** Examens blancs au format exact de chaque certificat.
 - **EVO-021 Objectif « certificat ».** L’élève peut viser par exemple « Goethe-Zertifikat B1 » plutôt qu’un niveau.
 - **EVO-022 Suiveur d’un élève.** Un parent ou un tuteur voit la progression, les statistiques et les encouragements de l’élève, sans enseigner. Un élève d’école peut aussi en avoir.
@@ -232,10 +241,10 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 
 1. ✅ **« Accueil sublimé »** (P0) : EVO-033, 034, 035, 036, 037 — livré.
 2. ✅ **« Correctifs »** (P1) : EVO-038, 039, 040, 042, puis 041 — fait, à déployer.
-3. **« Pédagogie »** : EVO-044 ✅, 045, 046 ✅, 043 ✅, 047 ; et EVO-055 ✅ (Ciné-club).
-4. **« Échanges »** : EVO-011, 012, 013, 015, 014.
-5. **« Administration et confiance »** : EVO-048, 049, 050, 016.
-6. **« Examens »** : EVO-017, 019, 018.
+3. ✅ **« Pédagogie »** : EVO-044, 045, 046, 043, 047 et EVO-055 (Ciné-club) — fait, à déployer.
+4. **« Échanges »** : EVO-011 ✅, 012 ✅, 013 ✅, 015 ✅, 014 (en cours).
+5. **« Administration et confiance »** : EVO-048, 049, 016 — en cours ; EVO-050 reporté après la monétisation (EVO-024).
+6. **« Examens »** : EVO-017 (en cours), 019 (en cours), 018.
 7. **« Ouverture »** : EVO-031, 051 ✅, 052, 053, 054, 024, 023, 022.
 8. **« Motivation »** : EVO-025, 026, 027.
 9. **« Écoles et défis »** : EVO-029, 030, 028, 020, 021.
@@ -307,6 +316,42 @@ entre services et de 10 s au Worker) et celle de la vue d'ensemble de l'administ
   Wikimedia), lues en synthèse en attendant.
 - **Au déploiement** : catalogue et front avant l'import B1/B2 (critères de mission, balisage bilingue) ; import des
   niveaux B1 et B2 par l'administration (`publier-production.ps1`), palier B2 du test avec la publication du B2.
+
+**Pédagogie et échanges** (EVO-045, 047, 011, 012, 013, 015), sur `develop` le 9 décembre 2026 :
+- **Espace exercices** (EVO-045), hors parcours et contrat, par niveau et par compétence (vocabulaire, grammaire, lecture,
+  écoute, prononciation, écrit, oral) : 290 séries et 60 productions (2 420 questions, dont 48 dictées et 142 répétitions
+  validées), et 8 modèles d'épreuves de type certification (104 parties, 380 questions, 40 productions), deux par niveau
+  de A1 à B2, avec durée, barème et seuil par épreuve. Corrigé question par question après la remise, y compris pour
+  « S'entraîner au bilan » ; écrits et oraux corrigés sur grille par le professeur ou le correcteur. Progression par
+  compétence, recommandations sur l'accueil de l'élève, onglet « Entraînement » de la fiche élève, séries proposées par le
+  professeur. Les banques sont des versions d'un genre propre (`practice`, `certification`) : elles n'apparaissent jamais
+  comme des cours et ne s'attribuent pas comme un cours. Mention « format de type Goethe-Zertifikat, telc, ÖSD » sans
+  logo ; « LinguaCap n'est affilié à aucun organisme certificateur » ; formats imités, aucun sujet officiel lu ni repris.
+- **Médias des banques** : 446 sons (voix Kerstin et Thorsten et leurs variantes, contrôlés par reconnaissance vocale),
+  204 images dont 23 photos Wikimedia Commons ; 6 textes Wikinews adaptés (CC BY 2.5) ; chaque fichier libre est crédité
+  dans un registre. Prononciation de « Kurs » corrigée dans toute la synthèse (54 sons de cours refaits).
+- **Cartes de révision** (EVO-047) : jeu de cartes par élève tiré des mots appris et du carnet (sens, genre, prononciation),
+  répétition espacée (SM-2 simplifié, jour de Paris), cartes du jour dans la révision de chaque module (durée inchangée)
+  et page « Mes cartes ».
+- **Messagerie** (EVO-012) : fils encadrés élève ↔ professeur référent, élève autonome ↔ correcteur désigné, tout élève ↔
+  « L'équipe LinguaCap » ; texte seul (2 000 caractères), « Lu » sur le dernier message, non-lus, boîte de réception du
+  professeur ; les encouragements existants deviennent les premiers messages des fils.
+- **Questions sur le cours** (EVO-013) : question rattachée à un bloc, une question ou un média d'une activité, retrouvée
+  dans toute version du cours ; réponse du référent, du correcteur ou de l'administration, affichée sous l'élément.
+- **Notifications** (EVO-011) : cloche dans la barre du haut ; « À traiter » compté en direct (contrats, corrections,
+  questions, messages) et avis tirés des événements (planning modifié, mission corrigée…) ; préférences par type.
+- **Profil** (EVO-015) : page « Mon profil » pour tous (nom, photo réencodée sans métadonnées, présentation, champs du
+  professeur, préférences de notification) ; e-mail avec double confirmation et mot de passe (10 caractères, lettres et
+  chiffres) changés par Supabase Auth seulement ; photo retirable par l'administration.
+- **Recette** : services, contrat 1.14.0, recette complète sur base neuve (messages, questions, cloche, cartes, profil,
+  espace exercices avec une banque d'essai).
+- **À faire par le responsable produit** : relecture par un germanophone des séries signalées et de toutes les épreuves de
+  certification, écoute de quelques sons douteux (liste tenue par l'équipe) ; décision : le corrigé de « S'entraîner au
+  bilan » montre les réponses du bilan intermédiaire du parcours (même définition).
+- **Au déploiement** : migrations, puis services (Médias appelé par Identités, Catalogue appelé par Suivi), passerelle et
+  front ; réglages Supabase Auth de production (redirection vers `/espace/profil`, changement de mot de passe sécurisé,
+  règle de 10 caractères) ; espace Storage des photos de profil ; puis import des banques par l'administration
+  (`publier-production.ps1`, mis à jour pour B1, B2, le Ciné-club et les banques).
 
 ## Questions encore ouvertes
 
