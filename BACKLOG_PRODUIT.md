@@ -5,8 +5,8 @@ Ce backlog prolonge le [backlog du MVP](PLAN_FONCTIONNALITES.md). Il rassemble l
 Règle de priorité fixée par le responsable produit : **l’interface passe avant tout, puis les correctifs, puis les fonctionnalités.**
 
 **Périmètre du MVP** (décision du responsable produit, 9 décembre 2026) : le MVP s’arrête à **EVO-023** (fiches numérotées
-jusqu’à EVO-023). La vague 3 (EVO-014, 048, 049, 016, 017, 019) est faite, à déployer ; il reste EVO-018, 020, 021, 022 et 023 ; les
-mises à jour seront ensuite déployées ensemble. Hors MVP : la monétisation (EVO-024), EVO-050 (après la monétisation),
+jusqu’à EVO-023). Il est **en production depuis le 10 décembre 2026** ; les contenus (V4 A1 et A2, B1, B2, Ciné-club,
+espace exercices, examens de passage et examens blancs) arrivent avec l’import de l’administration. Hors MVP : la monétisation (EVO-024), EVO-050 (après la monétisation),
 EVO-025 à 032 et EVO-052 à 054.
 
 ## Légende
@@ -41,37 +41,37 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
-| EVO-038 | Débutant déclaré : parcours adapté d’office, sans diagnostic | P1 · ✅ fait, à déployer | S | — |
-| EVO-039 | Parcours d’un élève invisible côté professeur | P1 · ✅ fait, à déployer | M | — |
-| EVO-040 | Voix de synthèse A1 ralenties | P1 · ✅ fait, à déployer | M | — |
-| EVO-041 | Organisation des cours rendue cohérente | P1 · ✅ fait, à déployer | L | — |
-| EVO-042 | Fiabiliser la mise en pause dans le suivi | P1 · ✅ fait, à déployer | S | — |
-| EVO-043 | Validation de la prononciation et de la répétition à voix haute | P2 · ✅ fait, à déployer | XL | — |
-| EVO-044 | Corrigé détaillé après un exercice (juste, faux, pourquoi) | P2 · ✅ fait, à déployer | L | — |
-| EVO-045 | Espace exercices par niveau et par type | P2 · ✅ fait, à déployer | M | — |
-| EVO-046 | Alphabet et phonétique pour les débutants totaux | P2 · ✅ fait, à déployer | M | EVO-043 |
-| EVO-047 | Cartes de révision des mots déjà appris | P2 · ✅ fait, à déployer | L | EVO-055 |
-| EVO-011 | Centre de notifications | P2 · ✅ fait, à déployer | M | — |
-| EVO-012 | Messagerie dans les deux sens | P2 · ✅ fait, à déployer | M | — |
-| EVO-013 | Questions sur un élément du cours | P2 · ✅ fait, à déployer | M | EVO-011, EVO-012 |
-| EVO-014 | Le professeur modifie, complète ou propose une séance à tout moment | P2 · ✅ fait, à déployer | L | — |
-| EVO-015 | Profil modifiable | P2 · ✅ fait, à déployer | S | — |
-| EVO-048 | Signalement d’un contenu (bogue, erreur, contenu inapproprié) | P2 · ✅ fait, à déployer | M | — |
-| EVO-049 | Suppression d’un compte | P2 · ✅ fait, à déployer | M | — |
+| EVO-038 | Débutant déclaré : parcours adapté d’office, sans diagnostic | P1 · ✅ livré | S | — |
+| EVO-039 | Parcours d’un élève invisible côté professeur | P1 · ✅ livré | M | — |
+| EVO-040 | Voix de synthèse A1 ralenties | P1 · ✅ livré | M | — |
+| EVO-041 | Organisation des cours rendue cohérente | P1 · ✅ livré | L | — |
+| EVO-042 | Fiabiliser la mise en pause dans le suivi | P1 · ✅ livré | S | — |
+| EVO-043 | Validation de la prononciation et de la répétition à voix haute | P2 · ✅ livré | XL | — |
+| EVO-044 | Corrigé détaillé après un exercice (juste, faux, pourquoi) | P2 · ✅ livré | L | — |
+| EVO-045 | Espace exercices par niveau et par type | P2 · ✅ livré | M | — |
+| EVO-046 | Alphabet et phonétique pour les débutants totaux | P2 · ✅ livré | M | EVO-043 |
+| EVO-047 | Cartes de révision des mots déjà appris | P2 · ✅ livré | L | EVO-055 |
+| EVO-011 | Centre de notifications | P2 · ✅ livré | M | — |
+| EVO-012 | Messagerie dans les deux sens | P2 · ✅ livré | M | — |
+| EVO-013 | Questions sur un élément du cours | P2 · ✅ livré | M | EVO-011, EVO-012 |
+| EVO-014 | Le professeur modifie, complète ou propose une séance à tout moment | P2 · ✅ livré | L | — |
+| EVO-015 | Profil modifiable | P2 · ✅ livré | S | — |
+| EVO-048 | Signalement d’un contenu (bogue, erreur, contenu inapproprié) | P2 · ✅ livré | M | — |
+| EVO-049 | Suppression d’un compte | P2 · ✅ livré | M | — |
 | EVO-050 | Comptes gratuits avec avis obligatoire, avis facultatif pour les autres | P2 · reporté après la monétisation (hors MVP) | M | EVO-024 |
-| EVO-016 | Inscription publique validée par l’administration | P2 · ✅ fait, à déployer | M | EVO-036, EVO-033 |
-| EVO-017 | Examens de passage de niveau exigeants, en plusieurs variantes | P2 · ✅ fait, à déployer | XL | — |
-| EVO-051 | Cours B1 et B2 complets, niveaux dynamiques | P3 · ✅ fait, à déployer | XL | EVO-041 |
+| EVO-016 | Inscription publique validée par l’administration | P2 · ✅ livré | M | EVO-036, EVO-033 |
+| EVO-017 | Examens de passage de niveau exigeants, en plusieurs variantes | P2 · ✅ livré | XL | — |
+| EVO-051 | Cours B1 et B2 complets, niveaux dynamiques | P3 · ✅ livré | XL | EVO-041 |
 | EVO-052 | Le professeur construit ses cours | P3 · ◐ en partie : ajout de modules et d’activités, rythme, avenant | XL | EVO-033, EVO-014 |
 | EVO-053 | Ressources classées par niveau | P3 · ◐ en partie : bibliothèque et Ciné-club par niveau | S | — |
 | EVO-054 | Clés API : automatisation de l’administration et services tiers | P3 | L | — |
-| EVO-055 | Ciné-club : s’entraîner avec un film (Nicos Weg) et carnet de mots | P2 · ✅ fait, à déployer | L | EVO-051 |
-| EVO-018 | Séries d’examens blancs d’entraînement | P3 · ✅ fait, à déployer | L | EVO-017 |
-| EVO-019 | Équivalences avec les certificats connus | P3 · ✅ fait, à déployer | S | — |
-| EVO-020 | Préparation aux certificats au format réel | P3 · ✅ fait, à déployer | XL | EVO-017, EVO-018 |
-| EVO-021 | Objectif « obtenir un certificat » | P3 · ✅ fait, à déployer | M | EVO-020 |
-| EVO-022 | Suiveur d’un élève (parent, tuteur) | P3 · ✅ fait, à déployer | M | EVO-015 |
-| EVO-023 | Annuaire des professeurs et demande de suivi | P3 · ✅ fait, à déployer | L | EVO-033, EVO-015 |
+| EVO-055 | Ciné-club : s’entraîner avec un film (Nicos Weg) et carnet de mots | P2 · ✅ livré | L | EVO-051 |
+| EVO-018 | Séries d’examens blancs d’entraînement | P3 · ✅ livré | L | EVO-017 |
+| EVO-019 | Équivalences avec les certificats connus | P3 · ✅ livré | S | — |
+| EVO-020 | Préparation aux certificats au format réel | P3 · ✅ livré | XL | EVO-017, EVO-018 |
+| EVO-021 | Objectif « obtenir un certificat » | P3 · ✅ livré | M | EVO-020 |
+| EVO-022 | Suiveur d’un élève (parent, tuteur) | P3 · ✅ livré | M | EVO-015 |
+| EVO-023 | Annuaire des professeurs et demande de suivi | P3 · ✅ livré | L | EVO-033, EVO-015 |
 | EVO-024 | Abonnements et paiement | P3 | XL | EVO-016, EVO-023 |
 | EVO-025 | Classes d’un professeur | P3 | M | — |
 | EVO-026 | Mini-jeux d’apprentissage | P3 | L | EVO-047 |
@@ -153,13 +153,13 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 
   Il peut aussi **proposer un cours à son élève à tout moment**, en dehors du planning.
 
-  *Fait le 10 décembre 2026, à déployer* (voir « Fait, en attente de déploiement »).
+  *Livré le 10 décembre 2026* (voir « Livré »).
 - ✅ **EVO-015 Profil modifiable** par chaque utilisateur : nom, photo, présentation, langues enseignées, disponibilité pour de nouveaux élèves, adresse e-mail, mot de passe, notifications.
 
 **Administration et confiance**
 
-- ✅ **EVO-048 Signalement d’un contenu.** *Fait le 10 décembre 2026, à déployer.* Depuis chaque activité ou écran, l’utilisateur signale un problème : bogue, erreur dans le contenu, son ou image défectueux, contenu inapproprié. Les signalements forment une file pour l’administration (état, réponse, élément concerné).
-- ✅ **EVO-049 Suppression d’un compte.** *Fait le 10 décembre 2026, à déployer.* Par l’administration, ou à la demande de l’utilisateur. Les données personnelles sont effacées et les statistiques anonymisées sont conservées.
+- ✅ **EVO-048 Signalement d’un contenu.** *Livré le 10 décembre 2026.* Depuis chaque activité ou écran, l’utilisateur signale un problème : bogue, erreur dans le contenu, son ou image défectueux, contenu inapproprié. Les signalements forment une file pour l’administration (état, réponse, élément concerné).
+- ✅ **EVO-049 Suppression d’un compte.** *Livré le 10 décembre 2026.* Par l’administration, ou à la demande de l’utilisateur. Les données personnelles sont effacées et les statistiques anonymisées sont conservées.
 - **EVO-050 Comptes gratuits et avis sur l’expérience.** *Reporté (décision du 9 décembre 2026) : à faire après la mise en
   place de la monétisation (EVO-024), dans une évolution ultérieure, hors de ce MVP.*
   - L’administration accorde des comptes gratuits. Le bénéficiaire est **prévenu dès l’ouverture** qu’un avis sur son expérience sera exigé.
@@ -167,11 +167,11 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Sans avis sous 7 jours, le compte est suspendu jusqu’à ce que l’avis soit donné.
   - Pour les autres utilisateurs, l’avis est facultatif.
   - L’administration dispose d’un tableau des avis.
-- ✅ **EVO-016 Inscription publique.** *Fait le 10 décembre 2026, à déployer ; ouverture après validation des textes juridiques par le responsable produit.* L’élève autonome et le professeur s’inscrivent sans invitation : rôle, langue (avec drapeaux), conditions d’utilisation, vérification de l’e-mail. **L’administration valide les comptes** avant leur ouverture. L’invitation par un professeur reste possible.
+- ✅ **EVO-016 Inscription publique.** *Livré le 10 décembre 2026 ; ouverture après validation des textes juridiques par le responsable produit.* L’élève autonome et le professeur s’inscrivent sans invitation : rôle, langue (avec drapeaux), conditions d’utilisation, vérification de l’e-mail. **L’administration valide les comptes** avant leur ouverture. L’invitation par un professeur reste possible.
 
 **Examens**
 
-- ✅ **EVO-017 Examens de passage de niveau.** *Fait le 10 décembre 2026, à déployer : 3 variantes par niveau de A1 à B2.*
+- ✅ **EVO-017 Examens de passage de niveau.** *Livré le 10 décembre 2026 : 3 variantes par niveau de A1 à B2.*
   - Au moins 3 variantes par niveau ; après un échec, l’élève passe une variante qu’il n’a pas encore eue.
   - Épreuves longues et exigeantes, au format des certificats (lecture, écoute, écrit, oral), avec durée réelle, barème et seuil par épreuve.
   - Sujets originaux LinguaCap au format de type certification : aucun sujet officiel, manuel ni enregistrement repris.
@@ -180,8 +180,8 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 
 - ✅ **EVO-051 Cours B1 et B2.** Parcours B1 puis B2 complets, au même niveau de qualité que l’A1 et l’A2 : modules, activités,
   médias, diagnostic, bilan et examen. Demande du responsable produit : « les cours doivent être adaptés au niveau, même la
-  manière de faire cours » ; « on n’est plus sur du A1 et A2 seulement ». **Fait le 24 novembre 2026 (B1 puis B2), à
-  déployer.** Choix retenus :
+  manière de faire cours » ; « on n’est plus sur du A1 et A2 seulement ». **Fait le 24 novembre 2026 (B1 puis B2), livré le
+  10 décembre 2026.** Choix retenus :
   - **Niveaux dynamiques partout** : l’échelle CECRL ne sert qu’à valider, classer et nommer un niveau ; ce qui est ouvert se lit
     dans le catalogue (`GET /languages`, nouvelle route publique `GET /public/languages` pour la vitrine, `GET /tracks`). Un
     niveau publié apparaît sans modifier le code ; un niveau non publié n’est jamais proposé (« Bientôt » là où il donne une
@@ -210,14 +210,14 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 - **EVO-054 Clés API.**
   - **Automatiser l’administration** : l’administration crée des clés pour piloter LinguaCap par scripts (import de contenus, comptes, invitations, exports) sans mot de passe. Clés à droits limités, révocables et journalisées.
   - **Services tiers** : les clés des services externes (synthèse vocale, IA, paiement, e-mails) sont saisies dans l’administration et stockées chiffrées, plutôt que dans l’infrastructure.
-- ✅ **EVO-018 Examens blancs d’entraînement.** *Fait le 10 décembre 2026, à déployer.* Séries dédiées, distinctes des
+- ✅ **EVO-018 Examens blancs d’entraînement.** *Livré le 10 décembre 2026.* Séries dédiées, distinctes des
   examens de passage, en libre accès avec corrigé : examens blancs complets dans l’espace exercices, minutés comme
   l’épreuve réelle, en plus de l’entraînement par partie (EVO-045).
-- ✅ **EVO-019 Équivalences avec les certificats.** *Fait le 10 décembre 2026 pour l’allemand, à déployer.* Pour chaque niveau : Goethe-Zertifikat, telc, TestDaF et ÖSD pour l’allemand, puis DELF/DALF, DELE, CILS, TOEFL, IELTS et Cambridge selon la langue.
-- ✅ **EVO-020 Préparation aux certificats.** *Fait le 10 décembre 2026, à déployer (8 formats confirmés).* Examens blancs au format exact de chaque certificat.
-- ✅ **EVO-021 Objectif « certificat ».** *Fait le 10 décembre 2026, à déployer.* L’élève peut viser par exemple « Goethe-Zertifikat B1 » plutôt qu’un niveau.
-- ✅ **EVO-022 Suiveur d’un élève.** *Fait le 10 décembre 2026, à déployer.* Un parent ou un tuteur voit la progression, les statistiques et les encouragements de l’élève, sans enseigner. Un élève d’école peut aussi en avoir.
-- ✅ **EVO-023 Annuaire des professeurs.** *Fait le 10 décembre 2026, à déployer.* Seuls les professeurs qui se déclarent disponibles pour de nouveaux élèves y apparaissent (EVO-033). L’élève demande un suivi ; le professeur l’accepte ou la refuse ; l’acceptation ouvre le contrat.
+- ✅ **EVO-019 Équivalences avec les certificats.** *Livré le 10 décembre 2026 pour l’allemand.* Pour chaque niveau : Goethe-Zertifikat, telc, TestDaF et ÖSD pour l’allemand, puis DELF/DALF, DELE, CILS, TOEFL, IELTS et Cambridge selon la langue.
+- ✅ **EVO-020 Préparation aux certificats.** *Livré le 10 décembre 2026 (8 formats confirmés).* Examens blancs au format exact de chaque certificat.
+- ✅ **EVO-021 Objectif « certificat ».** *Livré le 10 décembre 2026.* L’élève peut viser par exemple « Goethe-Zertifikat B1 » plutôt qu’un niveau.
+- ✅ **EVO-022 Suiveur d’un élève.** *Livré le 10 décembre 2026.* Un parent ou un tuteur voit la progression, les statistiques et les encouragements de l’élève, sans enseigner. Un élève d’école peut aussi en avoir.
+- ✅ **EVO-023 Annuaire des professeurs.** *Livré le 10 décembre 2026.* Seuls les professeurs qui se déclarent disponibles pour de nouveaux élèves y apparaissent (EVO-033). L’élève demande un suivi ; le professeur l’accepte ou la refuse ; l’acceptation ouvre le contrat.
 - **EVO-024 Abonnements et paiement.** Les tarifs restent à définir.
   - Élève autonome : plein tarif.
   - Élève invité par un professeur : tarif réduit.
@@ -239,16 +239,60 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 ## Ordre proposé
 
 1. ✅ **« Accueil sublimé »** (P0) : EVO-033, 034, 035, 036, 037 — livré.
-2. ✅ **« Correctifs »** (P1) : EVO-038, 039, 040, 042, puis 041 — fait, à déployer.
-3. ✅ **« Pédagogie »** : EVO-044, 045, 046, 043, 047 et EVO-055 (Ciné-club) — fait, à déployer.
-4. ✅ **« Échanges »** : EVO-011, 012, 013, 015, 014 — fait, à déployer.
-5. **« Administration et confiance »** : EVO-048 ✅, 049 ✅, 016 ✅ — fait, à déployer ; EVO-050 reporté après la monétisation (EVO-024).
-6. ✅ **« Examens »** : EVO-017, 019, 018 — fait, à déployer.
+2. ✅ **« Correctifs »** (P1) : EVO-038, 039, 040, 042, puis 041 — livré.
+3. ✅ **« Pédagogie »** : EVO-044, 045, 046, 043, 047 et EVO-055 (Ciné-club) — livré.
+4. ✅ **« Échanges »** : EVO-011, 012, 013, 015, 014 — livré.
+5. **« Administration et confiance »** : EVO-048 ✅, 049 ✅, 016 ✅ — livré ; EVO-050 reporté après la monétisation (EVO-024).
+6. ✅ **« Examens »** : EVO-017, 019, 018 — livré.
 7. **« Ouverture »** : EVO-031, 051 ✅, 052, 053, 054, 024, 023 ✅, 022 ✅.
 8. **« Motivation »** : EVO-025, 026, 027.
 9. **« Écoles et défis »** : EVO-029, 030, 028, 020 ✅, 021 ✅.
 
-## ✅ Fait, en attente de déploiement
+## Questions encore ouvertes
+
+- Les tarifs de chaque abonnement, et si les élèves d’un professeur abonné sont gratuits.
+- La durée exacte de la période d’essai des comptes gratuits (14 jours ?) et le contenu du questionnaire d’avis.
+- Les premiers mini-jeux à faire, et la période du classement (semaine ou mois).
+- Le rôle exact du directeur d’école.
+
+## Livré
+
+**Incrément « Parcours »**, en production le 21 novembre 2026 :
+
+| ID | Élément | Complexité |
+|---|---|---|
+| EVO-001 | Langues : choix par le professeur et l’élève autonome, allemand seul ouvert | M |
+| EVO-002 | Test de niveau à l’ouverture du compte, niveau annoncé | L |
+| EVO-003 | Objectif, durée et difficulté choisis par l’élève | M |
+| EVO-004 | Parcours multi-niveaux construit et réparti sur les jours | L |
+| EVO-005 | Contrat d’engagement élève–professeur négocié | L |
+| EVO-006 | Ajout de cours et adaptation du planning par le professeur | M |
+| EVO-007 | Bibliothèque libre : tous les cours et exercices à tout moment | M |
+| EVO-008 | Accueil en étapes (élève) et en questions (professeur) | M |
+| EVO-009 | Barre latérale pliable à volonté, contenu sur toute la largeur | S |
+| EVO-010 | En-tête revu | S |
+
+Correctif livré ensuite : publication des médias d’un parcours en deux requêtes, pour rester dans le délai des appels internes.
+
+**Incrément « Accueil sublimé »**, en production le 23 novembre 2026 : EVO-033 à EVO-037.
+- Accueils plein écran « Le souffle » pour le professeur et l'élève : toile nuit, chemin des étapes où le « L » du logo voyage en s'étirant comme le vent, ouverture et fin animées.
+- Questions du professeur qui s'adaptent, avec sa carte de présentation construite en direct.
+- Révélation du niveau et carnet de route de l'élève.
+- Drapeaux dans le choix des langues.
+- Réponses d'accueil des professeurs dans la fiche administrateur et les indicateurs.
+- Espace élève retravaillé, avec le chemin du niveau de départ au niveau visé.
+
+**Mise à jour « MVP complet »** (EVO-011 à EVO-023, EVO-038 à EVO-049, EVO-051, EVO-055), en production le 10 décembre
+2026 : publication de `f93ed2b` (34 migrations et droits SQL, sept services, Worker et site).
+- **Contenus** : arrivent avec l’import de l’administration (`publier-production.ps1`) : V4 A1 et A2, B1, B2, test de
+  niveau, Ciné-club, espace exercices, examens de passage et examens blancs.
+- **Réglages faits le 10 décembre** : adresses et autorisations d’appel d’Identités vers Médias, Apprentissage,
+  Évaluations et Suivi, et de Suivi vers le Catalogue ; délai de 300 s d’Identités ; `SIGNUP_OPEN=false` et compte du
+  planificateur sur Identités ; tâche Cloud Scheduler `linguacap-identity-daily` (3 h, Paris). Synchronisation du Suivi
+  suspendue pendant la migration du curseur puis relancée.
+- **Restent à faire** : réglages Supabase Auth du projet hébergé (redirection `/espace/profil`, changement de mot de passe
+  sécurisé, règle de 10 caractères, gabarit d’invitation commun) ; clés Turnstile et Resend avant l’ouverture de
+  l’inscription (fermée).
 
 **Contenus V4 et pédagogie** (EVO-040, 041, 043, 044, 046), sur `develop` depuis le 23 novembre 2026 :
 - V4 officielle A1 et A2 : 43 modules, 358 activités, 590 questions typées, 43 missions, 862 mots de lexique,
@@ -274,7 +318,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 - Fuseau horaire : un élève hors d'Europe ne pouvait pas valider son objectif le soir (jour de Paris côté serveur).
 - Bibliothèque : état réel des missions ; « Débutant » au lieu de « A0 » dans les contrats.
 
-**À surveiller au déploiement** : ordre migrations, services (Suivi juste après la migration du curseur), passerelle, front,
+**À surveiller après le déploiement** : ordre migrations, services (Suivi juste après la migration du curseur), passerelle, front,
 puis import de la V4 par l'administration ; mesurer la durée de l'import et de la publication d'une version V4 (délais de 7 s
 entre services et de 10 s au Worker) et celle de la vue d'ensemble de l'administration avec une cinquantaine d'élèves.
 
@@ -313,7 +357,7 @@ entre services et de 10 s au Worker) et celle de la vue d'ensemble de l'administ
   évaluations avant publication ; décision sur les six écoutes authentiques de la Wikipédia parlée (Commons refuse le
   téléchargement automatique : téléchargement manuel des six fichiers, ou identification conforme à la politique de
   Wikimedia), lues en synthèse en attendant.
-- **Au déploiement** : catalogue et front avant l'import B1/B2 (critères de mission, balisage bilingue) ; import des
+- **Déploiement** : catalogue et front avant l'import B1/B2 (critères de mission, balisage bilingue) ; import des
   niveaux B1 et B2 par l'administration (`publier-production.ps1`), palier B2 du test avec la publication du B2.
 
 **Pédagogie et échanges** (EVO-045, 047, 011, 012, 013, 015), sur `develop` le 9 décembre 2026 :
@@ -347,7 +391,7 @@ entre services et de 10 s au Worker) et celle de la vue d'ensemble de l'administ
 - **À faire par le responsable produit** : relecture par un germanophone des séries signalées et de toutes les épreuves de
   certification, écoute de quelques sons douteux (liste tenue par l'équipe) ; décision : le corrigé de « S'entraîner au
   bilan » montre les réponses du bilan intermédiaire du parcours (même définition).
-- **Au déploiement** : migrations, puis services (Médias appelé par Identités, Catalogue appelé par Suivi), passerelle et
+- **Déploiement** : migrations, puis services (Médias appelé par Identités, Catalogue appelé par Suivi), passerelle et
   front ; réglages Supabase Auth de production (redirection vers `/espace/profil`, changement de mot de passe sécurisé,
   règle de 10 caractères) ; espace Storage des photos de profil ; puis import des banques par l'administration
   (`publier-production.ps1`, mis à jour pour B1, B2, le Ciné-club et les banques).
@@ -396,7 +440,7 @@ entre services et de 10 s au Worker) et celle de la vue d'ensemble de l'administ
   site des organismes les intitulés « à vérifier » avant de les ajouter (versions pour les jeunes, DTZ, déclinaisons
   professionnelles, correspondance TestDaF). Décisions à confirmer : images WebP nettoyées mais pas réencodées ; fichiers
   d’une ressource archivée gardés et comptés dans les 500 Mo ; écoutes comptées par le navigateur seulement.
-- **Au déploiement** : migrations, services, passerelle et front ; variables `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`,
+- **Déploiement** : migrations, services, passerelle et front ; variables `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`,
   `MAIL_FROM`, `SIGNUP_OPEN` (fermée) ; délai de 300 s pour Identités et tâche Cloud Scheduler
   `linguacap-identity-daily` (traitement quotidien à 3 h : suppressions échues, demandes d’inscription expirées et purgées) ; espace Storage des ressources
   du professeur ; puis import des examens de passage par l’administration (`publier-production.ps1`).
@@ -442,41 +486,7 @@ entre services et de 10 s au Worker) et celle de la vue d'ensemble de l'administ
   compléter les textes juridiques pour le suiveur et les élèves de moins de 15 ans (messages entre un adulte et un
   mineur) ; confirmer le libellé « Ancien suiveur » ; prévenir les professeurs du pilote qu’ils apparaîtront dans
   l’annuaire et leur faire relire leur présentation.
-- **Au déploiement** : migrations `20261211000100` à `20261211000700` et droits SQL ; services dans l’ordre Catalogue,
+- **Déploiement** : migrations `20261211000100` à `20261211000700` et droits SQL ; services dans l’ordre Catalogue,
   Évaluations, Apprentissage, Identités, Suivi, passerelle, puis interface ; aucun secret ni tâche planifiée nouveaux ;
   vérifier que le modèle d’invitation Supabase convient à un suiveur ; import des examens blancs en brouillon
   (`publier-production.ps1`), publiés après relecture.
-
-## Questions encore ouvertes
-
-- Les tarifs de chaque abonnement, et si les élèves d’un professeur abonné sont gratuits.
-- La durée exacte de la période d’essai des comptes gratuits (14 jours ?) et le contenu du questionnaire d’avis.
-- Les premiers mini-jeux à faire, et la période du classement (semaine ou mois).
-- Le rôle exact du directeur d’école.
-
-## Livré
-
-**Incrément « Parcours »**, en production le 21 novembre 2026 :
-
-| ID | Élément | Complexité |
-|---|---|---|
-| EVO-001 | Langues : choix par le professeur et l’élève autonome, allemand seul ouvert | M |
-| EVO-002 | Test de niveau à l’ouverture du compte, niveau annoncé | L |
-| EVO-003 | Objectif, durée et difficulté choisis par l’élève | M |
-| EVO-004 | Parcours multi-niveaux construit et réparti sur les jours | L |
-| EVO-005 | Contrat d’engagement élève–professeur négocié | L |
-| EVO-006 | Ajout de cours et adaptation du planning par le professeur | M |
-| EVO-007 | Bibliothèque libre : tous les cours et exercices à tout moment | M |
-| EVO-008 | Accueil en étapes (élève) et en questions (professeur) | M |
-| EVO-009 | Barre latérale pliable à volonté, contenu sur toute la largeur | S |
-| EVO-010 | En-tête revu | S |
-
-Correctif livré ensuite : publication des médias d’un parcours en deux requêtes, pour rester dans le délai des appels internes.
-
-**Incrément « Accueil sublimé »**, en production le 23 novembre 2026 : EVO-033 à EVO-037.
-- Accueils plein écran « Le souffle » pour le professeur et l'élève : toile nuit, chemin des étapes où le « L » du logo voyage en s'étirant comme le vent, ouverture et fin animées.
-- Questions du professeur qui s'adaptent, avec sa carte de présentation construite en direct.
-- Révélation du niveau et carnet de route de l'élève.
-- Drapeaux dans le choix des langues.
-- Réponses d'accueil des professeurs dans la fiche administrateur et les indicateurs.
-- Espace élève retravaillé, avec le chemin du niveau de départ au niveau visé.
