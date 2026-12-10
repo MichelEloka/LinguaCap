@@ -276,4 +276,42 @@ class ReportRulesTest {
         assertTrue(resource().view(ADMINISTRATION, visible, List.of(), Map.of()).canHide());
         assertFalse(resource().view(REPORTER, visible, List.of(), Map.of()).canHide());
     }
+
+    // --- Suiveur (EVO-022) : signaleur, jamais de l'équipe qui traite --------------------------------------------------
+
+    private static final UUID FOLLOWER = UUID.fromString("61111111-2222-4333-8444-555555555555");
+
+    @Test
+    void unSuiveurSignaleUnMessageOuUnÉcranMaisNeTraiteJamais() {
+        Viewer follower = new Viewer(FOLLOWER, "follower", true);
+        assertFalse(follower.staff());
+        assertFalse(follower.handler(), "Même avec la permission Catalogue, un suiveur ne traite pas");
+        assertEquals(403, status(() -> ReportRules.scope("queue", follower)));
+        assertFalse(ReportRules.canHandle(follower, "activity", "content", "session"));
+        assertFalse(ReportRules.canRead(follower, LEARNER, "message", "inappropriate", null), "Signalement d’un autre : 404");
+        assertTrue(ReportRules.canRead(follower, FOLLOWER, "message", "inappropriate", null), "Le sien : lisible");
+        assertFalse(ReportResource.viewer(new Caller(FOLLOWER, "follower", true),
+                JSON.createObjectNode().set("permissions", JSON.createArrayNode().add("catalogue"))).catalogue(),
+                "Permission Catalogue ignorée hors du personnel");
+        assertTrue(ReportResource.viewer(new Caller(EDITOR, "staff", false),
+                JSON.createObjectNode().set("permissions", JSON.createArrayNode().add("catalogue"))).catalogue());
+        assertFalse(new Viewer(EDITOR, "auditor", true).handler(), "Rôle inconnu : liste positive");
+        ReportRules.checkReporter("follower", "message");
+        ReportRules.checkReporter("follower", "screen");
+        assertEquals(403, status(() -> ReportRules.checkReporter("follower", "activity")));
+        assertEquals(403, status(() -> ReportRules.checkReporter("follower", "question_message")));
+        ReportRules.checkReporter("learner", "activity");
+        ReportRules.checkReporter("teacher", "question_message");
+    }
+
+    @Test
+    void unSuiveurEffacéApparaîtCommeAncienSuiveur() {
+        OffsetDateTime at = OffsetDateTime.parse("2026-12-09T10:00:00Z");
+        ReportRow report = new ReportRow(UUID.randomUUID(), 13, FOLLOWER, "follower", "inappropriate", "message", null, null,
+                null, null, null, null, "Texte du message", null, null, UUID.randomUUID(), null, null, "{}", "Propos déplacés",
+                "new", null, null, null, null, at, at, null, true, true);
+        ReportResource.Report staff = resource().view(ADMINISTRATION, report, List.of(), Map.of());
+        assertEquals(ExchangeRules.FORMER_FOLLOWER, staff.reporter().name());
+        assertEquals("follower", staff.reporter().role());
+    }
 }

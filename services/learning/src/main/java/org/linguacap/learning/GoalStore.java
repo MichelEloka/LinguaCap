@@ -476,8 +476,8 @@ class GoalStore {
                 String resource = PathPlanner.RESOURCE.equals(item.path("kind").asText()) ? text(item.path("resourceId")) : null;
                 try (var insert = connection.prepareStatement("""
                         insert into learning.session_activities (session_id, activity_id, position, kind, title,
-                            estimated_minutes, source_version_id, source_activity_id, addition_id, resource_id)
-                        values (?, ?, ?, ?, ?, ?, ?::uuid, ?, ?::uuid, ?::uuid)
+                            estimated_minutes, source_version_id, source_activity_id, addition_id, resource_id, mock_family)
+                        values (?, ?, ?, ?, ?, ?, ?::uuid, ?, ?::uuid, ?::uuid, ?)
                         """)) {
                     insert.setObject(1, sessionId);
                     insert.setString(2, item.path("id").asText());
@@ -489,6 +489,9 @@ class GoalStore {
                     insert.setString(8, sourced ? sourceActivity : null);
                     insert.setString(9, text(item.path("additionId")));
                     insert.setString(10, resource);
+                    // Examen blanc au format (EVO-021) : sa famille d'examens blancs, nulle pour tout autre genre.
+                    insert.setString(11, CertificateRules.MOCK.equals(item.path("kind").asText())
+                            ? text(item.path("mockFamily")) : null);
                     insert.executeUpdate();
                 }
             }

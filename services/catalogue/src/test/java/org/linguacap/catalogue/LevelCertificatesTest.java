@@ -39,8 +39,10 @@ class LevelCertificatesTest {
         List<Certificate> normalized = LevelCertificates.normalize(List.of(
                 new Certificate("  Goethe-Zertifikat   B1 ", " Goethe-Institut ", null, null),
                 new Certificate("TestDaF", "TestDaF-Institut", "range", "Couvre les niveaux B2 à C1")));
-        assertEquals(new Certificate("Goethe-Zertifikat B1", "Goethe-Institut", "level", ""), normalized.get(0));
+        assertEquals(new Certificate("Goethe-Zertifikat B1", "Goethe-Institut", "level", "", "goethe"), normalized.get(0),
+                "famille déduite de l’organisme quand le champ est absent");
         assertEquals("range", normalized.get(1).coverage());
+        assertEquals("testdaf", normalized.get(1).format());
         assertEquals(normalized, LevelCertificates.read(LevelCertificates.write(normalized)), "aller-retour jsonb");
     }
 
@@ -94,5 +96,28 @@ class LevelCertificatesTest {
                 + "\"telc Deutsch B1\",\"issuer\":\"telc\",\"coverage\":\"level\",\"note\":\"\"}]}",
                 AuthoringResource.LevelChange.class);
         assertEquals(1, with.certificates().size());
+    }
+
+    @Test
+    void laFamilleDExamensBlancsEstFacultativeEtControlee() throws Exception {
+        List<Certificate> normalized = LevelCertificates.normalize(List.of(
+                new Certificate("ÖSD Zertifikat B1", "ÖSD", "level", "", null),
+                new Certificate("telc Deutsch B1", "telc", "level", "", ""),
+                new Certificate("Zertifikat Deutsch für den Beruf", "Autre organisme", "level", "", null),
+                new Certificate("Goethe-Zertifikat B1", "Goethe-Institut", "level", "", " telc ")));
+        assertEquals(java.util.Arrays.asList("osd", null, null, "telc"),
+                normalized.stream().map(Certificate::format).toList(), "déduite, vide = aucune, inconnue, choisie");
+        assertTrue(refusal(List.of(new Certificate("telc Deutsch B1", "telc", "level", "", "Telc B1"))).contains("Famille"));
+        String written = LevelCertificates.write(normalized);
+        assertTrue(written.contains("\"format\":\"osd\""));
+        assertTrue(!written.contains("\"format\":null"), "champ absent quand aucune famille");
+        assertEquals(normalized, LevelCertificates.read(written), "aller-retour jsonb");
+        assertEquals(List.of(new Certificate("telc Deutsch A1", "telc", "level", "", null)),
+                LevelCertificates.read("[{\"name\":\"telc Deutsch A1\",\"issuer\":\"telc\",\"format\":\"Telc!\"}]"),
+                "famille illisible ignorée à la lecture");
+        AuthoringResource.LevelChange with = STRICT.readValue("{\"title\":\"Niveau B1\",\"certificates\":[{\"name\":"
+                + "\"telc Deutsch B1\",\"issuer\":\"telc\",\"coverage\":\"level\",\"note\":\"\",\"format\":\"telc\"}]}",
+                AuthoringResource.LevelChange.class);
+        assertEquals("telc", with.certificates().get(0).format(), "l’éditeur peut envoyer la famille (contrat 1.16.0)");
     }
 }

@@ -1,10 +1,11 @@
 /**
  * Fiche d'un compte dans le panneau latéral : identité (photo, adresse vérifiée, présentation), rôle et permissions,
  * rattachements, historique, accès. La photo d'un compte peut être retirée (modération, EVO-015). Suppression du compte
- * (EVO-049) : programmer, annuler, état des étapes.
+ * (EVO-049) : programmer, annuler, état des étapes. Vague 4 : suiveurs d'un élève (EVO-022, lecture des fils sans écriture),
+ * élèves suivis par un suiveur (rôle fixe, sans permission) et panneau « Annuaire » d'un professeur (EVO-023, lot F12).
  */
 import { useEffect, useState, type FormEvent } from 'react';
-import { BookOpen, Camera, CircleCheck, GraduationCap, History, KeyRound, PenLine, Power, Quote, ShieldCheck, Trash2, UserRoundCheck } from 'lucide-react';
+import { BookOpen, Camera, CircleCheck, GraduationCap, HeartHandshake, History, KeyRound, PenLine, Power, Quote, ShieldCheck, Trash2, UserRoundCheck, UsersRound } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Callout, Drawer, Facts, Segmented, SkeletonCard, Timeline, useToast } from '../../design/kit';
@@ -13,6 +14,10 @@ import { requestApi, roleNames, type AccountRole, type Permission } from '../../
 import type { TeacherProfile } from '../../integration/v2';
 import { parseDeletion, type AccountDeletion } from '../../integration/account';
 import { DeletionSection } from '../account/DeletionsPanel';
+import { DirectoryAdminPanel } from '../directory/DirectoryAdminPanel';
+import { FollowersManager } from '../follower/FollowersManager';
+import { FollowedLinks } from '../follower/FollowedLinks';
+import { parseFollowerLink } from '../../integration/followers';
 import type { AdminUser } from './AccountsPilot';
 import { formatDate, formatRelative, getError, RoleBadge, SheetSection, StateBadge, SwitchRow } from './admin-common';
 import '../profile/profile.css';
@@ -35,6 +40,8 @@ interface AdminUserDetail {
   teacherProfile?: TeacherProfile | null;
   /** Suppression ouverte ou dernière suppression du compte (contrat 1.15.0). */
   deletion?: unknown;
+  /** Élève : ses liens de suivi ; suiveur : les élèves qu'il suit, liens de tous états (contrat 1.16.0). */
+  followLinks?: unknown[];
 }
 
 const permissionDetails: Record<Permission, { title: string; description: string; icon: typeof BookOpen }> = {
@@ -199,6 +206,7 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
               { label: 'Dernière activité', value: user.lastSeenAt ? <span title={formatDate(user.lastSeenAt, true)}>{formatRelative(user.lastSeenAt)}</span> : 'Jamais' },
             ]} />
             {user.role === 'teacher' && <TeacherResponses response={detail.teacherProfile} />}
+            {user.role === 'teacher' && <DirectoryAdminPanel token={token} teacherId={user.id} />}
             {user.role !== 'teacher' && user.bio && (
               <SheetSection icon={<Quote size={18} />} title="Présentation"><p className="pf-admin-bio">{user.bio}</p></SheetSection>
             )}
@@ -231,7 +239,16 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
                   <AssignmentTimeline title="Professeurs" entries={detail.teacherHistory} empty="Aucun professeur à ce jour." />
                   <AssignmentTimeline title="Correcteurs" entries={detail.reviewerHistory} empty="Aucun correcteur désigné." />
                 </SheetSection>
+                <SheetSection icon={<UsersRound size={18} />} title="Suiveurs"
+                  description="Les proches qui suivent ses progrès. L’administration lit leurs échanges sans y écrire et peut retirer un suivi.">
+                  <FollowersManager token={token} learnerId={user.id} learnerName={user.displayName} viewerRole="admin" />
+                </SheetSection>
               </>
+            ) : user.role === 'follower' ? (
+              <SheetSection icon={<HeartHandshake size={18} />} title="Élèves suivis"
+                description="Un suiveur n’a ni rôle à changer ni permission : il lit la synthèse des élèves qui l’ont accepté et leur écrit.">
+                <FollowedLinks links={(detail.followLinks ?? []).map(parseFollowerLink).filter((link) => link.id)} users={users} />
+              </SheetSection>
             ) : (
               <SheetSection icon={<ShieldCheck size={18} />} title="Rôle et permissions"
                 description="Le rôle ouvre un espace ; les permissions ajoutent le catalogue ou la correction.">

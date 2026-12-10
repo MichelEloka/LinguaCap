@@ -31,9 +31,10 @@ import org.linguacap.common.HttpError;
  * jamais exposées par la passerelle.
  * <ul>
  * <li>POST /v1/internal/assessments/erasure { userId, role } → { counts } : anonymise les tentatives de l'élève (chiffres
- * gardés, contenus produits effacés). Idempotent : rejoué, le même état est obtenu. Lignes jamais supprimées
- * (lingua_assessment n'a pas DELETE) ; le compte d'un membre du personnel n'a rien à effacer ici (ses identifiants de
- * correcteur et ses commentaires adressés aux élèves sont gardés).</li>
+ * gardés, contenus produits effacés). Idempotent : rejoué, le même état est obtenu. Lignes de tentatives jamais
+ * supprimées (lingua_assessment n'a pas DELETE sur ces tables) ; seul le réglage d'auto-évaluation de l'élève (décision
+ * Q8) est supprimé (sort E). Le compte d'un membre du personnel ou d'un suiveur n'a rien à effacer ici (identifiants de
+ * correcteur, auteur d'un réglage et commentaires adressés aux élèves gardés).</li>
  * <li>GET /v1/internal/assessments/personal-data?userId= : tentatives avec réponses et textes, pour l'export (Q3), sans
  * les définitions (contenus du catalogue) ni les corrigés.</li>
  * </ul>
@@ -42,7 +43,8 @@ import org.linguacap.common.HttpError;
 @Produces(MediaType.APPLICATION_JSON)
 public class AssessmentErasure {
     private static final Logger LOG = Logger.getLogger(AssessmentErasure.class);
-    private static final Set<String> ROLES = Set.of("admin", "teacher", "learner", "staff");
+    /** Rôles connus d'Identités, suiveur compris (EVO-022) : un suiveur n'a rien à effacer ici. */
+    private static final Set<String> ROLES = Set.of("admin", "teacher", "learner", "staff", "follower");
     /** Tentatives exportées au plus par table (l'export complet tient sous 5 Mo). */
     private static final int EXPORT_LIMIT = 2000;
 
@@ -127,6 +129,23 @@ public class AssessmentErasure {
                     comment = case when comment is null then null else '' end
                 where learner_id = ?
                 """, userId));
+        // Examens blancs (EVO-018) : réponses, productions, commentaires de la grille et appréciation vidés ; sujet figé,
+        // épreuves, points de la grille (grading.parts.*.points), rôle du correcteur, scores, résultat et dates gardés.
+        counts.put("assessment.mock_attempts", update(connection, """
+                update assessment.mock_attempts set answers = '{}'::jsonb, texts = '{}'::jsonb, recordings = '{}'::jsonb,
+                    grading = case when grading is null then null else jsonb_set(grading, '{parts}', coalesce((
+                        select jsonb_object_agg(entry.key, case when jsonb_typeof(entry.value) = 'object'
+                                    then jsonb_build_object('points', coalesce(entry.value -> 'points', '{}'::jsonb), 'comment', '')
+                                    else '{}'::jsonb end)
+                        from jsonb_each(case when jsonb_typeof(grading -> 'parts') = 'object' then grading -> 'parts'
+                                             else '{}'::jsonb end) as entry), '{}'::jsonb)) end,
+                    feedback = case when feedback is null then null else '' end
+                where learner_id = ?
+                """, userId));
+        // Réglage d'auto-évaluation de l'élève (décision Q8) : sort E.
+        counts.put("assessment.practice_grading_settings", update(connection, """
+                delete from assessment.practice_grading_settings where learner_id = ?
+                """, userId));
         return counts;
     }
 
@@ -174,6 +193,16 @@ public class AssessmentErasure {
                 select level_code, activity_id, number, status, text, checklist, decision, comment, submitted_at,
                        reviewed_at
                 from assessment.mission_submissions where learner_id = ? order by created_at limit ?
+                """, userId, List.of()));
+        data.set("mockExams", rows(connection, json, """
+                select level_code, source, subject_key, family, definition ->> 'title' as title, status, self_assessed,
+                       started_at, submitted_at, graded_at, result::text as result, answers::text as answers,
+                       texts::text as texts, feedback, grading::text as grading
+                from assessment.mock_attempts where learner_id = ? order by started_at limit ?
+                """, userId, List.of("result", "answers", "texts", "grading")));
+        data.set("gradingSettings", rows(connection, json, """
+                select self_assess, set_by_role, set_at
+                from assessment.practice_grading_settings where learner_id = ? limit ?
                 """, userId, List.of()));
         return data;
     }

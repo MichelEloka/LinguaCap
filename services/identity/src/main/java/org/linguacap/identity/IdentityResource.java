@@ -231,16 +231,10 @@ public class IdentityResource {
     public Profile learner(@PathParam("id") UUID id) {
         Account caller = accounts.current();
         Account learner = store.findAccount(id);
-        // Une inscription en attente et un compte supprimé ne sont plus des élèves consultables (EVO-016, EVO-049).
-        if (learner == null || !learner.is("learner") || learner.pending() || learner.erased()) {
-            throw HttpError.notFound("Élève introuvable.");
-        }
-        if (caller.is("admin")
-                || (caller.is("teacher") && caller.id().equals(learner.teacherId()))
-                || caller.id().equals(learner.id())) {
-            return learner.toProfile();
-        }
-        throw HttpError.forbidden("Tu ne peux pas consulter cet élève.");
+        // Une inscription en attente et un compte supprimé ne sont plus des élèves consultables (EVO-016, EVO-049) ;
+        // le suiveur, même lié, n'y a pas accès (vague 4).
+        AccountRules.checkLearnerView(caller, learner);
+        return learner.toProfile();
     }
 
     /** Profil de l'appelant ; le profil enseignant n'est joint qu'aux professeurs (vide avant le questionnaire). */

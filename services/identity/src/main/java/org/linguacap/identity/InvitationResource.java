@@ -38,7 +38,8 @@ public class InvitationResource {
     @Consumes(MediaType.APPLICATION_JSON)
     public Response invite(InvitationRequest request) {
         Account caller = accounts.current();
-        if (AccountRules.invitableRoles(caller.role()).isEmpty()) {
+        // Un élève n'invite que ses suiveurs, par « Mes suiveurs » ; un suiveur ou l'équipe n'invitent personne.
+        if (AccountRules.directlyInvitableRoles(caller.role()).isEmpty()) {
             throw HttpError.forbidden("Seuls les professeurs et administrateurs peuvent inviter.");
         }
         if (request == null) {
@@ -46,7 +47,10 @@ public class InvitationResource {
         }
         String email = AccountRules.checkInvitationFields(request.email(), request.displayName());
         String role = request.role();
-        if (role == null || !AccountRules.invitableRoles(caller.role()).contains(role)) {
+        if ("follower".equals(role)) {
+            throw HttpError.badRequest("Un suiveur s’invite depuis la fiche de l’élève qu’il suivra.");
+        }
+        if (role == null || !AccountRules.directlyInvitableRoles(caller.role()).contains(role)) {
             throw caller.is("teacher")
                     ? HttpError.forbidden("Un professeur peut inviter des élèves dans sa propre liste.")
                     : HttpError.badRequest("L’invitation doit cibler un professeur, un élève ou un membre de l’équipe.");
@@ -55,10 +59,11 @@ public class InvitationResource {
         String languageId = AccountRules.checkInvitationLanguage(role, request.languageId(),
                 teacherId == null ? List.of() : store.teacherLanguages(teacherId),
                 AccountRules.openLanguages(openLanguages));
+        boolean under15 = AccountRules.checkInvitationUnder15(role, request.under15());
         supabase.requireConfigured();
 
         InvitationStore.Row reserved = invitations.reserve(caller, email, request.displayName().strip(), role, teacherId,
-                languageId);
+                languageId, under15);
         return Response.status(Response.Status.CREATED).entity(send(caller, reserved, reserved.sendCount() > 0)).build();
     }
 
@@ -87,7 +92,9 @@ public class InvitationResource {
     private void authorize(Account caller, UUID id) {
         InvitationStore.Row invitation = invitations.find(id);
         // Le lien d'une inscription publique se gère depuis les demandes d'inscription, jamais par ces routes.
-        boolean visible = invitation != null && !invitation.signup() && (caller.is("admin") || caller.is("teacher")
+        // Une invitation de suiveur se gère depuis les liens de suivi de l'élève.
+        boolean visible = invitation != null && !invitation.signup() && !"follower".equals(invitation.role())
+                && (caller.is("admin") || caller.is("teacher")
                 && (caller.id().equals(invitation.teacherId()) || caller.id().equals(invitation.invitedBy())));
         if (!visible) throw HttpError.notFound("Invitation introuvable.");
     }
@@ -113,8 +120,10 @@ public class InvitationResource {
     /**
      * languageId (facultatif, élèves seulement) : langue apprise, parmi les langues ouvertes et celles du professeur
      * référent. Sans langue, l'élève reçoit à l'activation la première langue de son professeur, ou la choisit.
+     * under15 (facultatif, élèves seulement) : élève de moins de 15 ans (EVO-022, décision Q2).
      */
-    public record InvitationRequest(String email, String displayName, String role, UUID teacherId, String languageId) {}
+    public record InvitationRequest(String email, String displayName, String role, UUID teacherId, String languageId,
+                                    Boolean under15) {}
 
     public record Invitation(UUID id, String email, String displayName, String role, UUID teacherId,
                              String teacherName, String languageId, UUID invitedBy, String invitedByName, String status, int sendCount,

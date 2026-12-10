@@ -1,0 +1,109 @@
+package org.linguacap.identity;
+
+import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.MediaType;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.linguacap.common.HttpError;
+import org.linguacap.identity.TeacherRequestRules.TeacherFacts;
+
+/**
+ * Annuaire des professeurs (EVO-023, décisions Q3 = A et Q4 = A) : fiches factuelles des professeurs disponibles, sans
+ * avis, sans tarif, sans adresse ni contact, réservées aux élèves autonomes connectés (et à l'administration) ; aperçu
+ * de sa fiche par le professeur avec les raisons d'absence ; masquage par l'administration. Un élève accompagné, un
+ * professeur, un membre de l'équipe ou un suiveur reçoivent 403.
+ */
+@Path("/v1")
+@Produces(MediaType.APPLICATION_JSON)
+public class DirectoryResource {
+    private static final ZoneId PARIS = ZoneId.of("Europe/Paris");
+
+    @Inject Accounts accounts;
+    @Inject TeacherRequestStore store;
+
+    /**
+     * Professeurs listés pour la langue de l'élève (l'administration peut filtrer une langue), et pour un niveau s'il
+     * est demandé : « Disponible » avant « Peu de places », ordre aléatoire stable pour la journée.
+     */
+    @GET
+    @Path("/teachers")
+    public Map<String, List<DirectoryTeacher>> teachers(@QueryParam("languageId") String languageId,
+                                                        @QueryParam("level") String level) {
+        Account caller = accounts.current();
+        TeacherRequestRules.checkDirectoryReader(caller);
+        String language = caller.is("learner") ? TeacherRequestRules.learnerLanguage(caller) : language(languageId);
+        String levelCode = TeacherRequestRules.checkLevel(level);
+        List<TeacherFacts> listed = TeacherRequestRules.directory(store.activeTeachers(), language, levelCode,
+                LocalDate.now(PARIS), caller.id());
+        return Map.of("teachers", listed.stream().map(TeacherRequestRules::card).toList());
+    }
+
+    /** Fiche du professeur telle que les élèves la verraient, et pourquoi elle n'est pas listée. */
+    @GET
+    @Path("/me/directory-card")
+    public DirectoryCard mine() {
+        Account caller = accounts.current();
+        if (!caller.is("teacher")) throw HttpError.forbidden("Cette fiche est réservée aux professeurs.");
+        return card(caller.id());
+    }
+
+    @GET
+    @Path("/admin/teachers/{id}/directory")
+    public DirectoryCard teacher(@PathParam("id") UUID teacherId) {
+        accounts.requireAdmin();
+        return card(teacherId);
+    }
+
+    /** Masque ou rétablit une fiche (modération) ; motif interne facultatif de 300 caractères. */
+    @PUT
+    @Path("/admin/teachers/{id}/directory")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public DirectoryCard visibility(@PathParam("id") UUID teacherId, DirectoryVisibility change) {
+        Account caller = accounts.requireAdmin();
+        if (change == null || change.hidden() == null) throw HttpError.badRequest("Indiquez hidden (vrai ou faux).");
+        String reason = TeacherRequestRules.checkText(change.reason(), TeacherRequestRules.HIDDEN_REASON_LENGTH,
+                "Le motif");
+        store.setHidden(caller.id(), teacherId, change.hidden(), reason, accounts.requestId());
+        return card(teacherId);
+    }
+
+    private DirectoryCard card(UUID teacherId) {
+        TeacherFacts teacher = store.teacher(teacherId);
+        if (teacher == null) throw HttpError.notFound("Professeur introuvable.");
+        List<String> reasons = TeacherRequestRules.reasons(teacher);
+        return new DirectoryCard(reasons.isEmpty(), reasons, TeacherRequestRules.card(teacher),
+                teacher.hidden() ? new Hidden(IdentityStore.text(teacher.hiddenAt()), teacher.hiddenReason()) : null);
+    }
+
+    private static String language(String languageId) {
+        if (languageId == null || languageId.isBlank()) return null;
+        String code = languageId.strip().toLowerCase(java.util.Locale.ROOT);
+        if (!AccountRules.KNOWN_LANGUAGES.contains(code)) throw HttpError.badRequest("Langue inconnue.");
+        return code;
+    }
+
+    /**
+     * Fiche de l'annuaire : availability open ou few (2 places ou moins) ; since : arrivée sur LinguaCap ;
+     * gradingDelayHours et courseCreationMode : réponses du questionnaire, ou null.
+     */
+    public record DirectoryTeacher(UUID id, String displayName, String photoUrl, String bio, List<String> languages,
+                                   List<String> levels, Integer gradingDelayHours, String courseCreationMode,
+                                   String availability, String since) {}
+
+    /** reasons : raisons d'absence (DirectoryReason), vide quand la fiche est listée ; hidden : masquage, ou null. */
+    public record DirectoryCard(boolean listed, List<String> reasons, DirectoryTeacher card, Hidden hidden) {}
+
+    public record Hidden(String at, String reason) {}
+
+    public record DirectoryVisibility(Boolean hidden, String reason) {}
+}

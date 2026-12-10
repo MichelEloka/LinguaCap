@@ -5,15 +5,22 @@
  * Examen de passage (EVO-017) : « Examen de passage · B1 · sujet B », un onglet par épreuve (Lesen, Hören, Schreiben,
  * Sprechen) avec ses parties, sous-total et seuil de chaque épreuve dans la synthèse ; une production absente vaut 0 point
  * et ne demande pas de grille.
+ *
+ * Examens blancs (EVO-018) : copies `mock` de la file /assessments/reviews, mêlées aux copies d'examen dans l'onglet
+ * « Copies » (« Examen blanc · telc B1 · Sujet 1 », adresse …/corrections/{id}?blanc=1) ; même copie par épreuve, notes
+ * envoyées à /assessments/mock-exams/{id}/grading, résultat selon la règle du format.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, ClipboardCheck, Inbox, ListChecks, Minus, PenLine, Plus, Sparkles } from 'lucide-react';
 import { Badge, EmptyState } from '../../components/ui';
 import {
   AudioPlayer, Avatar, Callout, Card, Facts, ProgressRing, SearchField, Segmented, SkeletonCard, SplitView, TabPanel, Tabs, useToast,
 } from '../../design/kit';
 import { requestApi } from '../../integration/api';
+import { formatChip, ruleShort, type MockExam } from '../../integration/blancs';
+import type { ReviewQueueItem } from '../../integration/v4';
+import { asExamView, MockMention, MockRuleCard } from '../practice/mock-common';
 import { LessonContent } from './LessonContent';
 import {
   ClosedAnswers, CompetenceIcon, PASSAGE_NAME, ProductionText, ResultSummary, SECTION_ORDER, competenceNames, competenceTone, countWords,
@@ -31,8 +38,8 @@ function tabLabel(part: ExamPart, parts: ExamPart[]) {
   return same.length > 1 ? `${name} ${same.indexOf(part) + 1}` : name;
 }
 
-/** Note d'un critère : boutons moins et plus autour du nombre, curseur pour aller vite. */
-function CriterionControl({ id, name, label, max, value, missing, onChange }: {
+/** Note d'un critère : boutons moins et plus autour du nombre, curseur pour aller vite (aussi l'auto-évaluation des examens blancs). */
+export function CriterionControl({ id, name, label, max, value, missing, onChange }: {
   id: string; name: string; label: string; max: number; value: number | null; missing: boolean; onChange: (value: number | null) => void;
 }) {
   const set = (next: number) => onChange(Math.max(0, Math.min(max, Math.round(next))));
@@ -83,9 +90,12 @@ function PartHeading({ part, index, total, level = 3 }: { part: ExamPart; index:
   );
 }
 
-/** Copie d'une remise : productions de l'élève, grille par critère et appréciation générale. */
-function GradingCopy({ token, attemptId, item, next, onGraded }: {
-  token: string; attemptId: string; item: QueueItem | undefined; next: QueueItem | undefined; onGraded: () => void;
+/** Copie suivante de la file (examen ou examen blanc) et son adresse. */
+interface NextCopy { id: string; learnerName: string; href: string }
+
+/** Copie d'une remise : productions de l'élève, grille par critère et appréciation générale ; `mock` : copie d'examen blanc. */
+function GradingCopy({ token, attemptId, item, next, onGraded, mock = false }: {
+  token: string; attemptId: string; item: { learnerName: string } | undefined; next: NextCopy | undefined; onGraded: () => void; mock?: boolean;
 }) {
   const navigate = useNavigate();
   const toast = useToast();
@@ -97,13 +107,17 @@ function GradingCopy({ token, attemptId, item, next, onGraded }: {
   const [feedback, setFeedback] = useState('');
   const [tab, setTab] = useState('');
   const [missing, setMissing] = useState(false);
+  const [blank, setBlank] = useState<MockExam | null>(null);
   // Le nom reste affiché après la correction, quand la copie a quitté la file.
   const name = useRef(item?.learnerName);
   if (item) name.current = item.learnerName;
 
   useEffect(() => {
     let active = true;
-    requestApi<ExamView>(`/assessments/exams/${encodeURIComponent(attemptId)}`, token).then(
+    const read = mock
+      ? requestApi<MockExam>(`/assessments/mock-exams/${encodeURIComponent(attemptId)}`, token).then((view) => { if (active) setBlank(view); return asExamView(view); })
+      : requestApi<ExamView>(`/assessments/exams/${encodeURIComponent(attemptId)}`, token);
+    read.then(
       (data) => {
         if (!active) return;
         setExam(data);
@@ -114,7 +128,7 @@ function GradingCopy({ token, attemptId, item, next, onGraded }: {
       (failure: unknown) => { if (active) setError(getError(failure)); },
     );
     return () => { active = false; };
-  }, [attemptId, token]);
+  }, [attemptId, mock, token]);
 
   const passage = isPassage(exam);
   // Examen de passage : une production absente vaut 0 point, sans grille à remplir.
@@ -163,9 +177,14 @@ function GradingCopy({ token, attemptId, item, next, onGraded }: {
     setBusy(true);
     setError('');
     try {
-      const graded = await requestApi<ExamView>(`/assessments/exams/${encodeURIComponent(exam.id)}/grading`, token, {
-        method: 'POST', body: { parts, feedback },
-      });
+      let graded: ExamView;
+      if (mock) {
+        const view = await requestApi<MockExam>(`/assessments/mock-exams/${encodeURIComponent(exam.id)}/grading`, token, { method: 'POST', body: { parts, feedback } });
+        setBlank(view);
+        graded = asExamView(view);
+      } else {
+        graded = await requestApi<ExamView>(`/assessments/exams/${encodeURIComponent(exam.id)}/grading`, token, { method: 'POST', body: { parts, feedback } });
+      }
       setExam(graded);
       setTab('resultat');
       toast(`Correction enregistrée${name.current ? ` pour ${name.current}` : ''}.`);
@@ -292,11 +311,19 @@ function GradingCopy({ token, attemptId, item, next, onGraded }: {
           <Avatar name={learnerName} size={46} />
           <div>
             <p className="ev-copy-learner">{learnerName}{exam.definition.levelCode ? ` · ${exam.definition.levelCode}` : ''}</p>
-            <h2 id="grading-title">{passage ? passageCopyTitle({ levelCode: exam.definition.levelCode, variantLabel: exam.variantLabel }) : exam.definition.title} · tentative {exam.number}</h2>
+            <h2 id="grading-title">{blank ? `Examen blanc · ${formatChip(blank.format, blank.levelCode)} · ${blank.title}`
+              : <>{passage ? passageCopyTitle({ levelCode: exam.definition.levelCode, variantLabel: exam.variantLabel }) : exam.definition.title} · tentative {exam.number}</>}</h2>
           </div>
-          <span className="ev-copy-status">{statusBadge({ status: exam.status, decision: exam.result?.decision ?? null, rule: exam.rule })}</span>
+          <span className="ev-copy-status">{blank
+            ? blank.status === 'graded' ? <Badge tone="green">Corrigé</Badge> : <Badge tone="amber">En attente de correction</Badge>
+            : statusBadge({ status: exam.status, decision: exam.result?.decision ?? null, rule: exam.rule })}</span>
         </div>
-        <Facts items={passage ? [
+        <Facts items={blank ? [
+          { label: 'Remise', value: exam.submittedAt ? `${shortDate.format(new Date(exam.submittedAt))} · ${timeOnly.format(new Date(exam.submittedAt))}` : '—' },
+          { label: 'Format', value: blank.format.label.replace(/^Format de type /, '') },
+          { label: 'Épreuves passées', value: `${sectionDefs.filter((section) => section.startedAt).length} / ${sectionDefs.length}` },
+          { label: 'Réussite', value: ruleShort(blank.format, blank.sections.map((section) => ({ passPercent: section.passPercent ?? 60 }))) },
+        ] : passage ? [
           { label: 'Remise', value: exam.submittedAt ? `${shortDate.format(new Date(exam.submittedAt))} · ${timeOnly.format(new Date(exam.submittedAt))}` : '—' },
           { label: 'Sujet', value: exam.variantLabel ?? '—' },
           { label: 'Épreuves passées', value: `${sectionDefs.filter((section) => section.startedAt).length} / ${sectionDefs.length}` },
@@ -308,16 +335,27 @@ function GradingCopy({ token, attemptId, item, next, onGraded }: {
           { label: 'Évaluation', value: examNames[exam.kind] },
         ]} />
         {!exam.canGrade && grading && <Callout tone="info">Vous pouvez consulter cette copie ; sa correction revient à son correcteur désigné.</Callout>}
+        {blank && <MockMention format={blank.format} />}
       </Card>
 
       <div className="ev-copy-body">
         <Tabs tabs={tabs} value={tab} onChange={setTab} label="Parties de la copie" idPrefix="grade" />
         {tab === 'resultat' && (
           <TabPanel id="resultat" idPrefix="grade">
-            <ResultSummary exam={exam} audience="staff" action={next && next.id !== exam.id ? (
-              <button type="button" className="btn btn-primary" onClick={() => navigate(`/espace/corrections/${next.id}`)}>
-                Copie suivante : {next.learnerName} <ArrowRight size={16} aria-hidden="true" /></button>
-            ) : undefined} />
+            {blank?.result ? (
+              <div className="ev-mock-result">
+                <MockRuleCard mock={blank} result={blank.result} />
+                {next && next.id !== exam.id && (
+                  <button type="button" className="btn btn-primary" onClick={() => navigate(next.href)}>
+                    Copie suivante : {next.learnerName} <ArrowRight size={16} aria-hidden="true" /></button>
+                )}
+              </div>
+            ) : (
+              <ResultSummary exam={exam} audience="staff" action={next && next.id !== exam.id ? (
+                <button type="button" className="btn btn-primary" onClick={() => navigate(next.href)}>
+                  Copie suivante : {next.learnerName} <ArrowRight size={16} aria-hidden="true" /></button>
+              ) : undefined} />
+            )}
           </TabPanel>
         )}
         {/* Examen de passage : un onglet par épreuve, ses parties à la suite ; sinon un onglet par partie. */}
@@ -418,9 +456,14 @@ function GradingCopy({ token, attemptId, item, next, onGraded }: {
 }
 
 /** File des corrections et copie ouverte côte à côte (la copie remplace la file sur mobile). */
+/** Copie de la file : examen (bilan, fin de niveau, passage) ou examen blanc (EVO-018). */
+type CopyEntry = (QueueItem & { source: 'exam' }) | (ReviewQueueItem & { source: 'mock'; onTime: true });
+const copyHref = (entry: { id: string; source: 'exam' | 'mock' }) => `/espace/corrections/${encodeURIComponent(entry.id)}${entry.source === 'mock' ? '?blanc=1' : ''}`;
+
 export function GradingWorkspace({ token }: { token: string }) {
   const { attemptId } = useParams();
-  const [queue, setQueue] = useState<QueueItem[] | null>(null);
+  const [params] = useSearchParams();
+  const [queue, setQueue] = useState<CopyEntry[] | null>(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
   const [search, setSearch] = useState('');
@@ -428,8 +471,19 @@ export function GradingWorkspace({ token }: { token: string }) {
 
   useEffect(() => {
     let active = true;
+    // Les examens blancs à corriger viennent de la file des corrections (genre `mock`) ; elle peut manquer sans bloquer les copies.
+    const reviews = requestApi<ReviewQueueItem[]>('/assessments/reviews', token).catch(() => [] as ReviewQueueItem[]);
     requestApi<QueueItem[]>('/assessments/grading', token).then(
-      (data) => { if (active) { setQueue(data); setError(''); } },
+      async (data) => {
+        const mocks = (await reviews).filter((item) => item.kind === 'mock');
+        if (!active) return;
+        const entries: CopyEntry[] = [
+          ...data.map((item) => ({ ...item, source: 'exam' as const })),
+          ...mocks.map((item) => ({ ...item, source: 'mock' as const, onTime: true as const })),
+        ].sort((a, b) => a.submittedAt.localeCompare(b.submittedAt));
+        setQueue(entries);
+        setError('');
+      },
       (failure: unknown) => { if (active) setError(getError(failure)); },
     );
     return () => { active = false; };
@@ -439,7 +493,9 @@ export function GradingWorkspace({ token }: { token: string }) {
   const shown = (queue ?? []).filter((item) => (filter === 'all' || !item.onTime)
     && `${item.learnerName} ${item.title}`.toLowerCase().includes(search.trim().toLowerCase()));
   const current = queue?.find((item) => item.id === attemptId);
-  const next = queue?.find((item) => item.id !== attemptId);
+  const following = queue?.find((item) => item.id !== attemptId);
+  const next: NextCopy | undefined = following && { id: following.id, learnerName: following.learnerName, href: copyHref(following) };
+  const isMock = params.get('blanc') === '1' || current?.source === 'mock';
 
   const list = (
     <Card flush className="ev-queue" title="Copies à corriger" icon={<Inbox size={18} />}
@@ -464,15 +520,17 @@ export function GradingWorkspace({ token }: { token: string }) {
         <ul className="kit-list ev-queue-list lc-stagger">
           {shown.map((item) => (
             <li key={item.id}>
-              <Link className="kit-list-item" to={`/espace/corrections/${item.id}`} aria-current={item.id === attemptId ? 'true' : undefined}
+              <Link className="kit-list-item" to={copyHref(item)} aria-current={item.id === attemptId ? 'true' : undefined}
                 aria-label={`Corriger ${item.title} de ${item.learnerName}`}>
                 <Avatar name={item.learnerName} size={40} />
                 <span className="kit-list-main">
                   <strong>{item.learnerName}</strong>
-                  <small>{item.rule === 'passage' || item.variantLabel ? passageCopyTitle(item) : `${item.levelCode ? `${item.levelCode} · ` : ''}${examNames[item.kind]}`} · tentative {item.number}</small>
+                  <small>{item.source === 'mock' ? item.title
+                    : <>{item.rule === 'passage' || item.variantLabel ? passageCopyTitle(item) : `${item.levelCode ? `${item.levelCode} · ` : ''}${examNames[item.kind]}`} · tentative {item.number}</>}</small>
                   <small className="ev-queue-when">Remise {fromNow(item.submittedAt)}</small>
                 </span>
-                <span className="kit-list-end">{item.onTime ? <Badge tone="green">Dans les délais</Badge> : <Badge tone="amber">En retard</Badge>}</span>
+                <span className="kit-list-end">{item.source === 'mock' ? <Badge tone="violet">Entraînement</Badge>
+                  : item.onTime ? <Badge tone="green">Dans les délais</Badge> : <Badge tone="amber">En retard</Badge>}</span>
               </Link>
             </li>
           ))}
@@ -482,7 +540,7 @@ export function GradingWorkspace({ token }: { token: string }) {
   );
 
   const detail = attemptId
-    ? <GradingCopy key={attemptId} token={token} attemptId={attemptId} item={current} next={next} onGraded={() => setReload((value) => value + 1)} />
+    ? <GradingCopy key={`${attemptId}-${isMock}`} token={token} attemptId={attemptId} item={current} next={next} mock={isMock} onGraded={() => setReload((value) => value + 1)} />
     : (
       <div className="ev-split-empty">
         <EmptyState icon={<ClipboardCheck size={26} />} title="Choisissez une copie"

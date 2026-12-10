@@ -71,7 +71,7 @@ class LibraryContentTest {
 
     @Test
     void lExamenDePassageNEstJamaisOuvertEnEntrainement() {
-        assertEquals(List.of(new Practice("midterm", "Bilan intermédiaire", true), new Practice("final", "Examen blanc", false)),
+        assertEquals(List.of(new Practice("midterm", "Bilan intermédiaire", true), new Practice("final", "Examen de fin de niveau", false)),
                 LibraryContent.practice(true));
         assertTrue(LibraryContent.practice(false).stream().noneMatch(Practice::available));
     }

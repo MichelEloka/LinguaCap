@@ -1,8 +1,9 @@
 /**
  * Page « Messages » (/espace/messages, EVO-012) : liste des fils à gauche, fil à droite (à 390 px : la liste, puis le fil
- * en plein écran avec retour). Élève : ses fils ouverts (professeur, correcteur, équipe). Professeur, correcteur et
- * administration : boîte de réception (non-lus d'abord, « Tous / Non lus », recherche par nom). Le fil choisi est dans
- * l'adresse (`?fil=<élève>/<canal>`).
+ * en plein écran avec retour). Élève : ses fils ouverts (professeur, correcteur, équipe) et un fil par suiveur (EVO-022).
+ * Suiveur : un fil par élève suivi. Professeur, correcteur et administration : boîte de réception (non-lus d'abord,
+ * « Tous / Non lus », recherche par nom). Le fil choisi est dans l'adresse (`?fil=<élève>/<canal>`, ou
+ * `?fil=<élève>/follower/<suiveur>` pour un fil élève–suiveur).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -10,13 +11,14 @@ import { HelpCircle, Inbox, MessagesSquare, RotateCcw } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
 import { Callout, SearchField, Segmented, SkeletonCard, SplitView } from '../../design/kit';
 import { requestApi } from '../../integration/api';
-import { parseThreadKey, threadKey, type Thread, type ThreadList } from '../../integration/exchanges';
+import { parseThreadKey, sameThread, threadKeyOf, type Thread, type ThreadList, type ThreadRef } from '../../integration/exchanges';
+import { relationLabels, relationOf, type FollowedList, type FollowerLinkList } from '../../integration/followers';
 import { useAttention } from './attention';
 import { errorText, plural, shortMoment } from './common';
-import { ThreadAvatar, ThreadView, threadRole } from './ThreadView';
+import { ThreadAvatar, ThreadView, threadRole, type ThreadSide } from './ThreadView';
 import './exchanges.css';
 
-type Side = 'learner' | 'staff';
+type Side = ThreadSide;
 type Filter = 'all' | 'unread';
 
 const compactQuery = '(max-width: 980px)';
@@ -32,13 +34,35 @@ function useCompact() {
   return compact;
 }
 
-function ThreadRow({ thread, side, current, onOpen }: { thread: Thread; side: Side; current: boolean; onOpen: () => void }) {
+/**
+ * Lien de chaque suiveur (élève : « parent », « tuteur ou tutrice »…) ou de chaque élève suivi (suiveur), lu seulement
+ * si un fil suiveur est affiché : il complète le sous-titre des fils (« Suiveur · parent »). Une erreur est sans effet.
+ */
+function useRelations(token: string, side: Side, needed: boolean) {
+  const [relations, setRelations] = useState<Map<string, string>>(() => new Map());
+  useEffect(() => {
+    if (!needed || side === 'staff') return;
+    let active = true;
+    const read = side === 'learner'
+      ? requestApi<FollowerLinkList>('/me/followers', token).then((list) => (list.followers ?? [])
+        .filter((link) => link.followerId).map((link) => [link.followerId as string, relationLabels[relationOf(link.relation)].short] as const))
+      : requestApi<FollowedList>('/me/followed', token).then((list) => (list.learners ?? [])
+        .map((item) => [item.learnerId, relationLabels[relationOf(item.relation)].short] as const));
+    read.then((entries) => { if (active) setRelations(new Map(entries)); }, () => undefined);
+    return () => { active = false; };
+  }, [token, side, needed]);
+  return (thread: Pick<Thread, 'channel' | 'learnerId' | 'followerId'>) => thread.channel !== 'follower' ? null
+    : relations.get(side === 'learner' ? thread.followerId ?? '' : thread.learnerId) ?? null;
+}
+
+function ThreadRow({ thread, side, relation, current, onOpen }: { thread: Thread; side: Side; relation: string | null; current: boolean; onOpen: () => void }) {
   const last = thread.lastMessage;
   const own = last && (side === 'learner' ? last.authorRole === 'learner' : last.authorRole !== 'learner');
-  const name = side === 'staff' ? thread.learnerName : thread.title;
+  const name = side === 'learner' ? thread.title : thread.learnerName;
   return (
     <li>
-      <button type="button" className={`ex-row${thread.unread ? ' is-unread' : ''}`} aria-pressed={current} onClick={onOpen}
+      <button type="button" className={`ex-row${thread.unread ? ' is-unread' : ''}${thread.channel === 'follower' && !thread.canWrite ? ' is-closed' : ''}`}
+        aria-pressed={current} onClick={onOpen}
         aria-label={`${name}${thread.unread ? `, ${plural(thread.unread, 'message non lu', 'messages non lus')}` : ''}`}>
         <span className="ex-row-avatar"><ThreadAvatar thread={thread} side={side} size={44} />{thread.unread > 0 && <i aria-hidden="true" />}</span>
         <span className="ex-row-main">
@@ -46,7 +70,7 @@ function ThreadRow({ thread, side, current, onOpen }: { thread: Thread; side: Si
             <strong>{name}</strong>
             {last && <time dateTime={last.sentAt}>{shortMoment(last.sentAt)}</time>}
           </span>
-          {(side === 'learner' || thread.channel !== 'teacher') && <small className="ex-row-role">{threadRole(thread, side)}</small>}
+          {(side !== 'staff' || thread.channel !== 'teacher') && <small className="ex-row-role">{threadRole(thread, side, relation)}</small>}
           <span className="ex-row-preview">
             <span>{last ? `${own ? 'Vous : ' : ''}${last.preview}` : side === 'staff' ? 'Aucun message pour le moment' : 'Écrivez le premier message'}</span>
             {thread.unread > 0 && <b className="ex-count" aria-hidden="true">{thread.unread > 9 ? '9+' : thread.unread}</b>}
@@ -56,6 +80,15 @@ function ThreadRow({ thread, side, current, onOpen }: { thread: Thread; side: Si
     </li>
   );
 }
+
+const headings: Record<Side, { title: string; description: string; list: string; empty: string; placeholder: string }> = {
+  learner: { title: 'Mes messages', description: 'Vos échanges avec votre professeur et l’équipe LinguaCap.', list: 'Conversations',
+    empty: 'Vos conversations apparaîtront ici.', placeholder: 'Vos échanges s’affichent ici.' },
+  staff: { title: 'Messages', description: 'Les fils de vos élèves, les non-lus d’abord.', list: 'Boîte de réception',
+    empty: 'Les conversations avec vos élèves apparaîtront ici.', placeholder: 'Les messages de vos élèves s’affichent ici, avec leur réponse et l’accusé de lecture.' },
+  follower: { title: 'Messages', description: 'Un fil privé avec chaque élève que vous suivez.', list: 'Conversations',
+    empty: 'Le fil avec un élève s’ouvre dès que vous suivez ses progrès.', placeholder: 'Choisissez un élève pour lui écrire.' },
+};
 
 export function MessagesPage({ token, side }: { token: string; side: Side }) {
   const [params, setParams] = useSearchParams();
@@ -68,6 +101,9 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const selected = parseThreadKey(params.get('fil'));
+  const hasFollowerThreads = Boolean(threads?.some((thread) => thread.channel === 'follower'));
+  const relationOfThread = useRelations(token, side, hasFollowerThreads);
+  const text = headings[side];
 
   // Liste relue au chargement et quand le nombre de messages non lus change (nouveau message reçu).
   useEffect(() => {
@@ -75,13 +111,14 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
     requestApi<ThreadList>('/messages/threads', token).then((list) => {
       if (!active) return;
       setFailure('');
-      setThreads(list.threads);
+      // Le suiveur ne voit que ses fils (le service n'en sert pas d'autre ; garde de l'interface en plus).
+      setThreads(side === 'follower' ? list.threads.filter((thread) => thread.channel === 'follower') : list.threads);
     }, (error: unknown) => { if (active) setFailure(errorText(error)); });
     return () => { active = false; };
-  }, [token, reload, unreadSignal]);
+  }, [token, reload, unreadSignal, side]);
 
-  const open = useCallback((thread: Pick<Thread, 'learnerId' | 'channel'> | null, replace = false) => {
-    setParams(thread ? { fil: threadKey(thread.learnerId, thread.channel) } : {}, { replace });
+  const open = useCallback((thread: ThreadRef | null, replace = false) => {
+    setParams(thread ? { fil: threadKeyOf(thread) } : {}, { replace });
   }, [setParams]);
 
   // Sur bureau, le premier fil s'ouvre d'emblée (non lus d'abord) ; sur mobile, la liste d'abord.
@@ -91,7 +128,7 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
   }, [compact, selected, threads, open]);
 
   const update = useCallback((next: Thread) => {
-    setThreads((list) => list && list.map((item) => item.learnerId === next.learnerId && item.channel === next.channel ? next : item));
+    setThreads((list) => list && list.map((item) => sameThread(item, next) ? next : item));
   }, []);
 
   const shown = useMemo(() => {
@@ -100,13 +137,13 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
       && (!query || `${thread.learnerName} ${thread.title}`.toLocaleLowerCase('fr').includes(query)));
   }, [threads, filter, search]);
   const unread = (threads ?? []).reduce((sum, thread) => sum + thread.unread, 0);
-  const current = selected && threads?.find((thread) => thread.learnerId === selected.learnerId && thread.channel === selected.channel);
+  const current = selected && threads?.find((thread) => sameThread(thread, selected));
 
   const list = (
     <section className="kit-card is-flush ex-list" aria-labelledby="ex-list-title">
       <header className="ex-list-head">
         <div>
-          <h2 id="ex-list-title">{side === 'staff' ? 'Boîte de réception' : 'Conversations'}</h2>
+          <h2 id="ex-list-title">{text.list}</h2>
           <p>{threads ? unread ? plural(unread, 'message non lu', 'messages non lus') : 'Tout est lu' : 'Chargement…'}</p>
         </div>
         <MessagesSquare size={20} aria-hidden="true" />
@@ -130,15 +167,13 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
         <div className="ex-list-empty">
           <span aria-hidden="true"><Inbox size={22} /></span>
           <strong>{filter === 'unread' ? 'Aucun message non lu' : search ? 'Aucun élève trouvé' : 'Aucune conversation'}</strong>
-          <p>{filter === 'unread' ? 'Vous êtes à jour.' : search ? 'Vérifiez l’orthographe du nom.'
-            : side === 'staff' ? 'Les conversations avec vos élèves apparaîtront ici.' : 'Vos conversations apparaîtront ici.'}</p>
+          <p>{filter === 'unread' ? 'Vous êtes à jour.' : search ? 'Vérifiez l’orthographe du nom.' : text.empty}</p>
         </div>
       ) : (
         <ul className="ex-rows lc-stagger" aria-label="Conversations">
           {shown.map((thread) => (
-            <ThreadRow key={threadKey(thread.learnerId, thread.channel)} thread={thread} side={side}
-              current={Boolean(selected && thread.learnerId === selected.learnerId && thread.channel === selected.channel)}
-              onOpen={() => open(thread)} />
+            <ThreadRow key={threadKeyOf(thread)} thread={thread} side={side} relation={relationOfThread(thread)}
+              current={Boolean(selected && sameThread(thread, selected))} onOpen={() => open(thread)} />
           ))}
         </ul>
       )}
@@ -146,20 +181,22 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
   );
 
   const detail = selected && (current || threads === null || side === 'staff') ? (
-    <ThreadView key={threadKey(selected.learnerId, selected.channel)} token={token} learnerId={selected.learnerId} channel={selected.channel} side={side}
+    <ThreadView key={threadKeyOf(selected)} token={token} learnerId={selected.learnerId} channel={selected.channel} followerId={selected.followerId ?? null}
+      relation={relationOfThread({ channel: selected.channel, learnerId: selected.learnerId, followerId: selected.followerId ?? null })} side={side}
       onBack={compact ? () => open(null) : undefined} onChange={update} />
   ) : (
     <section className="kit-card ex-placeholder" aria-label="Aucune conversation ouverte">
       <span aria-hidden="true"><MessagesSquare size={28} /></span>
       <strong>{threads && !threads.length ? 'Pas encore de conversation' : 'Choisissez une conversation'}</strong>
-      <p>{side === 'staff' ? 'Les messages de vos élèves s’affichent ici, avec leur réponse et l’accusé de lecture.' : 'Vos échanges s’affichent ici.'}</p>
+      <p>{text.placeholder}</p>
     </section>
   );
 
+  const description = side === 'learner' && hasFollowerThreads
+    ? 'Vos échanges avec votre professeur, l’équipe LinguaCap et vos suiveurs.' : text.description;
   return (
     <div className={`ex-page ex-messages-page${selected ? ' has-thread' : ''}`}>
-      <PageHeading title={side === 'staff' ? 'Messages' : 'Mes messages'}
-        description={side === 'staff' ? 'Les fils de vos élèves, les non-lus d’abord.' : 'Vos échanges avec votre professeur et l’équipe LinguaCap.'}
+      <PageHeading title={text.title} description={description}
         action={side === 'learner' ? <Link className="btn btn-outline" to="/espace/questions"><HelpCircle size={17} aria-hidden="true" /> Mes questions sur le cours</Link> : undefined} />
       <SplitView hasDetail={Boolean(selected)} list={list} detail={detail} />
     </div>

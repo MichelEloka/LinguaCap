@@ -58,12 +58,12 @@ Appels entre services privés : chaque appelant reçoit l’adresse du service a
 | Appelant | Services appelés |
 | --- | --- |
 | Passerelle | les six services |
-| Identités | Médias (photo de profil : vérification du fichier finalisé avant de l’associer, retrait), puis (vague 3) Apprentissage, Évaluations, Suivi et Médias : effacement (`/v1/internal/<service>/erasure`) et export (`/v1/internal/<service>/personal-data`) d’un compte |
+| Identités | Médias (photo de profil : vérification du fichier finalisé avant de l’associer, retrait), puis (vague 3) Apprentissage, Évaluations, Suivi et Médias : effacement (`/v1/internal/<service>/erasure`) et export (`/v1/internal/<service>/personal-data`) d’un compte ; vague 4 : Apprentissage, passation d’une demande de suivi acceptée (`/v1/internal/learning/handover`, résumé `/v1/internal/learning/request-summary`) |
 | Catalogue | Identités, Médias (publication des fichiers d’un parcours) |
 | Médias | Identités |
 | Évaluations | Identités (droits de correction), Catalogue (définition figée des évaluations), Apprentissage (contexte du parcours, remises et résultats), Médias (sons d’écoute et productions orales privées) |
-| Apprentissage | Identités, Catalogue, Évaluations, Médias (adresses temporaires des supports d’une séance) |
-| Suivi | Identités (événements lus par lots ; vague 3 : demandes d’inscription et suppressions à traiter par `/v1/internal/identity/attention`), Apprentissage, Évaluations (événements lus par lots ; comptes « À traiter » de la cloche par `/v1/internal/learning/attention` et `/v1/internal/assessments/attention`), Catalogue (activité citée par une question sur le cours ou un signalement) |
+| Apprentissage | Identités, Catalogue, Évaluations (vague 4 : tentative d’examen blanc citée par une activité, `/v1/internal/assessments/mock-exams/{id}/check`), Médias (adresses temporaires des supports d’une séance) |
+| Suivi | Identités (événements lus par lots ; vague 3 : demandes d’inscription et suppressions à traiter par `/v1/internal/identity/attention`), Apprentissage, Évaluations (événements lus par lots ; comptes « À traiter » de la cloche par `/v1/internal/learning/attention` et `/v1/internal/assessments/attention`), Catalogue (activité citée par une question sur le cours ou un signalement) ; vague 4 : Identités (liens de suivi, `/v1/internal/identity/follow` et `/follow-links`), Apprentissage (synthèse du suiveur, `/v1/internal/learning/follow-summary`) |
 | Cloud Scheduler (`linguacap-scheduler`) | Suivi : `POST /v1/internal/tracking/jobs/sync`, toutes les 15 minutes ; Identités : `POST /v1/internal/identity/jobs/daily`, chaque jour à 3 h (Paris) |
 
 Un nouvel appel se configure avant de publier le code qui l’utilise, par exemple pour Médias :
@@ -167,6 +167,19 @@ Supabase Auth : `enable_signup` reste **fermé** (`supabase/config.toml`) : l’
 Suppressions de comptes (EVO-049) : une demande (personne : J+14 ; administration : J+14 ou immédiate) passe par `scheduled`, puis `processing` (compte refusé partout), puis `done` ; un professeur qui a encore des élèves reste `waiting` jusqu’à leur réaffectation (compte `deletions` dans la cloche de l’administration). Une étape en échec laisse la demande `failed` avec un message sans donnée personnelle (liste « Suppressions » de Utilisateurs) et le passage quotidien suivant la reprend ; l’exécution est idempotente. Jamais le dernier administrateur actif. L’export (`GET /me/export`, trois par jour) assemble un document JSON des parts de chaque service, sans les fichiers.
 
 Ressources du professeur (EVO-014) : espace Storage privé `linguacap-resources` (migration `20261210000400`), noms aléatoires ; Médias signe les lectures 300 s pour un lecteur autorisé par Apprentissage. Examens de passage (EVO-017) : import des banques `--bank examens` en brouillon, relecture humaine, puis publication niveau par niveau (refusée tant que le niveau n’a pas de cours publié).
+
+### Vague 4 (contrat 1.16.0) : examens blancs, certificat visé, suiveurs, annuaire
+
+Aucun secret, aucune variable ni aucune tâche Cloud Scheduler nouveaux. Les appels ajoutés passent par des autorisations déjà en place (`$dependsOn` de `deploy-cloud-run.ps1`, à vérifier sur un projet existant) : Apprentissage → Évaluations (contrôle de la tentative d’examen blanc qui termine une activité `mock`), Identités → Apprentissage (passation d’une demande de suivi acceptée), Suivi → Identités et Apprentissage (liens de suivi, synthèse du suiveur, fils du canal `follower`).
+
+1. Vague 3 déployée (ou déployée avec). Migrations `20261211000100` à `20261211000700`, puis `db-grants.sql` (tables `identity.follower_links`, `identity.teacher_requests`, `assessment.mock_attempts`, `assessment.practice_grading_settings`, `tracking.follower_message_reads`, `tracking.follower_digests`).
+2. Services dans l’ordre : Catalogue (genre `mock`, formats), Évaluations, Apprentissage, Identités, Suivi, puis passerelle, Worker et interface. Suivi avant l’interface : l’ancien service refuse le canal `follower` (400).
+3. Import des examens blancs : `--bank blancs` (`content/de-blancs`, construit par `build-exercices.mjs --kind blanc`) en brouillon, relecture humaine, publication niveau par niveau (refusée tant que le niveau n’a pas de cours publié). `.travail/publier-production.ps1` envoie examens de passage et examens blancs en brouillon ; `-PublierExamens` les publie après relecture.
+4. Ouverture : l’annuaire liste aussitôt les professeurs « disponibles » avec une présentation de 80 caractères au moins ; prévenir les professeurs du pilote et leur faire relire leur présentation avant. Gabarit d’invitation Supabase commun : vérifier qu’il convient à un suiveur (« Activez votre compte LinguaCap »).
+
+Traitements : le traitement quotidien d’Identités expire en plus les invitations de suiveurs et les demandes de suivi échues et rejoue les passations restées en attente ; la synthèse hebdomadaire des suiveurs (`follow_digest`) est produite par l’import des avis de Suivi. Effacement : un élève effacé emporte ses liens, ses invitations de suiveurs et les fils `follower` ; un suiveur effacé laisse ses messages sous « Ancien suiveur ».
+
+Recette locale : la partie « Vague 4 » de `smoke.mjs` importe la banque d’essai `content/blancs/essai/de-blancs` (`--bank blancs`) et appelle Apprentissage en direct pour rejouer une passation (`LINGUACAP_SMOKE_LEARNING`, `http://127.0.0.1:8084` par défaut, secret interne).
 
 ## Exploitation du pilote
 

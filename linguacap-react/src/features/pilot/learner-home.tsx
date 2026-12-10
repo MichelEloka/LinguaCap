@@ -1,15 +1,20 @@
 /**
  * Accueil « Aujourd’hui » de l'élève : prochaine séance, objectif, cartes du jour et recommandation d'exercices (P2),
  * semaine, séances à faire, résultats et derniers messages de chaque fil. Vague 3 (EVO-014) : séance « Modifiée par votre
- * professeur » et carte « Proposé par votre professeur ».
+ * professeur » et carte « Proposé par votre professeur ». Vague 4 : objectif « certificat » (EVO-021 : ligne « Objectif :
+ * telc Deutsch B1 · session le … », prochain examen blanc au format) et carte « Être accompagné par un professeur » (EVO-023,
+ * composant du lot F12, masquée pour un élève suivi).
  */
 import { useState } from 'react';
 import {
-  ArrowRight, BookOpen, CalendarClock, CalendarDays, CalendarRange, ChartNoAxesCombined, Check, ClipboardCheck, Clock, Handshake, LibraryBig,
+  ArrowRight, Award, BookOpen, CalendarClock, CalendarDays, CalendarRange, ChartNoAxesCombined, Check, ClipboardCheck, Clock, Handshake, LibraryBig,
   ListChecks, MessageCircle, PencilLine, Play, Reply, Target,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../../components/ui';
+import { CertificateGoalLine, examDateText } from '../../components/CertificateEquivalences';
+import type { Profile } from '../../integration/api';
+import { FindTeacherCard } from '../directory/FindTeacherCard';
 import { Callout, Card, ProgressRing, Sparkline } from '../../design/kit';
 import { languageName } from '../../domain/languages';
 import { formatMinutes, type PathView } from '../../integration/v2';
@@ -24,7 +29,7 @@ import {
   activityIcons, byDate, doneActivities, EmptyArt, EmptyScene, gradeTitle, JourneyRail, NightDecor, pathProgress, plural, scoreColor, scoreOf,
   stationState, statusTone, type JourneyStation,
 } from './learner-common';
-import { threadHref, threadKey, type Thread } from '../../integration/exchanges';
+import { threadHref, threadKeyOf, type Thread } from '../../integration/exchanges';
 import { ThreadAvatar } from '../exchanges/ThreadView';
 import { shortMoment } from '../exchanges/common';
 import { CardsTodayCard } from '../cards/CardsTodayCard';
@@ -48,7 +53,9 @@ function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment
         <h2 id="ld-next-title">{next?.title ?? (completed ? 'Toutes vos séances sont terminées' : 'Votre parcours se prépare')}</h2>
         <div className="ld-hero-tags">
           <span className="ld-hero-tag"><BookOpen size={14} aria-hidden="true" /> {enrollment ? `${path ? languageName(path.languageId) : 'Allemand'} · ${enrollment.levelCode}` : 'Mon parcours'}</span>
-          {path && path.steps.length > 1 && <span className="ld-hero-tag">Objectif {path.targetLevel}</span>}
+          {path?.targetCertificate
+            ? <span className="ld-hero-tag"><Award size={14} aria-hidden="true" /> Objectif : {path.targetCertificate.name}</span>
+            : path && path.steps.length > 1 && <span className="ld-hero-tag">Objectif {path.targetLevel}</span>}
           {next && <span className="ld-hero-tag">Séance {next.position} sur {sessions.length}</span>}
           {next?.status === 'late' && <span className="ld-hero-tag is-late">En retard</span>}
           {next?.modified && <span className="ld-hero-tag is-modified">Modifiée par votre professeur</span>}
@@ -140,13 +147,17 @@ function GoalCard({ enrollment, path }: { enrollment: PlannedEnrollment | null; 
   const target = path?.targetDate ?? goal.targetDate;
   const remaining = target ? daysFromToday(localDate(target)) : null;
   const journey = homeJourney(enrollment, path);
-  const milestone = byDate(sessions.filter((session) => session.status !== 'completed' && session.activities.some((activity) => activity.kind === 'assessment')),
-    (session) => session.dueAt)[0];
+  // Prochain jalon : bilan, examen de passage ou examen blanc au format du certificat visé (EVO-021).
+  const milestone = byDate(sessions.filter((session) => session.status !== 'completed'
+    && session.activities.some((activity) => activity.kind === 'assessment' || activity.kind === 'mock')), (session) => session.dueAt)[0];
+  const mockMilestone = Boolean(milestone?.activities.some((activity) => activity.kind === 'mock' && activity.status !== 'completed'));
+  const certificate = path?.targetCertificate ?? null;
   const language = path ? languageName(path.languageId) : 'Allemand';
   const level = path?.targetLevel ?? goal.targetLevel;
   return (
     <Card className="ld-area-goal ld-goal" title="Mon objectif" description={`${language} ${level} · ${path ? path.difficulty.label : paceLabel(goal.template)}`}
-      icon={<Target size={19} />} action={<Badge tone={status.tone}>{status.label}</Badge>}>
+      icon={certificate ? <Award size={19} /> : <Target size={19} />} action={<Badge tone={status.tone}>{status.label}</Badge>}>
+      <CertificateGoalLine certificate={certificate} examDate={path?.examDate} className="ld-goal-certificate" />
       <JourneyRail stations={journey.stations} position={journey.position} marker={`${journey.percent} %`}
         label={`Chemin vers ${levelName(level)} : ${journey.percent} % du parcours réalisé`} />
       <ul className="ld-goal-stats">
@@ -159,8 +170,9 @@ function GoalCard({ enrollment, path }: { enrollment: PlannedEnrollment | null; 
       </ul>
       {milestone && (
         <Link className="ld-goal-next" to={`/espace/seance/${milestone.id}`}>
-          <span className="ld-goal-next-icon" aria-hidden="true"><ClipboardCheck size={17} /></span>
-          <span className="ld-goal-next-text"><small>Prochain bilan</small><strong>{milestone.title}</strong></span>
+          <span className="ld-goal-next-icon" aria-hidden="true">{mockMilestone ? <Award size={17} /> : <ClipboardCheck size={17} />}</span>
+          <span className="ld-goal-next-text"><small>{mockMilestone ? 'Prochain examen blanc' : 'Prochain bilan'}</small><strong>{mockMilestone
+            ? milestone.activities.find((activity) => activity.kind === 'mock' && activity.status !== 'completed')?.title ?? milestone.title : milestone.title}</strong></span>
           <time dateTime={milestone.dueAt}>{capitalize(relativeDay(new Date(milestone.dueAt)))}</time>
         </Link>
       )}
@@ -293,12 +305,12 @@ function MessagePreview({ threads }: { threads: Thread[] | null }) {
             if (!last) return null;
             const own = last.authorRole === 'learner';
             return (
-              <li key={threadKey(thread.learnerId, thread.channel)} className={thread.unread ? 'is-unread' : undefined}>
+              <li key={threadKeyOf(thread)} className={thread.unread ? 'is-unread' : undefined}>
                 <ThreadAvatar thread={thread} side="learner" size={36} />
                 <div className="ld-thread-preview">
                   <span className="ld-thread-preview-top"><strong>{thread.title}</strong><time dateTime={last.sentAt}>{shortMoment(last.sentAt)}</time></span>
                   <p>{own ? 'Vous : ' : ''}{last.preview}</p>
-                  <Link className="ld-thread-reply" to={threadHref(thread.learnerId, thread.channel)} aria-label={`Répondre à ${thread.title}`}>
+                  <Link className="ld-thread-reply" to={threadHref(thread.learnerId, thread.channel, thread.followerId)} aria-label={`Répondre à ${thread.title}`}>
                     <Reply size={14} aria-hidden="true" /> Répondre</Link>
                 </div>
               </li>
@@ -344,11 +356,15 @@ function ContractBanner({ path }: { path: PathView }) {
       <span className="ld-contract-icon" aria-hidden="true"><Handshake size={22} /></span>
       <div className="ld-contract-text">
         <p className="ld-contract-kicker">Proposition n° {pending.number} · votre réponse est attendue</p>
-        <h2 id="ld-contract-title">{pending.proposedBy === 'teacher' ? 'Votre professeur vous propose un nouveau contrat' : 'Un nouveau contrat vous est proposé'}</h2>
+        <h2 id="ld-contract-title">{pending.proposedBy === 'teacher' ? 'Votre professeur vous propose un nouveau contrat'
+          : pending.proposedBy === 'system' ? 'Contrat transmis à votre nouveau professeur' : 'Un nouveau contrat vous est proposé'}</h2>
         <ul className="ld-contract-terms">
           <li><LevelMark code={pending.terms.targetLevel} size="sm" /> {levelName(pending.terms.targetLevel)}</li>
           <li><CalendarRange size={15} aria-hidden="true" /> {longDate(pending.terms.targetDate)}</li>
           <li><Clock size={15} aria-hidden="true" /> au moins {formatMinutes(pending.terms.weeklyMinutes)} par semaine</li>
+          {pending.terms.targetCertificate && (
+            <li><Award size={15} aria-hidden="true" /> {pending.terms.targetCertificate.name}{pending.terms.examDate ? ` · session le ${examDateText(pending.terms.examDate)}` : ''}</li>
+          )}
         </ul>
       </div>
       <Link className="btn btn-primary ld-contract-action" to="/espace/contrat">Voir la proposition <ArrowRight size={16} aria-hidden="true" /></Link>
@@ -356,8 +372,10 @@ function ContractBanner({ path }: { path: PathView }) {
   );
 }
 
-export function HomeView({ token, enrollment, results, threads, path = null }: {
+export function HomeView({ token, enrollment, results, threads, path = null, profile }: {
   token: string; enrollment: PlannedEnrollment | null; results: Grade[]; threads: Thread[] | null; path?: PathView | null;
+  /** Profil transmis par l'espace ; sans lui, la carte « Être accompagné » lit `/me`. */
+  profile?: Profile;
 }) {
   const sessions = enrollment?.sessions ?? [];
   const next = sessions.find((session) => session.status !== 'completed');
@@ -367,6 +385,8 @@ export function HomeView({ token, enrollment, results, threads, path = null }: {
   return (
     <div className="ld-home">
       {path && <ContractBanner path={path} />}
+      {/* Élève autonome : un professeur de sa langue peut l'accompagner (EVO-023, rien pour un élève suivi). */}
+      <FindTeacherCard token={token} profile={profile} />
       {diagnosticPending && (
         <div className="ld-notice lc-enter">
           <Callout tone="tip" title="Diagnostic initial à passer">

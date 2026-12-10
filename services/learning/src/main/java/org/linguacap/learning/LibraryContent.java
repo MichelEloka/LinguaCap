@@ -344,12 +344,12 @@ class LibraryContent {
     }
 
     /**
-     * Entraînement libre : le bilan intermédiaire seulement. L'examen blanc valide le passage de niveau ; il reste
+     * Entraînement libre : le bilan intermédiaire seulement. L'examen de fin de niveau valide le passage ; il reste
      * réservé au parcours et n'est jamais ouvert depuis la bibliothèque.
      */
     static List<Practice> practice(boolean midtermAvailable) {
         return List.of(new Practice("midterm", "Bilan intermédiaire", midtermAvailable),
-                new Practice("final", "Examen blanc", false));
+                new Practice("final", "Examen de fin de niveau", false));
     }
 
     static String nullable(JsonNode node) {

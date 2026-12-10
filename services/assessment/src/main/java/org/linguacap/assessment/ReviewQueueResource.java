@@ -1,6 +1,7 @@
 package org.linguacap.assessment;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -18,6 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.jboss.logging.Logger;
 import org.linguacap.common.Actor;
 import org.linguacap.common.HttpError;
 import org.linguacap.common.IdentityClient;
@@ -27,12 +29,19 @@ import org.linguacap.common.ServiceClient;
  * File du professeur (EVO-043, EVO-044) : missions remises et répétitions orales enregistrées qui attendent un
  * retour, pour les élèves que l'appelant est habilité à corriger (professeur référent, correcteur désigné,
  * administration). Un enregistrement d'élève autonome sans correcteur n'apparaît que chez l'administration.
+ * Examens blancs (EVO-018) : productions à noter d'une tentative remise (genre mock, contexte practice, titre « Examen
+ * blanc · telc B1 · Sujet 1 »). Réglage d'auto-évaluation actif (décision Q8) : les productions d'entraînement de
+ * l'élève remises depuis qu'il est posé n'entrent plus dans la file (celles qui y étaient restent ; un examen blanc
+ * auto-évalué n'y entre jamais). Un élève ou un suiveur n'a pas de file (403).
  */
 @Path("/v1/assessments/reviews")
 @Produces(MediaType.APPLICATION_JSON)
 public class ReviewQueueResource {
     private static final int GRADER_BATCH = 200;
     private static final Pattern PRACTICE_LESSON = Pattern.compile("[a-c][12]-[xc][0-9]+-");
+    private static final Logger LOG = Logger.getLogger(ReviewQueueResource.class);
+    /** Rôles qui n'ont jamais de file : l'élève et le suiveur (jamais du personnel, EVO-022). */
+    static final java.util.Set<String> NOT_STAFF = java.util.Set.of("learner", "follower");
 
     @Inject Actor actor;
     @Inject IdentityClient identities;
@@ -40,6 +49,8 @@ public class ReviewQueueResource {
     @Inject MissionStore missions;
     @Inject SpeechStore speeches;
     @Inject ExerciseKeys keys;
+    @Inject MockStore mocks;
+    @Inject ObjectMapper mapper;
 
     @ConfigProperty(name = "lingua.services.identity") String identityUrl;
     @ConfigProperty(name = "lingua.services.catalogue") String catalogueUrl;
@@ -47,16 +58,27 @@ public class ReviewQueueResource {
     @GET
     public List<ReviewItem> reviews() {
         UUID callerId = actor.id();
-        if ("learner".equals(identities.current(callerId).path("role").asText())) {
+        if (NOT_STAFF.contains(identities.current(callerId).path("role").asText())) {
             throw HttpError.forbidden("La file des corrections est réservée aux professeurs, aux correcteurs et à l’administration.");
+        }
+        // Examens blancs abandonnés en cours d'épreuve : leurs épreuves échues se ferment et les productions arrivent ici.
+        for (MockStore.Attempt stale : mocks.stale()) {
+            try {
+                MockExamResource.refreshed(mocks, mapper, services, identityUrl, stale, callerId);
+            } catch (jakarta.ws.rs.WebApplicationException unavailable) {
+                LOG.warn("Stale mock attempt not refreshed");
+            }
         }
         List<MissionStore.Mission> waitingMissions = missions.awaitingReview();
         List<SpeechStore.Speech> waitingSpeech = speeches.pending();
-        if (waitingMissions.isEmpty() && waitingSpeech.isEmpty()) return List.of();
+        List<MockStore.Attempt> waitingMocks = mocks.awaitingGrading();
+        if (waitingMissions.isEmpty() && waitingSpeech.isEmpty() && waitingMocks.isEmpty()) return List.of();
         List<UUID> learnerIds = new ArrayList<>();
         waitingMissions.forEach(mission -> learnerIds.add(mission.learnerId()));
         waitingSpeech.forEach(speech -> learnerIds.add(speech.learnerId()));
+        waitingMocks.forEach(attempt -> learnerIds.add(attempt.learnerId()));
         Map<UUID, JsonNode> rights = rights(services, identityUrl, callerId, learnerIds);
+        Map<UUID, MockStore.Setting> settings = mocks.settings(new LinkedHashSet<>(learnerIds));
         List<MissionStore.Mission> missionsToReview = missions(waitingMissions, rights, false);
         Map<UUID, Boolean> practiceVersions = new HashMap<>();
         List<ReviewItem> items = new ArrayList<>();
@@ -64,11 +86,13 @@ public class ReviewQueueResource {
             JsonNode right = rights.get(mission.learnerId());
             boolean practice = practiceLesson(mission.lessonId())
                     || practiceVersions.computeIfAbsent(mission.trackVersionId(), id -> practiceVersion(id, callerId));
+            if (practice && selfAssessed(settings, mission.learnerId(), mission.submittedAt())) continue;
             items.add(new ReviewItem("mission", mission.id(), mission.learnerId(), right.path("displayName").asText(""),
                     mission.definition().path("title").asText("Mission"), mission.levelCode(),
                     practice ? "practice" : mission.sessionId() == null ? "library" : "session", text(mission.submittedAt())));
         }
         for (SpeechStore.Speech speech : speeches(waitingSpeech, rights, false)) {
+            if (practiceLesson(speech.lessonId()) && selfAssessed(settings, speech.learnerId(), speech.createdAt())) continue;
             JsonNode right = rights.get(speech.learnerId());
             JsonNode key = quietKey(speech.lessonId(), callerId);
             JsonNode question = key == null ? null : AnswerRules.questions(key).get(speech.questionId());
@@ -79,8 +103,29 @@ public class ReviewQueueResource {
                     practiceLesson(speech.lessonId()) ? "practice" : speech.sessionId() == null ? "library" : "session",
                     text(speech.createdAt())));
         }
+        for (MockStore.Attempt attempt : mockExams(waitingMocks, rights, false)) {
+            JsonNode right = rights.get(attempt.learnerId());
+            items.add(new ReviewItem("mock", attempt.id(), attempt.learnerId(), right.path("displayName").asText(""),
+                    MockRules.queueTitle(attempt.family(), attempt.levelCode(), attempt.definition()), attempt.levelCode(),
+                    "practice", text(attempt.submittedAt())));
+        }
         items.sort(Comparator.comparing(ReviewItem::submittedAt, Comparator.nullsLast(Comparator.naturalOrder())));
         return items;
+    }
+
+    /**
+     * Production d'entraînement remise pendant que le réglage d'auto-évaluation de l'élève est actif (depuis qu'il est
+     * posé) : hors de la file et du compte de la cloche (décision Q8).
+     */
+    static boolean selfAssessed(Map<UUID, MockStore.Setting> settings, UUID learnerId, OffsetDateTime submittedAt) {
+        MockStore.Setting setting = settings.get(learnerId);
+        return setting != null && setting.selfAssess() && submittedAt != null && !submittedAt.isBefore(setting.setAt());
+    }
+
+    /** Examens blancs dont les productions attendent l'appelant (même règle que les copies d'examen). */
+    static List<MockStore.Attempt> mockExams(List<MockStore.Attempt> waiting, Map<UUID, JsonNode> rights,
+                                             boolean bellOfAdmin) {
+        return waiting.stream().filter(attempt -> handles(rights.get(attempt.learnerId()), bellOfAdmin)).toList();
     }
 
     /**
@@ -163,8 +208,9 @@ public class ReviewQueueResource {
     }
 
     /**
-     * kind : mission ou speech ; context : séance (session), bibliothèque (library) ou espace exercices (practice :
-     * remise d'une version d'entraînement ou de certification, étiquette « Entraînement »).
+     * kind : mission, speech ou mock (productions d'un examen blanc, 1.16.0) ; context : séance (session), bibliothèque
+     * (library) ou espace exercices (practice : remise d'une version d'entraînement ou de certification, étiquette
+     * « Entraînement », ou examen blanc).
      */
     public record ReviewItem(String kind, UUID id, UUID learnerId, String learnerName, String title, String levelCode,
                              String context, String submittedAt) {}

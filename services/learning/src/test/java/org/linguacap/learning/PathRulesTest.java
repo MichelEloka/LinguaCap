@@ -339,4 +339,199 @@ class PathRulesTest {
         Permissions done = PathRules.permissions(TEACHER, completed, null, false);
         assertFalse(done.canEditAvailability() || done.canProposeContract() || done.canAddCourses() || done.canAdvance());
     }
+    // ----- Objectif « certificat » et date de session (EVO-021, décision Q7) -----
+
+    private static final JsonNode GERMAN = json("""
+            {"id": "de", "levels": [
+              {"code": "A2", "published": true, "certificates": [
+                {"name": "Goethe-Zertifikat A2", "issuer": "Goethe-Institut", "coverage": "exact", "format": "goethe"}]},
+              {"code": "B1", "published": true, "certificates": [
+                {"name": "telc Deutsch B1", "issuer": "telc", "coverage": "exact", "format": "telc"},
+                {"name": "Zertifikat B1", "issuer": "ÖSD", "coverage": "exact", "format": "osd"},
+                {"name": "Ancien diplôme B1", "issuer": "Institut", "coverage": "exact"}]},
+              {"code": "B2", "published": false, "certificates": [
+                {"name": "TestDaF", "issuer": "TestDaF-Institut", "coverage": "range", "format": "testdaf"}]}]}
+            """);
+    private static final JsonNode MOCKS = json("""
+            {"mock": {"versionId": "11111111-1111-4111-8111-111111111111", "subjects": [
+               {"number": 1, "key": "b1-m1", "format": {"family": "telc", "prepares": ["telc"]},
+                "totalMinutes": 185, "writtenMinutes": 155},
+               {"number": 2, "key": "b1-m2", "format": {"family": "goethe", "prepares": ["goethe", "osd"]},
+                "totalMinutes": 200, "writtenMinutes": 165},
+               {"number": 3, "key": "b1-m3", "format": {"family": "telc", "prepares": ["telc"]},
+                "totalMinutes": 190, "writtenMinutes": 160},
+               {"number": 4, "key": "b1-m4", "format": {"family": "osd", "prepares": ["osd"]},
+                "totalMinutes": 170, "writtenMinutes": 140}]},
+             "models": {"subjects": [
+               {"model": 1, "key": "b1-c1", "format": {"family": "linguacap", "prepares": ["testdaf"]},
+                "totalMinutes": 120}]}}
+            """);
+
+    @Test
+    void leCertificatChoisiEstCopieDuCatalogueEtFixeLeNiveauVise() {
+        CertificateRules.TargetCertificate telc = CertificateRules.resolve(
+                new CertificateRules.CertificateChoice("  telc  deutsch b1 ", "TELC"), GERMAN, null);
+        assertEquals(new CertificateRules.TargetCertificate("telc Deutsch B1", "telc", "telc", "B1"), telc);
+        assertEquals("B1", CertificateRules.targetLevel(null, telc));
+        assertEquals("B1", CertificateRules.targetLevel("B1", telc));
+        assertEquals(400, status(() -> CertificateRules.targetLevel("B2", telc)));
+        assertEquals("A2", CertificateRules.targetLevel("A2", null));
+        // Équivalence sans format : objectif gardé, aucun examen blanc au format.
+        assertNull(CertificateRules.resolve(new CertificateRules.CertificateChoice("Ancien diplôme B1", "Institut"),
+                GERMAN, null).format());
+        assertNull(CertificateRules.resolve(null, GERMAN, telc));
+    }
+
+    @Test
+    void unCertificatInconnu_dUnNiveauNonPublie_ouIncompletEstRefuse() {
+        assertEquals(409, status(() -> CertificateRules.resolve(
+                new CertificateRules.CertificateChoice("TestDaF", "TestDaF-Institut"), GERMAN, null)));
+        assertEquals(409, status(() -> CertificateRules.resolve(
+                new CertificateRules.CertificateChoice("DELF B1", "France Éducation"), GERMAN, null)));
+        assertEquals(409, status(() -> CertificateRules.resolve(
+                new CertificateRules.CertificateChoice("telc Deutsch B1", "telc"), null, null)));
+        assertEquals(400, status(() -> CertificateRules.resolve(
+                new CertificateRules.CertificateChoice("telc Deutsch B1", ""), GERMAN, null)));
+        assertEquals(400, status(() -> CertificateRules.resolve(
+                new CertificateRules.CertificateChoice("x".repeat(81), "telc"), GERMAN, null)));
+    }
+
+    @Test
+    void unCertificatRetireDuCatalogueResteLObjectifDejaChoisi() {
+        CertificateRules.TargetCertificate old = new CertificateRules.TargetCertificate("Zertifikat Deutsch", "telc",
+                "telc", "B1");
+        assertEquals(old, CertificateRules.resolve(new CertificateRules.CertificateChoice("Zertifikat Deutsch", "telc"),
+                GERMAN, old));
+        assertTrue(CertificateRules.retired(old, GERMAN));
+        assertFalse(CertificateRules.retired(new CertificateRules.TargetCertificate("telc Deutsch B1", "telc", "telc",
+                "B1"), GERMAN));
+        assertFalse(CertificateRules.retired(old, null));
+    }
+
+    @Test
+    void laDateDeSessionAccompagneUnCertificat_estAVenir_etLaDateCibleNeLaDepassePas() {
+        CertificateRules.TargetCertificate telc = new CertificateRules.TargetCertificate("telc Deutsch B1", "telc", "telc",
+                "B1");
+        LocalDate today = LocalDate.of(2026, 12, 10);
+        assertNull(CertificateRules.checkExamDate(null, telc, today.plusMonths(2), today));
+        assertNull(CertificateRules.checkExamDate(" ", null, today.plusMonths(2), today));
+        assertEquals(LocalDate.of(2027, 3, 14), CertificateRules.checkExamDate("2027-03-14", telc,
+                LocalDate.of(2027, 3, 1), today));
+        assertEquals(400, status(() -> CertificateRules.checkExamDate("2027-03-14", null, null, today)));
+        assertEquals(400, status(() -> CertificateRules.checkExamDate("2026-12-10", telc, null, today)));
+        assertEquals(400, status(() -> CertificateRules.checkExamDate("2030-01-01", telc, null, today)));
+        assertEquals(400, status(() -> CertificateRules.checkExamDate("14/03/2027", telc, null, today)));
+        WebApplicationException late = assertThrows(WebApplicationException.class,
+                () -> CertificateRules.checkExamDate("2027-03-14", telc, LocalDate.of(2027, 3, 20), today));
+        assertEquals(409, late.getResponse().getStatus());
+        assertTrue(String.valueOf(late.getResponse().getEntity()).contains("14 mars 2027"));
+        // Le jour même de la session est accepté (avec un avertissement).
+        assertEquals(LocalDate.of(2027, 3, 14), CertificateRules.checkExamDate("2027-03-14", telc,
+                LocalDate.of(2027, 3, 14), today));
+    }
+
+    @Test
+    void moinsDeDeuxSemainesDeMargeDonnentUnAvertissement_etUneSessionPasseeNePeseRien() {
+        LocalDate exam = LocalDate.of(2027, 3, 14);
+        assertNull(CertificateRules.examDateWarning(exam.minusDays(14), exam));
+        assertNull(CertificateRules.examDateWarning(exam.minusDays(30), null));
+        assertTrue(CertificateRules.examDateWarning(exam.minusDays(13), exam).contains("13 jours avant la session du 14 mars 2027"));
+        assertTrue(CertificateRules.examDateWarning(exam.minusDays(1), exam).contains("la veille"));
+        assertTrue(CertificateRules.examDateWarning(exam, exam).contains("le jour même"));
+        LocalDate today = LocalDate.of(2027, 1, 4);
+        assertEquals(LocalDate.of(2027, 3, 7), CertificateRules.secondMockDeadline(exam, today));
+        assertNull(CertificateRules.secondMockDeadline(null, today));
+        assertNull(CertificateRules.secondMockDeadline(today, today), "session passée : ignorée");
+        assertNull(CertificateRules.liveExamDate(today.minusDays(1), today));
+    }
+
+    @Test
+    void lesConditionsDUnContratPortentLeCertificat_etJamaisUneDateSansCertificat() {
+        CertificateRules.TargetCertificate telc = new CertificateRules.TargetCertificate("telc Deutsch B1", "telc", "telc",
+                "B1");
+        LocalDate exam = LocalDate.of(2027, 3, 14);
+        ContractStore.Terms terms = new ContractStore.Terms("A2", "B1", MONDAY, MONDAY.plusMonths(3), 120, List.of(), 3000,
+                "comfortable", telc, exam);
+        assertEquals(telc, terms.targetCertificate());
+        assertEquals(exam, terms.examDate());
+        assertNull(new ContractStore.Terms("A2", "B1", MONDAY, MONDAY.plusMonths(3), 120, List.of(), 3000, "comfortable",
+                null, exam).examDate());
+        ContractStore.Terms level = new ContractStore.Terms("A2", "B1", MONDAY, MONDAY.plusMonths(3), 120, List.of(), 3000,
+                "comfortable");
+        assertNull(level.targetCertificate());
+        assertNull(level.examDate());
+    }
+
+    @Test
+    void lesExamensBlancsDuFormatViennentDeSaFamille_sinonDesFamillesQuiLaPreparent() {
+        CertificateRules.MockOffer telc = CertificateRules.offer(MOCKS, "telc");
+        assertEquals(new CertificateRules.MockOffer("telc", 160, Set.of("telc"), true), telc);
+        // Sujet ÖSD de 140 minutes et sujet Goethe qui prépare l'ÖSD de 165 : le créneau prend le plus long.
+        CertificateRules.MockOffer osd = CertificateRules.offer(MOCKS, "osd");
+        assertEquals(165, osd.minutes());
+        assertEquals(Set.of("osd", "goethe"), osd.families());
+        assertTrue(osd.exact());
+        CertificateRules.MockOffer goethe = CertificateRules.offer(MOCKS, "goethe");
+        assertEquals(165, goethe.minutes());
+        assertEquals(Set.of("goethe"), goethe.families());
+        // Modèle LinguaCap qui prépare le TestDaF : durée totale à défaut de durée écrite.
+        CertificateRules.MockOffer testdaf = CertificateRules.offer(MOCKS, "testdaf");
+        assertEquals(120, testdaf.minutes());
+        assertEquals(Set.of("testdaf", "linguacap"), testdaf.families());
+        assertNull(CertificateRules.offer(MOCKS, "ecl"), "aucun sujet : examens blancs au format bientôt");
+        assertNull(CertificateRules.offer(json("{\"mock\": null, \"models\": null}"), "telc"));
+        assertNull(CertificateRules.offer(null, "telc"));
+        assertNull(CertificateRules.offer(MOCKS, "TELC"));
+        assertEquals(CertificateRules.MAX_MOCK_MINUTES, CertificateRules.offer(json("""
+                {"mock": {"subjects": [{"format": {"family": "telc"}, "writtenMinutes": 900}]}}
+                """), "telc").minutes());
+    }
+
+    @Test
+    void uneTentativeTermineLExamenBlancSiElleEstDeLEleve_duNiveau_dUneFamilleQuiVaut_etRemise() {
+        String learner = "22222222-2222-4222-8222-222222222222";
+        Set<String> families = Set.of("osd", "goethe");
+        assertTrue(CertificateRules.attemptCompletes(json("""
+                {"learnerId": "22222222-2222-4222-8222-222222222222", "levelCode": "b1", "family": "goethe",
+                 "status": "submitted"}
+                """), learner, "B1", families));
+        assertTrue(CertificateRules.attemptCompletes(json("""
+                {"learnerId": "22222222-2222-4222-8222-222222222222", "levelCode": "B1", "family": "osd", "status": "graded"}
+                """), learner, "B1", families));
+        assertFalse(CertificateRules.attemptCompletes(json("""
+                {"learnerId": "22222222-2222-4222-8222-222222222222", "levelCode": "B1", "family": "osd",
+                 "status": "in_progress"}
+                """), learner, "B1", families), "tentative non remise");
+        assertFalse(CertificateRules.attemptCompletes(json("""
+                {"learnerId": "33333333-3333-4333-8333-333333333333", "levelCode": "B1", "family": "osd", "status": "graded"}
+                """), learner, "B1", families), "autre élève");
+        assertFalse(CertificateRules.attemptCompletes(json("""
+                {"learnerId": "22222222-2222-4222-8222-222222222222", "levelCode": "A2", "family": "osd", "status": "graded"}
+                """), learner, "B1", families), "autre niveau");
+        assertFalse(CertificateRules.attemptCompletes(json("""
+                {"learnerId": "22222222-2222-4222-8222-222222222222", "levelCode": "B1", "family": "telc", "status": "graded"}
+                """), learner, "B1", families), "famille qui ne vaut pas");
+        assertFalse(CertificateRules.attemptCompletes(null, learner, "B1", families));
+    }
+
+    @Test
+    void lExamenBlancDuFormatPasseEnTeteDesRecommandationsDuDernierNiveau() {
+        CertificateRules.TargetCertificate telc = new CertificateRules.TargetCertificate("telc Deutsch B1", "telc", "telc",
+                "B1");
+        List<PracticeRules.Recommendation> base = List.of(
+                new PracticeRules.Recommendation("review", "lesen", "b1-x1-lesen", "Lesen", "À revoir"),
+                new PracticeRules.Recommendation("weak", "hoeren", "b1-x2-hoeren", "Hören", "Faible"),
+                new PracticeRules.Recommendation("start", "schreiben", "b1-x3-schreiben", "Schreiben", "Commencer"));
+        List<PracticeRules.Recommendation> withMock = PracticeRules.withCertificate(base, telc, "B1", "B1", true);
+        assertEquals(PracticeRules.MAX_RECOMMENDATIONS, withMock.size());
+        assertEquals("certificate", withMock.get(0).reason());
+        assertEquals("mock:telc", withMock.get(0).activityId());
+        assertNull(withMock.get(0).skill());
+        assertEquals("Examen blanc au format telc B1", withMock.get(0).title());
+        assertEquals(List.of("review", "weak"), withMock.subList(1, 3).stream().map(PracticeRules.Recommendation::reason).toList());
+        assertEquals(base, PracticeRules.withCertificate(base, telc, "B1", "A2", true), "pas encore au dernier niveau");
+        assertEquals(base, PracticeRules.withCertificate(base, telc, "A2", "A2", true), "autre niveau affiché");
+        assertEquals(base, PracticeRules.withCertificate(base, telc, "B1", "B1", false), "aucun sujet publié");
+        assertEquals(base, PracticeRules.withCertificate(base, null, "B1", "B1", true));
+    }
 }

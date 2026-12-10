@@ -2,25 +2,32 @@
  * Contrats de parcours côté professeur : liste des contrats en attente (/espace/contrats), fiche de décision
  * (conditions, test de niveau, difficulté, planning, historique), contre-proposition ou avenant avec estimation
  * en direct. Les briques communes (jauge de difficulté, jours, étapes des niveaux) servent aussi à l'onglet
- * « Parcours » de la fiche élève.
+ * « Parcours » de la fiche élève. Vague 4 (EVO-021, décision Q7 = B) : certificat visé et date de session dans les termes,
+ * proposés aussi par le professeur (avenant) ; un certificat fixe le niveau visé.
  */
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, CalendarClock, CalendarRange, ChevronRight, CircleCheck, ClipboardList, FileSignature, Gauge, Handshake,
+  ArrowLeft, ArrowRight, Award, CalendarClock, CalendarRange, ChevronRight, CircleCheck, ClipboardList, FileSignature, Gauge, Handshake,
   History, Hourglass, Inbox, Lock, MessageSquareText, Minus, Plus, RefreshCw, Send, Sparkles, Target,
 } from 'lucide-react';
 import { Badge, EmptyState, PageHeading, ProgressBar, StatCard, type BadgeTone } from '../../components/ui';
 import { Avatar, Callout, Card, Drawer, Facts, SkeletonCard, Timeline, useToast, type TimelineEntry } from '../../design/kit';
 import { requestApi } from '../../integration/api';
-import { languageById, nextPublishedLevel, publishedLevels, targetChoices, useLanguages } from '../../integration/languages';
+import {
+  certificateChoices, languageById, nextPublishedLevel, publishedLevels, sameCertificate, targetChoices, useLanguages,
+} from '../../integration/languages';
+import {
+  CertificateNotice, CertificateSelect, certificateName, examDateText, ExamDateField, nextDay,
+} from '../../components/CertificateEquivalences';
+import { familyLabel } from '../../integration/blancs';
 import { pilotToday } from '../../integration/pilot-day';
 import {
   competenceLabels, contractStatusLabels, contractStatusTones, difficultyCodes, difficultyLabels,
   difficultyThresholds, difficultyTones, feasibilityLabels, formatMinutes, levelLabel, levelRank, placementTierStatusLabels,
   startLevels, weekdayLabels, weekdayShortLabels, weeklyCapacity,
   type Contract, type ContractTerms, type Day, type Difficulty, type DifficultyBand, type Estimate, type LevelCode, type LevelSpan,
-  type PathProposal, type PathView, type PendingContract, type PlacementSummary, type PlacementView, type StartLevel,
+  type PathProposal, type PathView, type PendingContract, type PlacementSummary, type PlacementView, type StartLevel, type TargetCertificate,
 } from '../../integration/v2';
 import { localDate } from './learner-calendar';
 import { learnerUrl, plural, relativeDay } from './staff-kit';
@@ -48,6 +55,13 @@ export function todayIso(offsetDays = 0) {
 export function addMonthsIso(value: string, months: number) {
   const date = localDate(value);
   date.setMonth(date.getMonth() + months);
+  return isoDate(date);
+}
+
+/** Jour « AAAA-MM-JJ » décalé de quelques jours. */
+export function addDaysIso(value: string, days: number) {
+  const date = localDate(value);
+  date.setDate(date.getDate() + days);
   return isoDate(date);
 }
 
@@ -168,9 +182,13 @@ export function DaysRow({ days, label = 'Jours d’étude' }: { days: readonly D
 /** Conditions d'un contrat sous forme de faits clés. */
 export function TermsFacts({ terms }: { terms: ContractTerms }) {
   const weeks = weeksBetween(terms.startDate, terms.targetDate);
+  const certificate = terms.targetCertificate ?? null;
   return (
     <Facts items={[
       { label: 'Niveaux', value: <LevelRoute from={terms.startLevel} to={terms.targetLevel} /> },
+      // EVO-021 : certificat visé (et session) quand l'objectif en porte un.
+      ...(certificate ? [{ label: 'Certificat visé', value: <>{certificateName(certificate)}
+        <small className="sct-fact-note">{terms.examDate ? `session le ${examDateText(terms.examDate)}` : 'date de session non indiquée'}</small></> }] : []),
       { label: 'Date cible', value: <>{formatDay(terms.targetDate)}<small className="sct-fact-note">{plural(weeks, 'semaine', 'semaines')} depuis le {formatShortDay(terms.startDate)}</small></> },
       { label: 'Engagement minimal', value: <>{formatMinutes(terms.weeklyMinutes)}<small className="sct-fact-note">par semaine</small></> },
       { label: 'Programme restant', value: formatMinutes(terms.requiredMinutes) },
@@ -208,6 +226,15 @@ export const proposerPhrases: Record<Contract['proposedBy'], string> = {
   learner: 'par l’élève', teacher: 'par le professeur', admin: 'par l’administration', system: 'par LinguaCap',
 };
 
+/**
+ * Origine d'un contrat, en minuscules : « proposé par l’élève », ou pour un contrat de relais (`system`, demande de suivi
+ * acceptée) « transmis à la reprise du suivi » : ses termes reprennent le contrat en vigueur de l'élève.
+ */
+export function contractOrigin(contract: Pick<Contract, 'proposedBy'>) {
+  return contract.proposedBy === 'system' ? 'transmis à la reprise du suivi' : `proposé ${proposerPhrases[contract.proposedBy]}`;
+}
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
 const contractIcons: Record<Contract['status'], ReactNode> = {
   pending_teacher: <Hourglass size={14} />, pending_learner: <Hourglass size={14} />, accepted: <CircleCheck size={14} />,
   rejected: <ArrowLeft size={14} />, superseded: <History size={14} />, withdrawn: <Minus size={14} />,
@@ -226,7 +253,7 @@ export function ContractHistory({ contracts, limit }: { contracts: readonly Cont
       title: `Contrat n° ${contract.number} · ${contractStatusLabels[contract.status]}`,
       meta: (
         <span className="sct-history-meta">
-          <span>Proposé {proposerPhrases[contract.proposedBy]} le {formatDay(contract.createdAt)} · {startLabel(contract.terms.startLevel)} → {contract.terms.targetLevel}, {formatShortDay(contract.terms.targetDate)}, {formatMinutes(contract.terms.weeklyMinutes)} par semaine</span>
+          <span>{capitalized(contractOrigin(contract))} le {formatDay(contract.createdAt)} · {startLabel(contract.terms.startLevel)} → {contract.terms.targetLevel}{contract.terms.targetCertificate ? ` (${contract.terms.targetCertificate.name}${contract.terms.examDate ? `, session le ${examDateText(contract.terms.examDate)}` : ''})` : ''}, {formatShortDay(contract.terms.targetDate)}, {formatMinutes(contract.terms.weeklyMinutes)} par semaine</span>
           {contract.note && <q>{contract.note}</q>}
           {contract.decisionNote && <span className="sct-history-decision">Réponse : « {contract.decisionNote} »</span>}
         </span>
@@ -333,6 +360,9 @@ export function ContractForm({ learnerId, learnerName, pathId, languageId, base,
   const [targetLevel, setTargetLevel] = useState<LevelCode>(base.targetLevel);
   const [targetDate, setTargetDate] = useState(base.targetDate);
   const [weekly, setWeekly] = useState(Math.max(30, base.weeklyMinutes));
+  // EVO-021 : certificat visé (fixe le niveau) et date facultative de la session, repris des termes en vigueur.
+  const [certificate, setCertificate] = useState<TargetCertificate | null>(base.targetCertificate ?? null);
+  const [examDate, setExamDate] = useState(base.targetCertificate ? base.examDate ?? '' : '');
   const [note, setNote] = useState('');
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [estimateError, setEstimateError] = useState('');
@@ -343,6 +373,9 @@ export function ContractForm({ learnerId, learnerName, pathId, languageId, base,
   const noteId = useId();
   const minDate = todayIso(7);
   const first = learnerName.trim().split(/\s+/)[0] || learnerName;
+  const sessionPast = Boolean(certificate && examDate && examDate <= todayIso());
+  const beyondSession = Boolean(certificate && examDate && !sessionPast && targetDate > examDate);
+  const sentExamDate = certificate && examDate && !sessionPast && !beyondSession ? examDate : null;
 
   useEffect(() => {
     if (!targetDate) return;
@@ -350,14 +383,15 @@ export function ContractForm({ learnerId, learnerName, pathId, languageId, base,
       const current = ++ticket.current;
       setEstimating(true);
       requestApi<Estimate>('/learning/paths/estimate', token, {
-        method: 'POST', body: { learnerId, pathId, startLevel, targetLevel, targetDate },
+        method: 'POST', body: { learnerId, pathId, startLevel, targetLevel, targetDate,
+          ...(certificate ? { targetCertificate: { name: certificate.name, issuer: certificate.issuer }, ...(sentExamDate ? { examDate: sentExamDate } : {}) } : {}) },
       }).then(
         (data) => { if (current === ticket.current) { setEstimate(data); setEstimateError(''); } },
         (failure: unknown) => { if (current === ticket.current) setEstimateError(errorText(failure)); },
       ).finally(() => { if (current === ticket.current) setEstimating(false); });
     }, 320);
     return () => window.clearTimeout(handle);
-  }, [learnerId, pathId, startLevel, targetLevel, targetDate, token]);
+  }, [learnerId, pathId, startLevel, targetLevel, targetDate, token, certificate, sentExamDate]);
 
   const required = estimate?.requiredWeeklyMinutes ?? base.difficulty.requiredWeeklyMinutes;
   const needed = Math.max(required, weekly);
@@ -368,12 +402,17 @@ export function ContractForm({ learnerId, learnerName, pathId, languageId, base,
   const allowed = estimate?.allowedTargets ?? null;
   const targetAllowed = !allowed || allowed.includes(targetLevel);
   const unrealistic = estimate?.difficulty.code === 'unrealistic';
-  const unchanged = startLevel === base.startLevel && targetLevel === base.targetLevel && targetDate === base.targetDate && weekly === base.weeklyMinutes;
-  const ready = Boolean(estimate) && !estimateError && !unrealistic && targetAllowed && !unchanged && targetDate >= minDate;
+  const sameGoal = (certificate ? sameCertificate(certificate, base.targetCertificate) : !base.targetCertificate)
+    && (sentExamDate ?? null) === (base.targetCertificate ? base.examDate ?? null : null);
+  const unchanged = startLevel === base.startLevel && targetLevel === base.targetLevel && targetDate === base.targetDate && weekly === base.weeklyMinutes && sameGoal;
+  const ready = Boolean(estimate) && !estimateError && !unrealistic && targetAllowed && !unchanged && targetDate >= minDate && !beyondSession && !sessionPast;
   const { languages } = useLanguages(token);
   const language = languageById(languages, languageId);
   const open = new Set(publishedLevels(language).map((level) => level.code));
   const targets = targetChoices(language, startLevel, [...(allowed ?? []), targetLevel]);
+  const choices = certificateChoices(language, startLevel);
+  const mockItems = certificate ? estimate?.mockItems : undefined;
+  const sessionFix = examDate ? (addDaysIso(examDate, -14) >= minDate ? addDaysIso(examDate, -14) : examDate) : null;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -386,6 +425,8 @@ export function ContractForm({ learnerId, learnerName, pathId, languageId, base,
         method: 'POST',
         body: {
           targetLevel, targetDate, weeklyMinutes: weekly,
+          // Termes complets, toujours envoyés : `targetCertificate: null`, le contrat proposé vise un niveau.
+          targetCertificate: certificate ? { name: certificate.name, issuer: certificate.issuer } : null, examDate: certificate ? sentExamDate : null,
           ...(startLevel !== base.startLevel ? { startLevel } : {}),
           ...(keepDays ? {} : { availability: days }),
           ...(note.trim() ? { note: note.trim() } : {}),
@@ -423,18 +464,45 @@ export function ContractForm({ learnerId, learnerName, pathId, languageId, base,
         </label>
       </div>
 
+      {(choices.length > 0 || certificate) && (
+        <div className="sct-field sct-certificate">
+          <CertificateSelect label="Objectif" choices={choices} current={base.targetCertificate ?? null} value={certificate}
+            onChange={(choice) => {
+              if (!choice) { setCertificate(null); setExamDate(''); return; }
+              setCertificate({ name: choice.certificate.name, issuer: choice.certificate.issuer, format: choice.certificate.format ?? null, levelCode: choice.levelCode });
+              setTargetLevel(choice.levelCode);
+            }} />
+          {certificate && <CertificateNotice certificate={certificate} />}
+          {certificate && (
+            <ExamDateField value={examDate} onChange={setExamDate} min={nextDay(todayIso())} label="Date de la session d’examen"
+              hint={`Si ${first} est déjà inscrit : la date cible doit la précéder.`}
+              error={sessionPast ? 'La date de session doit être à venir.'
+                : beyondSession && examDate ? `La date cible doit tomber avant la session du ${examDateText(examDate)}.` : undefined} />
+          )}
+          {beyondSession && sessionFix && (
+            <button type="button" className="btn btn-soft btn-sm" onClick={() => setTargetDate(sessionFix)}>
+              <CalendarRange size={15} aria-hidden="true" /> Fixer la date cible au {formatDay(sessionFix)}
+            </button>
+          )}
+        </div>
+      )}
+
       <fieldset className="sct-field">
-        <legend>Niveau visé</legend>
+        <legend>Niveau visé{certificate ? ' (fixé par le certificat)' : ''}</legend>
         <div className="sct-pills" role="radiogroup" aria-label="Niveau visé">
           {targets.map((code) => {
-            const disabled = Boolean(allowed && !allowed.includes(code));
+            const refused = Boolean(allowed && !allowed.includes(code));
+            // Niveau d'un autre certificat : grisé, nom du niveau gardé (le certificat choisi fixe le niveau visé).
+            const fixed = Boolean(certificate && certificate.levelCode !== code);
+            const disabled = refused || fixed;
             // Connu du catalogue et non publié : « Non publié » ; publié mais refusé depuis ce départ : « Indisponible ».
             const unpublished = Boolean(language) && !open.has(code);
             return (
               <button key={code} type="button" role="radio" aria-checked={targetLevel === code} className="sct-pill" disabled={disabled}
                 onClick={() => setTargetLevel(code)}
-                title={disabled ? unpublished ? 'Parcours non publié pour ce niveau' : 'Niveau indisponible depuis ce point de départ' : undefined}>
-                <strong>{code}</strong><small>{disabled ? unpublished ? 'Non publié' : 'Indisponible' : levelLabel(code).split(' · ')[1] ?? ''}</small>
+                title={refused ? unpublished ? 'Parcours non publié pour ce niveau' : 'Niveau indisponible depuis ce point de départ'
+                  : fixed ? 'Le certificat choisi fixe le niveau visé' : undefined}>
+                <strong>{code}</strong><small>{refused ? unpublished ? 'Non publié' : 'Indisponible' : levelLabel(code).split(' · ')[1] ?? ''}</small>
               </button>
             );
           })}
@@ -461,6 +529,10 @@ export function ContractForm({ learnerId, learnerName, pathId, languageId, base,
             <>
               <DifficultyGauge difficulty={estimate.difficulty} bands={estimate.bands}
                 caption={<>Environ <strong>{formatMinutes(estimate.requiredDailyMinutes.fiveDays)}</strong> par jour sur cinq jours, ou {formatMinutes(estimate.requiredDailyMinutes.sevenDays)} sur sept, pendant {plural(Math.round(estimate.weeks), 'semaine', 'semaines')}.</>} />
+              {mockItems && mockItems.length > 0 && certificate && (
+                <p className="sct-field-hint"><Award size={14} aria-hidden="true" /> {mockItems.length} examens blancs au format {familyLabel(mockItems[0].family)} {certificate.levelCode} ({formatMinutes(mockItems[0].minutes)} chacun) prévus dans le dernier niveau.</p>
+              )}
+              {certificate && estimate.examDateWarning && <p className="sct-field-hint is-warning">{estimate.examDateWarning}</p>}
               {unrealistic && <Callout tone="warning" title="Objectif irréaliste">Repoussez la date cible ou visez un niveau plus proche : ce contrat serait refusé.</Callout>}
               {!targetAllowed && <Callout tone="warning">{language && !open.has(targetLevel)
                 ? 'Ce niveau n’a pas encore de parcours publié.' : 'Ce niveau n’est pas proposé depuis ce point de départ.'}</Callout>}
@@ -594,6 +666,7 @@ export function ContractDecision({ pathId, learnerId, learnerName, languageId = 
 
   const proposing = mode === 'propose';
   const terms = contract?.terms ?? base;
+  const inForce = contract ? history.data?.find((item) => item.status === 'accepted' && item.number !== contract.number) ?? null : null;
   const footer = <div className="sct-foot">{proposing ? (
     <>
       {contract
@@ -618,7 +691,7 @@ export function ContractDecision({ pathId, learnerId, learnerName, languageId = 
     <Drawer wide onClose={onClose} footer={footer}
       title={proposing ? (contract ? 'Proposer un autre contrat' : 'Proposer un avenant') : `Contrat de ${learnerName}`}
       description={proposing ? learnerName : contract
-        ? `Contrat n° ${contract.number} · proposé ${proposerPhrases[contract.proposedBy]} le ${formatDay(contract.createdAt)}`
+        ? `Contrat n° ${contract.number} · ${contractOrigin(contract)} le ${formatDay(contract.createdAt)}`
         : undefined}>
       {proposing ? (
         <ContractForm learnerId={learnerId} learnerName={learnerName} pathId={pathId} languageId={languageId ?? path.data?.languageId ?? null}
@@ -640,9 +713,18 @@ export function ContractDecision({ pathId, learnerId, learnerName, languageId = 
             </div>
             <Link className="btn btn-ghost btn-sm" to={learnerUrl(learnerId, 'parcours')}>Fiche <ChevronRight size={15} aria-hidden="true" /></Link>
           </div>
-          {contract.status === 'pending_teacher' && (
+          {contract.status === 'pending_teacher' && (contract.proposedBy === 'system' ? (
+            <Callout tone="info" title="Contrat transmis à la reprise du suivi">
+              Vous avez accepté d’accompagner {first} : ce contrat reprend ses conditions en vigueur{terms.targetCertificate ? ', certificat visé compris' : ''}. Validez-le pour vous engager, ou proposez-en un autre.
+            </Callout>
+          ) : inForce ? (
+            // Avenant de l'élève : le contrat en vigueur reste appliqué jusqu'à la décision (même règle que côté élève).
+            <Callout tone="info" title={`Avenant proposé par ${first}`}>
+              Le contrat n° {inForce.number} reste appliqué tant que vous n’avez pas répondu. Validez cet avenant pour l’engager, ou proposez-en un autre.
+            </Callout>
+          ) : (
             <Callout tone="info" title={`${first} a déjà commencé`}>Ces conditions s’appliquent en attendant votre décision. Validez-les pour les engager, ou proposez-en d’autres.</Callout>
-          )}
+          ))}
 
           <section className="sct-section">
             <SectionTitle icon={<Target size={17} />}>Conditions proposées</SectionTitle>
@@ -696,9 +778,10 @@ function ContractRow({ item, onOpen }: { item: PendingContract; onOpen: () => vo
       <Avatar name={item.learnerName} size={42} />
       <div className="sct-row-main">
         <button type="button" className="sct-row-title" onClick={onOpen}>{item.learnerName}</button>
-        <small>Contrat n° {contract.number} · proposé {proposerPhrases[contract.proposedBy]} {relativeDay(contract.createdAt)}</small>
+        <small>Contrat n° {contract.number} · {contractOrigin(contract)} {relativeDay(contract.createdAt)}</small>
         <span className="sct-row-terms">
           <LevelRoute from={terms.startLevel} to={terms.targetLevel} />
+          {terms.targetCertificate && <span className="sct-term"><Award size={13} aria-hidden="true" />{terms.targetCertificate.name}</span>}
           <span className="sct-term"><CalendarClock size={13} aria-hidden="true" />{formatDay(terms.targetDate)}</span>
           <span className="sct-term"><Hourglass size={13} aria-hidden="true" />{formatMinutes(terms.weeklyMinutes)} / sem.</span>
           <span className={`badge badge-${difficultyTones[terms.difficulty.code]}`}>{terms.difficulty.label || difficultyLabels[terms.difficulty.code]}</span>

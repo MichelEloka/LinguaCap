@@ -11,14 +11,15 @@ import {
 } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import { channelLabels, type MessageChannel, type ThreadList } from '../../integration/exchanges';
-import type { LearnerLearningState, OnboardingStep } from '../../integration/v2';
+import type { LearnerLearningState, OnboardingStep, PathView } from '../../integration/v2';
 import type { MissionSummary } from '../../integration/v4';
 import { languageName } from '../../domain/languages';
 import { formatDue, sessionStatus, type Grade, type SessionSummary } from './LearnerSession';
 import { GoalPanel, type PlannedEnrollment } from './GoalPanel';
 import { StaffPathTab } from './staff-path';
 import { SessionDrawer } from '../sessions/SessionDrawer';
-import { CertificateEquivalences } from '../../components/CertificateEquivalences';
+import { CertificateEquivalences, CertificateGoalLine } from '../../components/CertificateEquivalences';
+import { LearnerFollowersLine } from '../follower/LearnerFollowersLine';
 import { useLevelCertificates } from '../../integration/languages';
 import type { TrackingAlert, TrackingSummary } from './StaffPilot';
 import {
@@ -405,7 +406,7 @@ function ResultsTab({ sheet, learnerId, token }: { sheet: Sheet; learnerId: stri
           {exams.map(({ key, level, kind, result }) => {
             const decision = decisions[result.decision] ?? { label: result.decision, tone: 'neutral' as const };
             return (
-              <Card key={key} title={`${kind === 'final' ? 'Examen blanc' : 'Bilan intermédiaire'}${level ? ` ${level}` : ''}`} icon={<ClipboardCheck size={18} />}
+              <Card key={key} title={`${kind === 'final' ? 'Examen de fin de niveau' : 'Bilan intermédiaire'}${level ? ` ${level}` : ''}`} icon={<ClipboardCheck size={18} />}
                 action={<span className="staff-tags">
                   <Badge tone={result.onTime ? 'green' : 'amber'}>{result.onTime ? 'Remis à temps' : 'Remis après l’échéance'}</Badge>
                   <Badge tone={decision.tone}>{decision.label}</Badge>
@@ -491,7 +492,8 @@ function MessagesTab({ sheet, learnerId, token, canMessage, autoFocus, onSent }:
     let active = true;
     requestApi<ThreadList>(`/messages/threads?learnerId=${encodeURIComponent(learnerId)}`, token).then((list) => {
       if (!active) return;
-      const available = list.threads.map((thread) => thread.channel);
+      // Les fils suiveur passent par LearnerFollowersLine (lecture seule) : jamais dans ce sélecteur.
+      const available = list.threads.filter((thread) => thread.channel !== 'follower').map((thread) => thread.channel);
       setChannels(available);
       if (available.length && !available.includes('team')) setChannel(available[0]);
     }, () => { if (active) setChannels(['team']); });
@@ -560,6 +562,13 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false }: { lea
     );
     return () => { active = false; };
   }, [id, token, reload]);
+  // EVO-021 : certificat visé et session, lus sur le parcours (la fiche du Suivi ne les porte pas).
+  const [goalPath, setGoalPath] = useState<PathView | null>(null);
+  useEffect(() => {
+    let active = true;
+    requestApi<PathView | null>(`/learning/path?learnerId=${id}`, token).then((view) => { if (active) setGoalPath(view); }, () => { if (active) setGoalPath(null); });
+    return () => { active = false; };
+  }, [id, token, reload]);
 
   const enrollment = sheet?.enrollment ?? null;
   const tracking = sheet?.tracking;
@@ -610,7 +619,11 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false }: { lea
                   {contractToDecide && <button type="button" className="badge badge-amber staff-badge-button" onClick={() => openTab('parcours')}>
                     <FileSignature size={12} aria-hidden="true" /> Contrat à valider</button>}
                 </span>
-                {sheetLevel && <CertificateEquivalences certificates={certificates} levelCode={sheetLevel} variant="inline" className="staff-profile-certificates" />}
+                {goalPath?.targetCertificate
+                  ? <CertificateGoalLine certificate={goalPath.targetCertificate} examDate={goalPath.examDate} className="staff-profile-certificates" />
+                  : sheetLevel && <CertificateEquivalences certificates={certificates} levelCode={sheetLevel} variant="inline" className="staff-profile-certificates" />}
+                {/* Suiveurs de l'élève (EVO-022, composant du lot F11) : référent et administration seulement. */}
+                <LearnerFollowersLine token={token} learnerId={learnerId} canInvite learnerName={sheet.profile.displayName} />
               </div>
               <div className="staff-profile-actions">
                 {canMessage && (

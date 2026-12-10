@@ -78,13 +78,28 @@ final class ReportRules {
             return ExchangeRules.LEARNER.equals(role);
         }
 
-        /** Traite au moins une partie de la file : administration ou permission Catalogue. */
+        /** Personnel (liste positive) : ni l'élève, ni le suiveur, ni un rôle inconnu. */
+        boolean staff() {
+            return ExchangeRules.STAFF_ROLES.contains(role);
+        }
+
+        /** Traite au moins une partie de la file : administration ou permission Catalogue (personnel seulement). */
         boolean handler() {
-            return admin() || catalogue && !learner();
+            return admin() || catalogue && staff();
         }
     }
 
     // --- Saisie ---------------------------------------------------------------------------------------------------
+
+    /**
+     * Ce qu'un compte peut signaler : un suiveur (EVO-022) ne signale qu'un message de ses fils ou un écran, jamais une
+     * activité ni une réponse à une question (403).
+     */
+    static void checkReporter(String role, String targetKind) {
+        if (ExchangeRules.FOLLOWER.equals(role) && !MESSAGE.equals(targetKind) && !SCREEN.equals(targetKind)) {
+            throw HttpError.forbidden("Un suiveur signale un message de ses échanges ou un écran.");
+        }
+    }
 
     static String category(String value) {
         if (value == null || !CATEGORIES.contains(value)) {

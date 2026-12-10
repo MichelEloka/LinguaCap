@@ -2,13 +2,13 @@
  * Accueil de l'espace exercices (/espace/exercices[/<niveau>]) : un seul niveau à la fois (onglets des niveaux ayant une
  * banque, par défaut le niveau en cours), « Recommandé pour vous » (trois cartes au plus, raison expliquée), les types
  * rangés par compétence (Comprendre, Connaître la langue, S'exprimer) avec leur progression, l'entrée distincte
- * « Préparer une certification » (mention générique, non-affiliation) et le renvoi vers la bibliothèque pour les
- * exercices des cours.
+ * « Préparer une certification » (mention générique, non-affiliation), précédée du bloc « Examens blancs » (EVO-018,
+ * sujets complets au format des certificats), et le renvoi vers la bibliothèque pour les exercices des cours.
  */
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
-  Award, ArrowRight, BookOpenText, Check, Compass, Dumbbell, Flag, Headphones, LibraryBig, Mic, PenLine, Sparkles, Target, Timer, UserRound,
-  type LucideIcon,
+  Award, ArrowRight, BookOpenText, Check, ClipboardCheck, Compass, Dumbbell, Flag, Headphones, LibraryBig, Mic, PenLine, Sparkles, Target, Timer,
+  UserRound, type LucideIcon,
 } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
 import { CertificateEquivalences } from '../../components/CertificateEquivalences';
@@ -19,32 +19,41 @@ import {
   practiceSkillHref, reasonLabels, resultPercent, type CertificationModel, type CertificationSection, type PracticeOverview, type PracticeReason,
   type PracticeRecommendationItem, type PracticeSkillView,
 } from '../../integration/practice';
+import { isMockKey } from '../../integration/blancs';
 import { LevelMark, levelName } from '../onboarding/onboarding-kit';
 import { EmptyScene, NightDecor } from '../pilot/learner-common';
 import {
   CertificationNotice, minutesText, orderedSkills, PracticeError, plural, recommendationHref, SkillTile, usePractice,
 } from './practice-common';
+import { MockExamsBlock } from './practice-blancs';
 import '../pilot/learner-dashboard.css';
 import '../library/library.css';
 
-const reasonIcons: Record<PracticeReason, LucideIcon> = { review: Flag, weak: Target, theme: Compass, teacher: UserRound, start: Sparkles };
+const reasonIcons: Record<PracticeReason, LucideIcon> = { review: Flag, weak: Target, theme: Compass, teacher: UserRound, start: Sparkles, certificate: Award };
 export const sectionIcons: Record<CertificationSection, LucideIcon> = { lesen: BookOpenText, hoeren: Headphones, schreiben: PenLine, sprechen: Mic };
 
-/** Carte d'une recommandation : raison, type, titre, explication donnée à l'élève. */
+/**
+ * Carte d'une recommandation : raison, type, titre, explication donnée à l'élève. Un sujet d'examen blanc proposé par
+ * l'équipe pédagogique (`activityId` « b1-m3 ») mène à la présentation du sujet ; son texte donne le nom exact du format.
+ */
 export function RecommendationCard({ overview, item }: { overview: PracticeOverview; item: PracticeRecommendationItem }) {
-  const Icon = reasonIcons[item.reason];
+  const mock = isMockKey(item.activityId);
+  const Icon = mock ? ClipboardCheck : reasonIcons[item.reason];
   const skill = isPracticeSkill(item.skill) ? item.skill : 'lecture';
   const series = overview.skills.flatMap((view) => view.series).find((entry) => entry.activityId === item.activityId);
   return (
     <Link className={`xs-reco is-${item.reason}`} to={recommendationHref(overview, item)}>
-      <span className="xs-reco-reason"><Icon size={13} aria-hidden="true" />{reasonLabels[item.reason]}</span>
+      <span className="xs-reco-reason"><Icon size={13} aria-hidden="true" />{mock ? 'Examen blanc proposé' : reasonLabels[item.reason]}</span>
       <span className="xs-reco-main">
-        {item.skill === 'certification' ? <span className="xs-tile xs-tone-lecture" aria-hidden="true"><Award size={19} /></span> : <SkillTile skill={skill} />}
+        {mock ? <span className="xs-tile mk-tile" aria-hidden="true"><ClipboardCheck size={19} /></span>
+          : item.skill === 'certification' || item.reason === 'certificate'
+            ? <span className="xs-tile xs-tone-lecture" aria-hidden="true"><Award size={19} /></span> : <SkillTile skill={skill} />}
         <span><strong>{item.title}</strong><small>{item.text}</small></span>
       </span>
       <span className="xs-reco-foot">
         {series && <span>{series.estimatedMinutes} min{series.kind === 'mission' ? ' · production' : ` · ${plural(series.questionCount, 'question')}`}</span>}
-        <span className="xs-reco-go">{item.reason === 'review' ? 'Refaire' : 'Commencer'}<ArrowRight size={15} aria-hidden="true" /></span>
+        {mock && <span>Chronométré · corrigé à la fin</span>}
+        <span className="xs-reco-go">{item.reason === 'review' ? 'Refaire' : item.reason === 'certificate' ? 'Choisir un sujet' : mock ? 'Voir le sujet' : 'Commencer'}<ArrowRight size={15} aria-hidden="true" /></span>
       </span>
     </Link>
   );
@@ -215,6 +224,9 @@ export function PracticeHome({ token }: { token: string }) {
           </div>
         </section>
       )}
+
+      {/* Une seule mention de non-affiliation par écran : celle de l'entrée certification quand elle est affichée. */}
+      <MockExamsBlock token={token} level={level} certificates={certificates} affiliation={models.length === 0} />
 
       {models.length > 0 && (
         <section className="xs-cert" aria-labelledby="xs-cert-title">

@@ -47,7 +47,11 @@ class AttentionClient {
         return call(assessmentUrl, "/v1/internal/assessments/attention", callerId, requestId, false);
     }
 
-    /** Administration : demandes d'inscription à examiner et suppressions en attente (EVO-016, EVO-049). */
+    /**
+     * Identités : pour l'administration, demandes d'inscription à examiner et suppressions en attente (EVO-016,
+     * EVO-049) ; pour le professeur, demandes de suivi reçues de l'annuaire ({@code teacherRequests},
+     * {@code teacherRequestsOverdue}, EVO-023 ; absentes avant le déploiement d'Identités).
+     */
     CompletableFuture<JsonNode> accounts(UUID callerId, String requestId) {
         return call(identityUrl, "/v1/internal/identity/attention", callerId, requestId, true);
     }

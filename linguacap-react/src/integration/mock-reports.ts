@@ -48,8 +48,13 @@ interface ReportRecord {
 }
 interface ReportData { reports: ReportRecord[]; hidden: Record<string, { at: string; by: string }>; next: number }
 
-/** Parties de mock-exchanges lues ici (mêmes formes que ses enregistrements). */
-interface ExchangeMessage { id: string; learnerId: string; channel: 'teacher' | 'reviewer' | 'team'; authorId: string; text: string }
+/**
+ * Parties de mock-exchanges lues ici (mêmes formes que ses enregistrements). Canal `follower` (vague 4, mock-followers.ts) :
+ * messages rangés dans le même magasin, avec le suiveur du fil (`followerId`).
+ */
+interface ExchangeMessage {
+  id: string; learnerId: string; channel: 'teacher' | 'reviewer' | 'team' | 'follower'; followerId?: string | null; authorId: string; text: string;
+}
 interface ExchangeQuestion {
   id: string; learnerId: string; languageId: string; levelCode: string; trackVersionId: string; activityId: string; activityTitle: string;
   messages: { id: string; authorId: string; text: string }[];
@@ -281,7 +286,9 @@ async function messageTarget(actor: UserRec, messageId: unknown, request: Contex
   const found = own ?? (legacy ? { ...legacy, channel: 'teacher' as const } : null);
   if (!found) throw notFound('Ce message est introuvable.');
   try {
-    await request(`/messages/threads/${found.learnerId}/${found.channel}?limit=1`);
+    // Fil élève–suiveur : `followerId` obligatoire (comme le service), sans quoi la lecture répond 400.
+    const followerId = (found as { followerId?: string | null }).followerId;
+    await request(`/messages/threads/${found.learnerId}/${found.channel}?${followerId ? `followerId=${followerId}&` : ''}limit=1`);
   } catch {
     throw forbidden('Ce message appartient à un fil que vous ne lisez pas.');
   }

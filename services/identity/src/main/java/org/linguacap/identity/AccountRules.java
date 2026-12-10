@@ -75,13 +75,38 @@ final class AccountRules {
         return normalized;
     }
 
-    /** Rôles qu'un compte peut inviter : l'administration invite tout le monde sauf un admin, un professeur ses élèves. */
+    /**
+     * Rôles qu'un compte peut inviter : l'administration invite tout le monde sauf un admin, un professeur ses élèves,
+     * et chacun des trois peut inviter un suiveur (EVO-022) ; l'élève n'invite que ses suiveurs. Un suiveur ou un
+     * membre de l'équipe n'invite personne. Les suiveurs s'invitent par les routes de suivi, jamais par /invitations.
+     */
     static Set<String> invitableRoles(String callerRole) {
         return switch (callerRole) {
-            case "admin" -> Set.of("teacher", "learner", "staff");
-            case "teacher" -> Set.of("learner");
+            case "admin" -> Set.of("teacher", "learner", "staff", "follower");
+            case "teacher" -> Set.of("learner", "follower");
+            case "learner" -> Set.of("follower");
             default -> Set.of();
         };
+    }
+
+    /** Rôles invitables par la route générale des invitations (sans le suiveur, qui suit toujours un élève). */
+    static Set<String> directlyInvitableRoles(String callerRole) {
+        if (!"admin".equals(callerRole) && !"teacher".equals(callerRole)) return Set.of();
+        Set<String> roles = new TreeSet<>(invitableRoles(callerRole));
+        roles.remove("follower");
+        return Set.copyOf(roles);
+    }
+
+    /**
+     * Case « moins de 15 ans » d'une invitation : réservée aux invitations d'élèves (400 sinon) ; le professeur
+     * référent ou l'administration la posent.
+     */
+    static boolean checkInvitationUnder15(String role, Boolean under15) {
+        if (under15 == null || !under15) return false;
+        if (!"learner".equals(role)) {
+            throw HttpError.badRequest("La case « moins de 15 ans » concerne uniquement les invitations d’élèves.");
+        }
+        return true;
     }
 
     static String invitationStatus(OffsetDateTime acceptedAt, OffsetDateTime cancelledAt,
@@ -161,6 +186,10 @@ final class AccountRules {
         if (target.is("learner")) {
             throw HttpError.conflict("Le rôle d’un élève ne peut pas être modifié : son parcours lui appartient.");
         }
+        if (target.is("follower")) {
+            throw HttpError.conflict("Le rôle d’un suiveur ne peut pas être modifié : un suiveur ne fait jamais partie "
+                    + "de l’équipe.");
+        }
         if (callerId.equals(target.id())) {
             throw HttpError.conflict("Vous ne pouvez pas modifier votre propre rôle.");
         }
@@ -187,7 +216,27 @@ final class AccountRules {
         if (target.is("learner") && !permissions.isEmpty()) {
             throw HttpError.conflict("Un élève ne reçoit pas de permission.");
         }
+        if (target.is("follower") && !permissions.isEmpty()) {
+            throw HttpError.conflict("Un suiveur ne reçoit pas de permission.");
+        }
         return Set.copyOf(permissions);
+    }
+
+    /**
+     * Fiche d'un élève ({@code GET /learners/{id}}) : 404 pour un compte qui n'est pas un élève consultable (inscription
+     * en attente, compte supprimé), 403 sauf pour l'administration, le professeur référent et l'élève lui-même. Le
+     * suiveur n'est jamais du personnel (vague 4) : même lié à l'élève, il ne voit que sa synthèse (Suivi).
+     */
+    static void checkLearnerView(Account caller, Account learner) {
+        if (learner == null || !learner.is("learner") || learner.pending() || learner.erased()) {
+            throw HttpError.notFound("Élève introuvable.");
+        }
+        if (caller.is("admin")
+                || (caller.is("teacher") && caller.id().equals(learner.teacherId()))
+                || caller.id().equals(learner.id())) {
+            return;
+        }
+        throw HttpError.forbidden("Tu ne peux pas consulter cet élève.");
     }
 
     static void checkTeacherAssignment(Account learner, Account teacher) {

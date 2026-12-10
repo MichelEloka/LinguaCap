@@ -223,7 +223,11 @@ class ExamBankDatabaseTest {
         assertEquals("Goethe-Zertifikat A1: Start Deutsch 1", level(languages, "A1").certificates().get(0).name());
         List<Certificate> b2 = level(languages, "B2").certificates();
         assertEquals(4, b2.size());
-        assertEquals(new Certificate("TestDaF", "TestDaF-Institut", "range", b2.get(3).note()), b2.get(3));
+        assertEquals(new Certificate("TestDaF", "TestDaF-Institut", "range", b2.get(3).note(), "testdaf"), b2.get(3));
+        for (String code : List.of("A1", "A2", "B1", "B2")) {
+            assertEquals(List.of("goethe", "telc", "osd"), level(languages, code).certificates().stream().limit(3)
+                    .map(Certificate::format).toList(), "famille d’examens blancs posée par 20261211000400 (" + code + ")");
+        }
         assertTrue(languages.stream().flatMap(language -> language.levels().stream())
                 .filter(level -> level.certificates().stream().anyMatch(certificate -> "TestDaF".equals(certificate.name())))
                 .map(LanguageLevel::code).toList().equals(List.of("B2")), "TestDaF sur B2 seulement");

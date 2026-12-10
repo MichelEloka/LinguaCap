@@ -189,7 +189,7 @@ export function LearnerOnboarding({ token, name, state, reload }: {
     // Le niveau s'inscrit au carnet une fois révélé (étape « Votre niveau »), pas pendant le test.
     level: placementDone && step !== 'placement' ? attempt?.result?.placedLevel ?? state.placement?.placedLevel ?? null : null,
     levelLabel: placementDone && step !== 'placement' ? attempt?.result?.label ?? null : null,
-    target: path ? { level: path.targetLevel, date: path.targetDate } : null,
+    target: path ? { level: path.targetLevel, date: path.targetDate, certificate: path.targetCertificate?.name ?? null } : null,
     weeklyMinutes: path ? path.difficulty.requiredWeeklyMinutes : null,
     days: (step === 'days' ? draftDays : null) ?? proposal?.availability ?? path?.availability ?? [],
   };

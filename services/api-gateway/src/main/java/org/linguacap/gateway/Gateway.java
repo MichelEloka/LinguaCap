@@ -40,8 +40,10 @@ public class Gateway {
             "learning/course-recommendations");
     /** Lexique d'un module de la bibliothèque (V4) : lu aussi avec ?learnerId= par le référent ou l'administration. */
     private static final String LEXICON = "learning/library/" + UUID_PATH + "/modules/" + SLUG + "/lexicon";
-    /** Fil de messages d'un élève et d'un canal (P2, EVO-012). */
-    private static final String THREAD = "messages/threads/" + UUID_PATH + "/(teacher|reviewer|team)";
+    /** Fil de messages d'un élève et d'un canal (P2, EVO-012) ; canal follower : un fil par couple élève–suiveur (vague 4). */
+    private static final String THREAD = "messages/threads/" + UUID_PATH + "/(teacher|reviewer|team|follower)";
+    /** Fil du canal follower (EVO-022) : seul fil qui accepte le filtre followerId, en lecture comme en écriture. */
+    private static final String FOLLOWER_THREAD = "messages/threads/" + UUID_PATH + "/follower";
     /** Réservation d'une photo de profil (Médias) ; jamais une ressource `media/{slug}` du catalogue des médias. */
     private static final String PROFILE_PHOTO = "media/profile-photo";
     /** Retrait d'une photo par l'administration. */
@@ -54,6 +56,11 @@ public class Gateway {
     private static final String RESOURCE = "learning/resources/" + UUID_PATH;
     /** Épreuve d'un examen de passage (EVO-017) : début, remise, réouverture sur incident. */
     private static final String EXAM_SECTION = "assessments/exams/" + UUID_PATH + "/sections/(lesen|hoeren|schreiben|sprechen)";
+    /** Tentative d'examen blanc (EVO-018, vague 4) ; ses épreuves n'ont pas de réouverture. */
+    private static final String MOCK_EXAM = "assessments/mock-exams/" + UUID_PATH;
+    private static final String MOCK_SECTION = MOCK_EXAM + "/sections/(lesen|hoeren|schreiben|sprechen)";
+    /** Demande de suivi adressée à un professeur de l'annuaire (EVO-023). */
+    private static final String TEACHER_REQUEST = "teacher-requests/" + UUID_PATH;
     /**
      * Routes permises à un compte dont l'accès est restreint (`access.state` autre que `open` : inscription en attente,
      * suppression programmée) ; toute autre route répond 403 ACCOUNT_RESTRICTED sans être relayée. Liste fermée, appelée à
@@ -70,6 +77,10 @@ public class Gateway {
     private static final String PAGE_LIMIT = "[1-9]|[1-4][0-9]|50";
     /** Pagination des fils de messages et des avis. */
     private static final Map<String, String> PAGE_FILTERS = Map.of("before", INSTANT, "limit", PAGE_LIMIT);
+    /** Fil du canal follower (vague 4) : pagination et suiveur du fil (exigé par Suivi pour ce canal). */
+    private static final Map<String, String> FOLLOWER_PAGE_FILTERS = Map.of("before", INSTANT, "limit", PAGE_LIMIT, "followerId", UUID_PATH);
+    /** Écriture et accusé de lecture dans un fil du canal follower : seul paramètre relayé avec une écriture. */
+    private static final Map<String, String> FOLLOWER_WRITE_FILTERS = Map.of("followerId", UUID_PATH);
     /** Filtres acceptés par le tableau de bord des indicateurs, chacun avec sa forme stricte. */
     private static final Map<String, String> KPI_FILTERS = Map.of("from", "\\d{4}-\\d{2}-\\d{2}", "to", "\\d{4}-\\d{2}-\\d{2}",
             "startLevel", "A0|[ABC][12]", "level", "[ABC][12]", "template", "standard|intensive|custom",
@@ -81,6 +92,7 @@ public class Gateway {
      * module : séance), genre des versions publiées (cours par défaut, banques de l'espace exercices ; jamais `exam`).
      * Vague 3 : ressources d'un professeur (administration), signalements (portée, état, catégorie), demandes d'inscription
      * et suppressions par état, comptes de l’administration par statut (inscriptions en attente et comptes effacés compris).
+     * Vague 4 : examens blancs d'un niveau (élève, ou élève consulté), annuaire (langue, niveau), demandes de suivi par état.
      */
     private static final Map<String, Map<String, String>> FILTERS = Map.ofEntries(Map.entry("tracking/kpis", KPI_FILTERS),
             Map.entry("tracks", Map.of("kind", "course|practice|certification")),
@@ -96,7 +108,10 @@ public class Gateway {
                     "category", "bug|content|media|inappropriate|other")),
             Map.entry("admin/signups", Map.of("status", "email_pending|awaiting_approval|approved|rejected|expired|withdrawn")),
             Map.entry("admin/deletions", Map.of("status", "scheduled|cancelled|waiting|processing|failed|done")),
-            Map.entry("admin/users", Map.of("status", "active|disabled|pending|erased")));
+            Map.entry("admin/users", Map.of("status", "active|disabled|pending|erased")),
+            Map.entry("assessments/mock-exams", Map.of("level", "[ABC][12]", "learnerId", UUID_PATH)),
+            Map.entry("teachers", Map.of("languageId", "[a-z]{2}", "level", "[ABC][12]")),
+            Map.entry("teacher-requests", Map.of("status", "pending|accepted|declined|cancelled|expired|withdrawn")));
     private static final UUID HEALTH_ACTOR = new UUID(0, 0);
     /** Acteur anonyme des lectures publiques (aucune session) : le service appelé ne lit jamais d'identité. */
     private static final UUID PUBLIC_ACTOR = new UUID(0, 0);
@@ -208,7 +223,9 @@ public class Gateway {
         }
         String learnerQuery = "";
         var params = uri.getQueryParameters();
-        Map<String, String> named = method.equals("GET") ? filtersOf(path) : null;
+        // Vague 4 : l'écriture et l'accusé de lecture d'un fil du canal follower relaient aussi followerId.
+        Map<String, String> named = method.equals("GET") ? filtersOf(path)
+                : method.equals("POST") && path.matches(FOLLOWER_THREAD + "(/read)?") ? FOLLOWER_WRITE_FILTERS : null;
         if (!params.isEmpty() && named != null) {
             Map<String, String> allowed = named;
             StringBuilder filters = new StringBuilder();
@@ -267,9 +284,13 @@ public class Gateway {
         };
     }
 
-    /** Filtres nommés d'une lecture : route exacte, ou fil de messages (pagination) ; null si la route n'en a pas. */
+    /**
+     * Filtres nommés d'une lecture : route exacte, ou fil de messages (pagination ; suiveur du fil pour le seul canal
+     * follower) ; null si la route n'en a pas.
+     */
     private static Map<String, String> filtersOf(String path) {
         if (FILTERS.containsKey(path)) return FILTERS.get(path);
+        if (path.matches(FOLLOWER_THREAD)) return FOLLOWER_PAGE_FILTERS;
         return path.matches(THREAD) ? PAGE_FILTERS : null;
     }
 
@@ -327,6 +348,13 @@ public class Gateway {
             if (path.matches("learning/paths/" + UUID_PATH + "/adjustments") || path.equals("learning/resources")
                     || path.matches(RESOURCE) || path.equals("learning/course-recommendations")) return learning;
             if (path.equals("reports") || path.matches("reports/" + UUID_PATH)) return tracking;
+            // Vague 4 : examens blancs et réglage d'auto-évaluation (EVO-018), suiveurs (EVO-022), annuaire et demandes (EVO-023).
+            if (path.equals("assessments/mock-exams") || path.matches(MOCK_EXAM)
+                    || path.matches("assessments/grading-settings/" + UUID_PATH)) return assessment;
+            if (path.equals("me/followers") || path.equals("me/followed") || path.matches("learners/" + UUID_PATH + "/followers")
+                    || path.equals("teachers") || path.equals("me/directory-card") || path.equals("teacher-requests")
+                    || path.matches(TEACHER_REQUEST) || path.matches("admin/teachers/" + UUID_PATH + "/directory")) return identity;
+            if (path.matches("tracking/followed/" + UUID_PATH)) return tracking;
         }
         if (method.equals("POST")) {
             if (path.equals("invitations") || path.matches("invitations/" + UUID_PATH + "/(resend|cancel)")) return identity;
@@ -393,6 +421,18 @@ public class Gateway {
             }
             // EVO-017 : épreuves d'un examen de passage.
             if (path.matches(EXAM_SECTION + "/(start|submit|reopen)")) return assessment;
+            // Vague 4 : examens blancs (EVO-018).
+            if (path.equals("assessments/mock-exams") || path.matches(MOCK_SECTION + "/(start|submit)")
+                    || path.matches(MOCK_EXAM + "/(recordings|abandon|grading|self-assessment)")
+                    || path.matches(MOCK_EXAM + "/recordings/" + UUID_PATH + "/finalize")) return assessment;
+            // EVO-022 : suiveurs invités, acceptés, refusés ou retirés ; EVO-023 : demandes de suivi et leurs décisions.
+            if (path.equals("me/followers") || path.matches("me/followers/" + UUID_PATH + "/(revoke|accept|decline)")
+                    || path.matches("me/followed/" + UUID_PATH + "/(accept|leave)")
+                    || path.matches("learners/" + UUID_PATH + "/followers")
+                    || path.matches("learners/" + UUID_PATH + "/followers/" + UUID_PATH + "/revoke")
+                    || path.equals("teacher-requests") || path.matches(TEACHER_REQUEST + "/(accept|decline|cancel|withdraw)")) {
+                return identity;
+            }
         }
         if (method.equals("PUT")) {
             if (path.equals("learning/goal")) return learning;
@@ -415,6 +455,11 @@ public class Gateway {
             if (path.equals("learning/cards/settings")) return learning;
             // Vague 3 : ressource du professeur modifiée (EVO-014).
             if (path.matches(RESOURCE)) return learning;
+            // Vague 4 : réponses d'un examen blanc et réglage d'auto-évaluation ; élève de moins de 15 ans ; annuaire.
+            if (path.matches(MOCK_EXAM + "/answers") || path.matches("assessments/grading-settings/" + UUID_PATH)) return assessment;
+            if (path.matches("learners/" + UUID_PATH + "/under-15") || path.matches("admin/teachers/" + UUID_PATH + "/directory")) {
+                return identity;
+            }
         }
         if ((method.equals("PATCH") || method.equals("DELETE")) && path.matches("learning/words/" + UUID_PATH)) return learning;
         // P2 : retrait d'une photo de profil par l'administration (modération).
@@ -435,10 +480,13 @@ public class Gateway {
         // Vague 3 : ressource du professeur et cours proposés (adresses signées de leurs fichiers, demandées à Médias avec le
         // jeton du lecteur) ; les épreuves d'un examen de passage suivent le préfixe des examens. Jamais pour les
         // signalements, l'inscription, la suppression ni l'export.
+        // Vague 4 : examens blancs (adresses signées des supports, dépôt de l'oral) ; jamais pour le réglage d'auto-évaluation,
+        // les suiveurs, la synthèse du suiveur, l'annuaire ni les demandes de suivi.
         String token = target.equals(media) || method.equals("GET") && path.matches("/v1/learning/sessions/" + UUID_PATH)
                 || method.equals("GET") && path.matches("/v1/" + RESOURCE)
                 || method.equals("GET") && path.matches("/v1/learning/course-recommendations([?]learnerId=" + UUID_PATH + ")?")
                 || path.startsWith("/v1/assessments/exams") || path.startsWith("/v1/assessments/placements")
+                || path.startsWith("/v1/assessments/mock-exams")
                 || path.startsWith("/v1/assessments/practice")
                 || path.startsWith("/v1/assessments/missions") || path.startsWith("/v1/assessments/speech")
                 || method.equals("GET") && path.matches("/v1/learning/library/" + UUID_PATH + "/activities/" + SLUG)
@@ -452,7 +500,7 @@ public class Gateway {
         String key = path.equals("/v1/assessments/quiz") || path.equals("/v1/assessments/diagnostics")
                 || path.equals("/v1/assessments/exercises")
                 || path.matches("/v1/assessments/(exams|placements|practice|missions)/" + UUID_PATH + "/submit")
-                || path.matches("/v1/" + EXAM_SECTION + "/submit")
+                || path.matches("/v1/" + EXAM_SECTION + "/submit") || path.matches("/v1/" + MOCK_SECTION + "/submit")
                 ? headers.getHeaderString("Idempotency-Key") : null;
         if (key != null && !key.matches("[A-Za-z0-9._-]{1,128}")) {
             throw HttpError.badRequest("Clé de remise invalide.");

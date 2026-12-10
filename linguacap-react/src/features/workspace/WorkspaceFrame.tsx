@@ -22,7 +22,7 @@ const COLLAPSED_KEY = 'linguacap.sidebar.collapsed';
 const otherScreens: [RegExp, string][] = [
   [/\/seance\//, 'Séance'], [/\/evaluation\//, 'Évaluation'], [/\/diagnostic/, 'Diagnostic'], [/\/cine\//, 'Ciné-club'],
   [/^\/espace\/profil/, 'Mon profil'], [/^\/espace\/notifications/, 'Notifications'], [/^\/espace\/questions/, 'Mes questions'],
-  [/^\/espace\/signalements/, 'Mes signalements'],
+  [/^\/espace\/signalements/, 'Mes signalements'], [/^\/espace\/suivi\//, 'Suivi'],
 ];
 
 /**

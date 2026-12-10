@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, UserPlus, Users } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, HeartHandshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, UserPlus, UserRound, Users } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import { Badge, PageHeading } from '../../components/ui';
 import { apiBase, authLinkParams, isApiMode } from '../../app/config';
@@ -10,6 +10,7 @@ import { accessRestrictedEvent, checkHealth, fetchProfile, roleNames, sessionExp
 import type { Profile } from '../../integration/api';
 import { forgetPostponedTerms, screenPattern, signupOpen } from '../../integration/account';
 import { staffWorkspaceLinks } from '../pilot/staff-navigation';
+import { withDirectoryLink } from '../directory/directory-navigation';
 import { WorkspaceFrame } from '../workspace/WorkspaceFrame';
 import { NotificationBell } from '../exchanges/NotificationBell';
 import { AccessGate } from '../account/AccessGate';
@@ -32,6 +33,13 @@ const learnerLinks = [
   { path: '/espace/mots', label: 'Mon carnet de mots', icon: NotebookPen },
 ];
 
+// Suiveur (EVO-022) : trois entrées seulement, donc toutes dans la barre du bas, sans « Plus » ; jamais un écran du personnel.
+const followerLinks = [
+  { path: '/espace', label: 'Suivi', icon: HeartHandshake, end: true },
+  { path: '/espace/messages', label: 'Messages', icon: MessageSquare },
+  { path: '/espace/profil', label: 'Mon profil', icon: UserRound },
+];
+
 /** Erreur renvoyée par Supabase dans un lien d'invitation ou de récupération (lien expiré, déjà utilisé…). */
 function linkError(): string {
   const code = authLinkParams.get('error_code') ?? authLinkParams.get('error');
@@ -41,6 +49,7 @@ function linkError(): string {
 
 const LearnerPilot = lazy(() => import('../pilot/LearnerPilot').then((module) => ({ default: module.LearnerPilot })));
 const StaffPilot = lazy(() => import('../pilot/StaffPilot').then((module) => ({ default: module.StaffPilot })));
+const FollowerPilot = lazy(() => import('../follower/FollowerPilot').then((module) => ({ default: module.FollowerPilot })));
 // Signalement d'un écran (EVO-048, lot F7) : « Signaler un problème » du menu du compte.
 const ReportDialog = lazy(() => import('../reports/ReportDialog').then((module) => ({ default: module.ReportDialog })));
 
@@ -393,8 +402,10 @@ export function ConnectedPage() {
   }
 
   if (profile && token) {
+    // Trois embranchements : élève, suiveur (jamais StaffPilot ni ses liens), personnel.
     const links = profile.role === 'learner'
-      ? learnerLinks
+      ? withDirectoryLink(learnerLinks, profile)
+      : profile.role === 'follower' ? followerLinks
       : staffWorkspaceLinks(profile).map((link) => ({ ...link, end: link.path === '/espace' }));
     // « Signalements » est une entrée de la navigation pour qui traite la file ; les autres retrouvent les leurs par le menu.
     const reportsInNavigation = links.some((link) => link.path === '/espace/signalements');
@@ -404,7 +415,7 @@ export function ConnectedPage() {
           onSignOut={signOut} signingOut={signOutBusy} photoUrl={profile.photoUrl} profileHref="/espace/profil"
           onReportProblem={() => setReporting(screenPattern(window.location.pathname))}
           reportsHref={reportsInNavigation ? undefined : '/espace/signalements'}
-          bell={<NotificationBell key={profile.id} token={token} learner={profile.role === 'learner'} />}>
+          bell={<NotificationBell key={profile.id} token={token} role={profile.role} />}>
           {signOutError && <p className="inline-message warning" role="alert">{signOutError}</p>}
           {/* Un professeur pas encore accueilli ne voit pas l'espace avant l'accueil : la toile nuit le recouvre pendant le chargement. */}
           <Suspense fallback={profile.role === 'teacher' && profile.teacherProfile && !profile.teacherProfile.onboardedAt
@@ -412,7 +423,9 @@ export function ConnectedPage() {
             : <p className="panel" role="status">Chargement de votre espace…</p>}>
             {profile.role === 'learner'
               ? <LearnerPilot key={profile.id} token={token} name={profile.displayName} profile={profile} onProfileChange={setProfile} />
-              : <StaffPilot key={profile.id} profile={profile} token={token} onProfileChange={setProfile} />}
+              : profile.role === 'follower'
+                ? <FollowerPilot key={profile.id} token={token} profile={profile} onProfileChange={setProfile} />
+                : <StaffPilot key={profile.id} profile={profile} token={token} onProfileChange={setProfile} />}
           </Suspense>
         </WorkspaceFrame>
         <TermsPrompt key={profile.id} profile={profile} token={token} onAccepted={() => setProfile({ ...profile, termsPending: false })} />

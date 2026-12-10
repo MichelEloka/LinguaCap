@@ -3,7 +3,7 @@
  * « L » du logo, chemin du parcours (le L glisse jusqu'à la position de l'élève) et illustrations des états vides.
  */
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, Check, ChevronRight, Target, Flag, GraduationCap, Lock, Play, BookOpen, ClipboardCheck, PencilLine, RotateCcw } from 'lucide-react';
+import { AlertTriangle, Award, Check, ChevronRight, Target, Flag, GraduationCap, Lock, Play, BookOpen, ClipboardCheck, PencilLine, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../../components/ui';
 import { requestApi } from '../../integration/api';
@@ -21,6 +21,8 @@ export const activityIcons: Record<string, ReactNode> = {
   review: <RotateCcw size={15} aria-hidden="true" />,
   assessment: <ClipboardCheck size={15} aria-hidden="true" />,
   mission: <Target size={15} aria-hidden="true" />,
+  // EVO-021 : examen blanc au format du certificat visé, dans le dernier niveau.
+  mock: <Award size={15} aria-hidden="true" />,
 };
 
 export function doneActivities(session: SessionSummary) {

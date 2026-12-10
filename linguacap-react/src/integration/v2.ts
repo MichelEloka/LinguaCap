@@ -115,7 +115,7 @@ export interface TeacherProfile {
 }
 /** GET /me, PUT /me/language, PUT /me/teacher-profile. */
 export interface CurrentProfileV2 {
-  id: string; displayName: string; role: 'learner' | 'teacher' | 'admin' | 'staff';
+  id: string; displayName: string; role: 'learner' | 'teacher' | 'admin' | 'staff' | 'follower';
   permissions: ('catalogue' | 'correction')[]; languageId: string | null; teacherId: string | null;
   teacherProfile: TeacherProfile | null;
 }
@@ -238,8 +238,33 @@ export interface DifficultyBand {
   code: DifficultyCode; label: string; maxWeeklyMinutes: number | null;
   minWeeks: number | null; earliestTargetDate: string | null;
 }
+// ---------------------------------------------------------------------------------------------------------------------
+// Objectif « obtenir un certificat » (EVO-021, contrat 1.16.0)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/**
+ * Certificat visé, tel que le serveur le range : **copie** de l'équivalence du catalogue au moment du choix (les équivalences
+ * n'ont pas d'identifiant stable). `format` : famille d'examens blancs reliée (`goethe`, `telc`, `osd`, `testdaf`), null si
+ * aucune ; `levelCode` : niveau du catalogue où l'équivalence est rangée, qui devient le niveau visé.
+ */
+export interface TargetCertificate {
+  name: string; issuer: string; format: string | null; levelCode: LevelCode;
+  /** Entrée que le catalogue ne propose plus : l'objectif reste affiché avec « (n’est plus proposé) ». */
+  retired?: boolean;
+}
+/** Choix envoyé : intitulé exact et organisme. Le serveur complète `format` et `levelCode` et impose le niveau visé. */
+export interface TargetCertificateRequest { name: string; issuer: string }
+/**
+ * Champs du certificat dans les demandes d'objectif (estimation, création, objectif du brouillon, contrat) : sans
+ * `targetCertificate` (ou null), l'objectif est un niveau ; `targetLevel` reste exigé (avec un certificat, son niveau, 400
+ * s'il diffère) ; `examDate` (AAAA-MM-JJ, facultatif) exige un certificat et la date visée doit la précéder (409 sinon).
+ */
+export interface CertificateGoalRequest { targetCertificate?: TargetCertificateRequest | null; examDate?: string | null }
+/** Examen blanc au format prévu par l'estimation dans le dernier niveau (deux au plus, durée écrite du sujet le plus long). */
+export interface MockPlanItem { family: string; minutes: number }
+
 /** Corps de POST /learning/paths/estimate. */
-export interface EstimateRequest {
+export interface EstimateRequest extends CertificateGoalRequest {
   learnerId?: string; pathId?: string; startLevel?: StartLevel; targetLevel: LevelCode;
   startDate?: string; targetDate: string;
 }
@@ -250,6 +275,13 @@ export interface Estimate {
   weeks: number; requiredMinutes: number; levels: EstimateLevel[];
   requiredWeeklyMinutes: number; requiredDailyMinutes: { fiveDays: number; sevenDays: number }; difficulty: Difficulty;
   bands: DifficultyBand[]; allowedTargets: LevelCode[]; minTargetDate: string; maxTargetDate: string; suggestedAvailability: Day[];
+  /**
+   * EVO-021 : examens blancs au format du certificat visé, planifiés dans le dernier niveau ; `[]` sans certificat ou sans
+   * sujet publié à ce format. Absent d'un service antérieur.
+   */
+  mockItems?: MockPlanItem[];
+  /** EVO-021 : moins de 14 jours entre la date visée et la session d'examen (message prêt à afficher) ; null sinon. */
+  examDateWarning?: string | null;
 }
 /** Durée conseillée d'un niveau publié pour un modèle de rythme (mois entiers, au moins 1). */
 export interface TemplateDuration { levelCode: LevelCode; months: number; plannedMinutes: number }
@@ -300,9 +332,11 @@ export interface LearnerLearningState {
   } | null;
 }
 /** Corps de POST /learning/paths. */
-export interface PathCreateRequest { placementAttemptId: string; targetLevel: LevelCode; startDate: string; targetDate: string; startLevel?: StartLevel }
+export interface PathCreateRequest extends CertificateGoalRequest {
+  placementAttemptId: string; targetLevel: LevelCode; startDate: string; targetDate: string; startLevel?: StartLevel;
+}
 /** Corps de PUT /learning/paths/{pathId}/objective (brouillon seulement). */
-export interface ObjectiveRequest { targetLevel: LevelCode; startDate: string; targetDate: string; startLevel?: StartLevel }
+export interface ObjectiveRequest extends CertificateGoalRequest { targetLevel: LevelCode; startDate: string; targetDate: string; startLevel?: StartLevel }
 /** Corps de PUT /learning/paths/{pathId}/availability (`targetDate` : brouillon seulement). */
 export interface AvailabilityRequest { days: Day[]; targetDate?: string }
 /** Corps de POST /learning/paths/{pathId}/proposal/validate. */
@@ -310,11 +344,16 @@ export interface ValidateProposalRequest { number: number }
 /** Corps de POST /learning/paths/{pathId}/resume. */
 export interface ResumeRequest { resumeDate: string }
 
-/** V4 : `mission` en plus (activité remise au professeur) ; EVO-014 : `resource` (ressource du professeur). */
-export type PlanItemKind = 'lesson' | 'exercise' | 'review' | 'assessment' | 'mission' | 'resource';
+/**
+ * V4 : `mission` en plus (activité remise au professeur) ; EVO-014 : `resource` (ressource du professeur) ; EVO-021 : `mock`
+ * (examen blanc au format du certificat visé, `blanc-certificat-1` et `-2` dans le dernier niveau).
+ */
+export type PlanItemKind = 'lesson' | 'exercise' | 'review' | 'assessment' | 'mission' | 'resource' | 'mock';
 export interface PlanItem {
   id: string; kind: PlanItemKind; title: string; minutes: number;
   moduleId: string | null; levelCode: LevelCode | null; sourceVersionId: string | null; sourceActivityId: string | null; additionId: string | null;
+  /** EVO-021 : famille du format d'un élément `mock` (`telc`…) ; absent ou null pour les autres genres. */
+  mockFamily?: string | null;
 }
 export interface PlannedSession {
   date: string; slot: number; dueAt: string; title: string; moduleId: string; minutes: number;
@@ -352,6 +391,8 @@ export type PathSessionStatus = 'planned' | 'in_progress' | 'completed' | 'late'
 export interface PathSessionActivity {
   id: string; position: number; kind: string; title: string; estimatedMinutes: number;
   status: 'todo' | 'started' | 'completed'; completedAt: string | null; added: boolean;
+  /** EVO-021 : famille du format d'un examen blanc (`kind: 'mock'`) ; absent pour les autres activités. */
+  mockFamily?: string | null;
 }
 /**
  * Séance du parcours. Niveau futur : `id: null`, `locked: true`, `status: 'locked'` (projection, sans lien).
@@ -374,6 +415,10 @@ export interface PathSession {
 export interface ContractTerms {
   startLevel: StartLevel; targetLevel: LevelCode; startDate: string; targetDate: string;
   weeklyMinutes: number; availability: Day[]; requiredMinutes: number; difficulty: Difficulty;
+  /** EVO-021 (décision Q7) : certificat visé, changé par avenant ; null pour un objectif de niveau, absent d'un service antérieur. */
+  targetCertificate?: TargetCertificate | null;
+  /** EVO-021 : date de la session d'examen (AAAA-MM-JJ), facultative ; null sinon. */
+  examDate?: string | null;
 }
 export type ContractStatus = 'pending_teacher' | 'pending_learner' | 'accepted' | 'rejected' | 'superseded' | 'withdrawn';
 export type ContractProposer = 'learner' | 'teacher' | 'admin' | 'system';
@@ -385,8 +430,11 @@ export interface Contract {
   createdAt: string; decidedAt: string | null; decidedBy: string | null; decisionNote: string | null;
   canAccept: boolean; canReject: boolean;
 }
-/** Corps de POST /learning/paths/{pathId}/contracts (proposition, contre-proposition ou avenant). */
-export interface ContractRequest {
+/**
+ * Corps de POST /learning/paths/{pathId}/contracts (proposition, contre-proposition ou avenant). Les termes sont complets :
+ * sans `targetCertificate`, le contrat proposé vise un niveau (EVO-021).
+ */
+export interface ContractRequest extends CertificateGoalRequest {
   targetLevel: LevelCode; targetDate: string; weeklyMinutes: number;
   availability?: Day[]; startLevel?: StartLevel; note?: string;
 }
@@ -404,6 +452,9 @@ export interface PathView {
   startDate: string; targetDate: string; initialTargetDate: string; weeklyMinutes: number; requiredMinutes: number;
   difficulty: Difficulty; placementAttemptId: string | null; paused: boolean; pausedAt: string | null; resumeDate: string | null;
   validatedRevision: number; steps: PathStep[]; availability: Day[];
+  /** EVO-021 : certificat visé (null pour un objectif de niveau, absent d'un service antérieur) et date de la session. */
+  targetCertificate?: TargetCertificate | null;
+  examDate?: string | null;
   proposal: { number: number; status: 'proposed' | 'validated'; overflowCount: number; validatable: boolean; createdAt: string } | null;
   /** Brouillon : [] (voir la proposition). */
   sessions: PathSession[];
@@ -413,7 +464,11 @@ export interface PathView {
 /** GET /learning/contracts/pending (professeur, administration). */
 export interface PendingContract {
   pathId: string; learnerId: string; learnerName: string; languageId: string; contract: Contract;
-  path: { startLevel: StartLevel; targetLevel: LevelCode; targetDate: string; status: PathStatus };
+  path: {
+    startLevel: StartLevel; targetLevel: LevelCode; targetDate: string; status: PathStatus;
+    /** EVO-021 : certificat et session en vigueur sur le parcours (ceux du contrat sont dans `contract.terms`). */
+    targetCertificate?: TargetCertificate | null; examDate?: string | null;
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -573,9 +628,13 @@ export const competenceLabels: Record<string, string> = {
   vocabulaire: 'Vocabulaire', grammaire: 'Grammaire',
 };
 
-export const examKindLabels: Record<ExamKind, string> = { midterm: 'Bilan intermédiaire', final: 'Examen blanc' };
+/**
+ * Évaluations du parcours. « Examen blanc » désigne désormais les examens libres de l'espace exercices (EVO-018) : le créneau
+ * de fin de niveau s'appelle « Examen de passage » quand la règle est `passage`, sinon « Examen de fin de niveau » (décision 11).
+ */
+export const examKindLabels: Record<ExamKind, string> = { midterm: 'Bilan intermédiaire', final: 'Examen de fin de niveau' };
 export const additionPlacementLabels: Record<AdditionPlacement, string> = {
-  next: 'Dès la prochaine séance', end_of_level: 'Avant l’examen blanc du niveau', before: 'Au début d’une séance choisie',
+  next: 'Dès la prochaine séance', end_of_level: 'Avant l’examen de fin de niveau', before: 'Au début d’une séance choisie',
 };
 export const additionStatusLabels: Record<Addition['status'], string> = {
   planned: 'Prévu', in_progress: 'En cours', completed: 'Terminé',

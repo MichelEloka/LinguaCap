@@ -34,6 +34,7 @@
 .pf-role.is-teacher { color: var(--violet); background: var(--violet-50); }
 .pf-role.is-staff { color: var(--das); background: var(--das-50); }
 .pf-role.is-admin { color: var(--die); background: var(--die-50); }
+.pf-role.is-follower { color: color-mix(in srgb, var(--success) 70%, var(--ink)); background: var(--success-50); }
 
 /* ---------- Onglet Profil ---------- */
 .pf-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); align-items: start; gap: 1.25rem; }
@@ -239,6 +240,9 @@
 }
 @media (max-width: 620px) {
   .pf-page { gap: 1rem; }
+  /* Quatre onglets pour l'élève (« Mes suiveurs ») : sans icône, ils tiennent sur 390 px. */
+  .pf-page > .kit-tabs .kit-tab { padding-inline: .55rem; }
+  .pf-page > .kit-tabs .kit-tab svg { display: none; }
   .pf-hero-band { height: 64px; }
   .pf-hero-main { gap: .8rem; margin-top: -36px; padding: 0 1rem .95rem; }
   .pf-hero-camera { width: 28px; height: 28px; right: 0; bottom: 2px; }

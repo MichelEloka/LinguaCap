@@ -799,4 +799,234 @@ class VersionDocumentTest {
         assertEquals(0, STRICT.valueToTree(new VersionDocument(null, "a1", "A1", "A1", 4, "draft", null, null, SETTINGS,
                 null, List.of(complete()), List.of())).path("variants").size(), "un cours n’a aucun sujet");
     }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Banque d'examens blancs (EVO-018, EVO-020)
+
+    private static final List<VersionDocument.ExamVariant> MOCKS = MockBanks.bank(1, 2);
+
+    private static VersionDocument.Checks mockChecks(List<VersionDocument.ExamVariant> variants) {
+        return VersionDocument.check(VersionDocument.MOCK, VersionDocument.EXAM_SETTINGS, null, List.of(), List.of(), variants);
+    }
+
+    private static VersionDocument.ExamVariant withFormat(VersionDocument.ExamVariant variant, VersionDocument.MockFormat format) {
+        return new VersionDocument.ExamVariant(variant.number(), variant.title(), variant.description(), variant.sections(),
+                variant.parts(), format);
+    }
+
+    private static VersionDocument.MockFormat format(String mention, List<String> order, VersionDocument.FormatScoring scoring,
+                                                     VersionDocument.FormatOral oral) {
+        VersionDocument.MockFormat base = MockBanks.format();
+        return new VersionDocument.MockFormat(base.family(), base.id(), base.label(), base.summary(), base.prepares(), order,
+                base.skills(), scoring, oral, mention);
+    }
+
+    @Test
+    void uneBanqueDExamensBlancsAuFormatSePublieSansModuleNiActivite() {
+        assertDoesNotThrow(() -> VersionDocument.checkStructure(VersionDocument.MOCK, null, null, List.of(), List.of(), MOCKS));
+        VersionDocument.Checks checks = mockChecks(MOCKS);
+        assertTrue(checks.publishable(), issues(checks));
+        assertTrue(mockChecks(MockBanks.bank(1)).publishable(), "un sujet suffit");
+        assertFalse(mockChecks(List.of()).publishable(), "au moins un sujet");
+        assertEquals(400, assertThrows(WebApplicationException.class, () -> VersionDocument.checkStructure(VersionDocument.MOCK,
+                null, null, List.of(complete()), List.of(), MOCKS)).getResponse().getStatus(), "ni module ni activité");
+        assertEquals("mock", VersionDocument.kind("mock"));
+    }
+
+    @Test
+    void unSujetDePassageNePorteNiFormatNiCompetenceNiBanqueDeMots() {
+        int format = assertThrows(WebApplicationException.class, () -> VersionDocument.checkStructure(VersionDocument.EXAM, null,
+                null, List.of(), List.of(), List.of(MockBanks.variant(1)))).getResponse().getStatus();
+        assertEquals(400, format);
+        VersionDocument.ExamVariant mock = MockBanks.variant(1);
+        VersionDocument.ExamVariant withoutFormat = new VersionDocument.ExamVariant(1, mock.title(), mock.description(),
+                mock.sections(), mock.parts());
+        assertEquals(400, assertThrows(WebApplicationException.class, () -> VersionDocument.checkStructure(VersionDocument.EXAM,
+                null, null, List.of(), List.of(), List.of(withoutFormat))).getResponse().getStatus(), "skill sur un sujet de passage");
+        // Non-régression du passage : un sujet sans format ni compétence s'écrit sans les nouveaux champs (sujets publiés
+        // inchangés à la relecture, aucune différence vue par le contrôle des numéros publiés).
+        JsonNode passage = STRICT.valueToTree(EXAMS.get(0));
+        assertFalse(passage.has("format"));
+        assertFalse(passage.path("parts").get(0).has("skill"));
+        assertFalse(passage.path("parts").get(0).has("sharedOptions"));
+        assertTrue(examChecks(EXAMS).publishable(), "banque de passage inchangée");
+    }
+
+    @Test
+    void leFormatDUnSujetBlancSeControleALaPublication() {
+        VersionDocument.ExamVariant one = MOCKS.get(0);
+        VersionDocument.MockFormat base = MockBanks.format();
+        String noMention = issues(mockChecks(List.of(withFormat(one, format("Sujet LinguaCap.", base.order(), base.scoring(),
+                base.oral())))));
+        assertTrue(noMention.contains("Sujet original LinguaCap"), noMention);
+        String order = issues(mockChecks(List.of(withFormat(one, format(base.mention(), List.of("lesen", "hoeren", "sprechen",
+                "schreiben"), base.scoring(), base.oral())))));
+        assertTrue(order.contains("Sprechen est la dernière épreuve"), order);
+        String missing = issues(mockChecks(List.of(withFormat(one, format(base.mention(), List.of("lesen", "hoeren",
+                "schreiben"), base.scoring(), base.oral())))));
+        assertTrue(missing.contains("reprend exactement les épreuves"), missing);
+        String blocks = issues(mockChecks(List.of(withFormat(one, format(base.mention(), base.order(),
+                new VersionDocument.FormatScoring("blocks", null, List.of(new VersionDocument.FormatBlock("written", "Écrit",
+                        List.of("lesen", "hoeren"), 60)), null), base.oral())))));
+        assertTrue(blocks.contains("couvrent chaque épreuve une fois"), blocks);
+        String global = issues(mockChecks(List.of(withFormat(one, format(base.mention(), base.order(),
+                new VersionDocument.FormatScoring("global", 95, null, null), base.oral())))));
+        assertTrue(global.contains("entre 50 et 80"), global);
+        String bands = issues(mockChecks(List.of(withFormat(one, format(base.mention(), base.order(),
+                new VersionDocument.FormatScoring("bands", null, null, List.of()), base.oral())))));
+        assertTrue(bands.contains("bandes d’estimation"), bands);
+        String preparation = issues(mockChecks(List.of(withFormat(one, format(base.mention(), base.order(), base.scoring(),
+                new VersionDocument.FormatOral("pair", 15))))));
+        assertTrue(preparation.contains("plus courte"), preparation);
+        String oral = issues(mockChecks(List.of(withFormat(one, format(base.mention(), base.order(), base.scoring(), null)))));
+        assertTrue(oral.contains("Décrivez l’oral"), oral);
+        String noFormat = issues(mockChecks(List.of(withFormat(one, null))));
+        assertTrue(noFormat.contains("Décrivez le format du sujet 1"), noFormat);
+    }
+
+    @Test
+    void chaquePartieCompteDansUneCompetenceDeSonEpreuve() {
+        VersionDocument.ExamVariant one = MOCKS.get(0);
+        List<VersionDocument.ExamPart> parts = new java.util.ArrayList<>(one.parts());
+        VersionDocument.ExamPart hoeren = parts.get(2);
+        parts.set(2, new VersionDocument.ExamPart(hoeren.id(), hoeren.section(), hoeren.teil(), hoeren.maxPoints(),
+                hoeren.competence(), hoeren.mode(), hoeren.title(), hoeren.instructions(), hoeren.questions(), hoeren.criteria(),
+                hoeren.placements(), "lesen", null));
+        String skill = issues(mockChecks(List.of(new VersionDocument.ExamVariant(1, one.title(), one.description(),
+                one.sections(), parts, one.format()))));
+        assertTrue(skill.contains("à une compétence notée de son épreuve"), skill);
+        assertTrue(skill.contains("ne compte pour la compétence « hoeren »"), skill);
+    }
+
+    @Test
+    void laBanqueDeMotsPartageeReprendLesMotsDansChaqueQuestion() {
+        VersionDocument.ExamVariant one = MOCKS.get(0);
+        VersionDocument.ExamPart bank = one.parts().get(1);
+        Question foreign = new Question("q2", "choice", "Lücke q2", null, null,
+                List.of(new Option("a", "weil", true), new Option("z", "trotzdem", false)), null);
+        List<VersionDocument.ExamPart> parts = new java.util.ArrayList<>(one.parts());
+        parts.set(1, new VersionDocument.ExamPart(bank.id(), bank.section(), bank.teil(), bank.maxPoints(), bank.competence(),
+                bank.mode(), bank.title(), bank.instructions(), List.of(MockBanks.gap("q1", "a"), foreign), bank.criteria(),
+                bank.placements(), bank.skill(), bank.sharedOptions()));
+        String words = issues(mockChecks(List.of(new VersionDocument.ExamVariant(1, one.title(), one.description(),
+                one.sections(), parts, one.format()))));
+        assertTrue(words.contains("ne propose que des mots de la banque"), words);
+
+        List<VersionDocument.SharedOption> many = new java.util.ArrayList<>();
+        for (int index = 0; index < 16; index++) many.add(new VersionDocument.SharedOption("w" + index, "Wort " + index));
+        parts.set(1, new VersionDocument.ExamPart(bank.id(), bank.section(), bank.teil(), bank.maxPoints(), bank.competence(),
+                bank.mode(), bank.title(), bank.instructions(), bank.questions(), bank.criteria(), bank.placements(),
+                bank.skill(), many));
+        List<VersionDocument.ExamVariant> tooMany = List.of(new VersionDocument.ExamVariant(1, one.title(), one.description(),
+                one.sections(), parts, one.format()));
+        assertEquals(400, assertThrows(WebApplicationException.class, () -> VersionDocument.checkStructure(VersionDocument.MOCK,
+                null, null, List.of(), List.of(), tooMany)).getResponse().getStatus(), "15 mots au plus");
+    }
+
+    @Test
+    void deuxSujetsDuMemeFormatOntLaMemeStructure() {
+        VersionDocument.ExamVariant two = MOCKS.get(1);
+        List<VersionDocument.ExamPart> parts = new java.util.ArrayList<>(two.parts());
+        VersionDocument.ExamPart bank = parts.get(1);
+        parts.set(1, new VersionDocument.ExamPart(bank.id(), bank.section(), bank.teil(), bank.maxPoints(), bank.competence(),
+                bank.mode(), bank.title(), bank.instructions(), bank.questions(), bank.criteria(), bank.placements(),
+                "lesen", null));
+        VersionDocument.MockFormat base = MockBanks.format();
+        List<VersionDocument.FormatSkill> skills = base.skills().stream().filter(skill -> !"sprachbausteine".equals(skill.id()))
+                .toList();
+        VersionDocument.MockFormat other = new VersionDocument.MockFormat(base.family(), base.id(), base.label(), base.summary(),
+                base.prepares(), base.order(), skills, base.scoring(), base.oral(), base.mention());
+        String shape = issues(mockChecks(List.of(MOCKS.get(0), new VersionDocument.ExamVariant(2, two.title(),
+                two.description(), two.sections(), parts, other))));
+        assertTrue(shape.contains("décrit le format « telc-b1 » autrement"), shape);
+        String structure = issues(mockChecks(List.of(MOCKS.get(0), new VersionDocument.ExamVariant(2, two.title(),
+                two.description(), two.sections(), parts, base))));
+        assertTrue(structure.contains("n’a pas la même structure que le sujet 1"), structure);
+    }
+
+    @Test
+    void leFormatDUnSujetBlancSeRelitSansPerte() throws Exception {
+        String body = STRICT.writeValueAsString(MOCKS);
+        List<VersionDocument.ExamVariant> read = STRICT.readValue(body,
+                new com.fasterxml.jackson.core.type.TypeReference<List<VersionDocument.ExamVariant>>() {});
+        assertEquals(MOCKS, read, "aller-retour JSON sans perte");
+        JsonNode format = STRICT.readTree(body).get(0).path("format");
+        assertEquals("blocks", format.path("scoring").path("rule").asText());
+        assertFalse(format.path("scoring").has("bands"));
+        JsonNode bands = STRICT.valueToTree(new VersionDocument.FormatScoring("bands", null, null,
+                List.of(new VersionDocument.FormatBand(70, "proche de TDN 4"))));
+        assertEquals(70, bands.path("bands").get(0).path("from").asInt(), "forme du contrat : {from, label}");
+        assertTrue(VersionDocument.formatBytes(MockBanks.format()) < VersionDocument.MAX_FORMAT_BYTES);
+        VersionDocument.MockFormat huge = new VersionDocument.MockFormat("telc", "telc-b1", "x".repeat(121), null,
+                List.of("telc"), List.of(), List.of(), null, null, MockBanks.MENTION);
+        assertEquals(400, assertThrows(WebApplicationException.class, () -> VersionDocument.checkFormatStructure(huge, 1))
+                .getResponse().getStatus());
+    }
+
+    /** Sujet de type telc A1 (livraison C2) : Hören, Lesen avec Schreiben noté à part, Sprechen ; pas d'épreuve Schreiben. */
+    private static VersionDocument.ExamVariant telcA1(int number, int writingTeil) {
+        String tag = "a1-m" + number;
+        VersionDocument.Placement audio = new VersionDocument.Placement(tag + "-hoeren", 1, "audio", null, null, "hidden",
+                false, null, null);
+        String mention = "Sujet original LinguaCap au format de type telc Deutsch A1. LinguaCap n’est affilié à aucun"
+                + " organisme certificateur.";
+        VersionDocument.MockFormat format = new VersionDocument.MockFormat("telc", "telc-a1",
+                "Format de type Start Deutsch 1 / telc Deutsch A1", null, List.of("telc"), List.of("hoeren", "lesen", "sprechen"),
+                List.of(new VersionDocument.FormatSkill("hoeren", "Hören", "hoeren"),
+                        new VersionDocument.FormatSkill("lesen", "Lesen", "lesen"),
+                        new VersionDocument.FormatSkill("schreiben", "Schreiben", "lesen"),
+                        new VersionDocument.FormatSkill("sprechen", "Sprechen", "sprechen")),
+                new VersionDocument.FormatScoring("blocks", null, List.of(
+                        new VersionDocument.FormatBlock("written", "Épreuve écrite", List.of("hoeren", "lesen"), 60),
+                        new VersionDocument.FormatBlock("oral", "Épreuve orale", List.of("sprechen"), 60)), null),
+                new VersionDocument.FormatOral("group", 0), mention);
+        return new VersionDocument.ExamVariant(number, "Examen blanc A1 · sujet " + number, "Sujet original LinguaCap. "
+                + ExamBanks.NOTICE, List.of(
+                        new VersionDocument.PracticeSection("hoeren", "Hören", 20, 3, 60, null),
+                        new VersionDocument.PracticeSection("lesen", "Lesen und Schreiben", 45, 23, 60, null),
+                        new VersionDocument.PracticeSection("sprechen", "Sprechen", 15, 20, 60, null)), List.of(
+                        new VersionDocument.ExamPart(tag + "-hoeren-1", "hoeren", 1, 3, "ecoute", "closed", "Hören Teil 1",
+                                "Écoutez.", PracticeBanks.questions(3), List.of(), List.of(audio), "hoeren", null),
+                        new VersionDocument.ExamPart(tag + "-lesen-1", "lesen", 1, 3, "lecture", "closed", "Lesen Teil 1",
+                                "Lisez.", PracticeBanks.questions(3), List.of(), List.of(), "lesen", null),
+                        new VersionDocument.ExamPart(tag + "-schreiben-1", "lesen", writingTeil, 20, "expression-ecrite",
+                                "written", "Schreiben Teil 1", "Remplissez le formulaire.", List.of(), PracticeBanks.grid(),
+                                List.of(), "schreiben", null),
+                        new VersionDocument.ExamPart(tag + "-sprechen-1", "sprechen", 1, 20, "expression-orale", "oral",
+                                "Sprechen Teil 1", "Présentez-vous au groupe.", List.of(), PracticeBanks.grid(), List.of(),
+                                "sprechen", null)),
+                format);
+    }
+
+    @Test
+    void unSujetBlancDeTroisEpreuvesNumeroteSesPartiesParCompetence() {
+        VersionDocument.Checks checks = mockChecks(List.of(telcA1(1, 1), telcA1(2, 1)));
+        assertTrue(checks.publishable(), issues(checks));
+        String gap = issues(mockChecks(List.of(telcA1(1, 2))));
+        assertTrue(gap.contains("(compétence « schreiben ») sont numérotées de 1 à 1"), gap);
+        // Le passage garde sa numérotation par épreuve : deux parties « Teil 1 » dans Lesen restent refusées.
+        VersionDocument.ExamVariant passage = EXAMS.get(0);
+        List<VersionDocument.ExamPart> parts = new java.util.ArrayList<>(passage.parts());
+        VersionDocument.ExamPart second = parts.get(1);
+        assertEquals("lesen", second.section());
+        parts.set(1, new VersionDocument.ExamPart(second.id(), second.section(), 1, second.maxPoints(), second.competence(),
+                second.mode(), second.title(), second.instructions(), second.questions(), second.criteria(),
+                second.placements(), null, null));
+        String duplicate = issues(examChecks(List.of(new VersionDocument.ExamVariant(passage.number(), passage.title(),
+                passage.description(), passage.sections(), parts))));
+        assertTrue(duplicate.contains("sans trou ni doublon"), duplicate);
+    }
+
+    @Test
+    void laPreparationDeLOralEstCompriseDansSprechen() {
+        VersionDocument.ExamVariant one = MOCKS.get(0);
+        VersionDocument.MockFormat base = MockBanks.format();
+        List<VersionDocument.PracticeSection> sections = one.sections().stream().map(section -> "sprechen".equals(section.section())
+                ? new VersionDocument.PracticeSection("sprechen", section.label(), 35, section.maxPoints(), section.passPercent(),
+                        section.strategies()) : section).toList();
+        VersionDocument.ExamVariant telcB1 = new VersionDocument.ExamVariant(1, one.title(), one.description(), sections,
+                one.parts(), format(base.mention(), base.order(), base.scoring(), new VersionDocument.FormatOral("pair", 20)));
+        VersionDocument.Checks checks = mockChecks(List.of(telcB1));
+        assertTrue(checks.publishable(), "telc B1 : 35 minutes dont 20 de préparation · " + issues(checks));
+    }
 }

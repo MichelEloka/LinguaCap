@@ -98,9 +98,10 @@ class IdentityStore {
             UUID invitedBy;
             String languageId;
             UUID signupRequestId;
+            boolean under15;
             try (PreparedStatement statement = connection.prepareStatement("""
                     select i.id, i.display_name, i.role, i.teacher_id, i.invited_by, i.language_id, i.signup_request_id,
-                           s.status as signup_status
+                           i.under_15, s.status as signup_status
                     from identity.invitations i
                     left join identity.signup_requests s on s.id = i.signup_request_id
                     where i.email = ? and i.accepted_at is null and i.cancelled_at is null and i.expires_at > now()
@@ -118,6 +119,7 @@ class IdentityStore {
                     invitedBy = rows.getObject("invited_by", UUID.class);
                     languageId = rows.getString("language_id");
                     signupRequestId = rows.getObject("signup_request_id", UUID.class);
+                    under15 = rows.getBoolean("under_15");
                     // Inscription close (expirée, retirée, refusée) : le lien ne crée plus de compte.
                     if (signupRequestId != null && !"email_pending".equals(rows.getString("signup_status"))) {
                         return findAccount(connection, id);
@@ -133,8 +135,8 @@ class IdentityStore {
             }
             db.setActor(connection, invitedBy);
             try (PreparedStatement insert = connection.prepareStatement("""
-                    insert into identity.profiles (id, display_name, role, teacher_id, language_id, email, status)
-                    values (?, ?, ?, ?, ?, ?, ?)
+                    insert into identity.profiles (id, display_name, role, teacher_id, language_id, email, status, under_15)
+                    values (?, ?, ?, ?, ?, ?, ?, ?)
                     on conflict (id) do nothing
                     """)) {
                 insert.setObject(1, id);
@@ -144,8 +146,11 @@ class IdentityStore {
                 insert.setString(5, languageId);
                 insert.setString(6, verifiedEmail);
                 insert.setString(7, signup ? "pending" : "active");
+                insert.setBoolean(8, under15 && "learner".equals(role));
                 insert.executeUpdate();
             }
+            // Suiveur (EVO-022) : les liens invités par cette invitation lui sont rattachés ; son accord reste attendu.
+            if ("follower".equals(role)) FollowerStore.attach(connection, invitationId, id);
             try (PreparedStatement accept = connection.prepareStatement("""
                     update identity.invitations set invited_user_id = ?, accepted_at = now() where id = ?
                     """)) {
@@ -221,10 +226,14 @@ class IdentityStore {
                 }
             }
             TeacherProfile teaching = "teacher".equals(user.role()) ? teacherProfile(connection, id) : null;
+            // Liens de suivi (EVO-022) : ceux de l'élève, ou les élèves que suit un suiveur ; absents pour les autres rôles.
+            List<FollowerResource.FollowerLink> followLinks = "learner".equals(user.role())
+                    ? FollowerStore.views(connection, "learner_id", id)
+                    : "follower".equals(user.role()) ? FollowerStore.views(connection, "follower_id", id) : null;
             return new AdminUserDetail(user,
                     history(connection, "teacher_assignments", "teacher_id", id),
                     history(connection, "reviewer_assignments", "reviewer_id", id), teaching,
-                    DeletionStore.latest(connection, id));
+                    DeletionStore.latest(connection, id), followLinks);
         });
     }
 
@@ -246,6 +255,10 @@ class IdentityStore {
             db.record(connection, "disabled".equals(status) ? "identity.account_disabled" : "identity.account_enabled",
                     "account", targetId, target.is("learner") ? targetId : null, requestId,
                     Map.of("by", callerId.toString()));
+            // Professeur ou élève désactivé : ses demandes de suivi en attente sont retirées (EVO-023).
+            if ("disabled".equals(status)) {
+                TeacherRequestStore.withdrawPending(connection, db, targetId, callerId, "disabled", requestId);
+            }
             return null;
         });
     }
@@ -264,6 +277,9 @@ class IdentityStore {
             }
             db.record(connection, "identity.role_changed", "account", targetId, null, requestId,
                     Map.of("from", target.role(), "to", role, "by", callerId.toString()));
+            if (target.is("teacher")) {
+                TeacherRequestStore.withdrawPending(connection, db, targetId, callerId, "role_changed", requestId);
+            }
             return null;
         });
     }
@@ -309,38 +325,55 @@ class IdentityStore {
         });
     }
 
+    /**
+     * Rattachement par l'administration (ou retour à l'autonomie avec teacherId null). Une demande de suivi en attente
+     * de l'élève est retirée d'office quand il devient accompagné (EVO-023).
+     */
     void assignTeacher(UUID callerId, UUID learnerId, UUID teacherId, String requestId) {
         db.transaction("assign teacher", connection -> {
-            Account learner = lockOrNull(connection, learnerId);
-            Account teacher = teacherId == null ? null : findAccount(connection, teacherId);
-            if (teacherId != null && teacher == null) {
-                throw HttpError.badRequest("Le professeur sélectionné est introuvable ou désactivé.");
+            if (assignTeacher(connection, callerId, learnerId, teacherId, requestId, "admin") && teacherId != null) {
+                TeacherRequestStore.withdrawPending(connection, db, learnerId, callerId, "assigned", requestId);
             }
-            AccountRules.checkTeacherAssignment(learner, teacher);
-            if (Objects.equals(learner.teacherId(), teacherId)) return null;
-            // Un élève encore sans langue reçoit la première langue de son nouveau professeur : il ne la choisit plus.
-            String languageId = learner.languageId();
-            if (languageId == null && teacherId != null) {
-                List<String> teacherLanguages = teacherLanguages(connection, teacherId);
-                languageId = teacherLanguages.isEmpty() ? null : teacherLanguages.get(0);
-            }
-            db.setActor(connection, callerId);
-            try (PreparedStatement update = connection.prepareStatement(
-                    "update identity.profiles set teacher_id = ?, language_id = ? where id = ?")) {
-                update.setObject(1, teacherId);
-                update.setString(2, languageId);
-                update.setObject(3, learnerId);
-                update.executeUpdate();
-            }
-            if (teacherId != null) endReviewer(connection, learnerId);
-            Map<String, Object> data = new HashMap<>();
-            data.put("teacherId", teacherId == null ? null : teacherId.toString());
-            data.put("previousTeacherId", learner.teacherId() == null ? null : learner.teacherId().toString());
-            data.put("languageId", languageId);
-            data.put("by", callerId.toString());
-            db.record(connection, "identity.teacher_assigned", "account", learnerId, learnerId, requestId, data);
             return null;
         });
+    }
+
+    /**
+     * Rattachement dans la transaction de l'appelant ; source : admin (administration) ou request (demande de suivi
+     * acceptée par le professeur, EVO-023), portée par identity.teacher_assigned. Renvoie faux si rien ne change.
+     */
+    boolean assignTeacher(Connection connection, UUID callerId, UUID learnerId, UUID teacherId, String requestId,
+                          String source) throws SQLException {
+        Account learner = lockOrNull(connection, learnerId);
+        Account teacher = teacherId == null ? null : findAccount(connection, teacherId);
+        if (teacherId != null && teacher == null) {
+            throw HttpError.badRequest("Le professeur sélectionné est introuvable ou désactivé.");
+        }
+        AccountRules.checkTeacherAssignment(learner, teacher);
+        if (Objects.equals(learner.teacherId(), teacherId)) return false;
+        // Un élève encore sans langue reçoit la première langue de son nouveau professeur : il ne la choisit plus.
+        String languageId = learner.languageId();
+        if (languageId == null && teacherId != null) {
+            List<String> teacherLanguages = teacherLanguages(connection, teacherId);
+            languageId = teacherLanguages.isEmpty() ? null : teacherLanguages.get(0);
+        }
+        db.setActor(connection, callerId);
+        try (PreparedStatement update = connection.prepareStatement(
+                "update identity.profiles set teacher_id = ?, language_id = ? where id = ?")) {
+            update.setObject(1, teacherId);
+            update.setString(2, languageId);
+            update.setObject(3, learnerId);
+            update.executeUpdate();
+        }
+        if (teacherId != null) endReviewer(connection, learnerId);
+        Map<String, Object> data = new HashMap<>();
+        data.put("teacherId", teacherId == null ? null : teacherId.toString());
+        data.put("previousTeacherId", learner.teacherId() == null ? null : learner.teacherId().toString());
+        data.put("languageId", languageId);
+        data.put("by", callerId.toString());
+        data.put("source", source);
+        db.record(connection, "identity.teacher_assigned", "account", learnerId, learnerId, requestId, data);
+        return true;
     }
 
     void assignReviewer(UUID callerId, UUID learnerId, UUID reviewerId, String requestId) {

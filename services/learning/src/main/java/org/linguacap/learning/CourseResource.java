@@ -45,6 +45,7 @@ public class CourseResource {
     @Inject AdjustmentStore adjustments;
     @Inject StaffNames names;
     @Inject ResourceResource resources;
+    @Inject PathStore paths;
 
     @ConfigProperty(name = "lingua.services.catalogue")
     String catalogueUrl;
@@ -76,6 +77,15 @@ public class CourseResource {
                         summary.estimatedMinutes(), List.of(), summary.status(), state, summary.completedAt(), attemptId,
                         new LessonView(null, summary.title(), resource == null ? "" : resource.instructions()), null,
                         mapper.createArrayNode(), List.of(), null, null, null, null, true, note, resource));
+                continue;
+            }
+            if (CourseRules.isMock(summary.kind())) {
+                // Examen blanc au format (EVO-021) : le sujet se choisit et se passe dans l'espace exercices.
+                activities.add(new ActivityDetail(summary.id(), summary.position(), summary.kind(), summary.title(),
+                        summary.estimatedMinutes(), List.of(), summary.status(), state, summary.completedAt(), attemptId,
+                        new LessonView(null, summary.title(), CourseRules.mockDescription(summary.title())), null,
+                        mapper.createArrayNode(), List.of(), null, null, null, null, summary.added(), note, null,
+                        summary.mockFamily()));
                 continue;
             }
             if (isPlanned(summary)) {
@@ -234,9 +244,14 @@ public class CourseResource {
             if (isPlanned(activity)) {
                 throw HttpError.conflict("Ce créneau d’évaluation s’ouvrira avec le bilan ou l’examen blanc.");
             }
-            attemptId = "mission".equals(activity.kind())
-                    ? verifiedMission(learnerId, sessionId, activityId, request.attemptId())
-                    : verifiedAttempt(learnerId, sessionId, activityId, request.attemptId());
+            if (CourseRules.isMock(activity.kind())) {
+                attemptId = verifiedMock(learnerId, session, activity,
+                        request.mockAttemptId() != null ? request.mockAttemptId() : request.attemptId());
+            } else {
+                attemptId = "mission".equals(activity.kind())
+                        ? verifiedMission(learnerId, sessionId, activityId, request.attemptId())
+                        : verifiedAttempt(learnerId, sessionId, activityId, request.attemptId());
+            }
         }
         return store.record(sessionId, session.enrollmentId(), activityId, learnerId, request.state(), complete, attemptId);
     }
@@ -254,7 +269,54 @@ public class CourseResource {
         }
         return Planner.MIDTERM.equals(activity.id())
                 ? "Bilan intermédiaire : il vérifie vos acquis sur les modules déjà travaillés, compétence par compétence."
-                : "Examen blanc : lecture, écoute, écrit et oral, corrigés avec la grille publiée avec votre parcours.";
+                : Planner.PASSAGE_TITLE.equals(activity.title())
+                ? "Examen de passage : lecture, écoute, écrit et oral ; sa réussite valide le niveau."
+                : "Examen de fin de niveau : lecture, écoute, écrit et oral, corrigés avec la grille publiée avec votre parcours.";
+    }
+
+    /**
+     * Examen blanc au format (EVO-021) : la tentative est lue chez Évaluations (route interne
+     * /v1/internal/assessments/mock-exams/{id}/check) ; elle doit être de l'élève, du niveau de la séance, d'une famille
+     * qui vaut pour l'objectif (celle du certificat visé ou une famille qui la prépare, d'après le catalogue) et remise.
+     */
+    private UUID verifiedMock(UUID learnerId, CourseStore.SessionRow session, ActivitySummary activity, String attemptId) {
+        if (attemptId == null) throw HttpError.badRequest("Remettez votre examen blanc avant de le terminer.");
+        UUID id;
+        try {
+            id = UUID.fromString(attemptId);
+        } catch (IllegalArgumentException error) {
+            throw HttpError.badRequest("Identifiant de tentative invalide.");
+        }
+        var result = services.exchange(assessmentUrl, "/v1/internal/assessments/mock-exams/" + id + "/check?learnerId="
+                + learnerId, "GET", learnerId, null, "", "", false, actor.requestId());
+        if (result.status() >= 500) {
+            throw HttpError.unavailable("L’examen blanc ne peut pas être vérifié : réessayez dans un instant.");
+        }
+        String family = activity.mockFamily();
+        if (result.status() != 200 || family == null || !CertificateRules.attemptCompletes(result.body(),
+                learnerId.toString(), session.levelCode(), mockFamilies(learnerId, session, family))) {
+            throw HttpError.conflict("Cette tentative ne correspond pas à l’examen blanc prévu.");
+        }
+        return id;
+    }
+
+    /** Familles d'examens blancs qui valent pour l'élément : la sienne et celles qui la préparent (catalogue). */
+    private java.util.Set<String> mockFamilies(UUID learnerId, CourseStore.SessionRow session, String family) {
+        PathStore.PathRow path = paths.ofEnrollment(session.enrollmentId());
+        String languageId = path == null ? "de" : path.languageId();
+        String level = session.levelCode();
+        if (languageId == null || !languageId.matches("[a-z]{2}") || level == null || !level.matches("[ABC][12]")) {
+            return java.util.Set.of(family);
+        }
+        try {
+            var listing = services.exchange(catalogueUrl, "/v1/internal/mock-exams?languageId=" + languageId + "&level="
+                    + level, "GET", learnerId, null, "", "", false, actor.requestId());
+            CertificateRules.MockOffer offer = listing.status() == 200 ? CertificateRules.offer(listing.body(), family) : null;
+            return offer == null ? java.util.Set.of(family) : offer.families();
+        } catch (WebApplicationException unavailable) {
+            LOG.warn("Mock exam catalogue unavailable: only the planned family is accepted");
+            return java.util.Set.of(family);
+        }
     }
 
     /** La tentative doit appartenir à l'élève et avoir été remise pour cette séance et cette activité. */
@@ -311,15 +373,26 @@ public class CourseResource {
         return node == null || node.isNull() || node.isMissingNode() ? null : node.asText();
     }
 
-    /** attemptId : tentative qui corrige un exercice, ou identifiant de la mission remise. */
-    public record ProgressRequest(JsonNode state, Boolean completed, String attemptId) {}
+    /**
+     * attemptId : tentative qui corrige un exercice, ou identifiant de la mission remise ; mockAttemptId : tentative
+     * d'examen blanc qui termine un élément « mock » (attemptId accepté à sa place).
+     */
+    public record ProgressRequest(JsonNode state, Boolean completed, String attemptId, String mockAttemptId) {}
 
-    /** added : activité ajoutée par le professeur (cours du catalogue ou ressource). */
+    /**
+     * added : activité ajoutée par le professeur (cours du catalogue ou ressource) ; mockFamily : famille d'examens
+     * blancs d'un élément « mock » (EVO-021), null sinon.
+     */
     public record ActivitySummary(String id, int position, String kind, String title, int estimatedMinutes,
-                                  String status, String completedAt, boolean added) {
+                                  String status, String completedAt, boolean added, String mockFamily) {
         public ActivitySummary(String id, int position, String kind, String title, int estimatedMinutes, String status,
                                String completedAt) {
-            this(id, position, kind, title, estimatedMinutes, status, completedAt, PathPlanner.isAddition(id));
+            this(id, position, kind, title, estimatedMinutes, status, completedAt, PathPlanner.isAddition(id), null);
+        }
+
+        public ActivitySummary(String id, int position, String kind, String title, int estimatedMinutes, String status,
+                               String completedAt, boolean added) {
+            this(id, position, kind, title, estimatedMinutes, status, completedAt, added, null);
         }
     }
 
@@ -389,7 +462,20 @@ public class CourseResource {
                                  String attemptId, LessonView lesson, String transcript, JsonNode questions,
                                  List<PlacementView> placements, MissionDefinition mission, UUID contentVersionId,
                                  String contentActivityId, List<ReviewItem> reviewItems, boolean added,
-                                 TeacherNote teacherNote, ResourceResource.TeacherResourceView resource) {
+                                 TeacherNote teacherNote, ResourceResource.TeacherResourceView resource,
+                                 String mockFamily) {
+        /** Activité qui n'est pas un examen blanc au format (forme d'avant EVO-021). */
+        public ActivityDetail(String id, int position, String kind, String title, int estimatedMinutes,
+                              List<?> competences, String status, JsonNode state, String completedAt, String attemptId,
+                              LessonView lesson, String transcript, JsonNode questions, List<PlacementView> placements,
+                              MissionDefinition mission, UUID contentVersionId, String contentActivityId,
+                              List<ReviewItem> reviewItems, boolean added, TeacherNote teacherNote,
+                              ResourceResource.TeacherResourceView resource) {
+            this(id, position, kind, title, estimatedMinutes, competences, status, state, completedAt, attemptId, lesson,
+                    transcript, questions, placements, mission, contentVersionId, contentActivityId, reviewItems, added,
+                    teacherNote, resource, null);
+        }
+
         /** Activité sans ajout, note ni ressource (forme d'avant EVO-014). */
         public ActivityDetail(String id, int position, String kind, String title, int estimatedMinutes,
                               List<?> competences, String status, JsonNode state, String completedAt, String attemptId,
@@ -404,7 +490,7 @@ public class CourseResource {
         ActivityDetail withPlacements(List<PlacementView> files) {
             return new ActivityDetail(id, position, kind, title, estimatedMinutes, competences, status, state,
                     completedAt, attemptId, lesson, transcript, questions, files, mission, contentVersionId,
-                    contentActivityId, reviewItems, added, teacherNote, resource);
+                    contentActivityId, reviewItems, added, teacherNote, resource, mockFamily);
         }
     }
 

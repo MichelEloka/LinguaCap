@@ -13,6 +13,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON identity.signup_requests, identity.terms
 GRANT SELECT, INSERT, UPDATE ON identity.account_deletions TO lingua_identity;
 GRANT SELECT, INSERT, DELETE ON identity.mail_log TO lingua_identity;
 GRANT DELETE ON identity.invitations TO lingua_identity;
+-- Vague 4 (20261211000100, 20261211000200) : liens de suivi élève–suiveur (EVO-022) et demandes de suivi de l'annuaire
+-- (EVO-023), effacés avec l'élève, le suiveur ou le professeur (sort E). Masquage dans l'annuaire et moins de 15 ans :
+-- colonnes de identity.teacher_profiles et identity.profiles, déjà modifiables.
+GRANT SELECT, INSERT, UPDATE, DELETE ON identity.follower_links, identity.teacher_requests TO lingua_identity;
 
 GRANT USAGE ON SCHEMA catalogue TO lingua_catalogue;
 GRANT SELECT, INSERT, UPDATE ON catalogue.levels TO lingua_catalogue;
@@ -26,6 +30,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON catalogue.film_sequences TO lingua_catal
 -- Vague 3 (20261210000600) : variantes des examens de passage (comme version_assessments). Les équivalences
 -- (20261210000800) sont une colonne de catalogue.levels, déjà modifiable.
 GRANT SELECT, INSERT, UPDATE, DELETE ON catalogue.exam_variants TO lingua_catalogue;
+-- Vague 4 (20261211000300, 20261211000400) : genre mock et format des sujets (colonne de catalogue.exam_variants),
+-- famille des équivalences (données de catalogue.levels) : aucun droit nouveau.
 
 GRANT USAGE ON SCHEMA media TO lingua_media;
 GRANT SELECT, INSERT, UPDATE ON media.assets, media.asset_versions, media.uploads TO lingua_media;
@@ -67,6 +73,10 @@ GRANT SELECT, INSERT, UPDATE ON assessment.placement_attempts, assessment.practi
 GRANT SELECT, INSERT, UPDATE ON assessment.speech_attempts, assessment.mission_submissions TO lingua_assessment;
 GRANT SELECT, INSERT ON assessment.outbox_events TO lingua_assessment;
 -- Vague 3 (20261210000700) : colonnes nouvelles de assessment.exam_attempts, aucun droit nouveau (effacement : sort A).
+-- Vague 4 (20261211000500) : tentatives d'examens blancs (EVO-018, effacement : sort A, aucune suppression) et réglage
+-- d'auto-évaluation par élève (décision Q8, effacement : sort E).
+GRANT SELECT, INSERT, UPDATE ON assessment.mock_attempts TO lingua_assessment;
+GRANT SELECT, INSERT, UPDATE, DELETE ON assessment.practice_grading_settings TO lingua_assessment;
 
 GRANT USAGE ON SCHEMA tracking TO lingua_tracking;
 GRANT SELECT, INSERT, UPDATE ON tracking.encouragements TO lingua_tracking;
@@ -79,4 +89,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.notifications TO lingua_trackin
 GRANT SELECT, INSERT, UPDATE ON tracking.reports, tracking.report_events TO lingua_tracking;
 GRANT DELETE ON tracking.encouragements, tracking.message_reads, tracking.course_questions,
     tracking.course_question_messages, tracking.notification_settings, tracking.people, tracking.learner_contacts TO lingua_tracking;
+-- Vague 4 (20261211000700) : accusés de lecture du canal follower et synthèses hebdomadaires des suiveurs (EVO-022,
+-- effacement : sort E) ; canal follower de tracking.encouragements et suiveurs de tracking.learner_contacts : droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.follower_message_reads, tracking.follower_digests TO lingua_tracking;
 COMMIT;

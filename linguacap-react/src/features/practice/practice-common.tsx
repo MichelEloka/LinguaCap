@@ -10,11 +10,12 @@ import {
 import { Callout } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import {
-  certificationDisclaimer, certificationMention, certificationPartHref, difficultyLabels, isPracticeSkill, practiceLevelHref, practiceSeriesHref,
-  practiceSkills, resultPercent, type CertificationSection, type PracticeOverview, type PracticeRecommendationItem, type PracticeSeries,
+  certificationDisclaimer, certificationMention, certificationPartHref, difficultyLabels, isPracticeSkill, mockRecommendationFamily, practiceLevelHref,
+  practiceSeriesHref, practiceSkills, resultPercent, type CertificationSection, type PracticeOverview, type PracticeRecommendationItem, type PracticeSeries,
   type PracticeSkill, type PracticeSkillView,
 } from '../../integration/practice';
 import { missionDecisionLabels } from '../../integration/v4';
+import { isMockKey, mockFamilyHref, mockSubjectHref } from '../../integration/blancs';
 import './practice.css';
 
 export function errorText(error: unknown) {
@@ -138,9 +139,15 @@ export function nextSeries(skill: PracticeSkillView | undefined, currentId: stri
     ?? others.filter((item) => bucketOf(item) === 'todo').sort((a, b) => Number(!after(a)) - Number(!after(b)) || a.difficulty - b.difficulty)[0];
 }
 
-/** Adresse d'une recommandation : série d'un type, ou partie d'un modèle de certification. */
+/**
+ * Adresse d'une recommandation : série d'un type, partie d'un modèle de certification, examens blancs d'une famille
+ * (`mock:telc`, objectif certificat) ou sujet d'examen blanc proposé (`b1-m3`).
+ */
 export function recommendationHref(overview: PracticeOverview, item: PracticeRecommendationItem): string {
   const level = overview.level ?? '';
+  const family = mockRecommendationFamily(item.activityId);
+  if (family) return mockFamilyHref(level, family);
+  if (isMockKey(item.activityId)) return mockSubjectHref(level, item.activityId);
   if (isPracticeSkill(item.skill)) return practiceSeriesHref(level, item.skill, item.activityId);
   const model = overview.certification?.models.find((entry) => entry.sections.some((section) => section.parts.some((part) => part.activityId === item.activityId)));
   if (model) return certificationPartHref(level, model.model, item.activityId);

@@ -17,7 +17,11 @@ import org.linguacap.common.Actor;
 import org.linguacap.common.HttpError;
 import org.linguacap.common.Outbox;
 
-/** Export des remises et corrections pour Suivi (DEV-073, DEV-074), lu par lots avec point de reprise. */
+/**
+ * Export des remises et corrections pour Suivi (DEV-073, DEV-074), lu par lots avec point de reprise. Examens blancs
+ * (EVO-018, sujet « mock ») : assessment.mock_submitted et assessment.mock_graded (MockStore), sans réponse ni texte ;
+ * un consommateur qui ne les connaît pas les ignore.
+ */
 @Path("/v1/internal/assessments/events")
 @Produces(MediaType.APPLICATION_JSON)
 public class AssessmentEvents {

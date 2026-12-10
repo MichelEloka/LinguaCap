@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -3751,6 +3751,586 @@ const v3Stranger = await createAccount('v3-tiers', 'learner', null);
     + 'inchangés, exécution rejouée, professeur en attente puis effacé après réaffectation, messages gardés sous « Ancien membre ».');
 }
 
+// --- Vague 4 (contrat 1.16.0) : examens blancs, objectif « certificat », suiveurs, annuaire des professeurs ------------
+// Plan vague 4 §12. Comptes créés en SQL avec la langue allemande, référents rattachés par l'administration. La banque
+// d'essai des examens blancs (deux mini-sujets A1, lot C2) s'importe par --bank blancs comme celle des examens de passage ;
+// le modèle P2 de la banque de certification d'essai (importée plus haut) se passe en entier comme un sujet.
+const v4 = {};
+const learningInternal = process.env.LINGUACAP_SMOKE_LEARNING ?? 'http://127.0.0.1:8084';
+const v4Learner = async (label, teacherId = null) => {
+  const account = await createAccount(label, 'learner', null);
+  localSql(local.container, `update identity.profiles set language_id = 'de' where id = '${account.id}';`);
+  if (teacherId) await put(`/admin/users/${account.id}/teacher`, admin.token, { teacherId });
+  return account;
+};
+/** Ressource d'un autre compte : 403 ou 404 selon le service (ou les statuts donnés), jamais servie. */
+const v4Hidden = async (path, token, { method = 'GET', body, statuses = [403, 404] } = {}) => {
+  const response = await fetch(gateway + '/api/v1' + path, {
+    method, headers: { Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+    body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(12_000),
+  });
+  assert.ok(statuses.includes(response.status), `${method} ${path} : ${statuses.join(' ou ')} attendu (${response.status})`);
+};
+const v4Written = 'Liebe Anna, am Samstag habe ich Zeit. Wir treffen uns um zehn Uhr am Bahnhof. Bis bald, Lea.';
+const { ESSAI_DIRS: v4Dirs, loadLevel: v4LoadBank } = await import('../content/content-lib.mjs');
+assert.ok(existsSync(join(v4Dirs.blancs, 'a1', 'level.json')), `Banque d’essai des examens blancs construite (${v4Dirs.blancs}, lot C2)`);
+const v4MockBank = v4LoadBank('a1', v4Dirs.blancs);
+const v4BankSubjects = v4MockBank.subjects ?? v4MockBank.variants ?? [];
+assert.ok(v4BankSubjects.length >= 2, 'Deux mini-sujets A1 dans la banque d’essai des examens blancs');
+const v4Certification = v4LoadBank('a1', v4Dirs.certification);
+/** Sujet de la banque (parties, corrigé, grilles) ; modèle P2 : ses activités publiées vues comme des parties. */
+const v4SourceOf = (subject) => {
+  if (subject.source === 'mock') return v4BankSubjects.find((item) => item.number === subject.number);
+  const module = v4Certification.modules.find((item) => item.id.endsWith(`-c-modell-${subject.model}`));
+  return module && { parts: module.activities.map((activity) => ({ id: activity.id, mode: activity.kind === 'exercise' ? 'closed' : null,
+    section: null, questions: activity.questions, criteria: activity.mission?.criteria ?? activity.criteria })) };
+};
+/** Corrigé des parties fermées à choix (les questions typées d'un modèle restent sans réponse). */
+const v4KeysOf = (source) => Object.fromEntries((source?.parts ?? []).filter((part) => part.mode === 'closed' && part.questions?.length
+  && part.questions.every((question) => question.options?.some((option) => option.correct))).map((part) => [part.id, keyOf(part.questions)]));
+const v4MockPath = (id, rest = '') => `/assessments/mock-exams/${id}${rest}`;
+const v4Section = (token, id, section, action, status = 200, headers = {}) =>
+  api(v4MockPath(id, `/sections/${section}/${action}`), token, { method: 'POST', body: {}, status, headers });
+/** Points pleins de chaque critère d'une production (grille servie, sinon celle de la source). */
+const v4FullMarks = (part, source) => Object.fromEntries((part.criteria ?? source?.parts.find((item) => item.id === part.id)?.criteria ?? [])
+  .map((criterion) => [criterion.id, criterion.maxPoints]));
+/**
+ * Passe les épreuves d'une tentative dans l'ordre du format : parties fermées (corrigé de la source quand il est connu),
+ * écrites, orales (dépôt chez Médias) ; remise rejouée sans effet. Première épreuve : une réponse sur une partie d'une autre
+ * épreuve est refusée (409). Épreuve `expire` : échéance dépassée en base, réponse refusée (409), fermeture à la lecture.
+ */
+const v4RunMock = async (token, attempt, source, { expire = null } = {}) => {
+  const served = new Map();
+  const keys = v4KeysOf(source);
+  for (const [index, { section }] of attempt.sections.entries()) {
+    attempt = await v4Section(token, attempt.id, section, 'start');
+    const state = attempt.sections.find((item) => item.section === section);
+    assert.deepEqual([state.status, Boolean(state.deadline)], ['running', true], `${section} : chronomètre tenu par le serveur`);
+    const parts = attempt.definition.parts ?? [];
+    assert.ok(parts.length && parts.every((part) => part.section === section), `Seules les parties de ${section} sont servies`);
+    assert.deepEqual(leaks(attempt.definition), [], `${section} : parties servies sans corrigé`);
+    for (const part of parts) served.set(part.id, part);
+    const answers = Object.fromEntries(parts.filter((part) => keys[part.id]).map((part) => [part.id, keys[part.id]]));
+    const texts = Object.fromEntries(parts.filter((part) => part.mode === 'written').map((part) => [part.id, v4Written]));
+    if (index === 0) {
+      const foreign = Object.keys(keys).find((partId) => !parts.some((part) => part.id === partId));
+      if (foreign) await put(v4MockPath(attempt.id, '/answers'), token, { answers: { [foreign]: keys[foreign] } }, 409);
+    }
+    if (section === expire) {
+      const elapsed = new Date(Date.now() - 5 * 60_000).toISOString();
+      localSql(local.container, `update assessment.mock_attempts set sections = (select jsonb_agg(case when item->>'section' = '${section}'
+        then item || jsonb_build_object('deadline', '${elapsed}') else item end order by position)
+        from jsonb_array_elements(sections) with ordinality as entry(item, position)) where id = '${attempt.id}';`);
+      await put(v4MockPath(attempt.id, '/answers'), token, { answers, texts }, 409);
+      attempt = await api(v4MockPath(attempt.id), token);
+      assert.equal(attempt.sections.find((item) => item.section === section).status, 'done', 'L’épreuve échue se ferme à la lecture suivante');
+      continue;
+    }
+    if (Object.keys(answers).length || Object.keys(texts).length) await put(v4MockPath(attempt.id, '/answers'), token, { answers, texts });
+    for (const part of parts.filter((item) => item.mode === 'oral')) {
+      const reservation = await post(v4MockPath(attempt.id, '/recordings'), token, { partId: part.id, mimeType: 'audio/webm', size: webm.length });
+      assert.ok((await sendFile(reservation, webm, 'audio/webm', token)).ok, 'Production orale déposée chez Médias');
+      await post(v4MockPath(attempt.id, `/recordings/${reservation.id}/finalize`), token);
+    }
+    const key = randomUUID();
+    attempt = await v4Section(token, attempt.id, section, 'submit', 200, { 'Idempotency-Key': key });
+    const submittedAt = attempt.sections.find((item) => item.section === section).submittedAt;
+    assert.equal((await v4Section(token, attempt.id, section, 'submit', 200, { 'Idempotency-Key': key })).sections
+      .find((item) => item.section === section).submittedAt, submittedAt, `${section} : remise rejouée sans effet`);
+  }
+  return { attempt, served, productions: [...served.values()].filter((part) => part.mode === 'written' || part.mode === 'oral') };
+};
+/** Résultat selon la règle du format : épreuves (sections), écrit et oral (blocks), total (global) ou bandes (bands). */
+const v4AssertResult = (attempt, format) => {
+  const { result } = attempt;
+  assert.ok(result, `Résultat servi (${format.id})`);
+  assert.equal(result.rule, format.scoring.rule, `Règle du format ${format.id}`);
+  assert.deepEqual(result.sections.map((item) => item.section), format.order, 'Résultat épreuve par épreuve, dans l’ordre du format');
+  if (format.scoring.rule === 'blocks') {
+    assert.deepEqual((result.blocks ?? []).map((block) => block.id), format.scoring.blocks.map((block) => block.id), 'Écrit et oral');
+  }
+  if (format.scoring.rule !== 'sections') {
+    assert.ok(result.sections.every((item) => item.passed === null), 'Hors règle « sections » : aucune décision par épreuve');
+  }
+};
+
+// Examens blancs (EVO-018, EVO-020) : banque d'essai, tentatives libres chronométrées, règle du format, corrigé, correction
+// par le référent, auto-évaluation, réglage par élève, modèle P2 passé en entier.
+{
+  const learner = await v4Learner('v4-blanc', teacher.id);
+  const solo = await v4Learner('v4-blanc-seul');
+  const views = async () => [await api('/tracks', teacher.token), await api('/languages', p2Learner.token), await api('/public/languages'),
+    (await api('/learning/library', p2Learner.token)).levels, (await api('/learning/practice?level=A1', p2Learner.token)).levels];
+
+  // 1. Import et publication : cours, bibliothèque et espace exercices inchangés ; parties illisibles ailleurs ; refus sans cours.
+  const viewsBefore = await views();
+  const [mockImport] = await importContent({ api: gateway + '/api/v1', token: staffToken, publishable: local.publishable, publish: true,
+    statePath: importState, log: () => {}, bank: 'blancs', base: v4Dirs.blancs });
+  assert.deepEqual([mockImport.levelId, mockImport.kind, mockImport.published], ['a1', 'mock', true], 'Banque d’examens blancs A1 publiée');
+  assert.deepEqual(await views(), viewsBefore, 'Une banque d’examens blancs n’est vue ni comme un cours ni comme un entraînement');
+  const somePart = v4BankSubjects[0].parts[0];
+  await api(`/learning/library/${mockImport.versionId}/activities/${somePart.id}`, p2Learner.token, { status: 404 });
+  await api(`/lessons/${somePart.id}`, p2Learner.token, { status: 404 });
+  await api('/tracks?kind=mock', teacher.token, { status: 400 });
+  const demo = (await api('/catalogue/levels', staffToken)).find((level) => level.id === demoLevel);
+  if (demo && !demo.versions.some((version) => version.kind === 'course' && version.status === 'published')) {
+    const draft = demo.versions.find((version) => version.kind === 'mock' && version.status === 'draft')
+      ?? await post(`/catalogue/levels/${demoLevel}/versions`, staffToken, { kind: 'mock' }, 201);
+    await post(`/catalogue/versions/${draft.id}/publish`, staffToken, {}, 409);
+  }
+
+  // 2. Liste du niveau : sujets par format et modèle P2 ; ouverture : épreuves dans l'ordre du format, seule la première prête,
+  // aucun corrigé ; même sujet repris (200), autre tentative ouverte (409) ; sujet inconnu (404) ; échéance dépassée (409).
+  await api('/assessments/mock-exams?level=a1', learner.token, { status: 400 });
+  const listing = await api('/assessments/mock-exams?level=A1', learner.token);
+  assert.deepEqual([listing.levelCode, listing.open], ['A1', null]);
+  const listed = listing.formats.flatMap((format) => format.subjects);
+  const bankListed = listed.filter((subject) => subject.source === 'mock');
+  assert.deepEqual(bankListed.map((subject) => subject.number).sort(), v4BankSubjects.map((subject) => subject.number).sort(),
+    'Les sujets de la banque d’essai sont listés');
+  const model = listed.find((subject) => subject.source === 'model');
+  assert.equal(model?.format.family, 'linguacap', 'Modèle P2 de la banque de certification parmi les examens blancs');
+  assert.ok(listed.every((subject) => subject.format.mention && subject.format.order.length && subject.totalMinutes > 0),
+    'Chaque sujet porte son format, sa mention de non-affiliation et sa durée');
+  const [first, second] = bankListed;
+  const start = (token, subject, status = 201) => post('/assessments/mock-exams', token,
+    { levelCode: 'A1', source: subject.source, number: subject.source === 'mock' ? subject.number : subject.model }, status);
+  await post('/assessments/mock-exams', solo.token, { levelCode: 'A1', source: 'mock', number: 99 }, 404);
+  let attempt = await start(learner.token, first);
+  assert.deepEqual(attempt.sections.map((item) => item.section), first.format.order, 'Épreuves dans l’ordre du format');
+  assert.deepEqual(attempt.sections.map((item) => item.status), first.format.order.map((_, index) => (index ? 'locked' : 'ready')),
+    'Seule la première épreuve est prête');
+  assert.deepEqual(leaks(attempt.definition), [], 'Aucun corrigé à l’ouverture');
+  assert.equal((await start(learner.token, first, 200)).id, attempt.id, 'Même sujet : la tentative ouverte reprend');
+  await start(learner.token, second, 409);
+  assert.equal((await api('/assessments/mock-exams?level=A1', learner.token)).open?.id, attempt.id, 'Tentative ouverte signalée');
+  const firstSource = v4SourceOf(first);
+  const closedOnly = first.format.order.find((section) => {
+    const parts = firstSource.parts.filter((part) => part.section === section);
+    return parts.length && parts.every((part) => part.mode === 'closed');
+  });
+  assert.ok(closedOnly, `Une épreuve à parties fermées dans ${first.format.id}`);
+  const graded = await v4RunMock(learner.token, attempt, firstSource, { expire: closedOnly });
+
+  // 3. Remise : corrigé servi avec explications, résultat selon la règle ; file du référent, correction, avis à l'élève.
+  attempt = graded.attempt;
+  assert.deepEqual([attempt.status, attempt.grader, attempt.canSelfAssess], ['submitted', 'teacher', false],
+    'Productions en attente du professeur référent');
+  assert.ok(Object.values(attempt.review ?? {}).flat().some((item) => item.explanation), 'Corrigé question par question avec explications');
+  v4AssertResult(attempt, first.format);
+  assert.ok(graded.productions.length, 'Productions écrites ou orales à corriger');
+  const queued = (await api('/assessments/reviews', teacher.token)).find((item) => item.id === attempt.id);
+  assert.equal(queued?.kind, 'mock', 'Élément « Examen blanc » dans la file du référent');
+  assert.ok(!(await api('/assessments/reviews', otherTeacher.token)).some((item) => item.id === attempt.id), 'Absent de la file d’un tiers');
+  await v4Hidden(v4MockPath(attempt.id), otherTeacher.token);
+  await v4Hidden(v4MockPath(attempt.id), v3Stranger.token);
+  const grading = { feedback: 'Bon travail : relisez les consignes de l’écrit.', parts: Object.fromEntries(graded.productions
+    .map((part) => [part.id, { points: v4FullMarks(part, firstSource), comment: 'Tâche réalisée.' }])) };
+  await v4Hidden(v4MockPath(attempt.id, '/grading'), otherTeacher.token, { method: 'POST', body: grading });
+  await v4Hidden(v4MockPath(attempt.id, '/self-assessment'), learner.token, { method: 'POST', statuses: [403, 409],
+    body: { parts: graded.productions.map((part) => ({ partId: part.id, criteria: v4FullMarks(part, firstSource) })) } });
+  attempt = await post(v4MockPath(attempt.id, '/grading'), teacher.token, grading);
+  assert.deepEqual([attempt.status, attempt.grading?.graderRole, attempt.selfAssessed], ['graded', 'teacher', false]);
+  v4AssertResult(attempt, first.format);
+  await runJob();
+  await runJob('notifications');
+  assert.ok((await v3Notices(learner.token)).some((item) => item.kind === 'grading_mock'), 'Avis « examen blanc corrigé » à l’élève');
+  const teacherView = await api(`/assessments/mock-exams?level=A1&learnerId=${learner.id}`, teacher.token);
+  assert.ok(teacherView.formats.flatMap((format) => format.subjects).some((subject) => subject.attempts.some((item) => item.id === attempt.id)),
+    'Le référent lit les tentatives de son élève');
+  await v4Hidden(`/assessments/mock-exams?level=A1&learnerId=${learner.id}`, otherTeacher.token);
+  v4.mockResult = { email: learner.email, key: first.key, id: attempt.id };
+
+  // Examen blanc proposé par le référent (sujet désigné par sa clé, comme une série) : refus des tiers et de l'élève, sujet
+  // inconnu ou d'un autre niveau (404), doublon (409) ; l'élève le lit dans ses propositions et ses recommandations.
+  const mockProposal = { learnerId: learner.id, levelCode: 'A1', activityId: second.key, note: 'En conditions réelles, avant la session.' };
+  await post('/learning/practice-recommendations', otherTeacher.token, mockProposal, 403);
+  await post('/learning/practice-recommendations', learner.token, mockProposal, 403);
+  await post('/learning/practice-recommendations', teacher.token, { ...mockProposal, activityId: 'a1-m99' }, 404);
+  await post('/learning/practice-recommendations', teacher.token, { ...mockProposal, activityId: second.key.replace(/^a1-/, 'b1-') }, 404);
+  const proposedMock = await post('/learning/practice-recommendations', teacher.token, mockProposal, 201);
+  assert.deepEqual([proposedMock.activityId, proposedMock.recommendedByRole, proposedMock.dismissedAt], [second.key, 'teacher', null]);
+  await post('/learning/practice-recommendations', teacher.token, mockProposal, 409);
+  assert.ok((await api('/learning/practice-recommendations', learner.token)).some((item) => item.id === proposedMock.id
+    && item.activityId === second.key), 'L’élève lit le sujet d’examen blanc proposé');
+  const mockReco = () => api('/learning/practice?level=A1', learner.token)
+    .then((overview) => overview.recommendations.find((item) => item.activityId === second.key));
+  const recommendedMock = await mockReco();
+  assert.deepEqual([recommendedMock?.reason, recommendedMock?.skill, recommendedMock?.title], ['teacher', null, second.title],
+    'Le sujet proposé arrive dans les recommandations de l’élève');
+  assert.match(recommendedMock.text, /proposé par votre professeur : « En conditions réelles/);
+
+  // Élève autonome sans correcteur : auto-évaluation enregistrée (« estimation personnelle ») ; même sujet avant 12 h (409).
+  let soloAttempt = await start(solo.token, second);
+  const secondSource = v4SourceOf(second);
+  const soloRun = await v4RunMock(solo.token, soloAttempt, secondSource);
+  soloAttempt = soloRun.attempt;
+  assert.deepEqual([soloAttempt.status, soloAttempt.grader, soloAttempt.canSelfAssess], ['submitted', null, true],
+    'Élève autonome sans correcteur : grille d’auto-évaluation');
+  assert.ok(!(await api('/assessments/reviews', admin.token)).some((item) => item.id === soloAttempt.id), 'Hors de toute file');
+  const selfParts = (run, source) => run.productions.map((part) => ({ partId: part.id, criteria: v4FullMarks(part, source) }));
+  soloAttempt = await post(v4MockPath(soloAttempt.id, '/self-assessment'), solo.token, { parts: selfParts(soloRun, secondSource) });
+  assert.deepEqual([soloAttempt.status, soloAttempt.selfAssessed], ['graded', true], 'Auto-évaluation enregistrée');
+  v4AssertResult(soloAttempt, second.format);
+  await start(solo.token, second, 409);
+
+  // Réglage par élève (décision Q8) : le référent l'active, la production suivante n'entre pas dans la file et l'élève s'évalue.
+  const settingsPath = `/assessments/grading-settings/${learner.id}`;
+  assert.equal((await api(settingsPath, learner.token)).selfAssessPractice, false);
+  await put(settingsPath, learner.token, { selfAssessPractice: true }, 403);
+  await v4Hidden(settingsPath, otherTeacher.token, { method: 'PUT', body: { selfAssessPractice: true } });
+  const setting = await put(settingsPath, teacher.token, { selfAssessPractice: true });
+  assert.deepEqual([setting.selfAssessPractice, setting.setByRole], [true, 'teacher']);
+  assert.equal((await api(settingsPath, learner.token)).selfAssessPractice, true, 'L’élève voit le réglage');
+  const nextRun = await v4RunMock(learner.token, await start(learner.token, second), secondSource);
+  assert.equal(nextRun.attempt.canSelfAssess, true, 'Réglage actif : l’élève s’auto-évalue');
+  assert.ok(!(await api('/assessments/reviews', teacher.token)).some((item) => item.id === nextRun.attempt.id),
+    'Réglage actif : la production n’entre pas dans la file');
+  const selfAssessed = await post(v4MockPath(nextRun.attempt.id, '/self-assessment'), learner.token, { parts: selfParts(nextRun, secondSource) });
+  assert.equal(selfAssessed.selfAssessed, true);
+  assert.equal(await mockReco(), undefined, 'Sujet proposé passé depuis la proposition : il quitte les recommandations');
+  await put(settingsPath, teacher.token, { selfAssessPractice: false });
+
+  // 4. Modèle P2 en entier : parties identiques à ses activités publiées ; espace exercices inchangé ; même modèle avant 12 h (409).
+  const practiceBefore = await api('/learning/practice?level=A1', solo.token);
+  const modelSource = v4SourceOf(model);
+  assert.ok(modelSource, `Modèle ${model.key} présent dans la banque de certification d’essai`);
+  const modelRun = await v4RunMock(solo.token, await start(solo.token, model), modelSource);
+  assert.deepEqual([...modelRun.served.keys()].sort(), modelSource.parts.map((part) => part.id).sort(),
+    'Le modèle passé en entier reprend ses activités publiées');
+  assert.equal(modelRun.attempt.format.family, 'linguacap');
+  v4AssertResult(modelRun.attempt, model.format);
+  assert.deepEqual(await api('/learning/practice?level=A1', solo.token), practiceBefore,
+    'Les résultats partie par partie de l’espace exercices ne bougent pas');
+  await start(solo.token, model, 409);
+  v4.listed = listed;
+  v4.mockBrowser = await v4Learner('v4-blanc-navigateur');
+  v4.mockBrowser.key = first.key;
+  console.log('Recette des examens blancs réussie · banque d’essai importée sans toucher aux cours ni à l’entraînement, épreuves '
+    + 'dans l’ordre du format, chronomètre et échéance côté serveur, remise rejouée, corrigé avec explications, règle du format, '
+    + 'correction du référent avec avis, auto-évaluation sans correcteur, réglage par élève, modèle P2 en entier, délai de 12 h.');
+}
+
+// Objectif « certificat » (EVO-021) : estimation, niveau imposé, date de session, deux examens blancs au format dans le
+// dernier niveau, élément terminé par une tentative de la bonne famille, avenant, événements sans intitulé.
+{
+  const learner = await v4Learner('v4-certificat');
+  const placement = await post('/assessments/placements', learner.token, { declaredBeginner: true }, 201);
+  const levels = (await api('/languages', learner.token)).find((language) => language.id === 'de').levels;
+  const certificatesOf = (code) => levels.find((level) => level.code === code)?.certificates ?? [];
+  const families = [...new Set(v4.listed.filter((subject) => subject.source === 'mock').map((subject) => subject.format.family))];
+  const certificate = certificatesOf('A1').find((item) => families.includes(item.format));
+  assert.ok(certificate, `Équivalence A1 reliée à une famille de la banque d’essai (${families.join(', ')})`);
+  const family = certificate.format;
+  const other = certificatesOf('A1').find((item) => item.name !== certificate.name);
+  const choice = (item) => ({ name: item.name, issuer: item.issuer });
+  const telcB1 = certificatesOf('B1').find((item) => item.format === 'telc');
+
+  // 5. Estimation : niveau imposé par le certificat ; niveau contradictoire (400) ; objectif après la session (409).
+  if (telcB1) {
+    const b1 = await post('/learning/paths/estimate', learner.token, { targetLevel: 'B1', startDate: inDays(1), targetDate: inDays(900),
+      targetCertificate: choice(telcB1), examDate: inDays(960) });
+    assert.deepEqual([b1.targetLevel, Array.isArray(b1.mockItems)], ['B1', true], `« ${telcB1.name} » fixe le niveau visé B1`);
+    await post('/learning/paths/estimate', learner.token, { targetLevel: 'A2', startDate: inDays(1), targetDate: inDays(900),
+      targetCertificate: choice(telcB1) }, 400);
+  }
+  const terms = { targetLevel: 'A1', startDate: inDays(1), targetDate: inDays(200), targetCertificate: choice(certificate), examDate: inDays(230) };
+  const estimate = await post('/learning/paths/estimate', learner.token, terms);
+  assert.ok(estimate.mockItems.some((item) => item.family === family && item.minutes > 0), 'Examens blancs au format prévus');
+  await post('/learning/paths/estimate', learner.token, { ...terms, targetLevel: 'A2' }, 400);
+  await post('/learning/paths/estimate', learner.token, { ...terms, examDate: inDays(150) }, 409);
+
+  // 6. Parcours : deux éléments « mock » dans le dernier niveau, avant l'examen de passage ; contrat n° 1 avec le certificat.
+  let path = await post('/learning/paths', learner.token, { placementAttemptId: placement.id, ...terms }, 201);
+  assert.deepEqual([path.targetCertificate?.name, path.targetCertificate?.format, path.examDate], [certificate.name, family, terms.examDate]);
+  const proposal = await put(`/learning/paths/${path.id}/availability`, learner.token, { days: fiveDays(60) });
+  assert.equal(proposal.validatable, true, proposal.blockingReason);
+  path = await post(`/learning/paths/${path.id}/proposal/validate`, learner.token, { number: proposal.number });
+  const planned = [...path.sessions].sort((a, b) => a.date.localeCompare(b.date) || a.slot - b.slot)
+    .flatMap((session) => session.activities.map((activity) => ({ session, activity })));
+  const mocks = planned.filter(({ activity }) => activity.kind === 'mock');
+  assert.deepEqual(mocks.map(({ activity }) => [activity.id, activity.mockFamily]),
+    [['blanc-certificat-1', family], ['blanc-certificat-2', family]], 'Deux examens blancs au format du certificat');
+  assert.ok(mocks.every(({ session }) => session.levelCode === 'A1' && session.id), 'Dans le dernier niveau, séances créées');
+  const passage = planned.findIndex(({ activity }) => activity.id === 'examen-blanc');
+  assert.ok(passage > planned.indexOf(mocks[1]), 'Les examens blancs précèdent l’examen de passage');
+  const [contractOne] = (await api(`/learning/paths/${path.id}/contracts`, learner.token)).filter((contract) => contract.number === 1);
+  assert.equal(contractOne?.terms.targetCertificate?.name, certificate.name, 'Le contrat n° 1 porte le certificat visé');
+  assert.ok(Number(localQuery(local.container, `select count(*) from learning.outbox_events where subject_kind = 'path'
+    and learner_id = '${learner.id}' and data->>'targetCertificateFormat' = '${family}';`)) >= 1, 'Événements path_* avec la famille');
+  assert.equal(localQuery(local.container, `select count(*) from learning.outbox_events where learner_id = '${learner.id}'
+    and data::text like '%${certificate.name.replaceAll("'", "''")}%';`), '0', 'Aucun événement ne porte l’intitulé du certificat');
+
+  // Élément terminé seulement par une tentative remise de la bonne famille : sans tentative (400), autre famille (409).
+  const { session, activity } = mocks[0];
+  const progress = (body, status = 200) => put(`/learning/sessions/${session.id}/activities/${activity.id}/progress`, learner.token, body, status);
+  await progress({ completed: true }, 400);
+  const prepares = (subject) => subject.format.family === family || subject.format.prepares.includes(family);
+  const wrong = v4.listed.find((subject) => !prepares(subject));
+  if (wrong) {
+    const wrongRun = await v4RunMock(learner.token, await post('/assessments/mock-exams', learner.token, { levelCode: 'A1',
+      source: wrong.source, number: wrong.source === 'mock' ? wrong.number : wrong.model }, 201), v4SourceOf(wrong));
+    await progress({ completed: true, mockAttemptId: wrongRun.attempt.id }, 409);
+  } else console.log(`Autre famille non éprouvée : chaque sujet A1 prépare au format ${family}.`);
+  const right = v4.listed.find((subject) => subject.source === 'mock' && subject.format.family === family);
+  const rightRun = await v4RunMock(learner.token, await post('/assessments/mock-exams', learner.token,
+    { levelCode: 'A1', source: 'mock', number: right.number }, 201), v4SourceOf(right));
+  await progress({ completed: true, mockAttemptId: v3Stranger.id }, 409);
+  const done = await progress({ completed: true, mockAttemptId: rightRun.attempt.id });
+  assert.equal(done.activities.find((item) => item.id === activity.id)?.status, 'completed', 'Examen blanc au format terminé');
+
+  // Avenant de l'élève autonome qui change de certificat : appliqué tout de suite.
+  const amendment = await post(`/learning/paths/${path.id}/contracts`, learner.token, { targetLevel: 'A1', targetDate: path.targetDate,
+    weeklyMinutes: path.weeklyMinutes, availability: fiveDays(60), targetCertificate: choice(other), examDate: null }, 201);
+  assert.equal(amendment.status, 'accepted', 'Élève autonome : l’avenant s’applique');
+  assert.equal((await api('/learning/path', learner.token)).targetCertificate?.name, other.name);
+  v4.certificate = { learner, certificate, other, choice, family };
+  v4.goalSetter = await v4Learner('v4-certificat-navigateur');
+  await post('/assessments/placements', v4.goalSetter.token, { declaredBeginner: true }, 201);
+  console.log('Recette de l’objectif « certificat » réussie · niveau imposé, date de session contrôlée, deux examens blancs au '
+    + 'format avant l’examen de passage, contrat n° 1 avec le certificat, élément terminé par la bonne famille seulement, avenant '
+    + 'appliqué, événements avec la famille et sans l’intitulé.');
+}
+
+// Suiveurs (EVO-022) : invitation par courriel, rôle follower, synthèse en liste blanche, refus partout ailleurs, fil élève–
+// suiveur, retrait, lien posé par le référent, élève de moins de 15 ans, effacements.
+{
+  const learner = await v4Learner('v4-suivi', teacher.id);
+  const followerEmail = (number) => `v4-suiveur-${number}-${suffix}@example.org`;
+  const invite = (token, number, status = 202, path = '/me/followers') => post(path, token,
+    { email: followerEmail(number), displayName: `Suiveur ${number}`, relation: number === 1 ? 'parent' : 'other' }, status);
+  const thread = (followerId, rest = '', learnerId = learner.id) => `/messages/threads/${learnerId}/follower${rest}?followerId=${followerId}`;
+  const linksOf = async () => (await api('/me/followers', learner.token)).followers;
+  /** Ouvre le courriel d'un suiveur invité : compte activé au rôle follower, invitation reçue. */
+  const activate = async (number, learnerId = learner.id) => {
+    const email = followerEmail(number);
+    const token = await followInvitation(email);
+    const me = await api('/me', token);
+    assert.equal(me.role, 'follower', 'Compte activé avec le rôle follower');
+    const invitations = (await api('/me/followed', token)).invitations;
+    const invitation = invitations.find((item) => item.learnerId === learnerId) ?? invitations[0];
+    assert.ok(invitation, 'Invitation visible du suiveur');
+    return { id: me.id, email, token, linkId: invitation.linkId };
+  };
+
+  // 7. Invitation (202), courriel, activation, accord sans déclaration de majorité (400) puis avec (200) ; synthèse en liste
+  // blanche, sans réponse ni message des autres fils ; autre élève (404) ; quatrième suiveur (409).
+  const invited = await invite(learner.token, 1);
+  assert.equal(typeof invited.message, 'string');
+  const first = await activate(1);
+  await post(`/me/followed/${first.linkId}/accept`, first.token, {}, 400);
+  const followed = await post(`/me/followed/${first.linkId}/accept`, first.token, { adultDeclared: true });
+  assert.deepEqual(followed.learners.map((item) => item.learnerId), [learner.id], 'Élève suivi après l’accord');
+  assert.deepEqual((await api('/me/followed', first.token)).learners.map((item) => item.learnerId), [learner.id]);
+  const firstLink = (await linksOf()).find((link) => link.followerId === first.id);
+  assert.equal(firstLink?.status, 'active');
+  const privateText = `Message privé du professeur (recette ${suffix}).`;
+  await post(`/messages/threads/${learner.id}/teacher`, teacher.token, { text: privateText, clientId: randomUUID() }, 201);
+  await runJob();
+  const view = await api(`/tracking/followed/${learner.id}`, first.token);
+  const allowed = ['learner', 'objective', 'level', 'week', 'weeks', 'lateSessions', 'nextDueDate', 'competences', 'mockExams',
+    'milestones', 'teacher', 'thread', 'freshness'];
+  assert.deepEqual(Object.keys(view).filter((key) => !allowed.includes(key)), [], 'Synthèse du suiveur : liste blanche seulement');
+  assert.deepEqual(leaks(view), [], 'Aucune réponse ni corrigé dans la synthèse');
+  assert.ok(!JSON.stringify(view).includes(privateText), 'Aucun message des autres fils dans la synthèse');
+  await api(`/tracking/followed/${v3Stranger.id}`, first.token, { status: 404 });
+  await invite(learner.token, 2);
+  await invite(learner.token, 3);
+  await invite(learner.token, 4, 409);
+
+  // 8. Le suiveur n'atteint rien d'autre : parcours, fiche, suivi, questions, examens blancs, fils du personnel.
+  for (const path of [`/learning/path?learnerId=${learner.id}`, `/learners/${learner.id}`, `/tracking/learners/${learner.id}`,
+    `/questions?learnerId=${learner.id}`, `/assessments/mock-exams?level=A1&learnerId=${learner.id}`,
+    ...['teacher', 'reviewer', 'team'].map((channel) => `/messages/threads/${learner.id}/${channel}`)]) {
+    await v4Hidden(path, first.token);
+  }
+  assert.deepEqual((await api('/messages/threads', first.token)).threads.map((item) => [item.learnerId, item.channel, item.followerId]),
+    [[learner.id, 'follower', first.id]], 'Le suiveur ne voit que son fil');
+  await api('/teachers', first.token, { status: 403 });
+
+  // 9. Messagerie : envoi (201), rejeu (même message), fil dans la liste de l'élève, non-lus dans les deux cloches, « Lu » ;
+  // followerId absent (400) ; référent (403) ; administration en lecture seule ; message signalé puis masqué.
+  const hello = { text: 'Bravo pour ta semaine, continue comme ça !', clientId: randomUUID() };
+  const sent = await post(thread(first.id), first.token, hello, 201);
+  assert.equal((await post(thread(first.id), first.token, hello, 200)).id, sent.id, 'Même clientId : même message');
+  assert.ok((await api('/messages/threads', learner.token)).threads.some((item) => item.channel === 'follower'
+    && item.followerId === first.id && item.unread >= 1), 'Fil du suiveur dans la liste de l’élève, non lu');
+  assert.ok(todoCount(await bell(learner.token), 'messages') >= 1, 'Non-lu dans la cloche de l’élève');
+  const reply = await post(thread(first.id), learner.token, { text: 'Merci, à dimanche !', clientId: randomUUID() }, 201);
+  assert.ok(todoCount(await bell(first.token), 'messages') >= 1, 'Non-lu dans la cloche du suiveur');
+  assert.equal((await post(thread(first.id, '/read'), learner.token, { upTo: reply.id })).unread, 0);
+  assert.equal((await post(thread(first.id, '/read'), first.token, { upTo: reply.id })).unread, 0, '« Lu » des deux côtés');
+  await post(`/messages/threads/${learner.id}/follower`, learner.token, { text: 'Sans suiveur.', clientId: randomUUID() }, 400);
+  await api(thread(first.id), teacher.token, { status: 403 });
+  assert.equal((await api(thread(first.id), admin.token)).thread.canWrite, false, 'Administration : lecture seule');
+  await post(thread(first.id), admin.token, { text: 'Message de l’administration.', clientId: randomUUID() }, 403);
+  const flagged = await post('/reports', learner.token, { technical: v3Technical, clientId: randomUUID(), category: 'inappropriate',
+    text: 'Ce message me met mal à l’aise.', target: { kind: 'message', messageId: sent.id } }, 201);
+  await post(`/reports/${flagged.id}/hide-message`, admin.token, {});
+  for (const token of [learner.token, first.token]) {
+    const masked = (await api(thread(first.id), token)).messages.find((item) => item.id === sent.id);
+    assert.ok(masked?.hidden && masked.text !== hello.text, 'Message masqué pour l’élève et le suiveur');
+  }
+
+  // 10. Retrait par l'élève : 404 partout pour le suiveur, fil lisible sans écriture ; lien du référent en attente de l'élève ;
+  // moins de 15 ans : lien du référent actif d'emblée, retrait par l'élève refusé (403), par le référent accepté.
+  await post(`/me/followers/${firstLink.id}/revoke`, learner.token, {});
+  await api(`/tracking/followed/${learner.id}`, first.token, { status: 404 });
+  await api(thread(first.id), first.token, { status: 404 });
+  assert.equal((await api(thread(first.id), learner.token)).thread.canWrite, false, 'L’élève lit le fil sans y écrire');
+  await post(thread(first.id), learner.token, { text: 'Tu es encore là ?', clientId: randomUUID() }, 403);
+  await v4Hidden(`/learners/${learner.id}/followers`, otherTeacher.token, { method: 'POST',
+    body: { email: followerEmail(9), displayName: 'Suiveur 9', relation: 'other' } });
+  await invite(teacher.token, 5, 202, `/learners/${learner.id}/followers`);
+  const fifth = await activate(5);
+  const pending = await post(`/me/followed/${fifth.linkId}/accept`, fifth.token, { adultDeclared: true });
+  assert.deepEqual([pending.learners.length, pending.invitations.find((item) => item.linkId === fifth.linkId)?.status],
+    [0, 'pending_learner'], 'Lien posé par le référent : l’accord de l’élève est attendu');
+  assert.equal((await linksOf()).find((link) => link.id === fifth.linkId)?.status, 'pending_learner');
+  await post(`/me/followers/${fifth.linkId}/accept`, learner.token, {});
+  assert.equal((await linksOf()).find((link) => link.id === fifth.linkId)?.status, 'active', 'Actif après l’accord de l’élève');
+  const third = (await linksOf()).find((link) => link.displayName === 'Suiveur 3' && link.status === 'invited');
+  await post(`/me/followers/${third.id}/revoke`, learner.token, {});
+  await put(`/learners/${learner.id}/under-15`, learner.token, { under15: true }, 403);
+  assert.equal((await put(`/learners/${learner.id}/under-15`, teacher.token, { under15: true })).under15, true);
+  await invite(teacher.token, 6, 202, `/learners/${learner.id}/followers`);
+  const sixth = await activate(6);
+  const imposed = await post(`/me/followed/${sixth.linkId}/accept`, sixth.token, { adultDeclared: true });
+  assert.deepEqual(imposed.learners.map((item) => [item.learnerId, item.imposed]), [[learner.id, true]],
+    'Moins de 15 ans : le lien du référent est actif d’emblée');
+  await post(`/me/followers/${sixth.linkId}/revoke`, learner.token, {}, 403);
+  await post(`/me/followed/${sixth.linkId}/leave`, sixth.token, {}, 403);
+  assert.equal((await post(`/learners/${learner.id}/followers/${sixth.linkId}/revoke`, teacher.token, {})).status, 'revoked',
+    'Retrait par le référent');
+
+  // 11. Suppression du suiveur : lien effacé, ses messages restent sans nom, fil fermé ; suppression d'un élève : liens,
+  // invitations de suiveur et fils suiveur effacés.
+  const farewell = await post(thread(fifth.id), fifth.token, { text: 'Je pars, bon courage !', clientId: randomUUID() }, 201);
+  await post(`/admin/users/${fifth.id}/deletion`, admin.token, { when: 'now', reason: 'Demande du suiveur (recette).' }, 201);
+  await runDaily();
+  assert.equal(localQuery(local.container, `select count(*) from identity.follower_links where follower_id = '${fifth.id}';`), '0',
+    'Lien du suiveur effacé');
+  const orphan = await api(thread(fifth.id), learner.token);
+  assert.equal(orphan.messages.find((item) => item.id === farewell.id)?.authorName, 'Ancien suiveur', 'Messages gardés sans nom');
+  assert.equal(orphan.thread.canWrite, false, 'Fil fermé en écriture');
+  const leaving = await v4Learner('v4-suivi-efface');
+  await post('/me/followers', leaving.token, { email: followerEmail(7), displayName: 'Suiveur 7', relation: 'tutor' }, 202);
+  await post('/me/followers', leaving.token, { email: followerEmail(8), displayName: 'Suiveur 8', relation: 'other' }, 202);
+  const seventh = await activate(7, leaving.id);
+  await post(`/me/followed/${seventh.linkId}/accept`, seventh.token, { adultDeclared: true });
+  await post(thread(seventh.id, '', leaving.id), seventh.token, { text: 'Bonjour !', clientId: randomUUID() }, 201);
+  await post(`/admin/users/${leaving.id}/deletion`, admin.token, { when: 'now', reason: 'Demande de l’élève (recette).' }, 201);
+  await runDaily();
+  for (const [query, label] of [
+    [`select count(*) from identity.follower_links where learner_id = '${leaving.id}';`, 'Liens de suivi effacés'],
+    [`select count(*) from identity.invitations where follow_learner_id = '${leaving.id}';`, 'Invitations de suiveur effacées'],
+    [`select count(*) from tracking.encouragements where learner_id = '${leaving.id}' and channel = 'follower';`, 'Fils suiveur effacés'],
+  ]) assert.equal(localQuery(local.container, query), '0', label);
+  assert.deepEqual((await api('/me/followed', seventh.token)).learners, [], 'Le suiveur ne suit plus l’élève supprimé');
+
+  // Suiveur gardé pour le navigateur : le deuxième invité donne son accord, l'élève lui écrit.
+  const second = await activate(2);
+  await post(`/me/followed/${second.linkId}/accept`, second.token, { adultDeclared: true });
+  const note = 'Merci de suivre mes progrès !';
+  await post(thread(second.id), learner.token, { text: note, clientId: randomUUID() }, 201);
+  v4.follower = { email: second.email, token: second.token, learnerId: learner.id, learnerName: 'Recette v4-suivi', note };
+  v4.followedLearner = learner;
+  console.log('Recette des suiveurs réussie · invitation par courriel, majorité déclarée, synthèse en liste blanche, trois suiveurs '
+    + 'au plus, aucun accès hors du fil et de la synthèse, messagerie (rejeu, non-lus, « Lu », 400, 403, lecture seule, masquage), '
+    + 'retrait, accord de l’élève, moins de 15 ans, effacement du suiveur (« Ancien suiveur ») et de l’élève.');
+}
+
+// Annuaire des professeurs (EVO-023) : règles de listage, masquage, droits ; demande de suivi, acceptation avec relais du
+// contrat, refus avec motif, expiration par le traitement quotidien.
+{
+  const bio = 'Professeure d’allemand depuis dix ans, j’accompagne les débutants jusqu’au B1 avec des séances courtes et régulières.';
+  const onboard = async (label, overrides = {}) => {
+    const account = await createStaff(label, 'teacher');
+    await put('/me/teacher-profile', account.token, { languages: ['de'], levels: ['A1', 'A2', 'B1'], gradingDelayHours: 48,
+      maxLearners: 10, bio, acceptingNewStudents: true, courseCreationMode: 'self', ...overrides });
+    return account;
+  };
+  const listed = await onboard('v4-annuaire');
+  const shortBio = await onboard('v4-annuaire-court', { bio: 'Professeur de recette.' });
+  const closed = await onboard('v4-annuaire-ferme', { acceptingNewStudents: false });
+  const full = await onboard('v4-annuaire-complet', { maxLearners: 1 });
+  await v4Learner('v4-annuaire-eleve', full.id);
+  const { learner: seeker, certificate, other, choice } = v4.certificate;
+  const shown = async (token = seeker.token) => (await api('/teachers', token)).teachers.map((item) => item.id);
+
+  // 12. Disponible avec présentation : listé ; présentation courte, fermé, complet, masqué : absents ; suivi ou suiveur : 403.
+  let ids = await shown();
+  assert.ok(ids.includes(listed.id), 'Professeur disponible avec présentation : listé');
+  assert.deepEqual((await api('/me/directory-card', listed.token)).reasons, []);
+  for (const [account, reason] of [[shortBio, 'short_bio'], [closed, 'not_accepting'], [full, 'full']]) {
+    assert.ok(!ids.includes(account.id), `Absent de l’annuaire : ${reason}`);
+    assert.ok((await api('/me/directory-card', account.token)).reasons.includes(reason), `Raison donnée au professeur : ${reason}`);
+  }
+  await put(`/admin/teachers/${listed.id}/directory`, listed.token, { hidden: true }, 403);
+  const hidden = await put(`/admin/teachers/${listed.id}/directory`, admin.token, { hidden: true, reason: 'Présentation à revoir.' });
+  assert.deepEqual([hidden.listed, Boolean(hidden.hidden), hidden.reasons.includes('hidden')], [false, true, true]);
+  assert.ok(!(await shown()).includes(listed.id), 'Masqué par l’administration : absent');
+  await put(`/admin/teachers/${listed.id}/directory`, admin.token, { hidden: false });
+  assert.ok((await shown()).includes(listed.id), 'Démasqué : de nouveau listé');
+  await api('/teachers', v4.followedLearner.token, { status: 403 });
+  await api('/teachers', v4.follower.token, { status: 403 });
+  await api('/me/directory-card', seeker.token, { status: 403 });
+
+  // 13. Demande (201), seconde (409), cloche du professeur ; acceptation : référent, correcteur désigné clos, contrat suivant
+  // en attente du professeur avec les termes en vigueur, relais rejoué sans doublon ; refus avec motif ; expiration.
+  await put(`/admin/users/${seeker.id}/reviewer`, admin.token, { reviewerId: p2Reviewer.id });
+  const request = await post('/teacher-requests', seeker.token, { teacherId: listed.id, message: 'Bonjour, je vise un certificat A1.' }, 201);
+  assert.deepEqual([request.status, request.teacher.id], ['pending', listed.id], 'Demande en attente');
+  // Résumé de l'objectif servi à la lecture (contrat : GET /teacher-requests/{id}), au professeur tant que la demande attend.
+  assert.equal((await api(`/teacher-requests/${request.id}`, listed.token)).summary?.targetCertificate?.name, other.name,
+    'Demande avec le résumé de l’objectif');
+  await post('/teacher-requests', seeker.token, { teacherId: listed.id }, 409);
+  assert.ok(todoCount(await bell(listed.token), 'teacher_requests') >= 1, 'Compte « teacher_requests » dans la cloche du professeur');
+  assert.ok((await api('/teacher-requests?status=pending', listed.token)).requests.some((item) => item.id === request.id));
+  await api(`/teacher-requests/${request.id}`, otherTeacher.token, { status: 404 });
+  await post(`/teacher-requests/${request.id}/accept`, seeker.token, {}, 403);
+  assert.equal((await post(`/teacher-requests/${request.id}/accept`, listed.token, {})).status, 'accepted');
+  assert.equal((await api('/me/teacher', seeker.token))?.id, listed.id, 'Le professeur choisi devient le référent');
+  assert.equal((await api(`/admin/users/${seeker.id}`, admin.token)).user.reviewerId ?? null, null, 'Correcteur désigné clos');
+  let path = await api('/learning/path', seeker.token);
+  const pendingContract = path.contract.pending;
+  assert.deepEqual([pendingContract?.status, pendingContract?.terms.targetCertificate?.name], ['pending_teacher', other.name],
+    'Contrat suivant soumis au professeur avec les termes en vigueur');
+  const contractsBefore = (await api(`/learning/paths/${path.id}/contracts`, seeker.token)).length;
+  await runDaily();
+  const replay = await json(`${learningInternal}/v1/internal/learning/handover`, { method: 'POST',
+    headers: { 'X-Linguacap-Internal': internalSecret, 'X-Linguacap-Actor': listed.id },
+    body: { learnerId: seeker.id, teacherId: listed.id, requestId: request.id } });
+  assert.deepEqual([replay.outcome, replay.contractNumber], ['already_submitted', pendingContract.number], 'Relais rejoué : même contrat');
+  assert.equal((await api(`/learning/paths/${path.id}/contracts`, seeker.token)).length, contractsBefore, 'Relais rejoué sans doublon');
+  path = await post(`/learning/paths/${path.id}/contracts/${pendingContract.number}/accept`, listed.token, { note: 'Bienvenue !' });
+  const followedAmendment = await post(`/learning/paths/${path.id}/contracts`, seeker.token, { targetLevel: 'A1', targetDate: path.targetDate,
+    weeklyMinutes: path.weeklyMinutes, availability: fiveDays(60), targetCertificate: choice(certificate), examDate: null }, 201);
+  assert.equal(followedAmendment.status, 'pending_teacher', 'Élève accompagné : l’avenant de certificat attend le professeur');
+  await api('/teachers', seeker.token, { status: 403 });
+
+  const declinedLearner = await v4Learner('v4-annuaire-refus');
+  const toDecline = await post('/teacher-requests', declinedLearner.token, { teacherId: listed.id, message: 'Je cherche un professeur.' }, 201);
+  await post(`/teacher-requests/${toDecline.id}/decline`, listed.token, { reason: 'autre' }, 400);
+  const declined = await post(`/teacher-requests/${toDecline.id}/decline`, listed.token,
+    { reason: 'levels', message: 'Je n’enseigne pas encore ce niveau.' });
+  assert.deepEqual([declined.status, declined.declineReason], ['declined', 'levels']);
+  const expiring = await v4Learner('v4-annuaire-expire');
+  const toExpire = await post('/teacher-requests', expiring.token, { teacherId: listed.id }, 201);
+  localSql(local.container, `update identity.teacher_requests set expires_at = now() - interval '1 minute' where id = '${toExpire.id}';`);
+  await runDaily();
+  assert.equal((await api(`/teacher-requests/${toExpire.id}`, expiring.token)).status, 'expired', 'Demande expirée par le traitement quotidien');
+  await runJob();
+  await runJob('notifications');
+  assert.ok((await v3Notices(declinedLearner.token)).some((item) => item.kind === 'directory_request_declined'), 'Avis du refus');
+  assert.ok((await v3Notices(expiring.token)).some((item) => item.kind === 'directory_request_expired'), 'Avis de l’expiration');
+  v4.directorySeeker = await v4Learner('v4-annuaire-navigateur');
+  v4.directoryTeacherName = 'Recette v4-annuaire';
+  console.log('Recette de l’annuaire réussie · listage selon les règles (présentation, disponibilité, capacité, masquage), raisons '
+    + 'données au professeur, droits, demande unique, cloche, acceptation (référent, correcteur clos, contrat soumis, relais '
+    + 'rejoué sans doublon), avenant en attente du professeur, refus avec motif, expiration et avis.');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {
@@ -4285,6 +4865,70 @@ if (process.argv.includes('--browser')) {
     await noSideScroll(examinee, 'Épreuve chronométrée');
     console.log('Recette navigateur réussie · vague 3 sur mobile sans défilement horizontal : vitrine et équivalences, inscription, '
       + 'page d’attente, panneau de séance du professeur, signalement depuis une activité, épreuve chronométrée.');
+    // Vague 4 (1.16.0) à 390 px, sans défilement horizontal : examen blanc (épreuve chronométrée, pause, résultat), certificat
+    // visé à l'accueil, espace du suiveur et son fil, annuaire et demande de suivi.
+    const mockTaker = await signIn(phone, v4.mockBrowser.email);
+    await expect(mockTaker).toHaveURL(/\/espace/, { timeout: 15_000 });
+    await mockTaker.goto(app(`/espace/exercices/a1/blancs/${encodeURIComponent(v4.mockBrowser.key)}`));
+    await mockTaker.getByRole('button', { name: /^Commencer / }).first().click({ timeout: 15_000 });
+    await mockTaker.getByRole('dialog', { name: /^Commencer l’épreuve/ }).getByRole('button', { name: 'Démarrer le chronomètre' }).click();
+    await expect(mockTaker.getByRole('timer').first()).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(mockTaker, 'Épreuve d’examen blanc');
+    // Première épreuve remise par l'API : l'écran de pause compte le temps avant l'épreuve suivante.
+    const mockOpen = (await api('/assessments/mock-exams?level=A1', v4.mockBrowser.token)).open;
+    const mockRunning = (await api(`/assessments/mock-exams/${mockOpen.id}`, v4.mockBrowser.token)).sections
+      .find((item) => item.status === 'running');
+    await api(`/assessments/mock-exams/${mockOpen.id}/sections/${mockRunning.section}/submit`, v4.mockBrowser.token,
+      { method: 'POST', body: {}, headers: { 'Idempotency-Key': randomUUID() } });
+    await mockTaker.reload();
+    await expect(mockTaker.getByRole('heading', { name: /^(Pause|Dernière épreuve : l’oral)$/ })).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(mockTaker, 'Pause entre deux épreuves');
+    const mockReader = await signIn(phone, v4.mockResult.email);
+    await expect(mockReader).toHaveURL(/\/espace/, { timeout: 15_000 });
+    await mockReader.goto(app(`/espace/exercices/a1/blancs/${encodeURIComponent(v4.mockResult.key)}?tentative=${v4.mockResult.id}`));
+    await expect(mockReader.locator('#mk-verdict-title')).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(mockReader, 'Résultat d’examen blanc');
+    // Accueil d'un élève placé (débutant déclaré) : « Viser un certificat » montre les certificats du niveau.
+    const goalSetter = await signIn(phone, v4.goalSetter.email);
+    await expect(goalSetter).toHaveURL(/\/espace\/accueil\//, { timeout: 15_000 });
+    await goalSetter.goto(app('/espace/accueil/niveau'));
+    await goalSetter.getByRole('button', { name: 'Choisir mon objectif' }).click({ timeout: 15_000 });
+    await expect(goalSetter).toHaveURL(/\/espace\/accueil\/objectif$/, { timeout: 15_000 });
+    await goalSetter.getByRole('radiogroup', { name: 'Type d’objectif' }).getByRole('radio', { name: 'Viser un certificat' })
+      .click({ timeout: 15_000 });
+    await expect(goalSetter.getByRole('group', { name: 'Certificats de niveau A1' })).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(goalSetter, 'Accueil, certificat visé');
+    // Suiveur : accueil, synthèse de l'élève suivi, messagerie avec son seul fil.
+    const followerPage = await signIn(phone, v4.follower.email);
+    await expect(followerPage).toHaveURL(/\/espace/, { timeout: 15_000 });
+    await expect(followerPage.getByText(v4.follower.learnerName).first()).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(followerPage, 'Accueil du suiveur');
+    await followerPage.goto(app(`/espace/suivi/${v4.follower.learnerId}`));
+    await expect(followerPage.getByRole('heading', { level: 1, name: v4.follower.learnerName })).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(followerPage, 'Synthèse du suiveur');
+    await followerPage.goto(app('/espace/messages'));
+    await followerPage.getByRole('list', { name: 'Conversations' }).getByRole('button').first().click({ timeout: 15_000 });
+    // Le texte figure aussi dans l'aperçu de la liste, masquée sur mobile quand le fil est ouvert : lu dans le fil.
+    await expect(followerPage.getByRole('region', { name: /^Conversation avec/ }).getByText(v4.follower.note))
+      .toBeVisible({ timeout: 15_000 });
+    await noSideScroll(followerPage, 'Fil du suiveur');
+    // Annuaire : fiche du professeur, demande de suivi envoyée, bandeau « Ma demande de suivi ».
+    const seekerPage = await signIn(phone, v4.directorySeeker.email);
+    await expect(seekerPage).toHaveURL(/\/espace/, { timeout: 15_000 });
+    await seekerPage.goto(app('/espace/professeurs'));
+    await expect(seekerPage.getByRole('heading', { name: 'Trouver un professeur' })).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(seekerPage, 'Annuaire des professeurs');
+    // Carte (article « Fiche de … ») : son bouton « Voir la fiche de … » ouvre la fiche complète.
+    await seekerPage.getByRole('button', { name: new RegExp(`^Voir la fiche de ${v4.directoryTeacherName}`) }).first().click({ timeout: 15_000 });
+    await seekerPage.getByRole('button', { name: 'Demander un suivi' }).first().click({ timeout: 15_000 });
+    await expect(seekerPage.getByRole('dialog', { name: 'Demander un suivi' })).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(seekerPage, 'Demande de suivi');
+    await seekerPage.getByRole('button', { name: 'Envoyer la demande' }).click();
+    await expect(seekerPage.getByRole('region', { name: 'Ma demande de suivi' })).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(seekerPage, 'Demande envoyée');
+    assert.equal((await api('/teacher-requests', v4.directorySeeker.token)).requests[0]?.status, 'pending', 'Demande enregistrée');
+    console.log('Recette navigateur réussie · vague 4 sur mobile sans défilement horizontal : épreuve d’examen blanc, pause, '
+      + 'résultat, certificat visé à l’accueil, espace du suiveur et son fil, annuaire et demande de suivi.');
   } finally {
     await browser.close();
   }

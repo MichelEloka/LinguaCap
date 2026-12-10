@@ -124,7 +124,8 @@ public class LanguageResource {
     /**
      * Niveau d'une langue : publié s'il a un cours attribuable ; plannedMinutes est la durée prévue de ce cours.
      * position : ordre au catalogue (null s'il n'est pas renseigné) ; prerequisiteCode : niveau prérequis ou null ;
-     * certificates : équivalences indicatives avec les certificats connus (EVO-019), [] si aucune.
+     * certificates : équivalences indicatives avec les certificats connus (EVO-019), [] si aucune ; chacune porte la
+     * famille d'examens blancs qui y prépare (format, EVO-020) quand elle en a une.
      */
     public record LanguageLevel(String code, String title, boolean published, UUID trackVersionId, Integer plannedMinutes,
                                 int moduleCount, Integer position, String prerequisiteCode,

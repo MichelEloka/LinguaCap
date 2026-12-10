@@ -427,4 +427,40 @@ class ExamRulesTest {
         assertTrue(ExamRules.missingProduction(PASSAGE.path("parts").get(2), json("{'schreiben-1':'  '}"), json("{}")));
         assertFalse(ExamRules.missingProduction(PASSAGE.path("parts").get(3), json("{}"), json("{'sprechen-1':'p'}")));
     }
+
+    // Non-régression du passage (EVO-018, §2.3) : les surcharges sans ordre ni délai gardent les valeurs du passage.
+
+    @Test
+    void lesGeneralisationsDesExamensBlancsLaissentLePassageInchange() {
+        assertEquals(ExamRules.initialSections(JSON, PASSAGE, T0),
+                ExamRules.initialSections(JSON, PASSAGE, T0, ExamRules.SECTIONS, ExamRules.WINDOW),
+                "ordre Lesen, Hören, Schreiben, Sprechen et 7 jours pour commencer");
+        var implicit = sections();
+        var explicit = sections();
+        java.time.OffsetDateTime[] steps = {T0, T0.plusMinutes(20), T0.plusMinutes(31), T0.plusMinutes(52),
+                T0.plusMinutes(70), T0.plusMinutes(70).plusDays(7), T0.plusMinutes(71).plusDays(7)};
+        ExamRules.start(implicit, "lesen", T0);
+        ExamRules.start(explicit, "lesen", T0);
+        ExamRules.submit(implicit, "lesen", T0.plusMinutes(20));
+        ExamRules.submit(explicit, "lesen", T0.plusMinutes(20));
+        for (java.time.OffsetDateTime step : steps) {
+            assertEquals(ExamRules.refresh(implicit, step), ExamRules.refresh(explicit, step, ExamRules.WINDOW));
+            assertEquals(implicit, explicit, "même état à " + step);
+            if ("ready".equals(status(implicit, "schreiben"))) {
+                ExamRules.start(implicit, "schreiben", step);
+                ExamRules.start(explicit, "schreiben", step);
+                ExamRules.submit(implicit, "schreiben", step.plusMinutes(5));
+                ExamRules.submit(explicit, "schreiben", step.plusMinutes(5));
+            }
+        }
+        assertEquals("done", status(implicit, "sprechen"), "Sprechen fermée après 7 jours, comme avant");
+        assertTrue(ExamRules.complete(implicit));
+
+        // Le délai et l'ordre donnés ne servent qu'aux examens blancs : 24 heures pour Sprechen, ordre du format.
+        var mock = ExamRules.initialSections(JSON, PASSAGE, T0, List.of("hoeren", "lesen", "schreiben", "sprechen"),
+                java.time.Duration.ofHours(24));
+        assertEquals("hoeren", mock.get(0).path("section").asText());
+        assertEquals("ready", mock.get(0).path("status").asText());
+        assertEquals(T0.plusHours(24).toString(), mock.get(0).path("startBy").asText());
+    }
 }

@@ -1,8 +1,9 @@
 /**
- * Étape 7 : c'est parti. Le chemin s'illumine, récapitulatif du parcours, contrat (envoyé au professeur ou en vigueur)
- * et première séance ; chaque lien quitte l'accueil en fondu vers l'espace.
+ * Étape 7 : c'est parti. Le chemin s'illumine, récapitulatif du parcours (et certificat visé, EVO-021), contrat (envoyé au
+ * professeur ou en vigueur) et première séance ; chaque lien quitte l'accueil en fondu vers l'espace.
  */
 import { ArrowRight, CalendarClock, Clock, Flag, Handshake, LayoutGrid, LibraryBig, Play, Sprout } from 'lucide-react';
+import { CertificateGoalLine } from '../../components/CertificateEquivalences';
 import { formatMinutes, weeklyCapacity, type OnboardingState, type PathView } from '../../integration/v2';
 import { JourneyCelebration, JourneyStage } from '../journey';
 import { relativeMoment } from '../pilot/learner-calendar';
@@ -23,6 +24,10 @@ export function StepStart({ path, state, name }: { path: PathView; state: Onboar
           { icon: <Clock />, label: 'Temps prévu', value: `${formatMinutes(weeklyCapacity(path.availability))} / semaine` },
           { icon: <CalendarClock />, label: 'Rythme', value: <DifficultyBadge code={path.difficulty.code} label={path.difficulty.label} /> },
         ]}>
+        {/* Objectif « certificat » : nom exact de l'examen, sans logo, et rappel que LinguaCap ne le délivre pas. */}
+        {path.targetCertificate && (
+          <CertificateGoalLine certificate={path.targetCertificate} examDate={path.examDate} disclaimer="goal" className="lo-start-certificate" />
+        )}
         <div className="lo-start-grid">
           <div className="lo-contract" role="note">
             <span className="lo-contract-icon" aria-hidden="true"><Handshake size={20} /></span>

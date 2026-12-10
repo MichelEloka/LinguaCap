@@ -26,15 +26,25 @@ import org.linguacap.common.HttpError;
  *
  * <p>Questions (Q8) : le professeur référent répond aux questions de l'élève accompagné, le correcteur désigné à celles
  * de l'élève autonome, l'administration à celles de l'élève autonome sans correcteur ; l'administration les lit toutes.
+ *
+ * <p>Suiveur (EVO-018, Q1 = C) : le canal {@code follower} relie l'élève à chacun de ses suiveurs (un fil par paire élève
+ * et suiveur). Le suiveur n'est jamais du personnel : il n'accède à aucun autre canal, à aucune question, à aucune
+ * correction ; l'administration lit ses fils sans y écrire ; un lien terminé laisse le fil en lecture à l'élève seul.
  */
 final class ExchangeRules {
     static final String TEACHER = "teacher";
     static final String REVIEWER = "reviewer";
     static final String TEAM = "team";
-    static final List<String> CHANNELS = List.of(TEACHER, REVIEWER, TEAM);
+    static final String FOLLOWER = "follower";
+    /** Canaux de l'équipe pédagogique (un fil par élève et par canal). */
+    static final List<String> STAFF_CHANNELS = List.of(TEACHER, REVIEWER, TEAM);
+    /** Tous les canaux reçus dans l'adresse ; follower : un fil par élève et par suiveur. */
+    static final List<String> CHANNELS = List.of(TEACHER, REVIEWER, TEAM, FOLLOWER);
 
     static final String LEARNER = "learner";
     static final String ADMIN = "admin";
+    /** Rôles du personnel, liste positive : le suiveur, l'élève et tout rôle inconnu n'en font pas partie. */
+    static final Set<String> STAFF_ROLES = Set.of(TEACHER, "staff", ADMIN);
 
     /** Message d'un fil : 2 000 caractères ; ancien encouragement (POST /tracking/messages) : 500. */
     static final int MESSAGE_MAX = 2000;
@@ -55,6 +65,8 @@ final class ExchangeRules {
     static final String TEAM_NAME = "L’équipe LinguaCap";
     /** Auteur du personnel dont le compte a été effacé (EVO-049) : son nom n'est plus connu de Suivi. */
     static final String FORMER_STAFF = "Ancien membre de l’équipe";
+    /** Suiveur dont le compte a été effacé (EVO-049) : ses messages restent, sans son nom. */
+    static final String FORMER_FOLLOWER = "Ancien suiveur";
     /** Texte servi à la place d'un message masqué par la modération (EVO-048), hors administration. */
     static final String HIDDEN_TEXT = "Message masqué par la modération.";
     static final ZoneId PILOT_ZONE = ZoneId.of("Europe/Paris");
@@ -64,7 +76,8 @@ final class ExchangeRules {
      * {@code <catégorie>_<précision>} : planning_updated, path_course_added, contract_accepted, grading_mission,
      * report_answered…
      */
-    static final List<String> AVIS_KINDS = List.of("planning", "path", "contract", "grading", "assignment", "report");
+    static final List<String> AVIS_KINDS = List.of("planning", "path", "contract", "grading", "assignment", "report",
+            "follow", "directory");
 
     static final Set<String> CONTEXTS = Set.of("session", "library", "practice");
     /** Contexte d'examen : les questions sur le cours y sont fermées (409), le signalement reste permis (EVO-048). */
@@ -82,7 +95,10 @@ final class ExchangeRules {
 
     private ExchangeRules() {}
 
-    /** Appelant : identifiant, rôle chez Identités (learner, teacher, staff, admin) et permission Correction. */
+    /**
+     * Appelant : identifiant, rôle chez Identités (learner, teacher, staff, admin, follower) et permission Correction
+     * (jamais pour un rôle hors du personnel).
+     */
     record Caller(UUID id, String role, boolean correction) {
         boolean learner() {
             return LEARNER.equals(role);
@@ -96,8 +112,13 @@ final class ExchangeRules {
             return TEACHER.equals(role);
         }
 
+        /** Personnel : liste positive (teacher, staff, admin) ; ni l'élève, ni le suiveur, ni un rôle inconnu. */
         boolean staff() {
-            return !learner();
+            return STAFF_ROLES.contains(role);
+        }
+
+        boolean follower() {
+            return FOLLOWER.equals(role);
         }
     }
 
@@ -110,12 +131,26 @@ final class ExchangeRules {
      */
     record Access(boolean write, String authorRole, String readOnlyReason, boolean participant) {}
 
-    /** Canal reçu dans l'adresse : teacher, reviewer ou team (400 sinon). */
+    /** Canal reçu dans l'adresse : teacher, reviewer, team ou follower (400 sinon). */
     static String channel(String value) {
         if (value == null || !CHANNELS.contains(value)) {
-            throw HttpError.badRequest("Canal inconnu : choisissez teacher, reviewer ou team.");
+            throw HttpError.badRequest("Canal inconnu : choisissez teacher, reviewer, team ou follower.");
         }
         return value;
+    }
+
+    /**
+     * Paramètre {@code followerId} d'un fil : obligatoire et valide pour le canal follower, absent pour les autres (400
+     * sinon). Rend null hors du canal follower.
+     */
+    static UUID followerParam(String channel, String value) {
+        if (!FOLLOWER.equals(channel)) {
+            if (value != null && !value.isBlank()) {
+                throw HttpError.badRequest("Le paramètre followerId ne concerne que le canal follower.");
+            }
+            return null;
+        }
+        return uuid(value, "Indiquez le suiveur du fil (followerId).");
     }
 
     /** Canal ouvert pour l'élève : professeur référent, correcteur désigné, ou équipe (toujours). */
@@ -127,8 +162,13 @@ final class ExchangeRules {
         };
     }
 
-    /** Accès au fil d'un élève et d'un canal ; 403 pour un tiers (autre élève, autre professeur, compte sans droit). */
+    /**
+     * Accès au fil d'un élève et d'un canal de l'équipe (teacher, reviewer, team) ; 403 pour un tiers (autre élève, autre
+     * professeur, suiveur, compte sans droit). Le canal follower passe par {@link #followerThread}.
+     */
     static Access thread(Caller caller, Team team, String channel) {
+        if (FOLLOWER.equals(channel)) throw HttpError.badRequest("Le fil d’un suiveur se lit avec son followerId.");
+        if (caller.follower()) throw HttpError.forbidden("Un suiveur n’accède qu’aux échanges avec les élèves qu’il suit.");
         if (caller.id().equals(team.learnerId())) {
             boolean open = open(team, channel);
             return new Access(open, LEARNER, open ? null : closedReason(channel), true);
@@ -155,6 +195,31 @@ final class ExchangeRules {
         });
     }
 
+    /**
+     * Accès au fil follower d'un élève et d'un suiveur. L'élève lui-même : écriture si le lien est actif, sinon lecture
+     * seule ; le suiveur du lien : écriture si le lien est actif, sinon 404 (il ne voit plus l'élève) ; un autre suiveur :
+     * 404 ; l'administration : lecture seule, sans participer ; tout autre compte (autre élève, professeur, personnel) :
+     * 403.
+     *
+     * @param active       lien actif entre l'élève et ce suiveur (les deux comptes actifs)
+     * @param followerName nom du suiveur pour la raison de la lecture seule, ou null
+     */
+    static Access followerThread(Caller caller, UUID learnerId, UUID followerId, boolean active, String followerName) {
+        if (caller.id().equals(learnerId)) {
+            if (caller.follower()) throw HttpError.notFound("Fil introuvable.");
+            String who = followerName == null || followerName.isBlank() ? "Ce suiveur" : followerName;
+            return new Access(active, LEARNER, active ? null : who + " ne suit plus vos progrès : cet échange reste consultable.",
+                    true);
+        }
+        if (caller.follower()) {
+            if (caller.id().equals(followerId) && active) return new Access(true, FOLLOWER, null, true);
+            throw HttpError.notFound("Fil introuvable.");
+        }
+        if (caller.admin()) return new Access(false, ADMIN, "L’administration consulte ce fil sans y écrire.", false);
+        if (caller.learner()) throw HttpError.forbidden("Ces messages appartiennent à un autre élève.");
+        throw HttpError.forbidden("Ce fil est réservé à l’élève et à son suiveur.");
+    }
+
     /** Écriture refusée (403) avec la raison de la lecture seule. */
     static void requireWrite(Access access) {
         if (!access.write()) {
@@ -176,6 +241,7 @@ final class ExchangeRules {
         return switch (channel) {
             case TEACHER -> learnerView ? "Votre professeur" : "Professeur référent";
             case REVIEWER -> learnerView ? "Votre correcteur" : "Correcteur";
+            case FOLLOWER -> learnerView ? "Votre suiveur" : "Suiveur";
             default -> learnerView ? TEAM_NAME : "Équipe LinguaCap";
         };
     }
@@ -197,6 +263,7 @@ final class ExchangeRules {
      * qui répond (teacher, reviewer, admin), ou reader (administration en lecture) ; 403 pour un tiers.
      */
     static String questionRole(Caller caller, Team team) {
+        if (caller.follower()) throw HttpError.forbidden("Un suiveur n’accède pas aux questions de l’élève.");
         if (caller.id().equals(team.learnerId())) return LEARNER;
         if (caller.learner()) throw HttpError.forbidden("Cette question appartient à un autre élève.");
         String responder = responder(team);
@@ -406,7 +473,8 @@ final class ExchangeRules {
         if (values == null) throw HttpError.badRequest("Indiquez les catégories masquées (muted).");
         if (values.size() > AVIS_KINDS.size() || values.stream().anyMatch(kind -> !AVIS_KINDS.contains(kind))
                 || values.stream().distinct().count() != values.size()) {
-            throw HttpError.badRequest("Catégories d’avis inconnues : planning, path, contract, grading, assignment ou report.");
+            throw HttpError.badRequest("Catégories d’avis inconnues : planning, path, contract, grading, assignment, report,"
+                    + " follow ou directory.");
         }
         return AVIS_KINDS.stream().filter(values::contains).toList();
     }

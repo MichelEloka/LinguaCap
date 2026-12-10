@@ -3,6 +3,7 @@
  * contrat et historique, test de niveau, cours ajoutés, passage au niveau suivant, pause et reprise.
  * Il remplace l'ancienne attribution d'un parcours : l'élève construit son parcours, le professeur l'ajuste.
  * Vague 3 : modifications des séances et cours proposés hors planning (EVO-014), examen de passage (EVO-017, carte de F8).
+ * Vague 4 (EVO-021) : certificat visé et date de session dans l'en-tête, la frise et les conditions du contrat.
  */
 import { useState, type FormEvent, type ReactNode } from 'react';
 import {
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Badge, Dialog, EmptyState, ProgressBar, type BadgeTone } from '../../components/ui';
 import { Callout, Card, Drawer, Facts, SkeletonCard, useToast } from '../../design/kit';
+import { CertificateGoalLine } from '../../components/CertificateEquivalences';
 import { requestApi } from '../../integration/api';
 import { languageName } from '../../domain/languages';
 import {
@@ -35,6 +37,8 @@ export function pathTerms(path: PathView): ContractTerms {
   return {
     startLevel: path.startLevel, targetLevel: path.targetLevel, startDate: path.startDate, targetDate: path.targetDate,
     weeklyMinutes: path.weeklyMinutes, availability: path.availability, requiredMinutes: path.requiredMinutes, difficulty: path.difficulty,
+    // EVO-021 : certificat et session en vigueur (gardés tels quels par un avenant qui ne les change pas).
+    targetCertificate: path.targetCertificate ?? null, examDate: path.targetCertificate ? path.examDate ?? null : null,
   };
 }
 
@@ -75,7 +79,8 @@ function LevelTrack({ path }: { path: PathView }) {
       })}
       <li className="spx-node is-target">
         <span className="spx-node-dot"><Flag size={17} aria-hidden="true" /></span>
-        <span className="spx-node-text"><strong>Objectif {path.targetLevel}</strong><small>{formatShortDay(path.targetDate)}</small></span>
+        <span className="spx-node-text"><strong>Objectif {path.targetLevel}</strong>
+          <small>{formatShortDay(path.targetDate)}{path.targetCertificate ? ` · ${path.targetCertificate.name}` : ''}</small></span>
       </li>
     </ol>
   );
@@ -173,7 +178,9 @@ function ContractCard({ path, learnerName, token, onChanged }: { path: PathView;
         pending.status === 'pending_teacher' ? (
           <div className="spx-pending">
             <span className="spx-pending-icon" aria-hidden="true"><Hourglass size={18} /></span>
-            <div><strong>Contrat n° {pending.number} à valider</strong><small>Proposé le {formatDay(pending.createdAt)} : {first} a déjà commencé avec ces conditions.</small></div>
+            <div><strong>Contrat n° {pending.number} à valider</strong><small>Proposé le {formatDay(pending.createdAt)} : {current
+              ? `le contrat n° ${current.number} reste appliqué en attendant votre réponse.`
+              : `${first} a déjà commencé avec ces conditions.`}</small></div>
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpened('pending')}>Examiner le contrat</button>
           </div>
         ) : (
@@ -196,7 +203,7 @@ function ContractCard({ path, learnerName, token, onChanged }: { path: PathView;
         )}
       </div>
       {opened && (
-        <ContractDecision pathId={path.id} learnerId={path.learnerId} learnerName={learnerName}
+        <ContractDecision pathId={path.id} learnerId={path.learnerId} learnerName={learnerName} languageId={path.languageId}
           contract={opened === 'pending' ? pending : null} base={current?.terms ?? pathTerms(path)} token={token}
           onClose={() => setOpened(null)} onDone={() => { setOpened(null); onChanged(); }} />
       )}
@@ -321,6 +328,7 @@ function PathHeader({ path, learnerName, token, onAdd, onChanged }: {
             {path.origin === 'migration' && <Badge tone="neutral">Repris de l’ancien parcours</Badge>}
             {path.accompanied ? null : <Badge tone="violet">Élève autonome</Badge>}
           </span>
+          <CertificateGoalLine certificate={path.targetCertificate} examDate={path.examDate} className="spx-certificate" />
         </div>
         <div className="spx-head-actions">
           {permissions.canAddCourses && (

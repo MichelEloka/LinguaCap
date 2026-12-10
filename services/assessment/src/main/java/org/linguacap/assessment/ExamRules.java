@@ -19,6 +19,8 @@ import org.linguacap.common.HttpError;
  * questions fermées, points de la grille pour l'écrit et l'oral, résultats par compétence et décision.
  * Examen de passage (règle « passage », EVO-017) : quatre épreuves chronométrées côté serveur (Lesen, Hören, Schreiben
  * d'une traite, Sprechen dans les 7 jours), réouverture sur incident, points par épreuve et seuil dans chacune.
+ * Examens blancs (EVO-018) : même moteur d'épreuves, dans l'ordre du format et avec 24 heures pour Sprechen
+ * ({@link MockRules}) ; le passage garde ses valeurs (surcharges sans délai ni ordre).
  */
 final class ExamRules {
     static final String CLOSED = "closed";
@@ -270,8 +272,18 @@ final class ExamRules {
      * est tiré à nouveau à la prochaine ouverture), les autres verrouillées.
      */
     static ArrayNode initialSections(ObjectMapper mapper, JsonNode definition, OffsetDateTime now) {
+        return initialSections(mapper, definition, now, SECTIONS, WINDOW);
+    }
+
+    /**
+     * Épreuves d'une tentative qui s'ouvre, dans l'ordre donné (examen de passage : Lesen, Hören, Schreiben, Sprechen ;
+     * examen blanc : ordre du format, EVO-018) : la première prête, à commencer dans le délai donné (passage : 7 jours ;
+     * examen blanc : 24 heures), les autres verrouillées.
+     */
+    static ArrayNode initialSections(ObjectMapper mapper, JsonNode definition, OffsetDateTime now, List<String> order,
+                                     Duration window) {
         ArrayNode sections = mapper.createArrayNode();
-        for (String id : SECTIONS) {
+        for (String id : order) {
             JsonNode source = null;
             for (JsonNode section : definition.path("sections")) {
                 if (id.equals(section.path("section").asText())) source = section;
@@ -281,7 +293,7 @@ final class ExamRules {
                     .put("minutes", source.path("minutes").asInt()).put("maxPoints", source.path("maxPoints").asInt())
                     .put("passPercent", source.path("passPercent").asInt(SECTION_PASS_PERCENT))
                     .put("status", sections.size() == 1 ? READY : LOCKED);
-            state.put("startBy", sections.size() == 1 ? now.plus(WINDOW).toString() : null);
+            state.put("startBy", sections.size() == 1 ? now.plus(window).toString() : null);
             state.putNull("startedAt").putNull("deadline").putNull("submittedAt").put("extraMinutes", 0)
                     .putNull("reopenedAt").putNull("reopenReason");
         }
@@ -296,6 +308,14 @@ final class ExamRules {
      * prête quand la précédente se ferme. Renvoie true si quelque chose a changé.
      */
     static boolean refresh(ArrayNode sections, OffsetDateTime now) {
+        return refresh(sections, now, WINDOW);
+    }
+
+    /**
+     * {@link #refresh(ArrayNode, OffsetDateTime)} avec le délai donné pour commencer Sprechen après la dernière épreuve
+     * écrite (passage : 7 jours ; examen blanc : 24 heures, EVO-018).
+     */
+    static boolean refresh(ArrayNode sections, OffsetDateTime now, Duration oralWindow) {
         boolean changed = false;
         boolean progress = true;
         while (progress) {
@@ -329,14 +349,14 @@ final class ExamRules {
                     }
                 }
             }
-            if (!progress && advance(sections)) progress = true;
+            if (!progress && advance(sections, oralWindow)) progress = true;
             changed |= progress;
         }
         return changed;
     }
 
     /** Ouvre la première épreuve verrouillée quand aucune n'est prête ni en cours. */
-    private static boolean advance(ArrayNode sections) {
+    private static boolean advance(ArrayNode sections, Duration oralWindow) {
         OffsetDateTime closed = null;
         for (JsonNode section : sections) {
             String status = section.path("status").asText();
@@ -350,7 +370,7 @@ final class ExamRules {
             if (!LOCKED.equals(node.path("status").asText())) continue;
             ObjectNode section = (ObjectNode) node;
             if (closed == null) return false;
-            Duration delay = ORAL_SECTION.equals(section.path("section").asText()) ? WINDOW : BREAK;
+            Duration delay = ORAL_SECTION.equals(section.path("section").asText()) ? oralWindow : BREAK;
             section.put("status", READY).put("startBy", closed.plus(delay).toString());
             return true;
         }

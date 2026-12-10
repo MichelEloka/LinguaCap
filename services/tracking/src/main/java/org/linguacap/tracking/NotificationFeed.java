@@ -10,6 +10,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Savepoint;
 import java.time.Duration;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.format.DateTimeFormatter;
@@ -19,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -50,6 +52,11 @@ import org.linguacap.tracking.TrackingSync.Event;
  * Les événements d'Identités tiennent à jour l'équipe de chaque élève ({@code tracking.learner_contacts}) : destinataires
  * des avis sans appel à Identités. Aucun avis pour un événement antérieur à la mise en service des curseurs ; un
  * producteur injoignable garde son curseur (failures, last_error) et le passage suivant reprend sans perte ni doublon.
+ *
+ * <p>Suiveurs (EVO-022) : les liens actifs de chaque élève ({@code learner_contacts.follower_ids}) sont tirés des
+ * événements {@code identity.follower_linked} et {@code follower_unlinked} ; le traitement du lundi (heure de Paris)
+ * envoie une fois par semaine à chaque suiveur la synthèse de la semaine passée de chaque élève suivi
+ * ({@code tracking.follower_digests}).
  */
 @ApplicationScoped
 class NotificationFeed {
@@ -99,11 +106,32 @@ class NotificationFeed {
         String name(UUID id);
 
         String title(UUID versionId, String activityId);
+
+        /** Niveau d'un objectif (inscription), ou null s'il est inconnu. */
+        default String level(UUID enrollmentId) {
+            return null;
+        }
+
+        /**
+         * Famille d'examen du certificat du dernier contrat accepté avant le contrat {@code number} de ce parcours :
+         * vide si ce contrat ne visait aucun certificat, absent s'il est inconnu.
+         */
+        default Optional<String> previousCertificate(UUID pathId, int number) {
+            return Optional.empty();
+        }
     }
 
-    /** Équipe d'un élève tirée des événements d'Identités. */
-    record Contacts(UUID teacherId, UUID reviewerId) {
+    /** Équipe d'un élève tirée des événements d'Identités : professeur référent, correcteur désigné, suiveurs actifs. */
+    record Contacts(UUID teacherId, UUID reviewerId, List<UUID> followerIds) {
         static final Contacts NONE = new Contacts(null, null);
+
+        Contacts {
+            followerIds = followerIds == null ? List.of() : List.copyOf(followerIds);
+        }
+
+        Contacts(UUID teacherId, UUID reviewerId) {
+            this(teacherId, reviewerId, List.of());
+        }
     }
 
     /** Avis à créer pour un destinataire. */
@@ -156,8 +184,88 @@ class NotificationFeed {
             more = result.more();
             if (!more || !result.errors().isEmpty()) break;
         }
+        created += digests(OffsetDateTime.now());
         purge();
         return new Result(false, imported, created, more, errors);
+    }
+
+    /** Synthèse hebdomadaire des suiveurs, le lundi (Paris) seulement ; une erreur est notée sans bloquer le traitement. */
+    private int digests(OffsetDateTime now) {
+        if (now.atZoneSameInstant(SummaryRules.PILOT_ZONE).getDayOfWeek() != DayOfWeek.MONDAY) return 0;
+        try (Connection connection = dataSource.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                int created = digests(connection, now);
+                connection.commit();
+                if (created > 0) LOG.infof("Sent %d follower weekly digests", created);
+                return created;
+            } catch (SQLException | RuntimeException error) {
+                connection.rollback();
+                throw error;
+            } finally {
+                connection.setAutoCommit(true);
+            }
+        } catch (SQLException | RuntimeException error) {
+            LOG.warnf("Follower digests failed: %s", error instanceof SQLException sql ? "SQLSTATE " + sql.getSQLState()
+                    : error.getClass().getSimpleName());
+            return 0;
+        }
+    }
+
+    /**
+     * Synthèse de la semaine passée (lundi au dimanche, Paris) de chaque élève à chacun de ses suiveurs actifs, une seule
+     * fois par semaine grâce à {@code tracking.follower_digests} : minutes de pratique et séances faites. Renvoie le
+     * nombre d'avis créés.
+     */
+    static int digests(Connection connection, OffsetDateTime now) throws SQLException {
+        LocalDate today = now.atZoneSameInstant(SummaryRules.PILOT_ZONE).toLocalDate();
+        LocalDate weekStart = today.with(DayOfWeek.MONDAY).minusWeeks(1);
+        OffsetDateTime from = weekStart.atStartOfDay(SummaryRules.PILOT_ZONE).toOffsetDateTime();
+        OffsetDateTime to = weekStart.plusWeeks(1).atStartOfDay(SummaryRules.PILOT_ZONE).toOffsetDateTime();
+        Map<UUID, List<UUID>> followers = new LinkedHashMap<>();
+        try (var query = connection.prepareStatement("""
+                select learner_id, follower_ids from tracking.learner_contacts where cardinality(follower_ids) > 0
+                """); var rows = query.executeQuery()) {
+            while (rows.next()) {
+                List<UUID> ids = new ArrayList<>();
+                for (Object id : (Object[]) rows.getArray(2).getArray()) ids.add((UUID) id);
+                followers.put(rows.getObject(1, UUID.class), ids);
+            }
+        }
+        DbLookup lookup = new DbLookup(connection, versionId -> null);
+        int created = 0;
+        for (Map.Entry<UUID, List<UUID>> entry : followers.entrySet()) {
+            UUID learner = entry.getKey();
+            long minutes = FollowerStore.practiceSeconds(connection, learner, from, to) / 60;
+            int sessions = FollowerStore.sessionsDone(connection, learner, from, to);
+            Avis digest = digest(learner, lookup.name(learner), minutes, sessions);
+            for (UUID follower : entry.getValue()) {
+                try (var claim = connection.prepareStatement("""
+                        insert into tracking.follower_digests (follower_id, learner_id, week_start) values (?, ?, ?)
+                        on conflict do nothing
+                        """)) {
+                    claim.setObject(1, follower);
+                    claim.setObject(2, learner);
+                    claim.setObject(3, weekStart);
+                    if (claim.executeUpdate() == 0) continue;
+                }
+                UUID source = UUID.nameUUIDFromBytes(("follower-digest:" + follower + ":" + learner + ":" + weekStart)
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                created += insert(connection, source, List.of(new Avis(follower, digest.kind(), digest.title(),
+                        digest.body(), digest.link(), learner)));
+            }
+        }
+        return created;
+    }
+
+    /** Avis de la synthèse hebdomadaire d'un élève (destinataire fixé à l'envoi). */
+    static Avis digest(UUID learner, String learnerName, long minutes, int sessions) {
+        String who = learnerName == null || learnerName.isBlank() ? "votre élève" : learnerName;
+        String body = minutes == 0 && sessions == 0
+                ? "Pas d’activité la semaine dernière : un mot d’encouragement peut l’aider."
+                : minutes + " min de pratique et " + sessions + (sessions > 1 ? " séances faites" : " séance faite")
+                + " la semaine dernière.";
+        return new Avis(null, "follow_digest", "La semaine de " + who, body, "/espace/suivi", learner);
     }
 
     /**
@@ -304,7 +412,7 @@ class NotificationFeed {
                     if ("identity".equals(producer)) updateContacts(connection, event);
                     if (event.occurredAt().isBefore(since)) continue;
                     List<Avis> avis = avis(event, contacts(connection, event.learnerId()), lookup);
-                    created += insert(connection, event, avis);
+                    created += insert(connection, event.id(), avis);
                 }
                 try (var update = connection.prepareStatement("""
                         update tracking.notification_cursors
@@ -355,6 +463,35 @@ class NotificationFeed {
         UUID learnerId = event.learnerId();
         if (learnerId == null) return;
         JsonNode data = event.data();
+        if ("identity.follower_linked".equals(event.type()) || "identity.follower_unlinked".equals(event.type())) {
+            UUID followerId = uuid(data.path("followerId"));
+            if (followerId == null) return;
+            boolean linked = "identity.follower_linked".equals(event.type());
+            try (var upsert = connection.prepareStatement(linked ? """
+                    insert into tracking.learner_contacts (learner_id, follower_ids) values (?, array[?::uuid])
+                    on conflict (learner_id) do update
+                    set follower_ids = case when ?::uuid = any(learner_contacts.follower_ids) then learner_contacts.follower_ids
+                                            else array_append(learner_contacts.follower_ids, ?::uuid) end,
+                        updated_at = now()
+                    """ : """
+                    update tracking.learner_contacts
+                    set follower_ids = array_remove(follower_ids, ?::uuid), updated_at = now()
+                    where learner_id = ? and ?::uuid = any(follower_ids)
+                    """)) {
+                if (linked) {
+                    upsert.setObject(1, learnerId);
+                    upsert.setObject(2, followerId);
+                    upsert.setObject(3, followerId);
+                    upsert.setObject(4, followerId);
+                } else {
+                    upsert.setObject(1, followerId);
+                    upsert.setObject(2, learnerId);
+                    upsert.setObject(3, followerId);
+                }
+                upsert.executeUpdate();
+            }
+            return;
+        }
         String sql = switch (event.type()) {
             case "identity.account_activated" -> "learner".equals(data.path("role").asText()) ? """
                     insert into tracking.learner_contacts (learner_id, teacher_id) values (?, ?)
@@ -385,17 +522,19 @@ class NotificationFeed {
     static Contacts contacts(Connection connection, UUID learnerId) throws SQLException {
         if (learnerId == null) return Contacts.NONE;
         try (var query = connection.prepareStatement(
-                "select teacher_id, reviewer_id from tracking.learner_contacts where learner_id = ?")) {
+                "select teacher_id, reviewer_id, follower_ids from tracking.learner_contacts where learner_id = ?")) {
             query.setObject(1, learnerId);
             try (var rows = query.executeQuery()) {
-                return rows.next() ? new Contacts(rows.getObject(1, UUID.class), rows.getObject(2, UUID.class))
-                        : Contacts.NONE;
+                if (!rows.next()) return Contacts.NONE;
+                List<UUID> followers = new ArrayList<>();
+                for (Object id : (Object[]) rows.getArray(3).getArray()) followers.add((UUID) id);
+                return new Contacts(rows.getObject(1, UUID.class), rows.getObject(2, UUID.class), followers);
             }
         }
     }
 
     /** Enregistre les avis d'un événement (un par destinataire, sans doublon au rejeu). */
-    private static int insert(Connection connection, Event event, List<Avis> avis) throws SQLException {
+    private static int insert(Connection connection, UUID sourceEventId, List<Avis> avis) throws SQLException {
         int created = 0;
         for (Avis item : avis) {
             try (var insert = connection.prepareStatement("""
@@ -408,7 +547,7 @@ class NotificationFeed {
                 insert.setString(4, ExchangeRules.truncate(item.body() == null ? "" : item.body(), 300));
                 insert.setString(5, item.link());
                 insert.setObject(6, item.learnerId());
-                insert.setObject(7, event.id());
+                insert.setObject(7, sourceEventId);
                 created += insert.executeUpdate();
             }
         }
@@ -438,6 +577,38 @@ class NotificationFeed {
                     throw new IllegalStateException(error);
                 }
             });
+        }
+
+        @Override
+        public String level(UUID enrollmentId) {
+            if (enrollmentId == null) return null;
+            try (var query = connection.prepareStatement("select level_code from tracking.goals where enrollment_id = ?")) {
+                query.setObject(1, enrollmentId);
+                try (var rows = query.executeQuery()) {
+                    return rows.next() ? rows.getString(1) : null;
+                }
+            } catch (SQLException error) {
+                throw new IllegalStateException(error);
+            }
+        }
+
+        @Override
+        public Optional<String> previousCertificate(UUID pathId, int number) {
+            if (pathId == null) return Optional.empty();
+            try (var query = connection.prepareStatement("""
+                    select coalesce(data ->> 'targetCertificateFormat', '') from tracking.event_log
+                    where producer = 'learning' and type = 'learning.contract_accepted' and subject_id like ?
+                      and (data ->> 'number') ~ '^[0-9]+$' and (data ->> 'number')::int < ?
+                    order by (data ->> 'number')::int desc, occurred_at desc limit 1
+                    """)) {
+                query.setString(1, pathId + ":%");
+                query.setInt(2, number);
+                try (var rows = query.executeQuery()) {
+                    return rows.next() ? Optional.of(rows.getString(1)) : Optional.empty();
+                }
+            } catch (SQLException error) {
+                throw new IllegalStateException(error);
+            }
         }
 
         @Override
@@ -478,7 +649,18 @@ class NotificationFeed {
      *   l'autre partie (aucun avis pour sa propre décision) ;</li>
      *   <li>grading ({@code mission_reviewed}, {@code attempt_graded} corrigé par un humain) : l'élève ;</li>
      *   <li>assignment ({@code teacher_assigned}, {@code reviewer_assigned} ; {@code account_activated} d'une inscription
-     *   validée avec un professeur référent, {@code source} « signup ») : l'élève et son nouveau titulaire.</li>
+     *   validée avec un professeur référent, {@code source} « signup ») : l'élève et son nouveau titulaire ; un
+     *   rattachement issu d'une demande de l'annuaire ({@code source} « request ») ne prévient que le professeur, l'élève
+     *   recevant l'avis de la demande acceptée ;</li>
+     *   <li>contract ({@code contract_accepted} d'un avenant qui change le certificat visé, EVO-021) : l'élève, s'il n'a
+     *   pas décidé lui-même ; ({@code contract_proposed} de relais, {@code proposedBy} « system », état
+     *   {@code pending_teacher}, après une demande de l'annuaire acceptée, EVO-023) : le professeur référent seul ;</li>
+     *   <li>grading ({@code mock_graded}, examen blanc corrigé par un humain) : l'élève ;</li>
+     *   <li>follow (EVO-022) : nouveau lien ou fin d'un lien actif ({@code follower_linked}, {@code follower_unlinked},
+     *   jamais pour un effacement) : l'élève et le suiveur ; suiveur proposé ({@code follower_invited}) par l'équipe :
+     *   l'élève, et le suiveur s'il a déjà un compte ; jalons (niveau validé, objectif atteint, examen blanc fait) : les
+     *   suiveurs actifs de l'élève ;</li>
+     *   <li>directory (EVO-023, {@code teacher_request_accepted|declined|expired|withdrawn}) : l'élève.</li>
      * </ul>
      * Un avis n'est jamais adressé à l'auteur de l'action ({@code actorId}).
      */
@@ -498,8 +680,21 @@ class NotificationFeed {
             case "learning.path_addition_created" -> addition(avis, learner, data, contacts, lookup);
             case "learning.path_adjusted" -> session(avis, learner, data, contacts);
             case "learning.course_recommended" -> recommended(avis, learner, data, contacts, lookup);
-            case "learning.contract_accepted", "learning.contract_rejected", "learning.contract_withdrawn" ->
-                    contract(avis, event.type().substring("learning.contract_".length()), learner, data, contacts, lookup);
+            case "learning.contract_accepted", "learning.contract_rejected", "learning.contract_withdrawn" -> {
+                contract(avis, event.type().substring("learning.contract_".length()), learner, data, contacts, lookup);
+                if ("learning.contract_accepted".equals(event.type())) certificate(avis, learner, data, lookup);
+            }
+            case "learning.contract_proposed" -> handover(avis, learner, data, contacts, lookup);
+            case "learning.path_completed" -> milestone(avis, learner, contacts, lookup, "objective",
+                    data.path("targetLevel").asText(""));
+            case "assessment.mock_submitted" -> milestone(avis, learner, contacts, lookup, "mock",
+                    familyLabel(data.path("family").asText("")));
+            case "assessment.mock_graded" -> {
+                if (!"self".equals(data.path("graderRole").asText(""))) {
+                    avis.add(new Avis(learner, "grading_mock", "Votre examen blanc a été corrigé",
+                            "Consultez le résultat de chaque épreuve.", "/espace/exercices", learner));
+                }
+            }
             case "assessment.mission_reviewed" -> {
                 if (!data.hasNonNull("reviewedAt")) break;
                 UUID versionId = uuid(data.path("trackVersionId"));
@@ -518,6 +713,11 @@ class NotificationFeed {
                         decision + score + " : lisez le retour de votre correcteur.", link, learner));
             }
             case "assessment.attempt_graded" -> {
+                // Niveau validé (examen de fin de niveau ou de passage) : jalon des suiveurs, corrigé ou non par un humain.
+                if (!contacts.followerIds().isEmpty() && "validated".equals(data.path("decision").asText(""))
+                        && ("final".equals(data.path("kind").asText("")) || "passage".equals(data.path("rule").asText("")))) {
+                    milestone(avis, learner, contacts, lookup, "level", lookup.level(uuid(data.path("enrollmentId"))));
+                }
                 if (!data.path("wasPending").asBoolean(false)) break;
                 String kind = data.path("kind").asText();
                 UUID enrollmentId = uuid(data.path("enrollmentId"));
@@ -530,7 +730,20 @@ class NotificationFeed {
                         enrollmentId != null && ("midterm".equals(kind) || "final".equals(kind))
                                 ? "/espace/evaluation/" + enrollmentId + "/" + kind : "/espace/resultats", learner));
             }
-            case "identity.teacher_assigned" -> teacherAssigned(avis, learner, uuid(data.path("teacherId")), lookup);
+            case "identity.teacher_assigned" -> {
+                UUID teacher = uuid(data.path("teacherId"));
+                teacherAssigned(avis, learner, teacher, lookup);
+                // Demande de l'annuaire acceptée (EVO-023) : l'élève reçoit l'avis de la demande, pas celui du rattachement.
+                if ("request".equals(data.path("source").asText(""))) {
+                    avis.removeIf(item -> learner.equals(item.recipientId()));
+                }
+            }
+            case "identity.follower_invited" -> followerInvited(avis, learner, data, lookup);
+            case "identity.follower_linked" -> followerLink(avis, learner, data, lookup, true);
+            case "identity.follower_unlinked" -> followerLink(avis, learner, data, lookup, false);
+            case "identity.teacher_request_accepted", "identity.teacher_request_declined",
+                 "identity.teacher_request_expired", "identity.teacher_request_withdrawn" ->
+                    directory(avis, event.type().substring("identity.teacher_request_".length()), learner, data, lookup);
             // Inscription validée par l'administration avec un professeur référent (EVO-016) : aucun rattachement
             // n'est émis à l'activation, l'élève et le professeur sont prévenus comme pour un rattachement.
             case "identity.account_activated" -> {
@@ -556,6 +769,184 @@ class NotificationFeed {
         UUID actor = actor(data);
         if (actor != null) avis.removeIf(item -> actor.equals(item.recipientId()));
         return avis;
+    }
+
+    // --- Suiveurs (EVO-022), certificat (EVO-021), annuaire (EVO-023) -----------------------------------------------
+
+    /**
+     * Jalon d'un élève pour chacun de ses suiveurs actifs : niveau validé ({@code level}, détail : le niveau), objectif
+     * atteint ({@code objective}, détail : le niveau visé), examen blanc fait ({@code mock}, détail : le format).
+     */
+    private static void milestone(List<Avis> avis, UUID learner, Contacts contacts, Lookup lookup, String what,
+                                  String detail) {
+        if (contacts.followerIds().isEmpty()) return;
+        String name = lookup.name(learner);
+        String who = name == null || name.isBlank() ? "L’élève que vous suivez" : name;
+        boolean known = detail != null && !detail.isBlank();
+        String title;
+        String body;
+        switch (what) {
+            case "level" -> {
+                title = who + (known ? " a validé le niveau " + detail : " a validé son niveau");
+                body = "Félicitations ! Le niveau suivant s’ouvre dans son parcours.";
+            }
+            case "objective" -> {
+                title = who + " a atteint son objectif" + (known ? " : niveau " + detail : "");
+                body = "Son parcours est terminé : un beau moment pour le féliciter.";
+            }
+            default -> {
+                title = who + " a passé un examen blanc";
+                body = known ? "Format " + detail + " : retrouvez ses résultats par épreuve dans votre suivi."
+                        : "Retrouvez ses résultats par épreuve dans votre suivi.";
+            }
+        }
+        for (UUID follower : contacts.followerIds()) {
+            avis.add(new Avis(follower, "follow_milestone", title, body, "/espace/suivi", learner));
+        }
+    }
+
+    /**
+     * Lien de suivi ouvert ou fermé : l'élève (« Claire suit désormais vos progrès ») et le suiveur (« Vous suivez
+     * désormais les progrès de Léa »), sauf l'auteur. Fermeture : seulement d'un lien qui était actif (une invitation
+     * refusée ou expirée n'est pas un suivi qui s'arrête), jamais pour un effacement de compte.
+     */
+    private static void followerLink(List<Avis> avis, UUID learner, JsonNode data, Lookup lookup, boolean linked) {
+        UUID follower = uuid(data.path("followerId"));
+        if (follower == null) return;
+        if (!linked) {
+            if ("erasure".equals(data.path("reason").asText(""))) return;
+            String previous = data.path("previousStatus").asText("");
+            if (!"active".equals(previous) && !"suspended".equals(previous)) return;
+        }
+        String followerName = lookup.name(follower);
+        String learnerName = lookup.name(learner);
+        String someone = followerName == null || followerName.isBlank() ? null : followerName;
+        String learnerWho = learnerName == null || learnerName.isBlank() ? "l’élève" : learnerName;
+        if (linked) {
+            avis.add(new Avis(learner, "follow_linked", someone == null ? "Un suiveur suit désormais vos progrès"
+                    : someone + " suit désormais vos progrès",
+                    "Il voit votre avancement, sans vos réponses ni vos copies, et peut vous écrire.",
+                    "/espace/profil?onglet=suiveurs", learner));
+            avis.add(new Avis(follower, "follow_linked", "Vous suivez désormais les progrès de " + learnerWho,
+                    "Sa synthèse et vos échanges sont dans votre espace de suivi.", "/espace/suivi", learner));
+        } else {
+            avis.add(new Avis(learner, "follow_unlinked", someone == null ? "Un suiveur ne suit plus vos progrès"
+                    : someone + " ne suit plus vos progrès", "Vos échanges restent consultables dans vos messages.",
+                    "/espace/profil?onglet=suiveurs", learner));
+            avis.add(new Avis(follower, "follow_unlinked", "Vous ne suivez plus les progrès de " + learnerWho,
+                    "Ce suivi a pris fin.", "/espace/suivi", learner));
+        }
+    }
+
+    /**
+     * Suiveur proposé par le professeur ou l'administration : l'élève est prévenu (lien imposé à un élève de moins de 15
+     * ans : désigné) ; le suiveur, s'il a déjà un compte, voit l'invitation dans son espace (sauf s'il en est l'auteur).
+     */
+    private static void followerInvited(List<Avis> avis, UUID learner, JsonNode data, Lookup lookup) {
+        String actorRole = data.path("actorRole").asText("");
+        UUID follower = uuid(data.path("followerId"));
+        String followerName = follower == null ? null : lookup.name(follower);
+        if ("teacher".equals(actorRole) || "admin".equals(actorRole)) {
+            String who = "teacher".equals(actorRole) ? "Votre professeur" : ExchangeRules.TEAM_NAME;
+            String whom = followerName == null || followerName.isBlank() ? "un suiveur" : followerName;
+            boolean imposed = data.path("imposed").asBoolean(false);
+            avis.add(new Avis(learner, "follow_invited", imposed ? who + " a désigné " + whom + " pour suivre vos progrès"
+                    : who + " propose " + whom + " comme suiveur",
+                    imposed ? "Ce suivi commencera dès que l’invitation sera acceptée."
+                            : "Vous pourrez accepter ou refuser ce suivi depuis votre profil.",
+                    "/espace/profil?onglet=suiveurs", learner));
+        }
+        if (follower != null) {
+            String learnerName = lookup.name(learner);
+            avis.add(new Avis(follower, "follow_invited", learnerName == null || learnerName.isBlank()
+                    ? "Nouvelle invitation à suivre un élève" : "Invitation à suivre les progrès de " + learnerName,
+                    "Acceptez-la depuis votre espace de suivi.", "/espace/suivi", learner));
+        }
+    }
+
+    /**
+     * Avenant accepté qui change le certificat visé (EVO-021) : l'élève, s'il n'a pas décidé lui-même. Son propre
+     * avis d'acceptation (proposition de l'élève) est remplacé par celui-ci (un avis par destinataire et par événement).
+     */
+    private static void certificate(List<Avis> avis, UUID learner, JsonNode data, Lookup lookup) {
+        int number = data.path("number").asInt(0);
+        UUID decidedBy = uuid(data.path("decidedBy"));
+        if (number <= 1 || learner.equals(decidedBy) || !data.has("targetCertificateFormat")) return;
+        String format = data.path("targetCertificateFormat").asText("");
+        Optional<String> previous = lookup.previousCertificate(pathId(data), number);
+        if (previous.isEmpty() || previous.get().equals(format)) return;
+        String level = data.path("targetLevel").asText("");
+        boolean accepted = avis.removeIf(item -> learner.equals(item.recipientId()));
+        String title = format.isEmpty() ? "Votre objectif ne vise plus de certificat"
+                : "Votre objectif vise maintenant un certificat " + familyLabel(format) + (level.isEmpty() ? "" : " " + level);
+        String body = accepted ? "Votre proposition a été acceptée : votre planning suit désormais ces conditions."
+                : format.isEmpty() ? "Votre niveau visé ne change pas : consultez votre contrat."
+                : "Vos examens blancs suivent désormais ce format : consultez votre contrat.";
+        avis.add(new Avis(learner, "contract_certificate", title, body, "/espace/contrat", learner));
+    }
+
+    /**
+     * Contrat de relais (EVO-023, §8.6) : la demande de l'annuaire acceptée, Apprentissage soumet au nouveau professeur
+     * référent le contrat en vigueur ; lui seul est prévenu (l'élève n'a rien proposé).
+     */
+    private static void handover(List<Avis> avis, UUID learner, JsonNode data, Contacts contacts, Lookup lookup) {
+        if (!"system".equals(data.path("proposedBy").asText("")) || !"pending_teacher".equals(data.path("status").asText(""))
+                || contacts.teacherId() == null) {
+            return;
+        }
+        String name = lookup.name(learner);
+        String who = name == null || name.isBlank() ? "votre nouvel élève" : name;
+        avis.add(new Avis(contacts.teacherId(), "contract_handover", "Contrat de " + who + " à valider",
+                "Son contrat en cours vous est soumis après votre accord : acceptez-le, refusez-le ou proposez d’autres"
+                        + " conditions.", "/espace/contrats", learner));
+    }
+
+    private static UUID pathId(JsonNode data) {
+        return uuid(data.path("pathId"));
+    }
+
+    /** Nom d'une famille d'examens (formats imités, jamais copiés). */
+    static String familyLabel(String family) {
+        return switch (family) {
+            case "goethe" -> "Goethe";
+            case "telc" -> "telc";
+            case "osd" -> "ÖSD";
+            case "testdaf" -> "TestDaF";
+            case "linguacap" -> "LinguaCap";
+            default -> family;
+        };
+    }
+
+    /** Demande de suivi d'un professeur de l'annuaire, décidée, expirée ou retirée : l'élève (motif du refus en clair). */
+    private static void directory(List<Avis> avis, String outcome, UUID learner, JsonNode data, Lookup lookup) {
+        String teacherName = lookup.name(uuid(data.path("teacherId")));
+        String who = teacherName == null || teacherName.isBlank() ? null : teacherName;
+        switch (outcome) {
+            case "accepted" -> avis.add(new Avis(learner, "directory_request_accepted",
+                    who == null ? "Un professeur a accepté de vous accompagner" : who + " a accepté de vous accompagner",
+                    "Il vous accompagne désormais : écrivez-lui depuis vos messages.", "/espace/messages", learner));
+            case "declined" -> avis.add(new Avis(learner, "directory_request_declined",
+                    who == null ? "Votre demande de suivi a été refusée" : who + " a refusé votre demande de suivi",
+                    declineReason(data.path("reason").asText("")) + " Choisissez un autre professeur dans l’annuaire.",
+                    "/espace/professeurs", learner));
+            case "expired" -> avis.add(new Avis(learner, "directory_request_expired", "Votre demande de suivi a expiré",
+                    (who == null ? "Le professeur" : who) + " n’a pas répondu dans les 7 jours : choisissez un autre"
+                            + " professeur dans l’annuaire.", "/espace/professeurs", learner));
+            case "withdrawn" -> avis.add(new Avis(learner, "directory_request_withdrawn", "Votre demande de suivi a été retirée",
+                    "Ce professeur n’est plus disponible : choisissez-en un autre dans l’annuaire.", "/espace/professeurs",
+                    learner));
+            default -> { }
+        }
+    }
+
+    /** Motif d'un refus de demande, en clair. */
+    static String declineReason(String reason) {
+        return switch (reason) {
+            case "full" -> "Motif : il n’a plus de place pour un nouvel élève.";
+            case "levels" -> "Motif : il n’enseigne pas votre niveau.";
+            case "availability" -> "Motif : ses disponibilités ne correspondent pas à votre rythme.";
+            default -> "Motif : autre raison.";
+        };
     }
 
     /** Nouveau professeur référent : l'élève et le professeur sont prévenus. */

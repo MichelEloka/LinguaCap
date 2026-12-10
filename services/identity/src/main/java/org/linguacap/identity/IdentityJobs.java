@@ -31,7 +31,8 @@ import org.linguacap.common.Secrets;
  * dédiée (jeton OIDC vérifié par Cloud Run, compte contrôlé ici), ou par la recette avec le secret interne :
  * suppressions échues (programmées, en attente d'une réaffectation, en échec), demandes d'inscription non vérifiées
  * expirées à 7 jours, demandes closes purgées à 30 jours (avec l'utilisateur Auth jamais activé), journal des
- * courriels purgé à 90 jours. Idempotent ; un seul passage à la fois (verrou consultatif).
+ * courriels purgé à 90 jours ; vague 4 : liens de suivi et demandes de suivi échus expirés, relais des demandes
+ * acceptées vers Apprentissage rejoués. Idempotent ; un seul passage à la fois (verrou consultatif).
  */
 @Path("/v1/internal/identity/jobs")
 @Produces(MediaType.APPLICATION_JSON)
@@ -40,6 +41,7 @@ public class IdentityJobs {
     static final String LOCK = "linguacap.identity.daily";
     static final int DELETIONS_PER_RUN = 50;
     static final int PURGES_PER_RUN = 200;
+    static final int HANDOVERS_PER_RUN = 100;
 
     @Context HttpHeaders headers;
     @Inject Database db;
@@ -50,6 +52,8 @@ public class IdentityJobs {
     @Inject Mailer mailer;
     @Inject SupabaseInvites supabase;
     @Inject ObjectMapper json;
+    @Inject FollowerStore followers;
+    @Inject TeacherRequestStore requests;
 
     @ConfigProperty(name = "lingua.internal-secret") Optional<String> secret;
     @ConfigProperty(name = "lingua.cloud-run") boolean cloudRun;
@@ -57,7 +61,9 @@ public class IdentityJobs {
 
     /** Résumé d'un passage ; ran faux si un autre passage était en cours. */
     public record Summary(boolean ran, int deletionsDone, int deletionsWaiting, int deletionsFailed,
-                          int signupsExpired, int signupsPurged, int authUsersDeleted, int mailsPurged) {}
+                          int signupsExpired, int signupsPurged, int authUsersDeleted, int mailsPurged,
+                          int followerLinksExpired, int teacherRequestsExpired, int handoversReplayed,
+                          int handoversPending) {}
 
     @POST
     @Path("/daily")
@@ -67,7 +73,7 @@ public class IdentityJobs {
         try (Connection lock = dataSource.getConnection()) {
             if (!tryLock(lock)) {
                 LOG.info("Identity daily job already running: skipped");
-                return new Summary(false, 0, 0, 0, 0, 0, 0, 0);
+                return new Summary(false, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             }
             try {
                 return run();
@@ -108,9 +114,19 @@ public class IdentityJobs {
             if (signups.purge(purge)) purged++;
         }
         int mails = mailer.purge();
-        Summary summary = new Summary(true, done, waiting, failed, expired, purged, authDeleted, mails);
+        int linksExpired = followers.expire("");
+        int requestsExpired = requests.expire("");
+        int replayed = 0;
+        int stillPending = 0;
+        for (TeacherRequestStore.Handover handover : requests.pendingHandovers(HANDOVERS_PER_RUN)) {
+            if (requests.handover(handover.teacherId(), handover, "")) replayed++;
+            else stillPending++;
+        }
+        Summary summary = new Summary(true, done, waiting, failed, expired, purged, authDeleted, mails, linksExpired,
+                requestsExpired, replayed, stillPending);
         LOG.infof("Identity daily job: %d deletions done, %d waiting, %d failed; %d signups expired, %d purged; "
-                + "%d mails purged", done, waiting, failed, expired, purged, mails);
+                + "%d mails purged; %d follower links and %d teacher requests expired; %d handovers replayed, %d pending",
+                done, waiting, failed, expired, purged, mails, linksExpired, requestsExpired, replayed, stillPending);
         return summary;
     }
 

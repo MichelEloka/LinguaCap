@@ -40,7 +40,7 @@ import org.junit.jupiter.api.TestFactory;
  * Relais de la passerelle vers des services simulés (serveur HTTP du JDK, sans dépendance) : route publique des
  * langues (sans session, mise en cache, rien de l'utilisateur transmis), corps du retour de mission sur grille
  * transmis intact (cours B1 et B2), filtres stricts et jeton de l'utilisateur des routes P2 (échanges, exercices,
- * cartes, profil).
+ * cartes, profil), de la vague 3 et de la vague 4 (examens blancs, suiveurs et canal follower, annuaire).
  */
 @QuarkusTest
 @TestProfile(ForwardingTest.Profile.class)
@@ -139,7 +139,10 @@ class ForwardingTest {
                     + "|learning/(practice|cards)|tracks"
                     // Vague 3 : suppression, export, inscription, signalements, séances, ressources, examens de passage.
                     + "|me/(deletion|export|signup|terms)|admin/(signups|deletions)|reports|learning/(paths|resources|course-recommendations)"
-                    + "|media/resource-files|assessments/exams).*")) {
+                    + "|media/resource-files|assessments/exams"
+                    // Vague 4 : examens blancs, réglage d'auto-évaluation, suiveurs, synthèse du suiveur, annuaire et demandes.
+                    + "|assessments/(mock-exams|grading-settings)|me/(followers|followed|directory-card)|learners/[0-9a-f-]{36}/(followers|under-15)"
+                    + "|teachers|teacher-requests|admin/teachers|tracking/followed).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -660,6 +663,150 @@ class ForwardingTest {
                 "internal/assessments/erasure", "internal/identity/jobs/daily", "internal/identity/attention",
                 "internal/assessments/personal-data?userId=" + RESOURCE_ID, "internal/exams?languageId=de&level=a1",
                 "internal/exams/" + RESOURCE_ID + "/variants/1")) {
+            authorized().when().get("/api/v1/" + path).then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/" + path)
+                    .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        }
+        nothingRelayed("routes internes");
+    }
+
+    // -----------------------------------------------------------------------------------------------------------------
+    // Vague 4 : examens blancs, suiveurs et canal follower de la messagerie, annuaire et demandes de suivi
+    // -----------------------------------------------------------------------------------------------------------------
+
+    static final String FOLLOWER_ID = "4f3e2d1c-0b9a-4876-9543-210fedcba987";
+
+    @Test
+    void lesFiltresDeLaVague4SontRelayesTelsQuels() {
+        Map<String, String> relayed = Map.of(
+                "/messages/threads/" + USER_ID + "/follower?followerId=" + FOLLOWER_ID + "&before=" + BEFORE + "&limit=20",
+                "/v1/messages/threads/" + USER_ID + "/follower",
+                "/assessments/mock-exams?level=B1&learnerId=" + USER_ID, "/v1/assessments/mock-exams",
+                "/assessments/mock-exams?level=A1", "/v1/assessments/mock-exams",
+                "/teachers?languageId=de&level=B1", "/v1/teachers",
+                "/teacher-requests?status=pending", "/v1/teacher-requests");
+        relayed.forEach((url, path) -> {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + url).then().statusCode(200).header("Cache-Control", "no-store");
+            assertEquals(Set.of(url.substring(url.indexOf('?') + 1).split("&")), Set.of(Stub.HEADERS.get(path).get(":query").split("&")), url);
+            assertEquals(USER_ID, Stub.HEADERS.get(path).get("x-linguacap-actor"), url);
+        });
+        for (String refused : new String[] {
+                "/messages/threads/" + USER_ID + "/teacher?followerId=" + FOLLOWER_ID,
+                "/messages/threads/" + USER_ID + "/team?followerId=" + FOLLOWER_ID,
+                "/messages/threads/" + USER_ID + "/follower?followerId=abc",
+                "/messages/threads/" + USER_ID + "/follower?followerId=" + FOLLOWER_ID + "&followerId=" + FOLLOWER_ID,
+                "/messages/threads/" + USER_ID + "/follower?learnerId=" + USER_ID, "/messages/threads?followerId=" + FOLLOWER_ID,
+                "/assessments/mock-exams?level=b1", "/assessments/mock-exams?level=B1&kind=mock", "/assessments/mock-exams?learnerId=abc",
+                "/assessments/mock-exams/" + MISSION_ID + "?learnerId=" + USER_ID, "/assessments/grading-settings/" + USER_ID + "?learnerId=" + USER_ID,
+                "/teachers?languageId=deu", "/teachers?learnerId=" + USER_ID, "/teachers?level=B1&level=B2",
+                "/teacher-requests?status=open", "/teacher-requests/" + RESOURCE_ID + "?status=pending",
+                "/me/followers?learnerId=" + USER_ID, "/me/followed?status=active", "/learners/" + USER_ID + "/followers?status=active",
+                "/tracking/followed/" + USER_ID + "?learnerId=" + USER_ID, "/me/directory-card?languageId=de",
+                "/admin/teachers/" + USER_ID + "/directory?status=hidden"}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused)
+                    .then().statusCode(400).body("code", equalTo("INVALID_INPUT")).header("Cache-Control", "no-store");
+            nothingRelayed(refused);
+        }
+    }
+
+    /** Canal follower : l'écriture et l'accusé de lecture relaient followerId (seul paramètre d'une écriture), jamais ailleurs. */
+    @Test
+    void lEcritureDansUnFilSuiveurRelaieLeSuiveurDuFil() throws IOException {
+        String message = "{\"text\":\"Bravo pour ta semaine !\",\"clientId\":\"" + RESOURCE_ID + "\"}";
+        for (String path : new String[] {"/messages/threads/" + USER_ID + "/follower", "/messages/threads/" + USER_ID + "/follower/read"}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body(message).when().post("/api/v1" + path + "?followerId=" + FOLLOWER_ID)
+                    .then().statusCode(200).body("method", equalTo("POST"));
+            assertEquals("followerId=" + FOLLOWER_ID, Stub.HEADERS.get("/v1" + path).get(":query"), path);
+            assertEquals(Stub.JSON.readTree(message), Stub.JSON.readTree(Stub.BODIES.get("/v1" + path)), "corps transmis tel quel");
+            assertNull(Stub.HEADERS.get("/v1" + path).get("authorization"), "aucun jeton vers la messagerie");
+        }
+        for (String refused : new String[] {
+                "/messages/threads/" + USER_ID + "/teacher?followerId=" + FOLLOWER_ID,
+                "/messages/threads/" + USER_ID + "/reviewer/read?followerId=" + FOLLOWER_ID,
+                "/messages/threads/" + USER_ID + "/follower?followerId=abc",
+                "/messages/threads/" + USER_ID + "/follower?learnerId=" + USER_ID,
+                "/messages/threads/" + USER_ID + "/follower/read?followerId=" + FOLLOWER_ID + "&before=" + BEFORE,
+                "/me/followers?learnerId=" + USER_ID, "/teacher-requests?status=pending", "/assessments/mock-exams?level=B1"}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).contentType(ContentType.JSON).body(message).when().post("/api/v1" + refused)
+                    .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+            nothingRelayed(refused);
+        }
+        // Un canal inconnu reste inconnu.
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/messages/threads/" + USER_ID + "/parent?followerId=" + FOLLOWER_ID)
+                .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        assertTrue(Stub.HEADERS.isEmpty(), "canal inconnu : aucun relais");
+    }
+
+    @Test
+    void leJetonSuitLesExamensBlancsMaisNiLesSuiveursNiLAnnuaire() {
+        String mock = "/assessments/mock-exams/" + MISSION_ID;
+        authorized().when().get("/api/v1/assessments/mock-exams?level=B1").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"levelCode\":\"B1\",\"source\":\"mock\",\"number\":1}")
+                .when().post("/api/v1/assessments/mock-exams").then().statusCode(200);
+        authorized().when().get("/api/v1" + mock).then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"answers\":{}}").when().put("/api/v1" + mock + "/answers").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + mock + "/sections/sprechen/start").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"partId\":\"b1-m1-sprechen-1\",\"mimeType\":\"audio/webm\",\"size\":2048}")
+                .when().post("/api/v1" + mock + "/recordings").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1" + mock + "/recordings/" + RESOURCE_ID + "/finalize").then().statusCode(200);
+        for (String path : new String[] {"/v1/assessments/mock-exams", "/v1" + mock, "/v1" + mock + "/answers",
+                "/v1" + mock + "/sections/sprechen/start", "/v1" + mock + "/recordings", "/v1" + mock + "/recordings/" + RESOURCE_ID + "/finalize"}) {
+            assertEquals("Bearer " + TOKEN, Stub.HEADERS.get(path).get("authorization"), "jeton vers " + path);
+        }
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/assessments/grading-settings/" + USER_ID).then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"selfAssessPractice\":true}")
+                .when().put("/api/v1/assessments/grading-settings/" + USER_ID).then().statusCode(200);
+        authorized().when().get("/api/v1/me/followers").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"email\":\"parent@example.test\",\"displayName\":\"Claire\",\"relation\":\"parent\"}")
+                .when().post("/api/v1/me/followers").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"adultDeclared\":true}")
+                .when().post("/api/v1/me/followed/" + RESOURCE_ID + "/accept").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"under15\":true}").when().put("/api/v1/learners/" + USER_ID + "/under-15").then().statusCode(200);
+        authorized().when().get("/api/v1/tracking/followed/" + USER_ID).then().statusCode(200);
+        authorized().when().get("/api/v1/teachers").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"teacherId\":\"" + USER_ID + "\"}").when().post("/api/v1/teacher-requests").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"hidden\":true}").when().put("/api/v1/admin/teachers/" + USER_ID + "/directory").then().statusCode(200);
+        for (String path : new String[] {"/v1/assessments/grading-settings/" + USER_ID, "/v1/me/followers", "/v1/me/followed/" + RESOURCE_ID + "/accept",
+                "/v1/learners/" + USER_ID + "/under-15", "/v1/tracking/followed/" + USER_ID, "/v1/teachers", "/v1/teacher-requests",
+                "/v1/admin/teachers/" + USER_ID + "/directory"}) {
+            assertNull(Stub.HEADERS.get(path).get("authorization"), "aucun jeton vers " + path);
+            assertNull(Stub.HEADERS.get(path).get("x-linguacap-actor-email"), "aucune adresse vers " + path);
+            assertEquals(USER_ID, Stub.HEADERS.get(path).get("x-linguacap-actor"), path);
+        }
+    }
+
+    @Test
+    void laRemiseDUneEpreuveDExamenBlancTransmetSaCleEtNeSeRouvrePas() {
+        String path = "/assessments/mock-exams/" + MISSION_ID + "/sections/lesen/submit";
+        authorized().header("Idempotency-Key", "blanc-lesen-1").contentType(ContentType.JSON).body("{}")
+                .when().post("/api/v1" + path).then().statusCode(200);
+        assertEquals("blanc-lesen-1", Stub.HEADERS.get("/v1" + path).get("idempotency-key"));
+        Stub.HEADERS.clear();
+        authorized().header("Idempotency-Key", "clé invalide").contentType(ContentType.JSON).body("{}")
+                .when().post("/api/v1" + path).then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+        nothingRelayed("clé invalide");
+        for (String refused : new String[] {"/sections/lesen/reopen", "/sections/muendlich/start", "/submit", "/sections/hoeren"}) {
+            Stub.HEADERS.clear();
+            authorized().contentType(ContentType.JSON).body("{}")
+                    .when().post("/api/v1/assessments/mock-exams/" + MISSION_ID + refused).then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+            assertTrue(Stub.HEADERS.isEmpty(), "route absente du contrat : " + refused);
+        }
+    }
+
+    /** Routes internes de la vague 4 (liens de suivi, synthèse, relais, sujets d'examens blancs, contrôle d'une tentative). */
+    @Test
+    void lesRoutesInternesDeLaVague4NeSontPasExposees() {
+        for (String path : List.of("internal/identity/follow?followerId=" + USER_ID + "&learnerId=" + USER_ID,
+                "internal/identity/follow-links?learnerId=" + USER_ID, "internal/learning/follow-summary?learnerId=" + USER_ID,
+                "internal/learning/request-summary?learnerId=" + USER_ID, "internal/learning/handover",
+                "internal/mock-exams?languageId=de&level=b1", "internal/mock-exams/" + VERSION_ID + "/subjects/1",
+                "internal/mock-exams/models/" + VERSION_ID + "/1", "internal/assessments/mock-exams/" + MISSION_ID + "/check?learnerId=" + USER_ID)) {
             authorized().when().get("/api/v1/" + path).then().statusCode(404).body("code", equalTo("NOT_FOUND"));
             authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/" + path)
                     .then().statusCode(404).body("code", equalTo("NOT_FOUND"));

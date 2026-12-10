@@ -25,12 +25,13 @@ import org.linguacap.tracking.ExchangeStore.Person;
 /**
  * Identités vues par les échanges, pour le compte de l'appelant et en direct : son profil (lu une fois par requête),
  * l'équipe d'un élève et le droit de correction (route interne des correcteurs, par lots de 200), les élèves du
- * professeur ou de l'administration, ceux du correcteur désigné. Les noms et photos lus sont retenus dans
+ * professeur ou de l'administration, ceux du correcteur désigné, les liens de suivi (EVO-022, routes internes
+ * {@code follow} et {@code follow-links}, lues à chaque requête, sans cache). Les noms et photos lus sont retenus dans
  * tracking.people pour nommer les auteurs.
  */
 @RequestScoped
 class ExchangeDirectory {
-    static final Set<String> ROLES = Set.of("learner", "teacher", "staff", "admin");
+    static final Set<String> ROLES = Set.of("learner", "teacher", "staff", "admin", "follower");
     private static final int BATCH = 200;
 
     @Inject Actor actor;
@@ -50,13 +51,27 @@ class ExchangeDirectory {
         }
     }
 
+    /**
+     * Lien de suivi vu par Identités (route interne, sans adresse) : état servi aux autres services (« active » seulement
+     * si les deux comptes sont actifs), relation, lien imposé, dates, noms et photos des deux comptes.
+     */
+    record FollowLink(UUID linkId, UUID learnerId, UUID followerId, String status, String relation, boolean imposed,
+                      String since, String endedAt, String learnerName, String learnerPhotoUrl, String learnerLanguageId,
+                      String followerName, String followerPhotoUrl) {
+        boolean active() {
+            return "active".equals(status);
+        }
+    }
+
     /** Appelant, lu chez Identités une fois par requête ; son nom et sa photo sont retenus. */
     Caller caller() {
         if (caller != null) return caller;
         UUID id = actor.id();
         me = identities.current(id);
         String role = me.path("role").asText("");
-        caller = new Caller(id, role, Permissions.has(me, Permissions.CORRECTION));
+        // La permission Correction ne vaut que pour le personnel : jamais pour un élève ni pour un suiveur.
+        boolean staff = ExchangeRules.STAFF_ROLES.contains(role);
+        caller = new Caller(id, role, staff && Permissions.has(me, Permissions.CORRECTION));
         store.remember(List.of(new Person(id, me.path("displayName").asText(""), role, text(me, "photoUrl"))));
         return caller;
     }
@@ -152,6 +167,77 @@ class ExchangeDirectory {
         } catch (WebApplicationException error) {
             return null;
         }
+    }
+
+    /**
+     * Lien entre ce suiveur et cet élève (le plus pertinent : ouvert d'abord, sinon le plus récent), ou null s'il n'y en
+     * a aucun (404 d'Identités). Lu à chaque appel : un lien retiré ou un compte désactivé ferme l'accès aussitôt.
+     */
+    FollowLink follow(UUID followerId, UUID learnerId) {
+        var result = services.exchange(identityUrl, "/v1/internal/identity/follow?followerId=" + followerId
+                + "&learnerId=" + learnerId, "GET", caller().id(), null, "", "", false, "");
+        if (result.status() == 404) return null;
+        if (result.status() != 200 || result.body() == null || !result.body().isObject()) {
+            throw HttpError.unavailable("Les liens de suivi sont momentanément indisponibles.");
+        }
+        FollowLink link = link(result.body(), learnerId, followerId);
+        if (link != null) rememberLinks(List.of(link));
+        return link;
+    }
+
+    /** Liens de suivi de cet élève, de tous états (vide si Identités ne les connaît pas). */
+    List<FollowLink> followLinksOfLearner(UUID learnerId) {
+        return followLinks("learnerId=" + learnerId);
+    }
+
+    /** Liens de suivi de ce suiveur, de tous états (vide si Identités ne les connaît pas). */
+    List<FollowLink> followLinksOfFollower(UUID followerId) {
+        return followLinks("followerId=" + followerId);
+    }
+
+    private List<FollowLink> followLinks(String query) {
+        var result = services.exchange(identityUrl, "/v1/internal/identity/follow-links?" + query, "GET", caller().id(),
+                null, "", "", false, "");
+        if (result.status() == 404) return List.of();
+        if (result.status() != 200 || result.body() == null || !result.body().isObject()) {
+            throw HttpError.unavailable("Les liens de suivi sont momentanément indisponibles.");
+        }
+        List<FollowLink> links = new ArrayList<>();
+        for (JsonNode node : result.body().path("links")) {
+            FollowLink link = link(node, null, null);
+            if (link != null) links.add(link);
+        }
+        rememberLinks(links);
+        return links;
+    }
+
+    /** Lien lu d'une réponse d'Identités ; les identifiants manquants sont pris dans la requête, sinon le lien est ignoré. */
+    static FollowLink link(JsonNode node, UUID learnerId, UUID followerId) {
+        UUID linkId = uuid(node, "linkId");
+        if (linkId == null) linkId = uuid(node, "id");
+        UUID learner = uuid(node, "learnerId");
+        UUID follower = uuid(node, "followerId");
+        if (learner == null) learner = learnerId;
+        if (follower == null) follower = followerId;
+        if (learner == null || follower == null) return null;
+        return new FollowLink(linkId, learner, follower, node.path("status").asText(""), text(node, "relation"),
+                node.path("imposed").asBoolean(false), text(node, "since"), text(node, "endedAt"), text(node, "learnerName"),
+                text(node, "learnerPhotoUrl"), text(node, "learnerLanguageId"), text(node, "followerName"),
+                text(node, "followerPhotoUrl"));
+    }
+
+    /** Noms et photos lus dans les liens, retenus pour nommer les auteurs des fils. */
+    private void rememberLinks(List<FollowLink> links) {
+        List<Person> seen = new ArrayList<>();
+        for (FollowLink link : links) {
+            if (link.learnerName() != null) {
+                seen.add(new Person(link.learnerId(), link.learnerName(), "learner", link.learnerPhotoUrl()));
+            }
+            if (link.followerName() != null) {
+                seen.add(new Person(link.followerId(), link.followerName(), ExchangeRules.FOLLOWER, link.followerPhotoUrl()));
+            }
+        }
+        if (!seen.isEmpty()) store.remember(seen);
     }
 
     static UUID uuid(JsonNode node, String field) {

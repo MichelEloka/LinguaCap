@@ -30,10 +30,11 @@ import org.linguacap.learning.PracticeRules.PracticeRecommendation;
 /**
  * Espace exercices (EVO-045), facultatif : banques d'entraînement par type et modèles d'épreuves au format des
  * certifications, publiés au catalogue comme des versions de genre practice et certification, avec la progression de
- * l'élève, ses recommandations et les séries proposées par son professeur référent, son correcteur désigné ou
- * l'administration. Lecture : l'élève, son référent, son correcteur désigné (permission Correction) et l'administration,
- * décidés par Identités ; un tiers est refusé. Lecture d'une série, remise, répétition et production : routes existantes
- * de la bibliothèque et d'Évaluations. Aucun événement : hors parcours, hors contrat, hors durées conseillées.
+ * l'élève, ses recommandations et les séries (ou sujets d'examens blancs, EVO-018) proposés par son professeur référent,
+ * son correcteur désigné ou l'administration. Lecture : l'élève, son référent, son correcteur désigné (permission
+ * Correction) et l'administration, décidés par Identités ; un tiers est refusé. Lecture d'une série, remise, répétition et
+ * production : routes existantes de la bibliothèque et d'Évaluations ; un sujet proposé s'ouvre par les examens blancs
+ * d'Évaluations. Aucun événement : hors parcours, hors contrat, hors durées conseillées.
  */
 @Path("/v1/learning")
 @Produces(MediaType.APPLICATION_JSON)
@@ -46,6 +47,8 @@ public class PracticeResource {
     @Inject LibraryContent content;
     @Inject PracticeStore store;
     @Inject ObjectMapper mapper;
+    @Inject PathStore paths;
+    @Inject PathResource pathResource;
 
     @ConfigProperty(name = "lingua.services.identity") String identityUrl;
     @ConfigProperty(name = "lingua.services.catalogue") String catalogueUrl;
@@ -85,10 +88,51 @@ public class PracticeResource {
         JsonNode practice = selected.practiceVersionId() == null ? null : content.track(callerId, selected.practiceVersionId());
         JsonNode certification = selected.certificationVersionId() == null ? null
                 : content.track(callerId, selected.certificationVersionId());
+        List<PracticeRecommendation> proposals = store.recommendations(reader.learnerId());
         PracticeRules.Inputs inputs = new PracticeRules.Inputs(practice, certification,
-                content.grades(callerId, reader.learnerId()), missions(reader), store.recommendations(reader.learnerId()),
-                context);
-        return PracticeRules.overview(reader.languageId(), levels, selected, inputs);
+                content.grades(callerId, reader.learnerId()), missions(reader), proposals, context,
+                mockSubjects(reader, selected.levelCode(), proposals));
+        return withCertificate(callerId, reader, context, PracticeRules.overview(reader.languageId(), levels, selected, inputs));
+    }
+
+    /**
+     * Sujets d'examens blancs du niveau et tentatives de l'élève (GET /v1/assessments/mock-exams, lu avec l'identité de
+     * l'appelant), seulement si un sujet y est proposé et pas écarté : titre et format de la recommandation, et « passé
+     * depuis la proposition ». Sans Évaluations, la proposition attend (l'examen ne pourrait pas s'ouvrir non plus).
+     */
+    private Map<String, PracticeRules.MockSubjectState> mockSubjects(Reader reader, String levelCode,
+                                                                     List<PracticeRecommendation> proposals) {
+        boolean proposed = proposals.stream().anyMatch(proposal -> proposal.dismissedAt() == null
+                && proposal.levelCode().equals(levelCode) && PracticeRules.isMockSubject(proposal.activityId()));
+        if (!proposed) return Map.of();
+        String path = "/v1/assessments/mock-exams?level=" + levelCode + (reader.self() ? "" : "&learnerId=" + reader.learnerId());
+        try {
+            return PracticeRules.mockSubjects(services.request(assessmentUrl, path, "GET", reader.callerId(), null));
+        } catch (WebApplicationException error) {
+            LOG.debugf("Assessment mock exams unavailable for the practice space (HTTP %d)", error.getResponse().getStatus());
+            return Map.of();
+        }
+    }
+
+    /**
+     * Objectif « certificat » du parcours en cours (EVO-021) : « Examen blanc au format … » en tête des recommandations
+     * du dernier niveau, si un sujet de ce format (ou qui le prépare) est publié.
+     */
+    private PracticeOverview withCertificate(UUID callerId, Reader reader, Context context, PracticeOverview overview) {
+        PathStore.PathRow path = paths.latest(reader.learnerId());
+        if (path == null || !"active".equals(path.status()) || path.targetCertificate() == null
+                || path.targetCertificate().format() == null || !path.targetCertificate().levelCode().equals(overview.level())
+                || !overview.level().equals(context.levelCode())) {
+            return overview;
+        }
+        CertificateRules.TargetCertificate certificate = path.targetCertificate();
+        boolean available = pathResource.catalogue(callerId)
+                .mockOffer(path.languageId(), certificate.levelCode(), certificate.format()) != null;
+        List<PracticeRules.Recommendation> recommendations = PracticeRules.withCertificate(overview.recommendations(),
+                certificate, overview.level(), context.levelCode(), available);
+        if (recommendations == overview.recommendations()) return overview;
+        return new PracticeOverview(overview.languageId(), overview.levels(), overview.level(), overview.skills(),
+                overview.certification(), recommendations);
     }
 
     @GET
@@ -98,9 +142,11 @@ public class PracticeResource {
     }
 
     /**
-     * Propose une série d'une banque publiée (ou une partie d'un modèle de certification) de la langue et du niveau
-     * indiqués : professeur référent, correcteur désigné ou administration (403 pour tout autre compte, élève compris).
-     * Rien n'est planifié ; l'élève voit la proposition dans ses recommandations et sur la série.
+     * Propose une série d'une banque publiée (ou une partie d'un modèle de certification), ou un sujet d'examen blanc
+     * publié (activityId « b1-m3 » ou « b1-c1 », EVO-018), de la langue et du niveau indiqués : professeur référent,
+     * correcteur désigné ou administration (403 pour tout autre compte, élève compris), même note de 300 caractères.
+     * Rien n'est planifié ; l'élève voit la proposition dans ses recommandations, sur la série ou vers la présentation du
+     * sujet.
      */
     @POST
     @Path("/practice-recommendations")
@@ -114,7 +160,11 @@ public class PracticeResource {
         }
         Reader staff = staff(callerId, request.learnerId());
         String levelCode = PracticeRules.level(request.levelCode());
-        if (staff.languageId() == null || !bankActivity(callerId, staff.languageId(), levelCode, request.activityId())) {
+        if (PracticeRules.isMockSubject(request.activityId())) {
+            if (staff.languageId() == null || !mockSubject(callerId, staff.languageId(), levelCode, request.activityId())) {
+                throw HttpError.notFound("Examen blanc introuvable parmi les sujets publiés de ce niveau.");
+            }
+        } else if (staff.languageId() == null || !bankActivity(callerId, staff.languageId(), levelCode, request.activityId())) {
             throw HttpError.notFound("Série introuvable dans l’espace exercices de ce niveau.");
         }
         PracticeRecommendation created = store.recommend(staff.learnerId(), levelCode, request.activityId(), callerId,
@@ -128,6 +178,18 @@ public class PracticeResource {
     public PracticeRecommendation dismiss(@PathParam("recommendationId") String recommendationId) {
         Reader learner = learnerOnly(actor.id(), "Seul l’élève écarte une série proposée.");
         return store.dismiss(learner.learnerId(), id(recommendationId));
+    }
+
+    /**
+     * Le sujet d'examen blanc est publié pour cette langue et ce niveau : route interne du catalogue GET
+     * /v1/internal/mock-exams?languageId=&level= (celle que lisent le planning et l'objectif « certificat »). Un catalogue
+     * qui ne répond pas donne 503, jamais un « introuvable ».
+     */
+    private boolean mockSubject(UUID callerId, String languageId, String levelCode, String key) {
+        if (!languageId.matches("[a-z]{2}")) return false;
+        JsonNode listing = services.request(catalogueUrl, "/v1/internal/mock-exams?languageId=" + languageId + "&level="
+                + levelCode, "GET", callerId, null);
+        return PracticeRules.listedMockSubject(listing, levelCode, key) != null;
     }
 
     /** La série ou la partie existe dans la banque ou le modèle publiés de cette langue et de ce niveau. */

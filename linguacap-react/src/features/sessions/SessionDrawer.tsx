@@ -25,6 +25,7 @@ import {
   type AdjustmentCancelled, type AdjustmentCreated, type AdjustmentList, type AdjustmentRequest, type PathAdjustment,
 } from '../../integration/sessions';
 import { PathProposalView } from '../onboarding/path-proposal';
+import '../../components/certificate-goal.css';
 import { activityIcons } from '../pilot/learner-common';
 import { AddCourseDrawer, type BeforeTarget } from '../pilot/staff-add-course';
 import { errorText, useLoad } from '../pilot/staff-contracts';
@@ -33,6 +34,7 @@ import './sessions.css';
 
 const kindLabels: Record<string, string> = {
   lesson: 'Leçon', exercise: 'Exercice', review: 'Révision', assessment: 'Évaluation', mission: 'Mission', resource: 'Ressource du professeur',
+  mock: 'Examen blanc',
 };
 const statusBadges: Record<PathSession['status'], { label: string; tone: BadgeTone }> = {
   planned: { label: 'À venir', tone: 'blue' }, late: { label: 'En retard', tone: 'amber' }, in_progress: { label: 'En cours', tone: 'violet' },

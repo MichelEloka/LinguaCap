@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.15.0",
-    "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`."
+    "version": "1.16.0",
+    "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
     {
@@ -2299,7 +2299,7 @@
       },
       "post": {
         "operationId": "startExam",
-        "summary": "Ouvrir ou reprendre le bilan ou l’examen blanc (201 à l’ouverture, 200 à la reprise)",
+        "summary": "Ouvrir ou reprendre le bilan ou l’examen de fin de niveau (201 à l’ouverture, 200 à la reprise)",
         "requestBody": {
           "required": true,
           "content": {
@@ -2321,7 +2321,7 @@
                       "midterm",
                       "final"
                     ],
-                    "description": "Bilan intermédiaire ou examen blanc."
+                    "description": "midterm : bilan intermédiaire ; final : examen de fin de niveau (examen de passage pour la règle passage)."
                   }
                 }
               }
@@ -2340,7 +2340,7 @@
             }
           },
           "201": {
-            "description": "Ouvrir ou reprendre le bilan ou l’examen blanc (201 à l’ouverture, 200 à la reprise)",
+            "description": "Ouvrir ou reprendre le bilan ou l’examen de fin de niveau (201 à l’ouverture, 200 à la reprise)",
             "content": {
               "application/json": {
                 "schema": {
@@ -5888,6 +5888,9 @@
           },
           {
             "$ref": "#/components/parameters/PageLimitQuery"
+          },
+          {
+            "$ref": "#/components/parameters/FollowerIdQuery"
           }
         ],
         "responses": {
@@ -5924,6 +5927,9 @@
           },
           {
             "$ref": "#/components/parameters/ChannelPath"
+          },
+          {
+            "$ref": "#/components/parameters/FollowerIdQuery"
           }
         ],
         "requestBody": {
@@ -5985,6 +5991,9 @@
           },
           {
             "$ref": "#/components/parameters/ChannelPath"
+          },
+          {
+            "$ref": "#/components/parameters/FollowerIdQuery"
           }
         ],
         "requestBody": {
@@ -6719,7 +6728,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Professeur référent, correcteur désigné ou administration : 403 pour tout autre compte, y compris une proposition à soi-même ; 404 si la série n’est pas dans une banque (ou un modèle) publiée de la langue et du niveau ; 409 si une proposition est déjà ouverte sur cette série."
+        "description": "Professeur référent, correcteur désigné ou administration : 403 pour tout autre compte, y compris une proposition à soi-même ; 404 si la série n’est pas dans une banque (ou un modèle) publiée de la langue et du niveau, ou si le sujet d’examen blanc (activityId b1-m3, b1-c1, 1.16.0) n’est pas publié pour la langue de l’élève et ce niveau ; 409 si une proposition est déjà ouverte sur cette série ou ce sujet."
       }
     },
     "/learning/practice-recommendations/{recommendationId}/dismiss": {
@@ -8814,6 +8823,1572 @@
           }
         }
       }
+    },
+    "/assessments/mock-exams": {
+      "get": {
+        "operationId": "listMockExams",
+        "summary": "Examens blancs d’un niveau, par format, avec les tentatives (élève ; référent, correcteur désigné, administration avec learnerId)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MockLevelQuery"
+          },
+          {
+            "$ref": "#/components/parameters/LearnerIdQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Formats, sujets et tentative en cours",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExamList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "startMockExam",
+        "summary": "Ouvrir un examen blanc (élève)",
+        "description": "201 à l’ouverture (épreuves dans l’ordre du format, seule la première prête) ; 200 si la même tentative est déjà ouverte ; 409 : autre tentative ouverte, ou moins de 12 h depuis la dernière remise du même sujet ; 404 : sujet inconnu.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MockStartRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Même tentative déjà ouverte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExam"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Tentative ouverte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExam"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assessments/mock-exams/{attemptId}": {
+      "get": {
+        "operationId": "getMockExam",
+        "summary": "Tentative d’examen blanc : épreuve en cours sans corrigé, puis résultat et corrigé",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AttemptIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Tentative",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExam"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assessments/mock-exams/{attemptId}/answers": {
+      "put": {
+        "operationId": "saveMockExamAnswers",
+        "summary": "Enregistrer les réponses de l’épreuve en cours (sauvegarde automatique)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AttemptIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MockAnswersRequest"
+              }
+            }
+          }
+        },
+        "description": "409 : partie d’une autre épreuve, épreuve non commencée, échéance dépassée (+ 60 s) ou tentative expirée.",
+        "responses": {
+          "200": {
+            "description": "Tentative à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExam"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assessments/mock-exams/{attemptId}/sections/{section}/start": {
+      "post": {
+        "operationId": "startMockExamSection",
+        "summary": "Commencer une épreuve : échéance = maintenant + durée (élève)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AttemptIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/ExamSectionPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "description": "409 : épreuve verrouillée, déjà commencée ou remise, temps écoulé, pause de 10 min dépassée, Sprechen hors des 24 h.",
+        "responses": {
+          "200": {
+            "description": "Tentative à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExam"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assessments/mock-exams/{attemptId}/sections/{section}/submit": {
+      "post": {
+        "operationId": "submitMockExamSection",
+        "summary": "Remettre une épreuve (élève, idempotent ; remise automatique à l’échéance)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AttemptIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/ExamSectionPath"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "description": "409 : épreuve verrouillée, déjà commencée ou remise, temps écoulé, pause de 10 min dépassée, Sprechen hors des 24 h.",
+        "responses": {
+          "200": {
+            "description": "Tentative à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExam"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assessments/mock-exams/{attemptId}/recordings": {
+      "post": {
+        "operationId": "reserveMockExamRecording",
+        "summary": "Réserver le dépôt d’un enregistrement oral (épreuve Sprechen en cours)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AttemptIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MockRecordingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Dépôt réservé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingReservation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assessments/mock-exams/{attemptId}/recordings/{productionId}/finalize": {
+      "post": {
+        "operationId": "finalizeMockExamRecording",
+        "summary": "Contrôler l’enregistrement reçu et le rattacher à la partie orale",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AttemptIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/ProductionIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tentative à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExam"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assessments/mock-exams/{attemptId}/abandon": {
+      "post": {
+        "operationId": "abandonMockExam",
+        "summary": "Abandonner : l’épreuve en cours se ferme, corrigé des parties remises",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AttemptIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tentative à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExam"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assessments/mock-exams/{attemptId}/grading": {
+      "post": {
+        "operationId": "gradeMockExam",
+        "summary": "Corriger les productions sur la grille de la partie (référent, correcteur désigné, administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AttemptIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MockGradingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tentative à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExam"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assessments/mock-exams/{attemptId}/self-assessment": {
+      "post": {
+        "operationId": "selfAssessMockExam",
+        "summary": "Auto-évaluer ses productions (élève sans correcteur, ou réglage actif) : « estimation personnelle »",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AttemptIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MockSelfAssessmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Tentative à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MockExam"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assessments/grading-settings/{learnerId}": {
+      "get": {
+        "operationId": "getGradingSettings",
+        "summary": "Réglage d’auto-évaluation des productions d’entraînement d’un élève",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réglage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GradingSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateGradingSettings",
+        "summary": "Activer ou désactiver l’auto-évaluation des productions d’entraînement",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GradingSettingsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Réglage à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GradingSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/followers": {
+      "get": {
+        "operationId": "listMyFollowers",
+        "summary": "Mes suiveurs (élève)",
+        "responses": {
+          "200": {
+            "description": "Liens de suivi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowerList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "inviteFollower",
+        "summary": "Inviter un suiveur (élève)",
+        "description": "409 : 3 liens ouverts, ou 5 invitations dans la journée. Adresse d’un suiveur existant : le lien lui est présenté dans son espace.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowerInviteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Invitation enregistrée (réponse identique quelle que soit l’adresse)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowerInvited"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/followers/{linkId}/revoke": {
+      "post": {
+        "operationId": "revokeMyFollower",
+        "summary": "Retirer un suiveur (403 pour un lien imposé)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FollowerLinkIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lien à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowerLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/followers/{linkId}/accept": {
+      "post": {
+        "operationId": "acceptProposedFollower",
+        "summary": "Accepter un suiveur proposé par le professeur ou l’administration",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FollowerLinkIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lien à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowerLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/followers/{linkId}/decline": {
+      "post": {
+        "operationId": "declineProposedFollower",
+        "summary": "Refuser un suiveur proposé",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FollowerLinkIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lien à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowerLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/followed": {
+      "get": {
+        "operationId": "listFollowedLearners",
+        "summary": "Élèves suivis et liens proposés (suiveur)",
+        "responses": {
+          "200": {
+            "description": "Élèves suivis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowedList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/followed/{linkId}/accept": {
+      "post": {
+        "operationId": "acceptFollowLink",
+        "summary": "Accepter de suivre un élève, majorité déclarée (suiveur)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FollowerLinkIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowerAcceptRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Élèves suivis à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowedList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/followed/{linkId}/leave": {
+      "post": {
+        "operationId": "leaveFollowLink",
+        "summary": "Ne plus suivre un élève (403 pour un lien imposé)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/FollowerLinkIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Élèves suivis à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowedList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learners/{learnerId}/followers": {
+      "get": {
+        "operationId": "listLearnerFollowers",
+        "summary": "Suiveurs d’un élève (référent, administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Liens de suivi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerFollowers"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "inviteLearnerFollower",
+        "summary": "Proposer un suiveur à un élève (référent, administration)",
+        "description": "Le lien attend l’accord de l’élève (pending_learner), sauf pour un élève de moins de 15 ans : actif et imposé.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FollowerInviteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Invitation enregistrée (réponse identique quelle que soit l’adresse)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowerInvited"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learners/{learnerId}/followers/{linkId}/revoke": {
+      "post": {
+        "operationId": "revokeLearnerFollower",
+        "summary": "Retirer un lien de suivi (administration ; référent pour un lien imposé)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/FollowerLinkIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lien à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowerLink"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learners/{learnerId}/under-15": {
+      "put": {
+        "operationId": "setLearnerUnder15",
+        "summary": "Marquer un élève « moins de 15 ans » (référent, administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Under15Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Suiveurs et marque à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LearnerFollowers"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tracking/followed/{learnerId}": {
+      "get": {
+        "operationId": "getFollowerView",
+        "summary": "Synthèse de progression d’un élève suivi (suiveur, lien actif ; 404 sinon)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthèse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowerView"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/teachers": {
+      "get": {
+        "operationId": "listDirectoryTeachers",
+        "summary": "Annuaire des professeurs disponibles (élève autonome ; administration)",
+        "description": "Ordre aléatoire stable par jour, « Disponible » avant « Peu de places ». 403 : élève suivi, professeur, suiveur.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DirectoryLanguageQuery"
+          },
+          {
+            "$ref": "#/components/parameters/LevelCodeQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Professeurs listés",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/directory-card": {
+      "get": {
+        "operationId": "getMyDirectoryCard",
+        "summary": "Ma fiche dans l’annuaire et raisons d’absence (professeur)",
+        "responses": {
+          "200": {
+            "description": "Fiche",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryCard"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/teacher-requests": {
+      "get": {
+        "operationId": "listTeacherRequests",
+        "summary": "Demandes de suivi (élève : les siennes ; professeur : reçues ; administration : toutes)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherRequestStatusQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Demandes, plus récentes d’abord",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherRequestList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createTeacherRequest",
+        "summary": "Demander un suivi à un professeur de l’annuaire (élève autonome)",
+        "description": "409 : demande déjà ouverte, débit (3 par 30 jours), professeur non listé, élève suivi.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeacherRequestCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Demande envoyée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/teacher-requests/{requestId}": {
+      "get": {
+        "operationId": "getTeacherRequest",
+        "summary": "Demande de suivi avec le résumé de l’élève (élève, professeur concerné, administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherRequestIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Demande",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/teacher-requests/{requestId}/accept": {
+      "post": {
+        "operationId": "acceptTeacherRequest",
+        "summary": "Accepter (professeur) : l’élève est rattaché, son contrat en vigueur est soumis au professeur",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherRequestIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Demande à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/teacher-requests/{requestId}/decline": {
+      "post": {
+        "operationId": "declineTeacherRequest",
+        "summary": "Refuser avec un motif (professeur)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherRequestIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeacherRequestDecline"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Demande à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/teacher-requests/{requestId}/cancel": {
+      "post": {
+        "operationId": "cancelTeacherRequest",
+        "summary": "Annuler ma demande (élève)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherRequestIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Demande à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/teacher-requests/{requestId}/withdraw": {
+      "post": {
+        "operationId": "withdrawTeacherRequest",
+        "summary": "Retirer une demande (administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherRequestIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Demande à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherRequest"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/teachers/{teacherId}/directory": {
+      "get": {
+        "operationId": "getTeacherDirectory",
+        "summary": "État d’un professeur dans l’annuaire (administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Fiche",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryCard"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "setTeacherDirectory",
+        "summary": "Masquer ou rétablir un professeur dans l’annuaire (administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectoryVisibilityRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fiche à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectoryCard"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9183,7 +10758,7 @@
         "name": "channel",
         "in": "path",
         "required": true,
-        "description": "Canal du fil : teacher, reviewer ou team.",
+        "description": "Canal du fil : teacher, reviewer, team, ou follower (1.16.0, avec followerId).",
         "schema": {
           "$ref": "#/components/schemas/ExchangeChannel"
         },
@@ -9312,7 +10887,7 @@
         "name": "kind",
         "in": "query",
         "required": false,
-        "description": "Genre des versions publiées : course (par défaut, parcours attribuables), practice ou certification (banques de l’espace exercices). Valeur inconnue : 400.",
+        "description": "Genre des versions publiées : course (par défaut, parcours attribuables), practice ou certification (banques de l’espace exercices). Valeur inconnue, exam ou mock : 400.",
         "schema": {
           "type": "string",
           "enum": [
@@ -9377,7 +10952,7 @@
           "$ref": "#/components/schemas/ExamSectionId"
         },
         "example": "lesen",
-        "description": "Épreuve d’un examen de passage."
+        "description": "Épreuve d’un examen de passage ou d’un examen blanc (1.16.0)."
       },
       "OwnerIdQuery": {
         "name": "ownerId",
@@ -9455,6 +11030,74 @@
         },
         "example": "pending",
         "description": "Un seul statut ; sans filtre : comptes actifs et désactivés (inscriptions en attente et comptes effacés exclus)."
+      },
+      "FollowerLinkIdPath": {
+        "name": "linkId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "2b3c4d5e-6f70-4a81-9b2c-3d4e5f60718a",
+        "description": "Lien de suivi entre un élève et un suiveur."
+      },
+      "TeacherRequestIdPath": {
+        "name": "requestId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "6e5d4c3b-2a19-4f08-8e7d-6c5b4a392817",
+        "description": "Demande de suivi adressée à un professeur."
+      },
+      "TeacherIdPath": {
+        "name": "teacherId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "9e8d7c6b-5a49-4382-8716-a5b4c3d2e1f0"
+      },
+      "MockLevelQuery": {
+        "name": "level",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/LevelCode"
+        },
+        "example": "B1",
+        "description": "Niveau des examens blancs (A1 à B2) ; 400 s’il manque."
+      },
+      "FollowerIdQuery": {
+        "name": "followerId",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "4f3e2d1c-0b9a-4876-9543-210fedcba987",
+        "description": "Canal follower seulement, et alors exigé : suiveur du fil (un fil par couple élève–suiveur). 400 s’il manque pour le canal follower ou s’il est donné pour un autre canal (la passerelle le refuse hors du canal follower)."
+      },
+      "DirectoryLanguageQuery": {
+        "name": "languageId",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/LanguageId"
+        },
+        "example": "de",
+        "description": "Langue enseignée ; absent : langue étudiée par l’élève."
+      },
+      "TeacherRequestStatusQuery": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/TeacherRequestStatus"
+        },
+        "example": "pending"
       }
     },
     "responses": {
@@ -9485,9 +11128,10 @@
           "admin",
           "teacher",
           "learner",
-          "staff"
+          "staff",
+          "follower"
         ],
-        "description": "staff : membre de l’équipe (rôle « Équipe »), sans élèves, qui reçoit des permissions."
+        "description": "staff : membre de l’équipe (rôle « Équipe »), sans élèves, qui reçoit des permissions ; follower : « Suiveur » d’un ou plusieurs élèves (parent, tuteur…), jamais du personnel (1.16.0)."
       },
       "LevelCode": {
         "type": "string",
@@ -9738,6 +11382,11 @@
               }
             ],
             "description": "Langue de l’élève invité (langues du professeur)."
+          },
+          "under15": {
+            "type": "boolean",
+            "default": false,
+            "description": "Élève invité de moins de 15 ans (professeur référent, administration ; refusé pour un autre rôle) : un suiveur invité ensuite par eux est rattaché sans son accord (1.16.0)."
           }
         },
         "description": "Une adresse a une seule invitation : inviter de nouveau une adresse non activée réémet son invitation."
@@ -10615,8 +12264,10 @@
               "admin",
               "teacher",
               "learner",
-              "staff"
-            ]
+              "staff",
+              "follower"
+            ],
+            "description": "follower : invitation de suiveur, créée par POST /me/followers ou /learners/{id}/followers (1.16.0)."
           },
           "teacherId": {
             "oneOf": [
@@ -10927,6 +12578,13 @@
               }
             ],
             "description": "Demande de suppression ouverte, ou la dernière (1.15.0) ; null sans demande."
+          },
+          "followLinks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowerLink"
+            },
+            "description": "Élève : ses liens de suivi ; suiveur : les élèves qu’il suit (liens de tous états) ; absent pour les autres rôles (1.16.0)."
           }
         }
       },
@@ -11123,7 +12781,8 @@
               "review",
               "assessment",
               "mission",
-              "resource"
+              "resource",
+              "mock"
             ]
           },
           "title": {
@@ -11147,6 +12806,14 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "mockFamily": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z]{2,20}$",
+            "description": "Activité mock : famille du format d’examen blanc (1.16.0) ; null sinon."
           }
         }
       },
@@ -11593,6 +13260,14 @@
               }
             ],
             "description": "Activité de genre resource : ressource du professeur."
+          },
+          "mockFamily": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z]{2,20}$",
+            "description": "Activité mock : famille du format d’examen blanc (1.16.0) ; null sinon."
           }
         }
       },
@@ -11651,6 +13326,10 @@
           "attemptId": {
             "$ref": "#/components/schemas/Uuid",
             "description": "Tentative corrigée, requise pour terminer un exercice."
+          },
+          "mockAttemptId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Activité mock : tentative d’examen blanc remise, de la même famille (ou d’une famille qui la prépare) et du même niveau, vérifiée chez Évaluations ; exigée pour terminer l’activité (409 sinon) (1.16.0)."
           }
         }
       },
@@ -12705,7 +14384,7 @@
             "description": "Genre du brouillon (course par défaut)."
           }
         },
-        "description": "kind : course (par défaut), practice, certification ou exam ; une copie (fromVersionId) garde le genre de sa source."
+        "description": "kind : course (par défaut), practice, certification, exam ou mock ; une copie (fromVersionId) garde le genre de sa source."
       },
       "VersionDocument": {
         "type": "object",
@@ -12793,7 +14472,7 @@
             "items": {
               "$ref": "#/components/schemas/ExamVariant"
             },
-            "description": "Version exam : variantes (3 au moins pour publier, structure identique) ; null pour les autres genres."
+            "description": "Version exam ou mock : sujets (exam : 3 au moins pour publier, structure identique ; mock : un au moins par format présent, structure = profil de son format) ; null pour les autres genres."
           }
         }
       },
@@ -13542,7 +15221,7 @@
               "midterm",
               "final"
             ],
-            "description": "Bilan intermédiaire ou examen blanc."
+            "description": "midterm : bilan intermédiaire ; final : examen de fin de niveau (examen de passage pour la règle passage)."
           },
           "number": {
             "type": "integer"
@@ -13753,7 +15432,7 @@
               "midterm",
               "final"
             ],
-            "description": "Bilan intermédiaire ou examen blanc."
+            "description": "midterm : bilan intermédiaire ; final : examen de fin de niveau (examen de passage pour la règle passage)."
           },
           "number": {
             "type": "integer"
@@ -15904,7 +17583,8 @@
             "$ref": "#/components/schemas/StartLevel"
           },
           "targetLevel": {
-            "$ref": "#/components/schemas/LevelCode"
+            "$ref": "#/components/schemas/LevelCode",
+            "description": "Niveau visé ; avec targetCertificate, le niveau du certificat (400 s’il diffère)."
           },
           "startDate": {
             "type": "string",
@@ -15913,6 +17593,25 @@
           "targetDate": {
             "type": "string",
             "format": "date"
+          },
+          "targetCertificate": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TargetCertificateRequest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Objectif « certificat » (1.16.0) ; absent ou null : objectif de niveau seulement."
+          },
+          "examDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Date de la session d’examen (facultative, avec targetCertificate seulement) ; la date cible doit la précéder (409 sinon)."
           }
         }
       },
@@ -15934,7 +17633,8 @@
           "allowedTargets",
           "minTargetDate",
           "maxTargetDate",
-          "suggestedAvailability"
+          "suggestedAvailability",
+          "mockItems"
         ],
         "properties": {
           "languageId": {
@@ -16026,6 +17726,33 @@
           },
           "suggestedAvailability": {
             "$ref": "#/components/schemas/DayList"
+          },
+          "mockItems": {
+            "type": "array",
+            "description": "Examens blancs au format planifiés dans le dernier niveau (deux au plus) ; [] sans certificat ou sans sujet publié à ce format (1.16.0).",
+            "items": {
+              "type": "object",
+              "required": [
+                "family",
+                "minutes"
+              ],
+              "properties": {
+                "family": {
+                  "$ref": "#/components/schemas/MockFamily"
+                },
+                "minutes": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "examDateWarning": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Avertissement (moins de 14 jours de marge avant la session, examens blancs au format bientôt disponibles) ; null sinon."
           }
         }
       },
@@ -16210,7 +17937,8 @@
             "$ref": "#/components/schemas/Uuid"
           },
           "targetLevel": {
-            "$ref": "#/components/schemas/LevelCode"
+            "$ref": "#/components/schemas/LevelCode",
+            "description": "Niveau visé ; avec targetCertificate, le niveau du certificat (400 s’il diffère)."
           },
           "startDate": {
             "type": "string",
@@ -16222,6 +17950,25 @@
           },
           "startLevel": {
             "$ref": "#/components/schemas/StartLevel"
+          },
+          "targetCertificate": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TargetCertificateRequest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Objectif « certificat » (1.16.0) ; absent ou null : objectif de niveau seulement."
+          },
+          "examDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Date de la session d’examen (facultative, avec targetCertificate seulement) ; la date cible doit la précéder (409 sinon)."
           }
         }
       },
@@ -16235,7 +17982,8 @@
         "additionalProperties": false,
         "properties": {
           "targetLevel": {
-            "$ref": "#/components/schemas/LevelCode"
+            "$ref": "#/components/schemas/LevelCode",
+            "description": "Niveau visé ; avec targetCertificate, le niveau du certificat (400 s’il diffère)."
           },
           "startDate": {
             "type": "string",
@@ -16247,6 +17995,25 @@
           },
           "startLevel": {
             "$ref": "#/components/schemas/StartLevel"
+          },
+          "targetCertificate": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TargetCertificateRequest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Objectif « certificat » (1.16.0) ; absent ou null : objectif de niveau seulement."
+          },
+          "examDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Date de la session d’examen (facultative, avec targetCertificate seulement) ; la date cible doit la précéder (409 sinon)."
           }
         }
       },
@@ -16291,7 +18058,8 @@
               "review",
               "assessment",
               "mission",
-              "resource"
+              "resource",
+              "mock"
             ]
           },
           "title": {
@@ -16341,6 +18109,14 @@
                 "type": "null"
               }
             ]
+          },
+          "mockFamily": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z]{2,20}$",
+            "description": "Activité mock : famille du format d’examen blanc (1.16.0) ; null sinon."
           }
         }
       },
@@ -16879,6 +18655,14 @@
                 },
                 "added": {
                   "type": "boolean"
+                },
+                "mockFamily": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[a-z]{2,20}$",
+                  "description": "Activité mock : famille du format d’examen blanc (1.16.0) ; null sinon."
                 }
               }
             }
@@ -16930,6 +18714,25 @@
           },
           "difficulty": {
             "$ref": "#/components/schemas/Difficulty"
+          },
+          "targetCertificate": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TargetCertificate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Objectif « certificat » ; null ou absent : objectif de niveau (1.16.0)."
+          },
+          "examDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Date de la session d’examen ; null si aucune (1.16.0)."
           }
         }
       },
@@ -17042,7 +18845,8 @@
         "additionalProperties": false,
         "properties": {
           "targetLevel": {
-            "$ref": "#/components/schemas/LevelCode"
+            "$ref": "#/components/schemas/LevelCode",
+            "description": "Niveau visé ; avec targetCertificate, le niveau du certificat (400 s’il diffère)."
           },
           "targetDate": {
             "type": "string",
@@ -17062,6 +18866,25 @@
           "note": {
             "type": "string",
             "maxLength": 1000
+          },
+          "targetCertificate": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TargetCertificateRequest"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Objectif « certificat » (1.16.0) ; absent ou null : objectif de niveau seulement."
+          },
+          "examDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Date de la session d’examen (facultative, avec targetCertificate seulement) ; la date cible doit la précéder (409 sinon)."
           }
         }
       },
@@ -17317,6 +19140,25 @@
           },
           "permissions": {
             "$ref": "#/components/schemas/PathPermissions"
+          },
+          "targetCertificate": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TargetCertificate"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Objectif « certificat » ; null ou absent : objectif de niveau (1.16.0)."
+          },
+          "examDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Date de la session d’examen ; null si aucune (1.16.0)."
           }
         },
         "description": "Parcours multi-niveaux : une inscription par niveau, créée à l’ouverture du niveau."
@@ -17374,6 +19216,25 @@
                   "completed",
                   "withdrawn"
                 ]
+              },
+              "targetCertificate": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/TargetCertificate"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Objectif « certificat » ; null ou absent : objectif de niveau (1.16.0)."
+              },
+              "examDate": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date",
+                "description": "Date de la session d’examen ; null si aucune (1.16.0)."
               }
             }
           }
@@ -17816,7 +19677,8 @@
           "review",
           "assessment",
           "mission",
-          "resource"
+          "resource",
+          "mock"
         ]
       },
       "QuestionType": {
@@ -19416,7 +21278,8 @@
             "type": "string",
             "enum": [
               "mission",
-              "speech"
+              "speech",
+              "mock"
             ]
           },
           "id": {
@@ -19448,7 +21311,7 @@
               "library",
               "practice"
             ],
-            "description": "practice : mission d’une version d’entraînement ou de certification (libellé « Entraînement »)."
+            "description": "practice : mission d’une version d’entraînement ou de certification (libellé « Entraînement »), ou production d’un examen blanc (kind mock, titre « Examen blanc · telc B1 · Sujet 1 », 1.16.0)."
           },
           "submittedAt": {
             "type": "string",
@@ -21296,9 +23159,10 @@
         "enum": [
           "teacher",
           "reviewer",
-          "team"
+          "team",
+          "follower"
         ],
-        "description": "Un fil par élève et par canal : teacher (élève accompagné et son professeur référent), reviewer (élève autonome et son correcteur désigné), team (tout élève et « L’équipe LinguaCap », que tout administrateur lit et où il répond)."
+        "description": "Un fil par élève et par canal : teacher (élève accompagné et son professeur référent), reviewer (élève autonome et son correcteur désigné), team (tout élève et « L’équipe LinguaCap », que tout administrateur lit et où il répond), follower (1.16.0 : un fil par couple élève–suiveur, désigné par followerId ; l’administration le lit sans écrire, le professeur jamais)."
       },
       "ExchangeRole": {
         "type": "string",
@@ -21306,7 +23170,8 @@
           "learner",
           "teacher",
           "reviewer",
-          "admin"
+          "admin",
+          "follower"
         ],
         "description": "Rôle de l’auteur dans l’échange."
       },
@@ -21344,7 +23209,7 @@
             "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
           }
         },
-        "description": "Interlocuteur de l’élève dans ce fil (professeur référent, correcteur désigné ou équipe)."
+        "description": "Interlocuteur de l’élève dans ce fil (professeur référent, correcteur désigné, équipe ou suiveur)."
       },
       "ThreadLastMessage": {
         "type": "object",
@@ -21438,6 +23303,17 @@
               "null"
             ],
             "description": "Raison affichée quand le fil est en lecture seule (canal fermé)."
+          },
+          "followerId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Canal follower : suiveur du fil ; null ou absent pour les autres canaux (1.16.0)."
           }
         }
       },
@@ -21921,7 +23797,8 @@
           "messages",
           "reports",
           "signups",
-          "deletions"
+          "deletions",
+          "teacher_requests"
         ]
       },
       "AttentionItem": {
@@ -21952,7 +23829,7 @@
               "type": "integer",
               "minimum": 0
             },
-            "description": "corrections : { copies, missions, oral } ; signups : { overdue } (demandes vérifiées sans décision depuis plus de 14 jours, facultatif) ; null ailleurs."
+            "description": "corrections : { copies, missions, oral } ; signups : { overdue } (demandes vérifiées sans décision depuis plus de 14 jours, facultatif) ; teacher_requests : { overdue } (demandes de suivi de plus de 5 jours, facultatif, 1.16.0) ; null ailleurs."
           }
         }
       },
@@ -22006,9 +23883,11 @@
           "contract",
           "grading",
           "assignment",
-          "report"
+          "report",
+          "follow",
+          "directory"
         ],
-        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0)."
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi)."
       },
       "Notification": {
         "type": "object",
@@ -22134,7 +24013,7 @@
           "muted": {
             "type": "array",
             "uniqueItems": true,
-            "maxItems": 6,
+            "maxItems": 8,
             "items": {
               "$ref": "#/components/schemas/NotificationCategory"
             },
@@ -22799,19 +24678,22 @@
               "weak",
               "theme",
               "teacher",
-              "start"
-            ]
+              "start",
+              "certificate"
+            ],
+            "description": "certificate (1.16.0) : examen blanc au format du certificat visé, dans le dernier niveau (activityId « mock:<famille> », skill null, titre « Examen blanc au format telc B1 »)."
           },
           "skill": {
             "type": [
               "string",
               "null"
             ],
-            "description": "Type de la série (PracticeSkill) ou certification."
+            "description": "Type de la série (PracticeSkill) ou certification ; null pour un examen blanc (certificate ou sujet proposé)."
           },
           "activityId": {
             "type": "string",
-            "maxLength": 80
+            "maxLength": 80,
+            "description": "Série ou partie ; « mock:<famille> » pour certificate ; clé d’un sujet d’examen blanc proposé (reason teacher, skill null, titre du sujet : b1-m3, b1-c1), qui mène à la présentation du sujet (1.16.0)."
           },
           "title": {
             "type": "string"
@@ -22918,7 +24800,8 @@
           },
           "activityId": {
             "type": "string",
-            "maxLength": 80
+            "maxLength": 80,
+            "description": "Série, partie d’un modèle ou, depuis 1.16.0, clé d’un sujet d’examen blanc proposé (b1-m3, b1-c1 : voir PracticeRecommendationRequest)."
           },
           "recommendedBy": {
             "$ref": "#/components/schemas/Uuid"
@@ -22961,7 +24844,8 @@
           "activityId": {
             "type": "string",
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-            "maxLength": 80
+            "maxLength": 80,
+            "description": "Identifiant d’une série d’une banque d’entraînement ou d’une partie d’un modèle de certification (a1-x-gram-01, a1-c1-lesen-1), ou, depuis 1.16.0, clé d’un sujet d’examen blanc (EVO-018) : <niveau>-m<numéro> pour un sujet de la banque d’examens blancs (b1-m3), <niveau>-c<modèle> pour un modèle LinguaCap passé en conditions d’examen (b1-c1), celle que forme POST /assessments/mock-exams { levelCode, source, number }. Le niveau de la clé est celui de levelCode."
           },
           "note": {
             "type": [
@@ -24126,19 +26010,19 @@
           },
           "profile": {
             "type": "object",
-            "description": "Profil et acceptations des textes (Identités)."
+            "description": "Profil et acceptations des textes, suiveurs (relation, état, dates, sans adresse) ou élèves suivis, demandes de suivi (Identités)."
           },
           "learning": {
             "type": "object",
-            "description": "Parcours, contrats et notes, carnet de mots, cartes, propositions."
+            "description": "Parcours (objectif « certificat » compris), contrats et notes, carnet de mots, cartes, propositions."
           },
           "assessments": {
             "type": "object",
-            "description": "Tentatives avec réponses et textes."
+            "description": "Tentatives avec réponses et textes (examens blancs compris), réglage d’auto-évaluation."
           },
           "tracking": {
             "type": "object",
-            "description": "Fils de messages, questions, signalements, avis."
+            "description": "Fils de messages (avec les suiveurs compris), questions, signalements, avis."
           },
           "media": {
             "type": "object",
@@ -25661,9 +27545,10 @@
           "course",
           "practice",
           "certification",
-          "exam"
+          "exam",
+          "mock"
         ],
-        "description": "Genre d’une version : cours, banque d’entraînement, modèles de type certification, banque d’examens de passage (1.15.0 : variantes scellées, sans modules ni activités ; jamais servie par /tracks, /languages ni la bibliothèque)."
+        "description": "Genre d’une version : cours, banque d’entraînement, modèles de type certification, banque d’examens de passage (1.15.0 : variantes scellées, sans modules ni activités ; jamais servie par /tracks, /languages ni la bibliothèque), banque d’examens blancs (mock, 1.16.0 : sujets au format d’un certificat, sans activités, servis seulement par les tentatives d’examen blanc)."
       },
       "ExamSectionId": {
         "type": "string",
@@ -25760,9 +27645,20 @@
               "type": "object"
             },
             "description": "Parties d’évaluation (forme AssessmentPart) avec section, teil et maxPoints ; questions à choix seulement."
+          },
+          "format": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MockFormat"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Version mock : descripteur du format du sujet ; absent ou null pour un sujet de passage (1.16.0)."
           }
         },
-        "description": "Variante d’une banque d’examens, lue par l’éditeur (permission Catalogue) ; jamais servie à un élève."
+        "description": "Sujet d’une banque d’examens de passage ou d’examens blancs, lu par l’éditeur (permission Catalogue) ; jamais servi à un élève par le catalogue."
       },
       "ExamPartScore": {
         "type": "object",
@@ -26017,9 +27913,2418 @@
             "type": "string",
             "maxLength": 160,
             "description": "Précision courte, « » si aucune."
+          },
+          "format": {
+            "type": "string",
+            "pattern": "^([a-z]{2,20})?$",
+            "description": "Famille d’examens blancs qui prépare à ce certificat (goethe, telc, osd, testdaf) ; absent dans une réponse si aucune (1.16.0). Dans PUT /catalogue/levels/{levelId} : absente, elle se déduit de l’organisme (Goethe-Institut, telc, ÖSD, TestDaF-Institut) ; « » veut dire « aucune famille »."
           }
         },
         "description": "Équivalence indicative avec un examen connu, sans lien ni logo. LinguaCap n’est affilié à aucun organisme certificateur."
+      },
+      "MockFamily": {
+        "type": "string",
+        "enum": [
+          "goethe",
+          "telc",
+          "osd",
+          "testdaf",
+          "linguacap"
+        ],
+        "description": "Famille d’un format d’examen blanc : formats de type Goethe-Zertifikat, telc, ÖSD, TestDaF (imités, jamais copiés), ou linguacap (modèles de l’espace exercices passés en conditions d’examen)."
+      },
+      "MockScoringRule": {
+        "type": "string",
+        "enum": [
+          "sections",
+          "global",
+          "blocks",
+          "bands"
+        ],
+        "description": "sections : chaque épreuve atteint son seuil ; global : le total atteint le seuil ; blocks : chaque bloc (écrit, oral) atteint son seuil ; bands : une bande par épreuve, sans réussite ni échec (« estimation LinguaCap »)."
+      },
+      "MockFormat": {
+        "type": "object",
+        "required": [
+          "family",
+          "id",
+          "label",
+          "prepares",
+          "order",
+          "skills",
+          "scoring",
+          "oral",
+          "mention"
+        ],
+        "properties": {
+          "family": {
+            "$ref": "#/components/schemas/MockFamily"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,39}$",
+            "description": "Identifiant du format (« telc-b1 »)."
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Nom exact de l’examen imité, sans logo (« Format de type telc Deutsch B1 »)."
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Description courte du format (« Lecture et Sprachbausteine en 90 minutes… ») ; facultative."
+          },
+          "prepares": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/MockFamily"
+            },
+            "description": "Familles des certificats (LevelCertificate.format) auxquels le sujet prépare : A1 goethe et telc, B1 goethe et osd."
+          },
+          "order": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/ExamSectionId"
+            },
+            "description": "Ordre des épreuves chronométrées."
+          },
+          "skills": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "label",
+                "section"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z]{2,30}$"
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "section": {
+                  "$ref": "#/components/schemas/ExamSectionId"
+                }
+              }
+            },
+            "description": "Compétences notées, chacune rangée dans une épreuve chronométrée (Sprachbausteine dans lesen chez telc) ; chaque partie porte skill."
+          },
+          "scoring": {
+            "type": "object",
+            "required": [
+              "rule"
+            ],
+            "properties": {
+              "rule": {
+                "$ref": "#/components/schemas/MockScoringRule"
+              },
+              "passPercent": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "description": "sections et global : seuil."
+              },
+              "blocks": {
+                "type": "array",
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "label",
+                    "sections",
+                    "passPercent"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z]{2,20}$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 80
+                    },
+                    "sections": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 4,
+                      "uniqueItems": true,
+                      "items": {
+                        "$ref": "#/components/schemas/ExamSectionId"
+                      }
+                    },
+                    "passPercent": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    }
+                  }
+                },
+                "description": "blocks : blocs notés (« Épreuve écrite », « Épreuve orale »)."
+              },
+              "bands": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "from",
+                    "label"
+                  ],
+                  "properties": {
+                    "from": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 80
+                    }
+                  }
+                },
+                "description": "bands : bornes basses en pourcentage et libellés (« proche de TDN 4 »), jamais présentés comme une note officielle."
+              }
+            }
+          },
+          "oral": {
+            "type": "object",
+            "required": [
+              "mode",
+              "preparationMinutes"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "group",
+                  "pair",
+                  "solo"
+                ],
+                "description": "group : partenaires simulés ; pair : binôme simulé (répliques en sons de synthèse) ; solo."
+              },
+              "preparationMinutes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20,
+                "description": "Préparation comptée dans la durée de Sprechen, feuille de tâche visible."
+              }
+            }
+          },
+          "mention": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "« Sujet original LinguaCap au format de type … LinguaCap n’est affilié à aucun organisme certificateur. »"
+          }
+        },
+        "description": "Descripteur de format d’un sujet d’examen blanc (1.16.0) : ordre et durée des épreuves, compétences notées, règle de réussite, oral. Formats imités d’après les descriptions publiques, jamais copiés ; nom exact de l’examen sans logo."
+      },
+      "MockSource": {
+        "type": "string",
+        "enum": [
+          "mock",
+          "model"
+        ],
+        "description": "mock : sujet de la banque d’examens blancs ; model : modèle de l’espace exercices (P2) passé en conditions d’examen."
+      },
+      "MockStatus": {
+        "type": "string",
+        "enum": [
+          "in_progress",
+          "submitted",
+          "graded",
+          "abandoned"
+        ],
+        "description": "submitted : épreuves remises, productions en attente de correction ou d’auto-évaluation ; graded : résultat complet."
+      },
+      "MockSectionScore": {
+        "type": "object",
+        "required": [
+          "section",
+          "points",
+          "max",
+          "percent",
+          "passed"
+        ],
+        "properties": {
+          "section": {
+            "$ref": "#/components/schemas/ExamSectionId"
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "passed": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Réussite de l’épreuve, servie pour la règle sections seulement ; null pour global, blocks et bands, et tant qu’une production attend sa note (pending)."
+          },
+          "pending": {
+            "type": "boolean",
+            "description": "Productions en attente de correction ou d’auto-évaluation."
+          },
+          "parts": {
+            "type": "array",
+            "description": "Détail par partie (Teil).",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "title",
+                "teil",
+                "points",
+                "max"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "teil": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "points": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "MockBlockScore": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "points",
+          "max",
+          "percent",
+          "passed"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamSectionId"
+            }
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "passPercent": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "passed": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "null tant qu’une production attend sa note (pending)."
+          },
+          "pending": {
+            "type": "boolean",
+            "description": "Productions en attente de correction ou d’auto-évaluation."
+          }
+        }
+      },
+      "MockResult": {
+        "type": "object",
+        "required": [
+          "rule",
+          "passed",
+          "percent",
+          "sections",
+          "skills"
+        ],
+        "properties": {
+          "rule": {
+            "$ref": "#/components/schemas/MockScoringRule"
+          },
+          "passed": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Réussite selon la règle du format ; null tant que des productions attendent leur note, et toujours pour bands."
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Pourcentage global (points notés sur le total)."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MockSectionScore"
+            },
+            "description": "Épreuves dans l’ordre du format."
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MockBlockScore"
+            },
+            "description": "Règle blocks seulement."
+          },
+          "bands": {
+            "type": "array",
+            "description": "Règle bands seulement : « estimation LinguaCap » par épreuve, jamais une note officielle.",
+            "items": {
+              "type": "object",
+              "required": [
+                "section",
+                "label"
+              ],
+              "properties": {
+                "section": {
+                  "$ref": "#/components/schemas/ExamSectionId"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "percent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            }
+          },
+          "skills": {
+            "type": "array",
+            "description": "Points par compétence notée (Sprachbausteine à part).",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "label",
+                "points",
+                "max"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "section": {
+                  "$ref": "#/components/schemas/ExamSectionId"
+                },
+                "points": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "description": "Résultat d’un examen blanc selon la règle de son format : parties fermées dès la remise, productions après correction ou auto-évaluation (selfAssessed : « estimation personnelle », hors des chiffres du personnel)."
+      },
+      "MockAttemptSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "levelCode",
+          "source",
+          "subjectKey",
+          "title",
+          "family",
+          "status",
+          "startedAt",
+          "submittedAt",
+          "gradedAt",
+          "expiresAt",
+          "selfAssessed",
+          "retryAfter",
+          "result"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MockSource"
+          },
+          "subjectKey": {
+            "type": "string",
+            "pattern": "^[abc][12]-(m[0-9]{1,2}|c[1-9])$",
+            "description": "Clé du sujet : « b1-m3 » (banque mock), « b1-c1 » (modèle P2)."
+          },
+          "title": {
+            "type": "string"
+          },
+          "family": {
+            "$ref": "#/components/schemas/MockFamily"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MockStatus"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "submittedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "gradedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "48 h après le début de la première épreuve."
+          },
+          "selfAssessed": {
+            "type": "boolean"
+          },
+          "retryAfter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Nouvel essai du même sujet possible à partir de cette date (12 h après la remise) ; null sinon."
+          },
+          "result": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MockResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "MockSubjectSection": {
+        "type": "object",
+        "required": [
+          "section",
+          "label",
+          "minutes",
+          "maxPoints",
+          "passPercent"
+        ],
+        "properties": {
+          "section": {
+            "$ref": "#/components/schemas/ExamSectionId"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 240,
+            "description": "Durée, préparation de l’oral comprise."
+          },
+          "maxPoints": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "passPercent": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "preparationMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
+          "parts": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Nombre de parties."
+          }
+        }
+      },
+      "MockSubject": {
+        "type": "object",
+        "required": [
+          "source",
+          "versionId",
+          "number",
+          "model",
+          "key",
+          "title",
+          "format",
+          "totalMinutes",
+          "sections",
+          "partsSeen",
+          "attempts"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/MockSource"
+          },
+          "versionId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "number": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 99,
+            "description": "source mock : numéro du sujet ; null pour un modèle."
+          },
+          "model": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9,
+            "description": "source model : numéro du modèle P2 ; null pour un sujet."
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[abc][12]-(m[0-9]{1,2}|c[1-9])$",
+            "description": "Clé du sujet : « b1-m3 » (banque mock), « b1-c1 » (modèle P2)."
+          },
+          "title": {
+            "type": "string"
+          },
+          "format": {
+            "$ref": "#/components/schemas/MockFormat"
+          },
+          "totalMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Durée totale des épreuves (préparation à l’oral comprise)."
+          },
+          "writtenMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Durée des épreuves écrites (sans Sprechen)."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MockSubjectSection"
+            },
+            "description": "Épreuves dans l’ordre du format."
+          },
+          "partsSeen": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Modèle P2 : parties déjà faites dans l’espace exercices (« Déjà travaillé en partie ») ; 0 pour un sujet."
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MockAttemptSummary"
+            },
+            "description": "Tentatives de l’élève sur ce sujet, plus récentes d’abord."
+          }
+        },
+        "description": "Sujet d’examen blanc, sans contenu : la définition n’est servie qu’à la tentative."
+      },
+      "MockExamList": {
+        "type": "object",
+        "required": [
+          "levelCode",
+          "formats",
+          "open"
+        ],
+        "properties": {
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "formats": {
+            "type": "array",
+            "description": "Formats présents au niveau ; les modèles P2 en dernier, sous la famille linguacap (« Modèles LinguaCap »).",
+            "items": {
+              "type": "object",
+              "required": [
+                "family",
+                "label",
+                "subjects"
+              ],
+              "properties": {
+                "family": {
+                  "$ref": "#/components/schemas/MockFamily"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "subjects": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MockSubject"
+                  }
+                }
+              }
+            }
+          },
+          "open": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MockAttemptSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tentative en cours (une seule à la fois, tous niveaux confondus), ou null."
+          }
+        }
+      },
+      "MockStartRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "levelCode",
+          "source",
+          "number"
+        ],
+        "properties": {
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MockSource"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99,
+            "description": "Numéro du sujet (mock) ou du modèle (model)."
+          }
+        }
+      },
+      "MockGrading": {
+        "type": "object",
+        "required": [
+          "parts",
+          "feedback",
+          "graderRole"
+        ],
+        "properties": {
+          "parts": {
+            "type": "object",
+            "description": "Par partie de production : points par critère de la grille et commentaire.",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "points",
+                "comment"
+              ],
+              "properties": {
+                "points": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "comment": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              }
+            }
+          },
+          "feedback": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000,
+            "description": "Commentaire général."
+          },
+          "graderRole": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "reviewer",
+              "admin",
+              "self"
+            ],
+            "description": "self : auto-évaluation (« estimation personnelle »)."
+          }
+        }
+      },
+      "MockExam": {
+        "type": "object",
+        "required": [
+          "id",
+          "learnerId",
+          "levelCode",
+          "source",
+          "subjectKey",
+          "title",
+          "format",
+          "status",
+          "sections",
+          "definition",
+          "answers",
+          "texts",
+          "recordings",
+          "media",
+          "result",
+          "review",
+          "grading",
+          "selfAssessed",
+          "canGrade",
+          "canSelfAssess",
+          "grader",
+          "expiresAt",
+          "startedAt",
+          "submittedAt",
+          "gradedAt",
+          "retryAfter"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MockSource"
+          },
+          "subjectKey": {
+            "type": "string",
+            "pattern": "^[abc][12]-(m[0-9]{1,2}|c[1-9])$",
+            "description": "Clé du sujet : « b1-m3 » (banque mock), « b1-c1 » (modèle P2)."
+          },
+          "title": {
+            "type": "string"
+          },
+          "format": {
+            "$ref": "#/components/schemas/MockFormat"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MockStatus"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ExamSectionState"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "preparationMinutes"
+                  ],
+                  "properties": {
+                    "preparationMinutes": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20,
+                      "description": "Sprechen : préparation comptée dans minutes, au début de l’épreuve ; 0 ailleurs."
+                    }
+                  }
+                }
+              ]
+            },
+            "description": "Épreuves dans l’ordre du format (chronomètre tenu par le serveur ; pause de 10 min au plus entre deux épreuves écrites ; Sprechen à la suite ou dans les 24 heures)."
+          },
+          "definition": {
+            "type": "object",
+            "description": "Sujet figé dans la tentative, sans corrigé : pendant, seulement les parties de l’épreuve en cours (chaque partie de Hören porte maxPlays ; banque de mots partagée sharedOptions, 15 mots au plus) ; une fois la tentative remise ou abandonnée, les parties des épreuves remises."
+          },
+          "answers": {
+            "type": "object",
+            "description": "Choix enregistrés, par partie puis par question."
+          },
+          "texts": {
+            "type": "object",
+            "description": "Productions écrites, par partie."
+          },
+          "recordings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamRecording"
+            }
+          },
+          "media": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Adresses temporaires des supports, par « assetId@version »."
+          },
+          "result": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MockResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null tant que la tentative est en cours."
+          },
+          "review": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/QuestionReview"
+              }
+            },
+            "description": "Corrigé à la fin : null tant que la tentative est en cours ; ensuite, pour chaque partie fermée des épreuves remises, le corrigé question par question (QuestionReview de forme choice : réponse donnée, attendue, explication)."
+          },
+          "grading": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MockGrading"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Notes des productions, une fois corrigées ou auto-évaluées ; null avant."
+          },
+          "selfAssessed": {
+            "type": "boolean",
+            "description": "Productions auto-évaluées par l’élève : résultat « estimation personnelle »."
+          },
+          "canGrade": {
+            "type": "boolean",
+            "description": "L’appelant (référent, correcteur désigné, administration) peut noter les productions maintenant."
+          },
+          "canSelfAssess": {
+            "type": "boolean",
+            "description": "L’élève peut remplir la grille d’auto-évaluation (sans correcteur, ou réglage actif ; productions remises, pas encore notées)."
+          },
+          "grader": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "teacher",
+              "reviewer",
+              null
+            ],
+            "description": "Qui corrigera les productions : référent, correcteur désigné ; null : auto-évaluation."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "48 h après le début de la première épreuve."
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "submittedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "gradedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "retryAfter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Nouvel essai du même sujet possible à partir de cette date (12 h après la remise) ; null sinon."
+          }
+        },
+        "description": "Tentative d’examen blanc (1.16.0) : sans parcours, sans décision, corrigé à la fin."
+      },
+      "MockAnswersRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "type": "object"
+          },
+          "texts": {
+            "type": "object"
+          }
+        },
+        "description": "Parties de l’épreuve en cours seulement (409 sinon, ou après l’échéance + 60 s)."
+      },
+      "MockRecordingRequest": {
+        "type": "object",
+        "required": [
+          "partId",
+          "mimeType",
+          "size"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "partId": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "audio/webm",
+              "audio/ogg",
+              "audio/mpeg",
+              "audio/mp4",
+              "audio/wav"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 26214400
+          }
+        }
+      },
+      "MockGradingRequest": {
+        "type": "object",
+        "required": [
+          "parts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "parts": {
+            "type": "object",
+            "description": "Par partie : points par critère et commentaire.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "points": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "comment": {
+                  "type": "string",
+                  "maxLength": 2000
+                }
+              }
+            }
+          },
+          "feedback": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        }
+      },
+      "MockSelfAssessmentRequest": {
+        "type": "object",
+        "required": [
+          "parts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "parts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "required": [
+                "partId",
+                "criteria"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "partId": {
+                  "$ref": "#/components/schemas/Slug"
+                },
+                "criteria": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "description": "Points par critère de la grille."
+                }
+              }
+            }
+          }
+        }
+      },
+      "GradingSettings": {
+        "type": "object",
+        "required": [
+          "learnerId",
+          "selfAssessPractice",
+          "setByRole",
+          "setAt"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "selfAssessPractice": {
+            "type": "boolean",
+            "description": "Productions d’entraînement (espace exercices et examens blancs) en auto-évaluation, hors de la file « Corrections »."
+          },
+          "setByRole": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "teacher",
+              "reviewer",
+              "admin",
+              null
+            ]
+          },
+          "setAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "Réglage par élève (1.16.0) : lu par l’élève, son référent, son correcteur désigné et l’administration."
+      },
+      "GradingSettingsRequest": {
+        "type": "object",
+        "required": [
+          "selfAssessPractice"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "selfAssessPractice": {
+            "type": "boolean"
+          }
+        },
+        "description": "Professeur référent ; correcteur désigné d’un élève autonome ; administration. Les productions déjà dans la file y restent."
+      },
+      "TargetCertificateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "issuer"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "issuer": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          }
+        },
+        "description": "Certificat choisi parmi les équivalences des niveaux publiés (intitulé et organisme exacts, 400 sinon) : le serveur complète format et levelCode depuis le catalogue ; targetLevel doit valoir son niveau (400 sinon)."
+      },
+      "TargetCertificate": {
+        "type": "object",
+        "required": [
+          "name",
+          "issuer",
+          "format",
+          "levelCode"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z]{2,20}$",
+            "description": "Famille d’examens blancs du certificat ; null si aucune."
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "retired": {
+            "type": "boolean",
+            "description": "Vrai si l’entrée n’est plus proposée par le catalogue (« n’est plus proposé »)."
+          }
+        },
+        "description": "Copie de l’équivalence du catalogue au moment du choix (1.16.0)."
+      },
+      "FollowerRelation": {
+        "type": "string",
+        "enum": [
+          "parent",
+          "tutor",
+          "other"
+        ],
+        "description": "Lien déclaré : parent, tuteur ou autre."
+      },
+      "FollowerLinkStatus": {
+        "type": "string",
+        "enum": [
+          "invited",
+          "pending_learner",
+          "active",
+          "suspended",
+          "declined",
+          "revoked",
+          "expired"
+        ],
+        "description": "invited : invitation pas encore ouverte (7 jours) ; pending_learner : en attente de l’accord de l’élève ; active ; suspended : lien actif dont l’un des comptes n’est plus actif (aucun accès du suiveur) ; declined, revoked, expired : fin du lien."
+      },
+      "FollowerLink": {
+        "type": "object",
+        "required": [
+          "id",
+          "learnerId",
+          "followerId",
+          "displayName",
+          "photoUrl",
+          "relation",
+          "status",
+          "invitedByRole",
+          "invitedByName",
+          "imposed",
+          "createdAt",
+          "acceptedAt",
+          "endedAt",
+          "endedReason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "followerId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null tant que l’invitation n’est pas ouverte."
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Nom du suiveur (celui de l’invitation avant l’activation)."
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
+          },
+          "relation": {
+            "$ref": "#/components/schemas/FollowerRelation"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FollowerLinkStatus"
+          },
+          "invitedByRole": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "teacher",
+              "admin"
+            ]
+          },
+          "invitedByName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Auteur de l’invitation (nom affiché) ; null s’il n’existe plus."
+          },
+          "imposed": {
+            "type": "boolean",
+            "description": "Élève de moins de 15 ans, lien posé par le référent ou l’administration : retrait par eux seuls."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "acceptedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "endedReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "learner",
+              "follower",
+              "staff",
+              "expired",
+              "erasure",
+              null
+            ]
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Invitation : fin de validité ; null sinon."
+          },
+          "learnerName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Nom de l’élève suivi (fiche d’un suiveur dans l’administration) ; null ailleurs."
+          }
+        },
+        "description": "Lien de suivi vu par l’élève, son référent ou l’administration (1.16.0), sans adresse."
+      },
+      "FollowerList": {
+        "type": "object",
+        "required": [
+          "followers"
+        ],
+        "properties": {
+          "followers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowerLink"
+            }
+          }
+        }
+      },
+      "LearnerFollowers": {
+        "type": "object",
+        "required": [
+          "learnerId",
+          "under15",
+          "followers"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "under15": {
+            "type": "boolean",
+            "description": "Élève marqué « moins de 15 ans »."
+          },
+          "followers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowerLink"
+            }
+          }
+        }
+      },
+      "FollowerInviteRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email",
+          "displayName",
+          "relation"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 3,
+            "maxLength": 254
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          },
+          "relation": {
+            "$ref": "#/components/schemas/FollowerRelation"
+          }
+        },
+        "description": "3 liens ouverts au plus par élève, 5 invitations par jour (409)."
+      },
+      "FollowerInvited": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "description": "Réponse toujours identique, que l’adresse soit utilisable ou non (aucune énumération des comptes)."
+      },
+      "FollowerAcceptRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "adultDeclared"
+        ],
+        "properties": {
+          "adultDeclared": {
+            "type": "boolean",
+            "const": true,
+            "description": "« J’ai 18 ans ou plus » (400 sinon)."
+          }
+        }
+      },
+      "FollowedLearner": {
+        "type": "object",
+        "required": [
+          "linkId",
+          "learnerId",
+          "displayName",
+          "photoUrl",
+          "relation",
+          "since",
+          "imposed"
+        ],
+        "properties": {
+          "linkId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
+          },
+          "relation": {
+            "$ref": "#/components/schemas/FollowerRelation"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "imposed": {
+            "type": "boolean",
+            "description": "Lien imposé : « Ne plus suivre » passe par l’administration."
+          }
+        }
+      },
+      "FollowedInvitation": {
+        "type": "object",
+        "required": [
+          "linkId",
+          "displayName",
+          "photoUrl",
+          "relation",
+          "invitedByRole",
+          "imposed",
+          "createdAt",
+          "expiresAt"
+        ],
+        "properties": {
+          "linkId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Nom de l’élève (« Léa vous invite à suivre ses progrès »)."
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
+          },
+          "relation": {
+            "$ref": "#/components/schemas/FollowerRelation"
+          },
+          "invitedByRole": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "teacher",
+              "admin"
+            ]
+          },
+          "imposed": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "invitedByName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Auteur de l’invitation (élève, référent ou administration)."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "invited",
+              "pending_learner"
+            ],
+            "description": "invited : accord du suiveur attendu ; pending_learner : accord de l’élève attendu."
+          }
+        }
+      },
+      "FollowedList": {
+        "type": "object",
+        "required": [
+          "learners",
+          "invitations"
+        ],
+        "properties": {
+          "learners": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/FollowedLearner"
+            },
+            "description": "Élèves suivis (liens actifs)."
+          },
+          "invitations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FollowedInvitation"
+            },
+            "description": "Liens proposés en attente de l’accord du suiveur."
+          },
+          "adultDeclared": {
+            "type": "boolean",
+            "description": "Majorité déjà déclarée : la case n’est plus demandée."
+          }
+        }
+      },
+      "Under15Request": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "under15"
+        ],
+        "properties": {
+          "under15": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FollowerView": {
+        "type": "object",
+        "required": [
+          "learner",
+          "objective",
+          "level",
+          "week",
+          "weeks",
+          "lateSessions",
+          "nextDueDate",
+          "competences",
+          "mockExams",
+          "milestones",
+          "teacher",
+          "thread",
+          "freshness"
+        ],
+        "properties": {
+          "learner": {
+            "type": "object",
+            "required": [
+              "id",
+              "displayName",
+              "photoUrl",
+              "languageId"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "photoUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
+              },
+              "languageId": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/LanguageId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "objective": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "startLevel",
+                  "targetLevel",
+                  "targetDate",
+                  "targetCertificate"
+                ],
+                "properties": {
+                  "startLevel": {
+                    "$ref": "#/components/schemas/StartLevel"
+                  },
+                  "targetLevel": {
+                    "$ref": "#/components/schemas/LevelCode"
+                  },
+                  "targetDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "targetCertificate": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/TargetCertificate"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "examDate": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date",
+                    "description": "Date de la session d’examen ; null si aucune."
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "level": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "code",
+                  "title",
+                  "progressPercent",
+                  "status"
+                ],
+                "properties": {
+                  "code": {
+                    "$ref": "#/components/schemas/LevelCode"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "progressPercent": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "on_track",
+                      "late",
+                      "paused",
+                      "completed",
+                      "not_started"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "week": {
+            "type": "object",
+            "required": [
+              "minutes",
+              "sessionsDone",
+              "sessionsPlanned"
+            ],
+            "properties": {
+              "minutes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sessionsDone": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sessionsPlanned": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "days": {
+                "type": "array",
+                "maxItems": 7,
+                "description": "Facultatif : minutes des 7 derniers jours.",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "date",
+                    "minutes"
+                  ],
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "minutes": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "weeks": {
+            "type": "array",
+            "maxItems": 4,
+            "description": "Les 4 dernières semaines.",
+            "items": {
+              "type": "object",
+              "required": [
+                "weekStart",
+                "minutes"
+              ],
+              "properties": {
+                "weekStart": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "minutes": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "lateSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nextDueDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "Prochaine échéance (date seule)."
+          },
+          "competences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "competence",
+                "percent"
+              ],
+              "properties": {
+                "competence": {
+                  "type": "string"
+                },
+                "percent": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            }
+          },
+          "mockExams": {
+            "type": "object",
+            "required": [
+              "count",
+              "last"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "last": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "family",
+                      "levelCode",
+                      "sections"
+                    ],
+                    "properties": {
+                      "family": {
+                        "$ref": "#/components/schemas/MockFamily"
+                      },
+                      "levelCode": {
+                        "$ref": "#/components/schemas/LevelCode"
+                      },
+                      "sections": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "section",
+                            "percent"
+                          ],
+                          "properties": {
+                            "section": {
+                              "$ref": "#/components/schemas/ExamSectionId"
+                            },
+                            "percent": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "description": "Nombre d’examens blancs faits et dernier pourcentage par épreuve, jamais le contenu."
+          },
+          "milestones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "date",
+                "label"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "pattern": "^[a-z_]{3,40}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Jalons datés (niveau validé, examen blanc fait, objectif atteint…)."
+          },
+          "teacher": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "displayName"
+                ],
+                "properties": {
+                  "displayName": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "« Accompagné par un professeur » ; null pour un élève autonome."
+          },
+          "thread": {
+            "type": "object",
+            "required": [
+              "unread",
+              "lastMessageAt"
+            ],
+            "properties": {
+              "unread": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "lastMessageAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "description": "Fil du suiveur avec l’élève (canal follower)."
+          },
+          "freshness": {
+            "type": "object",
+            "properties": {
+              "syncedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            },
+            "description": "Fraîcheur des projections de Suivi."
+          }
+        },
+        "description": "Synthèse servie au suiveur (1.16.0), filtrée par une liste blanche : jamais réponses, corrigés, copies, textes, enregistrements, notes des professeurs, autres fils, contrats, adresse ni autres suiveurs."
+      },
+      "DirectoryTeacher": {
+        "type": "object",
+        "required": [
+          "id",
+          "displayName",
+          "photoUrl",
+          "bio",
+          "languages",
+          "levels",
+          "gradingDelayHours",
+          "courseCreationMode",
+          "availability",
+          "since"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "photoUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
+          },
+          "bio": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LanguageId"
+            }
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LevelCode"
+            }
+          },
+          "gradingDelayHours": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "enum": [
+                  24,
+                  48,
+                  72,
+                  168
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "courseCreationMode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TeacherCourseCreationMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "availability": {
+            "type": "string",
+            "enum": [
+              "open",
+              "few"
+            ],
+            "description": "few : 2 places ou moins (« Peu de places »)."
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Sur LinguaCap depuis (activation du compte)."
+          }
+        },
+        "description": "Fiche factuelle d’un professeur dans l’annuaire (1.16.0) : sans avis, sans tarif, sans adresse ni contact."
+      },
+      "TeacherList": {
+        "type": "object",
+        "required": [
+          "teachers"
+        ],
+        "properties": {
+          "teachers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DirectoryTeacher"
+            }
+          }
+        }
+      },
+      "DirectoryReason": {
+        "type": "string",
+        "enum": [
+          "not_onboarded",
+          "not_accepting",
+          "short_bio",
+          "full",
+          "too_many_requests",
+          "hidden",
+          "inactive",
+          "deletion_pending",
+          "no_language"
+        ],
+        "description": "Raison d’absence de l’annuaire : accueil non terminé, indisponible, présentation de moins de 80 caractères, capacité atteinte, 20 demandes en attente, masquée par l’administration, compte inactif, suppression ouverte, aucune langue."
+      },
+      "DirectoryCard": {
+        "type": "object",
+        "required": [
+          "listed",
+          "reasons",
+          "card",
+          "hidden"
+        ],
+        "properties": {
+          "listed": {
+            "type": "boolean"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DirectoryReason"
+            },
+            "description": "[] quand la fiche est listée."
+          },
+          "card": {
+            "$ref": "#/components/schemas/DirectoryTeacher",
+            "description": "Aperçu tel que les élèves le verraient."
+          },
+          "hidden": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "at",
+                  "reason"
+                ],
+                "properties": {
+                  "at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "reason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 300
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "État d’une fiche dans l’annuaire (professeur : la sienne ; administration : celle d’un professeur)."
+      },
+      "DirectoryVisibilityRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "hidden"
+        ],
+        "properties": {
+          "hidden": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Motif interne du masquage."
+          }
+        }
+      },
+      "TeacherRequestStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "accepted",
+          "declined",
+          "cancelled",
+          "expired",
+          "withdrawn"
+        ]
+      },
+      "TeacherDeclineReason": {
+        "type": "string",
+        "enum": [
+          "full",
+          "levels",
+          "availability",
+          "other"
+        ]
+      },
+      "RequestSummary": {
+        "type": "object",
+        "required": [
+          "currentLevel",
+          "targetLevel",
+          "targetDate",
+          "targetCertificate",
+          "weeklyMinutes"
+        ],
+        "properties": {
+          "currentLevel": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetLevel": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "targetDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "targetCertificate": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TargetCertificate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weeklyMinutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "description": "Résumé de l’élève vu par le professeur avant l’acceptation (lu chez Apprentissage) : jamais sa fiche."
+      },
+      "TeacherRequest": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "languageId",
+          "message",
+          "learner",
+          "teacher",
+          "summary",
+          "declineReason",
+          "declineMessage",
+          "createdAt",
+          "expiresAt",
+          "decidedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TeacherRequestStatus"
+          },
+          "languageId": {
+            "$ref": "#/components/schemas/LanguageId"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Message facultatif de l’élève (« » sinon)."
+          },
+          "learner": {
+            "type": "object",
+            "required": [
+              "id",
+              "displayName",
+              "photoUrl"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "photoUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
+              }
+            }
+          },
+          "teacher": {
+            "type": "object",
+            "required": [
+              "id",
+              "displayName",
+              "photoUrl"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "photoUrl": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
+              }
+            }
+          },
+          "summary": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RequestSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Servi au moins par GET /teacher-requests/{requestId} ; null s’il n’est pas lu."
+          },
+          "declineReason": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TeacherDeclineReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "declineMessage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Réponse attendue sous 7 jours."
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "Demande de suivi d’un élève autonome à un professeur de l’annuaire (1.16.0)."
+      },
+      "TeacherRequestList": {
+        "type": "object",
+        "required": [
+          "requests"
+        ],
+        "properties": {
+          "requests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeacherRequest"
+            }
+          }
+        }
+      },
+      "TeacherRequestCreate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "teacherId"
+        ],
+        "properties": {
+          "teacherId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "description": "Élève autonome : une demande ouverte, 3 par période de 30 jours ; professeur listé (409 sinon)."
+      },
+      "TeacherRequestDecline": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/TeacherDeclineReason"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
       }
     }
   }

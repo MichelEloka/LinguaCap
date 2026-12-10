@@ -30,7 +30,7 @@ function createAuthClient(): AuthClient | null {
  * et `suppression-programmee` (Théo Garnier, élève dont la suppression est programmée).
  */
 export const mockRoles = ['eleve-autonome', 'eleve-suivi', 'eleve-parcours', 'professeur', 'professeur-nouveau', 'admin', 'equipe',
-  'inscription-attente', 'suppression-programmee'] as const;
+  'inscription-attente', 'suppression-programmee', 'suiveur', 'suiveur-tutrice'] as const;
 const mockRoleKey = 'linguacap-mock-role';
 const mockSignedOutKey = 'linguacap-mock-sortie';
 
@@ -38,6 +38,9 @@ function mockRoleFromEmail(email: string): (typeof mockRoles)[number] {
   const value = email.toLowerCase();
   if (value.includes('inscription') || value.includes('camille')) return 'inscription-attente';
   if (value.includes('suppression') || value.includes('theo')) return 'suppression-programmee';
+  // Suiveurs (EVO-022) : Claire Durand suit Léa ; Anne Rousseau, tutrice, suit Hugo et Nora.
+  if (value.includes('tutrice') || value.includes('anne')) return 'suiveur-tutrice';
+  if (value.includes('suiveur') || value.includes('claire')) return 'suiveur';
   if (value.includes('nouveau')) return 'professeur-nouveau';
   if (value.includes('prof')) return 'professeur';
   if (value.includes('admin')) return 'admin';
@@ -188,8 +191,11 @@ export function createReauthClient(): AuthClient | null {
 // Les photos connues d'une session ne survivent pas à la déconnexion (un autre compte peut se connecter ensuite).
 supabase?.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') forgetAvatarPhotos(); });
 
-/** Rôles des comptes réels. staff : membre de l'équipe (« Équipe »), sans élèves. */
-export type AccountRole = 'learner' | 'teacher' | 'admin' | 'staff';
+/**
+ * Rôles des comptes réels. staff : membre de l'équipe (« Équipe »), sans élèves. follower : suiveur d'un ou de plusieurs
+ * élèves (EVO-022, contrat 1.16.0), **jamais du personnel** : il ne lit que la synthèse de ses élèves et ses propres fils.
+ */
+export type AccountRole = 'learner' | 'teacher' | 'admin' | 'staff' | 'follower';
 export type Permission = 'catalogue' | 'correction';
 
 export interface Profile {
@@ -255,10 +261,13 @@ export const isRestricted = (profile: Pick<Profile, 'access'>) => Boolean(profil
 export type ProfileV2 = Profile & Pick<CurrentProfileV2, 'languageId' | 'teacherId' | 'teacherProfile'>;
 
 export const roleNames: Record<AccountRole, string> = {
-  learner: 'Élève', teacher: 'Professeur', admin: 'Administration', staff: 'Équipe',
+  learner: 'Élève', teacher: 'Professeur', admin: 'Administration', staff: 'Équipe', follower: 'Suiveur',
 };
 
-const roles = new Set<string>(['learner', 'teacher', 'admin', 'staff']);
+/** Personnel (administration, professeurs, équipe) : jamais l'élève ni le suiveur (EVO-022, §7.8). */
+export const isStaffRole = (role: AccountRole) => role === 'admin' || role === 'teacher' || role === 'staff';
+
+const roles = new Set<string>(['learner', 'teacher', 'admin', 'staff', 'follower']);
 const permissions = new Set<string>(['catalogue', 'correction']);
 
 /** Émis quand l'API refuse une session expirée : l'espace connecté renvoie alors vers la connexion. */
@@ -501,7 +510,9 @@ export async function fetchProfile(token: string): Promise<ProfileV2> {
  * dont les réponses ne portent pas de photo (files de corrections, contrats, suivi). Une erreur est sans effet.
  */
 function warmAvatarPhotos(profile: ProfileV2, token: string) {
-  const path = profile.role === 'learner' ? (profile.teacherId ? '/me/teacher' : null) : profile.role === 'admin' ? '/admin/users' : '/learners';
+  // Le suiveur n'a aucune liste de personnel : ses élèves portent leur photo dans ses propres réponses.
+  const path = profile.role === 'learner' ? (profile.teacherId ? '/me/teacher' : null) : profile.role === 'admin' ? '/admin/users'
+    : profile.role === 'follower' ? null : '/learners';
   if (path) void requestApi(path, token).catch(() => undefined);
 }
 

@@ -27,6 +27,8 @@ class ExchangeRulesTest {
     private static final UUID OTHER_TEACHER = UUID.fromString("21111111-2222-4333-8444-555555555555");
     private static final UUID REVIEWER = UUID.fromString("31111111-2222-4333-8444-555555555555");
     private static final UUID ADMIN = UUID.fromString("41111111-2222-4333-8444-555555555555");
+    private static final UUID FOLLOWER = UUID.fromString("51111111-2222-4333-8444-555555555555");
+    private static final UUID OTHER_FOLLOWER = UUID.fromString("61111111-2222-4333-8444-555555555555");
 
     private static final Team ACCOMPANIED = new Team(LEARNER, TEACHER, null, false);
     private static final Team AUTONOMOUS = new Team(LEARNER, null, null, false);
@@ -62,7 +64,7 @@ class ExchangeRulesTest {
 
     @Test
     void unÉlèveNeLitJamaisLeFilDUnAutreÉlève() {
-        for (String channel : ExchangeRules.CHANNELS) {
+        for (String channel : ExchangeRules.STAFF_CHANNELS) {
             assertEquals(403, status(() -> ExchangeRules.thread(learner(OTHER_LEARNER), ACCOMPANIED, channel)));
         }
     }
@@ -102,6 +104,93 @@ class ExchangeRulesTest {
         assertEquals(400, status(() -> ExchangeRules.channel("parents")));
         assertEquals(400, status(() -> ExchangeRules.channel(null)));
         assertEquals("team", ExchangeRules.channel("team"));
+        assertEquals("follower", ExchangeRules.channel("follower"));
+    }
+
+    // --- Suiveur (EVO-022) : jamais du personnel ---------------------------------------------------------------------
+
+    private static Caller follower(UUID id) {
+        return new Caller(id, "follower", false);
+    }
+
+    @Test
+    void leSuiveurNEstJamaisDuPersonnel() {
+        assertFalse(follower(FOLLOWER).staff(), "Liste positive : le suiveur n’est pas du personnel");
+        assertTrue(follower(FOLLOWER).follower());
+        assertFalse(learner(LEARNER).staff());
+        assertFalse(new Caller(ADMIN, "auditor", false).staff(), "Un rôle inconnu n’est pas du personnel");
+        assertTrue(new Caller(TEACHER, "teacher", false).staff());
+        assertTrue(new Caller(ADMIN, "admin", false).staff());
+        assertTrue(new Caller(REVIEWER, "staff", true).staff());
+        // Même désigné correcteur ou référent par erreur, un suiveur n'entre dans aucun fil de l'équipe.
+        for (Team team : List.of(ACCOMPANIED, AUTONOMOUS, new Team(LEARNER, FOLLOWER, null, true),
+                new Team(LEARNER, null, FOLLOWER, true))) {
+            for (String channel : ExchangeRules.STAFF_CHANNELS) {
+                assertEquals(403, status(() -> ExchangeRules.thread(follower(FOLLOWER), team, channel)),
+                        "Suiveur sur le canal " + channel + " : 403");
+                assertEquals(403, status(() -> ExchangeRules.thread(new Caller(FOLLOWER, "follower", true), team, channel)),
+                        "Même avec un droit de correction : 403");
+            }
+            assertEquals(403, status(() -> ExchangeRules.questionRole(follower(FOLLOWER), team)), "Questions : 403");
+            assertEquals(403, status(() -> ExchangeRules.questionRole(new Caller(FOLLOWER, "follower", true), team)));
+        }
+    }
+
+    @Test
+    void leCanalFollowerExigeSonSuiveurEtLuiSeul() {
+        assertEquals(FOLLOWER, ExchangeRules.followerParam("follower", FOLLOWER.toString()));
+        assertEquals(400, status(() -> ExchangeRules.followerParam("follower", null)), "followerId manquant : 400");
+        assertEquals(400, status(() -> ExchangeRules.followerParam("follower", "claire")), "followerId invalide : 400");
+        assertNull(ExchangeRules.followerParam("teacher", null));
+        assertNull(ExchangeRules.followerParam("team", ""));
+        assertEquals(400, status(() -> ExchangeRules.followerParam("teacher", FOLLOWER.toString())),
+                "followerId donné pour un autre canal : 400");
+        assertEquals(400, status(() -> ExchangeRules.thread(learner(LEARNER), ACCOMPANIED, "follower")),
+                "Le canal follower ne passe pas par la règle des fils de l’équipe");
+    }
+
+    @Test
+    void lÉlèveEtSonSuiveurÉcriventTantQueLeLienEstActif() {
+        Access learner = ExchangeRules.followerThread(learner(LEARNER), LEARNER, FOLLOWER, true, "Claire");
+        assertTrue(learner.write());
+        assertTrue(learner.participant());
+        assertEquals("learner", learner.authorRole());
+        Access follower = ExchangeRules.followerThread(follower(FOLLOWER), LEARNER, FOLLOWER, true, "Claire");
+        assertTrue(follower.write());
+        assertTrue(follower.participant());
+        assertEquals("follower", follower.authorRole());
+    }
+
+    @Test
+    void unLienFiniLaisseLeFilEnLectureÀLÉlèveEtFermeToutAuSuiveur() {
+        Access learner = ExchangeRules.followerThread(learner(LEARNER), LEARNER, FOLLOWER, false, "Claire");
+        assertFalse(learner.write());
+        assertTrue(learner.participant(), "L’élève garde son accusé de lecture");
+        assertEquals("Claire ne suit plus vos progrès : cet échange reste consultable.", learner.readOnlyReason());
+        assertEquals(403, status(() -> ExchangeRules.requireWrite(learner)));
+        Access erased = ExchangeRules.followerThread(learner(LEARNER), LEARNER, FOLLOWER, false, null);
+        assertEquals("Ce suiveur ne suit plus vos progrès : cet échange reste consultable.", erased.readOnlyReason(),
+                "Suiveur effacé : fil lisible sans écriture");
+        assertEquals(404, status(() -> ExchangeRules.followerThread(follower(FOLLOWER), LEARNER, FOLLOWER, false, "Claire")),
+                "Lien retiré : 404 immédiat pour le suiveur");
+    }
+
+    @Test
+    void personneDAutreNÉcritDansLeFilDUnSuiveur() {
+        assertEquals(404, status(() -> ExchangeRules.followerThread(follower(OTHER_FOLLOWER), LEARNER, FOLLOWER, true, "Claire")),
+                "Un autre suiveur : 404");
+        assertEquals(403, status(() -> ExchangeRules.followerThread(learner(OTHER_LEARNER), LEARNER, FOLLOWER, true, null)),
+                "Un autre élève : 403");
+        assertEquals(403, status(() -> ExchangeRules.followerThread(new Caller(TEACHER, "teacher", true), LEARNER, FOLLOWER,
+                true, null)), "Le professeur référent : 403");
+        assertEquals(403, status(() -> ExchangeRules.followerThread(new Caller(REVIEWER, "staff", true), LEARNER, FOLLOWER,
+                true, null)), "Le correcteur ou l’équipe : 403");
+        Access admin = ExchangeRules.followerThread(new Caller(ADMIN, "admin", false), LEARNER, FOLLOWER, true, "Claire");
+        assertFalse(admin.write(), "L’administration lit sans écrire");
+        assertFalse(admin.participant());
+        assertEquals(403, status(() -> ExchangeRules.requireWrite(admin)));
+        assertEquals(404, status(() -> ExchangeRules.followerThread(new Caller(LEARNER, "follower", false), LEARNER, FOLLOWER,
+                true, null)), "Un suiveur ne se fait pas passer pour l’élève");
     }
 
     // --- Textes et débits -------------------------------------------------------------------------------------------
@@ -253,5 +342,9 @@ class ExchangeRulesTest {
         assertEquals(400, status(() -> ExchangeRules.muted(List.of("messages"))), "Les « À traiter » ne se masquent pas");
         assertEquals(400, status(() -> ExchangeRules.muted(List.of("path", "path"))));
         assertEquals(400, status(() -> ExchangeRules.muted(null)));
+        assertEquals(List.of("follow", "directory"), ExchangeRules.muted(List.of("directory", "follow")),
+                "Catégories des suiveurs et de l’annuaire (1.16.0)");
+        assertEquals(ExchangeRules.AVIS_KINDS, ExchangeRules.muted(ExchangeRules.AVIS_KINDS));
+        assertEquals(8, ExchangeRules.AVIS_KINDS.size(), "8 catégories masquables au plus (contrat)");
     }
 }

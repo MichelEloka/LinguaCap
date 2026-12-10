@@ -1,0 +1,39 @@
+/**
+ * Espace du suiveur (EVO-022, plan vague 4 §7.6) : troisième embranchement de `AccessPages.tsx`, jamais `StaffPilot`.
+ * Trois entrées de navigation : « Suivi » (élèves suivis, invitations, synthèse), « Messages » (canal `follower`) et
+ * « Mon profil » ; la cloche ouvre les notifications ; les signalements restent accessibles par le menu du compte.
+ */
+import { lazy, Suspense, type ReactNode } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { SkeletonCard } from '../../design/kit';
+import type { Profile, ProfileV2 } from '../../integration/api';
+import { FollowerHome } from './FollowerHome';
+import './follower.css';
+
+const FollowerSummaryPage = lazy(() => import('./FollowerSummary').then((module) => ({ default: module.FollowerSummaryPage })));
+const MessagesPage = lazy(() => import('../exchanges/MessagesPage').then((module) => ({ default: module.MessagesPage })));
+const NotificationsPage = lazy(() => import('../exchanges/NotificationBell').then((module) => ({ default: module.NotificationsPage })));
+const ProfilePage = lazy(() => import('../profile/ProfilePage').then((module) => ({ default: module.ProfilePage })));
+const ReportsPage = lazy(() => import('../reports/ReportsPage').then((module) => ({ default: module.ReportsPage })));
+
+function Waiting() {
+  return <div className="fl-page"><SkeletonCard lines={4} label="Chargement…" /></div>;
+}
+
+export function FollowerPilot({ token, profile, onProfileChange }: {
+  token: string; profile: Profile; onProfileChange?: (profile: ProfileV2) => void;
+}) {
+  const lazyPage = (element: ReactNode) => <Suspense fallback={<Waiting />}>{element}</Suspense>;
+  return (
+    <Routes>
+      <Route index element={<FollowerHome token={token} profile={profile} />} />
+      <Route path="suivi/:learnerId" element={lazyPage(<FollowerSummaryPage token={token} profile={profile} />)} />
+      <Route path="suivi" element={<Navigate to="/espace" replace />} />
+      <Route path="messages" element={lazyPage(<MessagesPage token={token} side="follower" />)} />
+      <Route path="notifications" element={lazyPage(<NotificationsPage token={token} role="follower" />)} />
+      <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />
+      <Route path="signalements/*" element={lazyPage(<ReportsPage token={token} side="reporter" />)} />
+      <Route path="*" element={<Navigate to="/espace" replace />} />
+    </Routes>
+  );
+}

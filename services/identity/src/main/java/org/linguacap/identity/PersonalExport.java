@@ -26,7 +26,8 @@ import org.linguacap.common.ServiceClient;
 /**
  * Export des données personnelles d'un compte (EVO-049, Q3) : document JSON assemblé par Identités, avec sa propre
  * part (profil, profil enseignant, acceptations des textes, invitation, demande d'inscription, rattachements,
- * suppression, courriels envoyés) et celle de chaque service lue par
+ * suppression, courriels envoyés ; vague 4 : suiveurs de l'élève sans adresse, élèves suivis par le suiveur, demandes
+ * de suivi, sans le message de l'élève chez le professeur) et celle de chaque service lue par
  * {@code GET /v1/internal/<service>/personal-data?userId=} (Apprentissage, Évaluations, Suivi, Médias). Aucun fichier
  * n'est joint (sons, images, documents : seulement leur liste). 5 Mo au plus, 3 exports par jour (409). Une part
  * manquante rend l'export indisponible (503) plutôt qu'incomplet. Les notes internes de l'équipe ne sont pas jointes.
@@ -121,12 +122,13 @@ class PersonalExport {
         });
     }
 
-    private void identityPart(Connection connection, Account account, ObjectNode document) throws SQLException {
+    /** Part d'Identités (package : vérifiée contre la base par FollowerDatabaseTest). */
+    void identityPart(Connection connection, Account account, ObjectNode document) throws SQLException {
         UUID id = account.id();
         ObjectNode profile = document.putObject("account");
         try (PreparedStatement query = connection.prepareStatement("""
                 select p.id, p.display_name, p.role, p.status, p.email, p.language_id, p.bio, p.photo_url, p.created_at,
-                       p.last_seen_at, p.teacher_id, t.display_name as teacher_name
+                       p.last_seen_at, p.teacher_id, t.display_name as teacher_name, p.under_15, p.adult_declared_at
                 from identity.profiles p left join identity.profiles t on t.id = p.teacher_id
                 where p.id = ?
                 """)) {
@@ -145,6 +147,8 @@ class PersonalExport {
                     profile.put("createdAt", text(rows, "created_at"));
                     profile.put("lastSeenAt", text(rows, "last_seen_at"));
                     profile.put("teacherName", rows.getString("teacher_name"));
+                    if (account.is("learner")) profile.put("under15", rows.getBoolean("under_15"));
+                    if (account.is("follower")) profile.put("adultDeclaredAt", text(rows, "adult_declared_at"));
                 }
             }
         }
@@ -251,6 +255,11 @@ class PersonalExport {
                 }
             }
         }
+        if (account.is("learner")) followers(connection, id, document.putArray("followers"));
+        if (account.is("follower")) followed(connection, id, document.putArray("followedLearners"));
+        if (account.is("learner") || account.is("teacher")) {
+            teacherRequests(connection, id, account.is("learner"), document.putArray("teacherRequests"));
+        }
         ArrayNode deletions = document.putArray("deletions");
         try (PreparedStatement query = connection.prepareStatement("""
                 select requested_by_role, requested_at, scheduled_for, status, cancelled_at
@@ -272,6 +281,84 @@ class PersonalExport {
             try (ResultSet rows = query.executeQuery()) {
                 while (rows.next()) {
                     mails.addObject().put("kind", rows.getString("kind")).put("sentAt", text(rows, "sent_at"));
+                }
+            }
+        }
+    }
+
+    /** Suiveurs de l'élève (EVO-020) : nom donné, relation, état et dates, sans adresse. */
+    private static void followers(Connection connection, UUID learnerId, ArrayNode list) throws SQLException {
+        try (PreparedStatement query = connection.prepareStatement("""
+                select display_name, relation, imposed, invited_by_role, created_at, accepted_at, ended_at, ended_reason,
+                       case when status in ('invited', 'pending_learner') and expires_at <= now() then 'expired'
+                            else status end as status
+                from identity.follower_links where learner_id = ? order by created_at
+                """)) {
+            query.setObject(1, learnerId);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    list.addObject().put("displayName", rows.getString("display_name"))
+                            .put("relation", rows.getString("relation")).put("status", rows.getString("status"))
+                            .put("imposed", rows.getBoolean("imposed"))
+                            .put("invitedByRole", rows.getString("invited_by_role"))
+                            .put("createdAt", text(rows, "created_at")).put("acceptedAt", text(rows, "accepted_at"))
+                            .put("endedAt", text(rows, "ended_at")).put("endedReason", rows.getString("ended_reason"));
+                }
+            }
+        }
+    }
+
+    /** Élèves suivis par le suiveur (EVO-020) : nom affiché, relation, état et dates. */
+    private static void followed(Connection connection, UUID followerId, ArrayNode list) throws SQLException {
+        try (PreparedStatement query = connection.prepareStatement("""
+                select p.display_name, l.relation, l.imposed, l.created_at, l.accepted_at, l.ended_at,
+                       case when l.status in ('invited', 'pending_learner') and l.expires_at <= now() then 'expired'
+                            else l.status end as status
+                from identity.follower_links l join identity.profiles p on p.id = l.learner_id
+                where l.follower_id = ? order by l.created_at
+                """)) {
+            query.setObject(1, followerId);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    list.addObject().put("learnerName", rows.getString("display_name"))
+                            .put("relation", rows.getString("relation")).put("status", rows.getString("status"))
+                            .put("imposed", rows.getBoolean("imposed"))
+                            .put("createdAt", text(rows, "created_at")).put("acceptedAt", text(rows, "accepted_at"))
+                            .put("endedAt", text(rows, "ended_at"));
+                }
+            }
+        }
+    }
+
+    /**
+     * Demandes de suivi (EVO-023) : celles de l'élève, avec son message ; celles reçues par le professeur, sans le
+     * message de l'élève (donnée de l'élève), avec la réponse du professeur.
+     */
+    private static void teacherRequests(Connection connection, UUID id, boolean learner, ArrayNode list)
+            throws SQLException {
+        try (PreparedStatement query = connection.prepareStatement("""
+                select o.display_name as other_name, r.language_id, r.message, r.decline_reason, r.decline_message,
+                       r.created_at, r.expires_at, r.decided_at,
+                       case when r.status = 'pending' and r.expires_at <= now() then 'expired' else r.status end as status
+                from identity.teacher_requests r
+                join identity.profiles o on o.id = (case when ? then r.teacher_id else r.learner_id end)
+                where (case when ? then r.learner_id else r.teacher_id end) = ? order by r.created_at
+                """)) {
+            query.setBoolean(1, learner);
+            query.setBoolean(2, learner);
+            query.setObject(3, id);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    ObjectNode request = list.addObject();
+                    request.put(learner ? "teacherName" : "learnerName", rows.getString("other_name"));
+                    request.put("languageId", rows.getString("language_id"));
+                    if (learner) request.put("message", rows.getString("message"));
+                    request.put("status", rows.getString("status"));
+                    request.put("declineReason", rows.getString("decline_reason"));
+                    request.put("declineMessage", rows.getString("decline_message"));
+                    request.put("createdAt", text(rows, "created_at"));
+                    request.put("expiresAt", text(rows, "expires_at"));
+                    request.put("decidedAt", text(rows, "decided_at"));
                 }
             }
         }

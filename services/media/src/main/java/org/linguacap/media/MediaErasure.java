@@ -43,7 +43,8 @@ import org.linguacap.common.HttpError;
 @Produces(MediaType.APPLICATION_JSON)
 public class MediaErasure {
     private static final Logger LOG = Logger.getLogger(MediaErasure.class);
-    private static final Set<String> ROLES = Set.of("admin", "teacher", "learner", "staff");
+    /** Rôles des comptes effaçables ; le suiveur (EVO-022) a une photo de profil comme les autres. */
+    static final Set<String> ROLES = Set.of("admin", "teacher", "learner", "staff", "follower");
     private static final String ERASED = "Compte supprimé.";
     /** Lignes par rubrique de l'export ; au-delà, l'export l'indique (truncated). */
     static final int EXPORT_LIMIT = 1000;
@@ -343,7 +344,7 @@ public class MediaErasure {
         return HttpError.unavailable("L’effacement des fichiers est temporairement indisponible.");
     }
 
-    /** role : celui du compte effacé (admin, teacher, learner, staff), facultatif ; Médias efface tout compte de même. */
+    /** role : celui du compte effacé (admin, teacher, learner, staff, follower), facultatif ; Médias efface tout compte de même. */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record ErasureRequest(UUID userId, String role) {}
 

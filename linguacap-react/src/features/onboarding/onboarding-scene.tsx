@@ -113,7 +113,8 @@ export interface CarnetData {
   language: { id: string; name: string } | null;
   level: StartLevel | null;
   levelLabel: string | null;
-  target: { level: StartLevel; date: string } | null;
+  /** `certificate` : nom exact du certificat visé (EVO-021), sinon le niveau seul. */
+  target: { level: StartLevel; date: string; certificate?: string | null } | null;
   weeklyMinutes: number | null;
   days: readonly Day[];
 }
@@ -132,7 +133,13 @@ export function JourneyCarnet({ data }: { data: CarnetData }) {
     },
     {
       key: 'target', icon: <Target size={15} />, label: 'Objectif', filled: Boolean(data.target),
-      value: data.target ? <span className="lo-carnet-level"><LevelMark code={data.target.level} size="sm" />d’ici le {shortDate(data.target.date)}</span> : 'À définir',
+      value: data.target ? (
+        <span className="lo-carnet-level"><LevelMark code={data.target.level} size="sm" />
+          {data.target.certificate
+            ? <span className="lo-carnet-certificate"><span>{data.target.certificate}</span><small>d’ici le {shortDate(data.target.date)}</small></span>
+            : <>d’ici le {shortDate(data.target.date)}</>}
+        </span>
+      ) : 'À définir',
     },
     {
       key: 'days', icon: <CalendarDays size={15} />, label: 'Ma semaine', filled: data.days.length > 0,

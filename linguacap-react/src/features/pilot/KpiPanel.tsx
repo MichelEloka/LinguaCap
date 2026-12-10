@@ -253,12 +253,12 @@ export function KpiPanel({ token }: { token: string }) {
                   label: weekLabel.format(localDate(item.weekStart)), value: item.learners, muted: item.learners === 0,
                 }))} />}
             </Card>
-            <Card title="Progression entre le bilan et l’examen blanc" icon={<TrendingUp size={18} />} className="admin-kpi-progress">
+            <Card title="Progression entre le bilan et l’examen de fin de niveau" icon={<TrendingUp size={18} />} className="admin-kpi-progress">
               {data.progression.length === 0
                 ? <EmptyState icon={<TrendingUp size={26} />} title="Aucun élève n’a encore passé les deux évaluations" />
                 : (
                   <>
-                    <p className="admin-kpi-legend"><span><i className="is-midterm" aria-hidden="true" />Bilan intermédiaire</span><span><i className="is-final" aria-hidden="true" />Examen blanc</span></p>
+                    <p className="admin-kpi-legend"><span><i className="is-midterm" aria-hidden="true" />Bilan intermédiaire</span><span><i className="is-final" aria-hidden="true" />Examen de fin de niveau</span></p>
                     <ul className="admin-kpi-competences">
                       {data.progression.map((row) => (
                         <li key={row.competence}>
@@ -274,7 +274,7 @@ export function KpiPanel({ token }: { token: string }) {
                             <span className="admin-kpi-track"><span className="is-midterm" style={{ width: `${Math.min(100, Math.max(0, row.midterm))}%` }} /></span>
                             <b><span className="sr-only">Bilan : </span>{row.midterm} %</b>
                             <span className="admin-kpi-track"><span className="is-final" style={{ width: `${Math.min(100, Math.max(0, row.fin))}%` }} /></span>
-                            <b><span className="sr-only">Examen blanc : </span>{row.fin} %</b>
+                            <b><span className="sr-only">Examen de fin de niveau : </span>{row.fin} %</b>
                           </div>
                         </li>
                       ))}

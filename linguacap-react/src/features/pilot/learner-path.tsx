@@ -3,6 +3,9 @@
  * et séances par semaine (les niveaux futurs restent grisés et verrouillés). Les actions suivent `PathView.permissions`.
  * Vague 3 : équivalences indicatives du niveau visé (EVO-019) et carte de l'examen de passage du niveau en cours
  * (EVO-017 : épreuve à passer, correction en cours, examen à repasser à partir du …).
+ * Vague 4 (EVO-021) : objectif « certificat » dans l'en-tête et le contrat (« Objectif : telc Deutsch B1 · session le … ») ;
+ * en fin de parcours, le niveau validé par LinguaCap, l'objectif et le dernier examen blanc au format (jamais « certificat
+ * obtenu »).
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -10,14 +13,17 @@ import {
   ArrowRight, CalendarCog, CalendarDays, CalendarRange, CheckCircle2, CirclePause, CirclePlay, Clock, Handshake, Hourglass,
   ClipboardCheck, ListChecks, LoaderCircle, Lock, Rocket, RotateCcw, Target,
 } from 'lucide-react';
-import { CertificateEquivalences } from '../../components/CertificateEquivalences';
+import {
+  CertificateEquivalences, CertificateGoalLine, CertificateNotice, certificateDisclaimer, certificateName, examDateText,
+} from '../../components/CertificateEquivalences';
+import { familyLabel, type MockExamList } from '../../integration/blancs';
 import { useLevelCertificates } from '../../integration/languages';
 import { Badge, Dialog } from '../../components/ui';
 import { Callout, Card, Drawer, Segmented, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import {
   contractStatusTones, formatMinutes, pathStepStatusLabels, weeklyCapacity, type Day, type LevelCode, type PathProposal,
-  type PathView, type Suggestion,
+  type PathView, type Suggestion, type TargetCertificate,
 } from '../../integration/v2';
 import { languageName } from '../../domain/languages';
 import {
@@ -125,6 +131,51 @@ function CapacityGauge({ capacity, required, commitment }: { capacity: number; r
 
 type Panel = { mode: 'days' } | { mode: 'proposal'; proposal: PathProposal } | null;
 
+/**
+ * Dernier examen blanc remis au format du certificat visé (ou d'une famille qui le prépare), au niveau visé : pourcentage
+ * lu sur GET /assessments/mock-exams. null tant qu'il n'y en a pas, ou si les examens blancs ne répondent pas.
+ */
+function useLastMockPercent(token: string, certificate: TargetCertificate | null | undefined, enabled: boolean) {
+  const [percent, setPercent] = useState<number | null>(null);
+  const level = certificate?.levelCode;
+  const family = certificate?.format ?? null;
+  useEffect(() => {
+    setPercent(null);
+    if (!enabled || !level || !family) return undefined;
+    let active = true;
+    requestApi<MockExamList>(`/assessments/mock-exams?level=${encodeURIComponent(level)}`, token).then((list) => {
+      if (!active) return;
+      const subjects = (list.formats ?? []).flatMap((group) => group.subjects ?? [])
+        .filter((subject) => subject.format.family === family || (subject.format.prepares ?? []).includes(family));
+      const last = subjects.flatMap((subject) => subject.attempts ?? [])
+        .filter((attempt) => (attempt.status === 'graded' || attempt.status === 'submitted') && attempt.result)
+        .sort((a, b) => (b.submittedAt ?? '').localeCompare(a.submittedAt ?? ''))[0];
+      setPercent(last?.result ? Math.round(last.result.percent) : null);
+    }, () => undefined);
+    return () => { active = false; };
+  }, [token, level, family, enabled]);
+  return percent;
+}
+
+/** Fin de parcours : niveau validé par LinguaCap ; avec un certificat visé, l'objectif et le dernier examen blanc. */
+function CompletedCallout({ token, path }: { token: string; path: PathView }) {
+  const certificate = path.targetCertificate ?? null;
+  const percent = useLastMockPercent(token, certificate, path.status === 'completed');
+  if (!certificate) {
+    return <Callout tone="success" title="Parcours terminé"><CheckCircle2 size={14} aria-hidden="true" /> Bravo, votre objectif est atteint !</Callout>;
+  }
+  return (
+    <Callout tone="success" title="Parcours terminé">
+      <p className="lpa-done-line">
+        Vous avez validé le niveau {path.targetLevel} de LinguaCap. Votre objectif : {certificateName(certificate)}.
+        {percent !== null && certificate.format ? ` Dernier examen blanc au format ${familyLabel(certificate.format)} : ${percent} %.` : ''}
+      </p>
+      {path.examDate && <p className="lpa-done-line">Votre session est prévue le {examDateText(path.examDate)} : bonne préparation !</p>}
+      <p className="lpa-done-note">{certificateDisclaimer}</p>
+    </Callout>
+  );
+}
+
 export function LearnerPath({ token, path, onChanged }: { token: string; path: PathView; onChanged: () => void }) {
   const toast = useToast();
   const [panel, setPanel] = useState<Panel>(null);
@@ -197,7 +248,14 @@ export function LearnerPath({ token, path, onChanged }: { token: string; path: P
           </div>
         </div>
         <LevelTrack path={path} />
-        <CertificateEquivalences certificates={targetCertificates} levelCode={path.targetLevel} variant="inline" className="lpa-certificates" />
+        {path.targetCertificate ? (
+          // Objectif « certificat » : la ligne de l'objectif remplace celle des équivalences du niveau visé.
+          <CertificateGoalLine certificate={path.targetCertificate} examDate={path.examDate} disclaimer="full" className="lpa-certificate-goal">
+            <CertificateNotice certificate={path.targetCertificate} className="lpa-certificate-notice" />
+          </CertificateGoalLine>
+        ) : (
+          <CertificateEquivalences certificates={targetCertificates} levelCode={path.targetLevel} variant="inline" className="lpa-certificates" />
+        )}
         <ul className="lpa-facts lc-stagger">
           <li className="is-violet"><span className="lpa-fact-icon"><CalendarRange size={17} aria-hidden="true" /></span><span>Date cible</span><strong>{longDate(path.targetDate)}</strong></li>
           <li className="is-brand"><span className="lpa-fact-icon"><Clock size={17} aria-hidden="true" /></span><span>Temps prévu</span><strong>{formatMinutes(capacity)} / sem.</strong></li>
@@ -253,6 +311,8 @@ export function LearnerPath({ token, path, onChanged }: { token: string; path: P
           ) : null}
           <ul className="lpa-contract-terms">
             <li><span>Objectif</span><strong>{levelName(path.targetLevel)}</strong></li>
+            {path.targetCertificate && <li><span>Certificat visé</span><strong>{certificateName(path.targetCertificate)}</strong></li>}
+            {path.targetCertificate && path.examDate && <li><span>Session d’examen</span><strong>{examDateText(path.examDate)}</strong></li>}
             <li><span>Date cible</span><strong>{longDate(path.targetDate)}</strong></li>
             <li><span>Temps minimal</span><strong>{engagedMinutes ? `${formatMinutes(engagedMinutes)} / semaine` : formatMinutes(path.weeklyMinutes) + ' / semaine'}</strong></li>
           </ul>
@@ -301,7 +361,7 @@ export function LearnerPath({ token, path, onChanged }: { token: string; path: P
           </div>
         </Dialog>
       )}
-      {path.status === 'completed' && <Callout tone="success" title="Parcours terminé"><CheckCircle2 size={14} aria-hidden="true" /> Bravo, votre objectif est atteint !</Callout>}
+      {path.status === 'completed' && <CompletedCallout token={token} path={path} />}
     </div>
   );
 }

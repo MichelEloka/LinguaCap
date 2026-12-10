@@ -31,7 +31,8 @@ import org.linguacap.common.HttpError;
  *   <li>Élève — E : ancien objectif (goal_plans), carnet (learner_words), cartes et leur historique (review_cards,
  *   review_logs, card_settings), propositions reçues (film_recommendations, practice_recommendations,
  *   course_recommendations) ; A : état des activités (activity_progress.state remis à {}), notes des contrats
- *   (note, decision_note à null), notes des ajouts (note à null) et des modifications (note vidée) ; G : inscriptions,
+ *   (note, decision_note à null), date de session d'examen (paths et contracts.certificate_exam_date à null, EVO-021),
+ *   notes des ajouts (note à null) et des modifications (note vidée) ; G : inscriptions,
  *   séances, parcours, niveaux, plannings et événements (niveaux, dates, durées, états, identifiants).</li>
  *   <li>Personnel — E : ses ressources (teacher_resources) ; les ajouts, activités de séance et propositions qui les
  *   citent restent, intitulés « Ressource retirée » ; G : ses ajouts, modifications, notes et propositions faites aux
@@ -110,9 +111,14 @@ public class LearningErasure {
                 where learner_id = ? and state <> '{}'::jsonb
                 """, userId));
         counts.put("contracts", update(connection, """
-                update learning.contracts set note = null, decision_note = null
+                update learning.contracts set note = null, decision_note = null, certificate_exam_date = null
                 where path_id in (select id from learning.paths where learner_id = ?)
-                  and (note is not null or decision_note is not null)
+                  and (note is not null or decision_note is not null or certificate_exam_date is not null)
+                """, userId));
+        // Date de la session d'examen de l'élève (EVO-021) : vidée ; le certificat visé (intitulé du catalogue) reste.
+        counts.put("paths", update(connection, """
+                update learning.paths set certificate_exam_date = null
+                where learner_id = ? and certificate_exam_date is not null
                 """, userId));
         counts.put("path_additions", update(connection, """
                 update learning.path_additions set note = null

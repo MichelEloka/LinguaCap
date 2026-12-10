@@ -430,7 +430,8 @@ export const missionCommentTemplate = 'Points forts : \nÀ retravailler (2 point
 // File de corrections : GET /assessments/reviews (professeur, correcteur, administration)
 // ---------------------------------------------------------------------------------------------------------------------
 
-export type ReviewQueueKind = 'mission' | 'speech';
+/** `mock` : copie d'examen blanc dont les productions attendent leur correction (contrat 1.16.0, EVO-018). */
+export type ReviewQueueKind = 'mission' | 'speech' | 'mock';
 export interface ReviewQueueItem {
   kind: ReviewQueueKind; id: string; learnerId: string; learnerName: string; title: string;
   levelCode: LevelCode | null; context: 'session' | 'library' | 'practice'; submittedAt: string;
@@ -592,7 +593,7 @@ export const missionStatusTones: Record<MissionStatus, Tone> = {
 export const missionDecisionLabels: Record<MissionDecision, string> = { validated: 'Validée', to_redo: 'À reprendre' };
 export const missionDecisionTones: Record<MissionDecision, Tone> = { validated: 'green', to_redo: 'amber' };
 export const reviewerKindLabels: Record<ReviewerKind, string> = { teacher: 'Professeur référent', reviewer: 'Correcteur' };
-export const reviewQueueKindLabels: Record<ReviewQueueKind, string> = { mission: 'Mission', speech: 'Prononciation' };
+export const reviewQueueKindLabels: Record<ReviewQueueKind, string> = { mission: 'Mission', speech: 'Prononciation', mock: 'Examen blanc' };
 export const partOfSpeechLabels: Record<PartOfSpeech, string> = {
   noun: 'Nom', verb: 'Verbe', adjective: 'Adjectif', adverb: 'Adverbe', preposition: 'Préposition',
   conjunction: 'Conjonction', pronoun: 'Pronom', number: 'Nombre', expression: 'Expression', other: 'Autre',

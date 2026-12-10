@@ -138,7 +138,19 @@ class CourseStore {
                     finish.setObject(1, attemptId);
                     finish.setObject(2, enrollmentId);
                     finish.setString(3, activityId);
-                    finish.executeUpdate();
+                    boolean finished = finish.executeUpdate() > 0;
+                    if (finished && attemptId != null) {
+                        // Examen blanc au format (EVO-021) : la tentative qui l'a terminé reste sur l'activité de séance.
+                        try (var mock = connection.prepareStatement("""
+                                update learning.session_activities set mock_attempt_id = ?
+                                where session_id = ? and activity_id = ? and kind = 'mock'
+                                """)) {
+                            mock.setObject(1, attemptId);
+                            mock.setObject(2, sessionId);
+                            mock.setString(3, activityId);
+                            mock.executeUpdate();
+                        }
+                    }
                 }
             }
             try (var start = connection.prepareStatement("""
@@ -249,7 +261,7 @@ class CourseStore {
         Map<UUID, List<ActivityRef>> refs = new LinkedHashMap<>();
         try (var query = connection.prepareStatement("""
                 select sa.session_id, sa.activity_id, sa.position, sa.kind, sa.title, sa.estimated_minutes,
-                       sa.addition_id, p.started_at, p.completed_at
+                       sa.addition_id, sa.mock_family, p.started_at, p.completed_at
                 from learning.session_activities sa
                 join learning.sessions s on s.id = sa.session_id
                 left join learning.activity_progress p on p.enrollment_id = s.enrollment_id and p.activity_id = sa.activity_id
@@ -267,7 +279,7 @@ class CourseStore {
                     activities.computeIfAbsent(sessionId, key -> new ArrayList<>())
                             .add(new ActivitySummary(rows.getString("activity_id"), rows.getInt("position"),
                                     rows.getString("kind"), rows.getString("title"), rows.getInt("estimated_minutes"),
-                                    status, text(completedAt), additionId != null));
+                                    status, text(completedAt), additionId != null, rows.getString("mock_family")));
                     refs.computeIfAbsent(sessionId, key -> new ArrayList<>())
                             .add(new ActivityRef(rows.getString("activity_id"), additionId));
                 }

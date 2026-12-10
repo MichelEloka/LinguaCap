@@ -53,7 +53,26 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
     static final String CERTIFICATION = "certification";
     /** Banque d'examens de passage (EVO-017) : sujets scellés, servis à Évaluations seulement. */
     static final String EXAM = "exam";
-    static final List<String> VERSION_KINDS = List.of(COURSE, PRACTICE, CERTIFICATION, EXAM);
+    /**
+     * Banque d'examens blancs (EVO-018, EVO-020) : rangée comme une banque d'examens de passage (sujets hors des activités,
+     * servis à Évaluations seulement), chaque sujet portant le descripteur de son format ; tous les formats d'un niveau
+     * dans une seule version.
+     */
+    static final String MOCK = "mock";
+    static final List<String> VERSION_KINDS = List.of(COURSE, PRACTICE, CERTIFICATION, EXAM, MOCK);
+    /** Familles de formats d'examens blancs (linguacap : modèles P2 passés en conditions d'examen). */
+    static final Set<String> MOCK_FAMILIES = Set.of("goethe", "telc", "osd", "testdaf", "linguacap");
+    /** Règles de réussite d'un format : chaque épreuve, total, blocs (écrit, oral), bandes sans réussite (TestDaF). */
+    static final List<String> MOCK_RULES = List.of("sections", "global", "blocks", "bands");
+    /** Oral d'un format : groupe simulé (A1), binôme simulé, seul. */
+    static final Set<String> ORAL_MODES = Set.of("group", "pair", "solo");
+    static final int MAX_MOCK_PREPARATION = 20;
+    /** Banque de mots partagée d'une partie (Sprachbausteine) : 15 mots au plus. */
+    static final int MAX_SHARED_OPTIONS = 15;
+    /** Taille du descripteur de format enregistré (contrainte exam_variants_format_check). */
+    static final int MAX_FORMAT_BYTES = 4096;
+    /** Mention propre aux examens blancs (décision Q6), exigée dans le descripteur de format. */
+    static final String ORIGINAL_SUBJECT = "Sujet original LinguaCap";
     /** Banque d'examens : 3 sujets au moins pour publier (formes parallèles), 20 au plus ; 20 parties par sujet. */
     static final int MIN_EXAM_VARIANTS = 3;
     static final int MAX_EXAM_VARIANTS = 20;
@@ -73,6 +92,8 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
             "ecrit", "oral");
     /** Épreuves d'un modèle de certification. */
     static final List<String> SECTIONS = List.of("lesen", "hoeren", "schreiben", "sprechen");
+    /** Épreuve orale, toujours la dernière d'un format d'examen blanc. */
+    static final String SPEAKING = "sprechen";
     /** Étiquette d'une série : thema:<slug>, gram:<slug>. */
     static final java.util.regex.Pattern TAG = java.util.regex.Pattern.compile("[a-z]+:[a-z0-9]+(-[a-z0-9]+)*");
     static final int MAX_TAGS = 6;
@@ -277,16 +298,71 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
      * compris. Jamais servi par une route de bibliothèque, de leçon, de corrigé ou d'entraînement.
      */
     public record ExamVariant(int number, String title, String description, List<PracticeSection> sections,
-                              List<ExamPart> parts) {}
+                              List<ExamPart> parts,
+                              @JsonInclude(JsonInclude.Include.NON_NULL) MockFormat format) {
+        /** Sujet d'examen de passage (sans format). */
+        public ExamVariant(int number, String title, String description, List<PracticeSection> sections,
+                           List<ExamPart> parts) {
+            this(number, title, description, sections, parts, null);
+        }
+    }
 
     /**
      * Partie d'un sujet : partie d'évaluation (questions à choix fermées, production écrite ou orale sur grille, supports)
      * rattachée à son épreuve (section), numérotée dans l'épreuve (teil, 1 à 20) et notée sur maxPoints (partie fermée :
-     * un point par question ; production : sa grille ramenée à maxPoints).
+     * un point par question ; production : sa grille ramenée à maxPoints). Examen blanc (EVO-020) : skill, compétence
+     * notée du format à laquelle la partie compte (Sprachbausteine dans l'épreuve lesen, par exemple) ; sharedOptions,
+     * banque de mots commune aux trous d'une partie fermée (chaque question reprend ces choix, un seul juste). Ces deux
+     * champs ne sont jamais écrits quand ils sont absents : un sujet de passage garde sa forme enregistrée.
      */
     public record ExamPart(String id, String section, Integer teil, Integer maxPoints, String competence, String mode,
                            String title, String instructions, List<Question> questions, List<Criterion> criteria,
-                           List<Placement> placements) {}
+                           List<Placement> placements,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) String skill,
+                           @JsonInclude(JsonInclude.Include.NON_NULL) List<SharedOption> sharedOptions) {
+        /** Partie d'un sujet de passage. */
+        public ExamPart(String id, String section, Integer teil, Integer maxPoints, String competence, String mode,
+                        String title, String instructions, List<Question> questions, List<Criterion> criteria,
+                        List<Placement> placements) {
+            this(id, section, teil, maxPoints, competence, mode, title, instructions, questions, criteria, placements,
+                    null, null);
+        }
+    }
+
+    /** Mot de la banque partagée d'une partie (identifiant du choix, libellé). */
+    public record SharedOption(String id, String label) {}
+
+    /**
+     * Descripteur de format d'un sujet d'examen blanc (EVO-020, §2.2 du plan) : famille (goethe, telc, osd, testdaf,
+     * linguacap), identifiant (« telc-b1 »), nom exact de l'examen visé (« Format de type telc Deutsch B1 », sans logo),
+     * description courte facultative, familles des certificats préparés, ordre des épreuves chronométrées, compétences
+     * notées, règle de réussite, oral (groupe, binôme ou seul ; préparation comprise dans la durée de Sprechen) et mention
+     * (« Sujet original LinguaCap », non-affiliation). Forme MockFormat du contrat 1.16.0.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record MockFormat(String family, String id, String label, String summary, List<String> prepares,
+                             List<String> order, List<FormatSkill> skills, FormatScoring scoring, FormatOral oral,
+                             String mention) {}
+
+    /** Compétence notée d'un format et l'épreuve chronométrée qui la contient. */
+    public record FormatSkill(String id, String label, String section) {}
+
+    /**
+     * Règle de réussite : sections (chaque épreuve à son seuil), global (total au seuil passPercent, 60 par défaut),
+     * blocks (chaque bloc d'épreuves à son seuil : écrit, oral), bands (une bande par épreuve, sans réussite ni échec).
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record FormatScoring(String rule, Integer passPercent, List<FormatBlock> blocks, List<FormatBand> bands) {}
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record FormatBlock(String id, String label, List<String> sections, Integer passPercent) {}
+
+    /** Bande d'estimation (« proche de TDN 4 ») à partir de from %, jamais présentée comme une note officielle. */
+    public record FormatBand(int from, String label) {}
+
+    /** Oral : mode (group, pair, solo) et minutes de préparation (0 à 20), comprises dans la durée de Sprechen. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record FormatOral(String mode, Integer preparationMinutes) {}
 
     /** Version précise d'un média référencée par la version de parcours. */
     public record MediaRef(String assetId, int version) {}
@@ -309,8 +385,8 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
     static String kind(String value) {
         if (value == null) return COURSE;
         if (!VERSION_KINDS.contains(value)) {
-            throw HttpError.badRequest("Genre de version inconnu : course (cours), practice (entraînement), certification"
-                    + " ou exam (examens de passage).");
+            throw HttpError.badRequest("Genre de version inconnu : course (cours), practice (entraînement), certification,"
+                    + " exam (examens de passage) ou mock (examens blancs).");
         }
         return value;
     }
@@ -327,12 +403,12 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
      */
     static void checkStructure(String kind, Settings settings, Diagnostic diagnostic, List<Module> modules,
                                List<Assessment> assessments, List<ExamVariant> variants) {
-        if (EXAM.equals(kind)) {
-            checkExamStructure(settings, diagnostic, modules, assessments, variants);
+        if (EXAM.equals(kind) || MOCK.equals(kind)) {
+            checkExamStructure(kind, settings, diagnostic, modules, assessments, variants);
             return;
         }
         if (!nonNull(variants).isEmpty()) {
-            throw HttpError.badRequest("Seule une banque d’examens de passage porte des sujets d’examen.");
+            throw HttpError.badRequest("Seule une banque d’examens de passage ou d’examens blancs porte des sujets d’examen.");
         }
         checkStructureCommon(settings, diagnostic, modules, assessments);
         for (Module module : modules) checkPracticeStructure(kind, module);
@@ -343,10 +419,12 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
      * rédigé ; épreuves connues une fois chacune ; 20 parties au plus, identifiants uniques dans le sujet, compétence et
      * type connus, consignes de 12 000 caractères, 40 questions et 10 critères au plus ; supports rattachés à leur partie.
      */
-    private static void checkExamStructure(Settings settings, Diagnostic diagnostic, List<Module> modules,
+    private static void checkExamStructure(String kind, Settings settings, Diagnostic diagnostic, List<Module> modules,
                                            List<Assessment> assessments, List<ExamVariant> variants) {
+        boolean mock = MOCK.equals(kind);
+        String bank = mock ? "Une banque d’examens blancs" : "Une banque d’examens de passage";
         if (diagnostic != null || !nonNull(modules).isEmpty() || !nonNull(assessments).isEmpty()) {
-            throw HttpError.badRequest("Une banque d’examens de passage ne contient que ses sujets : ni module, ni activité,"
+            throw HttpError.badRequest(bank + " ne contient que ses sujets : ni module, ni activité,"
                     + " ni diagnostic, ni évaluation.");
         }
         if (settings != null) checkSettings(settings);
@@ -365,6 +443,10 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
                 throw HttpError.badRequest("Donnez un titre de 120 caractères au plus et une présentation de 2 000 caractères"
                         + " au plus au sujet " + variant.number() + ".");
             }
+            if (!mock && variant.format() != null) {
+                throw HttpError.badRequest("Seul un sujet d’examen blanc porte un format (sujet " + variant.number() + ").");
+            }
+            if (mock) checkFormatStructure(variant.format(), variant.number());
             Set<String> sections = new HashSet<>();
             if (nonNull(variant.sections()).size() > SECTIONS.size()) {
                 throw HttpError.badRequest("Le sujet " + variant.number() + " compte quatre épreuves au plus.");
@@ -396,7 +478,24 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
                     throw HttpError.badRequest("Vérifiez l’identifiant, l’épreuve, le numéro (1 à 20), les points (1 à 200),"
                             + " la compétence, le type et la consigne de " + owner + ".");
                 }
-                checkQuestions(part.questions(), owner);
+                if (!mock && (part.skill() != null || part.sharedOptions() != null)) {
+                    throw HttpError.badRequest("Compétence notée et banque de mots concernent les examens blancs (" + owner + ").");
+                }
+                if (part.skill() != null && !part.skill().matches("[a-z]{2,30}")) {
+                    throw HttpError.badRequest("Compétence notée invalide pour " + owner + ".");
+                }
+                List<SharedOption> shared = nonNull(part.sharedOptions());
+                if (shared.size() > MAX_SHARED_OPTIONS) {
+                    throw HttpError.badRequest("La banque de mots de " + owner + " compte " + MAX_SHARED_OPTIONS + " mots au plus.");
+                }
+                Set<String> sharedIds = new HashSet<>();
+                for (SharedOption option : shared) {
+                    requireId(option == null ? null : option.id(), "mot de la banque");
+                    if (!sharedIds.add(option.id()) || text(option.label()).length() > 120) {
+                        throw HttpError.badRequest("Vérifiez la banque de mots de " + owner + ".");
+                    }
+                }
+                checkQuestions(part.questions(), owner, part.sharedOptions() == null ? 8 : MAX_SHARED_OPTIONS);
                 Set<String> criterionIds = new HashSet<>();
                 for (Criterion criterion : nonNull(part.criteria())) {
                     requireId(criterion == null ? null : criterion.id(), "critère");
@@ -407,6 +506,84 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
                 }
                 checkPlacements(part.placements(), part.questions(), owner);
             }
+        }
+    }
+
+    /**
+     * Descripteur de format d'un sujet d'examen blanc, à l'enregistrement : valeurs connues et tailles bornées (un
+     * brouillon peut être incomplet ; la cohérence avec le sujet est contrôlée à la publication, {@link #checkMockBank}).
+     */
+    static void checkFormatStructure(MockFormat format, int number) {
+        if (format == null) return;
+        String invalid = "Vérifiez le format du sujet " + number + " : ";
+        if (format.family() != null && !format.family().matches("[a-z]{2,20}")
+                || format.id() != null && (!format.id().matches(ID) || format.id().length() > 40)
+                || text(format.label()).length() > 120 || text(format.summary()).length() > 300
+                || text(format.mention()).length() > 300) {
+            throw HttpError.badRequest(invalid + "famille, identifiant, nom (120 caractères), description (300 caractères)"
+                    + " et mention (300 caractères).");
+        }
+        List<String> prepares = nonNull(format.prepares());
+        if (prepares.size() > 5 || prepares.stream().anyMatch(family -> family == null || !family.matches("[a-z]{2,20}"))
+                || new HashSet<>(prepares).size() != prepares.size()) {
+            throw HttpError.badRequest(invalid + "cinq familles préparées au plus, sans doublon.");
+        }
+        List<String> order = nonNull(format.order());
+        if (order.size() > SECTIONS.size() || order.stream().anyMatch(section -> !SECTIONS.contains(section))
+                || new HashSet<>(order).size() != order.size()) {
+            throw HttpError.badRequest(invalid + "ordre des épreuves (lesen, hoeren, schreiben, sprechen, une fois chacune).");
+        }
+        List<FormatSkill> skills = nonNull(format.skills());
+        Set<String> skillIds = new HashSet<>();
+        if (skills.size() > 8) throw HttpError.badRequest(invalid + "huit compétences notées au plus.");
+        for (FormatSkill skill : skills) {
+            if (skill == null || skill.id() == null || !skill.id().matches("[a-z]{2,30}")
+                    || !skillIds.add(skill.id()) || text(skill.label()).length() > 80
+                    || skill.section() != null && !SECTIONS.contains(skill.section())) {
+                throw HttpError.badRequest(invalid + "compétences notées (identifiant unique, libellé, épreuve).");
+            }
+        }
+        FormatScoring scoring = format.scoring();
+        if (scoring != null) {
+            if (scoring.rule() != null && !MOCK_RULES.contains(scoring.rule())
+                    || scoring.passPercent() != null && (scoring.passPercent() < 1 || scoring.passPercent() > 100)
+                    || nonNull(scoring.blocks()).size() > SECTIONS.size() || nonNull(scoring.bands()).size() > 8) {
+                throw HttpError.badRequest(invalid + "règle de réussite (sections, global, blocks ou bands), seuil, blocs et bandes.");
+            }
+            Set<String> blockIds = new HashSet<>();
+            for (FormatBlock block : nonNull(scoring.blocks())) {
+                if (block == null || block.id() == null || !block.id().matches("[a-z]{2,20}")
+                        || !blockIds.add(block.id()) || text(block.label()).length() > 80
+                        || nonNull(block.sections()).stream().anyMatch(section -> !SECTIONS.contains(section))
+                        || block.passPercent() != null && (block.passPercent() < 1 || block.passPercent() > 100)) {
+                    throw HttpError.badRequest(invalid + "blocs de la règle (identifiant, libellé, épreuves, seuil).");
+                }
+            }
+            for (FormatBand band : nonNull(scoring.bands())) {
+                if (band == null || band.from() < 0 || band.from() > 100 || text(band.label()).isEmpty()
+                        || text(band.label()).length() > 80) {
+                    throw HttpError.badRequest(invalid + "bandes (seuil de 0 à 100, libellé de 80 caractères).");
+                }
+            }
+        }
+        FormatOral oral = format.oral();
+        if (oral != null && (oral.mode() != null && !ORAL_MODES.contains(oral.mode())
+                || oral.preparationMinutes() != null
+                && (oral.preparationMinutes() < 0 || oral.preparationMinutes() > MAX_MOCK_PREPARATION))) {
+            throw HttpError.badRequest(invalid + "oral (group, pair ou solo) et préparation de 0 à 20 minutes.");
+        }
+        if (formatBytes(format) > MAX_FORMAT_BYTES) {
+            throw HttpError.badRequest(invalid + "le descripteur dépasse 4 Ko.");
+        }
+    }
+
+    private static final com.fasterxml.jackson.databind.ObjectMapper FORMAT_JSON = new com.fasterxml.jackson.databind.ObjectMapper();
+
+    static int formatBytes(MockFormat format) {
+        try {
+            return FORMAT_JSON.writeValueAsBytes(format).length;
+        } catch (com.fasterxml.jackson.core.JsonProcessingException error) {
+            throw HttpError.badRequest("Le format d’un sujet est illisible.");
         }
     }
 
@@ -633,10 +810,15 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
     }
 
     static void checkQuestions(List<Question> questions, String owner) {
+        checkQuestions(questions, owner, 8);
+    }
+
+    /** maxOptions : 8 choix au plus, 15 pour une partie à banque de mots partagée (examen blanc). */
+    static void checkQuestions(List<Question> questions, String owner, int maxOptions) {
         Set<String> ids = new HashSet<>();
         for (Question question : nonNull(questions)) {
             requireId(question == null ? null : question.id(), "question");
-            if (!ids.add(question.id()) || text(question.prompt()).length() > 500 || nonNull(question.options()).size() > 8
+            if (!ids.add(question.id()) || text(question.prompt()).length() > 500 || nonNull(question.options()).size() > maxOptions
                     || question.moduleRef() != null && !question.moduleRef().matches(ID)) {
                 throw HttpError.badRequest("Vérifiez les questions de " + owner + ".");
             }
@@ -676,6 +858,7 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
     static Checks check(String kind, Settings settings, Diagnostic diagnostic, List<Module> modules,
                         List<Assessment> assessments, List<ExamVariant> variants) {
         if (EXAM.equals(kind)) return checkExamBank(variants);
+        if (MOCK.equals(kind)) return checkMockBank(variants);
         Checks common = checkCommon(settings, diagnostic, modules, assessments);
         if (COURSE.equals(kind)) return common;
         List<Issue> issues = new ArrayList<>(common.issues());
@@ -853,6 +1036,197 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
         return new Checks(issues.isEmpty(), List.copyOf(issues));
     }
 
+    /**
+     * Banque d'examens blancs publiable (EVO-018, EVO-020) : au moins un sujet ; chaque sujet complet comme un sujet de
+     * passage sur les épreuves de son format (durées, points, seuils, parties numérotées sans trou, questions à choix,
+     * productions sur grille, sons sans transcription, mention de non-affiliation) ; format complet et cohérent avec le
+     * sujet (ordre = épreuves du sujet, Sprechen en dernier, chaque partie comptée dans une compétence notée de son
+     * épreuve, règle de réussite applicable, oral décrit, mention « Sujet original LinguaCap ») ; banques de mots
+     * partagées reprises par chaque question ; formes parallèles : les sujets d'un même format ont la même structure.
+     */
+    static Checks checkMockBank(List<ExamVariant> variants) {
+        List<Issue> issues = new ArrayList<>();
+        List<ExamVariant> list = nonNull(variants);
+        if (list.isEmpty()) issues.add(new Issue("variants", "Une banque d’examens blancs compte au moins un sujet."));
+        Map<String, Integer> firstOfFormat = new java.util.LinkedHashMap<>();
+        for (int v = 0; v < list.size(); v++) {
+            ExamVariant variant = list.get(v);
+            String path = "variants[" + v + "]";
+            MockFormat format = variant.format();
+            if (format == null) {
+                issues.add(new Issue(path + ".format", "Décrivez le format du sujet " + variant.number() + "."));
+                checkExamVariant(variant, path, issues);
+                continue;
+            }
+            List<String> order = nonNull(format.order());
+            checkExamVariant(variant, path, issues, order, true);
+            checkMockFormat(variant, path, issues);
+            String id = text(format.id());
+            if (id.isEmpty()) continue;
+            Integer reference = firstOfFormat.putIfAbsent(id, v);
+            if (reference != null) {
+                ExamVariant first = list.get(reference);
+                if (!java.util.Objects.equals(withoutMention(first.format()), withoutMention(format))) {
+                    issues.add(new Issue(path + ".format", "Le sujet " + variant.number() + " décrit le format « " + id
+                            + " » autrement que le sujet " + first.number() + "."));
+                } else {
+                    String difference = firstDifference(mockShape(first), mockShape(variant));
+                    if (difference != null) {
+                        issues.add(new Issue(path, "Le sujet " + variant.number() + " n’a pas la même structure que le sujet "
+                                + first.number() + " du même format : " + difference + "."));
+                    }
+                }
+            }
+        }
+        return new Checks(issues.isEmpty(), List.copyOf(issues));
+    }
+
+    private static MockFormat withoutMention(MockFormat format) {
+        return format == null ? null : new MockFormat(format.family(), format.id(), format.label(), format.summary(),
+                format.prepares(), format.order(), format.skills(), format.scoring(), format.oral(), null);
+    }
+
+    /** Structure d'un sujet blanc : celle d'un sujet de passage, compétence notée de chaque partie comprise. */
+    static List<String> mockShape(ExamVariant variant) {
+        List<String> shape = new ArrayList<>(examShape(variant));
+        nonNull(variant.parts()).stream()
+                .sorted(java.util.Comparator.comparingInt((ExamPart part) -> part.section() == null ? 99 : SECTIONS.indexOf(part.section()))
+                        .thenComparingInt((ExamPart part) -> part.teil() == null ? 99 : part.teil())
+                        .thenComparing(part -> String.valueOf(part.skill())))
+                .forEach(part -> shape.add(sectionName(part.section()) + " Teil " + part.teil() + " : compétence "
+                        + part.skill() + (part.sharedOptions() == null ? "" : ", banque de " + part.sharedOptions().size() + " mots")));
+        return shape;
+    }
+
+    /** Cohérence du format avec son sujet (publication d'une banque d'examens blancs). */
+    private static void checkMockFormat(ExamVariant variant, String path, List<Issue> issues) {
+        MockFormat format = variant.format();
+        String at = path + ".format";
+        String name = "du sujet " + variant.number();
+        if (format.family() == null || !MOCK_FAMILIES.contains(format.family())) {
+            issues.add(new Issue(at + ".family", "Indiquez la famille du format " + name + " (goethe, telc, osd, testdaf,"
+                    + " linguacap)."));
+        }
+        if (text(format.id()).isEmpty()) issues.add(new Issue(at + ".id", "Identifiez le format " + name + " (« telc-b1 »)."));
+        if (text(format.label()).isEmpty()) {
+            issues.add(new Issue(at + ".label", "Nommez le format " + name + " (« Format de type telc Deutsch B1 »)."));
+        }
+        String mention = text(format.mention()).replace('\'', '’');
+        if (!mention.contains(ORIGINAL_SUBJECT) || !mention.contains(NON_AFFILIATION)) {
+            issues.add(new Issue(at + ".mention", "La mention du format " + name + " comprend « " + ORIGINAL_SUBJECT
+                    + " » et « LinguaCap n’est affilié à aucun organisme certificateur »."));
+        }
+        if (nonNull(format.prepares()).isEmpty() || !MOCK_FAMILIES.containsAll(nonNull(format.prepares()))) {
+            issues.add(new Issue(at + ".prepares", "Indiquez les certificats que prépare le format " + name
+                    + " (goethe, telc, osd, testdaf, linguacap)."));
+        }
+        List<String> order = nonNull(format.order());
+        Set<String> declared = new HashSet<>();
+        nonNull(variant.sections()).forEach(section -> declared.add(section.section()));
+        if (order.isEmpty() || !declared.equals(new HashSet<>(order))) {
+            issues.add(new Issue(at + ".order", "L’ordre des épreuves du format " + name + " reprend exactement les épreuves"
+                    + " du sujet."));
+        }
+        if (order.contains(SPEAKING) && !SPEAKING.equals(order.get(order.size() - 1))) {
+            issues.add(new Issue(at + ".order", "Sprechen est la dernière épreuve du format " + name + "."));
+        }
+        Map<String, FormatSkill> skills = new java.util.LinkedHashMap<>();
+        nonNull(format.skills()).forEach(skill -> skills.put(skill.id(), skill));
+        if (skills.isEmpty()) issues.add(new Issue(at + ".skills", "Indiquez les compétences notées du format " + name + "."));
+        for (FormatSkill skill : skills.values()) {
+            if (text(skill.label()).isEmpty() || skill.section() == null || !order.contains(skill.section())) {
+                issues.add(new Issue(at + ".skills", "La compétence « " + skill.id() + " » du format " + name
+                        + " porte un libellé et appartient à une épreuve du format."));
+            }
+        }
+        Set<String> counted = new HashSet<>();
+        List<ExamPart> parts = nonNull(variant.parts());
+        for (int p = 0; p < parts.size(); p++) {
+            ExamPart part = parts.get(p);
+            String partAt = path + ".parts[" + p + "]";
+            FormatSkill skill = part.skill() == null ? null : skills.get(part.skill());
+            if (skill == null || !java.util.Objects.equals(skill.section(), part.section())) {
+                issues.add(new Issue(partAt + ".skill", "Rattachez la partie " + part.id() + " " + name
+                        + " à une compétence notée de son épreuve."));
+            } else {
+                counted.add(skill.id());
+            }
+            if (part.sharedOptions() != null) checkSharedOptions(part, partAt, name, issues);
+        }
+        for (FormatSkill skill : skills.values()) {
+            if (!counted.contains(skill.id())) {
+                issues.add(new Issue(at + ".skills", "Aucune partie " + name + " ne compte pour la compétence « "
+                        + skill.id() + " »."));
+            }
+        }
+        FormatScoring scoring = format.scoring();
+        String rule = scoring == null ? null : scoring.rule();
+        if (rule == null || !MOCK_RULES.contains(rule)) {
+            issues.add(new Issue(at + ".scoring.rule", "Indiquez la règle de réussite du format " + name
+                    + " (sections, global, blocks ou bands)."));
+        } else if ("global".equals(rule) && scoring.passPercent() != null
+                && (scoring.passPercent() < 50 || scoring.passPercent() > 80)) {
+            issues.add(new Issue(at + ".scoring.passPercent", "Le seuil global du format " + name + " est compris entre 50"
+                    + " et 80 %."));
+        } else if ("blocks".equals(rule)) {
+            List<FormatBlock> blocks = nonNull(scoring.blocks());
+            List<String> covered = new ArrayList<>();
+            blocks.forEach(block -> covered.addAll(nonNull(block.sections())));
+            boolean seuils = blocks.stream().allMatch(block -> block.passPercent() != null
+                    && block.passPercent() >= 50 && block.passPercent() <= 80);
+            if (blocks.isEmpty() || covered.size() != new HashSet<>(covered).size()
+                    || !new HashSet<>(covered).equals(new HashSet<>(order)) || !seuils
+                    || blocks.stream().anyMatch(block -> text(block.label()).isEmpty())) {
+                issues.add(new Issue(at + ".scoring.blocks", "Les blocs du format " + name + " sont nommés, couvrent chaque"
+                        + " épreuve une fois et ont un seuil de 50 à 80 %."));
+            }
+        } else if ("bands".equals(rule) && nonNull(scoring.bands()).isEmpty()) {
+            issues.add(new Issue(at + ".scoring.bands", "Indiquez les bandes d’estimation du format " + name + "."));
+        }
+        boolean speaking = order.contains(SPEAKING);
+        FormatOral oral = format.oral();
+        if (oral == null || oral.mode() == null || oral.preparationMinutes() == null) {
+            issues.add(new Issue(at + ".oral", "Décrivez l’oral du format " + name + " (group, pair ou solo, et minutes de"
+                    + " préparation)."));
+        }
+        if (speaking && oral != null && oral.preparationMinutes() != null && oral.preparationMinutes() > 0) {
+            Integer minutes = nonNull(variant.sections()).stream().filter(section -> SPEAKING.equals(section.section()))
+                    .map(PracticeSection::minutes).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+            if (minutes != null && oral.preparationMinutes() >= minutes) {
+                issues.add(new Issue(at + ".oral.preparationMinutes", "La préparation du format " + name + " est comprise"
+                        + " dans la durée de Sprechen (" + minutes + " min) : elle est plus courte."));
+            }
+        }
+        if (!speaking && oral != null && oral.preparationMinutes() != null && oral.preparationMinutes() > 0) {
+            issues.add(new Issue(at + ".oral", "Le format " + name + " n’a pas d’épreuve Sprechen : aucune préparation à"
+                    + " l’oral."));
+        }
+    }
+
+    /** Banque de mots : partie fermée, 2 à 15 mots rédigés ; chaque question ne propose que des mots de la banque. */
+    private static void checkSharedOptions(ExamPart part, String at, String name, List<Issue> issues) {
+        List<SharedOption> shared = part.sharedOptions();
+        String label = "la partie " + part.id() + " " + name;
+        if (!CLOSED.equals(part.mode())) {
+            issues.add(new Issue(at + ".sharedOptions", "Seule une partie fermée porte une banque de mots (" + label + ")."));
+            return;
+        }
+        if (shared.size() < 2 || shared.stream().anyMatch(option -> text(option.label()).isEmpty())) {
+            issues.add(new Issue(at + ".sharedOptions", "La banque de mots de " + label + " compte de 2 à "
+                    + MAX_SHARED_OPTIONS + " mots rédigés."));
+        }
+        Map<String, String> words = new HashMap<>();
+        shared.forEach(option -> words.put(option.id(), text(option.label())));
+        for (Question question : nonNull(part.questions())) {
+            boolean same = nonNull(question.options()).stream()
+                    .allMatch(option -> text(option.label()).equals(words.get(option.id())));
+            if (!same) {
+                issues.add(new Issue(at + ".questions", "La question " + question.id() + " de " + label
+                        + " ne propose que des mots de la banque, avec les mêmes identifiants et libellés."));
+            }
+        }
+    }
+
     /** Seuil effectif d'une épreuve d'examen : le sien, sinon 60 %. */
     static int passPercent(PracticeSection section) {
         return section.passPercent() == null ? EXAM_PASS_PERCENT : section.passPercent();
@@ -870,6 +1244,16 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
     }
 
     private static void checkExamVariant(ExamVariant variant, String path, List<Issue> issues) {
+        checkExamVariant(variant, path, issues, SECTIONS, false);
+    }
+
+    /**
+     * Sujet complet ; required : épreuves exigées (les quatre pour un examen de passage, celles du format pour un examen
+     * blanc, dont l'ordre est contrôlé à part) ; bySkill : examen blanc dont une épreuve regroupe plusieurs compétences
+     * notées (Schreiben dans l'épreuve Lesen de telc A1 et A2) : les parties se numérotent par compétence de l'épreuve.
+     */
+    private static void checkExamVariant(ExamVariant variant, String path, List<Issue> issues, List<String> required,
+                                         boolean bySkill) {
         String name = "du sujet " + variant.number();
         if (text(variant.title()).isBlank()) issues.add(new Issue(path + ".title", "Donnez un titre au sujet " + variant.number() + "."));
         if (!text(variant.description()).replace('\'', '’').contains(NON_AFFILIATION)) {
@@ -878,10 +1262,13 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
         }
         Map<String, PracticeSection> sections = new java.util.LinkedHashMap<>();
         nonNull(variant.sections()).forEach(section -> sections.put(section.section(), section));
-        List<String> missing = SECTIONS.stream().filter(section -> !sections.containsKey(section)).toList();
+        List<String> missing = required.stream().filter(section -> !sections.containsKey(section)).toList();
         if (!missing.isEmpty()) {
-            issues.add(new Issue(path + ".sections", "Le sujet " + variant.number() + " comprend les quatre épreuves :"
-                    + " ajoutez " + String.join(", ", missing.stream().map(VersionDocument::sectionName).toList()) + "."));
+            issues.add(new Issue(path + ".sections", required.size() == SECTIONS.size()
+                    ? "Le sujet " + variant.number() + " comprend les quatre épreuves : ajoutez "
+                            + String.join(", ", missing.stream().map(VersionDocument::sectionName).toList()) + "."
+                    : "Le sujet " + variant.number() + " comprend les épreuves de son format : ajoutez "
+                            + String.join(", ", missing.stream().map(VersionDocument::sectionName).toList()) + "."));
         }
         List<PracticeSection> declared = nonNull(variant.sections());
         for (int s = 0; s < declared.size(); s++) {
@@ -899,7 +1286,7 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
         }
         List<ExamPart> parts = nonNull(variant.parts());
         if (parts.isEmpty()) issues.add(new Issue(path + ".parts", "Ajoutez les parties " + name + "."));
-        Map<String, List<Integer>> teile = new java.util.LinkedHashMap<>();
+        Map<String, Map<String, List<Integer>>> teile = new java.util.LinkedHashMap<>();
         Map<String, Integer> points = new HashMap<>();
         for (int p = 0; p < parts.size(); p++) {
             ExamPart part = parts.get(p);
@@ -910,7 +1297,9 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
                 continue;
             }
             if (part.teil() == null) issues.add(new Issue(at + ".teil", "Numérotez la partie " + label + "."));
-            else teile.computeIfAbsent(part.section(), key -> new ArrayList<>()).add(part.teil());
+            else teile.computeIfAbsent(part.section(), key -> new java.util.LinkedHashMap<String, List<Integer>>())
+                    .computeIfAbsent(bySkill && part.skill() != null ? part.skill() : "", key -> new ArrayList<>())
+                    .add(part.teil());
             if (part.maxPoints() == null) issues.add(new Issue(at + ".maxPoints", "Indiquez les points de la partie " + label + "."));
             else points.merge(part.section(), part.maxPoints(), Integer::sum);
             if (text(part.title()).isBlank()) issues.add(new Issue(at + ".title", "Donnez un titre à la partie " + part.id() + " " + name + "."));
@@ -962,17 +1351,20 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
             PracticeSection section = declared.get(s);
             String at = path + ".sections[" + s + "]";
             String title = sectionName(section.section()) + " " + name;
-            List<Integer> numbers = teile.getOrDefault(section.section(), List.of());
-            if (numbers.isEmpty()) {
+            Map<String, List<Integer>> groups = teile.getOrDefault(section.section(), Map.of());
+            if (groups.isEmpty()) {
                 issues.add(new Issue(at, "Ajoutez au moins une partie à l’épreuve " + title + "."));
                 continue;
             }
-            List<Integer> sorted = numbers.stream().sorted().toList();
-            for (int index = 0; index < sorted.size(); index++) {
-                if (sorted.get(index) != index + 1) {
-                    issues.add(new Issue(at, "Les parties de l’épreuve " + title + " sont numérotées de 1 à " + sorted.size()
-                            + " sans trou ni doublon."));
-                    break;
+            for (Map.Entry<String, List<Integer>> group : groups.entrySet()) {
+                List<Integer> sorted = group.getValue().stream().sorted().toList();
+                for (int index = 0; index < sorted.size(); index++) {
+                    if (sorted.get(index) != index + 1) {
+                        issues.add(new Issue(at, "Les parties de l’épreuve " + title
+                                + (group.getKey().isEmpty() ? "" : " (compétence « " + group.getKey() + " »)")
+                                + " sont numérotées de 1 à " + sorted.size() + " sans trou ni doublon."));
+                        break;
+                    }
                 }
             }
             Integer total = points.get(section.section());
@@ -996,7 +1388,8 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
         }
         nonNull(variant.parts()).stream()
                 .sorted(java.util.Comparator.comparingInt((ExamPart part) -> part.section() == null ? 99 : SECTIONS.indexOf(part.section()))
-                        .thenComparingInt(part -> part.teil() == null ? 99 : part.teil()))
+                        .thenComparingInt((ExamPart part) -> part.teil() == null ? 99 : part.teil())
+                        .thenComparing(part -> String.valueOf(part.skill())))
                 .forEach(part -> {
                     String grid = nonNull(part.criteria()).stream().map(criterion -> criterion.id() + " " + criterion.maxPoints())
                             .collect(java.util.stream.Collectors.joining(", "));

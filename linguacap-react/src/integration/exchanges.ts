@@ -15,6 +15,12 @@
  * - GET /notifications/summary → `NotificationSummary` ; GET /notifications?before=&limit= → `NotificationPage` ;
  *   POST /notifications/read `{ ids?, all? }` → `{ unreadUpdates }` ; GET|PUT /notifications/settings `{ muted }`.
  *
+ * Vague 4 (EVO-022, contrat 1.16.0) : canal `follower`, un fil par couple élève–suiveur. Aucun chemin nouveau : les trois
+ * opérations des fils prennent le paramètre `followerId`, obligatoire pour ce canal (400 s'il manque, 400 s'il est donné
+ * pour un autre canal). `GET /messages/threads` liste en plus, pour l'élève, un fil par suiveur (lien actif, ou ancien lien
+ * avec messages) ; pour le suiveur, un fil par élève suivi ; pour l'administration avec `?learnerId=`, les fils suiveur en
+ * lecture seule. Le professeur ne lit jamais ces fils.
+ *
  * Ce module ne contient que des types et de petites aides (bornes, libellés, extraits des ancres) : aucun appel réseau.
  */
 
@@ -22,11 +28,16 @@
 // Messagerie (EVO-012)
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** Canal d'un fil : élève et professeur référent, élève autonome et correcteur désigné, élève et « L'équipe LinguaCap ». */
-export type MessageChannel = 'teacher' | 'reviewer' | 'team';
-export const messageChannels: readonly MessageChannel[] = ['teacher', 'reviewer', 'team'];
+/**
+ * Canal d'un fil : élève et professeur référent, élève autonome et correcteur désigné, élève et « L'équipe LinguaCap »,
+ * élève et l'un de ses suiveurs (`follower`, EVO-022 : un fil par suiveur, clé `<élève>/follower/<suiveur>`).
+ */
+export type MessageChannel = 'teacher' | 'reviewer' | 'team' | 'follower';
+export const messageChannels: readonly MessageChannel[] = ['teacher', 'reviewer', 'team', 'follower'];
+/** Canaux du personnel (fils élève ↔ professeur, correcteur, équipe) : jamais lus par un suiveur. */
+export const staffChannels: readonly MessageChannel[] = ['teacher', 'reviewer', 'team'];
 /** Rôle de l'auteur d'un message ou d'une réponse (l'administration signe « L'équipe LinguaCap » côté élève). */
-export type ExchangeRole = 'learner' | 'teacher' | 'reviewer' | 'admin';
+export type ExchangeRole = 'learner' | 'teacher' | 'reviewer' | 'admin' | 'follower';
 
 /** `id` null : « L'équipe LinguaCap » (aucun membre en particulier). */
 export interface ThreadCounterpart { id: string | null; name: string; role: ExchangeRole; photoUrl: string | null }
@@ -37,12 +48,15 @@ export interface ThreadLastMessage { id: string; authorRole: ExchangeRole; previ
  * Fil d'un élève sur un canal. `counterpart` : interlocuteur vu par le lecteur (l'élève pour le personnel ; le professeur,
  * le correcteur ou l'équipe pour l'élève ; null si le canal n'a plus de titulaire). `canWrite` faux avec `readOnlyReason`
  * pour un canal fermé (élève devenu autonome, correcteur retiré) ou l'administration dans un fil professeur.
+ * Canal `follower` : `followerId` désigne le suiveur (absent ou null sur les autres canaux) ; pour l'élève, `counterpart`
+ * est le suiveur (`role: "follower"`, nom « Ancien suiveur » s'il a été effacé) ; pour le suiveur, c'est l'élève.
  */
 export interface Thread {
   learnerId: string;
   learnerName: string;
   learnerPhotoUrl: string | null;
   channel: MessageChannel;
+  followerId?: string | null;
   title: string;
   counterpart: ThreadCounterpart | null;
   lastMessage: ThreadLastMessage | null;
@@ -76,6 +90,8 @@ export const messageLimits = { min: 1, max: 2000, counterFrom: 1800, preview: 14
 
 /** `staffTitle` : nature du fil vue par le personnel ; `short` : libellé d'un choix de fil (administration). */
 export const channelLabels: Record<MessageChannel, { title: string; staffTitle: string; short: string; empty: string }> = {
+  follower: { title: 'Mon suiveur', staffTitle: 'Échange avec un suiveur', short: 'Suiveur',
+    empty: 'Partagez une réussite, une question ou une nouvelle : ce fil ne réunit que vous deux.' },
   teacher: { title: 'Mon professeur', staffTitle: 'Échange avec son professeur référent', short: 'Professeur',
     empty: 'Écrivez à votre professeur : une question, une difficulté, une bonne nouvelle.' },
   reviewer: { title: 'Mon correcteur', staffTitle: 'Échange avec son correcteur', short: 'Correcteur',
@@ -85,8 +101,10 @@ export const channelLabels: Record<MessageChannel, { title: string; staffTitle: 
 };
 
 export const roleNamesOf: Record<ExchangeRole, string> = {
-  learner: 'Élève', teacher: 'Professeur', reviewer: 'Correcteur', admin: 'Équipe LinguaCap',
+  learner: 'Élève', teacher: 'Professeur', reviewer: 'Correcteur', admin: 'Équipe LinguaCap', follower: 'Suiveur',
 };
+/** Nom affiché d'un suiveur dont le compte a été effacé (messages gardés sans nom, comme « Ancien membre de l'équipe »). */
+export const FORMER_FOLLOWER = 'Ancien suiveur';
 
 /** Texte d'un message ou d'une question : 1 à `max` caractères, sans caractère de contrôle (hors saut de ligne et tabulation). */
 export function messageProblem(text: string, max: number = messageLimits.max): string | null {
@@ -98,13 +116,38 @@ export function messageProblem(text: string, max: number = messageLimits.max): s
   return null;
 }
 
-export const threadKey = (learnerId: string, channel: MessageChannel) => `${learnerId}/${channel}`;
+/** Fil désigné : élève, canal et, pour le canal `follower`, le suiveur. */
+export interface ThreadRef { learnerId: string; channel: MessageChannel; followerId?: string | null }
+
+/** Clé d'un fil : `<élève>/<canal>`, ou `<élève>/follower/<suiveur>` pour un fil élève–suiveur. */
+export const threadKey = (learnerId: string, channel: MessageChannel, followerId?: string | null) =>
+  channel === 'follower' && followerId ? `${learnerId}/follower/${followerId}` : `${learnerId}/${channel}`;
+/** Clé d'un fil d'après sa vue (`Thread`) ou sa référence : à préférer, elle n'oublie jamais le suiveur. */
+export const threadKeyOf = (thread: ThreadRef) => threadKey(thread.learnerId, thread.channel, thread.followerId);
+/** Même fil : même élève, même canal et, pour le canal `follower`, même suiveur. */
+export const sameThread = (a: ThreadRef, b: ThreadRef) => a.learnerId === b.learnerId && a.channel === b.channel
+  && (a.channel !== 'follower' || (a.followerId ?? null) === (b.followerId ?? null));
+/** Chemin d'un fil chez Suivi (sans la chaîne de recherche) ; voir `threadQuery` pour `followerId`. */
 export const threadPath = (learnerId: string, channel: MessageChannel) =>
   `/messages/threads/${encodeURIComponent(learnerId)}/${channel}`;
-/** Adresse d'un fil dans l'espace (`/espace/messages?fil=<élève>/<canal>`). */
-export const threadHref = (learnerId: string, channel: MessageChannel) => `/espace/messages?fil=${encodeURIComponent(threadKey(learnerId, channel))}`;
-export function parseThreadKey(value: string | null): { learnerId: string; channel: MessageChannel } | null {
-  // Identifiant tel que le service le donne (UUID) ; seul le format « <élève>/<canal> » est vérifié ici.
+/**
+ * Paramètres d'un appel de fil : `followerId` pour le canal `follower` (obligatoire), puis les autres (`limit`, `before`).
+ * Renvoie « ?… » ou une chaîne vide.
+ */
+export function threadQuery(ref: ThreadRef, extra: Record<string, string | number | null | undefined> = {}) {
+  const params = new URLSearchParams();
+  if (ref.channel === 'follower' && ref.followerId) params.set('followerId', ref.followerId);
+  for (const [key, value] of Object.entries(extra)) if (value !== null && value !== undefined) params.set(key, String(value));
+  const text = params.toString();
+  return text ? `?${text}` : '';
+}
+/** Adresse d'un fil dans l'espace (`/espace/messages?fil=<élève>/<canal>[/<suiveur>]`). */
+export const threadHref = (learnerId: string, channel: MessageChannel, followerId?: string | null) =>
+  `/espace/messages?fil=${encodeURIComponent(threadKey(learnerId, channel, followerId))}`;
+export function parseThreadKey(value: string | null): ThreadRef | null {
+  // Identifiants tels que le service les donne (UUID) ; seul le format « <élève>/<canal>[/<suiveur>] » est vérifié ici.
+  const follower = value?.match(/^([^/\s]{1,64})\/follower\/([^/\s]{1,64})$/);
+  if (follower) return { learnerId: follower[1], channel: 'follower', followerId: follower[2] };
   const match = value?.match(/^([^/\s]{1,64})\/(teacher|reviewer|team)$/);
   return match ? { learnerId: match[1], channel: match[2] as MessageChannel } : null;
 }
@@ -214,7 +257,7 @@ export function sameAnchor(stored: QuestionAnchor, element: QuestionAnchor): 'ex
  * « À traiter » comptés en direct : contrats à décider, remises à corriger (`detail` : copies, missions, oral), questions
  * d'élèves sans réponse, réponses non vues (élève), messages non lus, signalements (plus tard).
  */
-export type TodoKind = 'contracts' | 'corrections' | 'questions' | 'answers' | 'messages' | 'reports';
+export type TodoKind = 'contracts' | 'corrections' | 'questions' | 'answers' | 'messages' | 'reports' | 'teacher_requests';
 export interface TodoItem { kind: TodoKind; count: number; link: string; detail?: Record<string, number> | null }
 /** `unavailable` : sources injoignables (jamais comptées 0) ; `unreadUpdates` : avis non lus. */
 export interface NotificationSummary {
@@ -247,9 +290,11 @@ export const todoLabels: Record<TodoKind, { one: string; many: string; staff?: s
   answers: { one: 'réponse à votre question', many: 'réponses à vos questions' },
   messages: { one: 'message non lu', many: 'messages non lus' },
   reports: { one: 'signalement', many: 'signalements' },
+  teacher_requests: { one: 'demande de suivi', many: 'demandes de suivi' },
 };
 export const unavailableLabels: Record<TodoKind, string> = {
   contracts: 'Contrats', corrections: 'Corrections', questions: 'Questions', answers: 'Réponses', messages: 'Messages', reports: 'Signalements',
+  teacher_requests: 'Demandes de suivi',
 };
 
 /** Catégories d'avis que l'élève ou le personnel peut masquer (les « À traiter » ne se masquent pas). */
@@ -260,6 +305,9 @@ export const notificationCategories: { kind: string; label: string; hint: string
   { kind: 'grading', label: 'Corrections', hint: 'Mission ou copie corrigée' },
   { kind: 'assignment', label: 'Accompagnement', hint: 'Nouveau professeur ou correcteur' },
   { kind: 'report', label: 'Signalements', hint: 'Réponse de l’équipe à un de vos signalements' },
+  // Vague 4 (contrat 1.16.0) : suiveurs (EVO-022) et annuaire des professeurs (EVO-023).
+  { kind: 'follow', label: 'Suiveurs', hint: 'Nouveau suiveur, suivi arrêté, jalons et synthèse du lundi' },
+  { kind: 'directory', label: 'Annuaire des professeurs', hint: 'Demande de suivi acceptée, refusée ou expirée' },
 ];
 /** Catégorie d'un avis d'après son genre (`planning_updated` → `planning`). */
 export const notificationCategory = (kind: string) => kind.split('_')[0];

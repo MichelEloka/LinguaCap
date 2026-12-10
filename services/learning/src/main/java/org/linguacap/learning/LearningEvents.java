@@ -228,7 +228,8 @@ public class LearningEvents {
     void path(Connection connection, UUID pathId, String type) throws SQLException {
         try (var query = connection.prepareStatement("""
                 select learner_id, language_id, status, origin, start_level, target_level, start_date, target_date,
-                       initial_target_date, weekly_minutes, required_minutes, difficulty, validated_revision
+                       initial_target_date, weekly_minutes, required_minutes, difficulty, validated_revision,
+                       target_certificate ->> 'format' as target_certificate_format
                 from learning.paths where id = ?
                 """)) {
             query.setObject(1, pathId);
@@ -244,7 +245,9 @@ public class LearningEvents {
                         .put("weeklyMinutes", rows.getInt("weekly_minutes"))
                         .put("requiredMinutes", rows.getInt("required_minutes"))
                         .put("difficulty", rows.getString("difficulty"))
-                        .put("validatedRevision", rows.getInt("validated_revision"));
+                        .put("validatedRevision", rows.getInt("validated_revision"))
+                        // Famille d'examen du certificat visé (EVO-021), jamais son intitulé ni la date de session.
+                        .put("targetCertificateFormat", rows.getString("target_certificate_format"));
                 Outbox.emit(connection, TABLE, type, "path", pathId.toString(), rows.getObject("learner_id", UUID.class),
                         null, data);
             }
@@ -275,7 +278,8 @@ public class LearningEvents {
     void contract(Connection connection, UUID pathId, int number, String type) throws SQLException {
         try (var query = connection.prepareStatement("""
                 select c.status, c.proposed_by, c.proposer_id, c.start_level, c.target_level, c.start_date, c.target_date,
-                       c.weekly_minutes, c.required_minutes, c.difficulty, c.decided_by, p.learner_id
+                       c.weekly_minutes, c.required_minutes, c.difficulty, c.decided_by, p.learner_id,
+                       c.target_certificate ->> 'format' as target_certificate_format
                 from learning.contracts c join learning.paths p on p.id = c.path_id
                 where c.path_id = ? and c.number = ?
                 """)) {
@@ -292,7 +296,8 @@ public class LearningEvents {
                         .put("requiredMinutes", rows.getInt("required_minutes"))
                         .put("difficulty", rows.getString("difficulty"))
                         .put("decidedBy", text(rows.getObject("decided_by", UUID.class)))
-                        .put("proposerId", text(rows.getObject("proposer_id", UUID.class)));
+                        .put("proposerId", text(rows.getObject("proposer_id", UUID.class)))
+                        .put("targetCertificateFormat", rows.getString("target_certificate_format"));
                 Outbox.emit(connection, TABLE, type, "contract", pathId + ":" + number,
                         rows.getObject("learner_id", UUID.class), null, data);
             }

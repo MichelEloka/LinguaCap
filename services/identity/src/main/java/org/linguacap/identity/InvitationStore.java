@@ -59,8 +59,9 @@ class InvitationStore {
     /** Statut de l'invitation d'une adresse et son origine (inscription publique ou invitation). */
     record Status(String status, boolean signup) {}
 
+    /** Invitations gérées ici : ni les inscriptions publiques, ni les suiveurs (gérés depuis les liens de suivi). */
     List<Invitation> list(UUID teacherScope) {
-        String sql = SELECT + " where i.signup_request_id is null"
+        String sql = SELECT + " where i.signup_request_id is null and i.role <> 'follower'"
                 + (teacherScope == null ? "" : " and (i.teacher_id = ? or i.invited_by = ?)")
                 + " order by i.created_at desc, i.id limit 500";
         return db.read("list invitations", connection -> {
@@ -99,13 +100,19 @@ class InvitationStore {
      * nouveaux nom, rôle, référent et langue, annulation levée et validité repartant pour sept jours.
      */
     Row reserve(Account caller, String email, String displayName, String role, UUID teacherId, String languageId) {
+        return reserve(caller, email, displayName, role, teacherId, languageId, false);
+    }
+
+    /** under15 : invitation d'un élève de moins de 15 ans (EVO-022), recopiée sur son profil à l'activation. */
+    Row reserve(Account caller, String email, String displayName, String role, UUID teacherId, String languageId,
+                boolean under15) {
         return db.transaction("reserve invitation", connection -> {
             Row existing = find(connection, "i.email = ?", email, true);
             if (existing == null) {
                 try (PreparedStatement insert = connection.prepareStatement("""
                         insert into identity.invitations
-                            (id, email, display_name, role, teacher_id, invited_by, expires_at, language_id)
-                        values (?, ?, ?, ?, ?, ?, now() + interval '7 days', ?)
+                            (id, email, display_name, role, teacher_id, invited_by, expires_at, language_id, under_15)
+                        values (?, ?, ?, ?, ?, ?, now() + interval '7 days', ?, ?)
                         """)) {
                     insert.setObject(1, UUID.randomUUID());
                     insert.setString(2, email);
@@ -114,9 +121,13 @@ class InvitationStore {
                     insert.setObject(5, teacherId);
                     insert.setObject(6, caller.id());
                     insert.setString(7, languageId);
+                    insert.setBoolean(8, under15);
                     insert.executeUpdate();
                 }
                 return find(connection, "i.email = ?", email, false);
+            }
+            if ("follower".equals(existing.role()) && "pending".equals(existing.status())) {
+                throw HttpError.conflict("Une invitation est déjà en cours pour cette adresse.");
             }
             if ("accepted".equals(existing.status()) && existing.signup()
                     && "awaiting_approval".equals(existing.signupStatus())) {
@@ -144,18 +155,35 @@ class InvitationStore {
                     close.executeUpdate();
                 }
             }
+            // Ancienne invitation de suiveur (expirée ou annulée) reprise pour un autre rôle : ses liens encore
+            // invités s'en détachent et expirent.
+            if ("follower".equals(existing.role())) {
+                try (PreparedStatement detach = connection.prepareStatement("""
+                        update identity.follower_links
+                        set invitation_id = null, status = case when status = 'invited' then 'expired' else status end,
+                            ended_at = case when status = 'invited' then now() else ended_at end,
+                            ended_reason = case when status = 'invited' then 'expired' else ended_reason end
+                        where invitation_id = ? and follower_id is null
+                        """)) {
+                    detach.setObject(1, existing.id());
+                    detach.executeUpdate();
+                }
+            }
             try (PreparedStatement update = connection.prepareStatement("""
                     update identity.invitations
                     set display_name = ?, role = ?, teacher_id = ?, language_id = ?, cancelled_at = null,
-                        expires_at = now() + interval '7 days', invited_by = ?, signup_request_id = null
+                        expires_at = now() + interval '7 days', invited_by = ?, signup_request_id = null,
+                        follow_learner_id = null, under_15 = ?
                     where id = ?
                     """)) {
                 update.setString(1, displayName);
                 update.setString(2, role);
                 update.setObject(3, teacherId);
                 update.setString(4, languageId);
-                update.setObject(5, existing.signup() ? caller.id() : existing.invitedBy(), java.sql.Types.OTHER);
-                update.setObject(6, existing.id());
+                update.setObject(5, existing.signup() || "follower".equals(existing.role()) ? caller.id()
+                        : existing.invitedBy(), java.sql.Types.OTHER);
+                update.setBoolean(6, under15);
+                update.setObject(7, existing.id());
                 update.executeUpdate();
             }
             return find(connection, "i.id = ?", existing.id(), false);

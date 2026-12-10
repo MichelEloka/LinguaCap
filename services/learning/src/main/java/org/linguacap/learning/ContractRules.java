@@ -18,6 +18,10 @@ final class ContractRules {
     static final Set<String> STATUSES = Set.of(PENDING_TEACHER, PENDING_LEARNER, ACCEPTED, REJECTED, SUPERSEDED, WITHDRAWN);
     static final Set<String> PENDING = Set.of(PENDING_TEACHER, PENDING_LEARNER);
     static final int MAX_NOTE = 1000;
+    /** Auteur d'un contrat soumis par la plateforme (relais d'une demande de suivi acceptée). */
+    static final String SYSTEM = "system";
+    static final String HANDOVER_NOTE =
+            "Contrat en vigueur soumis au nouveau professeur référent après l’acceptation de la demande de suivi.";
 
     private ContractRules() {}
 
@@ -55,6 +59,27 @@ final class ContractRules {
         }
         String previous = pendingStatus == null ? null : PENDING_TEACHER.equals(pendingStatus) ? REJECTED : WITHDRAWN;
         return new Proposal(PENDING_LEARNER, previous, false, false);
+    }
+
+    /**
+     * Effet du relais (EVO-023, décision Q4) : l'élève autonome dont un professeur accepte la demande de suivi lui
+     * soumet son contrat en vigueur. {@code previousPending} : état donné à la proposition en attente qui cède la place
+     * (null : aucune, ou gardée) ; {@code submit} : un contrat suivant, en attente du professeur, reprend les termes en
+     * vigueur.
+     */
+    record Handover(String previousPending, boolean submit) {}
+
+    /**
+     * Relais sur un parcours en cours. Une proposition de l'élève en attente du professeur est gardée : le nouveau
+     * professeur la reçoit telle quelle. Une proposition en attente de l'élève (faite par l'administration) est
+     * retirée : elle cède la place au contrat en vigueur soumis au professeur. Le contrat accepté reste appliqué
+     * jusqu'à la décision du professeur (règles existantes).
+     */
+    static Handover handover(String pendingStatus) {
+        if (pendingStatus == null) return new Handover(null, true);
+        if (PENDING_TEACHER.equals(pendingStatus)) return new Handover(null, false);
+        if (PENDING_LEARNER.equals(pendingStatus)) return new Handover(WITHDRAWN, true);
+        throw new IllegalArgumentException("Proposition en attente invalide : " + pendingStatus);
     }
 
     /** Acceptation ou refus par la partie adverse ; toute autre partie est refusée. */

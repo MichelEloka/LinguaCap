@@ -44,10 +44,55 @@ class AccountRulesTest {
 
     @Test
     void lesRolesInvitablesDependentDeLAppelant() {
-        assertEquals(Set.of("teacher", "learner", "staff"), AccountRules.invitableRoles("admin"));
-        assertEquals(Set.of("learner"), AccountRules.invitableRoles("teacher"));
+        assertEquals(Set.of("teacher", "learner", "staff", "follower"), AccountRules.invitableRoles("admin"));
+        assertEquals(Set.of("learner", "follower"), AccountRules.invitableRoles("teacher"));
+        assertEquals(Set.of("follower"), AccountRules.invitableRoles("learner"));
         assertTrue(AccountRules.invitableRoles("staff").isEmpty());
-        assertTrue(AccountRules.invitableRoles("learner").isEmpty());
+        assertTrue(AccountRules.invitableRoles("follower").isEmpty());
+    }
+
+    @Test
+    void laRouteGeneraleDesInvitationsNInviteJamaisDeSuiveur() {
+        assertEquals(Set.of("teacher", "learner", "staff"), AccountRules.directlyInvitableRoles("admin"));
+        assertEquals(Set.of("learner"), AccountRules.directlyInvitableRoles("teacher"));
+        // L'élève invite ses suiveurs par /me/followers ; le suiveur n'invite personne, aucun autre rôle surtout.
+        assertTrue(AccountRules.directlyInvitableRoles("learner").isEmpty());
+        assertTrue(AccountRules.directlyInvitableRoles("follower").isEmpty());
+        assertTrue(AccountRules.directlyInvitableRoles("staff").isEmpty());
+    }
+
+    @Test
+    void laCaseMoinsDe15AnsNeConcerneQueLesEleves() {
+        assertTrue(AccountRules.checkInvitationUnder15("learner", true));
+        assertFalse(AccountRules.checkInvitationUnder15("learner", false));
+        assertFalse(AccountRules.checkInvitationUnder15("teacher", null));
+        assertFalse(AccountRules.checkInvitationUnder15("staff", false));
+        assertRefused(400, () -> AccountRules.checkInvitationUnder15("teacher", true));
+        assertRefused(400, () -> AccountRules.checkInvitationUnder15("follower", true));
+    }
+
+    @Test
+    void leSuiveurNEstJamaisDuPersonnel() {
+        Account follower = active("follower");
+        Account learner = active("learner");
+        // Fiche de l'élève : refusée au suiveur (403), comme au membre de l'équipe sans lien ou à un autre professeur.
+        assertRefused(403, () -> AccountRules.checkLearnerView(follower, learner));
+        assertRefused(403, () -> AccountRules.checkLearnerView(active("staff"), learner));
+        assertRefused(403, () -> AccountRules.checkLearnerView(active("teacher"), learner));
+        assertRefused(404, () -> AccountRules.checkLearnerView(follower, follower));
+        assertRefused(404, () -> AccountRules.checkLearnerView(active("admin"), follower));
+        assertDoesNotThrow(() -> AccountRules.checkLearnerView(active("admin"), learner));
+        assertDoesNotThrow(() -> AccountRules.checkLearnerView(learner, learner));
+        Account teacher = active("teacher");
+        Account accompanied = account("learner", "active", teacher.id());
+        assertDoesNotThrow(() -> AccountRules.checkLearnerView(teacher, accompanied));
+        assertRefused(404, () -> AccountRules.checkLearnerView(teacher, account("learner", "pending", teacher.id())));
+        // Ni rôle d'équipe, ni permission, ni passage vers ou depuis le rôle de suiveur.
+        assertRefused(409, () -> AccountRules.checkRoleChange(ADMIN, follower, "staff", 1, 0));
+        assertRefused(409, () -> AccountRules.checkRoleChange(ADMIN, follower, "teacher", 1, 0));
+        assertRefused(400, () -> AccountRules.checkRoleChange(ADMIN, active("staff"), "follower", 1, 0));
+        assertRefused(409, () -> AccountRules.checkPermissions(follower, List.of("correction")));
+        assertEquals(Set.of(), AccountRules.checkPermissions(follower, List.of()));
     }
 
     @Test

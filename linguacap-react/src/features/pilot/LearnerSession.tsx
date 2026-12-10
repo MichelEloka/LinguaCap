@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BookOpen, CalendarClock, Check, ClipboardCheck, Flag, MessageSquareText, Paperclip, PencilLine, RotateCcw, Target, Trophy,
+  ArrowLeft, ArrowRight, Award, BookOpen, CalendarClock, Check, ClipboardCheck, Flag, MessageSquareText, Paperclip, PencilLine, RotateCcw, Target, Trophy,
 } from 'lucide-react';
 import { Badge, ProgressBar } from '../../components/ui';
 import { Facts, ListItem, ProgressRing, SkeletonCard } from '../../design/kit';
@@ -18,7 +18,9 @@ import { QuestionAnchorsProvider, QuestionModeButton } from '../exchanges/Questi
 import { ReviewCardsStep } from '../cards/ReviewCardsStep';
 import { ResourceView } from '../sessions/ResourceView';
 import type { TeacherNote, TeacherResourceView } from '../../integration/sessions';
+import { MockSessionItem } from '../practice/MockSessionItem';
 import './learner-session.css';
+import '../../components/certificate-goal.css';
 
 export { MediaPlacement } from './study-media';
 export { ExerciseActivity } from './study-exercise';
@@ -28,7 +30,7 @@ export type SessionStatus = 'planned' | 'in_progress' | 'completed' | 'late';
 type ActivityStatus = 'todo' | 'started' | 'completed';
 
 /** EVO-014 : `added` quand l'activité a été ajoutée par le professeur (absent d'un service antérieur). */
-export interface ActivitySummary { id: string; kind: string; title: string; estimatedMinutes: number; status: ActivityStatus; added?: boolean }
+export interface ActivitySummary { id: string; kind: string; title: string; estimatedMinutes: number; status: ActivityStatus; added?: boolean; mockFamily?: string | null }
 export interface SessionSummary {
   id: string;
   position: number;
@@ -74,8 +76,11 @@ export interface Placement {
 }
 /** Question vue par l'élève : forme typée de la V4, ou ancien choix sans `type` (aperçu de l'éditeur, anciens services). */
 export type Question = QuestionView | { id: string; prompt: string; options: QuestionItem[]; type?: undefined | null };
-/** Activité d'une séance ; `resource` (EVO-014) : ressource du professeur ajoutée au parcours. */
-export type SessionActivityKind = ActivityKind | 'resource';
+/**
+ * Activité d'une séance ; `resource` (EVO-014) : ressource du professeur ajoutée au parcours ; `mock` (EVO-021) : examen
+ * blanc au format du certificat visé (`blanc-certificat-1` et `-2`, dernier niveau).
+ */
+export type SessionActivityKind = ActivityKind | 'resource' | 'mock';
 export interface ActivityDetail {
   id: string;
   kind: SessionActivityKind;
@@ -98,6 +103,8 @@ export interface ActivityDetail {
   added?: boolean;
   teacherNote?: TeacherNote | null;
   resource?: TeacherResourceView | null;
+  /** EVO-021 : famille du format d'un examen blanc (`telc`, `goethe`…) ; null ou absent pour les autres genres. */
+  mockFamily?: string | null;
 }
 interface SessionDetail { session: SessionSummary; enrollmentId: string; levelCode: string; activities: ActivityDetail[]; lexicon?: Lexicon | null }
 
@@ -126,6 +133,7 @@ const activityKinds: Record<SessionActivityKind, { label: string; icon: typeof B
   assessment: { label: 'Évaluation', icon: ClipboardCheck },
   mission: { label: 'Mission', icon: Target },
   resource: { label: 'Ressource du professeur', icon: Paperclip },
+  mock: { label: 'Examen blanc', icon: Award },
 };
 /** Libellé et icône d'un type d'activité (un type inconnu d'un service plus récent s'affiche comme une leçon). */
 const activityKind = (kind: string) => activityKinds[kind as SessionActivityKind] ?? activityKinds.lesson;
@@ -191,7 +199,9 @@ function AssessmentLink({ activity, enrollmentId }: { activity: ActivityDetail; 
   const to = `/espace/evaluation/${enrollmentId}/${activity.id === 'examen-blanc' ? 'final' : 'midterm'}`;
   return activity.status === 'completed'
     ? <Link className="text-link" to={to}>Voir ma tentative et mon résultat <ArrowRight size={16} aria-hidden="true" /></Link>
-    : <Link className="btn btn-primary btn-lg" to={to}>{activity.id === 'examen-blanc' ? 'Passer l’examen blanc' : 'Passer le bilan intermédiaire'}</Link>;
+    : <Link className="btn btn-primary btn-lg" to={to}>{activity.id !== 'examen-blanc' ? 'Passer le bilan intermédiaire'
+      // Décision 11 : « Examen de passage » quand le niveau a une banque publiée (titre du créneau), sinon « de fin de niveau ».
+      : /passage/i.test(activity.title) ? 'Passer l’examen de passage' : 'Passer l’examen de fin de niveau'}</Link>;
 }
 
 /** Ressource du professeur (EVO-014) : affichée telle quelle, puis « C'est fait » (route de progression habituelle). */
@@ -654,6 +664,14 @@ function ActivityView({ activity, index, total, detail, grades, token, busy, onR
       {activity.teacherNote && <TeacherNoteBox note={activity.teacherNote} />}
       {activity.kind === 'resource'
         ? <ResourceActivity activity={activity} token={token} busy={busy} onComplete={onComplete} />
+        : activity.kind === 'mock'
+        ? (
+          // EVO-021 : sujets du niveau au format du certificat visé (composant du lot F9) ; la remise d'un examen blanc valide l'élément.
+          <div className="study-body">
+            <MockSessionItem token={token} levelCode={detail.levelCode} family={activity.mockFamily ?? ''} sessionId={detail.session.id}
+              activityId={activity.id} completed={activity.status === 'completed'} onCompleted={onRenew} />
+          </div>
+        )
         : activity.kind === 'mission'
         ? <MissionActivity activity={activity} token={token} sessionId={detail.session.id} onSubmitted={onMissionSubmitted} onRenew={onRenew} />
         : activity.kind === 'lesson' || activity.kind === 'review' || !(activity.kind in activityKinds)

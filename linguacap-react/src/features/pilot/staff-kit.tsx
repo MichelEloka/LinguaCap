@@ -250,7 +250,8 @@ export function useCorrections(token: string) {
         map.set(learnerId, entry);
       };
       copies.forEach((item) => add(item.learnerId, 'copies'));
-      reviews.forEach((item) => add(item.learnerId, item.kind === 'mission' ? 'missions' : 'oral'));
+      // Copie d'examen blanc (EVO-018) : rangée avec les copies d'examen, comme dans l'onglet Copies.
+      reviews.forEach((item) => add(item.learnerId, item.kind === 'mission' ? 'missions' : item.kind === 'mock' ? 'copies' : 'oral'));
       setByLearner(map);
       setTotal(sum);
     }, () => { if (active) { setByLearner(null); setTotal(null); } });

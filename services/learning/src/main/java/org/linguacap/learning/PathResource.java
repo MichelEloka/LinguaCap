@@ -1,5 +1,7 @@
 package org.linguacap.learning;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.NullNode;
@@ -158,8 +160,10 @@ public class PathResource {
             path = paths.byId(parseId(request.pathId(), "Parcours introuvable."));
             if (path == null || !path.learnerId().equals(learnerId)) throw HttpError.notFound("Parcours introuvable.");
         }
-        String targetLevel = PathRules.checkTargetLevel(request.targetLevel());
         String languageId = path != null ? path.languageId() : viewer.languageId() != null ? viewer.languageId() : "de";
+        CertificateRules.TargetCertificate certificate = certificate(callerId, languageId, request.targetCertificate(),
+                path == null ? null : path.targetCertificate());
+        String targetLevel = CertificateRules.targetLevel(request.targetLevel(), certificate);
         String startLevel = request.startLevel() != null ? PathRules.checkStartLevel(request.startLevel())
                 : path != null ? path.startLevel() : placedLevel(callerId, learnerId, languageId);
         LocalDate today = today();
@@ -168,6 +172,7 @@ public class PathResource {
                 : active ? later(today, path.startDate()) : path != null ? path.startDate() : today;
         LocalDate target = date(request.targetDate());
         PathRules.checkTarget(start, target);
+        LocalDate examDate = CertificateRules.checkExamDate(request.examDate(), certificate, target, today);
 
         Catalogue catalogue = catalogue(callerId);
         Map<String, Track> published = catalogue.published(languageId);
@@ -175,7 +180,7 @@ public class PathResource {
         List<Slot> slots = active ? slotsFor(path, paths.steps(path.id()), targetLevel, catalogue)
                 : freshSlots(startLevel, targetLevel, published, allowed);
         List<PathPlanner.Level> levels = levels(slots, catalogue, active ? paths.additions(path.id()) : List.of(),
-                active ? adjustments.active(path.id()) : List.of());
+                active ? adjustments.active(path.id()) : List.of(), new Goal(certificate, examDate));
         int required = PathPlanner.requiredMinutes(levels);
         PathRules.Difficulty difficulty = PathRules.difficulty(required, start, target);
         int weekly = difficulty.requiredWeeklyMinutes();
@@ -191,7 +196,31 @@ public class PathResource {
                 Math.round(days / 7.0 * 10) / 10.0, required, estimateLevels, weekly,
                 new DailyMinutes((int) Math.ceil(weekly / 5.0), (int) Math.ceil(weekly / 7.0)), difficulty,
                 PathRules.bands(required, start), allowed, start.plusDays(7).toString(),
-                start.plusDays(PathRules.MAX_PATH_DAYS).toString(), PathRules.suggestedAvailability(weekly));
+                start.plusDays(PathRules.MAX_PATH_DAYS).toString(), PathRules.suggestedAvailability(weekly),
+                mockItems(levels), CertificateRules.examDateWarning(target, examDate));
+    }
+
+    /**
+     * Certificat visé d'une demande (EVO-021) : équivalence de la langue choisie dans le catalogue, null sans choix.
+     * {@code current} : certificat déjà retenu, gardé tel quel même s'il a quitté le catalogue depuis.
+     */
+    CertificateRules.TargetCertificate certificate(UUID callerId, String languageId, TargetCertificateRequest choice,
+                                                   CertificateRules.TargetCertificate current) {
+        if (choice == null) return null;
+        return CertificateRules.resolve(new CertificateRules.CertificateChoice(choice.name(), choice.issuer()),
+                language(callerId, languageId), current);
+    }
+
+    /** Examens blancs au format planifiés dans les niveaux ouverts (estimation), dans l'ordre du planning. */
+    static List<MockItem> mockItems(List<PathPlanner.Level> levels) {
+        List<MockItem> items = new ArrayList<>();
+        for (PathPlanner.Level level : levels) {
+            if (!level.open() || level.mocks() == null) continue;
+            for (Planner.Item item : PathPlanner.levelItems(level)) {
+                if (CertificateRules.MOCK.equals(item.kind())) items.add(new MockItem(item.mockFamily(), item.minutes()));
+            }
+        }
+        return items;
     }
 
     // --- Brouillon et objectif ------------------------------------------------------------------------------
@@ -219,21 +248,24 @@ public class PathResource {
         String startLevel = request.startLevel() == null ? placedLevel : PathRules.checkStartLevel(request.startLevel());
         PathRules.checkStartLevel(startLevel);
         PathRules.checkStartNotAbovePlacement(startLevel, placedLevel);
-        String targetLevel = PathRules.checkTargetLevel(request.targetLevel());
+        CertificateRules.TargetCertificate certificate = certificate(callerId, languageId, request.targetCertificate(), null);
+        String targetLevel = CertificateRules.targetLevel(request.targetLevel(), certificate);
         LocalDate start = date(request.startDate());
         LocalDate target = date(request.targetDate());
         PathRules.checkDates(start, target, today());
+        LocalDate examDate = CertificateRules.checkExamDate(request.examDate(), certificate, target, today());
 
         Catalogue catalogue = catalogue(callerId);
         Map<String, Track> published = catalogue.published(languageId);
         List<Slot> slots = freshSlots(startLevel, targetLevel, published, PathRules.allowedTargets(startLevel, published.keySet()));
-        List<PathPlanner.Level> levels = levels(slots, catalogue, List.of());
+        List<PathPlanner.Level> levels = levels(slots, catalogue, List.of(), List.of(), new Goal(certificate, examDate));
         int required = PathPlanner.requiredMinutes(levels);
         PathRules.Difficulty difficulty = PathRules.difficulty(required, start, target);
         PathRules.checkObjective(difficulty.code());
         List<Day> days = PathRules.suggestedAvailability(difficulty.requiredWeeklyMinutes());
         UUID pathId = paths.createDraft(callerId, languageId, startLevel, targetLevel, start, target,
-                difficulty.requiredWeeklyMinutes(), required, difficulty.code(), attemptId, choices(slots), days);
+                difficulty.requiredWeeklyMinutes(), required, difficulty.code(), attemptId, choices(slots), days, certificate,
+                examDate);
         PathRow path = paths.byId(pathId);
         propose(path, callerId, days, start, target, catalogue);
         return Response.status(Response.Status.CREATED).entity(view(paths.byId(pathId), viewer)).build();
@@ -269,18 +301,22 @@ public class PathResource {
                 : text(placement(callerId, callerId, path.placementAttemptId()).path("placedLevel"));
         String startLevel = request.startLevel() == null ? path.startLevel() : PathRules.checkStartLevel(request.startLevel());
         PathRules.checkStartNotAbovePlacement(startLevel, placedLevel);
-        String targetLevel = PathRules.checkTargetLevel(request.targetLevel());
+        CertificateRules.TargetCertificate certificate = certificate(callerId, path.languageId(), request.targetCertificate(),
+                path.targetCertificate());
+        String targetLevel = CertificateRules.targetLevel(request.targetLevel(), certificate);
         LocalDate start = date(request.startDate());
         LocalDate target = date(request.targetDate());
         PathRules.checkDates(start, target, today());
+        LocalDate examDate = CertificateRules.checkExamDate(request.examDate(), certificate, target, today());
         Catalogue catalogue = catalogue(callerId);
         Map<String, Track> published = catalogue.published(path.languageId());
         List<Slot> slots = freshSlots(startLevel, targetLevel, published, PathRules.allowedTargets(startLevel, published.keySet()));
-        int required = PathPlanner.requiredMinutes(levels(slots, catalogue, List.of()));
+        int required = PathPlanner.requiredMinutes(levels(slots, catalogue, List.of(), List.of(),
+                new Goal(certificate, examDate)));
         PathRules.Difficulty difficulty = PathRules.difficulty(required, start, target);
         PathRules.checkObjective(difficulty.code());
         paths.updateObjective(pathId, startLevel, targetLevel, start, target, difficulty.requiredWeeklyMinutes(), required,
-                difficulty.code(), choices(slots));
+                difficulty.code(), choices(slots), certificate, examDate);
         List<Day> days = paths.availability(pathId);
         if (path.availabilityConfirmedAt() == null) {
             // Jours encore jamais confirmés : ils suivent la nouvelle charge.
@@ -736,7 +772,7 @@ public class PathResource {
                                       List<AdjustmentRow> active) {
         List<Slot> all = slots(steps);
         int index = steps.indexOf(step);
-        return levels(List.of(all.get(index)), catalogue, additions, active).get(0);
+        return levels(List.of(all.get(index)), catalogue, additions, active, Goal.of(paths.byId(step.pathId()))).get(0);
     }
 
     static List<AdjustmentRules.DayRow> dayRows(List<AdjustmentRow> rows) {
@@ -807,7 +843,8 @@ public class PathResource {
             LocalDate newTarget = target == null ? path.targetDate() : target;
             PathRules.checkTarget(path.startDate(), newTarget);
             if (target != null) {
-                int required = PathPlanner.requiredMinutes(levels(slots(paths.steps(path.id())), catalogue, List.of()));
+                int required = PathPlanner.requiredMinutes(levels(slots(paths.steps(path.id())), catalogue, List.of(),
+                        List.of(), Goal.of(path)));
                 PathRules.checkObjective(PathRules.difficulty(required, path.startDate(), newTarget).code());
             }
             paths.confirmDraftAvailability(path.id(), days, target);
@@ -975,7 +1012,12 @@ public class PathResource {
         List<StepRow> steps = paths.steps(path.id());
         // Modifications du professeur (EVO-014) : retraits et ordres par niveau, exceptions de jour à partir de « from ».
         List<AdjustmentRow> adjusted = "active".equals(path.status()) ? adjustments.active(path.id()) : List.of();
-        List<PathPlanner.Level> levels = levels(slots(steps), catalogue, paths.additions(path.id()), adjusted);
+        // Date de session passée (EVO-021) : effacée à cette proposition, l'objectif « certificat » reste.
+        if (path.certificateExamDate() != null && CertificateRules.liveExamDate(path.certificateExamDate(), today()) == null) {
+            paths.clearPastExamDate(path.id(), today());
+        }
+        List<PathPlanner.Level> levels = levels(slots(steps), catalogue, paths.additions(path.id()), adjusted,
+                Goal.of(path));
         PathPlanner.Result result = PathPlanner.plan(from, target, days, levels, !"draft".equals(path.status()),
                 AdjustmentRules.exceptions(dayRows(adjusted), days, from));
         Planner.Plan plan = result.plan();
@@ -1103,6 +1145,18 @@ public class PathResource {
      */
     List<PathPlanner.Level> levels(List<Slot> slots, Catalogue catalogue, List<AdditionRow> additions,
                                    List<AdjustmentRow> adjusted) {
+        return levels(slots, catalogue, additions, adjusted, Goal.NONE);
+    }
+
+    /**
+     * Même contenu avec l'objectif « certificat » (EVO-021, §6.5) : le niveau du certificat visé (le dernier) porte deux
+     * examens blancs au format si un sujet de sa famille, ou qui la prépare, est publié à ce niveau ; avec une session
+     * à venir, le second tombe au plus tard une semaine avant. Le créneau final s'appelle « Examen de passage » quand
+     * le niveau a une banque d'examens de passage publiée (décision 11), sinon « Examen de fin de niveau ».
+     */
+    List<PathPlanner.Level> levels(List<Slot> slots, Catalogue catalogue, List<AdditionRow> additions,
+                                   List<AdjustmentRow> adjusted, Goal goal) {
+        Goal objective = goal == null ? Goal.NONE : goal;
         List<PathPlanner.Level> levels = new ArrayList<>();
         int position = 0;
         for (Slot slot : slots) {
@@ -1127,10 +1181,20 @@ public class PathResource {
             }
             String language = track.hasNonNull("languageId") ? track.path("languageId").asText() : "de";
             int finalMinutes = catalogue.examMinutes(language, slot.levelCode(), planning.path("finalMinutes").asInt(60));
+            String finalTitle = catalogue.passageBank(language, slot.levelCode()) ? Planner.PASSAGE_TITLE : null;
+            PathPlanner.Mocks mocks = null;
+            CertificateRules.TargetCertificate certificate = objective.certificate();
+            if (certificate != null && certificate.format() != null && slot.levelCode().equals(certificate.levelCode())) {
+                CertificateRules.MockOffer offer = catalogue.mockOffer(language, slot.levelCode(), certificate.format());
+                if (offer != null) {
+                    mocks = new PathPlanner.Mocks(certificate.format(), offer.minutes(),
+                            CertificateRules.secondMockDeadline(objective.examDate(), today()));
+                }
+            }
             levels.add(new PathPlanner.Level(position, slot.levelCode(), slot.status(), modules(track),
                     open ? Set.copyOf(slot.acquired()) : Set.of(), completed, planning.path("reviewMinutes").asInt(10),
                     planning.path("midtermMinutes").asInt(30), finalMinutes, List.copyOf(added), Set.copyOf(skipped),
-                    List.copyOf(orders)));
+                    List.copyOf(orders), mocks, finalTitle));
         }
         return levels;
     }
@@ -1254,7 +1318,23 @@ public class PathResource {
                 paths.availability(path.id()), brief, sessions,
                 new ContractBlock(current == null ? null : ContractResource.view(current, viewer.party(), pathActive),
                         pending == null ? null : ContractResource.view(pending, viewer.party(), pathActive), current != null),
-                permissions);
+                permissions, path.targetCertificate() == null ? null
+                        : certificateView(path.targetCertificate(), language(viewer.callerId(), path.languageId())),
+                text(path.certificateExamDate()));
+    }
+
+    /**
+     * Certificat visé tel que servi (EVO-021) ; {@code language} : langue du catalogue pour signaler une équivalence
+     * qui n'est plus proposée (retired), null si le catalogue ne répond pas (retired absent).
+     */
+    static CertificateView certificateView(CertificateRules.TargetCertificate certificate, JsonNode language) {
+        if (certificate == null) return null;
+        return new CertificateView(certificate.name(), certificate.issuer(), certificate.format(), certificate.levelCode(),
+                language == null ? null : CertificateRules.retired(certificate, language));
+    }
+
+    private static String text(LocalDate date) {
+        return date == null ? null : date.toString();
     }
 
     /** Séance projetée d'un niveau à venir touchée par une modification active : exception de son jour, note, ordre. */
@@ -1398,9 +1478,39 @@ public class PathResource {
         final Map<UUID, JsonNode> tracks = new HashMap<>();
         private final Map<String, Map<String, Track>> published = new HashMap<>();
         private final Map<String, Integer> examMinutes = new HashMap<>();
+        private final Map<String, JsonNode> mockListings = new HashMap<>();
 
         private Catalogue(UUID callerId) {
             this.callerId = callerId;
+        }
+
+        /** Le niveau a une banque d'examens de passage publiée (règle « passage », EVO-017). */
+        boolean passageBank(String languageId, String levelCode) {
+            return examMinutes(languageId, levelCode, 0) > 0;
+        }
+
+        /**
+         * Examens blancs au format publiés qui valent pour une famille à ce niveau (GET /v1/internal/mock-exams, EVO-018),
+         * null si aucun ou si le catalogue ne répond pas (aucun élément planifié).
+         */
+        CertificateRules.MockOffer mockOffer(String languageId, String levelCode, String family) {
+            if (levelCode == null || !levelCode.matches("[ABC][12]") || languageId == null || !languageId.matches("[a-z]{2}")) {
+                return null;
+            }
+            JsonNode listing = mockListings.computeIfAbsent(languageId + "/" + levelCode,
+                    key -> mockListing(languageId, levelCode));
+            return CertificateRules.offer(listing, family);
+        }
+
+        private JsonNode mockListing(String languageId, String levelCode) {
+            try {
+                var result = services.exchange(catalogueUrl, "/v1/internal/mock-exams?languageId=" + languageId + "&level="
+                        + levelCode, "GET", callerId, null, "", "", false, "");
+                return result.status() == 200 ? result.body() : NullNode.getInstance();
+            } catch (WebApplicationException unavailable) {
+                LOG.warn("Mock exam catalogue unavailable: no format mock exam planned");
+                return NullNode.getInstance();
+            }
         }
 
         /**
@@ -1551,7 +1661,30 @@ public class PathResource {
     // --- Formes JSON (linguacap-react/src/integration/v2.ts) ---------------------------------------------------
 
     public record EstimateRequest(String learnerId, String pathId, String startLevel, String targetLevel, String startDate,
-                                  String targetDate) {}
+                                  String targetDate, TargetCertificateRequest targetCertificate, String examDate) {}
+
+    /** Certificat choisi par l'interface : intitulé et organisme d'une équivalence du catalogue (EVO-021). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record TargetCertificateRequest(String name, String issuer) {}
+
+    /**
+     * Certificat visé : copie de l'équivalence du catalogue ; retired : l'équivalence n'est plus proposée (absent si le
+     * catalogue n'a pas pu être lu).
+     */
+    public record CertificateView(String name, String issuer, String format, String levelCode,
+                                  @JsonInclude(JsonInclude.Include.NON_NULL) Boolean retired) {}
+
+    /** Examen blanc au format planifié dans le dernier niveau : famille et durée. */
+    public record MockItem(String family, int minutes) {}
+
+    /** Objectif « certificat » qui pèse sur le planning (EVO-021) : certificat visé et date de sa session. */
+    record Goal(CertificateRules.TargetCertificate certificate, LocalDate examDate) {
+        static final Goal NONE = new Goal(null, null);
+
+        static Goal of(PathRow path) {
+            return path == null ? NONE : new Goal(path.targetCertificate(), path.certificateExamDate());
+        }
+    }
 
     public record EstimateLevel(String levelCode, String trackVersionId, int plannedMinutes) {}
 
@@ -1561,7 +1694,8 @@ public class PathResource {
                            double weeks, int requiredMinutes, List<EstimateLevel> levels, int requiredWeeklyMinutes,
                            DailyMinutes requiredDailyMinutes, PathRules.Difficulty difficulty,
                            List<PathRules.BandView> bands, List<String> allowedTargets, String minTargetDate,
-                           String maxTargetDate, List<Day> suggestedAvailability) {}
+                           String maxTargetDate, List<Day> suggestedAvailability, List<MockItem> mockItems,
+                           String examDateWarning) {}
 
     public record OnboardingStep(String id, String status) {}
 
@@ -1576,9 +1710,10 @@ public class PathResource {
                                   boolean completed, String blockedReason) {}
 
     public record PathCreateRequest(String placementAttemptId, String targetLevel, String startDate, String targetDate,
-                                    String startLevel) {}
+                                    String startLevel, TargetCertificateRequest targetCertificate, String examDate) {}
 
-    public record ObjectiveRequest(String targetLevel, String startDate, String targetDate, String startLevel) {}
+    public record ObjectiveRequest(String targetLevel, String startDate, String targetDate, String startLevel,
+                                   TargetCertificateRequest targetCertificate, String examDate) {}
 
     public record AvailabilityRequest(List<Day> days, String targetDate) {}
 
@@ -1637,7 +1772,7 @@ public class PathResource {
                            PathRules.Difficulty difficulty, UUID placementAttemptId, boolean paused, String pausedAt,
                            String resumeDate, int validatedRevision, List<PathStepView> steps, List<Day> availability,
                            ProposalBrief proposal, List<PathPlanner.PathSession> sessions, ContractBlock contract,
-                           PathRules.Permissions permissions) {}
+                           PathRules.Permissions permissions, CertificateView targetCertificate, String examDate) {}
 
     /** resourceId : ressource du professeur (sans version source) ; beforeActivityId : placement « before ». */
     public record AdditionView(UUID id, UUID pathId, String stepLevel, UUID sourceTrackVersionId, String sourceLevelCode,

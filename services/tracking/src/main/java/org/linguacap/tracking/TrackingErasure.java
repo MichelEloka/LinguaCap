@@ -35,13 +35,17 @@ import org.linguacap.common.HttpError;
  *   ({@code message_reads}, aussi ceux que la personne a posés), ses questions et leurs messages
  *   ({@code course_questions}, {@code course_question_messages}), les avis reçus ou qui la concernent
  *   ({@code notifications}, titres et corps portent des noms), ses réglages ({@code notification_settings}), son nom
- *   retenu ({@code people}) et son équipe ({@code learner_contacts}) ;</li>
+ *   retenu ({@code people}) et son équipe ({@code learner_contacts}) ; ses fils avec ses suiveurs (canal follower,
+ *   EVO-022, par la même règle {@code learner_id}), leurs accusés de lecture ({@code follower_message_reads}, élève ou
+ *   suiveur) et les synthèses hebdomadaires envoyées ({@code follower_digests}, élève ou suiveur) ;</li>
  *   <li><b>A</b> (anonymisé) : ses signalements ({@code reports.reporter_id} à null, contexte technique vidé, texte
  *   gardé : il décrit un contenu), ceux qu'elle avait pris en charge ({@code assignee_id}), ses réponses et notes
  *   ({@code report_events.author_id}) ; l'extrait d'un signalement qui citait un message effacé est vidé ; un professeur
- *   ou un correcteur effacé disparaît de l'équipe des élèves ({@code learner_contacts}) ;</li>
+ *   ou un correcteur effacé disparaît de l'équipe des élèves ({@code learner_contacts}), un suiveur effacé de leurs
+ *   suiveurs ({@code learner_contacts.follower_ids}) ;</li>
  *   <li><b>G</b> (gardé) : messages et réponses d'un membre du personnel dans les fils et les questions des autres élèves
- *   (affichés « Ancien membre de l'équipe »), masquage ({@code hidden_by}), indicateurs et journal
+ *   (affichés « Ancien membre de l'équipe »), messages d'un suiveur effacé dans le fil de l'élève (affichés « Ancien
+ *   suiveur », sans écriture possible), masquage ({@code hidden_by}), indicateurs et journal
  *   ({@code event_log}, {@code goals}, {@code sessions}, {@code activity}, {@code alerts}), identifiants seulement.</li>
  * </ul>
  */
@@ -64,7 +68,7 @@ public class TrackingErasure {
         actor.id();
         UUID userId = userId(request == null ? null : request.userId());
         if (request.role() != null && !ExchangeDirectory.ROLES.contains(request.role())) {
-            throw HttpError.badRequest("Rôle inconnu : learner, teacher, staff ou admin.");
+            throw HttpError.badRequest("Rôle inconnu : learner, teacher, staff, admin ou follower.");
         }
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
@@ -120,6 +124,11 @@ public class TrackingErasure {
                 """, userId, userId));
         counts.put("tracking.message_reads", update(connection,
                 "delete from tracking.message_reads where learner_id = ? or reader_id = ?", userId, userId));
+        counts.put("tracking.follower_message_reads", update(connection, """
+                delete from tracking.follower_message_reads where learner_id = ? or follower_id = ? or reader_id = ?
+                """, userId, userId, userId));
+        counts.put("tracking.follower_digests", update(connection,
+                "delete from tracking.follower_digests where learner_id = ? or follower_id = ?", userId, userId));
         counts.put("tracking.encouragements", update(connection,
                 "delete from tracking.encouragements where learner_id = ?", userId));
         counts.put("tracking.course_question_messages", update(connection, """
@@ -140,6 +149,10 @@ public class TrackingErasure {
                     reviewer_id = case when reviewer_id = ? then null else reviewer_id end, updated_at = now()
                 where teacher_id = ? or reviewer_id = ?
                 """, userId, userId, userId, userId);
+        contacts += update(connection, """
+                update tracking.learner_contacts set follower_ids = array_remove(follower_ids, ?), updated_at = now()
+                where ? = any(follower_ids)
+                """, userId, userId);
         counts.put("tracking.learner_contacts", contacts);
         int reports = update(connection, """
                 update tracking.reports set reporter_id = null, technical = '{}', reporter_seen_at = null, updated_at = now()

@@ -10,6 +10,7 @@ import {
   type CourseCreationMode, type GradingDelayHours, type LevelCode, type TeacherProfile, type TeacherProfileRequest,
 } from '../../integration/v2';
 import { ChoiceGrid } from '../journey';
+import { DirectoryPreview } from '../directory/DirectoryPreview';
 import { profileErrorText } from './profile-model';
 
 /** Préférences d'enseignement modifiables à tout moment (mêmes champs que le questionnaire d'accueil du professeur). */
@@ -32,7 +33,8 @@ const learnerPresets = [5, 10, 20, 30];
 /**
  * Carte « Enseignement » du professeur : langues et niveaux enseignés, disponibilité pour de nouveaux élèves, construction
  * des cours, nombre d'élèves envisagé et délai de correction. PUT /me/teacher-profile sans `bio` : la présentation, unique,
- * s'enregistre avec l'identité.
+ * s'enregistre avec l'identité. Suivie de « Ma fiche dans l'annuaire » (EVO-023) : la fiche proposée aux élèves sans
+ * professeur, relue après chaque enregistrement du profil.
  */
 export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
   token: string; profile: ProfileV2; draft: TeachingDraft; onDraft: (draft: TeachingDraft) => void; onSaved: (profile: ProfileV2) => void;
@@ -79,7 +81,11 @@ export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
     }
   }
 
+  // Fiche d'annuaire relue quand le profil enregistré change (préférences, présentation, nom, photo).
+  const revision = JSON.stringify([profile.teacherProfile, profile.bio, profile.displayName, profile.photoUrl]);
+
   return (
+    <>
     <Card title="Enseignement" icon={<GraduationCap size={18} />} className="pf-teaching"
       description="Vos réponses au questionnaire d’accueil, modifiables à tout moment.">
       <form className="pf-form" onSubmit={submit} noValidate>
@@ -98,7 +104,7 @@ export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
           value={draft.acceptingNewStudents === null ? null : draft.acceptingNewStudents ? 'yes' : 'no'}
           onChange={(value) => set({ acceptingNewStudents: value === 'yes' })}
           options={[
-            { value: 'yes', title: 'J’accueille de nouveaux élèves', description: 'Votre carte peut être proposée aux élèves.', icon: <UserPlus /> },
+            { value: 'yes', title: 'J’accueille de nouveaux élèves', description: 'Votre fiche peut figurer dans l’annuaire des professeurs.', icon: <UserPlus /> },
             { value: 'no', title: 'J’ai déjà mes élèves', description: 'Vous invitez les élèves que vous suivez.', icon: <Users /> },
           ]} />
 
@@ -142,5 +148,7 @@ export function TeachingCard({ token, profile, draft, onDraft, onSaved }: {
         </div>
       </form>
     </Card>
+    <DirectoryPreview token={token} revision={revision} />
+    </>
   );
 }

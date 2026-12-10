@@ -3,9 +3,14 @@
  * résultats des modèles de certification, dernières séries faites, propositions envoyées et leur suite ; action
  * « Proposer une série » (type, série, mot facultatif). Lectures : GET /learning/practice et
  * /learning/practice-recommendations avec `learnerId`.
+ * EVO-018 et EVO-020 : tentatives d'examens blancs du niveau consulté (résultat selon la règle du format), action
+ * « Proposer un examen blanc » (sujet publié du niveau, nom exact de son format, mot facultatif ; même POST
+ * /learning/practice-recommendations, `activityId` = clé du sujet « b1-m3 » ou « b1-c1 ») et réglage « Productions
+ * d’entraînement en auto-évaluation » (GET et PUT /assessments/grading-settings/{learnerId}, décision Q8).
  */
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
-import { Award, CheckCircle2, Dumbbell, Flag, History, Send, Sparkles, Target, Trophy } from 'lucide-react';
+import { Award, CheckCircle2, ClipboardCheck, Dumbbell, Flag, History, PenLine, Send, Sparkles, Target, Timer, Trophy } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Badge, StatCard } from '../../components/ui';
 import { Card, Drawer, ListItem, Segmented, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
@@ -13,8 +18,12 @@ import {
   practiceLimits, resultPercent, sectionLabels, type PracticeOverview, type PracticeRecommendation, type PracticeSkill,
 } from '../../integration/practice';
 import type { LevelCode } from '../../integration/v2';
+import {
+  formatChip, isMockKey, ruleShort, statusLabels, type GradingSettings, type MockAttemptSummary, type MockExamList, type MockResult, type MockSubject,
+} from '../../integration/blancs';
 import { EmptyScene } from '../pilot/learner-common';
-import { bucketOf, errorText, orderedSkills, PracticeError, plural, SeriesState, SkillTile, usePractice } from './practice-common';
+import { blockShort, inOrder, MockMention, mockSectionNames, SectionPills, skillsDiffer, useMockList } from './mock-common';
+import { bucketOf, errorText, minutesText, orderedSkills, PracticeError, plural, SeriesState, SkillTile, usePractice } from './practice-common';
 import '../pilot/learner-dashboard.css';
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
@@ -86,12 +95,239 @@ function ProposeDrawer({ overview, learnerId, learnerName, proposals, token, onC
   );
 }
 
+/** Une tentative du sujet a été remise (ou corrigée) après la proposition : l'examen blanc proposé est passé. */
+const passedSince = (subject: MockSubject | undefined, since: string) => Boolean(subject?.attempts.some((attempt) =>
+  (attempt.status === 'submitted' || attempt.status === 'graded') && attempt.submittedAt && Date.parse(attempt.submittedAt) > Date.parse(since)));
+
+/** Sujet proposé hors du niveau consulté : « Examen blanc B1 · sujet 3 », « Examen blanc B1 · modèle 1 ». */
+function mockKeyLabel(key: string) {
+  const [level = '', code = ''] = key.split('-');
+  return `Examen blanc ${level.toUpperCase()} · ${code.startsWith('c') ? 'modèle' : 'sujet'} ${code.slice(1)}`;
+}
+
+/** « 2 séries proposées · 1 examen blanc proposé » : séries et sujets d'examen blanc comptés à part. */
+function proposalsText(proposals: { activityId: string }[]) {
+  const mocks = proposals.filter((item) => isMockKey(item.activityId)).length;
+  const series = proposals.length - mocks;
+  const parts = [series ? plural(series, 'série proposée', 'séries proposées') : '', mocks ? plural(mocks, 'examen blanc proposé', 'examens blancs proposés') : ''];
+  return parts.filter(Boolean).join(' · ') || 'Aucune proposition pour l’instant';
+}
+
+/**
+ * « Proposer un examen blanc » : un sujet publié du niveau consulté, rangé sous le nom exact de son format (décision Q6 :
+ * texte seul, sans logo, mention « Sujet original LinguaCap » et non-affiliation), mot facultatif ; même route que les
+ * séries, `activityId` = clé du sujet. Un sujet déjà proposé (proposition ouverte) n'est pas proposé deux fois.
+ */
+function ProposeMockDrawer({ list, level, learnerId, learnerName, proposals, token, onClose, onDone }: {
+  list: MockExamList; level: LevelCode; learnerId: string; learnerName: string; proposals: PracticeRecommendation[]; token: string;
+  onClose: () => void; onDone: () => void;
+}) {
+  const toast = useToast();
+  const formId = useId();
+  const subjects = list.formats.flatMap((group) => group.subjects);
+  // Rangement par format exact (« Format de type telc Deutsch B1 »), modèles LinguaCap en dernier comme dans la liste.
+  const groups = [...subjects.reduce((map, subject) => map.set(subject.format.label, [...(map.get(subject.format.label) ?? []), subject]),
+    new Map<string, MockSubject[]>())];
+  const pending = new Set(proposals.filter((item) => !item.dismissedAt).map((item) => item.activityId));
+  const passed = (subject: MockSubject) => subject.attempts.find((attempt) => attempt.status === 'graded' || attempt.status === 'submitted');
+  const initial = subjects.find((subject) => !pending.has(subject.key) && !passed(subject)) ?? subjects.find((subject) => !pending.has(subject.key));
+  const [key, setKey] = useState(initial?.key ?? '');
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const subject = subjects.find((item) => item.key === key);
+  const speaking = subject?.sections.find((section) => section.section === 'sprechen');
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!subject) { setError('Choisissez un sujet à proposer.'); return; }
+    setBusy(true);
+    setError('');
+    try {
+      await requestApi<PracticeRecommendation>('/learning/practice-recommendations', token, {
+        method: 'POST', body: { learnerId, levelCode: level, activityId: subject.key, note: note.trim() },
+      });
+      toast(`Examen blanc proposé à ${learnerName}.`);
+      onDone();
+    } catch (failure) {
+      setError(errorText(failure));
+      setBusy(false);
+    }
+  }
+
+  const stateOf = (item: MockSubject) => {
+    if (pending.has(item.key)) return ' · déjà proposé';
+    if (list.open?.subjectKey === item.key) return ' · en cours';
+    const last = passed(item);
+    return last?.submittedAt ? ` · passé le ${dateFormat.format(new Date(last.submittedAt))}${last.result ? ` (${last.result.percent} %)` : ''}` : '';
+  };
+
+  return (
+    <Drawer title="Proposer un examen blanc" description={`À ${learnerName}, niveau ${level} : le sujet apparaîtra dans ses recommandations, avec un lien vers sa présentation.`}
+      onClose={onClose}
+      footer={<div className="xs-drawer-actions">
+        <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
+        <button type="submit" form={formId} className="btn btn-primary" disabled={busy || !subject}><Send size={16} aria-hidden="true" /> {busy ? 'Envoi…' : 'Proposer'}</button>
+      </div>}>
+      <form id={formId} className="xs-propose" onSubmit={submit}>
+        <label>Sujet
+          <select value={key} onChange={(event) => setKey(event.target.value)} required>
+            <option value="" disabled>Choisir un sujet</option>
+            {groups.map(([label, items]) => (
+              <optgroup key={label} label={label}>
+                {items.map((item) => (
+                  <option key={item.key} value={item.key} disabled={pending.has(item.key)}>{item.title} · {minutesText(item.totalMinutes)}{stateOf(item)}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        {subject && (
+          <div key={subject.key} className="mk-propose-subject lc-enter" aria-live="polite">
+            <span className="mk-propose-head"><span className="mk-chip">{formatChip(subject.format, level)}</span><strong>{subject.format.label}</strong></span>
+            <small><Timer size={13} aria-hidden="true" /> {minutesText(subject.totalMinutes)} · {ruleShort(subject.format, subject.sections)}
+              {speaking?.preparationMinutes ? ` · préparation orale ${speaking.preparationMinutes} min` : ''}</small>
+            <SectionPills sections={subject.sections} order={subject.format.order} />
+            <MockMention format={subject.format} />
+          </div>
+        )}
+        <label>Un mot pour l’élève (facultatif)
+          <textarea rows={3} maxLength={practiceLimits.noteChars} value={note} onChange={(event) => setNote(event.target.value)}
+            placeholder="Par exemple : en conditions réelles, une semaine avant votre session." />
+          <small className="xs-propose-note">{note.length}/{practiceLimits.noteChars}</small>
+        </label>
+        {error && <p className="inline-message warning" role="alert">{error}</p>}
+      </form>
+    </Drawer>
+  );
+}
+
+/** Chiffres d'une tentative selon la règle du format : blocs (telc), épreuves (Goethe, ÖSD) ou total. */
+function attemptScores(result: MockResult, subject: MockSubject) {
+  const state = (passed: boolean | null, pending?: boolean) => (pending ? 'is-pending' : passed === false ? 'is-low' : passed ? 'is-pass' : '');
+  if (result.rule === 'blocks' && result.blocks?.length) {
+    return result.blocks.map((block) => ({ key: block.id, label: `${blockShort(block.label)} ${block.pending ? 'en attente' : `${block.percent} %`}`, tone: state(block.passed, block.pending) }));
+  }
+  if (result.rule === 'global') {
+    const pending = result.sections.some((section) => section.pending);
+    return [{ key: 'total', label: `Total ${pending ? 'en attente' : `${result.percent} %`}`, tone: state(result.passed, pending) }];
+  }
+  return inOrder(result.sections, subject.format.order).map((section) => ({
+    key: section.section, label: `${mockSectionNames[section.section].de} ${section.pending ? 'en attente' : `${section.percent} %`}`, tone: state(section.passed, section.pending),
+  }));
+}
+
+/**
+ * Carte « Examens blancs » : tentatives du niveau consulté, « Proposer un examen blanc » et réglage d'auto-évaluation des
+ * productions d'entraînement. La liste du niveau (GET /assessments/mock-exams avec `learnerId`) est lue par l'onglet.
+ */
+function StaffMockCard({ token, learnerId, learnerName, level, list, error, onPropose }: {
+  token: string; learnerId: string; learnerName: string; level: LevelCode; list: MockExamList | null; error: string; onPropose: () => void;
+}) {
+  const toast = useToast();
+  const [setting, setSetting] = useState<GradingSettings | null>(null);
+  const [saving, setSaving] = useState(false);
+  const switchId = useId();
+
+  useEffect(() => {
+    let active = true;
+    requestApi<GradingSettings>(`/assessments/grading-settings/${encodeURIComponent(learnerId)}`, token)
+      .then((value) => { if (active) setSetting(value); }, () => undefined);
+    return () => { active = false; };
+  }, [token, learnerId]);
+
+  async function toggle(next: boolean) {
+    const previous = setting;
+    // Bascule immédiate, rétablie si l'enregistrement échoue (droits : référent, correcteur désigné ou administration).
+    setSetting((current) => (current ? { ...current, selfAssessPractice: next } : current));
+    setSaving(true);
+    try {
+      const saved = await requestApi<GradingSettings>(`/assessments/grading-settings/${encodeURIComponent(learnerId)}`, token, { method: 'PUT', body: { selfAssessPractice: next } });
+      setSetting(saved);
+      toast(next ? `${learnerName} évaluera ses productions d’entraînement.` : `Les productions d’entraînement de ${learnerName} reviennent dans la file des corrections.`);
+    } catch (failure) {
+      setSetting(previous);
+      toast(errorText(failure), 'warning');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const attempts = (list?.formats ?? []).flatMap((group) => group.subjects.flatMap((subject) => subject.attempts.map((attempt) => ({ attempt, subject }))))
+    .filter(({ attempt }) => attempt.status !== 'abandoned' || attempt.result)
+    .sort((a, b) => b.attempt.startedAt.localeCompare(a.attempt.startedAt)).slice(0, 5);
+  const stateTone = (attempt: MockAttemptSummary) => (attempt.status === 'graded' ? 'green' : attempt.status === 'submitted' ? 'violet' : attempt.status === 'in_progress' ? 'blue' : 'neutral') as 'green' | 'violet' | 'blue' | 'neutral';
+  const subjectCount = (list?.formats ?? []).reduce((sum, group) => sum + group.subjects.length, 0);
+
+  return (
+    <Card title="Examens blancs" description={`Niveau ${level} · résultat selon la règle de chaque format`} icon={<ClipboardCheck size={18} />}>
+      <div className="mk-staff">
+        {!list && !error && <p className="mk-session-note">Chargement des examens blancs…</p>}
+        {error && <p className="inline-message warning" role="alert">{error}</p>}
+        {list && attempts.length === 0 && (
+          <p className="mk-session-note">{learnerName} n’a pas encore passé d’examen blanc au niveau {level}.</p>
+        )}
+        {attempts.length > 0 && (
+          <ul className="mk-staff-list">
+            {attempts.map(({ attempt, subject }) => (
+              <li key={attempt.id} className="mk-staff-item">
+                <div className="mk-staff-head">
+                  <span className="mk-chip">{formatChip(subject.format, attempt.levelCode)}</span>
+                  <strong>{subject.title}</strong>
+                  <Badge tone={stateTone(attempt)}>{statusLabels[attempt.status]}</Badge>
+                  {attempt.selfAssessed && <Badge tone="amber">Estimation personnelle</Badge>}
+                  <small>le {dateFormat.format(new Date(attempt.submittedAt ?? attempt.startedAt))}</small>
+                </div>
+                {attempt.result && (
+                  <ul className="mk-staff-scores" aria-label="Résultat selon la règle du format">
+                    {attemptScores(attempt.result, subject).map((item) => <li key={item.key} className={item.tone || undefined}>{item.label}</li>)}
+                  </ul>
+                )}
+                {attempt.result && skillsDiffer(attempt.result) && (
+                  <p className="mk-staff-skills"><span>Par compétence :</span> {attempt.result.skills.map((skill) => `${skill.label} ${skill.points}/${skill.max}`).join(' · ')}</p>
+                )}
+                {attempt.status === 'submitted' && !attempt.selfAssessed && (
+                  <Link className="btn btn-soft btn-sm mk-staff-open" to={`/espace/corrections/${encodeURIComponent(attempt.id)}?blanc=1`}>
+                    <PenLine size={15} aria-hidden="true" /> Ouvrir la copie</Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {list && subjectCount > 0 && (
+          <div className="mk-staff-propose">
+            <span>
+              <strong>Un sujet complet pour {learnerName}</strong>
+              <small>{plural(subjectCount, 'sujet publié', 'sujets publiés')} au niveau {level}. Le sujet proposé apparaît dans ses recommandations, avec un lien vers sa présentation.</small>
+            </span>
+            <button type="button" className="btn btn-soft btn-sm" onClick={onPropose}><Send size={15} aria-hidden="true" /> Proposer un examen blanc</button>
+          </div>
+        )}
+        <label className="mk-switch" htmlFor={switchId}>
+          <span>
+            <strong>Productions d’entraînement en auto-évaluation</strong>
+            <small>{setting?.selfAssessPractice
+              ? `${learnerName} note ses productions des examens blancs et de l’espace exercices avec la grille, en estimation personnelle. Elles n’entrent plus dans la file des corrections.`
+              : `Les productions des examens blancs et de l’espace exercices vont à la file des corrections du professeur référent ou du correcteur désigné.`}</small>
+          </span>
+          <input id={switchId} type="checkbox" role="switch" checked={setting?.selfAssessPractice ?? false} disabled={!setting || saving}
+            onChange={(event) => void toggle(event.target.checked)} />
+          <span className="mk-switch-track" aria-hidden="true" />
+        </label>
+      </div>
+    </Card>
+  );
+}
+
 export function StaffPracticeTab({ token, learnerId, learnerName }: { token: string; learnerId: string; learnerName: string }) {
   const [level, setLevel] = useState<LevelCode | null>(null);
   const { overview, error, reload } = usePractice(token, level, learnerId);
   const [proposals, setProposals] = useState<PracticeRecommendation[]>([]);
   const [proposalsVersion, setProposalsVersion] = useState(0);
   const [proposing, setProposing] = useState(false);
+  const [proposingMock, setProposingMock] = useState(false);
+  // Examens blancs du niveau consulté : carte « Examens blancs », proposition d'un sujet et titres des sujets proposés.
+  const mocks = useMockList(token, overview?.level ?? null, learnerId);
 
   useEffect(() => {
     let active = true;
@@ -117,6 +353,7 @@ export function StaffPracticeTab({ token, learnerId, learnerName }: { token: str
   const productions = series.filter((item) => item.mission && item.mission.status !== 'draft').length;
   const titleOf = (activityId: string) => series.find((item) => item.activityId === activityId)?.title
     ?? overview.certification?.models.flatMap((model) => model.sections.flatMap((section) => section.parts)).find((part) => part.activityId === activityId)?.title;
+  const mockSubjects = (mocks.list?.formats ?? []).flatMap((group) => group.subjects);
 
   return (
     <div className="xs-staff lc-enter">
@@ -177,19 +414,28 @@ export function StaffPracticeTab({ token, learnerId, learnerName }: { token: str
               </div>
             </Card>
           )}
-          <Card flush title="Propositions" description={proposals.length ? plural(proposals.length, 'série proposée', 'séries proposées') : 'Aucune série proposée pour l’instant'} icon={<Sparkles size={18} />}>
+          <StaffMockCard token={token} learnerId={learnerId} learnerName={learnerName} level={overview.level} list={mocks.list} error={mocks.error}
+            onPropose={() => setProposingMock(true)} />
+          <Card flush title="Propositions" description={proposalsText(proposals)} icon={<Sparkles size={18} />}>
             {proposals.length === 0 ? (
               <EmptyScene art="messages" compact title="Proposez une série" description="Elle apparaîtra en tête des recommandations de l’élève."
                 action={<button type="button" className="btn btn-soft btn-sm" onClick={() => setProposing(true)}>Proposer une série</button>} />
             ) : (
               <ul className="kit-list">
                 {proposals.slice(0, 6).map((item) => {
+                  // Sujet d'examen blanc (« b1-m3 ») : titre et état lus dans les examens blancs du niveau consulté.
+                  const mock = isMockKey(item.activityId);
+                  const subject = mock ? mockSubjects.find((entry) => entry.key === item.activityId) : undefined;
                   const found = series.find((entry) => entry.activityId === item.activityId);
-                  const state = item.dismissedAt ? { tone: 'neutral' as const, label: 'Écartée' } : found && !found.proposed && (found.lastResult || found.mission)
-                    ? { tone: 'green' as const, label: 'Faite' } : { tone: 'amber' as const, label: 'En attente' };
+                  const done = mock ? passedSince(subject, item.createdAt) : Boolean(found && !found.proposed && (found.lastResult || found.mission));
+                  const state = item.dismissedAt ? { tone: 'neutral' as const, label: 'Écartée' } : done
+                    ? { tone: 'green' as const, label: mock ? 'Passé' : 'Faite' } : { tone: 'amber' as const, label: 'En attente' };
+                  const title = mock ? subject?.title ?? mockKeyLabel(item.activityId) : titleOf(item.activityId) ?? item.activityId;
+                  const kind = mock ? ` · examen blanc${subject ? ` ${formatChip(subject.format, item.levelCode)}` : ''}` : '';
                   return (
-                    <ListItem key={item.id} as="li" title={titleOf(item.activityId) ?? item.activityId}
-                      subtitle={`${item.levelCode} · le ${dateFormat.format(new Date(item.createdAt))}${item.note ? ` · « ${item.note} »` : ''}`}
+                    <ListItem key={item.id} as="li" title={title}
+                      leading={mock ? <span className="xs-tile is-sm mk-tile" aria-hidden="true"><ClipboardCheck size={15} /></span> : undefined}
+                      subtitle={`${item.levelCode}${kind} · le ${dateFormat.format(new Date(item.createdAt))}${item.note ? ` · « ${item.note} »` : ''}`}
                       trailing={<Badge tone={state.tone}>{state.label}</Badge>} />
                   );
                 })}
@@ -215,6 +461,9 @@ export function StaffPracticeTab({ token, learnerId, learnerName }: { token: str
 
       {proposing && <ProposeDrawer overview={overview} learnerId={learnerId} learnerName={learnerName} proposals={proposals} token={token}
         onClose={() => setProposing(false)} onDone={() => { setProposing(false); setProposalsVersion((value) => value + 1); reload(); }} />}
+      {proposingMock && mocks.list && <ProposeMockDrawer list={mocks.list} level={overview.level} learnerId={learnerId} learnerName={learnerName}
+        proposals={proposals} token={token} onClose={() => setProposingMock(false)}
+        onDone={() => { setProposingMock(false); setProposalsVersion((value) => value + 1); }} />}
     </div>
   );
 }

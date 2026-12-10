@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, BellOff, CalendarClock, ClipboardCheck, Flag, Handshake, Inbox, Route, UserRoundCheck, type LucideIcon } from 'lucide-react';
+import { Bell, BellOff, CalendarClock, ClipboardCheck, Flag, GraduationCap, Handshake, Inbox, Route, UserRoundCheck, UsersRound, type LucideIcon } from 'lucide-react';
 import { Callout, Card, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi, type AccountRole } from '../../integration/api';
 import { notificationCategories, type NotificationSettings } from '../../integration/exchanges';
@@ -7,7 +7,7 @@ import { profileErrorText } from './profile-model';
 
 const icons: Record<string, LucideIcon> = {
   planning: CalendarClock, path: Route, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck,
-  report: Flag,
+  report: Flag, follow: UsersRound, directory: GraduationCap,
 };
 
 /** Catégories d'avis utiles à chaque rôle, avec une explication à la place du lecteur (le reste vient des échanges). */
@@ -19,6 +19,8 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
     grading: 'Une mission ou une copie vient d’être corrigée.',
     assignment: 'Un nouveau professeur ou correcteur vous accompagne.',
     report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
+    follow: 'Un proche commence ou arrête de suivre vos progrès, ou votre professeur vous propose un suiveur.',
+    directory: 'Un professeur de l’annuaire accepte ou refuse votre demande de suivi, ou elle expire.',
   },
   teacher: {
     planning: 'Un élève modifie son planning, se met en pause ou reprend.',
@@ -32,6 +34,10 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
   },
   admin: {
     assignment: 'Un élève change de professeur ou de correcteur.',
+    report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
+  },
+  follower: {
+    follow: 'Un élève vous invite ou arrête son suivi, franchit une étape, et la synthèse de la semaine chaque lundi.',
     report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
   },
 };

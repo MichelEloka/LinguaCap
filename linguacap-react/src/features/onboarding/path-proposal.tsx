@@ -5,9 +5,10 @@
  */
 import { useMemo, useState, type ReactNode } from 'react';
 import {
-  ArrowRight, BookOpen, CalendarClock, CalendarPlus, CalendarRange, ChevronLeft, ChevronRight, CircleCheck, ClipboardCheck, Clock, Target,
-  Flag, Layers, ListChecks, LoaderCircle, PencilLine, Plus, RotateCcw, Timer, TriangleAlert,
+  ArrowRight, Award, BookOpen, CalendarClock, CalendarPlus, CalendarRange, ChevronLeft, ChevronRight, CircleCheck, ClipboardCheck, Clock, Target,
+  Flag, Layers, ListChecks, LoaderCircle, Paperclip, PencilLine, Plus, RotateCcw, Timer, TriangleAlert,
 } from 'lucide-react';
+import '../../components/certificate-goal.css';
 import { Bars, Callout, Drawer, Facts, ListItem } from '../../design/kit';
 import {
   blockingReasonMessages, formatMinutes, type LevelCode, type PathProposal, type PlannedSession, type Suggestion,
@@ -21,6 +22,8 @@ const itemKinds: Record<string, { label: string; icon: typeof BookOpen }> = {
   review: { label: 'Révision', icon: RotateCcw },
   assessment: { label: 'Évaluation', icon: ClipboardCheck },
   mission: { label: 'Mission', icon: Target },
+  mock: { label: 'Examen blanc au format du certificat', icon: Award },
+  resource: { label: 'Ressource du professeur', icon: Paperclip },
 };
 const suggestionIcons: Record<Suggestion['kind'], typeof Clock> = { minutes: Timer, sessions: Layers, days: CalendarPlus, target_date: CalendarClock };
 const suggestionKinds: Record<Suggestion['kind'], string> = {

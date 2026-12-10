@@ -95,13 +95,19 @@ export interface ExamVariantPart {
   criteria?: { id: string; label: string; maxPoints: number }[];
   placements?: { usage: string; caption?: string | null; questionId?: string | null }[];
 }
-export interface ExamVariant { number: number; label?: string | null; title: string; description: string; sections: ExamVariantSection[]; parts: ExamVariantPart[] }
-/** Version de genre `exam` : identité de la version et sujets, sans modules. */
+/** Format d'un sujet d'examen blanc (EVO-018) : famille et nom exact, sans logo ni affiliation. */
+export interface ExamVariantFormat { family: string; label: string }
+export interface ExamVariant {
+  number: number; label?: string | null; title: string; description: string; sections: ExamVariantSection[]; parts: ExamVariantPart[];
+  /** Banque d'examens blancs seulement : format exact imité par le sujet. */
+  format?: ExamVariantFormat;
+}
+/** Version de genre `exam` (examens de passage) ou `mock` (examens blancs, EVO-018) : identité de la version et sujets, sans modules. */
 export interface ExamVersionDoc {
   id: string; levelId: string; levelCode: string; levelTitle: string; number: number; status: Status;
-  publishedAt: string | null; updatedAt: string | null; kind: 'exam'; variants: ExamVariant[];
+  publishedAt: string | null; updatedAt: string | null; kind: 'exam' | 'mock'; variants: ExamVariant[];
 }
-export const isExamVersion = (doc: { kind?: string } | null | undefined): doc is ExamVersionDoc & { kind: 'exam' } => doc?.kind === 'exam';
+export const isExamVersion = (doc: { kind?: string } | null | undefined): doc is ExamVersionDoc => doc?.kind === 'exam' || doc?.kind === 'mock';
 const examSectionNames: Record<ExamSectionKey, string> = { lesen: 'Lesen', hoeren: 'Hören', schreiben: 'Schreiben', sprechen: 'Sprechen' };
 export const variantLabel = (variant: { number: number; label?: string | null }) => variant.label || `Sujet ${'ABCDEFGHIJ'[variant.number - 1] ?? variant.number}`;
 
@@ -111,23 +117,30 @@ function structureOf(variant: ExamVariant) {
     variant.parts.filter((part) => part.section === section.section).map((part) => [part.mode, part.questions?.length ?? 0, (part.criteria ?? []).map((item) => item.maxPoints)])]));
 }
 
-/** Lecture des sujets d'une banque d'examens : structure commune, puis un onglet par sujet (corrigé visible aux éditeurs). */
-export function ExamVariantsView({ variants }: { variants: ExamVariant[] }) {
+/**
+ * Lecture des sujets d'une banque d'examens : structure commune, puis un onglet par sujet (corrigé visible aux éditeurs).
+ * Banque d'examens blancs (`mock`) : chaque sujet suit son propre format, sans minimum de sujets ni structure commune.
+ */
+export function ExamVariantsView({ variants, mock = false }: { variants: ExamVariant[]; mock?: boolean }) {
   const [current, setCurrent] = useState(variants[0]?.number ?? 1);
   const variant = variants.find((item) => item.number === current) ?? variants[0];
   if (!variant) return <EmptyState title="Aucun sujet" description="Cette banque ne contient pas encore de sujet : importez-les depuis les sources du contenu." />;
   const same = new Set(variants.map(structureOf)).size === 1;
   const minutes = variant.sections.reduce((sum, section) => sum + section.minutes, 0);
+  const formats = [...new Set(variants.map((item) => item.format?.label).filter((label): label is string => Boolean(label)))];
   return (
     <div className="ed-exam">
       <div className="ed-exam-summary">
-        {variants.length < 3
+        {mock
+          ? <Callout tone="info" title={`${variants.length} sujet${variants.length > 1 ? 's' : ''} original${variants.length > 1 ? 'aux' : ''} LinguaCap`}>
+              {formats.length > 0 ? `${formats.join(' · ')}. ` : ''}Chaque sujet suit les épreuves, durées et barèmes de son format ; aucun sujet officiel, aucune affiliation.</Callout>
+          : variants.length < 3
           ? <Callout tone="warning" title={`${variants.length} sujet${variants.length > 1 ? 's' : ''} sur 3 au moins`}>Trois sujets au moins sont nécessaires pour publier la banque.</Callout>
           : same
             ? <Callout tone="success" title={`${variants.length} sujets à la structure identique`}>Mêmes épreuves, durées, points, seuils, parties, questions et critères d’un sujet à l’autre.</Callout>
             : <Callout tone="warning" title="Structures différentes">Les sujets n’ont pas la même structure : corrigez les sources avant l’import.</Callout>}
         <table className="ed-exam-table">
-          <caption className="sr-only">Épreuves communes aux sujets</caption>
+          <caption className="sr-only">{mock ? 'Épreuves du sujet affiché' : 'Épreuves communes aux sujets'}</caption>
           <thead><tr><th scope="col">Épreuve</th><th scope="col">Durée</th><th scope="col">Points</th><th scope="col">Seuil</th><th scope="col">Parties</th></tr></thead>
           <tbody>
             {variant.sections.map((section) => (
@@ -145,7 +158,8 @@ export function ExamVariantsView({ variants }: { variants: ExamVariant[] }) {
         options={variants.map((item) => ({ value: String(item.number), label: variantLabel(item) }))} />
       <article className="ed-exam-variant" aria-labelledby="exam-variant-title">
         <header>
-          <h3 id="exam-variant-title">{variantLabel(variant)} · {variant.title}</h3>
+          <h3 id="exam-variant-title">{variant.title.startsWith(variantLabel(variant)) ? variant.title : `${variantLabel(variant)} · ${variant.title}`}</h3>
+          {variant.format && <p className="ed-exam-format"><Badge tone="amber">{variant.format.label}</Badge></p>}
           {variant.description && <p>{variant.description}</p>}
         </header>
         {variant.sections.map((section) => (
@@ -228,7 +242,7 @@ export function IssueFlag({ count }: { count: number }) {
 
 /**
  * Identifiant unique proposé à la création : il reste stable ensuite pour que la progression des élèves suive.
- * Le planning réserve les révisions de module (revision-…), le diagnostic, le bilan et l'examen blanc.
+ * Le planning réserve les révisions de module (revision-…), le diagnostic, le bilan et l'examen de fin de niveau.
  */
 export function uniqueId(base: string, taken: string[]) {
   const safe = base.startsWith('revision-') || ['diagnostic', 'bilan-intermediaire', 'examen-blanc'].includes(base) ? `a-${base}` : base;
@@ -1293,7 +1307,7 @@ function VocabularyEditor({ entries, path, onChange }: { entries: DraftVocabular
 export function SettingsEditor({ settings, onChange }: { settings: Settings; onChange: (settings: Settings) => void }) {
   const { readOnly, locked, issues } = useEditor();
   const durations = [['reviewMinutes', 'Révision par module', 0, 120, RotateCcw], ['midtermMinutes', 'Bilan intermédiaire', 0, 240, Flag],
-    ['finalMinutes', 'Examen blanc', 0, 300, GraduationCap]] as const;
+    ['finalMinutes', 'Examen de fin de niveau', 0, 300, GraduationCap]] as const;
   return (
     <div className="ed-settings">
       <Card title="Compétences évaluées" description="Les quatre compétences du CECRL suivies pour ce niveau." icon={<Target size={18} />}
@@ -1301,7 +1315,7 @@ export function SettingsEditor({ settings, onChange }: { settings: Settings; onC
         <ToggleChips legend="Compétences évaluées" legendHidden options={competenceOptions} value={settings.expectedCompetences} disabled={locked}
           path="settings.expectedCompetences" onChange={(value) => onChange({ ...settings, expectedCompetences: value })} />
       </Card>
-      <Card title="Seuil de réussite" description="Pourcentage minimal à l’examen blanc." icon={<Scale size={18} />}>
+      <Card title="Seuil de réussite" description="Pourcentage minimal à l’examen de fin de niveau." icon={<Scale size={18} />}>
         <div className="ed-threshold">
           <ProgressRing value={settings.passPercent} size={84} stroke={8} label={`Seuil de réussite : ${settings.passPercent} %`}>
             <strong>{settings.passPercent}%</strong>
@@ -1441,18 +1455,18 @@ function PartEditor({ part, path, onChange }: { part: Part; path: string; onChan
   );
 }
 
-/** Bilan intermédiaire ou examen blanc : présentation et parties par compétence. */
+/** Bilan intermédiaire ou examen de fin de niveau : présentation et parties par compétence. */
 export function AssessmentEditor({ kind, assessment, path, onChange }: {
   kind: Assessment['kind']; assessment: Assessment | undefined; path: string; onChange: (value: Assessment | undefined) => void;
 }) {
   const { readOnly, locked, issues } = useEditor();
   const [confirming, setConfirming] = useState(false);
-  const name = kind === 'midterm' ? 'Bilan intermédiaire' : 'Examen blanc';
+  const name = kind === 'midterm' ? 'Bilan intermédiaire' : 'Examen de fin de niveau';
   if (!assessment) {
     return (
       <div className="ed-empty-card">
         <EmptyState icon={kind === 'midterm' ? <Flag size={26} /> : <GraduationCap size={26} />} title={`Pas de ${name.toLowerCase()}`}
-          description={kind === 'midterm' ? 'Un bilan à mi-parcours montre à l’élève ce qui est acquis.' : 'L’examen blanc valide le niveau selon le seuil de réussite.'}
+          description={kind === 'midterm' ? 'Un bilan à mi-parcours montre à l’élève ce qui est acquis.' : 'L’examen de fin de niveau valide le niveau selon le seuil de réussite.'}
           action={readOnly ? undefined : <button type="button" className="btn btn-primary" disabled={locked}
             onClick={() => onChange({ kind, title: name, description: '', parts: [] })}><Plus size={16} aria-hidden="true" /> Ajouter le {name.toLowerCase()}</button>} />
       </div>
@@ -1523,7 +1537,7 @@ export function AssessmentsEditor({ assessments, kind, onKind, onChange }: {
       <div className="ed-assessments-head">
         <Segmented label="Évaluation affichée" value={kind} onChange={onKind} options={[
           { value: 'midterm', label: `Bilan intermédiaire${flags('midterm') ? ` (${flags('midterm')})` : ''}` },
-          { value: 'final', label: `Examen blanc${flags('final') ? ` (${flags('final')})` : ''}` },
+          { value: 'final', label: `Examen de fin de niveau${flags('final') ? ` (${flags('final')})` : ''}` },
         ]} />
       </div>
       <AssessmentEditor key={kind} kind={kind} assessment={assessments[index]} path={`assessments[${index < 0 ? assessments.length : index}]`}

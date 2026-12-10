@@ -247,4 +247,59 @@ class ErasureDatabaseTest {
             assertEquals(1, teacher.path("reportReplies").size(), "Sa réponse au signalement d’un autre");
         });
     }
+
+    @Test
+    void unSuiveurEffacéLaisseSesMessagesSansNomEtUnÉlèveEffacéPerdSesFilsDeSuiveur() throws Exception {
+        rolledBack(connection -> {
+            UUID learner = UUID.randomUUID();
+            UUID other = UUID.randomUUID();
+            UUID follower = UUID.randomUUID();
+            execute(connection, """
+                    insert into tracking.people (id, display_name, role) values (?, 'Léa Martin', 'learner'),
+                        (?, 'Marc Durand', 'learner'), (?, 'Claire Martin', 'follower')
+                    """, learner, other, follower);
+            execute(connection, """
+                    insert into tracking.learner_contacts (learner_id, follower_ids) values (?, array[?::uuid]), (?, array[?::uuid])
+                    """, learner, follower, other, follower);
+            UUID fromFollower = ExchangeStore.send(connection, learner, "follower", follower, follower, "follower",
+                    "Bravo Léa !", UUID.randomUUID(), null).message().id();
+            UUID fromLearner = ExchangeStore.send(connection, learner, "follower", follower, learner, "learner", "Merci !",
+                    UUID.randomUUID(), null).message().id();
+            ExchangeStore.send(connection, other, "follower", follower, follower, "follower", "Bonjour Marc", UUID.randomUUID(),
+                    null);
+            ExchangeStore.markFollowerRead(connection, learner, follower, learner, fromFollower, true);
+            ExchangeStore.markFollowerRead(connection, learner, follower, follower, fromLearner, false);
+            execute(connection, """
+                    insert into tracking.follower_digests (follower_id, learner_id, week_start)
+                    values (?, ?, date '2026-11-30'), (?, ?, date '2026-11-30')
+                    """, follower, learner, follower, other);
+
+            JsonNode export = TrackingErasure.export(connection, JSON, follower);
+            assertEquals(2, export.path("messages").size(), "Export du suiveur : les messages qu’il a écrits");
+            assertEquals("learner", export.path("messages").get(0).path("thread").asText());
+            assertEquals("follower", export.path("messages").get(0).path("authorRole").asText());
+
+            Map<String, Integer> counts = TrackingErasure.erase(connection, follower);
+            assertEquals(0, counts.get("tracking.encouragements"), "Ses messages restent dans les fils des élèves (G)");
+            assertEquals(2, counts.get("tracking.follower_message_reads"), "Ses accusés et ceux posés dans ses fils");
+            assertEquals(2, counts.get("tracking.follower_digests"));
+            assertEquals(1, counts.get("tracking.people"), "Son nom n’est plus connu : « Ancien suiveur »");
+            assertEquals(2, counts.get("tracking.learner_contacts"), "Retiré des suiveurs des deux élèves");
+            assertEquals(3, count(connection, "select count(*) from tracking.encouragements where follower_id = ?", follower));
+            assertEquals(0, count(connection, "select count(*) from tracking.people where id = ?", follower));
+            assertEquals(0, count(connection, """
+                    select count(*) from tracking.learner_contacts where ? = any(follower_ids)
+                    """, follower));
+            assertEquals(2, ExchangeStore.followerPage(connection, learner, follower, null, 10).size(),
+                    "Le fil reste lisible par l’élève");
+            Map<String, Integer> again = TrackingErasure.erase(connection, follower);
+            assertTrue(again.values().stream().allMatch(value -> value == 0), "Rejeu sans effet : " + again);
+
+            Map<String, Integer> learnerCounts = TrackingErasure.erase(connection, learner);
+            assertEquals(2, learnerCounts.get("tracking.encouragements"), "Élève effacé : ses fils de suiveur aussi (E)");
+            assertEquals(0, count(connection, "select count(*) from tracking.encouragements where learner_id = ?", learner));
+            assertEquals(1, count(connection, "select count(*) from tracking.encouragements where learner_id = ?", other),
+                    "Le fil d’un autre élève est intact");
+        });
+    }
 }

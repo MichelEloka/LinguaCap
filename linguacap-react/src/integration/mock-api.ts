@@ -39,6 +39,10 @@
  *   `POST /public/signup` se lit sans session, et un compte dont `GET /me` donne `access.state` autre que `open` ne passe
  *   que par ses routes permises (`RESTRICTED_ROUTES`), sinon 403 `ACCOUNT_RESTRICTED`. Équivalences (EVO-019) : chaque
  *   niveau porte `certificates` (allemand A1 à B2), modifiables par `PUT /catalogue/levels/{id}` (champ absent = inchangé).
+ * - Vague 4 (contrat 1.16.0) : objectif certificat et examens blancs du parcours (mock-goals.ts, avant `mock-sessions` qu'il
+ *   enveloppe), examens blancs de l'espace exercices (mock-blancs.ts), suiveurs (mock-followers.ts) et annuaire des professeurs
+ *   (mock-directory.ts) suivent la même règle ; les deux derniers passent avant `mock-exchanges` dont ils complètent les réponses. Chaque équivalence porte `format` (goethe, telc,
+ *   osd, testdaf), déduit de l'organisme comme au catalogue si l'éditeur ne le donne pas.
  */
 import type {
   Addition, AdditionCreated, AdditionRemoved, CompetenceScore, Contract, ContractProposer, ContractStatus, ContractTerms,
@@ -199,8 +203,17 @@ interface LevelMeta {
   /** Équivalences avec les certificats connus (EVO-019), dans l'ordre de l'éditeur ; `[]` si aucune. */
   certificates: LevelCertificate[];
 }
-/** Examen visant exactement le niveau (données initiales de la migration 20261210000800, §6.4 du plan). */
-const certificate = (name: string, issuer: string): LevelCertificate => ({ name, issuer, coverage: 'level', note: '' });
+/**
+ * Famille d'examens blancs qui prépare aux certificats d'un organisme (contrat 1.16.0, `LevelCertificate.format`), déduite
+ * comme le catalogue (`LevelCertificates.ISSUER_FORMATS`) quand l'éditeur ne la donne pas.
+ */
+const ISSUER_FORMATS: Record<string, string> = { 'goethe-institut': 'goethe', telc: 'telc', 'ösd': 'osd', 'testdaf-institut': 'testdaf' };
+const formatOf = (issuer: string): { format?: string } => {
+  const format = ISSUER_FORMATS[issuer.toLocaleLowerCase('fr')];
+  return format ? { format } : {};
+};
+/** Examen visant exactement le niveau (données initiales de la migration 20261210000800, §6.4 du plan ; format, 1.16.0). */
+const certificate = (name: string, issuer: string): LevelCertificate => ({ name, issuer, coverage: 'level', note: '', ...formatOf(issuer) });
 const LEVELS_META: LevelMeta[] = [
   { code: 'A1', title: 'Allemand A1', description: 'S’exprimer dans des situations simples du quotidien.', position: 1, prerequisite: null,
     certificates: [certificate('Goethe-Zertifikat A1: Start Deutsch 1', 'Goethe-Institut'), certificate('telc Deutsch A1', 'telc'),
@@ -212,10 +225,22 @@ const LEVELS_META: LevelMeta[] = [
   { code: 'B2', title: 'Allemand B2', description: 'Argumenter, nuancer et comprendre des textes complexes.', position: 4, prerequisite: 'B1',
     certificates: [certificate('Goethe-Zertifikat B2', 'Goethe-Institut'), certificate('telc Deutsch B2', 'telc'), certificate('ÖSD Zertifikat B2', 'ÖSD'),
       { name: 'TestDaF', issuer: 'TestDaF-Institut', coverage: 'range',
-        note: 'Couvre les niveaux B2 à C1 ; le résultat s’exprime en niveaux TDN 3 à 5' }] },
+        note: 'Couvre les niveaux B2 à C1 ; le résultat s’exprime en niveaux TDN 3 à 5', format: 'testdaf' }] },
 ];
 const MIDTERM = 'bilan-intermediaire';
 const FINAL = 'examen-blanc';
+/** Niveaux dont mock-exams.ts simule une banque d'examens de passage publiée au départ (ses sujets A1 et A2). */
+const PASSAGE_BANK_LEVELS = ['A1', 'A2'];
+/**
+ * Intitulé du créneau de fin de niveau (décision 11 du plan vague 4, comme `Planner` d'Apprentissage) : « Examen de
+ * passage » quand une banque d'examens de passage est publiée pour le niveau, « Examen de fin de niveau » sinon ;
+ * l'identifiant reste `examen-blanc`. L'état de mock-exams.ts (banque retirée) fait foi dès qu'il existe.
+ */
+export function finalExamTitle(levelCode: string) {
+  const banks = (state().extensions?.['mock-exams'] as { banks?: Record<string, { status?: string }> } | undefined)?.banks;
+  const published = banks ? banks[levelCode]?.status === 'published' : PASSAGE_BANK_LEVELS.includes(levelCode);
+  return published ? 'Examen de passage' : 'Examen de fin de niveau';
+}
 /**
  * Réglages d'un niveau modifiés dans l'éditeur (`PUT /catalogue/levels/{id}`), rangés avec l'état (clé `catalogue-levels`) ;
  * lus seulement une fois l'état créé (les données initiales n'en dépendent pas).
@@ -245,7 +270,7 @@ export function findActivity(level: MockLevelContent, activityId: string) {
   }
   return undefined;
 }
-/** Minutes prévues pour un niveau complet : activités, révisions, bilan intermédiaire et examen blanc. */
+/** Minutes prévues pour un niveau complet : activités, révisions, bilan intermédiaire et examen de fin de niveau. */
 function plannedMinutes(code: string): number {
   const level = levelContent(code);
   if (!level) return 0;
@@ -857,7 +882,7 @@ function levelItems(path: PathRec, levelCode: LevelCode): PlanItem[] {
     if (remaining.length && !itemDone(path, levelCode, review)) items.push(item(review, 'review', `Révision · ${module.title}`, level.settings.reviewMinutes, module.id));
     if (index + 1 === midtermAfter && !itemDone(path, levelCode, MIDTERM)) items.push(item(MIDTERM, 'assessment', 'Bilan intermédiaire', level.settings.midtermMinutes, null));
   });
-  if (!itemDone(path, levelCode, FINAL)) items.push(item(FINAL, 'assessment', 'Examen blanc', level.settings.finalMinutes, null));
+  if (!itemDone(path, levelCode, FINAL)) items.push(item(FINAL, 'assessment', finalExamTitle(levelCode), level.settings.finalMinutes, null));
   const added = path.additions.filter((addition) => !addition.removedAt && addition.stepLevel === levelCode);
   const next = added.filter((addition) => addition.placement === 'next').flatMap((addition) => additionItems(addition, levelCode))
     .filter((planItem) => !itemDone(path, levelCode, planItem.id));
@@ -1259,7 +1284,7 @@ function resumePath(actor: UserRec, path: PathRec, body: Json) {
   return decorate(path, path.proposal, actor);
 }
 
-/** Ouvre le niveau suivant : remise de l'examen blanc du niveau, ou passage forcé par le professeur. */
+/** Ouvre le niveau suivant : remise de l'examen de fin de niveau, ou passage forcé par le professeur. */
 function openNextLevel(path: PathRec) {
   const current = activeStep(path);
   const next = nextStep(path);
@@ -1273,7 +1298,7 @@ function openNextLevel(path: PathRec) {
 
 function advancePath(actor: UserRec, path: PathRec) {
   if (!permissionsOf(path, actor).canAdvance) {
-    throw conflict('Le niveau suivant s’ouvre à la remise de l’examen blanc du niveau en cours.');
+    throw conflict('Le niveau suivant s’ouvre à la remise de l’examen de fin du niveau en cours.');
   }
   openNextLevel(path);
   return pathView(path, actor);
@@ -2283,7 +2308,7 @@ function versionDocument(code: LevelCode): Json {
     id: VERSIONS[code].id, levelId: code.toLowerCase(), levelCode: code, levelTitle: levelTitle(code), number: VERSIONS[code].number,
     status: 'published', publishedAt: VERSIONS[code].publishedAt, updatedAt: VERSIONS[code].publishedAt,
     settings: { expectedCompetences: ['lecture', 'ecoute', 'expression-ecrite', 'expression-orale'],
-      successCriteria: `Obtenir au moins ${level.settings.passPercent} % à l’examen blanc ${code}.`, ...level.settings },
+      successCriteria: `Obtenir au moins ${level.settings.passPercent} % à l’${finalExamTitle(code).toLocaleLowerCase('fr')} ${code}.`, ...level.settings },
     diagnostic: null,
     modules: level.modules.map((module) => ({
       id: module.id, title: module.title, objective: module.objective, prerequisites: module.prerequisites,
@@ -2412,7 +2437,7 @@ function libraryView(actor: UserRec, query: URLSearchParams): Library {
           vocabularyCount: VOCABULARY[module.id]?.length ?? 0,
         })),
         practice: [{ kind: 'midterm' as const, title: `Bilan intermédiaire ${code}`, available: true },
-          { kind: 'final' as const, title: `Examen blanc ${code}`, available: false }],
+          { kind: 'final' as const, title: `${finalExamTitle(code)} ${code}`, available: false }],
       };
     }),
   };
@@ -2488,7 +2513,7 @@ function recordProgress(actor: UserRec, sessionId: string, activityId: string, b
   if (actor.id !== path.learnerId) throw forbidden('Seul l’élève avance dans ses séances.');
   const item = session.items.find((candidate) => candidate.id === activityId);
   if (!item) throw notFound('Activité introuvable dans cette séance.');
-  if (item.kind === 'assessment' && body.completed) throw conflict('Le bilan et l’examen blanc se terminent par leur remise.');
+  if (item.kind === 'assessment' && body.completed) throw conflict('Le bilan et l’examen de fin de niveau se terminent par leur remise.');
   if (item.kind === 'mission' && body.completed) {
     // Comme Apprentissage : la mission doit être envoyée, depuis cette séance et cette activité.
     const mission = state().missions.find((candidate) => candidate.id === body.attemptId && candidate.learnerId === actor.id);
@@ -2527,7 +2552,7 @@ function enrollmentView(actor: UserRec, query: URLSearchParams) {
       startLevel: step.position === 1 ? path.startLevel : levelCodes[step.position - 2], targetLevel: step.levelCode, startDate: (step.activatedAt ?? now()).slice(0, 10),
       targetDate: step.levelCode === path.targetLevel ? path.targetDate : lastDate, initialTargetDate: path.initialTargetDate, template: 'custom',
       status: step.goalStatus ?? 'active', pausedAt: path.pausedAt, resumeDate: path.resumeDate,
-      successCriteria: `Obtenir au moins ${level.settings.passPercent} % à l’examen blanc ${step.levelCode}.`,
+      successCriteria: `Obtenir au moins ${level.settings.passPercent} % à l’${finalExamTitle(step.levelCode).toLocaleLowerCase('fr')} ${step.levelCode}.`,
       expectedCompetences: ['lecture', 'ecoute', 'expression-ecrite', 'expression-orale'], prerequisiteLevel: step.position > 1 ? levelCodes[step.position - 2] : null,
       prerequisiteMet: true, acquiredModules: [], validatedRevision: path.validatedRevision, accompanied: Boolean(learner.teacherId),
       diagnosticLessonId: null, diagnosticAttemptId: null, diagnosticModules: null, diagnosticPrerequisite: null, startingPointConfirmedAt: step.activatedAt,
@@ -2646,7 +2671,7 @@ function examParts(levelCode: LevelCode, kind: ExamKind, practice: boolean): Pra
   return parts;
 }
 const CLOSED_ANSWERS: Record<string, string> = { q1: 'a', q2: 'a', q3: 'a', q4: 'a', q5: 'a' };
-const examTitle = (kind: ExamKind, levelCode: string) => `${kind === 'final' ? 'Examen blanc' : 'Bilan intermédiaire'} ${levelCode}`;
+const examTitle = (kind: ExamKind, levelCode: string) => `${kind === 'final' ? finalExamTitle(levelCode) : 'Bilan intermédiaire'} ${levelCode}`;
 function closedScores(parts: PracticePart[], answers: Record<string, Record<string, string>>) {
   const scores: Record<string, { correct: number; total: number }> = {};
   for (const part of parts.filter((item) => item.mode === 'closed')) {
@@ -2682,7 +2707,7 @@ function startPractice(actor: UserRec, body: Json) {
   requireLearner(actor);
   const level = typeof body.trackVersionId === 'string' ? versionLevel(body.trackVersionId) : undefined;
   if (!level) throw notFound('Version introuvable.');
-  if (body.kind === 'final') throw conflict('L’examen blanc valide le passage de niveau : il reste réservé à votre parcours. Entraînez-vous sur le bilan intermédiaire.');
+  if (body.kind === 'final') throw conflict('L’examen de fin de niveau valide le passage de niveau : il reste réservé à votre parcours. Entraînez-vous sur le bilan intermédiaire.');
   if (body.kind !== 'midterm') throw invalid('Type d’entraînement inconnu.');
   const mine = state().practice.filter((item) => item.learnerId === actor.id && item.trackVersionId === body.trackVersionId && item.kind === 'midterm');
   const open = mine.find((item) => item.status === 'in_progress');
@@ -2786,7 +2811,7 @@ function submitExam(actor: UserRec, id: string, key: string | undefined) {
   }
   if (exam.kind === 'final') {
     step.goalStatus = 'awaiting_grading';
-    // Remise de l'examen blanc : le niveau suivant s'ouvre sans attendre la correction.
+    // Remise de l'examen de fin de niveau : le niveau suivant s'ouvre sans attendre la correction.
     if (step.status === 'active' && nextStep(path)) openNextLevel(path);
   }
   return examView(exam, actor);
@@ -3243,9 +3268,12 @@ function cineAnswers(lessonId: string, questions: DraftQuestionV4[], wrong: stri
 // ---------------------------------------------------------------------------------------------------------------------
 
 const LEVEL_CHANGE_KEYS = ['title', 'description', 'position', 'prerequisiteLevelId', 'certificates'];
-const CERTIFICATE_KEYS = ['name', 'issuer', 'coverage', 'note'];
+const CERTIFICATE_KEYS = ['name', 'issuer', 'coverage', 'note', 'format'];
 
-/** Liste d'équivalences reçue de l'éditeur, contrôlée comme le catalogue : forme, longueurs, doublons, 12 entrées au plus. */
+/**
+ * Liste d'équivalences reçue de l'éditeur, contrôlée comme le catalogue : forme, longueurs, doublons, 12 entrées au plus.
+ * `format` (1.16.0) : absent, il se déduit de l'organisme ; « » l'efface ; sinon une famille en minuscules.
+ */
 function certificatesOf(raw: unknown): LevelCertificate[] {
   if (!Array.isArray(raw)) throw invalid('Les équivalences forment une liste.');
   if (raw.length > 12) throw invalid('Un niveau compte 12 équivalences au plus.');
@@ -3263,10 +3291,15 @@ function certificatesOf(raw: unknown): LevelCertificate[] {
     if (issuer.length < 2 || issuer.length > 80) throw invalid(`${rank} : l’organisme compte de 2 à 80 caractères.`);
     if (entry.coverage !== 'level' && entry.coverage !== 'range') throw invalid(`${rank} : portée « level » ou « range » attendue.`);
     if (note === null || note.length > 160) throw invalid(`${rank} : la note compte 160 caractères au plus.`);
+    const rawFormat = entry.format === undefined || entry.format === null ? undefined : typeof entry.format === 'string' ? entry.format.trim() : 0;
+    if (rawFormat === 0 || (rawFormat && !/^[a-z]{2,20}$/.test(rawFormat))) {
+      throw invalid(`${rank} : famille d’examens blancs goethe, telc, osd ou testdaf.`);
+    }
+    const format = rawFormat === undefined ? formatOf(issuer) : rawFormat ? { format: rawFormat } : {};
     const key = name.toLocaleLowerCase('fr');
     if (seen.has(key)) throw invalid(`${rank} : « ${name} » figure déjà dans ce niveau.`);
     seen.add(key);
-    return { name, issuer, coverage: entry.coverage, note };
+    return { name, issuer, coverage: entry.coverage, note, ...format };
   });
 }
 
@@ -3445,7 +3478,7 @@ const routes: Route[] = [
   ['POST', new RegExp(`^/learning/enrollments/${ANY}/diagnostic$`), ({ actor, params }) => diagnosticRefused(pathOfEnrollment(actor, params[0]))],
   ['GET', /^\/learning\/templates$/, () => templatesView()],
 
-  // Examens (bilan intermédiaire et examen blanc simplifiés)
+  // Examens (bilan intermédiaire et examen de fin de niveau simplifiés)
   ['GET', /^\/assessments\/exams$/, ({ actor, query }) => {
     const enrollmentId = query.get('enrollmentId') ?? '';
     readable(actor, pathOfEnrollment(actor, enrollmentId).learnerId);
@@ -3526,7 +3559,7 @@ const routes: Route[] = [
     return { versionId: VERSIONS[code].id, levelId: code.toLowerCase(), levelCode: code, levelTitle: levelTitle(code), language: 'de', languageId: 'de',
       number: VERSIONS[code].number, publishedAt: VERSIONS[code].publishedAt, moduleCount: level.modules.length,
       activityCount: level.modules.reduce((sum, module) => sum + module.activities.length, 0), totalMinutes: plannedMinutes(code),
-      prerequisiteLevelCode: prerequisiteOf(code), successCriteria: `Obtenir au moins ${level.settings.passPercent} % à l’examen blanc ${code}.` };
+      prerequisiteLevelCode: prerequisiteOf(code), successCriteria: `Obtenir au moins ${level.settings.passPercent} % à l’${finalExamTitle(code).toLocaleLowerCase('fr')} ${code}.` };
   })],
   // Comme le catalogue : /levels ne liste que les niveaux ouverts, /catalogue/levels tous les niveaux (brouillons compris).
   ['GET', /^\/levels$/, () => publishedLevels().map((code) => {
@@ -3606,6 +3639,10 @@ let extensionRoutes: Promise<Route[]> | null = null;
  * Ordre de passage : les modules de la vague 3 d'abord, comptes et accès (`mock-account`, qui complète `GET /me` avant tout
  * autre), séances et ressources du professeur (`mock-sessions`), signalements (`mock-reports`, avant `mock-exchanges` dont il
  * complète des routes par `next()`), examens de passage (`mock-exams`, avant les routes d'examen d'ici) ; puis ceux de P2.
+ * Vague 4 : objectif certificat et examens blancs du parcours (`mock-goals`, avant `mock-sessions` qu'il enveloppe), suiveurs
+ * (`mock-followers`, après `mock-reports` et avant `mock-exchanges`, dont il complète les fils), examens blancs de l'espace
+ * exercices (`mock-blancs`) et annuaire des professeurs (`mock-directory`, avant `mock-exchanges` : il complète
+ * `GET /notifications/summary` par `next()`).
  * Imports explicites (pas de `import.meta.glob`) : esbuild regroupe aussi ce fichier hors de Vite (aperçus d'écran).
  */
 function loadExtensions(): Promise<Route[]> {
@@ -3614,8 +3651,10 @@ function loadExtensions(): Promise<Route[]> {
     return [] as Route[];
   });
   extensionRoutes ??= Promise.all([
-    load('mock-account', import('./mock-account')), load('mock-sessions', import('./mock-sessions')),
-    load('mock-reports', import('./mock-reports')), load('mock-exams', import('./mock-exams')),
+    load('mock-account', import('./mock-account')), load('mock-goals', import('./mock-goals')),
+    load('mock-sessions', import('./mock-sessions')), load('mock-reports', import('./mock-reports')),
+    load('mock-followers', import('./mock-followers')), load('mock-exams', import('./mock-exams')),
+    load('mock-blancs', import('./mock-blancs')), load('mock-directory', import('./mock-directory')),
     load('mock-exchanges', import('./mock-exchanges')), load('mock-practice', import('./mock-practice')),
     load('mock-cards', import('./mock-cards')), load('mock-profile', import('./mock-profile')),
   ]).then((lists) => lists.flat());
@@ -3808,7 +3847,7 @@ function seed(): State {
   fitAvailability(awa);
   contract.terms = termsOf(awa, { weeklyMinutes: contract.terms.weeklyMinutes });
   validateCurrent(awa);
-  current.messages.push({ id: newId(), learnerId: IDS.awa, authorId: IDS.weber, text: 'Bravo pour cette belle régularité ! J’ai ajouté une révision du module « Essen » avant l’examen blanc.', sentAt: at(addDays(today(), -1), 9) });
+  current.messages.push({ id: newId(), learnerId: IDS.awa, authorId: IDS.weber, text: 'Bravo pour cette belle régularité ! J’ai ajouté une révision du module « Essen » avant l’examen de fin de niveau.', sentAt: at(addDays(today(), -1), 9) });
   seedV4();
   seedCine();
   return current;
@@ -4583,7 +4622,7 @@ const B1_VOCABULARY: Record<string, MockVocabulary[]> = {
   ],
 };
 
-// Le niveau B1 rejoint les contenus du simulateur (réglages du plan B : révision 15 min, bilan 60, examen blanc 120).
+// Le niveau B1 rejoint les contenus du simulateur (réglages du plan B : révision 15 min, bilan 60, examen de fin de niveau 120).
 CONTENT.push({ code: 'B1', settings: { reviewMinutes: 15, midtermMinutes: 60, finalMinutes: 120, passPercent: 60 }, modules: b1Modules() });
 Object.assign(V4_DETAILS, B1_DETAILS);
 Object.assign(VOCABULARY, B1_VOCABULARY);

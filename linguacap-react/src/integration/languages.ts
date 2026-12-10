@@ -34,6 +34,11 @@ export interface LevelCertificate {
   coverage: CertificateCoverage;
   /** Précision courte (160 caractères au plus), « » si aucune. */
   note: string;
+  /**
+   * Famille d'examens blancs qui prépare à ce certificat (contrat 1.16.0, facultatif) : `goethe`, `telc`, `osd`, `testdaf`…
+   * Absente si le service ne la donne pas ou si aucun format n'est relié.
+   */
+  format?: string;
 }
 
 // Les niveaux du catalogue (v2.ts) portent la liste : `[]` par défaut, jamais absente une fois lue.
@@ -44,6 +49,8 @@ declare module './v2' {
 
 /** Limites du contrat (contrôlées aussi par le service) : 12 entrées, intitulés uniques dans un niveau. */
 export const CERTIFICATE_LIMITS = { entries: 12, name: 80, issuer: 80, note: 160, min: 2 } as const;
+/** Forme d'une famille de format (`LevelCertificate.format`, contrat 1.16.0). */
+export const CERTIFICATE_FORMAT = /^[a-z]{2,20}$/;
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Lecture des réponses (valeurs sûres si un service antérieur omet un champ récent)
@@ -60,9 +67,11 @@ export function parseCertificates(raw: unknown): LevelCertificate[] {
   if (!Array.isArray(raw)) return [];
   return raw.flatMap((item): LevelCertificate[] => {
     if (!isObject(item) || typeof item.name !== 'string' || !item.name.trim()) return [];
+    const format = typeof item.format === 'string' && CERTIFICATE_FORMAT.test(item.format) ? item.format : undefined;
     return [{
       name: item.name.trim(), issuer: typeof item.issuer === 'string' ? item.issuer.trim() : '',
       coverage: item.coverage === 'range' ? 'range' : 'level', note: typeof item.note === 'string' ? item.note.trim() : '',
+      ...(format ? { format } : {}),
     }];
   }).slice(0, CERTIFICATE_LIMITS.entries);
 }
@@ -334,6 +343,40 @@ export function publicOffer(languages: readonly PublicLanguage[] | null, failed:
 export function usePublicOffer(): PublicOffer {
   const { languages, failed } = usePublicLanguages();
   return useMemo(() => publicOffer(languages, failed), [languages, failed]);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Objectif « obtenir un certificat » (EVO-021)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** Certificat proposable comme objectif : l'équivalence du catalogue et le niveau où elle est rangée. */
+export interface CertificateChoice { certificate: LevelCertificate; levelCode: LevelCode; level: LanguageLevel }
+
+/** Même certificat : même intitulé et même organisme (les équivalences n'ont pas d'identifiant stable). */
+export function sameCertificate(a: { name: string; issuer: string } | null | undefined, b: { name: string; issuer: string } | null | undefined): boolean {
+  return Boolean(a && b && a.name.trim() === b.name.trim() && a.issuer.trim() === b.issuer.trim());
+}
+
+/**
+ * Certificats proposés depuis un point de départ : ceux des niveaux publiés au-dessus du départ, dans l'ordre du catalogue
+ * puis dans l'ordre de l'éditeur. Un certificat d'un niveau non publié n'est pas proposé ; un certificat `range` (TestDaF)
+ * l'est au niveau où le catalogue le range.
+ */
+export function certificateChoices(language: Pick<Language, 'levels'> | null | undefined, start: StartLevel | string): CertificateChoice[] {
+  return levelsAbove(publishedLevels(language), start).flatMap((level) =>
+    level.certificates.filter((certificate) => certificate.name.trim()).map((certificate) => ({ certificate, levelCode: level.code, level })));
+}
+
+/**
+ * Le certificat visé figure-t-il encore au catalogue, au même niveau ? `null` tant que la liste des langues n'est pas connue :
+ * l'écran n'affiche alors aucune mention « n'est plus proposé ».
+ */
+export function certificateStillOffered(language: Pick<Language, 'levels'> | null | undefined,
+  target: { name: string; issuer: string; levelCode: string } | null | undefined): boolean | null {
+  if (!target) return null;
+  if (!language) return null;
+  const level = language.levels.find((item) => item.code === target.levelCode);
+  return Boolean(level?.certificates.some((certificate) => sameCertificate(certificate, target)));
 }
 
 /**

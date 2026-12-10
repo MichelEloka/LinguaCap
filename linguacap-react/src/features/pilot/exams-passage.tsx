@@ -7,8 +7,12 @@
  * (`startBy`) : l'écran les affiche, enregistre les réponses au fil de l'eau et remet l'épreuve à zéro. Fermer la page
  * n'arrête rien : après la pause de 10 minutes, Hören ou Schreiben commence seule (l'écran se recharge à l'heure dite).
  * Une épreuve rouverte par le professeur repasse « prête » : l'élève la relance avec les minutes accordées.
+ *
+ * Les examens blancs (EVO-018, features/practice) réutilisent l'épreuve en cours (`TimedSectionRunner`), le compte à rebours
+ * et les écoutes comptées : tentative d'examen blanc (`mock`, routes /assessments/mock-exams), nom de l'examen dans les
+ * signalements et actions propres (« Abandonner ») sont passés en paramètres ; le passage garde ses valeurs par défaut.
  */
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   AlarmClock, ArrowLeft, ArrowRight, CalendarClock, Check, CheckCircle2, CircleAlert, ClipboardCheck, Flag, Headphones, Hourglass, ListChecks,
@@ -23,7 +27,7 @@ import { ReportDialog, type ReportDialogTarget } from '../reports/ReportDialog';
 import { LessonContent } from './LessonContent';
 import { OralRecorder } from './exams-recorder';
 import {
-  AttemptHistory, CompetenceIcon, MAX_LISTENS, PASSAGE_NAME, QuestionCard, ResultSummary, SaveIndicator, WritingPad, competenceTone, dateTime,
+  AttemptHistory, CompetenceIcon, MAX_LISTENS, PASSAGE_NAME, QuestionCard, ResultSummary, SaveIndicator, WordBankPart, WritingPad, competenceTone, dateTime,
   getError, longDay, minutesText, partState, passageMention, passageSections, plural, sectionCompetence, sectionNames, timeOnly,
   type ExamPart, type ExamSummary, type ExamView, type PassageSection, type SaveState,
 } from './exams-shared';
@@ -32,20 +36,20 @@ import {
 const RECORDING_GRACE_SECONDS = 5 * 60;
 const WARNINGS = [{ at: 5 * 60, text: 'Plus que 5 minutes' }, { at: 60, text: 'Plus qu’une minute' }];
 
-const clock = (seconds: number) => {
+export const clock = (seconds: number) => {
   const value = Math.max(0, seconds);
   const hours = Math.floor(value / 3600);
   const minutes = Math.floor((value % 3600) / 60);
   const rest = String(value % 60).padStart(2, '0');
   return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${String(minutes).padStart(2, '0')}:${rest}`;
 };
-const spokenClock = (seconds: number) => {
+export const spokenClock = (seconds: number) => {
   const minutes = Math.floor(Math.max(0, seconds) / 60);
   return minutes >= 1 ? `${plural(minutes, 'minute', 'minutes')} restantes` : 'moins d’une minute restante';
 };
 
 /** Secondes avant l'échéance (négatives une fois passée). */
-function useCountdown(deadline: string | null) {
+export function useCountdown(deadline: string | null) {
   const compute = useCallback(() => (deadline ? Math.ceil((Date.parse(deadline) - Date.now()) / 1000) : 0), [deadline]);
   const [seconds, setSeconds] = useState(compute);
   useEffect(() => {
@@ -226,7 +230,7 @@ function SectionState({ section, index, previous }: { section: PassageSection; i
 }
 
 /** Pause avant une épreuve écrite enchaînée : temps restant avant qu'elle commence seule. */
-function BreakClock({ startBy }: { startBy: string }) {
+export function BreakClock({ startBy }: { startBy: string }) {
   const left = useCountdown(startBy);
   return <span className="ev-break-clock">{clock(left)}</span>;
 }
@@ -348,13 +352,34 @@ function StartSectionDialog({ section, busy, onConfirm, onClose }: {
 // Épreuve en cours
 // ---------------------------------------------------------------------------------------------------------------------
 
-function SectionRunner({ token, exam, section, onExam, onClosed, onReload }: {
+/** Réponses et textes saisis pendant l'épreuve en cours. */
+type LocalEdits = { answers: ExamView['answers']; texts: ExamView['texts'] };
+
+/** Vue du serveur complétée par les saisies de l'élève : elles priment sur toute vue arrivée depuis (relecture, dépôt oral). */
+function withEdits(exam: ExamView, edits: LocalEdits): ExamView {
+  if (!Object.keys(edits.answers).length && !Object.keys(edits.texts).length) return exam;
+  const answers = { ...exam.answers };
+  for (const [partId, values] of Object.entries(edits.answers)) answers[partId] = { ...answers[partId], ...values };
+  return { ...exam, answers, texts: { ...exam.texts, ...edits.texts } };
+}
+
+/**
+ * Épreuve en cours, au chronomètre du serveur. `mock` : tentative d'examen blanc (défaut : examen de passage) ;
+ * `examLabel` : nom de l'examen dans les signalements ; `asideExtra` : action sous le sommaire des parties. Les réponses
+ * du serveur (dépôt oral, remise) sont transmises telles quelles à `onExam` et `onClosed`.
+ *
+ * Saisies de l'élève : gardées par le composant pendant toute l'épreuve et réappliquées sur chaque vue reçue en prop. Une
+ * relecture de la tentative ou un dépôt oral arrivé après un choix ne l'efface donc pas, même avant son enregistrement.
+ * Les enregistrements partent un par un, dans l'ordre : sur une connexion lente, une sauvegarde plus ancienne ne peut pas
+ * atteindre le serveur après une plus récente, et la réponse du PUT n'est jamais réappliquée à l'écran.
+ */
+function SectionRunner({ token, exam: served, section, onExam, onClosed, onReload, mock = false, examLabel, asideExtra }: {
   token: string; exam: ExamView; section: PassageSection;
   onExam: (exam: ExamView) => void; onClosed: (view: ExamView, expired: boolean) => void; onReload: () => void;
+  mock?: boolean; examLabel?: string; asideExtra?: ReactNode;
 }) {
   const { pathname } = useLocation();
   const name = sectionNames[section.section].de;
-  const parts = exam.definition.parts.filter((part) => !part.section || part.section === section.section);
   const [index, setIndex] = useState(0);
   const [save, setSave] = useState<SaveState>({ status: 'idle', at: null });
   const [confirming, setConfirming] = useState(false);
@@ -362,9 +387,14 @@ function SectionRunner({ token, exam, section, onExam, onClosed, onReload }: {
   const [error, setError] = useState('');
   const [report, setReport] = useState<ReportDialogTarget | null>(null);
   const [warning, setWarning] = useState('');
+  const edits = useRef<LocalEdits>({ answers: {}, texts: {} });
+  const [revision, setRevision] = useState(0);
+  const exam = useMemo(() => withEdits(served, edits.current), [served, revision]); // eslint-disable-line react-hooks/exhaustive-deps
+  const parts = exam.definition.parts.filter((part) => !part.section || part.section === section.section);
   const latest = useRef(exam);
   const dirty = useRef(false);
   const saveTimer = useRef<number | undefined>(undefined);
+  const saving = useRef<Promise<void>>(Promise.resolve());
   const closed = useRef(false);
   const remaining = useCountdown(section.deadline);
   const total = Math.max(1, (section.reopenedAt ? section.extraMinutes : section.minutes) * 60);
@@ -372,35 +402,50 @@ function SectionRunner({ token, exam, section, onExam, onClosed, onReload }: {
   const speaking = section.section === 'sprechen';
   latest.current = exam;
 
-  const flush = useCallback(async () => {
-    window.clearTimeout(saveTimer.current);
+  const send = useCallback(async () => {
     if (!dirty.current) return;
     dirty.current = false;
     setSave((current) => ({ ...current, status: 'saving' }));
     const current = latest.current;
     try {
-      await requestApi<ExamView>(`/assessments/exams/${encodeURIComponent(current.id)}/answers`, token, {
-        method: 'PUT', body: { answers: current.answers, texts: current.texts },
-      });
-      setSave({ status: 'saved', at: new Date() });
+      const body = { answers: current.answers, texts: current.texts };
+      // Chemins écrits en entier (tests/contract.spec.ts les compare au contrat). Réponse ignorée : l'écran garde ses saisies.
+      if (mock) await requestApi<ExamView>(`/assessments/mock-exams/${encodeURIComponent(current.id)}/answers`, token, { method: 'PUT', body });
+      else await requestApi<ExamView>(`/assessments/exams/${encodeURIComponent(current.id)}/answers`, token, { method: 'PUT', body });
+      // Saisie faite pendant l'envoi : elle reste à enregistrer (la minuterie ou la sauvegarde suivante l'envoie).
+      setSave({ status: dirty.current ? 'pending' : 'saved', at: new Date() });
       setError('');
     } catch (failure) {
       setSave((value) => ({ ...value, status: 'error' }));
       setError(getError(failure));
       if ((failure as { status?: number }).status !== 409) dirty.current = true;
     }
-  }, [token]);
+  }, [mock, token]);
+
+  /** Enregistre les saisies après les sauvegardes déjà parties (file d'attente : jamais deux PUT en même temps). */
+  const flush = useCallback(() => {
+    window.clearTimeout(saveTimer.current);
+    const next = saving.current.then(send);
+    saving.current = next;
+    return next;
+  }, [send]);
 
   useEffect(() => () => window.clearTimeout(saveTimer.current), []);
 
-  function update(next: ExamView) {
+  function update(change: (current: LocalEdits) => LocalEdits) {
+    edits.current = change(edits.current);
+    const next = withEdits(latest.current, edits.current);
     latest.current = next;
+    setRevision((value) => value + 1);
     onExam(next);
     dirty.current = true;
     setSave((current) => ({ ...current, status: 'pending' }));
     window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(() => void flush(), 600);
   }
+  const answer = (partId: string, questionId: string, optionId: string) =>
+    update((current) => ({ ...current, answers: { ...current.answers, [partId]: { ...current.answers[partId], [questionId]: optionId } } }));
+  const write = (partId: string, text: string) => update((current) => ({ ...current, texts: { ...current.texts, [partId]: text } }));
 
   const close = useCallback(async (expired: boolean) => {
     if (closed.current) return;
@@ -409,7 +454,11 @@ function SectionRunner({ token, exam, section, onExam, onClosed, onReload }: {
     setConfirming(false);
     await flush();
     try {
-      const view = await requestApi<ExamView>(`/assessments/exams/${encodeURIComponent(exam.id)}/sections/${section.section}/submit`, token, { method: 'POST' });
+      const id = encodeURIComponent(exam.id);
+      // Examen blanc : clé d'idempotence (remise rejouée après une coupure : même réponse).
+      const view = mock
+        ? await requestApi<ExamView>(`/assessments/mock-exams/${id}/sections/${section.section}/submit`, token, { method: 'POST', idempotencyKey: `${exam.id}-${section.section}-submit` })
+        : await requestApi<ExamView>(`/assessments/exams/${id}/sections/${section.section}/submit`, token, { method: 'POST' });
       onClosed(view, expired);
     } catch (failure) {
       // Remise manuelle : on peut réessayer ; remise automatique : la page se recharge (le serveur ferme l'épreuve échue).
@@ -418,7 +467,7 @@ function SectionRunner({ token, exam, section, onExam, onClosed, onReload }: {
       setError(getError(failure));
       if (expired || (failure as { status?: number }).status === 409) onReload();
     }
-  }, [exam.id, flush, onClosed, onReload, section.section, token]);
+  }, [exam.id, flush, mock, onClosed, onReload, section.section, token]);
 
   // Avertissements à 5 min et 1 min, puis remise automatique (Sprechen : après le délai de dépôt).
   useEffect(() => {
@@ -440,7 +489,7 @@ function SectionRunner({ token, exam, section, onExam, onClosed, onReload }: {
   // Partie d'examen : signalée sans version de parcours (le service ne la cherche pas dans le catalogue), par son identifiant.
   const reportTarget = (item: ExamPart): ReportDialogTarget => (/^[a-z0-9]+(-[a-z0-9]+)*$/.test(item.id)
     ? { kind: 'activity', context: 'exam',
-      activity: { activityId: item.id, title: `${PASSAGE_NAME} ${exam.definition.levelCode} · ${name}${item.teil ? ` · Teil ${item.teil}` : ''} · ${item.title}` } }
+      activity: { activityId: item.id, title: `${examLabel ?? `${PASSAGE_NAME} ${exam.definition.levelCode}`} · ${name}${item.teil ? ` · Teil ${item.teil}` : ''} · ${item.title}` } }
     : { kind: 'screen', screen: pathname });
 
   function go(position: number) {
@@ -493,6 +542,7 @@ function SectionRunner({ token, exam, section, onExam, onClosed, onReload }: {
               ))}
             </ol>
           </nav>
+          {asideExtra}
         </aside>
 
         <div className="ev-main">
@@ -510,20 +560,21 @@ function SectionRunner({ token, exam, section, onExam, onClosed, onReload }: {
               </header>
               {part.instructions && <div className="ev-instructions"><LessonContent text={part.instructions} compact /></div>}
               <PassageMedia part={part} exam={exam} />
-              {part.mode === 'closed' && (
+              {part.mode === 'closed' && (part.sharedOptions?.length ? (
+                <WordBankPart part={part} exam={exam} onAnswer={(questionId, optionId) => answer(part.id, questionId, optionId)} />
+              ) : (
                 <div className="ev-questions">
                   {part.questions.map((question, position) => (
                     <QuestionCard key={question.id} part={part} exam={exam} index={position}
                       media={(questionId) => <PassageMedia part={part} exam={exam} questionId={questionId} />}
-                      onAnswer={(questionId, optionId) => update({ ...exam, answers: { ...exam.answers, [part.id]: { ...exam.answers[part.id], [questionId]: optionId } } })} />
+                      onAnswer={(questionId, optionId) => answer(part.id, questionId, optionId)} />
                   ))}
                 </div>
-              )}
+              ))}
               {part.mode === 'written' && (
-                <WritingPad value={exam.texts[part.id] ?? ''} save={save}
-                  onChange={(text) => update({ ...exam, texts: { ...exam.texts, [part.id]: text } })} />
+                <WritingPad value={exam.texts[part.id] ?? ''} save={save} onChange={(text) => write(part.id, text)} />
               )}
-              {part.mode === 'oral' && <OralRecorder part={part} exam={exam} token={token} onSaved={onExam} />}
+              {part.mode === 'oral' && <OralRecorder part={part} exam={exam} token={token} onSaved={onExam} mock={mock} quiet />}
             </section>
 
             <div className="ev-actionbar ev-runbar">
@@ -722,3 +773,6 @@ export function passageFacts(exam: ExamView): { label: string; value: ReactNode 
       : { label: 'Ouvert le', value: dateTime.format(new Date(exam.startedAt)) },
   ];
 }
+
+/** Épreuve en cours au chronomètre du serveur, partagée avec les examens blancs (EVO-018). */
+export { SectionRunner as TimedSectionRunner, PassageMedia };

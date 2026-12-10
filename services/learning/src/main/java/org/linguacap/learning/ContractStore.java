@@ -24,24 +24,41 @@ class ContractStore {
     private static final String COLUMNS = """
             c.path_id, c.number, c.status, c.proposed_by, c.proposer_id, c.start_level, c.target_level, c.start_date,
             c.target_date, c.weekly_minutes, c.availability::text as availability, c.required_minutes, c.difficulty,
-            c.note, c.created_at, c.decided_at, c.decided_by, c.decision_note
+            c.note, c.created_at, c.decided_at, c.decided_by, c.decision_note,
+            c.target_certificate::text as target_certificate, c.certificate_exam_date, c.handover_request_id
             """;
 
     @Inject AgroalDataSource dataSource;
     @Inject ObjectMapper json;
     @Inject LearningEvents events;
 
-    /** Conditions d'un contrat : niveaux, dates, engagement hebdomadaire minimal, jours, charge et difficulté. */
+    /**
+     * Conditions d'un contrat : niveaux, dates, engagement hebdomadaire minimal, jours, charge et difficulté ; le
+     * certificat visé et la date de sa session en font partie et changent par avenant (EVO-021, décision Q7).
+     */
     record Terms(String startLevel, String targetLevel, LocalDate startDate, LocalDate targetDate, int weeklyMinutes,
-                 List<Day> availability, int requiredMinutes, String difficulty) {}
+                 List<Day> availability, int requiredMinutes, String difficulty,
+                 CertificateRules.TargetCertificate targetCertificate, LocalDate examDate) {
+        Terms {
+            if (targetCertificate == null) examDate = null;
+        }
+
+        /** Conditions sans certificat visé (objectif de niveau). */
+        Terms(String startLevel, String targetLevel, LocalDate startDate, LocalDate targetDate, int weeklyMinutes,
+              List<Day> availability, int requiredMinutes, String difficulty) {
+            this(startLevel, targetLevel, startDate, targetDate, weeklyMinutes, availability, requiredMinutes, difficulty,
+                    null, null);
+        }
+    }
 
     record ContractRow(UUID pathId, int number, String status, String proposedBy, UUID proposerId, Terms terms,
                        String note, OffsetDateTime createdAt, OffsetDateTime decidedAt, UUID decidedBy,
-                       String decisionNote) {}
+                       String decisionNote, UUID handoverRequestId) {}
 
     /** Proposition en attente du professeur, avec l'élève et l'objectif du parcours. */
     record PendingRow(ContractRow contract, UUID learnerId, String languageId, String startLevel, String targetLevel,
-                      LocalDate targetDate, String pathStatus) {}
+                      LocalDate targetDate, String pathStatus, CertificateRules.TargetCertificate targetCertificate,
+                      LocalDate examDate) {}
 
     /** Contrats du parcours, les plus récents d'abord. */
     List<ContractRow> list(UUID pathId) {
@@ -64,7 +81,8 @@ class ContractStore {
             List<PendingRow> pending = new ArrayList<>();
             try (var query = connection.prepareStatement("select " + COLUMNS + """
                     , p.learner_id, p.language_id, p.start_level as path_start_level,
-                      p.target_level as path_target_level, p.target_date as path_target_date, p.status as path_status
+                      p.target_level as path_target_level, p.target_date as path_target_date, p.status as path_status,
+                      p.target_certificate::text as path_target_certificate, p.certificate_exam_date as path_exam_date
                     from learning.contracts c join learning.paths p on p.id = c.path_id
                     where c.status = 'pending_teacher' and p.status = 'active'
                       and (?::uuid[] is null or p.learner_id = any(?::uuid[]))
@@ -78,7 +96,9 @@ class ContractStore {
                         pending.add(new PendingRow(row(rows), rows.getObject("learner_id", UUID.class),
                                 rows.getString("language_id"), rows.getString("path_start_level"),
                                 rows.getString("path_target_level"), rows.getObject("path_target_date", LocalDate.class),
-                                rows.getString("path_status")));
+                                rows.getString("path_status"),
+                                PathStore.certificate(json, rows.getString("path_target_certificate")),
+                                rows.getObject("path_exam_date", LocalDate.class)));
                     }
                 }
             }
@@ -91,6 +111,17 @@ class ContractStore {
                 "select " + COLUMNS + " from learning.contracts c where c.path_id = ? and c.number = ? for update")) {
             query.setObject(1, pathId);
             query.setInt(2, number);
+            try (var rows = query.executeQuery()) {
+                return rows.next() ? row(rows) : null;
+            }
+        }
+    }
+
+    /** Contrat soumis au professeur par le relais d'une demande de suivi (idempotence du relais), ou null. */
+    ContractRow byHandover(Connection connection, UUID requestId) throws SQLException {
+        try (var query = connection.prepareStatement(
+                "select " + COLUMNS + " from learning.contracts c where c.handover_request_id = ?")) {
+            query.setObject(1, requestId);
             try (var rows = query.executeQuery()) {
                 return rows.next() ? row(rows) : null;
             }
@@ -121,6 +152,15 @@ class ContractStore {
      */
     int insert(Connection connection, UUID pathId, String status, String proposedBy, UUID proposerId, Terms terms,
                String note, UUID decidedBy) throws SQLException {
+        return insert(connection, pathId, status, proposedBy, proposerId, terms, note, decidedBy, null);
+    }
+
+    /**
+     * Même enregistrement ; {@code handoverRequestId} marque le contrat soumis par le système au nouveau professeur
+     * référent après l'acceptation d'une demande de suivi (décision Q4).
+     */
+    int insert(Connection connection, UUID pathId, String status, String proposedBy, UUID proposerId, Terms terms,
+               String note, UUID decidedBy, UUID handoverRequestId) throws SQLException {
         int number;
         try (var next = connection.prepareStatement(
                 "select coalesce(max(number), 0) + 1 from learning.contracts where path_id = ?")) {
@@ -134,8 +174,8 @@ class ContractStore {
         try (var insert = connection.prepareStatement("""
                 insert into learning.contracts (path_id, number, status, proposed_by, proposer_id, start_level,
                     target_level, start_date, target_date, weekly_minutes, availability, required_minutes, difficulty,
-                    note, decided_at, decided_by)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, case when ? then now() end, ?)
+                    note, decided_at, decided_by, target_certificate, certificate_exam_date, handover_request_id)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, case when ? then now() end, ?, ?::jsonb, ?, ?)
                 """)) {
             insert.setObject(1, pathId);
             insert.setInt(2, number);
@@ -153,6 +193,9 @@ class ContractStore {
             insert.setString(14, note);
             insert.setBoolean(15, accepted);
             insert.setObject(16, accepted ? decidedBy : null);
+            insert.setString(17, PathStore.certificateJson(json, terms.targetCertificate()));
+            insert.setObject(18, terms.examDate());
+            insert.setObject(19, handoverRequestId);
             insert.executeUpdate();
         }
         events.contract(connection, pathId, number, "learning.contract_proposed");
@@ -202,11 +245,13 @@ class ContractStore {
         Terms terms = new Terms(rows.getString("start_level"), rows.getString("target_level"),
                 rows.getObject("start_date", LocalDate.class), rows.getObject("target_date", LocalDate.class),
                 rows.getInt("weekly_minutes"), List.copyOf(days), rows.getInt("required_minutes"),
-                rows.getString("difficulty"));
+                rows.getString("difficulty"), PathStore.certificate(json, rows.getString("target_certificate")),
+                rows.getObject("certificate_exam_date", LocalDate.class));
         return new ContractRow(rows.getObject("path_id", UUID.class), rows.getInt("number"), rows.getString("status"),
                 rows.getString("proposed_by"), rows.getObject("proposer_id", UUID.class), terms, rows.getString("note"),
                 rows.getObject("created_at", OffsetDateTime.class), rows.getObject("decided_at", OffsetDateTime.class),
-                rows.getObject("decided_by", UUID.class), rows.getString("decision_note"));
+                rows.getObject("decided_by", UUID.class), rows.getString("decision_note"),
+                rows.getObject("handover_request_id", UUID.class));
     }
 
     private <T> T read(String operation, PathStore.Work<T> work) {

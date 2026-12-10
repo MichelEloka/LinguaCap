@@ -26,8 +26,11 @@ export type PracticeGroup = 'comprendre' | 'langue' | 'exprimer';
 export type CertificationSection = 'lesen' | 'hoeren' | 'schreiben' | 'sprechen';
 /** Genre d'une version de parcours (`catalogue.track_versions.kind`). */
 export type TrackKind = 'course' | 'practice' | 'certification';
-/** Origine d'une recommandation, par ordre de priorité. */
-export type PracticeReason = 'review' | 'weak' | 'theme' | 'teacher' | 'start';
+/**
+ * Origine d'une recommandation, par ordre de priorité. `certificate` (vague 4, EVO-021) : élève qui vise un certificat, en tête
+ * de son dernier niveau ; `activityId` vaut `mock:<famille>` et renvoie au bloc des examens blancs de cette famille.
+ */
+export type PracticeReason = 'review' | 'weak' | 'theme' | 'teacher' | 'start' | 'certificate';
 export type PracticeRecommenderRole = 'teacher' | 'reviewer' | 'admin';
 
 export const practiceSkills: readonly PracticeSkill[] = ['lecture', 'ecoute', 'vocabulaire', 'grammaire', 'prononciation', 'ecrit', 'oral'];
@@ -70,7 +73,10 @@ export const sectionLabels: Record<CertificationSection, { de: string; fr: strin
 export const trackKindLabels: Record<TrackKind, string> = { course: 'Cours', practice: 'Entraînement', certification: 'Certification' };
 export const reasonLabels: Record<PracticeReason, string> = {
   review: 'À revoir', weak: 'Point à renforcer', theme: 'Avec votre séance', teacher: 'Proposée par votre professeur', start: 'À découvrir',
+  certificate: 'Votre objectif certificat',
 };
+/** Famille visée par une recommandation `certificate` (`mock:telc` → `telc`) ; null pour une autre recommandation. */
+export const mockRecommendationFamily = (activityId: string) => /^mock:([a-z]{2,20})$/.exec(activityId)?.[1] ?? null;
 export const recommenderRoleLabels: Record<PracticeRecommenderRole, string> = { teacher: 'votre professeur', reviewer: 'votre correcteur', admin: 'l’équipe LinguaCap' };
 export const difficultyLabels: Record<number, string> = { 1: 'Découverte', 2: 'Consolidation', 3: 'Défi' };
 
@@ -192,7 +198,11 @@ export interface PracticeOverview {
 // Séries proposées par le professeur (comme les séquences du Ciné-club)
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** `learning.practice_recommendations` : une seule ouverte par série ; `note` vaut '' sans mot du professeur. */
+/**
+ * `learning.practice_recommendations` : une seule ouverte par série ; `note` vaut '' sans mot du professeur. `activityId` :
+ * série, partie d'un modèle, ou clé d'un sujet d'examen blanc (`b1-m3`, `b1-c1`, vague 4 : recommandation « teacher » au
+ * titre du sujet, qui mène à sa présentation ; voir `isMockKey` de blancs.ts).
+ */
 export interface PracticeRecommendation {
   id: string;
   learnerId: string;

@@ -164,13 +164,16 @@ $tag = (git -C $repositoryRoot rev-parse --short HEAD).Trim() + '-' + (Get-Date 
 $dependsOn = @{
     # Catalogue publie les fichiers d'un parcours ; Apprentissage obtient les adresses temporaires des supports.
     # Identités vérifie chez Médias la photo de profil qu'elle associe (P2) : adresse ajoutée après coup. Vague 3 (EVO-049) :
-    # elle appelle aussi Apprentissage, Évaluations, Suivi et Médias pour l'effacement et l'export d'un compte.
+    # elle appelle aussi Apprentissage, Évaluations, Suivi et Médias pour l'effacement et l'export d'un compte. Vague 4 :
+    # elle remet à Apprentissage la demande de suivi acceptée dans l'annuaire (passation, rejouée par le travail quotidien).
     identity = @('media', 'learning', 'assessment', 'tracking'); media = @('identity'); catalogue = @('identity', 'media');
+    # Vague 4 : Apprentissage vérifie chez Évaluations la tentative d'examen blanc citée par une activité du parcours.
     learning = @('identity', 'catalogue', 'assessment', 'media');
     # Évaluations lit le parcours chez Apprentissage, lui signale remises et résultats et dépose l'oral par Médias.
     assessment = @('identity', 'catalogue', 'learning', 'media');
     # Suivi lit par lots les événements d'Identités, d'Apprentissage et d'Évaluations, leurs comptes « À traiter » (vague 3 :
     # demandes d'inscription et suppressions chez Identités) et, au Catalogue, l'activité citée par une question (P2).
+    # Vague 4 : il lit chez Identités les liens de suivi et chez Apprentissage le résumé montré au suiveur.
     tracking = @('identity', 'learning', 'assessment', 'catalogue'); 'api-gateway' = $databaseModules
 }
 

@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.ws.rs.WebApplicationException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -362,6 +363,111 @@ class PracticeRulesTest {
         assertEquals("En lien avec votre séance en cours : « Arbeit ».", untitled.text(), "séance sans titre : le thème");
         assertTrue(overview(List.of(), new Context("A2", "a2-arbeit", "Arbeit")).recommendations().stream()
                 .noneMatch(item -> "theme".equals(item.reason())), "séance d'un autre niveau que celui affiché");
+    }
+
+    /** GET /v1/internal/mock-exams?languageId=de&level=B1 (catalogue) : sujets sans contenu, banque et modèles. */
+    private static final JsonNode MOCK_LISTING = json("""
+            {'mock':{'versionId':'f0000000-0000-4000-8000-0000000000b1','levelCode':'B1','subjects':[
+               {'source':'mock','number':1,'model':null,'key':'b1-m1','title':'Wohnen und Nachbarschaft'},
+               {'source':'mock','number':3,'model':null,'key':'b1-m3','title':'Arbeit und Freizeit'}]},
+             'models':{'versionId':'f1000000-0000-4000-8000-0000000000b1','levelCode':'B1','subjects':[
+               {'source':'model','number':null,'model':1,'key':'b1-c1','title':'Modell 1 · Alltag und Freizeit'}]}}
+            """);
+
+    /** GET /v1/assessments/mock-exams?level=A1 (Évaluations) : sujets publiés du niveau et tentatives de l'élève. */
+    private static final JsonNode MOCK_LIST = json("""
+            {'levelCode':'A1','open':null,'formats':[
+              {'family':'telc','label':'telc','subjects':[
+                {'source':'mock','number':1,'model':null,'key':'a1-m1','title':'Freizeit und Einkaufen',
+                 'format':{'family':'telc','label':'Format de type telc Deutsch A1'},
+                 'attempts':[{'status':'abandoned','submittedAt':null,'startedAt':'2026-11-26T08:00:00Z'},
+                             {'status':'graded','submittedAt':'2026-11-20T10:00:00Z','startedAt':'2026-11-20T08:00:00Z'}]}]},
+              {'family':'linguacap','label':'Modèles LinguaCap','subjects':[
+                {'source':'model','number':null,'model':1,'key':'a1-c1','title':'Modèle 1 · Premiers pas',
+                 'format':{'family':'linguacap','label':'Modèle LinguaCap A1 · format de type Goethe-Zertifikat, telc, ÖSD'},
+                 'attempts':[]}]}]}
+            """);
+
+    private static List<Recommendation> withMocks(List<PracticeRecommendation> proposals, JsonNode list) {
+        List<PracticeLevel> levels = levels();
+        return PracticeRules.overview("de", levels, levels.get(0), new Inputs(PRACTICE_TRACK, CERTIFICATION_TRACK, json("[]"),
+                json("[]"), proposals, Context.NONE, PracticeRules.mockSubjects(list))).recommendations();
+    }
+
+    @Test
+    void unSujetDExamenBlancSeDesigneParSaCle() {
+        for (String key : List.of("b1-m3", "a1-c1", "b2-m12", "a2-m1")) assertTrue(PracticeRules.isMockSubject(key), key);
+        for (String other : List.of("mock:telc", "mock:b1-m3", "b1-x-gram-01", "a1-c1-lesen-1", "b1-m100", "b1-c0", "b1-c10",
+                "B1-m3", "c3-m1", "", "b1-m")) {
+            assertFalse(PracticeRules.isMockSubject(other), other);
+        }
+        assertFalse(PracticeRules.isMockSubject(null));
+        assertFalse(PracticeRules.isMockSubject(PracticeRules.MOCK_ACTIVITY_PREFIX + "telc"),
+                "la recommandation « certificate » (mock:<famille>) n'est pas un sujet");
+        assertEquals("Avant la session", PracticeRules.recommendationNote("B1", "b1-m3", " Avant la session "),
+                "même contrôle et même note qu'une série");
+        assertEquals(400, status(() -> PracticeRules.recommendationNote("B1", "mock:b1-m3", "")));
+    }
+
+    @Test
+    void leSujetProposeDoitEtrePublieAuNiveauIndique() {
+        assertEquals("Arbeit und Freizeit", PracticeRules.listedMockSubject(MOCK_LISTING, "B1", "b1-m3").path("title").asText());
+        assertEquals("Modell 1 · Alltag und Freizeit",
+                PracticeRules.listedMockSubject(MOCK_LISTING, "B1", "b1-c1").path("title").asText(), "modèle LinguaCap");
+        assertNull(PracticeRules.listedMockSubject(MOCK_LISTING, "B1", "b1-m2"), "sujet non publié");
+        assertNull(PracticeRules.listedMockSubject(MOCK_LISTING, "B1", "b1-c2"), "modèle absent");
+        assertNull(PracticeRules.listedMockSubject(MOCK_LISTING, "A1", "b1-m3"), "clé d'un autre niveau que celui indiqué");
+        assertNull(PracticeRules.listedMockSubject(json("{'mock':{'subjects':[{'key':'b1-c1'}]},'models':null}"), "B1", "b1-c1"),
+                "un modèle se cherche parmi les modèles, pas dans la banque");
+        assertNull(PracticeRules.listedMockSubject(json("{'mock':null,'models':null}"), "B1", "b1-m1"), "niveau sans examen blanc");
+        assertNull(PracticeRules.listedMockSubject(JSON.nullNode(), "B1", "b1-m1"));
+        assertNull(PracticeRules.listedMockSubject(MOCK_LISTING, "B1", "b1-x-gram-01"), "une série n'est pas un sujet");
+    }
+
+    @Test
+    void unExamenBlancProposeArriveDansLesRecommandationsJusquASaRemise() {
+        PracticeRecommendation proposal = new PracticeRecommendation(UUID.randomUUID(), LEARNER, "A1", "a1-m1", TEACHER, "teacher",
+                "Avant la session de mars", "2026-11-25T08:00:00Z", null);
+        List<Recommendation> recommendations = withMocks(List.of(proposal), MOCK_LIST);
+        Recommendation mock = recommendations.get(0);
+        assertEquals(Arrays.asList("teacher", null, "a1-m1", "Freizeit und Einkaufen"),
+                Arrays.asList(mock.reason(), mock.skill(), mock.activityId(), mock.title()),
+                "raison teacher, sans type, clé et titre du sujet");
+        assertEquals("Sujet complet au format de type telc Deutsch A1, proposé par votre professeur : « Avant la session de mars »",
+                mock.text(), "nom exact du format et mot du professeur");
+        assertTrue(JSON.valueToTree(mock).path("skill").isNull(), "null explicite");
+
+        PracticeRecommendation model = new PracticeRecommendation(UUID.randomUUID(), LEARNER, "A1", "a1-c1", TEACHER, "reviewer", "",
+                "2026-11-25T08:00:00Z", null);
+        assertEquals("Sujet complet, modèle LinguaCap A1 · format de type Goethe-Zertifikat, telc, ÖSD, proposé par votre correcteur.",
+                withMocks(List.of(model), MOCK_LIST).get(0).text());
+        JsonNode unnamed = json(MOCK_LIST.toString().replace("\"label\":\"Format de type telc Deutsch A1\"", "\"label\":\"\""));
+        assertEquals("Sujet complet proposé par votre professeur : « Avant la session de mars »",
+                withMocks(List.of(proposal), unnamed).get(0).text(), "format sans nom");
+
+        JsonNode passed = json(MOCK_LIST.toString().replace("\"status\":\"abandoned\",\"submittedAt\":null",
+                "\"status\":\"submitted\",\"submittedAt\":\"2026-11-26T10:00:00+01:00\""));
+        assertTrue(withMocks(List.of(proposal), passed).stream().noneMatch(item -> "a1-m1".equals(item.activityId())),
+                "sujet remis après la proposition : plus recommandé");
+        assertEquals("a1-m1", withMocks(List.of(proposal), MOCK_LIST).get(0).activityId(),
+                "tentative abandonnée ou remise avant la proposition : toujours recommandé");
+        PracticeRecommendation dismissed = new PracticeRecommendation(proposal.id(), LEARNER, "A1", "a1-m1", TEACHER, "teacher", "",
+                "2026-11-25T08:00:00Z", "2026-11-25T09:00:00Z");
+        PracticeRecommendation otherLevel = new PracticeRecommendation(UUID.randomUUID(), LEARNER, "B1", "b1-m1", TEACHER, "admin",
+                "", "2026-11-25T08:00:00Z", null);
+        PracticeRecommendation retired = new PracticeRecommendation(UUID.randomUUID(), LEARNER, "A1", "a1-m2", TEACHER, "teacher",
+                "", "2026-11-25T08:00:00Z", null);
+        assertTrue(withMocks(List.of(dismissed, otherLevel, retired), MOCK_LIST).stream()
+                        .noneMatch(item -> "teacher".equals(item.reason())),
+                "proposition écartée, d'un autre niveau ou sujet qui n'est plus publié : rien");
+        assertTrue(overview(List.of(proposal), Context.NONE).recommendations().stream()
+                        .noneMatch(item -> "a1-m1".equals(item.activityId())),
+                "sans la liste d'Évaluations, la proposition attend");
+        assertTrue(skill(overview(List.of(proposal), Context.NONE), "grammaire").series().stream().noneMatch(Series::proposed),
+                "un sujet proposé ne marque aucune série");
+        assertTrue(PracticeRules.mockSubjects(null).isEmpty());
+        assertEquals(List.of("2026-11-20T10:00:00Z"), PracticeRules.mockSubjects(MOCK_LIST).get("a1-m1").submittedAt(),
+                "seules les tentatives remises ou corrigées comptent");
     }
 
     @Test

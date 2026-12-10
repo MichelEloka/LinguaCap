@@ -8,7 +8,8 @@
  *   séries sont rédigées en entier (B1 : grammaire 1 et 2, vocabulaire 1, lecture 1, écoute 1, écrit 1, oral 1, Lesen
  *   Teil 1, Schreiben Teil 1, Sprechen Teil 1 du modèle 1 ; A1 : vocabulaire 1, grammaire 1) ; les autres portent des
  *   questions de simulateur (la proposition attendue est annoncée), comme les activités non détaillées de mock-api.ts.
- * - Routes : GET /learning/practice, /learning/practice-recommendations (GET, POST, …/dismiss) ; lecture d'une série par
+ * - Routes : GET /learning/practice, /learning/practice-recommendations (GET, POST, …/dismiss ; une proposition porte sur
+ *   une série, une partie d'un modèle ou un sujet d'examen blanc « b1-m3 », « b1-c1 », lu dans mock-blancs.ts) ; lecture d'une série par
  *   /learning/library/{versionId}/activities/{activityId}, remise par /assessments/exercises (corrigé figé dans les
  *   remises de l'état), productions par /assessments/missions (puis routes de base : envoi, retour sur grille) ; file de
  *   corrections complétée (`context: 'practice'`) ; corrigé de l'entraînement au bilan après la remise (`review`) ;
@@ -33,6 +34,8 @@ import type {
   PracticeRecommendation, PracticeRecommendationItem, PracticeSeries, PracticeSkill, PracticeSkillView,
 } from './practice';
 import { practiceGroupOf, practiceLimits, practiceSkillLabels, practiceSkills, REVIEW_BELOW_PERCENT, sectionLabels } from './practice';
+import { isMockKey } from './blancs';
+import { proposedMockSubject } from './mock-blancs';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Contenus des banques
@@ -1189,7 +1192,16 @@ function overview(actor: UserRec, query: URLSearchParams): PracticeOverview {
     if (next) push({ reason: 'weak', skill: view.skill, activityId: next.activityId, title: next.title,
       text: `Moyenne de ${view.averagePercent} % en ${view.label.toLowerCase()} sur ${scoredSeries.length} séries : la suivante pour progresser.` });
   }
-  for (const item of proposals.filter((entry) => entry.levelCode === bank.code)) {
+  // Propositions les plus récentes d'abord, comme Apprentissage (`order by created_at desc`).
+  for (const item of proposals.filter((entry) => entry.levelCode === bank.code).sort((a, b) => b.createdAt.localeCompare(a.createdAt))) {
+    if (isMockKey(item.activityId)) {
+      // Sujet d'examen blanc proposé (EVO-018) : jusqu'à une tentative remise après la proposition, comme une série.
+      const subject = proposedMockSubject(bank.code, item.activityId, learner.id);
+      if (subject && !subject.submittedAt.some((at) => at > item.createdAt)) {
+        push({ reason: 'teacher', skill: null, activityId: item.activityId, title: subject.title, text: proposedMockText(subject.formatLabel, item) });
+      }
+      continue;
+    }
     const found = flat.find(({ series }) => series.activityId === item.activityId && series.proposed);
     if (!found) continue;
     const by = userById(item.recommendedBy)?.displayName ?? 'Votre professeur';
@@ -1206,8 +1218,17 @@ function overview(actor: UserRec, query: URLSearchParams): PracticeOverview {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Séries proposées par le professeur
+// Séries (et sujets d'examens blancs) proposés par le professeur
 // ---------------------------------------------------------------------------------------------------------------------
+
+/** Explication d'un sujet d'examen blanc proposé, comme Apprentissage (`PracticeRules.proposedMock`). */
+function proposedMockText(formatLabel: string, proposal: PracticeRecommendation) {
+  const who = proposal.recommendedByRole === 'reviewer' ? 'votre correcteur' : proposal.recommendedByRole === 'admin' ? 'l’équipe LinguaCap' : 'votre professeur';
+  const label = formatLabel.trim();
+  const format = !label ? 'Sujet complet'
+    : `${/^format de type/i.test(label) ? 'Sujet complet au ' : 'Sujet complet, '}${label.charAt(0).toLowerCase()}${label.slice(1)},`;
+  return `${format} proposé par ${who}${proposal.note ? ` : « ${proposal.note} »` : '.'}`;
+}
 
 function propose(actor: UserRec, body: Json): { status: number; body: PracticeRecommendation } {
   if (typeof body.learnerId !== 'string' || typeof body.levelCode !== 'string' || typeof body.activityId !== 'string') throw invalid('Élève, niveau et série attendus.');
@@ -1217,13 +1238,26 @@ function propose(actor: UserRec, body: Json): { status: number; body: PracticeRe
   if (!role) throw forbidden('Seuls le professeur référent, le correcteur désigné et l’administration proposent une série à cet élève.');
   const note = typeof body.note === 'string' ? body.note.trim() : '';
   if (note.length > practiceLimits.noteChars) throw invalid(`Le mot compte ${practiceLimits.noteChars} caractères au plus.`);
-  const bank = bankOf(body.levelCode);
-  const exists = bank && (bank.modules.some((module) => module.items.some((item) => item.id === body.activityId))
-    || certItems(bank).some(({ item }) => item.id === body.activityId));
-  if (!bank || !exists) throw notFound('Série introuvable dans la banque de ce niveau.');
+  const mock = isMockKey(body.activityId);
+  let levelCode: LevelCode;
+  if (mock) {
+    // Sujet d'examen blanc (EVO-018) : publié à ce niveau (banque des examens blancs ou modèle LinguaCap).
+    if (!/^[ABC][12]$/i.test(body.levelCode) || !proposedMockSubject(body.levelCode, body.activityId, learner.id)) {
+      throw notFound('Examen blanc introuvable parmi les sujets publiés de ce niveau.');
+    }
+    levelCode = body.levelCode.toUpperCase() as LevelCode;
+  } else {
+    const bank = bankOf(body.levelCode);
+    const exists = bank && (bank.modules.some((module) => module.items.some((item) => item.id === body.activityId))
+      || certItems(bank).some(({ item }) => item.id === body.activityId));
+    if (!bank || !exists) throw notFound('Série introuvable dans la banque de ce niveau.');
+    levelCode = bank.code;
+  }
   const records = data().recommendations;
-  if (records.some((item) => item.learnerId === learner.id && item.activityId === body.activityId && !item.dismissedAt)) throw conflict('Cette série est déjà proposée à cet élève.');
-  const record: PracticeRecommendation = { id: newId(), learnerId: learner.id, levelCode: bank.code, activityId: body.activityId, recommendedBy: actor.id,
+  if (records.some((item) => item.learnerId === learner.id && item.activityId === body.activityId && !item.dismissedAt)) {
+    throw conflict(mock ? 'Ce sujet est déjà proposé à cet élève.' : 'Cette série est déjà proposée à cet élève.');
+  }
+  const record: PracticeRecommendation = { id: newId(), learnerId: learner.id, levelCode, activityId: body.activityId, recommendedBy: actor.id,
     recommendedByRole: role, note, createdAt: now(), dismissedAt: null };
   records.push(record);
   return { status: 201, body: record };

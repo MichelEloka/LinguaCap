@@ -82,10 +82,22 @@ final class CourseRules {
 
     /**
      * Une activité notée (exercice, évaluation) ne se termine qu'avec la tentative qui la corrige ; une mission,
-     * qu'avec sa remise (l'identifiant de la mission tient lieu de tentative).
+     * qu'avec sa remise (l'identifiant de la mission tient lieu de tentative) ; un examen blanc au format (EVO-021),
+     * qu'avec une tentative d'examen blanc remise, vérifiée auprès d'Évaluations.
      */
     static boolean requiresAttempt(String kind) {
-        return "exercise".equals(kind) || "assessment".equals(kind) || "mission".equals(kind);
+        return "exercise".equals(kind) || "assessment".equals(kind) || "mission".equals(kind) || isMock(kind);
+    }
+
+    /** Examen blanc au format du certificat visé, planifié dans le dernier niveau (EVO-021). */
+    static boolean isMock(String kind) {
+        return CertificateRules.MOCK.equals(kind);
+    }
+
+    /** Présentation d'un examen blanc au format dans la séance : aucun contenu au catalogue, le sujet se choisit. */
+    static String mockDescription(String title) {
+        return title + " : un sujet complet, chronométré, à passer dans l’espace exercices (Examens blancs). "
+                + "Il est terminé dès que vous remettez votre tentative.";
     }
 
     /**

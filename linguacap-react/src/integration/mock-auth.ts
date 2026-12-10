@@ -18,6 +18,7 @@ export const mockPassword = 'Simulateur2026';
 const mockDefaultEmails: Record<string, string> = {
   'eleve-autonome': 'hugo.petit@exemple.fr', 'eleve-suivi': 'lea.durand@exemple.fr', 'eleve-parcours': 'nora.lefevre@exemple.fr',
   professeur: 'marie.weber@exemple.fr', 'professeur-nouveau': 'lukas.braun@exemple.fr', admin: 'ines.morel@exemple.fr', equipe: 'jonas.richter@exemple.fr',
+  suiveur: 'claire.durand@exemple.fr', 'suiveur-tutrice': 'anne.rousseau@exemple.fr',
 };
 
 export function mockAuthAccounts(): Record<string, MockAuthAccount> {

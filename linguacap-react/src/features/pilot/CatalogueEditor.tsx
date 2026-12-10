@@ -18,6 +18,7 @@ import {
   type VersionDoc,
 } from './editor-forms';
 import { CERTIFICATE_LIMITS, type LevelCertificate } from '../../integration/languages';
+import { familyLabels } from '../../integration/blancs';
 import { certificateDisclaimer } from '../../components/CertificateEquivalences';
 import { ConfirmDialog, IconAction } from './editor-parts';
 import { CatalogueSections, FilmEditorPage, FilmsView } from '../cine/FilmEditor';
@@ -27,12 +28,14 @@ import './editor.css';
 import './editor-exams.css';
 
 /**
- * Genre des versions affichées dans le catalogue : ceux de l'éditeur (cours, banques de l'espace exercices) et `exam`,
- * la banque des examens de passage (EVO-017), lue seulement : ses sujets changent par les sources et l'import.
+ * Genre des versions affichées dans le catalogue : ceux de l'éditeur (cours, banques de l'espace exercices), `exam`, la
+ * banque des examens de passage (EVO-017), et `mock`, celle des examens blancs (EVO-018). Ces deux dernières sont lues
+ * seulement : leurs sujets changent par les sources et l'import.
  */
-type EditorKind = TrackKind | 'exam';
-const editorKinds: readonly EditorKind[] = [...trackKinds, 'exam'];
-const editorKindLabels: Record<EditorKind, string> = { ...trackKindLabels, exam: 'Examens de passage' };
+type EditorKind = TrackKind | 'exam' | 'mock';
+const editorKinds: readonly EditorKind[] = [...trackKinds, 'exam', 'mock'];
+const editorKindLabels: Record<EditorKind, string> = { ...trackKindLabels, exam: 'Examens de passage', mock: 'Examens blancs' };
+const isImported = (kind: EditorKind) => kind === 'exam' || kind === 'mock';
 /** Version d'un niveau ; `kind` absent = cours (EVO-045 : banques d'entraînement et de certification ; EVO-017 : examens). */
 interface VersionSummary { id: string; number: number; status: Status; publishedAt: string | null; retiredAt: string | null; updatedAt: string | null; kind?: EditorKind }
 const kindOf = <K extends string>(item: { kind?: K }): K | 'course' => item.kind ?? 'course';
@@ -40,7 +43,7 @@ const kindOf = <K extends string>(item: { kind?: K }): K | 'course' => item.kind
 const kindCopy: Record<EditorKind, { published: string; create: string; empty: string; hint: string; modules: string; publishNote: string }> = {
   course: {
     published: 'Parcours publiés', create: 'Créer le parcours', empty: 'Aucune version : créez le parcours de ce niveau.',
-    hint: 'Le parcours suivi par les élèves : modules, diagnostic, bilan et examen blanc.',
+    hint: 'Le parcours suivi par les élèves : modules, diagnostic, bilan et examen de fin de niveau.',
     modules: 'Ajoutez un premier module pour structurer le parcours.', publishNote: 'Elle sera proposée aux nouvelles attributions du niveau',
   },
   practice: {
@@ -57,6 +60,11 @@ const kindCopy: Record<EditorKind, { published: string; create: string; empty: s
     published: 'Examens publiés', create: '', empty: 'Aucune banque d’examens pour ce niveau : l’examen de fin de niveau du cours s’applique.',
     hint: 'Les sujets de l’examen de passage (trois au moins par niveau, structure identique), tirés au sort à l’ouverture. Lecture seule : les sujets se modifient par les sources du contenu et l’import. Aucun sujet officiel.',
     modules: '', publishNote: 'Elle remplacera la banque d’examens publiée du niveau',
+  },
+  mock: {
+    published: 'Banques publiées', create: '', empty: 'Aucun examen blanc pour ce niveau : seuls les modèles LinguaCap sont proposés.',
+    hint: 'Les examens blancs de l’espace exercices : sujets originaux LinguaCap au format exact des certifications (Goethe-Zertifikat, telc, ÖSD). Lecture seule : les sujets se modifient par les sources du contenu et l’import. Aucun sujet officiel, aucune affiliation.',
+    modules: '', publishNote: 'Elle remplacera la banque d’examens blancs publiée du niveau',
   },
 };
 interface CatalogueLevel {
@@ -424,7 +432,7 @@ function VersionEditor({ token }: { token: string }) {
     );
   }
   if (!version || !content) return <EditorSkeleton />;
-  // Banque d'examens de passage : lecture des sujets, contrôles, publication et retrait (pas d'édition en ligne).
+  // Banque d'examens de passage ou d'examens blancs : lecture des sujets, contrôles, publication et retrait (pas d'édition en ligne).
   if (isExamVersion(version)) {
     return <ExamVersionEditor token={token} version={version} checks={checks} onChanged={(next) => setVersion(next as unknown as VersionDoc)} />;
   }
@@ -461,7 +469,7 @@ function VersionEditor({ token }: { token: string }) {
     const assessment = /^assessments\[(\d+)\]/.exec(path);
     if (assessment) {
       const kind = content?.assessments[Number(assessment[1])]?.kind;
-      return { label: kind === 'final' ? 'Examen blanc' : 'Bilan intermédiaire', icon: <GraduationCap size={13} aria-hidden="true" /> };
+      return { label: kind === 'final' ? 'Examen de fin de niveau' : 'Bilan intermédiaire', icon: <GraduationCap size={13} aria-hidden="true" /> };
     }
     const module = /^modules\[(\d+)\](?:\.activities\[(\d+)\])?/.exec(path);
     if (module) return { label: `Module ${Number(module[1]) + 1}${module[2] !== undefined ? ` · activité ${Number(module[2]) + 1}` : ''}`, icon: <Layers size={13} aria-hidden="true" /> };
@@ -726,7 +734,7 @@ function VersionEditor({ token }: { token: string }) {
   );
 }
 
-/** Version `exam` : identité, contrôles, sujets en lecture, publication et retrait (EVO-017). */
+/** Version `exam` (EVO-017) ou `mock` (EVO-018) : identité, contrôles, sujets en lecture, publication et retrait. */
 function ExamVersionEditor({ token, version, checks, onChanged }: {
   token: string; version: ExamVersionDoc; checks: Checks | null; onChanged: (version: ExamVersionDoc) => void;
 }) {
@@ -735,6 +743,8 @@ function ExamVersionEditor({ token, version, checks, onChanged }: {
   const [busy, setBusy] = useState(false);
   const issues = version.status === 'draft' ? checks?.issues ?? [] : [];
   const publishable = version.status === 'draft' && (checks?.publishable ?? false);
+  const mock = version.kind === 'mock';
+  const bankName = mock ? 'Banque d’examens blancs' : 'Banque d’examens';
 
   async function act(action: 'publish' | 'retire') {
     setBusy(true);
@@ -743,7 +753,7 @@ function ExamVersionEditor({ token, version, checks, onChanged }: {
       const id = encodeURIComponent(version.id);
       await requestApi(action === 'publish' ? `/catalogue/versions/${id}/publish` : `/catalogue/versions/${id}/retire`, token, { method: 'POST', body: {} });
       onChanged(await requestApi<ExamVersionDoc>(`/catalogue/versions/${encodeURIComponent(version.id)}`, token));
-      toast(action === 'publish' ? `Banque d’examens ${version.levelCode} publiée.` : `Banque d’examens ${version.levelCode} retirée.`);
+      toast(action === 'publish' ? `${bankName} ${version.levelCode} publiée.` : `${bankName} ${version.levelCode} retirée.`);
       setConfirm(null);
     } catch (failure) {
       toast(getError(failure), 'warning');
@@ -759,10 +769,10 @@ function ExamVersionEditor({ token, version, checks, onChanged }: {
         <div className="ed-hero-title">
           <span className="ed-code-tile is-lg" aria-hidden="true">{version.levelCode}</span>
           <div>
-            <h2 id="version-title">{version.levelCode} · examens de passage · version {version.number}</h2>
+            <h2 id="version-title">{version.levelCode} · {mock ? 'examens blancs' : 'examens de passage'} · version {version.number}</h2>
             <p>{version.levelTitle}{version.updatedAt ? ` · importée le ${dateFormat.format(new Date(version.updatedAt))}` : ''}</p>
           </div>
-          <span className="xs-ed-hero-badges"><Badge tone="violet"><ClipboardCheck size={13} aria-hidden="true" /> Examens</Badge><Badge tone={statusLabel[version.status].tone}>{statusLabel[version.status].label}</Badge></span>
+          <span className="xs-ed-hero-badges"><Badge tone="violet"><ClipboardCheck size={13} aria-hidden="true" /> {mock ? 'Examens blancs' : 'Examens'}</Badge><Badge tone={statusLabel[version.status].tone}>{statusLabel[version.status].label}</Badge></span>
         </div>
         <div className="ed-hero-foot">
           <dl className="ed-stats">
@@ -771,7 +781,9 @@ function ExamVersionEditor({ token, version, checks, onChanged }: {
             <div><dt>Parties par sujet</dt><dd>{version.variants[0]?.parts.length ?? 0}</dd></div>
             <div><dt>Durée</dt><dd>{formatMinutes(version.variants[0]?.sections.reduce((sum, section) => sum + section.minutes, 0) ?? 0)}</dd></div>
           </dl>
-          <Callout tone="info" title="Lecture seule">Les sujets se modifient dans les sources du contenu, puis par l’import. Format de type Goethe-Zertifikat, telc, ÖSD ; aucun sujet officiel, aucune affiliation.</Callout>
+          <Callout tone="info" title="Lecture seule">Les sujets se modifient dans les sources du contenu, puis par l’import. {mock
+            ? 'Sujets originaux LinguaCap au format exact de chaque certification, nommé sans logo ; aucun sujet officiel, aucune affiliation.'
+            : 'Format de type Goethe-Zertifikat, telc, ÖSD ; aucun sujet officiel, aucune affiliation.'}</Callout>
           {issues.length > 0 && (
             <Callout tone="warning" title={`${issues.length} point${issues.length > 1 ? 's' : ''} à corriger avant publication`}>
               <ul className="ed-exam-issues">{issues.map((issue, index) => <li key={index}>{issue.message}</li>)}</ul>
@@ -790,15 +802,19 @@ function ExamVersionEditor({ token, version, checks, onChanged }: {
         </div>
       </section>
       <section className="kit-card ed-exam-card" aria-label="Sujets de la banque">
-        <ExamVariantsView variants={version.variants} />
+        <ExamVariantsView variants={version.variants} mock={mock} />
       </section>
       {confirm && (
-        <ConfirmDialog title={confirm === 'publish' ? `Publier la banque d’examens ${version.levelCode} ?` : `Retirer la banque d’examens ${version.levelCode} ?`}
+        <ConfirmDialog title={`${confirm === 'publish' ? 'Publier' : 'Retirer'} la ${bankName.toLowerCase()} ${version.levelCode} ?`}
           confirm={busy ? 'Un instant…' : confirm === 'publish' ? 'Publier' : 'Retirer'} tone={confirm === 'retire' ? 'danger' : 'primary'}
           onClose={() => setConfirm(null)} onConfirm={() => { if (!busy) void act(confirm); }}>
-          <p>{confirm === 'publish'
-            ? `${kindCopy.exam.publishNote} ${version.levelCode} : les prochaines ouvertures d’examen y tireront leur sujet. Ses sujets seront figés.`
-            : `Les prochaines ouvertures d’examen du niveau ${version.levelCode} reprendront l’examen de fin de niveau du cours. Les tentatives déjà ouvertes gardent leur sujet.`}</p>
+          <p>{mock
+            ? confirm === 'publish'
+              ? `${kindCopy.mock.publishNote} ${version.levelCode} : ses sujets apparaîtront dans l’espace exercices et seront figés.`
+              : `Les sujets de cette banque disparaîtront de l’espace exercices du niveau ${version.levelCode}. Les tentatives déjà ouvertes gardent leur sujet.`
+            : confirm === 'publish'
+              ? `${kindCopy.exam.publishNote} ${version.levelCode} : les prochaines ouvertures d’examen y tireront leur sujet. Ses sujets seront figés.`
+              : `Les prochaines ouvertures d’examen du niveau ${version.levelCode} reprendront l’examen de fin de niveau du cours. Les tentatives déjà ouvertes gardent leur sujet.`}</p>
         </ConfirmDialog>
       )}
     </div>
@@ -845,8 +861,18 @@ function CertificatesField({ value, onChange, code }: { value: LevelCertificate[
                 onChange={(coverage) => update(index, { coverage })}
                 options={[{ value: 'level', label: `Ce niveau (${code})` }, { value: 'range', label: 'Plusieurs niveaux' }]} />
             </div>
-            <label>Note <small>(facultative)</small><input value={item.note} maxLength={CERTIFICATE_LIMITS.note}
-              placeholder="Par exemple : résultat exprimé de B2 à C1." onChange={(event) => update(index, { note: event.target.value })} /></label>
+            <div className="ed-grid-2">
+              <label>Note <small>(facultative)</small><input value={item.note} maxLength={CERTIFICATE_LIMITS.note}
+                placeholder="Par exemple : résultat exprimé de B2 à C1." onChange={(event) => update(index, { note: event.target.value })} /></label>
+              {/* Famille d'examens blancs qui prépare à ce certificat (EVO-020) : vide = déduite de l'organisme par le service.
+                  Libellé et choix sans le mot « organisme », réservé au champ de l'émetteur. */}
+              <label>Format des examens blancs <small>(facultatif)</small>
+                <select value={item.format ?? ''} onChange={(event) => update(index, { format: event.target.value || undefined })}>
+                  <option value="">Automatique, d’après l’émetteur</option>
+                  {Object.entries(familyLabels).filter(([family]) => family !== 'linguacap').map(([family, label]) => <option key={family} value={family}>Format de type {label}</option>)}
+                </select>
+              </label>
+            </div>
           </li>
         ))}
       </ol>
@@ -878,7 +904,8 @@ function LevelDrawer({ level, levels, token, onClose, onDone }: {
           prerequisiteLevelId: read('prerequisite') || null,
           // Lignes entièrement vides ignorées ; l'ordre de la liste est l'ordre d'affichage.
           certificates: certificates.filter((item) => item.name.trim() || item.issuer.trim() || item.note.trim())
-            .map((item) => ({ name: item.name.trim(), issuer: item.issuer.trim(), coverage: item.coverage, note: item.note.trim() })) },
+            // `format` (famille d'examens blancs, contrat 1.16.0) gardé : déduit de l'organisme par le service quand il manque.
+            .map((item) => ({ name: item.name.trim(), issuer: item.issuer.trim(), coverage: item.coverage, note: item.note.trim(), ...(item.format ? { format: item.format } : {}) })) },
       }));
     } catch (failure) {
       setError(getError(failure));
@@ -1011,7 +1038,7 @@ function LevelCard({ level, kind, index, count, busy, onMove, onEdit, onDraft }:
       </section>
       <footer className="ed-level-foot">
         {/* Banque d'examens : pas de création ni d'édition en ligne, les sujets arrivent par l'import. */}
-        {kind === 'exam'
+        {isImported(kind)
           ? drafted
             ? <Link className="btn btn-primary btn-block" to={`/espace/catalogue/versions/${drafted.id}`}><Eye size={16} aria-hidden="true" /> Relire le brouillon</Link>
             : <p className="ed-muted ed-exam-import">Les sujets s’ajoutent par l’import des sources du contenu.</p>
@@ -1045,7 +1072,7 @@ function LevelsView({ token }: { token: string }) {
   }, [token, refresh]);
 
   async function draft(level: CatalogueLevel, fromVersionId: string | null) {
-    if (kind === 'exam') return;
+    if (isImported(kind)) return;
     setBusy(true);
     try {
       const created = await requestApi<VersionDoc>(`/catalogue/levels/${encodeURIComponent(level.id)}/versions`, token, {

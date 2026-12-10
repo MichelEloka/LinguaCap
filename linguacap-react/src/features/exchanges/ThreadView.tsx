@@ -5,14 +5,17 @@
  * optimiste puis confirmé, « Réessayer » en cas d'échec). Le fil est relu toutes les 20 s quand l'onglet est visible et
  * marqué lu à l'ouverture. Signalement (EVO-048) : menu « ⋯ » des bulles de l'interlocuteur (« Signaler ce message ») ;
  * un message masqué par la modération se lit « Message masqué par la modération » (l'administration voit son texte).
+ * Canal `follower` (EVO-022) : fil d'un élève et de l'un de ses suiveurs, désigné par `followerId` ; côtés `learner` (l'élève,
+ * son côté à droite), `follower` (le suiveur, son côté à droite) et `staff` (l'administration, en lecture seule : le suiveur
+ * à droite) ; fil fermé (lien retiré, suiveur effacé) : bandeau « Ce fil est fermé » et lecture seule.
  */
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { AlertCircle, ArrowLeft, CheckCheck, Clock3, Loader2, Lock, MessageCircle, RotateCcw, Send } from 'lucide-react';
 import { Callout, Chip, Skeleton, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import {
-  channelLabels, messageLimits, messageProblem, roleNamesOf, threadPath, type MessageChannel, type ReadMessagesResult, type SendMessageRequest,
-  type Thread, type ThreadMessage, type ThreadPage,
+  channelLabels, messageLimits, messageProblem, roleNamesOf, threadKey, threadQuery, type MessageChannel, type ReadMessagesResult,
+  type SendMessageRequest, type Thread, type ThreadMessage, type ThreadPage,
 } from '../../integration/exchanges';
 import type { Moderated } from '../../integration/reports';
 import { dayHeading, dayKey, formatClock } from '../pilot/learner-calendar';
@@ -21,21 +24,33 @@ import { notifyAttentionChanged } from './attention';
 import { errorText, firstNameOf, fullMoment, newClientId, PersonAvatar, TeamMark } from './common';
 import './exchanges.css';
 
-type Side = 'learner' | 'staff';
+/** Point de vue : l'élève, le personnel (professeur, correcteur, administration) ou le suiveur (canal `follower`). */
+export type ThreadSide = 'learner' | 'staff' | 'follower';
+type Side = ThreadSide;
 interface PendingMessage { clientId: string; text: string; sentAt: string; failed: boolean; alertId?: string }
 
 const POLL = 20_000;
 
 /** Avatar de l'interlocuteur d'un fil (photo, initiales, ou la marque pour l'équipe). */
 export function ThreadAvatar({ thread, side, size = 40 }: { thread: Pick<Thread, 'channel' | 'counterpart' | 'title' | 'learnerName' | 'learnerPhotoUrl'>; side: Side; size?: number }) {
-  if (side === 'staff') return <PersonAvatar name={thread.learnerName} photoUrl={thread.learnerPhotoUrl} size={size} />;
+  if (side === 'staff' || side === 'follower') return <PersonAvatar name={thread.learnerName} photoUrl={thread.learnerPhotoUrl} size={size} />;
+  // Suiveur effacé : initiales de « Ancien suiveur » (jamais la marque de l'équipe).
+  if (thread.channel === 'follower') return <PersonAvatar name={thread.counterpart?.name ?? thread.title} photoUrl={thread.counterpart?.photoUrl} size={size} />;
   if (thread.channel === 'team' || !thread.counterpart) return <TeamMark size={size} />;
   return <PersonAvatar name={thread.counterpart.name} photoUrl={thread.counterpart.photoUrl} size={size} />;
 }
 
-/** Sous-titre d'un fil : rôle de l'interlocuteur pour l'élève, canal pour le personnel. */
-export function threadRole(thread: Pick<Thread, 'channel' | 'counterpart'>, side: Side) {
-  if (side === 'staff') return channelLabels[thread.channel].staffTitle;
+/**
+ * Sous-titre d'un fil : rôle de l'interlocuteur pour l'élève (« Suiveur · parent » avec `relation`), canal pour le
+ * personnel (le suiveur nommé dans un fil suiveur), « Élève que vous suivez » pour le suiveur.
+ */
+export function threadRole(thread: Pick<Thread, 'channel' | 'counterpart'>, side: Side, relation?: string | null) {
+  if (side === 'follower') return relation ? `Vous suivez ses progrès · ${relation}` : 'Élève que vous suivez';
+  if (side === 'staff') {
+    return thread.channel === 'follower' && thread.counterpart ? `Échange avec son suiveur, ${thread.counterpart.name}` : channelLabels[thread.channel].staffTitle;
+  }
+  // Suiveur supprimé : « Ancien suiveur », sans identité (counterpart.id null).
+  if (thread.channel === 'follower') return thread.counterpart && !thread.counterpart.id ? 'Compte supprimé' : relation ? `Suiveur · ${relation}` : 'Votre suiveur';
   if (thread.channel === 'team') return 'Compte, parcours, application';
   return thread.channel === 'teacher' ? 'Votre professeur référent' : 'Votre correcteur';
 }
@@ -127,12 +142,14 @@ function sortMessages(list: ThreadMessage[]) {
 }
 
 /**
- * Fil complet. `side` : élève ou personnel (son côté s'affiche à droite). `composer` : `top` place le compositeur au-dessus
- * des messages sur bureau (fiche élève), toujours en bas sur mobile. `onBack` : retour à la liste (mobile).
+ * Fil complet. `side` : élève, personnel ou suiveur (son côté s'affiche à droite). `composer` : `top` place le compositeur
+ * au-dessus des messages sur bureau (fiche élève), toujours en bas sur mobile. `onBack` : retour à la liste (mobile).
+ * `followerId` : suiveur du fil (canal `follower`, obligatoire) ; `relation` : lien du suiveur, pour le sous-titre.
  */
-export function ThreadView({ token, learnerId, channel, side, onBack, onChange, suggestions, alertId, autoFocus = false, composer = 'bottom', heading = true }: {
-  token: string; learnerId: string; channel: MessageChannel; side: Side; onBack?: () => void; onChange?: (thread: Thread) => void;
-  suggestions?: { label: string; text: string }[]; alertId?: string | null; autoFocus?: boolean; composer?: 'top' | 'bottom'; heading?: boolean;
+export function ThreadView({ token, learnerId, channel, followerId = null, relation = null, side, onBack, onChange, suggestions, alertId, autoFocus = false, composer = 'bottom', heading = true }: {
+  token: string; learnerId: string; channel: MessageChannel; followerId?: string | null; relation?: string | null; side: Side; onBack?: () => void;
+  onChange?: (thread: Thread) => void; suggestions?: { label: string; text: string }[]; alertId?: string | null; autoFocus?: boolean;
+  composer?: 'top' | 'bottom'; heading?: boolean;
 }) {
   const toast = useToast();
   const [thread, setThread] = useState<Thread | null>(null);
@@ -147,14 +164,15 @@ export function ThreadView({ token, learnerId, channel, side, onBack, onChange, 
   const loaded = useRef(false);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
-  const path = threadPath(learnerId, channel);
+  const ref = { learnerId, channel, followerId };
+  const key = threadKey(learnerId, channel, followerId);
 
   const publish = useCallback((next: Thread) => { setThread(next); onChangeRef.current?.(next); }, []);
 
   // Lecture du fil (page la plus récente), puis toutes les 20 s quand l'onglet est visible.
   useEffect(() => {
     let active = true;
-    const load = () => requestApi<ThreadPage>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}?limit=${messageLimits.page}`, token).then((page) => {
+    const load = () => requestApi<ThreadPage>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}${threadQuery(ref, { limit: messageLimits.page })}`, token).then((page) => {
       if (!active) return;
       setError('');
       publish(page.thread);
@@ -168,20 +186,20 @@ export function ThreadView({ token, learnerId, channel, side, onBack, onChange, 
     void load();
     const timer = window.setInterval(() => { if (document.visibilityState === 'visible') void load(); }, POLL);
     return () => { active = false; window.clearInterval(timer); };
-  }, [path, token, publish, reload]);
+  }, [key, token, publish, reload]);
 
   // Marqué lu jusqu'au dernier message dès qu'il y a du nouveau de l'autre partie.
   const lastId = messages.at(-1)?.id;
   useEffect(() => {
     if (!thread || !thread.unread || !lastId) return;
     let active = true;
-    requestApi<ReadMessagesResult>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}/read`, token, { method: 'POST', body: { upTo: lastId } }).then((result) => {
+    requestApi<ReadMessagesResult>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}/read${threadQuery(ref)}`, token, { method: 'POST', body: { upTo: lastId } }).then((result) => {
       if (!active) return;
       publish({ ...thread, unread: result.unread });
       notifyAttentionChanged();
     }, () => undefined);
     return () => { active = false; };
-  }, [thread, lastId, path, token, publish]);
+  }, [thread, lastId, key, token, publish]);
 
   // Défilement en bas à l'ouverture et à chaque nouveau message (sauf si l'on relit plus haut).
   useLayoutEffect(() => {
@@ -195,7 +213,7 @@ export function ThreadView({ token, learnerId, channel, side, onBack, onChange, 
     const element = body.current;
     const fromBottom = element ? element.scrollHeight - element.scrollTop : 0;
     try {
-      const page = await requestApi<ThreadPage>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}?before=${encodeURIComponent(nextBefore)}&limit=${messageLimits.page}`, token);
+      const page = await requestApi<ThreadPage>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}${threadQuery(ref, { before: nextBefore, limit: messageLimits.page })}`, token);
       stick.current = false;
       setMessages((current) => sortMessages([...page.messages, ...current.filter((message) => !page.messages.some((item) => item.id === message.id))]));
       setNextBefore(page.nextBefore);
@@ -211,7 +229,7 @@ export function ThreadView({ token, learnerId, channel, side, onBack, onChange, 
     stick.current = true;
     const request: SendMessageRequest = { text: item.text, clientId: item.clientId, ...(item.alertId ? { alertId: item.alertId } : {}) };
     try {
-      const message = await requestApi<ThreadMessage>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}`, token, { method: 'POST', body: request });
+      const message = await requestApi<ThreadMessage>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}${threadQuery(ref)}`, token, { method: 'POST', body: request });
       setPending((list) => list.filter((entry) => entry.clientId !== item.clientId));
       setMessages((current) => sortMessages([...current.filter((entry) => entry.id !== message.id), message]));
       if (thread) publish({ ...thread, lastMessage: { id: message.id, authorRole: message.authorRole, preview: message.text.slice(0, messageLimits.preview), sentAt: message.sentAt }, unread: 0 });
@@ -230,10 +248,12 @@ export function ThreadView({ token, learnerId, channel, side, onBack, onChange, 
     return deliver(item);
   }
 
+  // Son côté à droite : l'élève ; le suiveur (côté suiveur, et pour l'administration dans un fil suiveur) ; le personnel.
   const ownSide = (message: ThreadMessage) => side === 'learner' ? message.authorRole === 'learner' : message.authorRole !== 'learner';
   const lastOwn = [...messages].reverse().find(ownSide);
-  const name = thread ? side === 'staff' ? thread.learnerName : thread.title : '';
+  const name = thread ? side === 'learner' ? thread.title : thread.learnerName : '';
   const first = firstNameOf(name);
+  const closedFollower = channel === 'follower' && thread && !thread.canWrite && side === 'learner';
 
   const days: { key: string; date: Date; items: ThreadMessage[] }[] = [];
   for (const message of messages) {
@@ -245,8 +265,11 @@ export function ThreadView({ token, learnerId, channel, side, onBack, onChange, 
 
   const composerNode = thread && (thread.canWrite ? (
     <MessageComposer label={`Écrire à ${name}`} onSend={send} autoFocus={autoFocus} suggestions={suggestions}
-      placeholder={side === 'staff' ? `Écrire à ${first}…` : channel === 'team' ? 'Écrire à l’équipe LinguaCap…' : `Écrire à ${first}…`}
-      note={alertId ? 'Message rattaché à l’alerte en cours' : undefined} />
+      placeholder={side !== 'learner' ? `Écrire à ${first}…` : channel === 'team' ? 'Écrire à l’équipe LinguaCap…' : `Écrire à ${first}…`}
+      note={alertId ? 'Message rattaché à l’alerte en cours' : channel === 'follower' ? 'Fil privé : ni le professeur ni le correcteur ne le lisent' : undefined} />
+  ) : closedFollower ? (
+    <div className="ex-readonly is-closed" role="status"><Lock size={15} aria-hidden="true" />
+      <p><strong>Ce fil est fermé</strong>{thread.readOnlyReason ?? 'Cet échange reste consultable.'}</p></div>
   ) : (
     <div className="ex-readonly"><Lock size={15} aria-hidden="true" /><p>{thread.readOnlyReason ?? 'Ce fil est en lecture seule.'}</p></div>
   ));
@@ -260,7 +283,7 @@ export function ThreadView({ token, learnerId, channel, side, onBack, onChange, 
           )}
           {thread ? <ThreadAvatar thread={thread} side={side} size={42} /> : <Skeleton width={42} height={42} radius={21} />}
           <div className="ex-thread-title">
-            {thread ? <><h2>{name}</h2><p>{threadRole(thread, side)}</p></> : <><Skeleton width="40%" height={16} /><Skeleton width="28%" height={12} /></>}
+            {thread ? <><h2>{name}</h2><p>{threadRole(thread, side, relation)}</p></> : <><Skeleton width="40%" height={16} /><Skeleton width="28%" height={12} /></>}
           </div>
         </header>
       )}
@@ -279,8 +302,10 @@ export function ThreadView({ token, learnerId, channel, side, onBack, onChange, 
         ) : messages.length === 0 && pending.length === 0 ? (
           <div className="ex-thread-empty">
             <span className="ex-thread-empty-icon" aria-hidden="true"><MessageCircle size={24} /></span>
-            <strong>{side === 'staff' ? `Aucun message avec ${first} pour le moment` : 'Commencez la conversation'}</strong>
-            <p>{side === 'staff' ? `Écrivez le premier message : ${first} le verra dans son espace et pourra vous répondre.` : channelLabels[channel].empty}</p>
+            <strong>{side === 'staff' ? `Aucun message avec ${first} pour le moment` : side === 'follower' ? `Écrivez à ${first}` : 'Commencez la conversation'}</strong>
+            <p>{side === 'staff' ? channel === 'follower' ? 'Aucun message dans ce fil pour le moment.' : `Écrivez le premier message : ${first} le verra dans son espace et pourra vous répondre.`
+              : side === 'follower' ? `Un encouragement, une question, une bonne nouvelle : ${first} le verra dans sa messagerie et pourra vous répondre.`
+              : channelLabels[channel].empty}</p>
           </div>
         ) : (
           <>

@@ -1,5 +1,6 @@
 package org.linguacap.identity;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -161,9 +162,14 @@ public class AdminUserResource {
     public record Assignment(UUID personId, String personName, UUID assignedBy, String assignedByName,
                              String startedAt, String endedAt) {}
 
-    /** deletion : dernière demande de suppression du compte (ouverte, faite ou annulée), ou null. */
+    /**
+     * deletion : dernière demande de suppression du compte (ouverte, faite ou annulée), ou null ; followLinks : liens
+     * de suivi d'un élève, ou élèves suivis par un suiveur (EVO-022), absent pour les autres rôles.
+     */
     public record AdminUserDetail(AdminUser user, List<Assignment> teacherHistory, List<Assignment> reviewerHistory,
-                                  IdentityResource.TeacherProfile teacherProfile, AdminDeletion deletion) {}
+                                  IdentityResource.TeacherProfile teacherProfile, AdminDeletion deletion,
+                                  @JsonInclude(JsonInclude.Include.NON_NULL)
+                                  List<FollowerResource.FollowerLink> followLinks) {}
 
     /** when : grace (14 jours) ou now ; reason : motif interne facultatif (500 caractères). */
     public record DeletionOrder(String when, String reason) {}

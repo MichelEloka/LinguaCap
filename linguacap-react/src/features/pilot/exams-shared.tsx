@@ -1,11 +1,12 @@
 /**
- * Évaluations (bilan intermédiaire, examen blanc et examen de passage) : types de l'API, libellés et composants communs à
- * l'élève et à la correction (supports de l'épreuve, copie écrite, réponses fermées, résultat détaillé, historique).
+ * Évaluations (bilan intermédiaire, examen de fin de niveau du cours, examen de passage) : types de l'API, libellés et
+ * composants communs à l'élève et à la correction (supports de l'épreuve, copie écrite, réponses fermées, banque de mots,
+ * résultat détaillé, historique). Les examens blancs (EVO-018, features/practice) réutilisent ces composants.
  *
  * Examen de passage (EVO-017, règle `passage`) : une variante scellée tirée à l'ouverture (« Sujet B »), quatre épreuves
  * (Lesen, Hören, Schreiben, Sprechen) au chronomètre tenu par le serveur (`sections` : échéance, état, minutes ajoutées
  * après un incident), seuil de réussite par épreuve, nouvel essai après `retakeAfter`. Les champs sont facultatifs : une
- * tentative de la règle `course` (examen blanc du cours, repli) ne les porte pas.
+ * tentative de la règle `course` (examen de fin de niveau du cours, repli) ne les porte pas.
  */
 import { useId, useRef, type ReactNode } from 'react';
 import type { CertificationSection } from '../../integration/practice';
@@ -30,6 +31,10 @@ export interface ExamPart {
   questions: ExamQuestion[]; criteria: { id: string; label: string; maxPoints: number }[]; placements: ExamPlacement[];
   /** Examen de passage : épreuve, numéro de partie (« Teil 2 ») et points de la partie. */
   section?: CertificationSection; teil?: number; maxPoints?: number;
+  /** Examen blanc (EVO-020) : compétence notée de la partie (Leseverstehen, Sprachbausteine…). */
+  skill?: string;
+  /** Examen blanc, Sprachbausteine : banque de mots commune (15 au plus) ; chaque question y choisit sa réponse. */
+  sharedOptions?: ExamOption[];
   /**
    * Hören : écoutes permises de chaque son de la partie (2), comptées par média (assetId et version), pas par placement.
    * Les bornes des productions (mots, caractères, secondes) ne sont que dans `instructions`.
@@ -37,7 +42,7 @@ export interface ExamPart {
   maxPlays?: number;
 }
 export interface Score { points: number; max: number; percent: number }
-/** Règle de décision : `course` (examen blanc du cours, seuil global) ou `passage` (variante scellée, seuil par épreuve). */
+/** Règle de décision : `course` (examen de fin de niveau du cours, seuil global) ou `passage` (variante scellée, seuil par épreuve). */
 export type ExamRule = 'course' | 'passage';
 export type SectionStatus = 'locked' | 'ready' | 'running' | 'done';
 /** Épreuve d'une variante d'examen de passage (structure identique entre variantes d'un niveau). */
@@ -111,7 +116,8 @@ export interface QueueItem {
   rule?: ExamRule; variantLabel?: string | null;
 }
 
-export const examNames: Record<ExamKind, string> = { midterm: 'Bilan intermédiaire', final: 'Examen blanc' };
+/** « Examen blanc » désigne désormais les examens libres de l'espace exercices (EVO-018, décision 11 du plan vague 4). */
+export const examNames: Record<ExamKind, string> = { midterm: 'Bilan intermédiaire', final: 'Examen de fin de niveau' };
 export const PASSAGE_NAME = 'Examen de passage';
 /** Mention des formats imités (décision Q18 de P2), sur la présentation de l'examen de passage. */
 export const passageMention = 'Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.';
@@ -123,7 +129,7 @@ export const MAX_LISTENS = 2;
 export const REOPEN_LIMITS = { min: 1, max: 30 } as const;
 
 export const isPassage = (exam: { rule?: ExamRule } | null | undefined) => exam?.rule === 'passage';
-/** Nom de l'évaluation : « Examen de passage » (règle `passage`), sinon le bilan ou l'examen blanc. */
+/** Nom de l'évaluation : « Examen de passage » (règle `passage`), sinon le bilan ou l'examen de fin de niveau. */
 export const examName = (exam: { kind: ExamKind; rule?: ExamRule }) => (exam.rule === 'passage' ? PASSAGE_NAME : examNames[exam.kind]);
 /** Ordre des épreuves (Lesen, Hören, Schreiben, Sprechen). */
 export const SECTION_ORDER: readonly CertificationSection[] = ['lesen', 'hoeren', 'schreiben', 'sprechen'];
@@ -252,7 +258,7 @@ export function ExamMedia({ part, exam, questionId = null }: { part: ExamPart; e
 
 export type SaveState = { status: 'idle' | 'pending' | 'saving' | 'saved' | 'error'; at: Date | null };
 const UMLAUTS = ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'];
-const LETTERS = 'ABCDEFGHIJ';
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 /** État de l'enregistrement automatique des réponses. */
 export function SaveIndicator({ state }: { state: SaveState }) {
@@ -298,6 +304,52 @@ export function QuestionCard({ part, exam, index, onAnswer, media }: {
           })}
         </div>
       </fieldset>
+    </div>
+  );
+}
+
+/**
+ * Banque de mots partagée (Sprachbausteine, examens blancs EVO-020) : la liste commune s'affiche une fois au-dessus des trous
+ * (collante pendant le défilement), chaque trou a sa liste déroulante ; un mot déjà placé reste choisissable, mais il est
+ * barré dans la banque et signalé dans les autres listes.
+ */
+export function WordBankPart({ part, exam, onAnswer }: { part: ExamPart; exam: ExamView; onAnswer: (questionId: string, optionId: string) => void }) {
+  const options = part.sharedOptions ?? [];
+  const chosen = exam.answers[part.id] ?? {};
+  const used = new Map<string, number>();
+  for (const value of Object.values(chosen)) if (value) used.set(value, (used.get(value) ?? 0) + 1);
+  const answered = part.questions.filter((question) => chosen[question.id]).length;
+  return (
+    <div className="ev-wordbank-part">
+      <div className="ev-wordbank" role="group" aria-label={`Banque de mots : ${options.length} mots pour ${part.questions.length} trous`}>
+        <p className="ev-wordbank-head"><strong lang="de">Wörter</strong><span>{answered}/{part.questions.length} trous remplis</span></p>
+        <ul className="ev-wordbank-list" lang="de">
+          {options.map((option, position) => (
+            <li key={option.id} className={used.has(option.id) ? 'is-used' : undefined}>
+              <span className="ev-wordbank-key" aria-hidden="true">{LETTERS[position] ?? position + 1}</span>{option.label}
+              {used.has(option.id) && <span className="sr-only"> (déjà placé)</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <ol className="ev-gaps">
+        {part.questions.map((question, index) => {
+          const value = chosen[question.id] ?? '';
+          const id = `${part.id}-${question.id}`;
+          return (
+            <li key={question.id} className={`ev-gap${value ? ' is-answered' : ''}`}>
+              <label htmlFor={id}><span className="ev-q-num">{index + 1}</span><span className="ev-gap-prompt"><BilingualText text={question.prompt} /></span></label>
+              <select id={id} lang="de" value={value} onChange={(event) => onAnswer(question.id, event.target.value)}>
+                <option value="">Choisir un mot…</option>
+                {options.map((option, position) => {
+                  const elsewhere = (used.get(option.id) ?? 0) - (value === option.id ? 1 : 0) > 0;
+                  return <option key={option.id} value={option.id}>{LETTERS[position] ?? position + 1}. {option.label}{elsewhere ? ' · déjà placé' : ''}</option>;
+                })}
+              </select>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }
@@ -349,7 +401,7 @@ export function ClosedAnswers({ part, exam }: { part: ExamPart; exam: ExamView }
   return (
     <ol className="ev-answers">
       {part.questions.map((question, index) => {
-        const chosen = question.options.find((option) => option.id === exam.answers[part.id]?.[question.id]);
+        const chosen = (question.options.length ? question.options : part.sharedOptions ?? []).find((option) => option.id === exam.answers[part.id]?.[question.id]);
         return (
           <li key={question.id}>
             <span className="ev-q-num" aria-hidden="true">{index + 1}</span>

@@ -18,11 +18,14 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.linguacap.common.HttpError;
+import org.linguacap.tracking.ExchangeDirectory.FollowLink;
 import org.linguacap.tracking.ExchangeDirectory.Learner;
 import org.linguacap.tracking.ExchangeRules.Access;
 import org.linguacap.tracking.ExchangeRules.Caller;
@@ -34,6 +37,10 @@ import org.linguacap.tracking.ExchangeStore.ThreadRow;
  * Messagerie dans les deux sens (EVO-012) : un fil par élève et par canal (teacher, reviewer, team), dans la table
  * historique des encouragements. Droits décidés en direct par Identités (équipe de l'élève, droit de correction) et
  * ExchangeRules ; débit, idempotence (clientId) et accusé de lecture dans ExchangeStore.
+ *
+ * <p>Canal follower (EVO-022) : un fil par élève et par suiveur, désigné par le paramètre {@code followerId}, obligatoire
+ * pour ce canal et refusé ailleurs (aucun chemin nouveau). Le lien de suivi est lu chez Identités à chaque appel ; un
+ * suiveur n'accède à aucun autre canal (403 avant tout appel à Identités).
  */
 @Path("/v1/messages/threads")
 @Produces(MediaType.APPLICATION_JSON)
@@ -56,9 +63,20 @@ public class MessageResource {
             if (requestedLearnerId != null && !caller.id().equals(learnerId(requestedLearnerId))) {
                 throw HttpError.forbidden("Ces messages appartiennent à un autre élève.");
             }
-            return new ThreadList(learnerThreads(caller));
+            List<Thread> threads = new ArrayList<>(learnerThreads(caller));
+            threads.addAll(learnerFollowerThreads(caller));
+            return new ThreadList(threads);
         }
-        if (requestedLearnerId != null) return new ThreadList(staffThreads(caller, directory.learner(learnerId(requestedLearnerId))));
+        if (caller.follower()) {
+            return new ThreadList(followerInbox(caller, requestedLearnerId == null ? null : learnerId(requestedLearnerId)));
+        }
+        if (!caller.staff()) throw HttpError.forbidden("Votre compte n’a accès à aucun fil.");
+        if (requestedLearnerId != null) {
+            Learner learner = directory.learner(learnerId(requestedLearnerId));
+            List<Thread> threads = new ArrayList<>(staffThreads(caller, learner));
+            if (caller.admin()) threads.addAll(adminFollowerThreads(caller, learner));
+            return new ThreadList(threads);
+        }
         return new ThreadList(inbox(caller));
     }
 
@@ -66,11 +84,15 @@ public class MessageResource {
     @GET
     @Path("/{learnerId}/{channel}")
     public ThreadPage thread(@PathParam("learnerId") String learnerIdValue, @PathParam("channel") String channelValue,
-                             @QueryParam("before") String beforeValue, @QueryParam("limit") Integer limitValue) {
+                             @QueryParam("before") String beforeValue, @QueryParam("limit") Integer limitValue,
+                             @QueryParam("followerId") String followerIdValue) {
         Caller caller = directory.caller();
         String channel = ExchangeRules.channel(channelValue);
+        UUID followerId = ExchangeRules.followerParam(channel, followerIdValue);
         OffsetDateTime before = ExchangeRules.before(beforeValue);
         int limit = ExchangeRules.limit(limitValue == null ? PAGE : limitValue);
+        if (followerId != null) return followerPage(caller, learnerId(learnerIdValue), followerId, before, limit);
+        refuseFollower(caller);
         Learner learner = learnerFor(caller, learnerId(learnerIdValue));
         Access access = ExchangeRules.thread(caller, learner.team(), channel);
         boolean learnerView = caller.id().equals(learner.id());
@@ -95,9 +117,12 @@ public class MessageResource {
     @Path("/{learnerId}/{channel}")
     @Consumes(MediaType.APPLICATION_JSON)
     public Response send(@PathParam("learnerId") String learnerIdValue, @PathParam("channel") String channelValue,
-                         SendRequest request) {
+                         @QueryParam("followerId") String followerIdValue, SendRequest request) {
         Caller caller = directory.caller();
         String channel = ExchangeRules.channel(channelValue);
+        UUID followerId = ExchangeRules.followerParam(channel, followerIdValue);
+        if (followerId != null) return followerSend(caller, learnerId(learnerIdValue), followerId, request);
+        refuseFollower(caller);
         Learner learner = learnerFor(caller, learnerId(learnerIdValue));
         Access access = ExchangeRules.thread(caller, learner.team(), channel);
         ExchangeRules.requireWrite(access);
@@ -111,7 +136,8 @@ public class MessageResource {
             }
             alertId = ExchangeRules.uuid(request.alertId(), "Alerte invalide.");
         }
-        ExchangeStore.Sent sent = store.send(learner.id(), channel, caller.id(), access.authorRole(), text, clientId, alertId);
+        ExchangeStore.Sent sent = store.send(learner.id(), channel, null, caller.id(), access.authorRole(), text, clientId,
+                alertId);
         Names names = names(learner, List.of(caller.id()));
         ThreadMessage message = message(caller, learner, sent.message(), Map.of(), names);
         return Response.status(sent.replay() ? Response.Status.OK : Response.Status.CREATED).entity(message).build();
@@ -122,9 +148,18 @@ public class MessageResource {
     @Path("/{learnerId}/{channel}/read")
     @Consumes(MediaType.APPLICATION_JSON)
     public ReadResult read(@PathParam("learnerId") String learnerIdValue, @PathParam("channel") String channelValue,
-                           ReadRequest request) {
+                           @QueryParam("followerId") String followerIdValue, ReadRequest request) {
         Caller caller = directory.caller();
         String channel = ExchangeRules.channel(channelValue);
+        UUID followerId = ExchangeRules.followerParam(channel, followerIdValue);
+        if (followerId != null) {
+            FollowerThread context = followerContext(caller, learnerId(learnerIdValue), followerId);
+            UUID upTo = ExchangeRules.uuid(request == null ? null : request.upTo(), "Indiquez le dernier message lu (upTo).");
+            if (!context.access().participant()) return new ReadResult(0);
+            return new ReadResult(store.markFollowerRead(context.learner().id(), followerId, caller.id(), upTo,
+                    context.learnerView()));
+        }
+        refuseFollower(caller);
         Learner learner = learnerFor(caller, learnerId(learnerIdValue));
         Access access = ExchangeRules.thread(caller, learner.team(), channel);
         UUID upTo = ExchangeRules.uuid(request == null ? null : request.upTo(), "Indiquez le dernier message lu (upTo).");
@@ -137,11 +172,11 @@ public class MessageResource {
     private List<Thread> learnerThreads(Caller caller) {
         Learner self = directory.learner(caller.id());
         Map<String, ThreadRow> rows = new HashMap<>();
-        for (ThreadRow row : store.threads(List.of(self.id()), ExchangeRules.CHANNELS, caller.id(), true)) {
+        for (ThreadRow row : store.threads(List.of(self.id()), ExchangeRules.STAFF_CHANNELS, caller.id(), true)) {
             rows.put(row.channel(), row);
         }
         List<Thread> threads = new ArrayList<>();
-        for (String channel : ExchangeRules.CHANNELS) {
+        for (String channel : ExchangeRules.STAFF_CHANNELS) {
             Access access = ExchangeRules.thread(caller, self.team(), channel);
             if (!access.write() && !rows.containsKey(channel)) continue;
             threads.add(thread(caller, self, channel, access, rows.get(channel), counterpart(self, channel)));
@@ -151,11 +186,11 @@ public class MessageResource {
 
     private List<Thread> staffThreads(Caller caller, Learner learner) {
         Map<String, ThreadRow> rows = new HashMap<>();
-        for (ThreadRow row : store.threads(List.of(learner.id()), ExchangeRules.CHANNELS, caller.id(), false)) {
+        for (ThreadRow row : store.threads(List.of(learner.id()), ExchangeRules.STAFF_CHANNELS, caller.id(), false)) {
             rows.put(row.channel(), row);
         }
         List<Thread> threads = new ArrayList<>();
-        for (String channel : ExchangeRules.CHANNELS) {
+        for (String channel : ExchangeRules.STAFF_CHANNELS) {
             Access access;
             try {
                 access = ExchangeRules.thread(caller, learner.team(), channel);
@@ -218,6 +253,222 @@ public class MessageResource {
         }
     }
 
+    // --- Canal follower (EVO-022) -------------------------------------------------------------------------------
+
+    /** Suiveur sur un canal de l'équipe : 403, avant tout appel à Identités. */
+    private static void refuseFollower(Caller caller) {
+        if (caller.follower()) throw HttpError.forbidden("Un suiveur n’accède qu’aux échanges avec les élèves qu’il suit.");
+    }
+
+    /**
+     * Fil d'un élève et d'un suiveur vu par l'appelant : l'élève (nom et photo), le nom et la photo du suiveur (null s'il
+     * a été effacé), le lien lu chez Identités (null sans lien) et l'accès décidé par ExchangeRules.
+     */
+    private record FollowerThread(Learner learner, UUID followerId, String followerName, String followerPhotoUrl,
+                                  FollowLink link, Access access, boolean learnerView) {}
+
+    /**
+     * Contexte d'un fil follower. Les appelants sans droit (autre élève, professeur, personnel, autre suiveur) sont
+     * refusés avant tout appel à Identités ; le lien est ensuite lu en direct (sans cache).
+     */
+    private FollowerThread followerContext(Caller caller, UUID learnerId, UUID followerId) {
+        ExchangeRules.followerThread(caller, learnerId, followerId, true, null);
+        FollowLink link = directory.follow(followerId, learnerId);
+        if (link != null && !(learnerId.equals(link.learnerId()) && followerId.equals(link.followerId()))) link = null;
+        boolean active = link != null && link.active();
+        Person known = link != null && link.followerName() != null ? null
+                : store.people(List.of(followerId)).get(followerId);
+        String followerName = link != null && link.followerName() != null ? link.followerName()
+                : known != null && ExchangeRules.FOLLOWER.equals(known.role()) ? known.name() : null;
+        String followerPhoto = active ? link.followerPhotoUrl() : null;
+        Access access = ExchangeRules.followerThread(caller, learnerId, followerId, active, followerName);
+        boolean learnerView = caller.id().equals(learnerId);
+        Learner learner;
+        if (learnerView) {
+            JsonNode me = directory.me();
+            learner = new Learner(learnerId, me.path("displayName").asText(""), ExchangeDirectory.text(me, "photoUrl"),
+                    null, null, false);
+        } else if (caller.follower()) {
+            learner = new Learner(learnerId, link.learnerName() == null ? "" : link.learnerName(), link.learnerPhotoUrl(),
+                    null, null, false);
+        } else {
+            Learner shown = directory.learner(learnerId);
+            learner = new Learner(learnerId, shown.name(), shown.photoUrl(), null, null, false);
+        }
+        return new FollowerThread(learner, followerId, followerName, followerPhoto, link, access, learnerView);
+    }
+
+    private ThreadPage followerPage(Caller caller, UUID learnerId, UUID followerId, OffsetDateTime before, int limit) {
+        FollowerThread context = followerContext(caller, learnerId, followerId);
+        ThreadRow row = first(store.followerThreads(learnerId, followerId, caller.id(), context.learnerView()));
+        if (row == null && !context.access().write()) throw HttpError.notFound("Ce fil ne contient aucun message.");
+        List<MessageRow> rows = store.followerPage(learnerId, followerId, before, limit + 1);
+        boolean more = rows.size() > limit;
+        List<MessageRow> page = more ? rows.subList(1, rows.size()) : rows;
+        Map<UUID, OffsetDateTime> reads = store.followerReads(learnerId, followerId);
+        List<ThreadMessage> messages = new ArrayList<>();
+        for (MessageRow message : page) messages.add(followerMessage(caller, context, message, reads));
+        return new ThreadPage(followerThreadView(caller, context, row), messages,
+                more && !page.isEmpty() ? instant(page.get(0).sentAt()) : null);
+    }
+
+    private Response followerSend(Caller caller, UUID learnerId, UUID followerId, SendRequest request) {
+        FollowerThread context = followerContext(caller, learnerId, followerId);
+        ExchangeRules.requireWrite(context.access());
+        if (request == null) throw HttpError.badRequest("Écrivez un message avant de l’envoyer.");
+        String text = ExchangeRules.text(request.text(), ExchangeRules.MESSAGE_MAX, "Le message");
+        UUID clientId = ExchangeRules.clientId(request.clientId());
+        if (request.alertId() != null) {
+            throw HttpError.badRequest("Seul le professeur référent répond à une alerte, dans le fil professeur.");
+        }
+        ExchangeStore.Sent sent = store.send(learnerId, ExchangeRules.FOLLOWER, followerId, caller.id(),
+                context.access().authorRole(), text, clientId, null);
+        ThreadMessage message = followerMessage(caller, context, sent.message(), Map.of());
+        return Response.status(sent.replay() ? Response.Status.OK : Response.Status.CREATED).entity(message).build();
+    }
+
+    /**
+     * Fils follower de l'élève : un par suiveur dont le lien est actif, ou dont le fil garde des messages (lien fini ou
+     * suiveur effacé : lecture seule, « Ancien suiveur »). Les plus récents d'abord.
+     */
+    private List<Thread> learnerFollowerThreads(Caller caller) {
+        Map<UUID, FollowLink> links = byFollower(directory.followLinksOfLearner(caller.id()));
+        Map<UUID, ThreadRow> rows = new LinkedHashMap<>();
+        for (ThreadRow row : store.followerThreads(caller.id(), null, caller.id(), true)) rows.put(row.followerId(), row);
+        JsonNode me = directory.me();
+        Learner self = new Learner(caller.id(), me.path("displayName").asText(""), ExchangeDirectory.text(me, "photoUrl"),
+                null, null, false);
+        Set<UUID> followers = new LinkedHashSet<>(rows.keySet());
+        for (FollowLink link : links.values()) if (link.active()) followers.add(link.followerId());
+        Map<UUID, Person> people = store.people(followers.stream().filter(id -> !links.containsKey(id)).toList());
+        List<Thread> threads = new ArrayList<>();
+        for (UUID followerId : followers) {
+            FollowLink link = links.get(followerId);
+            boolean active = link != null && link.active();
+            Person known = people.get(followerId);
+            String name = link != null && link.followerName() != null ? link.followerName()
+                    : known != null && ExchangeRules.FOLLOWER.equals(known.role()) ? known.name() : null;
+            Access access = ExchangeRules.followerThread(caller, caller.id(), followerId, active, name);
+            FollowerThread context = new FollowerThread(self, followerId, name, active ? link.followerPhotoUrl() : null, link,
+                    access, true);
+            threads.add(followerThreadView(caller, context, rows.get(followerId)));
+        }
+        return sortedByLastMessage(threads);
+    }
+
+    /**
+     * Fils du suiveur : un par élève suivi dont le lien est actif (les autres disparaissent aussitôt) ; avec
+     * {@code learnerId}, celui de cet élève seul (404 s'il n'est pas suivi). Non-lus d'abord, puis les plus récents.
+     */
+    private List<Thread> followerInbox(Caller caller, UUID learnerId) {
+        Map<UUID, FollowLink> active = new LinkedHashMap<>();
+        for (FollowLink link : directory.followLinksOfFollower(caller.id())) {
+            if (link.active() && caller.id().equals(link.followerId())) active.putIfAbsent(link.learnerId(), link);
+        }
+        if (learnerId != null) {
+            FollowLink link = active.get(learnerId);
+            if (link == null) throw HttpError.notFound("Élève introuvable.");
+            active = Map.of(learnerId, link);
+        }
+        Map<UUID, ThreadRow> rows = new HashMap<>();
+        for (ThreadRow row : store.followerThreads(learnerId, caller.id(), caller.id(), false)) {
+            rows.put(row.learnerId(), row);
+        }
+        List<Thread> threads = new ArrayList<>();
+        for (FollowLink link : active.values()) {
+            Learner learner = new Learner(link.learnerId(), link.learnerName() == null ? "" : link.learnerName(),
+                    link.learnerPhotoUrl(), null, null, false);
+            Access access = ExchangeRules.followerThread(caller, link.learnerId(), caller.id(), true, link.followerName());
+            FollowerThread context = new FollowerThread(learner, caller.id(), link.followerName(), link.followerPhotoUrl(),
+                    link, access, false);
+            threads.add(followerThreadView(caller, context, rows.get(link.learnerId())));
+        }
+        threads.sort(Comparator.comparing((Thread thread) -> thread.unread() == 0)
+                .thenComparing(thread -> thread.lastMessage() == null ? Instant.MIN : Instant.parse(thread.lastMessage().sentAt()),
+                        Comparator.reverseOrder())
+                .thenComparing(Thread::learnerName, String.CASE_INSENSITIVE_ORDER));
+        return threads;
+    }
+
+    /** Administration, fiche d'un élève : ses fils follower ayant des messages, en lecture seule. */
+    private List<Thread> adminFollowerThreads(Caller caller, Learner learner) {
+        List<ThreadRow> rows = store.followerThreads(learner.id(), null, caller.id(), false);
+        if (rows.isEmpty()) return List.of();
+        Map<UUID, FollowLink> links = byFollower(directory.followLinksOfLearner(learner.id()));
+        Map<UUID, Person> people = store.people(rows.stream().map(ThreadRow::followerId)
+                .filter(id -> !links.containsKey(id)).toList());
+        Learner shown = new Learner(learner.id(), learner.name(), learner.photoUrl(), null, null, false);
+        List<Thread> threads = new ArrayList<>();
+        for (ThreadRow row : rows) {
+            FollowLink link = links.get(row.followerId());
+            Person known = people.get(row.followerId());
+            String name = link != null && link.followerName() != null ? link.followerName()
+                    : known != null && ExchangeRules.FOLLOWER.equals(known.role()) ? known.name() : null;
+            boolean active = link != null && link.active();
+            Access access = ExchangeRules.followerThread(caller, learner.id(), row.followerId(), active, name);
+            FollowerThread context = new FollowerThread(shown, row.followerId(), name,
+                    link != null ? link.followerPhotoUrl() : null, link, access, false);
+            threads.add(followerThreadView(caller, context, row));
+        }
+        return sortedByLastMessage(threads);
+    }
+
+    /** Un lien par suiveur : l'actif d'abord, sinon le premier reçu (Identités les sert du plus récent au plus ancien). */
+    private static Map<UUID, FollowLink> byFollower(List<FollowLink> links) {
+        Map<UUID, FollowLink> byFollower = new LinkedHashMap<>();
+        for (FollowLink link : links) {
+            FollowLink current = byFollower.get(link.followerId());
+            if (current == null || link.active() && !current.active()) byFollower.put(link.followerId(), link);
+        }
+        return byFollower;
+    }
+
+    private static List<Thread> sortedByLastMessage(List<Thread> threads) {
+        threads.sort(Comparator.comparing((Thread thread) -> thread.lastMessage() == null ? Instant.MIN
+                : Instant.parse(thread.lastMessage().sentAt()), Comparator.reverseOrder()));
+        return threads;
+    }
+
+    /**
+     * Fil follower selon le point de vue : l'élève voit son suiveur (titre et interlocuteur ; « Ancien suiveur » sans
+     * nom, interlocuteur sans identifiant), le suiveur voit l'élève, l'administration voit le suiveur, sans écrire.
+     */
+    private Thread followerThreadView(Caller caller, FollowerThread context, ThreadRow row) {
+        Learner learner = context.learner();
+        String followerName = context.followerName() == null ? ExchangeRules.FORMER_FOLLOWER : context.followerName();
+        Counterpart follower = new Counterpart(context.followerName() == null ? null : context.followerId(), followerName,
+                ExchangeRules.FOLLOWER, context.followerPhotoUrl());
+        String title;
+        Counterpart counterpart;
+        if (context.learnerView()) {
+            title = followerName;
+            counterpart = follower;
+        } else if (caller.follower()) {
+            title = learner.name().isBlank() ? "Élève suivi" : learner.name();
+            counterpart = asCounterpart(learner);
+        } else {
+            title = ExchangeRules.title(ExchangeRules.FOLLOWER, false) + " · " + followerName;
+            counterpart = follower;
+        }
+        LastMessage last = row == null ? null : new LastMessage(row.last().id(), row.last().authorRole(),
+                ExchangeRules.preview(visibleText(caller, row.last())), instant(row.last().sentAt()));
+        Access access = context.access();
+        return new Thread(learner.id(), learner.name(), learner.photoUrl(), ExchangeRules.FOLLOWER, title, counterpart, last,
+                row == null || !access.participant() ? 0 : row.unread(), access.write(), access.readOnlyReason(),
+                context.followerId());
+    }
+
+    /** Message d'un fil follower : l'élève, ou le suiveur (« Ancien suiveur » s'il a été effacé). */
+    private ThreadMessage followerMessage(Caller caller, FollowerThread context, MessageRow row,
+                                          Map<UUID, OffsetDateTime> reads) {
+        Learner learner = context.learner();
+        String authorName = ExchangeRules.learnerSide(row.authorRole()) ? learner.name()
+                : context.followerName() == null ? ExchangeRules.FORMER_FOLLOWER : context.followerName();
+        return new ThreadMessage(row.id(), row.authorId(), row.authorRole(), authorName, visibleText(caller, row),
+                instant(row.sentAt()), null, row.authorId().equals(caller.id()), readByOther(learner, row, reads),
+                row.hidden());
+    }
+
     // --- Formes -------------------------------------------------------------------------------------------------
 
     private Thread thread(Caller caller, Learner learner, String channel, Access access, ThreadRow row,
@@ -227,7 +478,7 @@ public class MessageResource {
                 ExchangeRules.preview(visibleText(caller, row.last())), instant(row.last().sentAt()));
         return new Thread(learner.id(), learner.name(), learner.photoUrl(), channel,
                 ExchangeRules.title(channel, learnerView), counterpart, last,
-                row == null || !access.participant() ? 0 : row.unread(), access.write(), access.readOnlyReason());
+                row == null || !access.participant() ? 0 : row.unread(), access.write(), access.readOnlyReason(), null);
     }
 
     /** Interlocuteur de l'élève : professeur référent, correcteur désigné ou équipe ; null si le canal n'a plus de titulaire. */
@@ -301,6 +552,7 @@ public class MessageResource {
             boolean counterpart = switch (row.channel()) {
                 case ExchangeRules.TEACHER -> reader.equals(learner.teacherId());
                 case ExchangeRules.REVIEWER -> reader.equals(learner.reviewerId());
+                case ExchangeRules.FOLLOWER -> reader.equals(row.followerId());
                 default -> !reader.equals(learner.id());
             };
             if (counterpart && !read.getValue().isBefore(row.sentAt())) return true;
@@ -343,9 +595,10 @@ public class MessageResource {
 
     public record LastMessage(UUID id, String authorRole, String preview, String sentAt) {}
 
+    /** followerId (1.16.0, ajout compatible) : suiveur du fil pour le canal follower, null pour les autres canaux. */
     public record Thread(UUID learnerId, String learnerName, String learnerPhotoUrl, String channel, String title,
                          Counterpart counterpart, LastMessage lastMessage, int unread, boolean canWrite,
-                         String readOnlyReason) {}
+                         String readOnlyReason, UUID followerId) {}
 
     /** hidden (vague 3, ajout compatible) : masqué par la modération ; text vaut alors HIDDEN_TEXT hors administration. */
     public record ThreadMessage(UUID id, UUID authorId, String authorRole, String authorName, String text, String sentAt,

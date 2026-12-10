@@ -51,6 +51,22 @@ final class PracticeRules {
     static final int MAX_NOTE = 300;
     static final int MAX_OPEN_RECOMMENDATIONS = 100;
     static final List<String> REASONS = List.of("review", "weak", "theme", "teacher", "start");
+    /**
+     * Recommandation de l'objectif « certificat » (EVO-021) : un examen blanc au format du certificat visé, en tête des
+     * recommandations du dernier niveau ; activityId « mock:<famille> » (aucune série de banque).
+     */
+    static final String CERTIFICATE_REASON = "certificate";
+    static final String MOCK_ACTIVITY_PREFIX = "mock:";
+    /**
+     * Sujet d'examen blanc proposé par l'équipe pédagogique (EVO-018, plan vague 4 §3.2) : son activityId est la clé du
+     * sujet, celle que forme l'ouverture d'une tentative (POST /assessments/mock-exams { levelCode, source, number }) :
+     * « b1-m3 » (sujet 3 de la banque d'examens blancs B1) ou « b1-c1 » (modèle LinguaCap 1 passé en conditions d'examen).
+     * Stable d'une version de la banque à la suivante, comme l'identifiant d'une série ; distinct de « mock:<famille> »
+     * (recommandation « certificate ») et des séries des banques (<niveau>-x-…, <niveau>-c<n>-<épreuve>-<n>).
+     */
+    static final Pattern MOCK_SUBJECT = Pattern.compile("([abc][12])-(m[0-9]{1,2}|c[1-9])");
+    /** Une tentative remise (submitted) ou corrigée (graded) fait un examen blanc proposé. */
+    static final Set<String> MOCK_DONE = Set.of("submitted", "graded");
     /** Séries et parties : exercices et productions (une leçon éventuelle est lisible, sans résultat). */
     static final Set<String> SERIES_KINDS = Set.of("exercise", "mission", "lesson");
     static final Pattern LEVEL = Pattern.compile("[ABCabc][12]");
@@ -108,14 +124,25 @@ final class PracticeRules {
                            LastResult lastResult, MissionState mission) {}
 
     /**
-     * Recommandation expliquée : reason review, weak, theme, teacher ou start ; skill : type de la série, ou
-     * « certification » pour une partie d'épreuve proposée par le professeur.
+     * Recommandation expliquée : reason review, weak, theme, teacher, start ou certificate (examen blanc au format du
+     * certificat visé, activityId « mock:<famille> ») ; skill : type de la série, ou « certification » pour une partie
+     * d'épreuve proposée par le professeur, null pour un examen blanc (certificate, ou sujet proposé : reason teacher,
+     * activityId « b1-m3 », titre du sujet).
      */
     public record Recommendation(String reason, String skill, String activityId, String title, String text) {}
 
-    /** Série proposée à l'élève ; dismissedAt : null tant que l'élève ne l'a pas écartée. */
+    /**
+     * Série, partie d'un modèle ou sujet d'examen blanc (« b1-m3 », « b1-c1 ») proposé à l'élève ; dismissedAt : null tant
+     * que l'élève ne l'a pas écartée.
+     */
     public record PracticeRecommendation(UUID id, UUID learnerId, String levelCode, String activityId, UUID recommendedBy,
                                          String recommendedByRole, String note, String createdAt, String dismissedAt) {}
+
+    /**
+     * Sujet d'examen blanc publié, tel que la liste d'Évaluations le sert (GET /v1/assessments/mock-exams) : titre, nom exact
+     * de son format (« Format de type telc Deutsch B1 ») et dates de remise des tentatives remises ou corrigées de l'élève.
+     */
+    record MockSubjectState(String key, String title, String formatLabel, List<String> submittedAt) {}
 
     /**
      * Situation de l'élève dans son cours : niveau actif, module et titre de la prochaine séance (null sans parcours
@@ -145,6 +172,53 @@ final class PracticeRules {
             throw HttpError.badRequest("La note de la proposition compte " + MAX_NOTE + " caractères au plus.");
         }
         return text;
+    }
+
+    /** L'identifiant proposé désigne un sujet d'examen blanc (« b1-m3 », « b1-c1 »), et non une série. */
+    static boolean isMockSubject(String activityId) {
+        return activityId != null && MOCK_SUBJECT.matcher(activityId).matches();
+    }
+
+    /**
+     * Sujet d'examen blanc publié pour cette langue et ce niveau, lu dans la réponse du catalogue (GET
+     * /v1/internal/mock-exams?languageId=&level= : { mock: { subjects }, models: { subjects } }) : « b1-m3 » dans la banque
+     * d'examens blancs, « b1-c1 » parmi les modèles LinguaCap ; null si la clé porte sur un autre niveau ou n'est pas publiée.
+     */
+    static JsonNode listedMockSubject(JsonNode listing, String levelCode, String key) {
+        Matcher matcher = key == null ? null : MOCK_SUBJECT.matcher(key);
+        if (matcher == null || !matcher.matches() || listing == null || levelCode == null
+                || !matcher.group(1).equals(levelCode.toLowerCase(Locale.ROOT))) {
+            return null;
+        }
+        String bank = matcher.group(2).startsWith("m") ? "mock" : "models";
+        for (JsonNode subject : listing.path(bank).path("subjects")) {
+            if (key.equals(subject.path("key").asText())) return subject;
+        }
+        return null;
+    }
+
+    /**
+     * Sujets publiés d'un niveau et tentatives de l'élève, lus dans la liste d'Évaluations (GET /v1/assessments/mock-exams :
+     * { formats: [{ subjects: [{ key, title, format: { label }, attempts: [{ status, submittedAt }] }] }] }), par clé.
+     */
+    static Map<String, MockSubjectState> mockSubjects(JsonNode list) {
+        Map<String, MockSubjectState> subjects = new LinkedHashMap<>();
+        if (list == null) return subjects;
+        for (JsonNode group : list.path("formats")) {
+            for (JsonNode subject : group.path("subjects")) {
+                String key = subject.path("key").asText("");
+                if (!isMockSubject(key)) continue;
+                List<String> submitted = new ArrayList<>();
+                for (JsonNode attempt : subject.path("attempts")) {
+                    JsonNode at = attempt.path("submittedAt");
+                    if (MOCK_DONE.contains(attempt.path("status").asText("")) && at.isTextual()) submitted.add(at.asText());
+                }
+                JsonNode label = subject.path("format").path("label");
+                subjects.put(key, new MockSubjectState(key, subject.path("title").asText(key),
+                        label.isTextual() ? label.asText().strip() : "", List.copyOf(submitted)));
+            }
+        }
+        return subjects;
     }
 
     // ----- Niveaux -----
@@ -288,9 +362,21 @@ final class PracticeRules {
 
     // ----- Agrégation -----
 
-    /** Données lues pour un niveau : banques publiées (structures du catalogue), résultats, productions et propositions. */
+    /**
+     * Données lues pour un niveau : banques publiées (structures du catalogue), résultats, productions, propositions et,
+     * quand un examen blanc est proposé à ce niveau, ses sujets publiés avec les remises de l'élève (vide sinon).
+     */
     record Inputs(JsonNode practiceTrack, JsonNode certificationTrack, JsonNode grades, JsonNode missions,
-                  List<PracticeRecommendation> proposals, Context context) {}
+                  List<PracticeRecommendation> proposals, Context context, Map<String, MockSubjectState> mockSubjects) {
+        Inputs {
+            mockSubjects = mockSubjects == null ? Map.of() : Map.copyOf(mockSubjects);
+        }
+
+        Inputs(JsonNode practiceTrack, JsonNode certificationTrack, JsonNode grades, JsonNode missions,
+               List<PracticeRecommendation> proposals, Context context) {
+            this(practiceTrack, certificationTrack, grades, missions, proposals, context, Map.of());
+        }
+    }
 
     /** Espace exercices du niveau affiché ; sans niveau, un espace vide (niveaux listés pour le choix). */
     static PracticeOverview overview(String languageId, List<PracticeLevel> levels, PracticeLevel selected, Inputs inputs) {
@@ -312,8 +398,33 @@ final class PracticeRules {
             }
         });
         List<Recommendation> recommendations = recommendations(selected.levelCode(), skills, certification, inputs.proposals(),
-                inputs.context(), submitted);
+                inputs.context(), submitted, inputs.mockSubjects());
         return new PracticeOverview(languageId, levels, selected.levelCode(), skills, certification, recommendations);
+    }
+
+    /**
+     * Ajoute en tête « Examen blanc au format telc B1 » (EVO-021, §6.2) quand le niveau affiché est le niveau du
+     * certificat visé, que l'élève y est (dernier niveau de son parcours) et qu'un sujet de ce format, ou qui le prépare,
+     * est publié ({@code available}) ; trois recommandations au plus, la dernière cède sa place.
+     */
+    static List<Recommendation> withCertificate(List<Recommendation> recommendations,
+                                                CertificateRules.TargetCertificate certificate, String shownLevel,
+                                                String currentLevel, boolean available) {
+        if (certificate == null || certificate.format() == null || !available || shownLevel == null
+                || !shownLevel.equals(certificate.levelCode()) || !shownLevel.equals(currentLevel)) {
+            return recommendations;
+        }
+        String label = CertificateRules.FAMILY_LABELS.getOrDefault(certificate.format(), certificate.format());
+        List<Recommendation> result = new ArrayList<>();
+        result.add(new Recommendation(CERTIFICATE_REASON, null, MOCK_ACTIVITY_PREFIX + certificate.format(),
+                "Examen blanc au format " + label + " " + certificate.levelCode(),
+                "Votre objectif : " + certificate.name() + ". Passez un sujet complet au format, chronométré, "
+                        + "pour vous préparer à la session."));
+        for (Recommendation recommendation : recommendations) {
+            if (result.size() >= MAX_RECOMMENDATIONS) break;
+            if (!CERTIFICATE_REASON.equals(recommendation.reason())) result.add(recommendation);
+        }
+        return List.copyOf(result);
     }
 
     /** Types de la banque d'entraînement, dans l'ordre de l'espace ; un module sans type connu est ignoré. */
@@ -445,6 +556,17 @@ final class PracticeRules {
     static List<Recommendation> recommendations(String levelCode, List<SkillView> skills, CertificationView certification,
                                                 List<PracticeRecommendation> proposals, Context context,
                                                 Map<String, String> missionsSubmittedAt) {
+        return recommendations(levelCode, skills, certification, proposals, context, missionsSubmittedAt, Map.of());
+    }
+
+    /**
+     * Même règle ; {@code mockSubjects} : sujets d'examens blancs publiés du niveau (clé → titre, format, remises), pour les
+     * sujets proposés par l'équipe pédagogique (raison teacher, comme une série).
+     */
+    static List<Recommendation> recommendations(String levelCode, List<SkillView> skills, CertificationView certification,
+                                                List<PracticeRecommendation> proposals, Context context,
+                                                Map<String, String> missionsSubmittedAt,
+                                                Map<String, MockSubjectState> mockSubjects) {
         Map<String, List<Recommendation>> candidates = new LinkedHashMap<>();
         REASONS.forEach(reason -> candidates.put(reason, new ArrayList<>()));
 
@@ -494,7 +616,9 @@ final class PracticeRules {
 
         for (PracticeRecommendation proposal : proposals) {
             if (proposal.dismissedAt() != null || !proposal.levelCode().equals(levelCode)) continue;
-            Recommendation recommendation = proposed(proposal, skills, certification, missionsSubmittedAt);
+            Recommendation recommendation = isMockSubject(proposal.activityId())
+                    ? proposedMock(proposal, mockSubjects == null ? null : mockSubjects.get(proposal.activityId()))
+                    : proposed(proposal, skills, certification, missionsSubmittedAt);
             if (recommendation != null) candidates.get("teacher").add(recommendation);
         }
 
@@ -523,15 +647,38 @@ final class PracticeRules {
         return List.copyOf(chosen);
     }
 
-    /** Proposition en cours sur une série ou une partie encore à faire depuis la proposition ; null sinon. */
-    private static Recommendation proposed(PracticeRecommendation proposal, List<SkillView> skills,
-                                           CertificationView certification, Map<String, String> missionsSubmittedAt) {
-        String who = switch (proposal.recommendedByRole()) {
+    /** Auteur d'une proposition, tel que l'élève le lit. */
+    private static String proposer(PracticeRecommendation proposal) {
+        return switch (proposal.recommendedByRole()) {
             case "reviewer" -> "votre correcteur";
             case "admin" -> "l’équipe LinguaCap";
             default -> "votre professeur";
         };
-        String text = "Proposée par " + who + (proposal.note().isBlank() ? "." : " : « " + proposal.note() + " »");
+    }
+
+    /**
+     * Sujet d'examen blanc proposé et pas encore passé depuis la proposition (aucune tentative remise ou corrigée après
+     * elle) : titre du sujet, nom exact de son format et mot de l'auteur ; null si le sujet n'est plus publié (ou si la
+     * liste d'Évaluations n'a pas répondu).
+     */
+    static Recommendation proposedMock(PracticeRecommendation proposal, MockSubjectState subject) {
+        if (subject == null) return null;
+        for (String submittedAt : subject.submittedAt()) {
+            if (doneSince(null, submittedAt, proposal.createdAt())) return null;
+        }
+        String label = subject.formatLabel();
+        String format = label.isEmpty() ? "Sujet complet"
+                : (label.regionMatches(true, 0, "Format de type", 0, 14) ? "Sujet complet au " : "Sujet complet, ")
+                        + Character.toLowerCase(label.charAt(0)) + label.substring(1) + ",";
+        String text = format + " proposé par " + proposer(proposal)
+                + (proposal.note().isBlank() ? "." : " : « " + proposal.note() + " »");
+        return new Recommendation("teacher", null, subject.key(), subject.title(), text);
+    }
+
+    /** Proposition en cours sur une série ou une partie encore à faire depuis la proposition ; null sinon. */
+    private static Recommendation proposed(PracticeRecommendation proposal, List<SkillView> skills,
+                                           CertificationView certification, Map<String, String> missionsSubmittedAt) {
+        String text = "Proposée par " + proposer(proposal) + (proposal.note().isBlank() ? "." : " : « " + proposal.note() + " »");
         for (SkillView skill : skills) {
             for (Series series : skill.series()) {
                 if (!series.activityId().equals(proposal.activityId())) continue;

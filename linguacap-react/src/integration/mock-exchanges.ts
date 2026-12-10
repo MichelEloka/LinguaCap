@@ -478,9 +478,11 @@ async function summary({ actor, request }: Context): Promise<NotificationSummary
       ]);
       // Administration : les remises des élèves sans professeur référent seulement (Q3).
       const mineOnly = <T extends { learnerId: string }>(items: T[]) => isAdmin(actor) ? items.filter((item) => !userById(item.learnerId)?.teacherId) : items;
+      // Examens blancs à noter (EVO-018) : comptés dans les copies, comme AttentionResource côté Évaluations.
       const detail = {
-        copies: mineOnly(copies).length, missions: mineOnly(reviews).filter((item) => item.kind === 'mission').length,
-        oral: mineOnly(reviews).filter((item) => item.kind !== 'mission').length,
+        copies: mineOnly(copies).length + mineOnly(reviews).filter((item) => item.kind === 'mock').length,
+        missions: mineOnly(reviews).filter((item) => item.kind === 'mission').length,
+        oral: mineOnly(reviews).filter((item) => item.kind === 'speech').length,
       };
       add('corrections', detail.copies + detail.missions + detail.oral, '/espace/corrections', detail);
     } catch { unavailable.push('corrections'); }

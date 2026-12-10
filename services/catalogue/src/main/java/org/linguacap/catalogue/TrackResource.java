@@ -1,5 +1,6 @@
 package org.linguacap.catalogue;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -27,6 +28,7 @@ import java.util.UUID;
 import org.linguacap.catalogue.QuestionViews.View;
 import org.linguacap.catalogue.VersionDocument.ExamPart;
 import org.linguacap.catalogue.VersionDocument.Mission;
+import org.linguacap.catalogue.VersionDocument.MockFormat;
 import org.linguacap.catalogue.VersionDocument.PracticeSection;
 import org.linguacap.catalogue.VersionDocument.VocabularyEntry;
 import org.linguacap.common.Actor;
@@ -39,7 +41,11 @@ import org.linguacap.common.HttpError;
  * certification, espace exercices) ; les routes internes de parcours servent ces genres publiés ou retirés et indiquent le
  * genre. Une banque d'examens de passage (exam, EVO-017) n'est jamais un parcours : /tracks la refuse, les routes de
  * parcours, d'activité, de vocabulaire, de diagnostic et d'évaluation répondent 404, et ses sujets ne sortent que par les
- * deux routes internes /internal/exams, lues par Évaluations (et la structure sans contenu par Apprentissage).
+ * deux routes internes /internal/exams, lues par Évaluations (et la structure sans contenu par Apprentissage). Une banque
+ * d'examens blancs (mock, EVO-018) suit les mêmes règles : /tracks la refuse, les routes de parcours répondent 404, et ses
+ * sujets ne sortent que par les routes internes /internal/mock-exams (structure sans contenu pour Évaluations et
+ * Apprentissage ; sujet complet pour Évaluations seulement, qui le fige dans la tentative et ne sert le corrigé qu'après
+ * la remise). Les modèles de certification (P2) passés en conditions d'examen sont assemblés à la demande (ModelExams).
  */
 @Path("/v1")
 @Produces(MediaType.APPLICATION_JSON)
@@ -49,6 +55,7 @@ public class TrackResource {
     @Inject AgroalDataSource dataSource;
     @Inject Actor actor;
     @Inject ObjectMapper json;
+    @Inject AuthoringStore authoring;
 
     /**
      * Versions publiées. Sans paramètre : les cours seulement, proposés à l'attribution par un professeur ou
@@ -63,6 +70,9 @@ public class TrackResource {
         if (VersionDocument.EXAM.equals(requested)) {
             throw HttpError.badRequest("Une banque d’examens de passage n’est pas un parcours.");
         }
+        if (VersionDocument.MOCK.equals(requested)) {
+            throw HttpError.badRequest("Une banque d’examens blancs n’est pas un parcours.");
+        }
         try (var connection = dataSource.getConnection()) {
             return tracks(connection, requested);
         } catch (SQLException error) {
@@ -70,7 +80,7 @@ public class TrackResource {
         }
     }
 
-    /** Versions publiées d'un genre, par langue puis position du niveau (jamais une banque d'examens). */
+    /** Versions publiées d'un genre, par langue puis position du niveau (jamais une banque d'examens ni d'examens blancs). */
     static List<TrackSummary> tracks(Connection connection, String kind) throws SQLException {
         String sql = """
                 select v.id, v.number, v.published_at, v.kind, l.id as level_id, l.code, l.title, lang.name as language,
@@ -82,7 +92,7 @@ public class TrackResource {
                 join catalogue.levels l on l.id = v.level_id
                 join catalogue.languages lang on lang.id = l.language_id
                 left join catalogue.levels prereq on prereq.id = l.prerequisite_level_id
-                where v.status = 'published' and v.kind = ? and v.kind <> 'exam'
+                where v.status = 'published' and v.kind = ? and v.kind not in ('exam', 'mock')
                 order by lang.name, l.position nulls last, l.code
                 """;
         try (var query = connection.prepareStatement(sql)) {
@@ -441,6 +451,221 @@ public class TrackResource {
         }
     }
 
+    /**
+     * Examens blancs publiés d'un niveau (EVO-018, EVO-020 ; route interne, non exposée par la passerelle) : sujets de la
+     * banque d'examens blancs (tous formats du niveau) et modèles de certification passables en conditions d'examen,
+     * sans contenu (format, durées, épreuves). level : code ou identifiant du niveau (B1, b1) ; languageId : facultatif.
+     * mock ou models vaut null quand le niveau n'en publie pas (jamais 404 : Apprentissage planifie sans examen blanc).
+     */
+    @GET
+    @Path("/internal/mock-exams")
+    public MockExams mockExams(@QueryParam("languageId") String languageId, @QueryParam("level") String level) {
+        actor.id();
+        String levelId = level == null ? "" : level.strip().toLowerCase(Locale.ROOT);
+        if (!levelId.matches("[abc][12]")) throw HttpError.badRequest("Niveau invalide.");
+        if (languageId != null && !languageId.matches("[a-z]{2}")) throw HttpError.badRequest("Langue invalide.");
+        try (var connection = dataSource.getConnection()) {
+            return mockExams(connection, json, authoring, languageId, levelId);
+        } catch (JsonProcessingException | SQLException error) {
+            throw HttpError.unavailable("Les examens blancs sont temporairement indisponibles.");
+        }
+    }
+
+    static MockExams mockExams(Connection connection, ObjectMapper json, AuthoringStore authoring, String languageId,
+                               String levelId) throws SQLException, JsonProcessingException {
+        PublishedVersion bank = published(connection, VersionDocument.MOCK, languageId, levelId);
+        MockBank mock = null;
+        if (bank != null) {
+            List<MockSubjectSummary> subjects = new ArrayList<>();
+            try (var query = connection.prepareStatement("""
+                    select number, title, sections::text as sections, format::text as format
+                    from catalogue.exam_variants where version_id = ? order by number
+                    """)) {
+                query.setObject(1, bank.versionId());
+                try (var rows = query.executeQuery()) {
+                    while (rows.next()) {
+                        int number = rows.getInt("number");
+                        MockFormat format = format(json, rows.getString("format"));
+                        List<PracticeSection> sections = ordered(sections(json, rows.getString("sections")), format);
+                        subjects.add(new MockSubjectSummary("mock", number, null, mockKey(bank.levelId(), number),
+                                mockLabel(number), rows.getString("title"), format, totalMinutes(sections),
+                                writtenMinutes(sections), withoutStrategies(sections), null, null));
+                    }
+                }
+            }
+            if (!subjects.isEmpty()) {
+                mock = new MockBank(bank.versionId(), bank.languageId(), bank.levelId(), bank.levelCode(), List.copyOf(subjects));
+            }
+        }
+        PublishedVersion certification = published(connection, VersionDocument.CERTIFICATION, languageId, levelId);
+        MockBank models = null;
+        if (certification != null) {
+            List<MockSubjectSummary> subjects = ModelExams.summaries(authoring.document(connection, certification.versionId()));
+            if (!subjects.isEmpty()) {
+                models = new MockBank(certification.versionId(), certification.languageId(), certification.levelId(),
+                        certification.levelCode(), subjects);
+            }
+        }
+        return new MockExams(mock, models);
+    }
+
+    /**
+     * Sujet complet d'une banque d'examens blancs publiée ou retirée, corrigés compris (route interne pour Évaluations,
+     * qui le fige dans la tentative et ne sert le corrigé qu'après la remise) : forme des sujets de passage (épreuves dans
+     * l'ordre du format, parties avec section, teil, maxPoints, skill et banque de mots) plus le format. 404 pour un
+     * sujet d'une autre banque (examens de passage compris) ou d'un brouillon.
+     */
+    @GET
+    @Path("/internal/mock-exams/{versionId}/subjects/{number}")
+    public MockDefinition mockSubject(@PathParam("versionId") UUID versionId, @PathParam("number") int number) {
+        actor.id();
+        if (number < 1 || number > 99) throw HttpError.badRequest("Numéro de sujet invalide.");
+        try (var connection = dataSource.getConnection()) {
+            return mockSubject(connection, json, versionId, number);
+        } catch (JsonProcessingException | SQLException error) {
+            throw HttpError.unavailable("L’examen blanc est temporairement indisponible.");
+        }
+    }
+
+    static MockDefinition mockSubject(Connection connection, ObjectMapper json, UUID versionId, int number)
+            throws SQLException, JsonProcessingException {
+        try (var query = connection.prepareStatement("""
+                select l.id as level_id, l.code, l.language_id, x.title, x.description, x.sections::text as sections,
+                       x.parts::text as parts, x.format::text as format
+                from catalogue.exam_variants x join catalogue.track_versions v on v.id = x.version_id
+                join catalogue.levels l on l.id = v.level_id
+                where x.version_id = ? and x.number = ? and v.kind = 'mock' and v.status in ('published', 'retired')
+                """)) {
+            query.setObject(1, versionId);
+            query.setInt(2, number);
+            try (var rows = query.executeQuery()) {
+                if (!rows.next()) throw HttpError.notFound("Sujet d’examen blanc introuvable.");
+                String levelId = rows.getString("level_id");
+                MockFormat format = format(json, rows.getString("format"));
+                List<PracticeSection> sections = new ArrayList<>();
+                for (PracticeSection section : ordered(sections(json, rows.getString("sections")), format)) {
+                    sections.add(new PracticeSection(section.section(), section.label(), section.minutes(),
+                            section.maxPoints(), VersionDocument.passPercent(section), section.strategies()));
+                }
+                List<String> order = sections.stream().map(PracticeSection::section).toList();
+                // Une épreuve peut regrouper plusieurs compétences notées, numérotées chacune à partir de 1 (Lesen puis
+                // Sprachbausteine en telc B1, Lesen puis Schreiben en telc A1) : ordre des épreuves, des compétences du
+                // format, puis des numéros.
+                List<String> skills = format == null || format.skills() == null ? List.of()
+                        : format.skills().stream().map(VersionDocument.FormatSkill::id).toList();
+                List<ExamPart> parts = new ArrayList<>(json.readValue(rows.getString("parts"),
+                        new TypeReference<List<ExamPart>>() {}));
+                parts.sort(Comparator.comparingInt((ExamPart part) -> order.contains(part.section())
+                                ? order.indexOf(part.section()) : 99)
+                        .thenComparingInt(part -> skills.contains(part.skill()) ? skills.indexOf(part.skill()) : 99)
+                        .thenComparing(part -> part.teil() == null ? 0 : part.teil()));
+                int passPercent = format != null && format.scoring() != null && format.scoring().passPercent() != null
+                        ? format.scoring().passPercent() : VersionDocument.EXAM_PASS_PERCENT;
+                return new MockDefinition(versionId, rows.getString("language_id"), levelId, rows.getString("code"),
+                        "mock", number, null, mockKey(levelId, number), mockLabel(number), "final", rows.getString("title"),
+                        rows.getString("description"), passPercent, List.copyOf(sections), json.valueToTree(parts), format);
+            }
+        }
+    }
+
+    /**
+     * Modèle de certification (P2) d'une version publiée ou retirée, assemblé en sujet d'examen (ModelExams), corrigés
+     * compris : route interne pour Évaluations seulement. 404 pour une autre version ou un modèle inconnu.
+     */
+    @GET
+    @Path("/internal/mock-exams/models/{versionId}/{model}")
+    public MockDefinition model(@PathParam("versionId") UUID versionId, @PathParam("model") int model) {
+        actor.id();
+        if (model < 1 || model > 9) throw HttpError.badRequest("Numéro de modèle invalide.");
+        try (var connection = dataSource.getConnection()) {
+            return model(connection, json, authoring, versionId, model);
+        } catch (JsonProcessingException | SQLException error) {
+            throw HttpError.unavailable("L’examen blanc est temporairement indisponible.");
+        }
+    }
+
+    static MockDefinition model(Connection connection, ObjectMapper json, AuthoringStore authoring, UUID versionId, int model)
+            throws SQLException, JsonProcessingException {
+        String languageId;
+        try (var query = connection.prepareStatement("""
+                select l.language_id from catalogue.track_versions v join catalogue.levels l on l.id = v.level_id
+                where v.id = ? and v.kind = 'certification' and v.status in ('published', 'retired')
+                """)) {
+            query.setObject(1, versionId);
+            try (var rows = query.executeQuery()) {
+                if (!rows.next()) throw HttpError.notFound("Modèle introuvable.");
+                languageId = rows.getString(1);
+            }
+        }
+        return ModelExams.definition(json, authoring.document(connection, versionId), languageId, model);
+    }
+
+    /** Version publiée d'un genre pour un niveau (code ou identifiant), ou null. */
+    private static PublishedVersion published(Connection connection, String kind, String languageId, String levelId)
+            throws SQLException {
+        try (var query = connection.prepareStatement("""
+                select v.id, l.id as level_id, l.code, l.language_id from catalogue.track_versions v
+                join catalogue.levels l on l.id = v.level_id
+                where v.kind = ? and v.status = 'published' and (l.id = ? or lower(l.code) = lower(?))
+                  and (?::text is null or l.language_id = ?)
+                order by v.published_at desc nulls last limit 1
+                """)) {
+            query.setString(1, kind);
+            query.setString(2, levelId);
+            query.setString(3, levelId);
+            query.setString(4, languageId);
+            query.setString(5, languageId);
+            try (var rows = query.executeQuery()) {
+                if (!rows.next()) return null;
+                return new PublishedVersion(rows.getObject("id", UUID.class), rows.getString("language_id"),
+                        rows.getString("level_id"), rows.getString("code"));
+            }
+        }
+    }
+
+    private record PublishedVersion(UUID versionId, String languageId, String levelId, String levelCode) {}
+
+    private static MockFormat format(ObjectMapper json, String value) throws JsonProcessingException {
+        return value == null ? null : json.readValue(value, MockFormat.class);
+    }
+
+    /** Épreuves dans l'ordre du format (sinon Lesen, Hören, Schreiben, Sprechen). */
+    static List<PracticeSection> ordered(List<PracticeSection> sections, MockFormat format) {
+        List<String> order = format == null || VersionDocument.nonNull(format.order()).isEmpty()
+                ? VersionDocument.SECTIONS : format.order();
+        List<PracticeSection> sorted = new ArrayList<>(sections);
+        sorted.sort(Comparator.comparingInt(section -> order.contains(section.section())
+                ? order.indexOf(section.section()) : 99));
+        return sorted;
+    }
+
+    /** Durée totale (préparation à l'oral comprise dans Sprechen). */
+    static int totalMinutes(List<PracticeSection> sections) {
+        return sections.stream().mapToInt(section -> section.minutes() == null ? 0 : section.minutes()).sum();
+    }
+
+    /** Durée des épreuves écrites, passées d'une traite (sans Sprechen). */
+    static int writtenMinutes(List<PracticeSection> sections) {
+        return sections.stream().filter(section -> !VersionDocument.SPEAKING.equals(section.section()))
+                .mapToInt(section -> section.minutes() == null ? 0 : section.minutes()).sum();
+    }
+
+    /** Épreuves sans leurs conseils (résumés sans contenu), seuil effectif compris. */
+    static List<PracticeSection> withoutStrategies(List<PracticeSection> sections) {
+        return sections.stream().map(section -> new PracticeSection(section.section(), section.label(), section.minutes(),
+                section.maxPoints(), VersionDocument.passPercent(section), null)).toList();
+    }
+
+    /** Clé d'un sujet d'examen blanc, gardée dans les tentatives : « b1-m3 ». */
+    static String mockKey(String levelId, int number) {
+        return levelId + "-m" + number;
+    }
+
+    /** « Sujet 3 ». */
+    static String mockLabel(int number) {
+        return "Sujet " + number;
+    }
+
     private static List<PracticeSection> sections(ObjectMapper json, String value) throws JsonProcessingException {
         return value == null ? List.of() : json.readValue(value, new TypeReference<List<PracticeSection>>() {});
     }
@@ -465,7 +690,7 @@ public class TrackResource {
         return number >= 1 && number <= 26 ? "Sujet " + (char) ('A' + number - 1) : "Sujet " + number;
     }
 
-    /** En-tête d'une version publiée ou retirée de parcours ; une banque d'examens n'en est pas un (404). */
+    /** En-tête d'une version publiée ou retirée de parcours ; une banque d'examens ou d'examens blancs n'en est pas un (404). */
     private static Track header(Connection connection, UUID versionId) throws SQLException {
         try (var query = connection.prepareStatement("""
                 select v.id, v.number, v.status, v.kind, l.id as level_id, l.code, l.title, prereq.code as prerequisite,
@@ -475,7 +700,7 @@ public class TrackResource {
                              order by case x.kind when 'midterm' then 1 else 2 end) as assessment_kinds
                 from catalogue.track_versions v join catalogue.levels l on l.id = v.level_id
                 left join catalogue.levels prereq on prereq.id = l.prerequisite_level_id
-                where v.id = ? and v.status in ('published', 'retired') and v.kind <> 'exam'
+                where v.id = ? and v.status in ('published', 'retired') and v.kind not in ('exam', 'mock')
                 """)) {
             query.setObject(1, versionId);
             try (var rows = query.executeQuery()) {
@@ -591,6 +816,33 @@ public class TrackResource {
     public record ExamVariantDefinition(UUID versionId, String languageId, String levelId, String levelCode, int number,
                                         String key, String label, String kind, String title, String description,
                                         int passPercent, List<PracticeSection> sections, JsonNode parts) {}
+
+    /** Examens blancs d'un niveau : banque d'examens blancs et modèles de certification, chacun null s'il n'y en a pas. */
+    public record MockExams(MockBank mock, MockBank models) {}
+
+    public record MockBank(UUID versionId, String languageId, String levelId, String levelCode,
+                           List<MockSubjectSummary> subjects) {}
+
+    /**
+     * Sujet d'examen blanc sans contenu. source : mock (banque, number) ou model (modèle P2, model) ; key : « b1-m3 » ou
+     * « b1-c1 » ; sections : épreuves dans l'ordre du format (durée, points, seuil) ; writtenMinutes : épreuves écrites ;
+     * activityIds et lessonIds : activités et leçons d'un modèle P2 (parties déjà travaillées dans l'espace exercices).
+     */
+    public record MockSubjectSummary(String source, Integer number, Integer model, String key, String label, String title,
+                                     MockFormat format, int totalMinutes, int writtenMinutes,
+                                     List<PracticeSection> sections,
+                                     @JsonInclude(JsonInclude.Include.NON_NULL) List<String> activityIds,
+                                     @JsonInclude(JsonInclude.Include.NON_NULL) List<String> lessonIds) {}
+
+    /**
+     * Sujet d'examen blanc complet, corrigés compris, pour Évaluations seulement : forme des sujets de passage (kind final,
+     * passPercent : seuil de la règle globale, épreuves dans l'ordre du format avec leur seuil, parties) plus source,
+     * numéro du sujet ou du modèle et format.
+     */
+    public record MockDefinition(UUID versionId, String languageId, String levelId, String levelCode, String source,
+                                 Integer number, Integer model, String key, String label, String kind, String title,
+                                 String description, int passPercent, List<PracticeSection> sections, JsonNode parts,
+                                 MockFormat format) {}
 
     /** Vocabulaire d'un module : son de chaque entrée en segment {assetId, assetVersion, start, end} ou null. */
     public record ModuleVocabulary(UUID versionId, String levelCode, String moduleId, String moduleTitle,

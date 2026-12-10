@@ -336,4 +336,256 @@ class NotificationFeedTest {
         assertEquals("/v1/internal/learning/events?cursor=1042:97&after=97&limit=200",
                 NotificationFeed.pagePath("/v1/internal/learning/events", new Outbox.Cursor(1042, 97), NotificationFeed.PAGE));
     }
+
+    // --- Suiveurs (EVO-022), certificat (EVO-021), annuaire (EVO-023), examens blancs --------------------------------
+
+    private static final UUID CLAIRE = UUID.fromString("51111111-2222-4333-8444-555555555555");
+    private static final UUID PAUL = UUID.fromString("61111111-2222-4333-8444-555555555555");
+    private static final Contacts FOLLOWED = new Contacts(WEBER, null, List.of(CLAIRE, PAUL));
+
+    private static final Lookup FOLLOW_LOOKUP = new Lookup() {
+        private final Map<UUID, String> names = Map.of(AWA, "Awa Diallo", WEBER, "Marie Weber", CLAIRE, "Claire Diallo");
+
+        @Override
+        public String name(UUID id) {
+            return names.get(id);
+        }
+
+        @Override
+        public String title(UUID versionId, String activityId) {
+            return null;
+        }
+
+        @Override
+        public String level(UUID enrollmentId) {
+            return "B1";
+        }
+
+        @Override
+        public java.util.Optional<String> previousCertificate(UUID pathId, int number) {
+            return number == 3 ? java.util.Optional.of("") : number == 4 ? java.util.Optional.of("telc")
+                    : java.util.Optional.empty();
+        }
+    };
+
+    private static ObjectNode link(UUID actor, String actorRole) {
+        ObjectNode data = JSON.createObjectNode().put("linkId", UUID.randomUUID().toString()).put("learnerId", AWA.toString())
+                .put("followerId", CLAIRE.toString()).put("relation", "parent").put("imposed", false)
+                .put("actorRole", actorRole);
+        if (actor == null) data.putNull("actorId");
+        else data.put("actorId", actor.toString());
+        return data;
+    }
+
+    @Test
+    void unNouveauLienPrévientLÉlèveEtLeSuiveurSaufLAuteur() {
+        List<Avis> accepted = NotificationFeed.avis(event("identity.follower_linked", link(AWA, "learner")), FOLLOWED,
+                FOLLOW_LOOKUP);
+        assertEquals(1, accepted.size(), "L’élève qui accepte n’est pas prévenu de son propre geste");
+        assertEquals(CLAIRE, accepted.get(0).recipientId());
+        assertEquals("follow_linked", accepted.get(0).kind());
+        assertEquals("Vous suivez désormais les progrès de Awa Diallo", accepted.get(0).title());
+        assertEquals("/espace/suivi", accepted.get(0).link());
+        List<Avis> byFollower = NotificationFeed.avis(event("identity.follower_linked", link(CLAIRE, "follower")), FOLLOWED,
+                FOLLOW_LOOKUP);
+        assertEquals(1, byFollower.size());
+        assertEquals(AWA, byFollower.get(0).recipientId());
+        assertEquals("Claire Diallo suit désormais vos progrès", byFollower.get(0).title());
+        assertEquals("/espace/profil?onglet=suiveurs", byFollower.get(0).link());
+        wellFormed(accepted);
+        wellFormed(byFollower);
+    }
+
+    @Test
+    void laFinDUnSuiviActifPrévientMaisPasUnEffacementNiUneInvitationRefusée() {
+        List<Avis> revoked = NotificationFeed.avis(event("identity.follower_unlinked",
+                link(AWA, "learner").put("reason", "learner").put("previousStatus", "active")), FOLLOWED, FOLLOW_LOOKUP);
+        assertEquals(1, revoked.size());
+        assertEquals(CLAIRE, revoked.get(0).recipientId());
+        assertEquals("follow_unlinked", revoked.get(0).kind());
+        assertEquals("Vous ne suivez plus les progrès de Awa Diallo", revoked.get(0).title());
+        List<Avis> byStaff = NotificationFeed.avis(event("identity.follower_unlinked",
+                link(ADMIN, "admin").put("reason", "staff").put("previousStatus", "active")), FOLLOWED, FOLLOW_LOOKUP);
+        assertEquals(2, byStaff.size(), "Retrait par l’administration : l’élève et le suiveur");
+        assertEquals("Claire Diallo ne suit plus vos progrès", byStaff.get(0).title());
+        assertEquals(List.of(), NotificationFeed.avis(event("identity.follower_unlinked",
+                link(null, "system").put("reason", "erasure").put("previousStatus", "active")), FOLLOWED, FOLLOW_LOOKUP),
+                "Effacement d’un compte : aucun avis");
+        assertEquals(List.of(), NotificationFeed.avis(event("identity.follower_unlinked",
+                link(AWA, "learner").put("reason", "learner").put("previousStatus", "pending_learner")), FOLLOWED,
+                FOLLOW_LOOKUP), "Une invitation refusée n’est pas un suivi qui s’arrête");
+        wellFormed(byStaff);
+    }
+
+    @Test
+    void unSuiveurProposéParLeProfesseurEstAnnoncéÀLÉlève() {
+        List<Avis> proposed = NotificationFeed.avis(event("identity.follower_invited", link(WEBER, "teacher")), FOLLOWED,
+                FOLLOW_LOOKUP);
+        assertEquals(2, proposed.size(), "L’élève, et le suiveur qui a déjà un compte");
+        assertEquals(AWA, proposed.get(0).recipientId());
+        assertEquals("follow_invited", proposed.get(0).kind());
+        assertEquals("Votre professeur propose Claire Diallo comme suiveur", proposed.get(0).title());
+        assertEquals(CLAIRE, proposed.get(1).recipientId());
+        assertEquals("/espace/suivi", proposed.get(1).link());
+        ObjectNode imposed = link(WEBER, "teacher").put("imposed", true);
+        imposed.putNull("followerId");
+        List<Avis> under15 = NotificationFeed.avis(event("identity.follower_invited", imposed), FOLLOWED, FOLLOW_LOOKUP);
+        assertEquals(1, under15.size(), "Suiveur sans compte : l’élève seul");
+        assertEquals("Votre professeur a désigné un suiveur pour suivre vos progrès", under15.get(0).title());
+        List<Avis> byLearner = NotificationFeed.avis(event("identity.follower_invited", link(AWA, "learner")), FOLLOWED,
+                FOLLOW_LOOKUP);
+        assertEquals(1, byLearner.size(), "Invitation de l’élève : le suiveur existant seulement");
+        assertEquals(CLAIRE, byLearner.get(0).recipientId());
+        wellFormed(proposed);
+        wellFormed(under15);
+    }
+
+    @Test
+    void lesJalonsVontAuxSuiveursActifs() {
+        ObjectNode validated = JSON.createObjectNode().put("enrollmentId", UUID.randomUUID().toString()).put("kind", "final")
+                .put("rule", "passage").put("decision", "validated").put("wasPending", false).put("percent", 82);
+        List<Avis> level = NotificationFeed.avis(event("assessment.attempt_graded", validated), FOLLOWED, FOLLOW_LOOKUP);
+        assertEquals(2, level.size(), "Claire et Paul ; examen corrigé automatiquement : pas d’avis à l’élève");
+        assertEquals("follow_milestone", level.get(0).kind());
+        assertEquals("Awa Diallo a validé le niveau B1", level.get(0).title());
+        assertEquals("/espace/suivi", level.get(0).link());
+        ObjectNode consolidate = validated.deepCopy().put("decision", "to_consolidate");
+        assertEquals(List.of(), NotificationFeed.avis(event("assessment.attempt_graded", consolidate), FOLLOWED, FOLLOW_LOOKUP));
+        ObjectNode midterm = validated.deepCopy().put("kind", "midterm").put("rule", "standard");
+        assertEquals(List.of(), NotificationFeed.avis(event("assessment.attempt_graded", midterm), FOLLOWED, FOLLOW_LOOKUP),
+                "Un bilan intermédiaire n’est pas un niveau validé");
+        assertEquals(List.of(), NotificationFeed.avis(event("assessment.attempt_graded", validated), ACCOMPANIED,
+                FOLLOW_LOOKUP), "Sans suiveur : aucun jalon");
+        List<Avis> completed = NotificationFeed.avis(event("learning.path_completed",
+                JSON.createObjectNode().put("pathId", UUID.randomUUID().toString()).put("targetLevel", "B2")), FOLLOWED,
+                FOLLOW_LOOKUP);
+        assertEquals(2, completed.size());
+        assertEquals("Awa Diallo a atteint son objectif : niveau B2", completed.get(0).title());
+        ObjectNode mock = JSON.createObjectNode().put("attemptId", UUID.randomUUID().toString()).put("learnerId", AWA.toString())
+                .put("levelCode", "B1").put("family", "osd");
+        mock.putArray("sections").addObject().put("section", "lesen").put("percent", 70);
+        List<Avis> mocks = NotificationFeed.avis(event("assessment.mock_submitted", mock), FOLLOWED, FOLLOW_LOOKUP);
+        assertEquals(2, mocks.size());
+        assertEquals("Awa Diallo a passé un examen blanc", mocks.get(0).title());
+        assertTrue(mocks.get(0).body().startsWith("Format ÖSD"));
+        wellFormed(level);
+        wellFormed(completed);
+        wellFormed(mocks);
+    }
+
+    @Test
+    void unExamenBlancCorrigéParUnHumainPrévientLÉlève() {
+        ObjectNode graded = JSON.createObjectNode().put("attemptId", UUID.randomUUID().toString()).put("levelCode", "B1")
+                .put("family", "goethe").put("rule", "goethe").put("passed", true).put("graderRole", "teacher");
+        List<Avis> avis = NotificationFeed.avis(event("assessment.mock_graded", graded), FOLLOWED, FOLLOW_LOOKUP);
+        assertEquals(1, avis.size(), "Les suiveurs ne reçoivent que la remise (jalon), pas la correction");
+        assertEquals(AWA, avis.get(0).recipientId());
+        assertEquals("grading_mock", avis.get(0).kind());
+        assertEquals("/espace/exercices", avis.get(0).link());
+        assertEquals(List.of(), NotificationFeed.avis(event("assessment.mock_graded", graded.deepCopy().put("graderRole",
+                "self")), FOLLOWED, FOLLOW_LOOKUP), "Auto-évaluation : aucun avis");
+        wellFormed(avis);
+    }
+
+    private static ObjectNode contract(int number, String proposedBy, UUID decidedBy, String format) {
+        ObjectNode data = JSON.createObjectNode().put("pathId", UUID.randomUUID().toString()).put("number", number)
+                .put("status", "accepted").put("proposedBy", proposedBy).put("targetLevel", "B1")
+                .put("decidedBy", decidedBy.toString()).put("proposerId", "learner".equals(proposedBy) ? AWA.toString()
+                        : WEBER.toString());
+        if (format == null) data.putNull("targetCertificateFormat");
+        else data.put("targetCertificateFormat", format);
+        return data;
+    }
+
+    @Test
+    void unAvenantQuiChangeLeCertificatPrévientLÉlève() {
+        List<Avis> learnerProposal = NotificationFeed.avis(event("learning.contract_accepted",
+                contract(3, "learner", WEBER, "telc")), FOLLOWED, FOLLOW_LOOKUP);
+        assertEquals(1, learnerProposal.size(), "Un seul avis par destinataire et par événement");
+        assertEquals("contract_certificate", learnerProposal.get(0).kind());
+        assertEquals("Votre objectif vise maintenant un certificat telc B1", learnerProposal.get(0).title());
+        assertTrue(learnerProposal.get(0).body().contains("proposition a été acceptée"));
+        List<Avis> removed = NotificationFeed.avis(event("learning.contract_accepted", contract(4, "system", ADMIN, null)),
+                FOLLOWED, FOLLOW_LOOKUP);
+        assertEquals(1, removed.size(), "Avenant appliqué par l’équipe");
+        assertEquals("Votre objectif ne vise plus de certificat", removed.get(0).title());
+        List<Avis> learnerDecided = NotificationFeed.avis(event("learning.contract_accepted",
+                contract(3, "teacher", AWA, "telc")), FOLLOWED, FOLLOW_LOOKUP);
+        assertEquals(1, learnerDecided.size(), "L’élève qui accepte n’est pas prévenu ; le professeur l’est, comme avant");
+        assertEquals(WEBER, learnerDecided.get(0).recipientId());
+        assertEquals("contract_accepted", learnerDecided.get(0).kind());
+        List<Avis> same = NotificationFeed.avis(event("learning.contract_accepted", contract(4, "learner", WEBER, "telc")),
+                FOLLOWED, FOLLOW_LOOKUP);
+        assertEquals("contract_accepted", same.get(0).kind(), "Certificat inchangé : avis habituel");
+        assertEquals(List.of(), NotificationFeed.avis(event("learning.contract_accepted", contract(5, "system", ADMIN,
+                "goethe")), FOLLOWED, FOLLOW_LOOKUP), "Contrat précédent inconnu : aucun avis");
+        wellFormed(learnerProposal);
+        wellFormed(removed);
+    }
+
+    private static ObjectNode request(String reason) {
+        ObjectNode data = JSON.createObjectNode().put("requestId", UUID.randomUUID().toString())
+                .put("learnerId", AWA.toString()).put("teacherId", WEBER.toString());
+        if (reason != null) data.put("reason", reason);
+        return data;
+    }
+
+    @Test
+    void lesDemandesDeLAnnuairePréviennentLÉlève() {
+        List<Avis> accepted = NotificationFeed.avis(event("identity.teacher_request_accepted",
+                request(null).put("actorId", WEBER.toString())), ACCOMPANIED, FOLLOW_LOOKUP);
+        assertEquals(1, accepted.size());
+        assertEquals("directory_request_accepted", accepted.get(0).kind());
+        assertEquals("Marie Weber a accepté de vous accompagner", accepted.get(0).title());
+        List<Avis> declined = NotificationFeed.avis(event("identity.teacher_request_declined", request("full")),
+                ACCOMPANIED, FOLLOW_LOOKUP);
+        assertEquals("directory_request_declined", declined.get(0).kind());
+        assertTrue(declined.get(0).body().startsWith("Motif : il n’a plus de place"), "Motif en clair");
+        assertEquals("/espace/professeurs", declined.get(0).link());
+        assertEquals("directory_request_expired", NotificationFeed.avis(event("identity.teacher_request_expired",
+                request(null)), ACCOMPANIED, FOLLOW_LOOKUP).get(0).kind());
+        assertEquals("directory_request_withdrawn", NotificationFeed.avis(event("identity.teacher_request_withdrawn",
+                request(null)), ACCOMPANIED, FOLLOW_LOOKUP).get(0).kind());
+        assertEquals(List.of(), NotificationFeed.avis(event("identity.teacher_request_cancelled", request(null)),
+                ACCOMPANIED, FOLLOW_LOOKUP), "Demande annulée par l’élève : aucun avis");
+        ObjectNode assigned = JSON.createObjectNode().put("teacherId", WEBER.toString()).put("source", "request")
+                .put("actorId", WEBER.toString());
+        assertEquals(List.of(), NotificationFeed.avis(event("identity.teacher_assigned", assigned), ACCOMPANIED, FOLLOW_LOOKUP),
+                "Rattachement par une demande : l’avis de la demande suffit à l’élève, le professeur en est l’auteur");
+        wellFormed(accepted);
+        wellFormed(declined);
+    }
+
+    @Test
+    void leContratDeRelaisVaAuProfesseurEtJamaisÀLÉlève() {
+        ObjectNode handover = JSON.createObjectNode().put("pathId", UUID.randomUUID().toString()).put("number", 2)
+                .put("status", "pending_teacher").put("proposedBy", "system").put("targetLevel", "B1");
+        handover.putNull("decidedBy");
+        handover.putNull("proposerId");
+        List<Avis> avis = NotificationFeed.avis(event("learning.contract_proposed", handover), ACCOMPANIED, FOLLOW_LOOKUP);
+        assertEquals(1, avis.size());
+        assertEquals(WEBER, avis.get(0).recipientId(), "Le nouveau professeur référent seul");
+        assertEquals("contract_handover", avis.get(0).kind());
+        assertEquals("Contrat de Awa Diallo à valider", avis.get(0).title());
+        assertEquals("/espace/contrats", avis.get(0).link());
+        assertEquals(List.of(), NotificationFeed.avis(event("learning.contract_proposed",
+                handover.deepCopy().put("proposedBy", "learner").put("status", "pending_teacher")), ACCOMPANIED, FOLLOW_LOOKUP),
+                "Proposition de l’élève : le compte « À traiter » suffit, comme avant");
+        assertEquals(List.of(), NotificationFeed.avis(event("learning.contract_proposed", handover), Contacts.NONE,
+                FOLLOW_LOOKUP), "Sans professeur connu : aucun avis");
+        wellFormed(avis);
+    }
+
+    @Test
+    void laSynthèseDuLundiNommeLÉlèveEtSaSemaine() {
+        Avis digest = NotificationFeed.digest(AWA, "Awa Diallo", 95, 3);
+        assertEquals("follow_digest", digest.kind());
+        assertEquals("La semaine de Awa Diallo", digest.title());
+        assertEquals("95 min de pratique et 3 séances faites la semaine dernière.", digest.body());
+        assertEquals("/espace/suivi", digest.link());
+        assertTrue(NotificationFeed.digest(AWA, null, 0, 0).body().startsWith("Pas d’activité"));
+        assertEquals("1 min de pratique et 1 séance faite la semaine dernière.",
+                NotificationFeed.digest(AWA, "Awa", 1, 1).body());
+        wellFormed(List.of(new Avis(CLAIRE, digest.kind(), digest.title(), digest.body(), digest.link(), AWA)));
+    }
 }

@@ -2,16 +2,18 @@
  * Centre de notifications (EVO-011) : cloche de la barre du haut avec son compteur (« 9+ » au-delà), panneau latéral
  * (feuille du bas sur mobile) avec les « À traiter » comptés en direct et l'activité récente (avis), page
  * « Notifications » (/espace/notifications). La cloche lance l'interrogation du résumé (attention.ts).
+ * Point de vue (`role`, vague 4) : élève, personnel ou suiveur (EVO-022) ; les textes s'y adaptent (le suiveur n'a que ses
+ * messages et ses avis de suivi, jamais d'« À traiter » du personnel). `learner` reste accepté (écrans d'avant).
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight, Bell, BellOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
-  MessageCircle, PartyPopper, Route as RouteIcon, Settings2, Sparkles, UserPlus, UserRoundCheck, UserRoundX, type LucideIcon,
+  MessageCircle, PartyPopper, Route as RouteIcon, Settings2, Sparkles, UserPlus, UserRoundCheck, UserRoundX, UsersRound, type LucideIcon,
 } from 'lucide-react';
 import { EmptyState, PageHeading } from '../../components/ui';
 import { Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
-import { requestApi } from '../../integration/api';
+import { requestApi, type AccountRole } from '../../integration/api';
 import {
   notificationCategory, unavailableLabels, type NotificationItem, type NotificationPage, type NotificationReadResult,
   type NotificationSummary, type TodoItem, type TodoKind,
@@ -29,13 +31,22 @@ type BellKind = TodoKind | AccountTodoKind;
 const accountUnavailable: Record<AccountTodoKind, string> = { signups: 'Demandes d’inscription', deletions: 'Suppressions' };
 const unavailableText = (kind: string) => (unavailableLabels as Record<string, string | undefined>)[kind] ?? accountUnavailable[kind as AccountTodoKind] ?? 'Une source';
 
+/** Point de vue de la cloche : élève, personnel (professeur, correcteur, équipe, administration) ou suiveur. */
+export type BellViewer = 'learner' | 'staff' | 'follower';
+/** Point de vue d'après le rôle du compte (ou l'ancien booléen `learner`). */
+export function bellViewerOf(role?: AccountRole, learner?: boolean): BellViewer {
+  if (role === 'follower') return 'follower';
+  if (role) return role === 'learner' ? 'learner' : 'staff';
+  return learner ? 'learner' : 'staff';
+}
+
 const todoIcons: Record<BellKind, LucideIcon> = {
   contracts: FileSignature, corrections: ClipboardCheck, questions: HelpCircle, answers: Sparkles, messages: MessageCircle, reports: Flag,
-  signups: UserPlus, deletions: UserRoundX,
+  signups: UserPlus, deletions: UserRoundX, teacher_requests: UserPlus,
 };
 const todoTones: Record<BellKind, string> = {
   contracts: 'amber', corrections: 'violet', questions: 'brand', answers: 'green', messages: 'brand', reports: 'red',
-  signups: 'brand', deletions: 'red',
+  signups: 'brand', deletions: 'red', teacher_requests: 'brand',
 };
 /** Une demande d'inscription en attente depuis plus de 14 jours (`detail.overdue`, si le service le précise) passe en rouge. */
 const toneOf = (item: TodoItem) => ((item.kind as BellKind) === 'signups' && (item.detail?.overdue ?? 0) > 0 ? 'red' : todoTones[item.kind] ?? 'muted');
@@ -50,6 +61,7 @@ function linkOf(item: TodoItem) {
 }
 const noticeIcons: Record<string, LucideIcon> = {
   planning: CalendarClock, path: RouteIcon, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck, report: Flag,
+  follow: UsersRound, directory: UserRoundCheck,
 };
 
 const detailNames: Record<string, [string, string]> = {
@@ -63,28 +75,34 @@ function detailText(item: TodoItem) {
 }
 
 /** Libellé d'un « À traiter » et sa précision, adaptés au rôle (l'élève répond à un contrat, le professeur le décide). */
-const todoTexts: Record<BellKind, { title: string; learnerTitle?: string; hint: string; learnerHint?: string }> = {
+const todoTexts: Record<BellKind, { title: string; learnerTitle?: string; hint: string; learnerHint?: string; followerHint?: string }> = {
   contracts: { title: 'Contrats à décider', learnerTitle: 'Votre contrat attend votre réponse', hint: 'Proposés par vos élèves', learnerHint: 'Une proposition de votre professeur' },
   corrections: { title: 'Remises à corriger', hint: 'Copies, missions et répétitions' },
   questions: { title: 'Questions d’élèves', hint: 'Sur un passage, une question ou un support du cours' },
   answers: { title: 'Réponses à vos questions', hint: 'À lire sous l’élément du cours' },
-  messages: { title: 'Messages non lus', hint: 'Vos élèves vous ont écrit', learnerHint: 'Votre professeur ou l’équipe vous a écrit' },
+  messages: { title: 'Messages non lus', hint: 'Vos élèves vous ont écrit', learnerHint: 'Votre professeur, l’équipe ou un suiveur vous a écrit',
+    followerHint: 'Un élève que vous suivez vous a écrit' },
   reports: { title: 'Signalements', hint: 'À examiner' },
   signups: { title: 'Demandes d’inscription', hint: 'À valider ou refuser' },
   deletions: { title: 'Suppressions en attente', hint: 'Élèves à confier ou exécution à reprendre' },
+  teacher_requests: { title: 'Demandes de suivi', hint: 'Des élèves autonomes souhaitent votre accompagnement' },
 };
 // Un genre inconnu de cette version de l'interface (ajout du service) reste affiché, sous un libellé neutre.
 const textsOf = (item: TodoItem) => todoTexts[item.kind] ?? { title: 'À consulter', hint: '' };
-const todoTitle = (item: TodoItem, learner: boolean) => (learner && textsOf(item).learnerTitle) || textsOf(item).title;
-const todoHint = (item: TodoItem, learner: boolean) => detailText(item) ?? ((learner && textsOf(item).learnerHint) || textsOf(item).hint) ?? null;
+const todoTitle = (item: TodoItem, viewer: BellViewer) => (viewer === 'learner' && textsOf(item).learnerTitle) || textsOf(item).title;
+const todoHint = (item: TodoItem, viewer: BellViewer) => detailText(item)
+  ?? ((viewer === 'learner' && textsOf(item).learnerHint) || (viewer === 'follower' && textsOf(item).followerHint) || textsOf(item).hint) ?? null;
 
 /** Lignes « À traiter » : icône, libellé, détail, nombre et lien ; une source injoignable est signalée (jamais 0). */
-export function TodoList({ summary, learner, onNavigate }: { summary: NotificationSummary; learner: boolean; onNavigate?: () => void }) {
+export function TodoList({ summary, learner = false, role, onNavigate }: {
+  summary: NotificationSummary; learner?: boolean; role?: AccountRole; onNavigate?: () => void;
+}) {
+  const viewer = bellViewerOf(role, learner);
   if (!summary.todo.length && !summary.unavailable.length) {
     return (
       <div className="ex-todo-clear">
         <span aria-hidden="true"><PartyPopper size={20} /></span>
-        <p><strong>Rien à traiter</strong><small>{learner ? 'Vous êtes à jour.' : 'Aucune action en attente pour le moment.'}</small></p>
+        <p><strong>Rien à traiter</strong><small>{viewer === 'staff' ? 'Aucune action en attente pour le moment.' : 'Vous êtes à jour.'}</small></p>
       </div>
     );
   }
@@ -92,12 +110,12 @@ export function TodoList({ summary, learner, onNavigate }: { summary: Notificati
     <ul className="ex-todo" aria-label="À traiter">
       {summary.todo.map((item) => {
         const Icon = todoIcons[item.kind] ?? Bell;
-        const detail = todoHint(item, learner);
+        const detail = todoHint(item, viewer);
         return (
           <li key={item.kind}>
             <Link to={linkOf(item)} className="ex-todo-item" onClick={onNavigate}>
               <span className={`ex-todo-icon is-${toneOf(item)}`} aria-hidden="true"><Icon size={18} /></span>
-              <span className="ex-todo-text"><strong>{todoTitle(item, learner)}</strong>{detail && <small>{detail}</small>}</span>
+              <span className="ex-todo-text"><strong>{todoTitle(item, viewer)}</strong>{detail && <small>{detail}</small>}</span>
               <b className="ex-todo-count">{item.count}</b>
               <ChevronRight size={17} aria-hidden="true" />
             </Link>
@@ -187,7 +205,7 @@ function NoticeList({ items, onOpen }: { items: NotificationItem[]; onOpen: (ite
   return <ul className="ex-notices lc-stagger" aria-label="Activité récente">{items.map((item) => <NoticeRow key={item.id} item={item} onOpen={onOpen} />)}</ul>;
 }
 
-function NotificationPanel({ token, learner, onClose }: { token: string; learner: boolean; onClose: () => void }) {
+function NotificationPanel({ token, role, onClose }: { token: string; role: AccountRole; onClose: () => void }) {
   const attention = useAttention();
   const notices = useNotices(token, 8);
   const unread = notices.items?.filter((item) => !item.readAt).length ?? 0;
@@ -204,7 +222,7 @@ function NotificationPanel({ token, learner, onClose }: { token: string; learner
       </>}>
       <section className="ex-panel-section" aria-labelledby="ex-panel-todo">
         <h3 id="ex-panel-todo">À traiter</h3>
-        {attention.summary ? <TodoList summary={attention.summary} learner={learner} onNavigate={onClose} />
+        {attention.summary ? <TodoList summary={attention.summary} role={role} onNavigate={onClose} />
           : attention.status === 'error' ? <p className="ex-muted" role="status">Le résumé est momentanément indisponible.</p>
           : <SkeletonCard lines={2} label="Chargement du résumé…" />}
       </section>
@@ -216,14 +234,15 @@ function NotificationPanel({ token, learner, onClose }: { token: string; learner
         {notices.error && !notices.items ? <p className="ex-muted" role="status">{notices.error}</p>
           : !notices.items ? <SkeletonCard lines={3} label="Chargement de l’activité…" />
           : notices.items.length ? <NoticeList items={notices.items} onOpen={open} />
-          : <p className="ex-muted">Aucune activité récente. Les nouvelles de votre parcours et de vos élèves apparaîtront ici.</p>}
+          : <p className="ex-muted">{role === 'follower' ? 'Aucune activité récente. Les étapes franchies par les élèves que vous suivez apparaîtront ici.'
+            : 'Aucune activité récente. Les nouvelles de votre parcours et de vos élèves apparaîtront ici.'}</p>}
       </section>
     </Drawer>
   );
 }
 
 /** Cloche de la barre du haut : compteur, nom accessible, panneau ; lance l'interrogation du résumé. */
-export function NotificationBell({ token, learner }: { token: string; learner: boolean }) {
+export function NotificationBell({ token, role }: { token: string; role: AccountRole }) {
   const { pathname } = useLocation();
   useAttentionPolling(token, pathname);
   const attention = useAttention();
@@ -238,15 +257,16 @@ export function NotificationBell({ token, learner }: { token: string; learner: b
         <Bell size={20} aria-hidden="true" />
         {total > 0 && <b className="ws-bell-count" key={total} aria-hidden="true">{total > 9 ? '9+' : total}</b>}
       </button>
-      {open && <NotificationPanel token={token} learner={learner} onClose={() => setOpen(false)} />}
+      {open && <NotificationPanel token={token} role={role} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
 type NoticeFilter = 'all' | 'unread';
 
-/** Page « Notifications » : tous les « À traiter » et l'historique des avis (90 jours). */
-export function NotificationsPage({ token, learner }: { token: string; learner: boolean }) {
+/** Page « Notifications » : tous les « À traiter » et l'historique des avis (90 jours). `role` prime sur `learner`. */
+export function NotificationsPage({ token, learner = false, role }: { token: string; learner?: boolean; role?: AccountRole }) {
+  const viewer = bellViewerOf(role, learner);
   const attention = useAttention();
   const notices = useNotices(token, 20);
   const [filter, setFilter] = useState<NoticeFilter>('all');
@@ -261,7 +281,9 @@ export function NotificationsPage({ token, learner }: { token: string; learner: 
   else if (!notices.items) recent = <SkeletonCard lines={4} label="Chargement de l’activité…" />;
   else if (!shown.length) {
     recent = <EmptyState icon={<BellOff size={26} />} title={filter === 'unread' ? 'Tout est lu' : 'Aucune activité pour le moment'}
-      description={filter === 'unread' ? 'Les nouveaux avis apparaîtront ici.' : 'Planning modifié, mission corrigée, contrat accepté : chaque nouvelle s’affichera ici.'} />;
+      description={filter === 'unread' ? 'Les nouveaux avis apparaîtront ici.' : viewer === 'follower'
+        ? 'Niveau validé, examen blanc terminé, synthèse du lundi : chaque nouvelle s’affichera ici.'
+        : 'Planning modifié, mission corrigée, contrat accepté : chaque nouvelle s’affichera ici.'} />;
   } else recent = <NoticeList items={shown} onOpen={open} />;
 
   return (
@@ -270,7 +292,7 @@ export function NotificationsPage({ token, learner }: { token: string; learner: 
         action={<Link className="btn btn-outline" to="/espace/profil?onglet=notifications"><Settings2 size={17} aria-hidden="true" /> Réglages</Link>} />
       <div className="ex-notifications-grid">
         <Card title="À traiter" description="Comptés en direct, à chaque actualisation" icon={<Bell size={18} />}>
-          {attention.summary ? <TodoList summary={attention.summary} learner={learner} />
+          {attention.summary ? <TodoList summary={attention.summary} role={role} learner={learner} />
             : attention.status === 'error' ? <p className="ex-muted" role="status">Le résumé est momentanément indisponible.</p>
             : <SkeletonCard lines={2} label="Chargement du résumé…" />}
         </Card>

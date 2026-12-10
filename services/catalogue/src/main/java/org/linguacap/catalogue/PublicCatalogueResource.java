@@ -64,7 +64,8 @@ public class PublicCatalogueResource {
 
     /**
      * Niveau publié : position au catalogue (null si non renseignée), nombre de modules, durée prévue et équivalences
-     * indicatives avec les certificats connus (EVO-019, [] si aucune ; ni lien ni logo).
+     * indicatives avec les certificats connus (EVO-019, [] si aucune ; ni lien ni logo ; format : famille d'examens
+     * blancs qui y prépare, EVO-020).
      */
     public record PublicLevel(String code, String title, Integer position, int moduleCount, Integer plannedMinutes,
                               List<LevelCertificates.Certificate> certificates) {

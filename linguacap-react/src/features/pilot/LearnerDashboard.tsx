@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
 import { Callout, Card, Skeleton } from '../../design/kit';
-import { requestApi } from '../../integration/api';
+import { requestApi, type Profile } from '../../integration/api';
 import type { PathView } from '../../integration/v2';
 import { GoalPanel, type PlannedEnrollment } from './GoalPanel';
 import type { Grade } from './LearnerSession';
@@ -59,7 +59,8 @@ function LoadingView({ view }: { view: View }) {
   );
 }
 
-export function LearnerDashboard({ token, name, view }: { token: string; name: string; view: View }) {
+/** `profile` : profil courant transmis par l'espace (carte « Trouver un professeur » de l'accueil) ; lu à défaut sur `/me`. */
+export function LearnerDashboard({ token, name, view, profile }: { token: string; name: string; view: View; profile?: Profile }) {
   const [data, setData] = useState<LearnerData | null>(null);
   const [failure, setFailure] = useState('');
   const [retry, setRetry] = useState(0);
@@ -117,7 +118,7 @@ export function LearnerDashboard({ token, name, view }: { token: string; name: s
       <PageHeading title={pageTitle} description={description} />
       {errorBanner}
       {view === 'home' && <CineRecommendationBanner token={token} />}
-      {view === 'home' && <HomeView token={token} enrollment={enrollment} results={results} threads={threads} path={path} />}
+      {view === 'home' && <HomeView token={token} enrollment={enrollment} results={results} threads={threads} path={path} profile={profile} />}
       {view === 'planning' && path && <LearnerPath token={token} path={path} onChanged={refresh} />}
       {view === 'planning' && !path && (
         <div className="ld-planning">

@@ -113,6 +113,36 @@ class ContractRulesTest {
     }
 
     @Test
+    void relais_sansPropositionEnAttente_leContratEnVigueurEstSoumisAuProfesseur() {
+        ContractRules.Handover handover = ContractRules.handover(null);
+        assertTrue(handover.submit());
+        assertNull(handover.previousPending());
+        // Le contrat soumis attend le professeur, qui seul peut le décider ; l'élève ne le décide pas.
+        assertTrue(ContractRules.canDecide(Party.EDUCATOR, ContractRules.PENDING_TEACHER));
+        assertEquals(403, status(() -> ContractRules.decide(Party.LEARNER, ContractRules.PENDING_TEACHER, true)));
+        ContractRules.Decision accepted = ContractRules.decide(Party.EDUCATOR, ContractRules.PENDING_TEACHER, true);
+        assertTrue(accepted.supersedeAccepted());
+        assertTrue(accepted.apply());
+    }
+
+    @Test
+    void relais_unePropositionDeLEleveDejaEnAttenteDuProfesseurEstGardee() {
+        ContractRules.Handover handover = ContractRules.handover(ContractRules.PENDING_TEACHER);
+        assertFalse(handover.submit());
+        assertNull(handover.previousPending());
+    }
+
+    @Test
+    void relais_unePropositionEnAttenteDeLEleveEstRetireeAuProfitDuContratEnVigueur() {
+        ContractRules.Handover handover = ContractRules.handover(ContractRules.PENDING_LEARNER);
+        assertTrue(handover.submit());
+        assertEquals(ContractRules.WITHDRAWN, handover.previousPending());
+        assertThrows(IllegalArgumentException.class, () -> ContractRules.handover(ContractRules.ACCEPTED));
+        assertEquals("system", ContractRules.SYSTEM);
+        assertTrue(ContractRules.HANDOVER_NOTE.length() <= ContractRules.MAX_NOTE);
+    }
+
+    @Test
     void lesChampsDuContratSontBornes() {
         assertEquals("teacher", ContractRules.proposedBy(Party.EDUCATOR, "teacher"));
         assertEquals("admin", ContractRules.proposedBy(Party.EDUCATOR, "admin"));

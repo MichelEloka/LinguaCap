@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -34,6 +35,10 @@ import org.linguacap.tracking.ExchangeStore.AvisRow;
  * chez Identités (administration) ; appels parallèles, 2 s ; une source injoignable est signalée, jamais comptée 0.
  * Aucun compte ne dépend du traitement périodique. Les avis (faits passés) sont importés à la lecture
  * (NotificationFeed) puis servis ici, hors catégories masquées.
+ *
+ * <p>Suiveur (EVO-022) : jamais du personnel ; son seul « À traiter » est celui des messages non lus de ses fils avec
+ * les élèves qu'il suit (liens actifs lus chez Identités). Professeur (EVO-023) : demandes de suivi reçues, comptées
+ * chez Identités ({@code teacherRequests}, absent avant son déploiement : rien n'est affiché).
  */
 @Path("/v1/notifications")
 @Produces(MediaType.APPLICATION_JSON)
@@ -54,21 +59,23 @@ public class NotificationResource {
         Caller caller = directory.caller();
         long deadline = System.nanoTime() + AttentionClient.TIMEOUT.toNanos();
         String requestId = RequestLog.active();
-        boolean staffCorrections = caller.teacher() || caller.admin() || caller.correction();
+        // Liste positive : le suiveur, l'élève et tout rôle inconnu n'ont ni corrections ni comptes à traiter.
+        boolean staffCorrections = caller.staff() && (caller.teacher() || caller.admin() || caller.correction());
         CompletableFuture<JsonNode> contracts = caller.learner() || caller.teacher() || caller.admin()
                 ? attention.contracts(caller.id(), requestId) : null;
-        CompletableFuture<JsonNode> corrections = !caller.learner() && staffCorrections
-                ? attention.corrections(caller.id(), requestId) : null;
-        CompletableFuture<JsonNode> accounts = caller.admin() ? attention.accounts(caller.id(), requestId) : null;
+        CompletableFuture<JsonNode> corrections = staffCorrections ? attention.corrections(caller.id(), requestId) : null;
+        CompletableFuture<JsonNode> accounts = caller.admin() || caller.teacher()
+                ? attention.accounts(caller.id(), requestId) : null;
 
         List<Todo> todo = new ArrayList<>();
         List<String> unavailable = new ArrayList<>();
         Map<String, Integer> local = new LinkedHashMap<>();
         try {
-            local = caller.learner() ? learnerCounts(caller) : staffCounts(caller);
+            local = caller.learner() ? learnerCounts(caller) : caller.follower() ? followerCounts(caller) : staffCounts(caller);
         } catch (WebApplicationException error) {
             LOG.warnf("Exchange counts unavailable (HTTP %d)", error.getResponse().getStatus());
             if (caller.learner()) unavailable.addAll(List.of("messages", "answers"));
+            else if (caller.follower()) unavailable.add("messages");
             else unavailable.addAll(List.of("questions", "messages"));
         }
         feed.refresh(FEED_WAIT);
@@ -97,7 +104,7 @@ public class NotificationResource {
         }
         if (caller.learner()) {
             add(todo, "answers", local.getOrDefault("answers", 0), "/espace/questions", null);
-        } else {
+        } else if (!caller.follower()) {
             add(todo, "questions", local.getOrDefault("questions", 0), "/espace/questions", null);
         }
         add(todo, "messages", local.getOrDefault("messages", 0), "/espace/messages", null);
@@ -114,8 +121,17 @@ public class NotificationResource {
         if (accounts != null) {
             JsonNode body = AttentionClient.await(accounts, deadline, "identity");
             if (body == null) {
-                unavailable.addAll(List.of("signups", "deletions"));
+                unavailable.addAll(caller.admin() ? List.of("signups", "deletions") : List.of("teacher_requests"));
             } else if (!body.isEmpty()) {
+                // Demandes de suivi reçues (EVO-023) : compte absent avant le déploiement d'Identités, rien n'est affiché.
+                if (body.has("teacherRequests")) {
+                    int requests = AttentionClient.count(body, "teacherRequests");
+                    int late = AttentionClient.count(body, "teacherRequestsOverdue");
+                    if (requests < 0) unavailable.add("teacher_requests");
+                    else add(todo, "teacher_requests", requests, "/espace/demandes", late > 0 ? Map.of("overdue", late) : null);
+                }
+            }
+            if (body != null && !body.isEmpty() && caller.admin()) {
                 int signups = AttentionClient.count(body, "signupsToReview");
                 int overdue = AttentionClient.count(body, "signupsOverdue");
                 int deletions = AttentionClient.count(body, "deletionsWaiting");
@@ -179,11 +195,25 @@ public class NotificationResource {
 
     // --- Comptes en direct du Suivi -------------------------------------------------------------------------------
 
-    /** Élève : messages du personnel non lus (tous ses fils) et réponses non vues à ses questions. */
+    /**
+     * Élève : messages non lus (fils du personnel et fils de ses suiveurs) et réponses non vues à ses questions.
+     */
     private Map<String, Integer> learnerCounts(Caller caller) {
         Map<String, Integer> counts = new LinkedHashMap<>();
-        counts.put("messages", store.unread(List.of(caller.id()), null, caller.id(), true));
+        counts.put("messages", store.unread(List.of(caller.id()), null, caller.id(), true)
+                + store.followerUnread(List.of(caller.id()), null, caller.id(), true));
         counts.put("answers", store.unseenAnswers(caller.id()));
+        return counts;
+    }
+
+    /** Suiveur : messages non lus des élèves qu'il suit, liens actifs seulement (lus chez Identités, sans cache). */
+    private Map<String, Integer> followerCounts(Caller caller) {
+        Set<UUID> followed = new LinkedHashSet<>();
+        for (ExchangeDirectory.FollowLink link : directory.followLinksOfFollower(caller.id())) {
+            if (link.active() && caller.id().equals(link.followerId())) followed.add(link.learnerId());
+        }
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        counts.put("messages", store.followerUnread(followed, caller.id(), caller.id(), false));
         return counts;
     }
 

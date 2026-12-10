@@ -1,23 +1,32 @@
 /**
  * « Mon contrat » (/espace/contrat) : contrat en vigueur, proposition en attente (accepter, refuser, contre-proposer),
- * avenant avec estimation en direct, engagement expliqué et historique des propositions.
+ * avenant avec estimation en direct, engagement expliqué et historique des propositions. Vague 4 : certificat visé et date
+ * de la session dans les termes, changés par avenant (EVO-021, décision Q7 = B) ; carte « Être accompagné par un
+ * professeur » pour l'élève autonome (EVO-023, composant du lot F12).
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, CalendarClock, Check, CircleCheck, Clock, CircleX, FilePen, Handshake, History, LoaderCircle, Lock, MessageSquareQuote, Minus, Plus,
+  ArrowRight, Award, CalendarClock, CalendarRange, Check, CircleCheck, Clock, CircleX, FilePen, Handshake, History, LoaderCircle, Lock, MessageSquareQuote, Minus, Plus,
   RotateCcw, Shuffle, Undo2,
 } from 'lucide-react';
 import { Badge, Dialog, PageHeading } from '../../components/ui';
 import { Avatar, Callout, Card, Drawer, Skeleton, SkeletonCard, Timeline, useToast, type TimelineEntry } from '../../design/kit';
-import { requestApi } from '../../integration/api';
-import { languageById, publishedLevels, targetChoices, useLanguages } from '../../integration/languages';
+import { requestApi, type Profile } from '../../integration/api';
+import {
+  certificateChoices, languageById, publishedLevels, sameCertificate, targetChoices, useLanguages,
+} from '../../integration/languages';
+import {
+  CertificateGoalLine, CertificateNotice, CertificateSelect, certificateName, examDateText, ExamDateField, nextDay,
+} from '../../components/CertificateEquivalences';
+import { familyLabel } from '../../integration/blancs';
+import { FindTeacherCard } from '../directory/FindTeacherCard';
 import {
   contractProposerLabels, contractStatusTones, formatMinutes, gradingDelayLabels,
-  type Contract, type ContractTerms, type Estimate, type GradingDelayHours, type LevelCode, type PathView, type TeacherCard,
+  type Contract, type ContractTerms, type Estimate, type GradingDelayHours, type LevelCode, type PathView, type TargetCertificate, type TeacherCard,
 } from '../../integration/v2';
 import {
-  addMonthsIso, learnerContractLabels, DifficultyBadge, DifficultyGauge, errorText, LevelMark, levelName, longDate, momentText, WeekSummary,
+  addMonthsIso, learnerContractLabels, DifficultyBadge, DifficultyGauge, errorText, isoDay, LevelMark, levelName, longDate, momentText, WeekSummary,
 } from '../onboarding/onboarding-kit';
 import { daysFromToday, localDate } from './learner-calendar';
 import { EmptyScene } from './learner-common';
@@ -33,13 +42,31 @@ function sameDays(left: ContractTerms, right: ContractTerms) {
 
 /** Conditions d'un contrat ; avec `compare`, les conditions qui changent sont mises en avant. */
 function TermsGrid({ terms, compare }: { terms: ContractTerms; compare?: ContractTerms | null }) {
-  const changed = (key: 'targetLevel' | 'targetDate' | 'weeklyMinutes' | 'startLevel') => Boolean(compare && compare[key] !== terms[key]);
-  const rows = [
+  const certificate = terms.targetCertificate ?? null;
+  const before = compare ? compare.targetCertificate ?? null : null;
+  const session = certificate ? terms.examDate ?? null : null;
+  const beforeSession = before ? compare?.examDate ?? null : null;
+  const flags: Record<string, boolean> = {
+    certificate: Boolean(compare) && !(certificate ? sameCertificate(certificate, before) : !before),
+    examDate: Boolean(compare) && session !== beforeSession,
+  };
+  const changed = (key: 'targetLevel' | 'targetDate' | 'weeklyMinutes' | 'startLevel' | 'certificate' | 'examDate') =>
+    key === 'certificate' || key === 'examDate' ? flags[key] : Boolean(compare && compare[key] !== terms[key]);
+  // EVO-021 : certificat et session montrés quand l'un des deux contrats en porte un.
+  const goalRows = certificate || before ? [
+    { key: 'certificate' as const, label: 'Certificat visé', value: certificate ? <span className="lct-level"><Award size={15} aria-hidden="true" /> {certificateName(certificate)}</span> : 'Aucun (objectif de niveau)',
+      before: compare ? before ? before.name : 'Aucun' : null },
+    ...(session || beforeSession ? [{ key: 'examDate' as const, label: 'Session d’examen', value: session ? examDateText(session) : 'Non indiquée',
+      before: compare ? beforeSession ? examDateText(beforeSession) : 'Non indiquée' : null }] : []),
+  ] : [];
+  type TermKey = Parameters<typeof changed>[0];
+  const rows: { key: TermKey; label: string; value: ReactNode; before: string | null }[] = [
     { key: 'targetLevel' as const, label: 'Niveau visé', value: <span className="lct-level"><LevelMark code={terms.startLevel} size="sm" /> → <LevelMark code={terms.targetLevel} size="sm" /> {levelName(terms.targetLevel)}</span>,
       before: compare ? levelName(compare.targetLevel) : null },
     { key: 'targetDate' as const, label: 'Date cible', value: longDate(terms.targetDate), before: compare ? longDate(compare.targetDate) : null },
     { key: 'weeklyMinutes' as const, label: 'Temps minimal', value: `${formatMinutes(terms.weeklyMinutes)} par semaine`, before: compare ? formatMinutes(compare.weeklyMinutes) : null },
   ];
+  rows.splice(1, 0, ...goalRows);
   return (
     <div className="lct-terms">
       <dl className="lct-terms-list">
@@ -100,41 +127,65 @@ function ContractForm({ token, path, base, title, description, accompanied, onCl
   const [targetLevel, setTargetLevel] = useState<LevelCode>(base.targetLevel);
   const [targetDate, setTargetDate] = useState(base.targetDate);
   const [weeklyMinutes, setWeeklyMinutes] = useState(base.weeklyMinutes);
+  // EVO-021 : certificat visé (il fixe le niveau) et date facultative de la session, repris des termes de départ.
+  const [certificate, setCertificate] = useState<TargetCertificate | null>(base.targetCertificate ?? null);
+  const [examDate, setExamDate] = useState(base.targetCertificate ? base.examDate ?? '' : '');
   const [note, setNote] = useState('');
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [estimating, setEstimating] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const ticket = useRef(0);
+  const today = isoDay();
+  const sessionPast = Boolean(certificate && examDate && examDate <= today);
+  const beyondSession = Boolean(certificate && examDate && !sessionPast && targetDate > examDate);
+  const sentExamDate = certificate && examDate && !sessionPast && !beyondSession ? examDate : null;
 
   useEffect(() => {
     const current = ++ticket.current;
     setEstimating(true);
     const timer = window.setTimeout(() => {
-      requestApi<Estimate>('/learning/paths/estimate', token, { method: 'POST', body: { pathId: path.id, targetLevel, targetDate } })
+      const goal = certificate ? { targetCertificate: { name: certificate.name, issuer: certificate.issuer }, ...(sentExamDate ? { examDate: sentExamDate } : {}) } : {};
+      requestApi<Estimate>('/learning/paths/estimate', token, { method: 'POST', body: { pathId: path.id, targetLevel, targetDate, ...goal } })
         .then((next) => { if (current === ticket.current) { setEstimate(next); setError(''); } })
         .catch((failure: unknown) => { if (current === ticket.current) setError(errorText(failure)); })
         .finally(() => { if (current === ticket.current) setEstimating(false); });
     }, 220);
     return () => window.clearTimeout(timer);
-  }, [token, path.id, targetLevel, targetDate]);
+  }, [token, path.id, targetLevel, targetDate, certificate, sentExamDate]);
 
   const needed = estimate?.requiredWeeklyMinutes ?? 0;
   const unrealistic = estimate?.difficulty.code === 'unrealistic';
   const below = Boolean(estimate) && weeklyMinutes < needed;
-  const unchanged = targetLevel === base.targetLevel && targetDate === base.targetDate && weeklyMinutes === base.weeklyMinutes;
+  const sameGoal = (certificate ? sameCertificate(certificate, base.targetCertificate) : !base.targetCertificate)
+    && (sentExamDate ?? null) === (base.targetCertificate ? base.examDate ?? null : null);
+  const unchanged = targetLevel === base.targetLevel && targetDate === base.targetDate && weeklyMinutes === base.weeklyMinutes && sameGoal;
+  const mockItems = certificate ? estimate?.mockItems : undefined;
+  // Correction rapide : deux semaines avant la session (ou la veille si le rythme ne le permet pas).
+  const sessionFix = (() => {
+    if (!beyondSession || !examDate) return null;
+    const shift = (days: number) => { const [y, m, d] = examDate.split('-').map(Number); return isoDay(new Date(y, m - 1, d + days)); };
+    const floor = estimate?.minTargetDate ?? today;
+    return shift(-14) >= floor ? shift(-14) : shift(-1) >= floor ? shift(-1) : null;
+  })();
   // Niveaux visés : ceux publiés dans la langue du parcours au-dessus du départ (et la cible en cours, toujours visible).
   const { languages } = useLanguages(token);
   const language = languageById(languages, path.languageId);
   const open = new Set(publishedLevels(language).map((level) => level.code));
   const targets = targetChoices(language, path.startLevel, [...(estimate?.allowedTargets ?? []), base.targetLevel, targetLevel]);
+  const choices = certificateChoices(language, path.startLevel);
 
   async function send() {
     setBusy(true);
     setError('');
     try {
       onSent(await requestApi<Contract>(`/learning/paths/${encodeURIComponent(path.id)}/contracts`, token, {
-        method: 'POST', body: { targetLevel, targetDate, weeklyMinutes, ...(note.trim() ? { note: note.trim() } : {}) },
+        method: 'POST', body: {
+          targetLevel, targetDate, weeklyMinutes,
+          // Termes complets, toujours envoyés : `targetCertificate: null`, le contrat proposé vise un niveau.
+          targetCertificate: certificate ? { name: certificate.name, issuer: certificate.issuer } : null, examDate: certificate ? sentExamDate : null,
+          ...(note.trim() ? { note: note.trim() } : {}),
+        },
       }));
     } catch (failure) {
       setError(errorText(failure));
@@ -146,16 +197,37 @@ function ContractForm({ token, path, base, title, description, accompanied, onCl
     <Drawer wide title={title} description={description} onClose={onClose}
       footer={<>
         <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
-        <button type="button" className="btn btn-primary" disabled={busy || estimating || !estimate || unrealistic || below || unchanged} onClick={() => void send()}>
+        <button type="button" className="btn btn-primary" disabled={busy || estimating || !estimate || unrealistic || below || unchanged || beyondSession || sessionPast} onClick={() => void send()}>
           {busy ? <LoaderCircle size={17} className="ld-spin" aria-hidden="true" /> : <FilePen size={17} aria-hidden="true" />}
           {accompanied ? 'Envoyer à mon professeur' : 'Appliquer ces conditions'}
         </button>
       </>}>
+      {(choices.length > 0 || certificate) && (
+        <div className="lct-field lct-certificate">
+          <CertificateSelect label="Mon objectif" choices={choices} current={base.targetCertificate ?? null} value={certificate}
+            onChange={(choice) => {
+              if (!choice) { setCertificate(null); setExamDate(''); return; }
+              setCertificate({ name: choice.certificate.name, issuer: choice.certificate.issuer, format: choice.certificate.format ?? null, levelCode: choice.levelCode });
+              setTargetLevel(choice.levelCode);
+            }} />
+          {certificate && <CertificateNotice certificate={certificate} />}
+          {certificate && (
+            <ExamDateField value={examDate} onChange={setExamDate} min={nextDay(today)}
+              error={sessionPast ? 'La date de session doit être à venir.'
+                : beyondSession && examDate ? `Votre objectif doit tomber avant la session du ${examDateText(examDate)}.` : undefined} />
+          )}
+          {sessionFix && (
+            <button type="button" className="btn btn-soft btn-sm" onClick={() => setTargetDate(sessionFix)}>
+              <CalendarRange size={15} aria-hidden="true" /> Viser le {longDate(sessionFix)}
+            </button>
+          )}
+        </div>
+      )}
       <fieldset className="lct-field">
-        <legend>Niveau visé</legend>
+        <legend>Niveau visé{certificate ? ' (fixé par le certificat)' : ''}</legend>
         <div className="lct-targets">
           {targets.map((code) => {
-            const allowed = estimate ? estimate.allowedTargets.includes(code) : code === targetLevel;
+            const allowed = (estimate ? estimate.allowedTargets.includes(code) : code === targetLevel) && (!certificate || certificate.levelCode === code);
             const unpublished = Boolean(language) && !open.has(code);
             return (
               <button key={code} type="button" className={`lct-target lvl-${code}`} aria-pressed={targetLevel === code} disabled={!allowed} onClick={() => setTargetLevel(code)}
@@ -191,6 +263,18 @@ function ContractForm({ token, path, base, title, description, accompanied, onCl
             </div>
             <DifficultyGauge bands={estimate.bands} current={estimate.difficulty.code} busy={estimating}
               onPick={(band) => band.earliestTargetDate && setTargetDate(band.earliestTargetDate)} />
+            {certificate && mockItems && (mockItems.length > 0 ? (
+              <p className="cg-mocks">
+                <span className="cg-mocks-icon" aria-hidden="true"><Award size={17} /></span>
+                <span><strong>{mockItems.length} examens blancs au format {familyLabel(mockItems[0].family)} {certificate.levelCode}</strong> ({formatMinutes(mockItems[0].minutes)} chacun) dans le dernier niveau, compris dans ce rythme.</span>
+              </p>
+            ) : certificate.format ? (
+              <p className="cg-mocks is-soon">
+                <span className="cg-mocks-icon" aria-hidden="true"><Award size={17} /></span>
+                <span><strong>Examens blancs au format {familyLabel(certificate.format)} bientôt</strong> : votre parcours garde son examen de passage LinguaCap.</span>
+              </p>
+            ) : null)}
+            {certificate && estimate.examDateWarning && <p className="lct-warning">{estimate.examDateWarning}</p>}
           </>
         ) : <SkeletonCard lines={2} label="Estimation en cours…" />}
       </section>
@@ -210,7 +294,8 @@ function ContractForm({ token, path, base, title, description, accompanied, onCl
   );
 }
 
-export function LearnerContractPage({ token }: { token: string }) {
+/** `profile` : profil courant transmis par l'espace (carte « Être accompagné ») ; la carte lit `/me` sans lui. */
+export function LearnerContractPage({ token, profile }: { token: string; profile?: Profile }) {
   const toast = useToast();
   const [path, setPath] = useState<PathView | null | undefined>(undefined);
   const [contracts, setContracts] = useState<Contract[]>([]);
@@ -247,12 +332,13 @@ export function LearnerContractPage({ token }: { token: string }) {
     id: String(contract.number),
     title: <>Contrat n° {contract.number} · {learnerContractLabels[contract.status]}</>,
     meta: <>
-      <span className="lct-hist-meta">Proposé par {contract.proposedBy === 'teacher' ? 'votre professeur' : contract.proposedBy === 'learner' ? 'vous' : contractProposerLabels[contract.proposedBy]} le {momentText(contract.createdAt)}
+      <span className="lct-hist-meta">{contract.proposedBy === 'system' ? 'Transmis à votre nouveau professeur' : `Proposé par ${contract.proposedBy === 'teacher' ? 'votre professeur' : contract.proposedBy === 'learner' ? 'vous' : contractProposerLabels[contract.proposedBy]}`} le {momentText(contract.createdAt)}
         {contract.decidedAt && <> · décidé le {momentText(contract.decidedAt)}</>}</span>
       <span className="lct-hist-terms">
         <span><LevelMark code={contract.terms.targetLevel} size="sm" /> {levelName(contract.terms.targetLevel)}</span>
         <span><CalendarClock size={13} aria-hidden="true" /> {longDate(contract.terms.targetDate)}</span>
         <span><Clock size={13} aria-hidden="true" /> {formatMinutes(contract.terms.weeklyMinutes)} / sem.</span>
+        {contract.terms.targetCertificate && <span><Award size={13} aria-hidden="true" /> {certificateName(contract.terms.targetCertificate)}{contract.terms.examDate ? ` · session le ${examDateText(contract.terms.examDate)}` : ''}</span>}
       </span>
       {contract.note && <span className="lct-quote">« {contract.note} »</span>}
       {reason && <span className="lct-quote is-answer">Réponse : « {reason} »</span>}</>,
@@ -332,6 +418,8 @@ export function LearnerContractPage({ token }: { token: string }) {
           <button type="button" className="btn btn-primary" onClick={() => setForm('amendment')}><FilePen size={17} aria-hidden="true" /> {mine ? 'Modifier ma proposition' : 'Proposer un avenant'}</button>
         ) : undefined} />
       {error && <div role="alert"><Callout tone="warning" title="Une action n’a pas abouti">{error}</Callout></div>}
+      {/* Élève autonome : un professeur de sa langue peut l'accompagner (EVO-023, rien pour un élève suivi). */}
+      <FindTeacherCard token={token} profile={profile} />
 
       <div className="lct">
         <div className="lct-main">
@@ -341,7 +429,8 @@ export function LearnerContractPage({ token }: { token: string }) {
                 <span className="lct-offer-icon" aria-hidden="true"><MessageSquareQuote size={22} /></span>
                 <div>
                   <p className="lct-offer-kicker">Proposition n° {pending.number} · {momentText(pending.createdAt)}</p>
-                  <h2 id="lct-offer-title">{pending.proposedBy === 'teacher' ? 'Votre professeur vous propose un nouveau contrat' : 'Un nouveau contrat vous est proposé'}</h2>
+                  <h2 id="lct-offer-title">{pending.proposedBy === 'teacher' ? 'Votre professeur vous propose un nouveau contrat'
+                    : pending.proposedBy === 'system' ? 'Contrat transmis à votre nouveau professeur' : 'Un nouveau contrat vous est proposé'}</h2>
                 </div>
               </header>
               {pending.note && (
@@ -362,10 +451,13 @@ export function LearnerContractPage({ token }: { token: string }) {
           )}
 
           {pending && !pending.canAccept && (
-            <Card className="lct-waiting" title={`Proposition n° ${pending.number} envoyée`} icon={<CalendarClock size={19} />}
-              description={`Le ${momentText(pending.createdAt)} · ${learnerContractLabels[pending.status]}`}
+            <Card className="lct-waiting" title={pending.proposedBy === 'system' ? 'Contrat transmis à votre nouveau professeur' : `Proposition n° ${pending.number} envoyée`}
+              icon={pending.proposedBy === 'system' ? <Handshake size={19} /> : <CalendarClock size={19} />}
+              description={`${pending.proposedBy === 'system' ? `Contrat n° ${pending.number} · le` : 'Le'} ${momentText(pending.createdAt)} · ${learnerContractLabels[pending.status]}`}
               action={<Badge tone={contractStatusTones[pending.status]}>{learnerContractLabels[pending.status]}</Badge>}>
-              <p className="lct-text">{current
+              <p className="lct-text">{pending.proposedBy === 'system'
+                ? 'Votre nouveau professeur reprend vos conditions en vigueur : il les valide ou vous propose un autre contrat. Vous continuez vos séances en attendant.'
+                : current
                 ? 'Votre contrat actuel reste en vigueur tant que votre professeur n’a pas répondu.'
                 : 'Ces conditions s’appliquent déjà : vous pouvez suivre vos séances sans attendre la réponse de votre professeur.'}</p>
               <TermsGrid terms={pending.terms} compare={current?.terms ?? null} />
@@ -382,6 +474,9 @@ export function LearnerContractPage({ token }: { token: string }) {
                 </div>
                 <Badge tone="green">{learnerContractLabels.accepted}</Badge>
               </header>
+              <CertificateGoalLine certificate={current.terms.targetCertificate} examDate={current.terms.examDate} disclaimer="full" className="lct-certificate-goal">
+                <CertificateNotice certificate={current.terms.targetCertificate} />
+              </CertificateGoalLine>
               <ContractClock from={current.terms.startDate} to={current.terms.targetDate} />
               <TermsGrid terms={current.terms} />
             </section>
@@ -398,7 +493,7 @@ export function LearnerContractPage({ token }: { token: string }) {
           <Card className="lct-explain" title="Comprendre mon contrat" icon={<Lock size={19} />}>
             <ul className="lct-rules">
               <li><span className="lct-rule-icon is-locked" aria-hidden="true"><Lock size={15} /></span>
-                <div><strong>Ce qui est fixé</strong><small>Le niveau visé, la date cible et le temps minimal par semaine{engaged ? '' : ', dès que le contrat est accepté'}.</small></div></li>
+                <div><strong>Ce qui est fixé</strong><small>Le niveau visé (ou le certificat visé et la date de sa session), la date cible et le temps minimal par semaine{engaged ? '' : ', dès que le contrat est accepté'}.</small></div></li>
               <li><span className="lct-rule-icon is-free" aria-hidden="true"><Shuffle size={15} /></span>
                 <div><strong>Ce qui reste libre</strong><small>Vos jours d’étude : réorganisez-les quand vous voulez, tant que la semaine garde le temps minimal.</small></div></li>
               <li><span className="lct-rule-icon is-change" aria-hidden="true"><FilePen size={15} /></span>

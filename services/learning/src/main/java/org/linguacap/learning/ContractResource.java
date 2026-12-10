@@ -67,7 +67,10 @@ public class ContractResource {
         if (request == null || request.targetDate() == null) {
             throw HttpError.badRequest("Indiquez le niveau visé, la date cible et l’engagement hebdomadaire.");
         }
-        String targetLevel = PathRules.checkTargetLevel(request.targetLevel());
+        // Le certificat visé et la date de session font partie des termes (EVO-021, Q7) : sans certificat, aucun.
+        CertificateRules.TargetCertificate certificate = pathResource.certificate(callerId, path.languageId(),
+                request.targetCertificate(), path.targetCertificate());
+        String targetLevel = CertificateRules.targetLevel(request.targetLevel(), certificate);
         LocalDate target = PathResource.date(request.targetDate());
         int weekly = ContractRules.checkWeeklyMinutes(request.weeklyMinutes());
         String note = ContractRules.checkNote(request.note());
@@ -90,11 +93,13 @@ public class ContractResource {
         if (!PathRules.respectsCommitment(days, weekly)) {
             throw HttpError.conflict("Les jours choisis doivent couvrir au moins l’engagement hebdomadaire du contrat.");
         }
+        LocalDate examDate = CertificateRules.checkExamDate(request.examDate(), certificate, target, today);
 
         // Le planning des nouvelles conditions doit tenir : aucune proposition qui déborde n'est enregistrée.
         PathResource.Catalogue catalogue = pathResource.catalogue(callerId);
         List<PathResource.Slot> slots = pathResource.slotsFor(path, steps, targetLevel, catalogue);
-        List<PathPlanner.Level> levels = pathResource.levels(slots, catalogue, paths.additions(pathId));
+        List<PathPlanner.Level> levels = pathResource.levels(slots, catalogue, paths.additions(pathId), List.of(),
+                new PathResource.Goal(certificate, examDate));
         PathPlanner.Result simulation = PathPlanner.plan(from, target, days, levels, true);
         if (!simulation.plan().fits()) {
             throw HttpError.conflict("Ce contrat ne tient pas dans le temps prévu : ajoutez des jours ou repoussez la date cible.");
@@ -102,7 +107,7 @@ public class ContractResource {
         PathRules.Difficulty difficulty = PathRules.difficulty(simulation.plan().requiredMinutes(), from, target);
         PathRules.checkObjective(difficulty.code());
         Terms terms = new Terms(startLevel, targetLevel, path.startDate(), target, weekly, days,
-                simulation.plan().requiredMinutes(), difficulty.code());
+                simulation.plan().requiredMinutes(), difficulty.code(), certificate, examDate);
         List<PathStore.LevelChoice> choices = PathResource.choices(slots);
         String proposedBy = ContractRules.proposedBy(party, viewer.role());
 
@@ -160,7 +165,9 @@ public class ContractResource {
         return rows.stream().map(row -> new PendingContract(row.contract().pathId(), row.learnerId(),
                 names.getOrDefault(row.learnerId(), ""), row.languageId(),
                 view(row.contract(), ContractRules.Party.EDUCATOR, "active".equals(row.pathStatus())),
-                new PendingPath(row.startLevel(), row.targetLevel(), row.targetDate().toString(), row.pathStatus()))).toList();
+                new PendingPath(row.startLevel(), row.targetLevel(), row.targetDate().toString(), row.pathStatus(),
+                        PathResource.certificateView(row.targetCertificate(), null),
+                        row.examDate() == null ? null : row.examDate().toString()))).toList();
     }
 
     /**
@@ -232,26 +239,31 @@ public class ContractResource {
         return new Contract(row.pathId(), row.number(), row.status(), row.proposedBy(), row.proposerId(),
                 new ContractTerms(terms.startLevel(), terms.targetLevel(), terms.startDate().toString(),
                         terms.targetDate().toString(), terms.weeklyMinutes(), terms.availability(), terms.requiredMinutes(),
-                        difficulty),
+                        difficulty, PathResource.certificateView(terms.targetCertificate(), null),
+                        terms.examDate() == null ? null : terms.examDate().toString()),
                 row.note(), row.createdAt() == null ? null : row.createdAt().toString(),
                 row.decidedAt() == null ? null : row.decidedAt().toString(), row.decidedBy(), row.decisionNote(), decide,
                 decide);
     }
 
+    /** targetCertificate et examDate : objectif « certificat » (EVO-021) ; absents, le contrat vise un niveau. */
     public record ContractRequest(String targetLevel, String targetDate, Integer weeklyMinutes, List<Day> availability,
-                                  String startLevel, String note) {}
+                                  String startLevel, String note, PathResource.TargetCertificateRequest targetCertificate,
+                                  String examDate) {}
 
     public record DecisionRequest(String note) {}
 
     public record ContractTerms(String startLevel, String targetLevel, String startDate, String targetDate,
                                 int weeklyMinutes, List<Day> availability, int requiredMinutes,
-                                PathRules.Difficulty difficulty) {}
+                                PathRules.Difficulty difficulty, PathResource.CertificateView targetCertificate,
+                                String examDate) {}
 
     public record Contract(UUID pathId, int number, String status, String proposedBy, UUID proposerId, ContractTerms terms,
                            String note, String createdAt, String decidedAt, UUID decidedBy, String decisionNote,
                            boolean canAccept, boolean canReject) {}
 
-    public record PendingPath(String startLevel, String targetLevel, String targetDate, String status) {}
+    public record PendingPath(String startLevel, String targetLevel, String targetDate, String status,
+                              PathResource.CertificateView targetCertificate, String examDate) {}
 
     public record PendingContract(UUID pathId, UUID learnerId, String learnerName, String languageId, Contract contract,
                                   PendingPath path) {}

@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.jboss.logging.Logger;
 import org.linguacap.common.HttpError;
@@ -23,12 +24,15 @@ import org.linguacap.common.HttpError;
  * Données des échanges dans le schéma tracking : messages (table historique des encouragements, canaux), accusés de
  * lecture, questions sur le cours, avis et réglages, personnes et équipe de chaque élève. Les droits sont décidés avant
  * l'appel (ExchangeRules) ; les débits et l'idempotence sont vérifiés ici, sous un verrou consultatif par auteur.
+ *
+ * <p>Canal follower (EVO-022) : un fil par paire (élève, suiveur), messages repérés par {@code follower_id} ; ses accusés
+ * de lecture sont dans tracking.follower_message_reads et ses non-lus ne comptent jamais dans ceux des autres canaux.
  */
 @ApplicationScoped
 class ExchangeStore {
     private static final Logger LOG = Logger.getLogger(ExchangeStore.class);
     private static final String MESSAGE_COLUMNS =
-            "id, learner_id, channel, author_id, author_role, text, sent_at, alert_id, resumed_at, hidden_at";
+            "id, learner_id, channel, author_id, author_role, text, sent_at, alert_id, resumed_at, hidden_at, follower_id";
     private static final String QUESTION_COLUMNS = """
             id, learner_id, language_id, level_code, track_version_id, activity_id, activity_title, anchor_kind, anchor_ref,
             anchor_index, excerpt, context, session_id, status, created_at, updated_at, learner_seen_at, staff_seen_at
@@ -132,16 +136,27 @@ class ExchangeStore {
 
     // --- Messages -----------------------------------------------------------------------------------------------
 
-    /** hiddenAt : masqué par la modération (EVO-048), texte servi à l'administration seule. */
+    /**
+     * hiddenAt : masqué par la modération (EVO-048), texte servi à l'administration seule ; followerId : suiveur du fil
+     * (canal follower seulement, null ailleurs).
+     */
     record MessageRow(UUID id, UUID learnerId, String channel, UUID authorId, String authorRole, String text,
-                      OffsetDateTime sentAt, UUID alertId, OffsetDateTime resumedAt, OffsetDateTime hiddenAt) {
+                      OffsetDateTime sentAt, UUID alertId, OffsetDateTime resumedAt, OffsetDateTime hiddenAt,
+                      UUID followerId) {
         boolean hidden() {
             return hiddenAt != null;
         }
     }
 
-    /** Dernier message d'un fil, nombre de messages et non-lus du lecteur (messages de l'autre côté après sa lecture). */
-    record ThreadRow(UUID learnerId, String channel, MessageRow last, int count, int unread) {}
+    /**
+     * Dernier message d'un fil, nombre de messages et non-lus du lecteur (messages de l'autre côté après sa lecture). Pour
+     * le canal follower, le suiveur du fil est celui du dernier message.
+     */
+    record ThreadRow(UUID learnerId, String channel, MessageRow last, int count, int unread) {
+        UUID followerId() {
+            return last == null ? null : last.followerId();
+        }
+    }
 
     /**
      * Fils ayant au moins un message, pour ces élèves (tous si null) et ces canaux.
@@ -149,6 +164,9 @@ class ExchangeStore {
      * @param learnerReader le lecteur est l'élève (non-lus : messages du personnel), sinon le personnel (messages de l'élève)
      */
     List<ThreadRow> threads(Collection<UUID> learnerIds, Collection<String> channels, UUID readerId, boolean learnerReader) {
+        if (channels.contains(ExchangeRules.FOLLOWER)) {
+            throw new IllegalArgumentException("Les fils follower se lisent par followerThreads");
+        }
         if (learnerIds != null && learnerIds.isEmpty() || channels.isEmpty()) return List.of();
         return read("read threads", connection -> {
             List<ThreadRow> threads = new ArrayList<>();
@@ -168,7 +186,7 @@ class ExchangeStore {
                         group by s.learner_id, s.channel
                     )
                     select l.id, l.learner_id, l.channel, l.author_id, l.author_role, l.text, l.sent_at, l.alert_id,
-                           l.resumed_at, l.hidden_at, c.total, c.unread
+                           l.resumed_at, l.hidden_at, l.follower_id, c.total, c.unread
                     from last l join counts c on c.learner_id = l.learner_id and c.channel = l.channel
                     """)) {
                 Array ids = learnerIds == null ? null : connection.createArrayOf("uuid", learnerIds.toArray());
@@ -236,11 +254,23 @@ class ExchangeStore {
      * référent) est marquée encouragée et doit concerner cet élève.
      */
     Sent send(UUID learnerId, String channel, UUID authorId, String authorRole, String text, UUID clientId, UUID alertId) {
-        return transaction("send message", connection -> send(connection, learnerId, channel, authorId, authorRole, text, clientId, alertId));
+        return send(learnerId, channel, null, authorId, authorRole, text, clientId, alertId);
+    }
+
+    Sent send(UUID learnerId, String channel, UUID followerId, UUID authorId, String authorRole, String text,
+              UUID clientId, UUID alertId) {
+        return transaction("send message", connection -> send(connection, learnerId, channel, followerId, authorId,
+                authorRole, text, clientId, alertId));
     }
 
     static Sent send(Connection connection, UUID learnerId, String channel, UUID authorId, String authorRole, String text,
                      UUID clientId, UUID alertId) throws SQLException {
+        return send(connection, learnerId, channel, null, authorId, authorRole, text, clientId, alertId);
+    }
+
+    /** Envoi dans un fil ; {@code followerId} : suiveur du fil pour le canal follower, null pour les autres canaux. */
+    static Sent send(Connection connection, UUID learnerId, String channel, UUID followerId, UUID authorId,
+                     String authorRole, String text, UUID clientId, UUID alertId) throws SQLException {
         lock(connection, "tracking.author:" + authorId);
         if (clientId != null) {
             try (var query = connection.prepareStatement("select " + MESSAGE_COLUMNS
@@ -250,7 +280,8 @@ class ExchangeStore {
                 try (var rows = query.executeQuery()) {
                     if (rows.next()) {
                         MessageRow existing = message(rows);
-                        if (!existing.learnerId().equals(learnerId) || !existing.channel().equals(channel)) {
+                        if (!existing.learnerId().equals(learnerId) || !existing.channel().equals(channel)
+                                || !Objects.equals(existing.followerId(), followerId)) {
                             throw HttpError.conflict("Cet identifiant d’envoi a déjà servi pour un autre message.");
                         }
                         return new Sent(existing, true);
@@ -277,8 +308,8 @@ class ExchangeStore {
         }
         try (var insert = connection.prepareStatement("""
                 insert into tracking.encouragements (learner_id, author_id, text, alert_id, enrollment_id, channel,
-                    author_role, client_id, sent_at)
-                values (?, ?, ?, ?, (select enrollment_id from tracking.alerts where id = ?), ?, ?, ?, clock_timestamp())
+                    author_role, client_id, sent_at, follower_id)
+                values (?, ?, ?, ?, (select enrollment_id from tracking.alerts where id = ?), ?, ?, ?, clock_timestamp(), ?)
                 returning""" + " " + MESSAGE_COLUMNS)) {
             insert.setObject(1, learnerId);
             insert.setObject(2, authorId);
@@ -288,6 +319,7 @@ class ExchangeStore {
             insert.setString(6, channel);
             insert.setString(7, authorRole);
             insert.setObject(8, clientId);
+            insert.setObject(9, followerId);
             try (var rows = insert.executeQuery()) {
                 rows.next();
                 return new Sent(message(rows), false);
@@ -332,7 +364,7 @@ class ExchangeStore {
 
     /**
      * Messages non lus d'un lecteur : messages de l'autre côté envoyés après sa lecture, dans les fils de ces élèves
-     * (tous si null) et de ce canal (tous si null).
+     * (tous si null) et de ce canal (tous si null), hors canal follower (compté par {@link #followerUnread}).
      */
     int unread(Collection<UUID> learnerIds, String channel, UUID readerId, boolean learnerReader) {
         if (learnerIds != null && learnerIds.isEmpty()) return 0;
@@ -345,6 +377,7 @@ class ExchangeStore {
                 select count(*) from tracking.encouragements e
                 left join tracking.message_reads r on r.learner_id = e.learner_id and r.channel = e.channel and r.reader_id = ?
                 where (?::uuid[] is null or e.learner_id = any(?::uuid[])) and (?::text is null or e.channel = ?::text)
+                  and e.channel <> 'follower'
                   and (e.author_role = 'learner') <> ? and e.sent_at > coalesce(r.read_until, '-infinity'::timestamptz)
                 """)) {
             Array ids = learnerIds == null ? null : connection.createArrayOf("uuid", learnerIds.toArray());
@@ -387,7 +420,185 @@ class ExchangeStore {
                 rows.getString("channel"), rows.getObject("author_id", UUID.class), rows.getString("author_role"),
                 rows.getString("text"), rows.getObject("sent_at", OffsetDateTime.class),
                 rows.getObject("alert_id", UUID.class), rows.getObject("resumed_at", OffsetDateTime.class),
-                rows.getObject("hidden_at", OffsetDateTime.class));
+                rows.getObject("hidden_at", OffsetDateTime.class), rows.getObject("follower_id", UUID.class));
+    }
+
+    // --- Canal follower (EVO-022) -------------------------------------------------------------------------------
+
+    /**
+     * Fils follower ayant au moins un message, groupés par (élève, suiveur), pour cet élève et ce suiveur (chacun
+     * optionnel, au moins un des deux).
+     *
+     * @param learnerReader le lecteur est l'élève (non-lus : messages du suiveur), sinon le suiveur ou l'administration
+     *                      (messages de l'élève)
+     */
+    List<ThreadRow> followerThreads(UUID learnerId, UUID followerId, UUID readerId, boolean learnerReader) {
+        return read("read follower threads", connection -> followerThreads(connection, learnerId, followerId, readerId,
+                learnerReader));
+    }
+
+    static List<ThreadRow> followerThreads(Connection connection, UUID learnerId, UUID followerId, UUID readerId,
+                                           boolean learnerReader) throws SQLException {
+        if (learnerId == null && followerId == null) throw new IllegalArgumentException("élève ou suiveur requis");
+        List<ThreadRow> threads = new ArrayList<>();
+        try (var query = connection.prepareStatement("""
+                with scope as (
+                    select e.* from tracking.encouragements e
+                    where e.channel = 'follower' and (?::uuid is null or e.learner_id = ?::uuid)
+                      and (?::uuid is null or e.follower_id = ?::uuid)
+                ), last as (
+                    select distinct on (learner_id, follower_id) * from scope
+                    order by learner_id, follower_id, sent_at desc, id desc
+                ), counts as (
+                    select s.learner_id, s.follower_id, count(*) as total,
+                           count(*) filter (where (s.author_role = 'learner') <> ?
+                                              and s.sent_at > coalesce(r.read_until, '-infinity'::timestamptz)) as unread
+                    from scope s
+                    left join tracking.follower_message_reads r
+                           on r.learner_id = s.learner_id and r.follower_id = s.follower_id and r.reader_id = ?
+                    group by s.learner_id, s.follower_id
+                )
+                select l.id, l.learner_id, l.channel, l.author_id, l.author_role, l.text, l.sent_at, l.alert_id,
+                       l.resumed_at, l.hidden_at, l.follower_id, c.total, c.unread
+                from last l join counts c on c.learner_id = l.learner_id and c.follower_id = l.follower_id
+                order by l.sent_at desc, l.id desc
+                """)) {
+            query.setObject(1, learnerId);
+            query.setObject(2, learnerId);
+            query.setObject(3, followerId);
+            query.setObject(4, followerId);
+            query.setBoolean(5, learnerReader);
+            query.setObject(6, readerId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    threads.add(new ThreadRow(rows.getObject("learner_id", UUID.class), ExchangeRules.FOLLOWER,
+                            message(rows), rows.getInt("total"), rows.getInt("unread")));
+                }
+            }
+        }
+        return threads;
+    }
+
+    /** Page du fil d'un élève et d'un suiveur : messages envoyés avant {@code before} (tous si null), du plus ancien au plus récent. */
+    List<MessageRow> followerPage(UUID learnerId, UUID followerId, OffsetDateTime before, int limit) {
+        return read("read follower thread", connection -> followerPage(connection, learnerId, followerId, before, limit));
+    }
+
+    static List<MessageRow> followerPage(Connection connection, UUID learnerId, UUID followerId, OffsetDateTime before,
+                                         int limit) throws SQLException {
+        List<MessageRow> messages = new ArrayList<>();
+        try (var query = connection.prepareStatement("select " + MESSAGE_COLUMNS + """
+                 from tracking.encouragements
+                where learner_id = ? and channel = 'follower' and follower_id = ?
+                  and (?::timestamptz is null or sent_at < ?::timestamptz)
+                order by sent_at desc, id desc limit ?
+                """)) {
+            query.setObject(1, learnerId);
+            query.setObject(2, followerId);
+            query.setObject(3, before);
+            query.setObject(4, before);
+            query.setInt(5, limit);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) messages.add(message(rows));
+            }
+        }
+        java.util.Collections.reverse(messages);
+        return messages;
+    }
+
+    /** Lectures du fil d'un élève et d'un suiveur : lecteur (élève ou suiveur) → jusqu'où il a lu. */
+    Map<UUID, OffsetDateTime> followerReads(UUID learnerId, UUID followerId) {
+        return read("read follower thread reads", connection -> followerReads(connection, learnerId, followerId));
+    }
+
+    static Map<UUID, OffsetDateTime> followerReads(Connection connection, UUID learnerId, UUID followerId)
+            throws SQLException {
+        Map<UUID, OffsetDateTime> reads = new HashMap<>();
+        try (var query = connection.prepareStatement("""
+                select reader_id, read_until from tracking.follower_message_reads where learner_id = ? and follower_id = ?
+                """)) {
+            query.setObject(1, learnerId);
+            query.setObject(2, followerId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) reads.put(rows.getObject(1, UUID.class), rows.getObject(2, OffsetDateTime.class));
+            }
+        }
+        return reads;
+    }
+
+    /**
+     * Accusé de lecture du fil d'un élève et d'un suiveur jusqu'au message {@code upTo} (404 s'il n'est pas de ce fil) ;
+     * la lecture n'avance jamais en arrière. Le lecteur est l'élève ou le suiveur du fil. Renvoie ses non-lus restants
+     * dans ce fil.
+     */
+    int markFollowerRead(UUID learnerId, UUID followerId, UUID readerId, UUID upTo, boolean learnerReader) {
+        return transaction("mark follower thread read", connection -> markFollowerRead(connection, learnerId, followerId,
+                readerId, upTo, learnerReader));
+    }
+
+    static int markFollowerRead(Connection connection, UUID learnerId, UUID followerId, UUID readerId, UUID upTo,
+                                boolean learnerReader) throws SQLException {
+        OffsetDateTime sentAt;
+        try (var query = connection.prepareStatement("""
+                select sent_at from tracking.encouragements
+                where id = ? and learner_id = ? and channel = 'follower' and follower_id = ?
+                """)) {
+            query.setObject(1, upTo);
+            query.setObject(2, learnerId);
+            query.setObject(3, followerId);
+            try (var rows = query.executeQuery()) {
+                if (!rows.next()) throw HttpError.notFound("Ce message ne fait pas partie de ce fil.");
+                sentAt = rows.getObject(1, OffsetDateTime.class);
+            }
+        }
+        try (var upsert = connection.prepareStatement("""
+                insert into tracking.follower_message_reads (learner_id, follower_id, reader_id, read_until)
+                values (?, ?, ?, ?)
+                on conflict (learner_id, follower_id, reader_id) do update
+                set read_until = greatest(follower_message_reads.read_until, excluded.read_until), updated_at = now()
+                """)) {
+            upsert.setObject(1, learnerId);
+            upsert.setObject(2, followerId);
+            upsert.setObject(3, readerId);
+            upsert.setObject(4, sentAt);
+            upsert.executeUpdate();
+        }
+        return followerUnread(connection, List.of(learnerId), followerId, readerId, learnerReader);
+    }
+
+    /**
+     * Messages non lus d'un lecteur dans les fils follower : messages de l'autre côté envoyés après sa lecture, pour ces
+     * élèves (tous si null) et ce suiveur (tous si null).
+     */
+    int followerUnread(Collection<UUID> learnerIds, UUID followerId, UUID readerId, boolean learnerReader) {
+        if (learnerIds != null && learnerIds.isEmpty()) return 0;
+        return read("count follower unread", connection -> followerUnread(connection, learnerIds, followerId, readerId,
+                learnerReader));
+    }
+
+    static int followerUnread(Connection connection, Collection<UUID> learnerIds, UUID followerId, UUID readerId,
+                              boolean learnerReader) throws SQLException {
+        if (learnerIds != null && learnerIds.isEmpty()) return 0;
+        try (var query = connection.prepareStatement("""
+                select count(*) from tracking.encouragements e
+                left join tracking.follower_message_reads r
+                       on r.learner_id = e.learner_id and r.follower_id = e.follower_id and r.reader_id = ?
+                where e.channel = 'follower' and (?::uuid[] is null or e.learner_id = any(?::uuid[]))
+                  and (?::uuid is null or e.follower_id = ?::uuid)
+                  and (e.author_role = 'learner') <> ? and e.sent_at > coalesce(r.read_until, '-infinity'::timestamptz)
+                """)) {
+            Array ids = learnerIds == null ? null : connection.createArrayOf("uuid", learnerIds.toArray());
+            query.setObject(1, readerId);
+            query.setArray(2, ids);
+            query.setArray(3, ids);
+            query.setObject(4, followerId);
+            query.setObject(5, followerId);
+            query.setBoolean(6, learnerReader);
+            try (var rows = query.executeQuery()) {
+                rows.next();
+                return rows.getInt(1);
+            }
+        }
     }
 
     // --- Questions sur le cours ---------------------------------------------------------------------------------

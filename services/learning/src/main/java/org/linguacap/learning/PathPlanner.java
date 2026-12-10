@@ -68,7 +68,7 @@ final class PathPlanner {
      */
     record Level(int position, String levelCode, String status, List<Planner.ModuleContent> modules, Set<String> acquired,
                  Set<String> completed, int reviewMinutes, int midtermMinutes, int finalMinutes, List<Addition> additions,
-                 Set<String> skipped, List<Order> orders) {
+                 Set<String> skipped, List<Order> orders, Mocks mocks, String finalTitle) {
         /** Niveau sans modification du professeur. */
         Level(int position, String levelCode, String status, List<Planner.ModuleContent> modules, Set<String> acquired,
               Set<String> completed, int reviewMinutes, int midtermMinutes, int finalMinutes, List<Addition> additions) {
@@ -76,10 +76,25 @@ final class PathPlanner {
                     additions, Set.of(), List.of());
         }
 
+        /** Niveau sans examen blanc au format, créneau final au titre par défaut (forme d'avant EVO-021). */
+        Level(int position, String levelCode, String status, List<Planner.ModuleContent> modules, Set<String> acquired,
+              Set<String> completed, int reviewMinutes, int midtermMinutes, int finalMinutes, List<Addition> additions,
+              Set<String> skipped, List<Order> orders) {
+            this(position, levelCode, status, modules, acquired, completed, reviewMinutes, midtermMinutes, finalMinutes,
+                    additions, skipped, orders, null, null);
+        }
+
         boolean open() {
             return "planned".equals(status) || "active".equals(status);
         }
     }
+
+    /**
+     * Deux examens blancs au format du certificat visé (EVO-021, §6.5 du plan), dans le dernier niveau seulement :
+     * famille d'examens blancs, durée de chacun (épreuves écrites du sujet le plus long) et dernier jour possible du
+     * second (une semaine avant la session d'examen, null sans session).
+     */
+    record Mocks(String family, int minutes, LocalDate deadline) {}
 
     /** Séance proposée, rattachée à un seul niveau. */
     record PlannedSession(LocalDate date, int slot, String dueAt, String title, String moduleId, int minutes, int capacity,
@@ -95,7 +110,7 @@ final class PathPlanner {
 
     /** Activité d'une séance du parcours, réelle ou projetée. */
     record SessionActivity(String id, int position, String kind, String title, int estimatedMinutes, String status,
-                           String completedAt, boolean added) {}
+                           String completedAt, boolean added, String mockFamily) {}
 
     /**
      * Séance du parcours : réelle pour un niveau ouvert, projetée et verrouillée (sans identifiant) pour un niveau futur.
@@ -153,7 +168,9 @@ final class PathPlanner {
         List<Item> base = new ArrayList<>();
         for (Item item : Planner.items(level.modules(), level.acquired(), done, level.reviewMinutes(),
                 level.midtermMinutes(), level.finalMinutes())) {
-            base.add(item.withLevel(level.levelCode()));
+            Item placed = item.withLevel(level.levelCode());
+            if (Planner.FINAL.equals(item.id()) && level.finalTitle() != null) placed = placed.withTitle(level.finalTitle());
+            base.add(placed);
         }
         List<Item> next = new ArrayList<>();
         List<Item> end = new ArrayList<>();
@@ -181,6 +198,7 @@ final class PathPlanner {
             items.addAll(base.subList(finalIndex, base.size()));
         }
         int head = next.size();
+        insertMocks(items, level, done, head);
         for (Addition addition : before) {
             List<Item> added = additionItems(addition, level.levelCode(), done);
             if (added.isEmpty()) continue;
@@ -195,6 +213,110 @@ final class PathPlanner {
         }
         for (Order order : level.orders()) items = applyOrder(items, order);
         return items;
+    }
+
+    /**
+     * Examens blancs au format (EVO-021) d'un niveau qui en porte : le premier juste après le bilan intermédiaire (en
+     * tête des éléments restants si le bilan est déjà fait ou retiré, au milieu, après une révision, si le niveau n'en a
+     * pas), le second juste
+     * avant l'examen de fin de niveau, donc après les ajouts « fin de niveau » (en fin s'il n'est plus à planifier).
+     * Un examen blanc fait ou retiré n'est plus planifié ; le professeur peut les déplacer (ce ne sont pas des jalons).
+     */
+    static void insertMocks(List<Item> items, Level level, Set<String> done, int head) {
+        Mocks mocks = level.mocks();
+        if (mocks == null || mocks.family() == null || mocks.minutes() <= 0) return;
+        if (!done.contains(CertificateRules.FIRST_MOCK)) {
+            int midterm = indexOf(items, Planner.MIDTERM);
+            int index;
+            if (midterm >= 0) index = midterm + 1;
+            else if (level.midtermMinutes() > 0) index = head;
+            else {
+                // Sans bilan : au milieu des éléments restants, à la fin d'un module (après sa révision) si possible.
+                int end = indexOf(items, Planner.FINAL);
+                if (end < 0) end = items.size();
+                int middle = head + Math.max(0, end - head) / 2;
+                index = middle;
+                for (int candidate = middle; candidate > head && candidate < end; candidate++) {
+                    if ("review".equals(items.get(candidate - 1).kind())) {
+                        index = candidate;
+                        break;
+                    }
+                }
+            }
+            items.add(Math.min(index, items.size()), mockItem(CertificateRules.FIRST_MOCK, mocks, level.levelCode()));
+        }
+        if (!done.contains(CertificateRules.SECOND_MOCK)) {
+            int end = indexOf(items, Planner.FINAL);
+            items.add(end < 0 ? items.size() : end, mockItem(CertificateRules.SECOND_MOCK, mocks, level.levelCode()));
+        }
+    }
+
+    static Item mockItem(String id, Mocks mocks, String levelCode) {
+        return new Item(id, CertificateRules.MOCK, CertificateRules.mockTitle(id, mocks.family(), levelCode),
+                mocks.minutes(), null, levelCode, null, null, null, null, mocks.family());
+    }
+
+    /**
+     * Le second examen blanc tombe au plus tard une semaine avant la session d'examen : s'il est planifié plus tard, il
+     * remonte dans l'ordre de son niveau (jamais avant le premier) jusqu'à la dernière place qui respecte cette date,
+     * cherchée par dichotomie (plus tôt dans l'ordre, jamais plus tard dans le calendrier). Sans place qui la respecte, il
+     * suit directement le premier. Sans session, sans place ou si le planning déborde, l'ordre ne change pas.
+     */
+    static List<Item> withMockDeadline(LocalDate from, LocalDate target, List<Day> availability, List<Level> levels,
+                                       List<Item> items, Map<LocalDate, Day> exceptions) {
+        Level carrier = levels.stream().filter(level -> level.open() && level.mocks() != null
+                && level.mocks().deadline() != null).reduce((first, second) -> second).orElse(null);
+        if (carrier == null) return items;
+        int index = indexOf(items, CertificateRules.SECOND_MOCK);
+        if (index < 0) return items;
+        LocalDate deadline = carrier.mocks().deadline();
+        LocalDate planned = mockDate(from, target, availability, items, exceptions);
+        if (planned == null || !planned.isAfter(deadline)) return items;
+        Item second = items.get(index);
+        List<Item> rest = new ArrayList<>(items);
+        rest.remove(index);
+        int firstMock = indexOf(rest, CertificateRules.FIRST_MOCK);
+        int low = firstMock >= 0 ? firstMock + 1 : firstOfLevel(rest, second.levelCode());
+        if (low < 0 || low > index) return items;
+        // Plus grande place p de [low, index) dont la date tient ; à défaut, low.
+        int best = low;
+        int lo = low;
+        int hi = index - 1;
+        while (lo <= hi) {
+            int middle = (lo + hi) >>> 1;
+            LocalDate date = mockDate(from, target, availability, insert(rest, middle, second), exceptions);
+            if (date != null && !date.isAfter(deadline)) {
+                best = middle;
+                lo = middle + 1;
+            } else {
+                hi = middle - 1;
+            }
+        }
+        return insert(rest, best, second);
+    }
+
+    private static List<Item> insert(List<Item> items, int index, Item item) {
+        List<Item> copy = new ArrayList<>(items);
+        copy.add(index, item);
+        return copy;
+    }
+
+    private static int firstOfLevel(List<Item> items, String levelCode) {
+        for (int index = 0; index < items.size(); index++) {
+            if (Objects.equals(levelCode, items.get(index).levelCode())) return index;
+        }
+        return -1;
+    }
+
+    /** Jour prévu du second examen blanc, null s'il déborde ou si le planning ne tient pas. */
+    private static LocalDate mockDate(LocalDate from, LocalDate target, List<Day> availability, List<Item> items,
+                                      Map<LocalDate, Day> exceptions) {
+        Planner.Plan plan = Planner.schedule(from, target, availability, items, PathRules.MAX_PATH_DAYS, exceptions);
+        if (!plan.fits()) return null;
+        for (Planner.Session session : plan.sessions()) {
+            for (Item item : session.items()) if (CertificateRules.SECOND_MOCK.equals(item.id())) return session.date();
+        }
+        return null;
     }
 
     /**
@@ -263,7 +385,12 @@ final class PathPlanner {
             titles.put("revision-" + module.id(), "Révision · " + module.title());
         }
         titles.put(Planner.MIDTERM, "Bilan intermédiaire");
-        titles.put(Planner.FINAL, "Examen blanc");
+        titles.put(Planner.FINAL, level.finalTitle() != null ? level.finalTitle() : Planner.FINAL_TITLE);
+        if (level.mocks() != null && level.mocks().family() != null) {
+            for (String id : List.of(CertificateRules.FIRST_MOCK, CertificateRules.SECOND_MOCK)) {
+                titles.put(id, CertificateRules.mockTitle(id, level.mocks().family(), level.levelCode()));
+            }
+        }
         for (Addition addition : level.additions()) {
             for (Item item : additionItems(addition, level.levelCode(), Set.of())) titles.put(item.id(), item.title());
         }
@@ -298,7 +425,8 @@ final class PathPlanner {
     /** Même calcul avec les exceptions de jour du professeur (créneaux d'une date à la place de ceux de la semaine). */
     static Result plan(LocalDate from, LocalDate target, List<Day> availability, List<Level> levels, boolean started,
                        Map<LocalDate, Day> exceptions) {
-        Planner.Plan plan = Planner.plan(from, target, availability, items(levels), PathRules.MAX_PATH_DAYS, exceptions);
+        List<Item> items = withMockDeadline(from, target, availability, levels, items(levels), exceptions);
+        Planner.Plan plan = Planner.plan(from, target, availability, items, PathRules.MAX_PATH_DAYS, exceptions);
         List<PlannedSession> sessions = sessions(plan, titles(levels));
         List<Suggestion> suggestions = plan.suggestions().stream()
                 .map(suggestion -> new Suggestion(suggestion.kind(), suggestion.label(), suggestion.availability(),
@@ -396,7 +524,7 @@ final class PathPlanner {
             int index = 0;
             for (Item item : session.items()) {
                 activities.add(new SessionActivity(item.id(), ++index, item.kind(), item.title(), item.minutes(), "todo",
-                        null, isAddition(item.id())));
+                        null, isAddition(item.id()), item.mockFamily()));
             }
             locked.add(new PathSession(null, null, stepPosition, levelCode, true, ++position, session.date().toString(),
                     session.slot(), session.dueAt(), session.moduleId(), session.title(), "locked", session.minutes(),
@@ -409,7 +537,8 @@ final class PathPlanner {
     static PathSession actual(CourseResource.SessionSummary session, UUID enrollmentId, int stepPosition, String levelCode) {
         List<SessionActivity> activities = session.activities().stream()
                 .map(activity -> new SessionActivity(activity.id(), activity.position(), activity.kind(), activity.title(),
-                        activity.estimatedMinutes(), activity.status(), activity.completedAt(), isAddition(activity.id())))
+                        activity.estimatedMinutes(), activity.status(), activity.completedAt(), isAddition(activity.id()),
+                        activity.mockFamily()))
                 .toList();
         String date = OffsetDateTime.parse(session.dueAt()).atZoneSameInstant(CourseRules.PILOT_ZONE).toLocalDate().toString();
         return new PathSession(session.id(), enrollmentId, stepPosition, levelCode, false, session.position(), date,
@@ -444,7 +573,7 @@ final class PathPlanner {
             parsed.add(new Item(item.path("id").asText(), item.path("kind").asText(), item.path("title").asText(""),
                     item.path("minutes").asInt(), text(item.path("moduleId")), level == null ? defaultLevel : level,
                     text(item.path("sourceVersionId")), text(item.path("sourceActivityId")), text(item.path("additionId")),
-                    text(item.path("resourceId"))));
+                    text(item.path("resourceId")), text(item.path("mockFamily"))));
         }
         return parsed;
     }

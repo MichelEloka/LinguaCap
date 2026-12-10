@@ -27,6 +27,8 @@ const ProfilePage = lazy(() => import('../profile/ProfilePage').then((module) =>
 // Vague 3 : ressources du professeur (EVO-014, lot F6) et signalements (EVO-048, lot F7).
 const ResourcesPage = lazy(() => import('../sessions/ResourcesPage').then((module) => ({ default: module.ResourcesPage })));
 const ReportsPage = lazy(() => import('../reports/ReportsPage').then((module) => ({ default: module.ReportsPage })));
+// Vague 4 : demandes de suivi venues de l'annuaire (EVO-023, lot F12), onglet de « Élèves ».
+const RequestsPage = lazy(() => import('../directory/RequestsPage').then((module) => ({ default: module.RequestsPage })));
 
 export type { TrackingAlert, TrackingSummary } from './staff-kit';
 export { goalStatusNames } from './staff-kit';
@@ -92,6 +94,17 @@ function ContractsBadge({ token, pathname }: { token: string; pathname: string }
   return null;
 }
 
+/**
+ * Demandes de suivi en attente (« À traiter » `teacher_requests` du résumé des notifications) en pastille sur « Mes élèves » :
+ * la cloche mène à `/espace/demandes`, onglet de « Élèves » sans entrée de navigation propre.
+ */
+function RequestsBadge() {
+  const { summary } = useAttention();
+  const count = summary ? summary.todo.filter((item) => item.kind === 'teacher_requests').reduce((sum, item) => sum + item.count, 0) : undefined;
+  useWorkspaceBadge('/espace/eleves', count);
+  return null;
+}
+
 export function StaffPilot({ profile, token, onProfileChange }: { profile: Profile; token: string; onProfileChange?: (profile: ProfileV2) => void }) {
   const { pathname } = useLocation();
   const attention = useAttention();
@@ -108,11 +121,15 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
         <TeacherOnboarding name={profile.displayName} token={token} initial={teacher.teacherProfile} onDone={teacher.update} />
       )}
       {educator && attention.status === 'error' && <ContractsBadge token={token} pathname={pathname} />}
+      {profile.role === 'teacher' && <RequestsBadge />}
       <Routes>
         <Route index element={<StaffHome profile={profile} educator={educator} token={token} />} />
         {educator && <>
           <Route path="eleves" element={<LearnersPage admin={admin} token={token} />} />
+          <Route path="eleves/demandes" element={lazyPage(<RequestsPage admin={admin} token={token} />)} />
           <Route path="eleves/:learnerId" element={<LearnerDetail admin={admin} token={token} />} />
+          {/* Lien de la cloche (« À traiter » teacher_requests) : onglet « Demandes de suivi » de « Élèves ». */}
+          <Route path="demandes" element={<Navigate to="/espace/eleves/demandes" replace />} />
           <Route path="alertes" element={<AlertsPage admin={admin} token={token} />} />
           <Route path="contrats" element={<ContractsPage admin={admin} token={token} />} />
           <Route path="invitations" element={<StaffInvitations profile={profile} token={token} teacherLanguages={teacher.teacherProfile?.languages} />} />

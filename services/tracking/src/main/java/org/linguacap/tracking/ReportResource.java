@@ -64,6 +64,7 @@ public class ReportResource {
         String category = ReportRules.category(request.category());
         TargetInput target = request.target();
         String kind = ReportRules.targetKind(target.kind());
+        ReportRules.checkReporter(caller.role(), kind);
         String text = ReportRules.text(request.text());
         UUID clientId = ExchangeRules.clientId(request.clientId());
         String screenValue = request.screen() != null ? request.screen() : target.screen();
@@ -246,8 +247,19 @@ public class ReportResource {
         UUID messageId = ExchangeRules.uuid(target.messageId(), "Message signalé invalide.");
         ReportStore.MessageTarget message = store.messageTarget(messageId);
         if (message == null) throw HttpError.notFound("Ce message est introuvable.");
-        Learner learner = directory.learner(message.learnerId());
-        ExchangeRules.thread(caller, learner.team(), message.channel());
+        if (ExchangeRules.FOLLOWER.equals(message.channel())) {
+            // Fil élève ↔ suiveur : l'élève, le suiveur du lien actif ou l'administration (lecture) ; le personnel, jamais.
+            ExchangeRules.followerThread(caller, message.learnerId(), message.followerId(), true, null);
+            ExchangeDirectory.FollowLink link = directory.follow(message.followerId(), message.learnerId());
+            ExchangeRules.followerThread(caller, message.learnerId(), message.followerId(), link != null && link.active(),
+                    null);
+        } else {
+            if (caller.follower()) {
+                throw HttpError.forbidden("Un suiveur n’accède qu’aux échanges avec les élèves qu’il suit.");
+            }
+            Learner learner = directory.learner(message.learnerId());
+            ExchangeRules.thread(caller, learner.team(), message.channel());
+        }
         if (message.hiddenAt() != null && !caller.admin()) throw HttpError.notFound("Ce message est introuvable.");
         if (caller.id().equals(message.authorId())) throw HttpError.badRequest("Vous ne pouvez pas signaler votre propre message.");
         return new ReportStore.NewReport(caller.id(), caller.role(), category, ReportRules.MESSAGE, null, null, null, null,
@@ -289,7 +301,8 @@ public class ReportResource {
     }
 
     static Viewer viewer(Caller caller, JsonNode me) {
-        return new Viewer(caller.id(), caller.role(), !caller.learner() && Permissions.has(me, Permissions.CATALOGUE));
+        // Liste positive : la permission Catalogue ne vaut que pour le personnel (jamais pour un élève ni un suiveur).
+        return new Viewer(caller.id(), caller.role(), caller.staff() && Permissions.has(me, Permissions.CATALOGUE));
     }
 
     /** Signalement lisible par l'appelant (son auteur ou l'équipe qui le traite) ; 404 sinon, sans rien révéler. */
@@ -401,7 +414,7 @@ public class ReportResource {
         Person person = people.get(id);
         if (person == null) {
             return new PersonView(id, ExchangeRules.LEARNER.equals(role) ? ReportRules.DELETED_ACCOUNT
-                    : ExchangeRules.FORMER_STAFF, role);
+                    : ExchangeRules.FOLLOWER.equals(role) ? ExchangeRules.FORMER_FOLLOWER : ExchangeRules.FORMER_STAFF, role);
         }
         return new PersonView(id, person.name(), role == null ? person.role() : role);
     }

@@ -70,7 +70,9 @@ class ReportStore {
     record Counts(int fresh, int inProgress) {}
 
     /** Message d'un fil cité : fil (élève, canal), auteur, texte et masquage. */
-    record MessageTarget(UUID id, UUID learnerId, String channel, UUID authorId, String text, OffsetDateTime hiddenAt) {}
+    /** Message d'un fil cité : élève, canal, suiveur du fil (canal follower, null ailleurs), auteur, texte et masquage. */
+    record MessageTarget(UUID id, UUID learnerId, String channel, UUID authorId, String text, OffsetDateTime hiddenAt,
+                         UUID followerId) {}
 
     /** Réponse à une question citée : question (élève, activité), auteur, texte et masquage. */
     record QuestionMessageTarget(UUID id, UUID questionId, UUID learnerId, String languageId, String levelCode,
@@ -282,14 +284,15 @@ class ReportStore {
     MessageTarget messageTarget(UUID messageId) {
         return read("read reported message", connection -> {
             try (var query = connection.prepareStatement("""
-                    select id, learner_id, channel, author_id, text, hidden_at from tracking.encouragements where id = ?
+                    select id, learner_id, channel, author_id, text, hidden_at, follower_id
+                    from tracking.encouragements where id = ?
                     """)) {
                 query.setObject(1, messageId);
                 try (var rows = query.executeQuery()) {
                     if (!rows.next()) return null;
                     return new MessageTarget(rows.getObject("id", UUID.class), rows.getObject("learner_id", UUID.class),
                             rows.getString("channel"), rows.getObject("author_id", UUID.class), rows.getString("text"),
-                            rows.getObject("hidden_at", OffsetDateTime.class));
+                            rows.getObject("hidden_at", OffsetDateTime.class), rows.getObject("follower_id", UUID.class));
                 }
             }
         });

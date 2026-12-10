@@ -24,8 +24,9 @@ import org.linguacap.common.ServiceClient;
 /**
  * Édition du catalogue (DEV-047 à DEV-058) : niveaux (et leurs équivalences avec les certificats connus, EVO-019),
  * brouillons de parcours, contrôle de complétude, publication et retrait. Réservé à l'administration et à la permission
- * Catalogue. Une banque d'examens de passage (EVO-017) se lit, se contrôle et se publie ici comme les autres genres ; ses
- * sujets ne sont servis ailleurs qu'à Évaluations (routes internes de TrackResource).
+ * Catalogue. Une banque d'examens de passage (EVO-017) ou d'examens blancs (EVO-018, EVO-020 : sujets avec leur format) se
+ * lit, se contrôle et se publie ici comme les autres genres ; ses sujets ne sont servis ailleurs qu'à Évaluations (routes
+ * internes de TrackResource).
  */
 @Path("/v1/catalogue")
 @Produces(MediaType.APPLICATION_JSON)
@@ -33,7 +34,7 @@ public class AuthoringResource {
     private static final String LEVEL_ID = "[abc][12]";
     private static final Map<String, String> KIND_NAMES = Map.of(VersionDocument.COURSE, "un cours",
             VersionDocument.PRACTICE, "une banque d’entraînement", VersionDocument.CERTIFICATION, "un modèle de certification",
-            VersionDocument.EXAM, "une banque d’examens de passage");
+            VersionDocument.EXAM, "une banque d’examens de passage", VersionDocument.MOCK, "une banque d’examens blancs");
 
     @Inject Actor actor;
     @Inject IdentityClient identities;
@@ -107,8 +108,9 @@ public class AuthoringResource {
             throw HttpError.conflict("Ce document est " + KIND_NAMES.get(content.kind()) + " ; cette version est "
                     + KIND_NAMES.get(kind) + ".");
         }
-        // Une banque d'examens ne contient que ses sujets ; ses réglages sont facultatifs. Les autres genres n'en ont pas.
-        boolean exam = VersionDocument.EXAM.equals(kind);
+        // Une banque d'examens (de passage ou blancs) ne contient que ses sujets ; ses réglages sont facultatifs. Les autres
+        // genres n'en ont pas.
+        boolean exam = VersionDocument.EXAM.equals(kind) || VersionDocument.MOCK.equals(kind);
         List<VersionDocument.Module> modules = exam && content.modules() == null ? List.of() : content.modules();
         VersionDocument.checkStructure(kind, content.settings(), content.diagnostic(), modules, content.assessments(),
                 content.variants());
@@ -166,13 +168,14 @@ public class AuthoringResource {
     }
 
     /**
-     * Contrôles du genre ; pour une banque d'examens, aussi les numéros de sujets déjà publiés avec un autre contenu
-     * (un sujet renouvelé prend un nouveau numéro).
+     * Contrôles du genre ; pour une banque d'examens ou d'examens blancs, aussi les numéros de sujets déjà publiés avec un
+     * autre contenu (un sujet renouvelé prend un nouveau numéro).
      */
     private VersionDocument.Checks checks(VersionDocument document) {
         VersionDocument.Checks checks = VersionDocument.check(document.kind(), document.settings(), document.diagnostic(),
                 document.modules(), document.assessments(), document.variants());
-        if (!VersionDocument.EXAM.equals(document.kind()) || !"draft".equals(document.status())) return checks;
+        boolean bank = VersionDocument.EXAM.equals(document.kind()) || VersionDocument.MOCK.equals(document.kind());
+        if (!bank || !"draft".equals(document.status())) return checks;
         List<Integer> changed = store.changedVariants(document.id());
         if (changed.isEmpty()) return checks;
         List<VersionDocument.Issue> issues = new java.util.ArrayList<>(checks.issues());
@@ -200,8 +203,8 @@ public class AuthoringResource {
     }
 
     /**
-     * kind : course (par défaut), practice, certification ou exam ; une copie (fromVersionId) garde le genre de sa
-     * source.
+     * kind : course (par défaut), practice, certification, exam ou mock (examens blancs) ; une copie (fromVersionId)
+     * garde le genre de sa source.
      */
     public record DraftRequest(UUID fromVersionId, String kind) {
         public DraftRequest(UUID fromVersionId) {
@@ -211,8 +214,9 @@ public class AuthoringResource {
 
     /**
      * kind : facultatif ; s'il est présent, il doit être celui de la version enregistrée (409 sinon). variants : sujets
-     * d'une banque d'examens de passage (EVO-017), seulement pour le genre exam (400 sinon) ; une banque d'examens n'a ni
-     * module, ni diagnostic, ni évaluation, et ses réglages sont facultatifs.
+     * d'une banque d'examens de passage (EVO-017) ou d'examens blancs (EVO-018, chacun avec son format), seulement pour
+     * les genres exam et mock (400 sinon) ; ces banques n'ont ni module, ni diagnostic, ni évaluation, et leurs réglages
+     * sont facultatifs.
      */
     public record DraftContent(VersionDocument.Settings settings, VersionDocument.Diagnostic diagnostic,
                                List<VersionDocument.Module> modules, List<VersionDocument.Assessment> assessments,

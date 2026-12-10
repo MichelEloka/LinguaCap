@@ -58,19 +58,26 @@ const sectionPaths: Record<CorrectionSection, string> = {
   copies: '/espace/corrections', missions: '/espace/corrections/missions', oral: '/espace/corrections/oral',
 };
 
-/** Nombre d'éléments en attente par onglet ; relu à chaque changement d'écran (`key`). */
+/**
+ * Nombre d'éléments en attente par onglet ; relu à chaque changement d'écran (`key`). Les copies d'examen blanc (`mock`,
+ * EVO-018) arrivent par la file des corrections et comptent dans l'onglet « Copies ».
+ */
 export function useCorrectionCounts(token: string, key: string) {
   const [counts, setCounts] = useState<Partial<Record<CorrectionSection, number>>>({});
   const [reload, setReload] = useState(0);
   useEffect(() => {
     let active = true;
-    requestApi<unknown[]>('/assessments/grading', token).then(
-      (copies) => { if (active) setCounts((current) => ({ ...current, copies: copies.length })); }, () => undefined);
-    requestApi<ReviewQueueItem[]>('/assessments/reviews', token).then((items) => {
-      if (active) setCounts((current) => ({
-        ...current, missions: items.filter((item) => item.kind === 'mission').length, oral: items.filter((item) => item.kind === 'speech').length,
+    const copies = requestApi<unknown[]>('/assessments/grading', token);
+    const reviews = requestApi<ReviewQueueItem[]>('/assessments/reviews', token);
+    void Promise.allSettled([copies, reviews]).then(([exams, items]) => {
+      if (!active) return;
+      const list = items.status === 'fulfilled' ? items.value : null;
+      setCounts((current) => ({
+        ...current,
+        ...(exams.status === 'fulfilled' ? { copies: exams.value.length + (list?.filter((item) => item.kind === 'mock').length ?? 0) } : {}),
+        ...(list ? { missions: list.filter((item) => item.kind === 'mission').length, oral: list.filter((item) => item.kind === 'speech').length } : {}),
       }));
-    }, () => undefined);
+    });
     return () => { active = false; };
   }, [token, key, reload]);
   return { counts, refresh: useCallback(() => setReload((value) => value + 1), []) };
@@ -106,6 +113,13 @@ const kindTexts: Record<ReviewQueueKind, {
     emptyText: 'Quand le navigateur d’un élève ne reconnaît pas la voix, sa répétition enregistrée arrive ici.',
     choose: 'Choisissez une répétition', chooseText: 'Écoutez l’enregistrement, puis validez-le ou demandez à l’élève de le reprendre.',
     back: 'Retour aux répétitions', path: '/espace/corrections/oral', action: 'Valider', next: 'Répétition suivante',
+  },
+  // Copies d'examen blanc : affichées dans l'onglet « Copies » avec les examens (exams-grading.tsx).
+  mock: {
+    title: 'Examens blancs à corriger', empty: 'Aucun examen blanc à corriger',
+    emptyText: 'Les productions écrites et orales des examens blancs de vos élèves arriveront ici.',
+    choose: 'Choisissez une copie', chooseText: 'La copie s’affiche ici, épreuve par épreuve, avec la grille de chaque production.',
+    back: 'Retour aux corrections', path: '/espace/corrections', action: 'Corriger', next: 'Copie suivante',
   },
 };
 

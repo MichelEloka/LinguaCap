@@ -18,7 +18,7 @@
       "required": ["kind", "id"],
       "additionalProperties": false,
       "properties": {
-        "kind": { "type": "string", "enum": ["account", "invitation", "goal", "plan_revision", "session", "attempt", "grading", "encouragement", "path", "contract", "exercise", "mission"] },
+        "kind": { "type": "string", "enum": ["account", "invitation", "goal", "plan_revision", "session", "attempt", "grading", "encouragement", "path", "contract", "exercise", "mission", "signup_request", "deletion", "adjustment", "recommendation", "follower_link", "teacher_request", "mock"] },
         "id": { "type": "string", "minLength": 1 }
       }
     },

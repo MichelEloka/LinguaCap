@@ -1,4 +1,7 @@
-/** Liste des élèves : recherche, filtres en puces, tableau (cartes sur mobile) et encouragement en panneau latéral. */
+/**
+ * Liste des élèves : recherche, filtres en puces, tableau (cartes sur mobile) et encouragement en panneau latéral. Onglet
+ * voisin « Demandes de suivi » (EVO-023) : demandes venues de l'annuaire des professeurs.
+ */
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Bell, ClipboardList, FileSignature, MessageCircle, RefreshCw, SearchX, UserPlus } from 'lucide-react';
@@ -10,6 +13,7 @@ import {
   shortDate, successRate, useCorrections, useOverview, type LearnerCorrections, type LearnerOverview,
 } from './staff-kit';
 import { learnersAwaitingDecision, usePendingContracts } from './staff-contracts';
+import { LearnersTabs } from '../directory/LearnersTabs';
 
 interface Filter { id: string; label: string; test: (learner: LearnerOverview) => boolean }
 
@@ -144,6 +148,7 @@ export function LearnersPage({ admin, token }: { admin: boolean; token: string }
         <Link className="btn btn-primary" to="/espace/invitations"><UserPlus size={17} aria-hidden="true" /> Inviter</Link>
       </>} />
 
+      <LearnersTabs token={token} current="eleves" admin={admin}>
       {error ? <StaffError message={error} onRetry={reload} />
         : !learners ? <SkeletonCard lines={6} label="Chargement des élèves…" />
         : learners.length === 0 ? (
@@ -194,6 +199,7 @@ export function LearnersPage({ admin, token }: { admin: boolean; token: string }
             </Card>
           </div>
         )}
+      </LearnersTabs>
 
       {messageTo && <EncourageDrawer key={messageTo.learnerId} learner={messageTo} token={token} onClose={() => setMessageTo(null)}
         onSent={() => { setMessageTo(null); reload(); }} />}

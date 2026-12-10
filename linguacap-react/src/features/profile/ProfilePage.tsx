@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Bell, Camera, Eye, Hourglass, IdCard, ImagePlus, Mail, PencilLine, ShieldCheck, Trash2, UserRound, Users } from 'lucide-react';
+import { Bell, Camera, Eye, Hourglass, IdCard, ImagePlus, Mail, PencilLine, ShieldCheck, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
 import { Dialog, PageHeading } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Card, TabPanel, Tabs, useToast } from '../../design/kit';
@@ -13,11 +13,12 @@ import {
   bioLimit, bioProblem, cleanName, NAME_MAX, nameProblem, profileErrorText, readProfile, saveProfile, visibilityText, type ProfileChange,
 } from './profile-model';
 import { isEmailLinkReturn, SecurityPanel } from './SecurityPanel';
+import { MyFollowersPanel } from '../follower/MyFollowersPanel';
 import { TeachingCard, teachingDraftOf, type TeachingDraft } from './TeachingCard';
 import './profile.css';
 
-type TabId = 'profil' | 'securite' | 'notifications';
-const tabIds: readonly TabId[] = ['profil', 'securite', 'notifications'];
+type TabId = 'profil' | 'suiveurs' | 'securite' | 'notifications';
+const tabIds: readonly TabId[] = ['profil', 'suiveurs', 'securite', 'notifications'];
 
 /** Profil complet : les champs absents d'une passerelle antérieure prennent leur valeur par défaut. */
 function complete(profile: Profile): ProfileV2 {
@@ -29,16 +30,19 @@ function complete(profile: Profile): ProfileV2 {
 const sameProfile = (a: ProfileV2, b: ProfileV2) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Onglet demandé par l'adresse : `?onglet=`, `?section=` ou `#…` ; le retour d'un lien d'adresse ouvre la sécurité. */
-function requestedTab(search: URLSearchParams, hash: string): TabId {
+function requestedTab(search: URLSearchParams, hash: string, role: Profile['role']): TabId {
   if (isEmailLinkReturn(search)) return 'securite';
   const asked = (search.get('onglet') ?? search.get('section') ?? hash.replace(/^#/, '')).toLowerCase();
+  // « Mes suiveurs » n'existe que pour l'élève (EVO-022).
+  if (asked === 'suiveurs' && role !== 'learner') return 'profil';
   return (tabIds as readonly string[]).includes(asked) ? asked as TabId : 'profil';
 }
 
 /**
  * Page « Mon profil » (`/espace/profil`, EVO-015), pour chaque rôle : profil (photo, nom, présentation, et pour le
  * professeur ses préférences d'enseignement), connexion et sécurité (adresse et mot de passe par Supabase Auth seulement)
- * et notifications (catégories d'avis affichées ou masquées). Le profil est relu à l'ouverture ; chaque changement
+ * et notifications (catégories d'avis affichées ou masquées) ; pour l'élève, « Mes suiveurs » (EVO-022, `?onglet=suiveurs`).
+ * Le profil est relu à l'ouverture ; chaque changement
  * enregistré remonte par `onProfileChange` (cadre de l'espace : nom et photo).
  */
 export function ProfilePage({ profile, token, onProfileChange }: {
@@ -46,7 +50,12 @@ export function ProfilePage({ profile, token, onProfileChange }: {
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const [me, setMe] = useState<ProfileV2>(() => complete(profile));
-  const [tab, setTab] = useState<TabId>(() => requestedTab(searchParams, window.location.hash));
+  const [tab, setTab] = useState<TabId>(() => requestedTab(searchParams, window.location.hash, profile.role));
+  // Un avis « suiveur » ouvre l'onglet même si la page est déjà affichée.
+  const asked = searchParams.get('onglet');
+  useEffect(() => {
+    if (asked) setTab(requestedTab(searchParams, '', profile.role));
+  }, [asked]); // eslint-disable-line react-hooks/exhaustive-deps
   const [editingPhoto, setEditingPhoto] = useState(false);
   const latest = useRef(me);
   const notify = useRef(onProfileChange);
@@ -76,17 +85,21 @@ export function ProfilePage({ profile, token, onProfileChange }: {
 
   const tabs = [
     { id: 'profil', label: 'Profil', icon: <UserRound size={17} aria-hidden="true" /> },
+    ...(me.role === 'learner' ? [{ id: 'suiveurs', label: 'Mes suiveurs', icon: <UsersRound size={17} aria-hidden="true" /> }] : []),
     { id: 'securite', label: 'Sécurité', icon: <ShieldCheck size={17} aria-hidden="true" /> },
     { id: 'notifications', label: 'Notifications', icon: <Bell size={17} aria-hidden="true" /> },
   ];
 
   return (
     <div className="pf-page">
-      <PageHeading title="Mon profil" description="Votre identité sur LinguaCap, la sécurité de votre compte et vos notifications." />
+      <PageHeading title="Mon profil" description={me.role === 'learner'
+        ? 'Votre identité sur LinguaCap, vos suiveurs, la sécurité de votre compte et vos notifications.'
+        : 'Votre identité sur LinguaCap, la sécurité de votre compte et vos notifications.'} />
       <ProfileHero me={me} onPhoto={() => setEditingPhoto(true)} />
       <Tabs tabs={tabs} value={tab} onChange={choose} label="Sections du profil" idPrefix="profil" />
       <TabPanel id={tab} idPrefix="profil">
         {tab === 'profil' && <ProfileTab me={me} token={token} onChange={update} onPhoto={() => setEditingPhoto(true)} />}
+        {tab === 'suiveurs' && me.role === 'learner' && <MyFollowersPanel token={token} />}
         {tab === 'securite' && <SecurityPanel me={me} onRefresh={refresh} />}
         {tab === 'notifications' && <NotificationsPanel role={me.role} token={token} />}
       </TabPanel>
@@ -232,13 +245,15 @@ function ProfileTab({ me, token, onChange, onPhoto }: { me: ProfileV2; token: st
                 onChange={(event) => setBio(event.target.value)} aria-invalid={Boolean(bioError)} aria-describedby={`${bioId}-help`}
                 placeholder={me.role === 'learner'
                   ? 'Pourquoi apprenez-vous l’allemand ? Un projet, un voyage, une famille…'
+                  : me.role === 'follower' ? 'Quelques mots pour l’élève que vous suivez…'
                   : 'Votre parcours, votre façon d’enseigner, ce qui vous plaît dans la langue…'} />
               <span className={`pf-counter${[...bio.trim()].length > limit - 30 ? ' is-near' : ''}${bioError ? ' is-over' : ''}`} aria-hidden="true">
                 {[...bio.trim()].length} / {limit}
               </span>
               <small id={`${bioId}-help`} className={bioError ? 'pf-field-error' : undefined}>
                 {bioError || (me.role === 'learner' ? 'Quelques mots pour que votre professeur et votre correcteur vous connaissent mieux.'
-                  : me.role === 'teacher' ? 'Elle figure sur votre carte de professeur, vue par vos élèves.' : 'Quelques mots sur votre rôle dans l’équipe.')}
+                  : me.role === 'teacher' ? 'Elle figure sur votre carte de professeur, vue par vos élèves.'
+                  : me.role === 'follower' ? 'Visible par les élèves que vous suivez.' : 'Quelques mots sur votre rôle dans l’équipe.')}
               </small>
             </div>
             {error && <p className="inline-message warning" role="alert">{error}</p>}
@@ -289,7 +304,8 @@ function teacherTitle(languageIds: readonly string[]) {
 function PreviewCard({ me, name, bio, teaching }: { me: ProfileV2; name: string; bio: string; teaching: TeachingDraft | null }) {
   const teacher = me.role === 'teacher' && teaching;
   const audience = me.role === 'learner' ? 'Ainsi vous voient votre professeur et votre correcteur'
-    : me.role === 'teacher' ? 'Ainsi vous voient vos élèves' : 'Ainsi vous voient les élèves et l’équipe';
+    : me.role === 'teacher' ? 'Ainsi vous voient vos élèves'
+    : me.role === 'follower' ? 'Ainsi vous voient les élèves que vous suivez' : 'Ainsi vous voient les élèves et l’équipe';
   return (
     <section className="pf-preview-card" aria-label="Aperçu">
       <p className="pf-preview-caption"><i aria-hidden="true" />Aperçu en direct</p>

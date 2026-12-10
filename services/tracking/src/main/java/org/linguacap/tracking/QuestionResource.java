@@ -99,6 +99,7 @@ public class QuestionResource {
     public QuestionList list(@QueryParam("trackVersionId") String versionValue, @QueryParam("activityId") String activityValue,
                              @QueryParam("status") String statusValue, @QueryParam("learnerId") String learnerValue) {
         Caller caller = directory.caller();
+        if (caller.follower()) throw HttpError.forbidden("Un suiveur n’accède pas aux questions de l’élève.");
         String status = ExchangeRules.status(statusValue);
         String level = null;
         String activityId = null;

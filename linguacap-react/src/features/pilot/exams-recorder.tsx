@@ -1,6 +1,7 @@
 /**
  * Enregistrement oral d'une évaluation : micro du navigateur (bouton animé, durée, niveau sonore), réécoute avant
- * l'envoi, dépôt d'un fichier audio en alternative (bouton ou glisser-déposer) et envoi avec progression.
+ * l'envoi, dépôt d'un fichier audio en alternative (bouton ou glisser-déposer) et envoi avec progression. `mock` : tentative
+ * d'examen blanc (/assessments/mock-exams/{id}, EVO-018) ; `quiet` : pas de confirmation flottante.
  */
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { CheckCircle2, FileAudio, Mic, Send, Square, Trash2, Upload as UploadIcon } from 'lucide-react';
@@ -19,7 +20,9 @@ const LEVEL_BARS = 18;
 
 interface Clip { blob: Blob; type: string; url: string; name: string | null; seconds: number | null }
 
-export function OralRecorder({ part, exam, token, onSaved }: { part: ExamPart; exam: ExamView; token: string; onSaved: (exam: ExamView) => void }) {
+export function OralRecorder({ part, exam, token, onSaved, mock = false, quiet }: {
+  part: ExamPart; exam: ExamView; token: string; onSaved: (exam: ExamView) => void; mock?: boolean; quiet?: boolean;
+}) {
   const toast = useToast();
   const [recorder, setRecorder] = useState<MediaRecorder | null>(null);
   const [clip, setClip] = useState<Clip | null>(null);
@@ -36,6 +39,7 @@ export function OralRecorder({ part, exam, token, onSaved }: { part: ExamPart; e
   const saved = exam.recordings.find((recording) => recording.partId === part.id);
   const canRecord = typeof window !== 'undefined' && 'MediaRecorder' in window && !!navigator.mediaDevices?.getUserMedia;
   const editable = exam.status === 'in_progress';
+  const attemptId = encodeURIComponent(exam.id);
 
   useEffect(() => () => { if (clip) URL.revokeObjectURL(clip.url); }, [clip]);
   // À la fermeture de l'écran : arrêter le micro, la mesure du niveau et le chronomètre.
@@ -117,20 +121,24 @@ export function OralRecorder({ part, exam, token, onSaved }: { part: ExamPart; e
     setError('');
     setProgress(0);
     try {
-      const reservation = await requestApi<Reservation>(`/assessments/exams/${encodeURIComponent(exam.id)}/recordings`, token, {
-        method: 'POST', body: { partId: part.id, mimeType: clip.type, size: clip.blob.size },
-      });
+      // Chemins écrits en entier (tests/contract.spec.ts les compare au contrat).
+      const body = { partId: part.id, mimeType: clip.type, size: clip.blob.size };
+      const reservation = mock
+        ? await requestApi<Reservation>(`/assessments/mock-exams/${attemptId}/recordings`, token, { method: 'POST', body })
+        : await requestApi<Reservation>(`/assessments/exams/${attemptId}/recordings`, token, { method: 'POST', body });
       if (clip.blob.size > reservation.maxBytes) throw new Error('L’enregistrement dépasse 25 Mo.');
       if (reservation.uploadUrl) {
         const file = new File([clip.blob], `oral.${clip.type.split('/')[1]}`, { type: clip.type });
         await uploadToStorage(reservation.uploadUrl, file, clip.type, token, setProgress, new AbortController().signal);
       }
-      const updated = await requestApi<ExamView>(
-        `/assessments/exams/${encodeURIComponent(exam.id)}/recordings/${encodeURIComponent(reservation.id)}/finalize`, token, { method: 'POST' });
+      const reservationId = encodeURIComponent(reservation.id);
+      const updated = mock
+        ? await requestApi<ExamView>(`/assessments/mock-exams/${attemptId}/recordings/${reservationId}/finalize`, token, { method: 'POST' })
+        : await requestApi<ExamView>(`/assessments/exams/${attemptId}/recordings/${reservationId}/finalize`, token, { method: 'POST' });
       setClip(null);
       onSaved(updated);
-      // Pendant l'examen de passage, la confirmation reste dans la partie : un toast masquerait la navigation.
-      if (!isPassage(exam)) toast(`Enregistrement envoyé pour « ${part.title} ».`);
+      // Pendant un examen chronométré, la confirmation reste dans la partie : un toast masquerait la navigation.
+      if (!(quiet ?? isPassage(exam))) toast(`Enregistrement envoyé pour « ${part.title} ».`);
     } catch (failure) {
       setError(`${getError(failure)} Vous pouvez relancer l’envoi.`);
     } finally {

@@ -28,6 +28,8 @@ const CardsPage = lazy(() => import('../cards/CardsPage').then((module) => ({ de
 const ProfilePage = lazy(() => import('../profile/ProfilePage').then((module) => ({ default: module.ProfilePage })));
 // Vague 3 : « Mes signalements » (EVO-048, lot F7), ouvert depuis le menu du compte et les avis de réponse.
 const ReportsPage = lazy(() => import('../reports/ReportsPage').then((module) => ({ default: module.ReportsPage })));
+// Vague 4 : annuaire des professeurs et demande de suivi (EVO-023, lot F12), pour l'élève autonome.
+const DirectoryPage = lazy(() => import('../directory/DirectoryPage').then((module) => ({ default: module.DirectoryPage })));
 
 /** `unavailable` : la route d'accueil ne répond pas (service antérieur à l'incrément) ; l'espace reste alors ouvert. */
 type Onboarding = OnboardingState | 'unavailable' | null;
@@ -90,7 +92,7 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
 
   // Tant que l'accueil n'est pas terminé, l'accueil du jour, le planning et le contrat mènent à l'accueil en étapes ;
   // la bibliothèque (Ciné-club compris), le carnet de mots, les exercices, les cartes, les résultats, les messages, les
-  // questions, les signalements, les notifications et le profil restent ouverts.
+  // questions, les signalements, les notifications, l'annuaire des professeurs et le profil restent ouverts.
   const guarded = (element: ReactNode) => {
     if (onboarding === null) return <Waiting label="Chargement de votre espace…" />;
     if (onboarding !== 'unavailable' && !onboarding.completed) return <Navigate to="/espace/accueil" replace />;
@@ -103,9 +105,9 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
     {onboarding !== null && onboarding !== 'unavailable' && onboarding.completed && attention.status === 'error' && <ContractBadge token={token} />}
     <CardsBadge token={token} />
     <Routes>
-      <Route index element={guarded(<LearnerDashboard token={token} name={name} view="home" />)} />
-      <Route path="planning" element={guarded(<LearnerDashboard token={token} name={name} view="planning" />)} />
-      <Route path="contrat" element={guarded(lazyPage(<LearnerContractPage token={token} />))} />
+      <Route index element={guarded(<LearnerDashboard token={token} name={name} view="home" profile={profile} />)} />
+      <Route path="planning" element={guarded(<LearnerDashboard token={token} name={name} view="planning" profile={profile} />)} />
+      <Route path="contrat" element={guarded(lazyPage(<LearnerContractPage token={token} profile={profile} />))} />
       <Route path="accueil/*" element={onboarding === null ? <OnboardingCover />
         : onboarding === 'unavailable' ? <Navigate to="/espace" replace />
         : <Suspense fallback={<OnboardingCover />}><LearnerOnboarding token={token} name={name} state={onboarding} reload={reload} /></Suspense>} />
@@ -116,13 +118,15 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
       <Route path="cine" element={<Navigate to="/espace/bibliotheque?vue=cine" replace />} />
       <Route path="cine/:filmId/:sequenceId" element={lazyPage(<SequencePage token={token} />)} />
       <Route path="mots" element={lazyPage(<WordsPage token={token} />)} />
-      <Route path="resultats" element={<LearnerDashboard token={token} name={name} view="results" />} />
+      <Route path="resultats" element={<LearnerDashboard token={token} name={name} view="results" profile={profile} />} />
       <Route path="messages" element={lazyPage(<MessagesPage token={token} side="learner" />)} />
       <Route path="questions" element={lazyPage(<QuestionsPage token={token} side="learner" />)} />
       <Route path="notifications" element={lazyPage(<NotificationsPage token={token} learner />)} />
       <Route path="signalements/*" element={lazyPage(<ReportsPage token={token} side="reporter" />)} />
       <Route path="exercices/*" element={lazyPage(<PracticePage token={token} />)} />
       <Route path="cartes" element={lazyPage(<CardsPage token={token} />)} />
+      {/* Annuaire : ouvert dès la langue choisie (l'écran le demande sinon) ; un élève accompagné y lit son professeur. */}
+      <Route path="professeurs" element={lazyPage(<DirectoryPage token={token} profile={profile} onProfileChange={onProfileChange} />)} />
       {profile && <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />}
       <Route path="seance/:sessionId" element={<SessionPage token={token} />} />
       <Route path="diagnostic" element={<DiagnosticPage token={token} />} />

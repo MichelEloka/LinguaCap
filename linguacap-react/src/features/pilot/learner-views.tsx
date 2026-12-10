@@ -4,10 +4,11 @@
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
-  AlertTriangle, ArrowRight, CalendarCheck2, ChartNoAxesCombined, Check, ChevronDown, ChevronRight, ChevronUp, Eye, Gauge, ListChecks, Lock,
+  AlertTriangle, ArrowRight, Award, CalendarCheck2, ChartNoAxesCombined, Check, ChevronDown, ChevronRight, ChevronUp, Eye, Gauge, ListChecks, Lock,
   Play, Sparkles, Target, TrendingDown, TrendingUp, Trophy,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import '../../components/certificate-goal.css';
 import { Badge } from '../../components/ui';
 import { Bars, Callout, Card, ProgressRing } from '../../design/kit';
 import { supabase } from '../../integration/api';
@@ -79,7 +80,7 @@ export function pathSessionSummary(session: PathSession): SessionSummary | null 
   return {
     id: session.id, position: session.position, title: session.title, dueAt: session.dueAt, status: session.status,
     completedAt: session.completedAt, estimatedMinutes: session.estimatedMinutes, modified: session.modified ?? false,
-    activities: session.activities.map(({ id, kind, title, estimatedMinutes, status, added }) => ({ id, kind, title, estimatedMinutes, status, added })),
+    activities: session.activities.map(({ id, kind, title, estimatedMinutes, status, added, mockFamily }) => ({ id, kind, title, estimatedMinutes, status, added, mockFamily })),
   };
 }
 
@@ -89,15 +90,17 @@ const rowMarks: Partial<Record<SessionSummary['status'], ReactNode>> = {
 
 /**
  * Ligne d'une séance du planning : celle de `SessionRow`, avec le badge « Modifiée » quand le professeur a touché la
- * séance (EVO-014 : jour, ordre, retrait, note ou ajout).
+ * séance (EVO-014 : jour, ordre, retrait, note ou ajout) et « Examen blanc » quand elle porte un examen blanc au format
+ * du certificat visé (EVO-021).
  */
 export function PlanningSessionRow({ session }: { session: SessionSummary }) {
-  if (!session.modified) return <SessionRow session={session} />;
+  const mock = session.activities.some((activity) => activity.kind === 'mock');
+  if (!session.modified && !mock) return <SessionRow session={session} />;
   const done = doneActivities(session);
   const status = sessionStatus[session.status];
   const total = session.activities.length;
   return (
-    <Link className="kit-list-item ld-session-row is-modified" to={`/espace/seance/${session.id}`}>
+    <Link className={`kit-list-item ld-session-row${session.modified ? ' is-modified' : ''}${mock ? ' is-mock' : ''}`} to={`/espace/seance/${session.id}`}>
       <DayTile date={new Date(session.dueAt)} tone={session.status} mark={rowMarks[session.status]} />
       <span className="kit-list-main">
         <strong>{session.title}</strong>
@@ -107,7 +110,14 @@ export function PlanningSessionRow({ session }: { session: SessionSummary }) {
         )}
       </span>
       <span className="kit-list-end">
-        <span className="ls-row-badges"><Badge tone="violet">Modifiée</Badge><Badge tone={status.tone}>{status.label}</Badge></span>
+        <span className="ls-row-badges">
+          {/* Titre qui le dit déjà (« 1er examen blanc au format… ») : la pastille garde seulement l'icône. */}
+          {mock && (/examen blanc/i.test(session.title)
+            ? <span className="cg-mock-badge is-icon" role="img" aria-label="Examen blanc" title="Examen blanc"><Award size={13} aria-hidden="true" /></span>
+            : <span className="cg-mock-badge"><Award size={12} aria-hidden="true" />Examen blanc</span>)}
+          {session.modified && <Badge tone="violet">Modifiée</Badge>}
+          <Badge tone={status.tone}>{status.label}</Badge>
+        </span>
         <ChevronRight size={18} aria-hidden="true" />
       </span>
     </Link>

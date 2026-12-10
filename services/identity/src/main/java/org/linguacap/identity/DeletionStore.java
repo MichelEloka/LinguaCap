@@ -460,8 +460,10 @@ class DeletionStore {
      * Anonymise les tables d'Identités (§5.2), rejouable : profil en pierre tombale (« Compte supprimé », sans
      * adresse, photo, présentation ni référent), invitations et demandes d'inscription de la personne effacées,
      * invitations encore ouvertes vers ce professeur annulées, permissions et acceptations effacées, désignations de
-     * correcteur closes, présentation du professeur vidée, journal des courriels effacé. L'événement
-     * identity.account_erased { role } n'est émis qu'au premier passage.
+     * correcteur closes, présentation du professeur vidée, journal des courriels effacé ; vague 4 : liens de suivi et
+     * invitations de suiveur de l'élève effacés (FollowerStore.erase), demandes de suivi effacées et motif de masquage
+     * de l'annuaire vidé (TeacherRequestStore.erase), indicateurs « moins de 15 ans » et majorité déclarée remis à zéro.
+     * L'événement identity.account_erased { role } n'est émis qu'au premier passage.
      */
     Map<String, Object> anonymize(UUID userId, UUID actorId, String requestId) {
         return db.transaction("anonymize account", connection -> {
@@ -481,6 +483,9 @@ class DeletionStore {
                     """, uuidArray(connection, invitations)));
             invitations.addAll(ids(connection,
                     "select id from identity.invitations where signup_request_id = any(?)", uuidArray(connection, requests)));
+            // Avant l'effacement des invitations : un lien de suivi peut viser l'invitation de la personne.
+            counts.putAll(FollowerStore.erase(connection, db, userId, uuidArray(connection, invitations), requestId));
+            counts.putAll(TeacherRequestStore.erase(connection, db, userId, requestId));
             update(connection, """
                     update identity.signup_requests set invitation_id = null
                     where id = any(?) or invitation_id = any(?)
@@ -508,8 +513,8 @@ class DeletionStore {
             try (PreparedStatement erase = connection.prepareStatement("""
                     update identity.profiles
                     set status = 'erased', display_name = ?, email = null, photo_id = null, photo_url = null, bio = '',
-                        teacher_id = null, last_seen_at = null, disabled_at = null,
-                        erased_at = coalesce(erased_at, now()), updated_at = now()
+                        teacher_id = null, last_seen_at = null, disabled_at = null, under_15 = false,
+                        adult_declared_at = null, erased_at = coalesce(erased_at, now()), updated_at = now()
                     where id = ?
                     """)) {
                 erase.setString(1, AccountRules.ERASED_NAME);

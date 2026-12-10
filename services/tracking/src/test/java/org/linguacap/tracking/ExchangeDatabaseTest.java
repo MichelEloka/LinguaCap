@@ -370,4 +370,126 @@ class ExchangeDatabaseTest {
                     """, recipient, connection.createArrayOf("text", new Object[] {"planning"})));
         });
     }
+
+    // --- Canal follower (EVO-022) -----------------------------------------------------------------------------------
+
+    private static void rejected(Connection connection, String sql, Object... parameters) throws SQLException {
+        try (var savepoint = connection.prepareStatement("savepoint rejected")) {
+            savepoint.execute();
+        }
+        assertThrows(SQLException.class, () -> {
+            try (var insert = connection.prepareStatement(sql)) {
+                for (int index = 0; index < parameters.length; index++) insert.setObject(index + 1, parameters[index]);
+                insert.executeUpdate();
+            }
+        }, sql);
+        try (var undo = connection.prepareStatement("rollback to savepoint rejected")) {
+            undo.execute();
+        }
+    }
+
+    @Test
+    void deuxSuiveursOntDeuxFilsAvecLeursPropresAccusésDeLecture() throws Exception {
+        rolledBack(connection -> {
+            UUID learner = UUID.randomUUID();
+            UUID claire = UUID.randomUUID();
+            UUID paul = UUID.randomUUID();
+            UUID teacher = UUID.randomUUID();
+            UUID clientId = UUID.randomUUID();
+            Sent fromClaire = ExchangeStore.send(connection, learner, "follower", claire, claire, "follower", "Bravo Léa !",
+                    clientId, null);
+            assertEquals(claire, fromClaire.message().followerId());
+            Sent replay = ExchangeStore.send(connection, learner, "follower", claire, claire, "follower", "Bravo Léa !",
+                    clientId, null);
+            assertTrue(replay.replay(), "clientId rejoué : le même message");
+            assertEquals(fromClaire.message().id(), replay.message().id());
+            assertEquals(409, status(() -> ExchangeStore.send(connection, learner, "follower", paul, claire, "follower", "x",
+                    clientId, null)), "Le même clientId pour un autre fil : 409");
+            Sent toClaire = ExchangeStore.send(connection, learner, "follower", claire, learner, "learner", "Merci Claire",
+                    UUID.randomUUID(), null);
+            Sent fromPaul = ExchangeStore.send(connection, learner, "follower", paul, paul, "follower", "Courage !",
+                    UUID.randomUUID(), null);
+            ExchangeStore.send(connection, learner, "teacher", teacher, "teacher", "Bonjour Léa", null, null);
+            assertEquals(null, ExchangeStore.send(connection, learner, "team", learner, "learner", "Compte", UUID.randomUUID(),
+                    null).message().followerId(), "Hors canal follower : aucun suiveur");
+
+            List<ExchangeStore.ThreadRow> threads = ExchangeStore.followerThreads(connection, learner, null, learner, true);
+            assertEquals(2, threads.size(), "Un fil par suiveur");
+            Map<UUID, ExchangeStore.ThreadRow> byFollower = new HashMap<>();
+            for (ExchangeStore.ThreadRow row : threads) byFollower.put(row.followerId(), row);
+            assertEquals(2, byFollower.get(claire).count());
+            assertEquals(1, byFollower.get(claire).unread());
+            assertEquals(toClaire.message().id(), byFollower.get(claire).last().id());
+            assertEquals(1, byFollower.get(paul).unread());
+            assertEquals(2, ExchangeStore.followerUnread(connection, List.of(learner), null, learner, true));
+            assertEquals(1, ExchangeStore.unread(connection, List.of(learner), null, learner, true),
+                    "Les fils de suiveur ne comptent pas dans les autres canaux");
+
+            assertEquals(0, ExchangeStore.markFollowerRead(connection, learner, claire, learner, fromClaire.message().id(), true));
+            assertEquals(1, ExchangeStore.followerUnread(connection, List.of(learner), null, learner, true),
+                    "Le fil de Paul reste non lu");
+            assertEquals(1, ExchangeStore.followerUnread(connection, List.of(learner), claire, claire, false),
+                    "Claire n’a pas lu la réponse de Léa");
+            assertEquals(0, ExchangeStore.followerUnread(connection, List.of(learner), paul, paul, false));
+            assertEquals(0, ExchangeStore.markFollowerRead(connection, learner, claire, claire, toClaire.message().id(), false));
+            assertEquals(2, ExchangeStore.followerReads(connection, learner, claire).size(), "Lu par l’élève et par Claire");
+            assertTrue(ExchangeStore.followerReads(connection, learner, paul).isEmpty(), "Accusés distincts par fil");
+            assertEquals(404, status(() -> ExchangeStore.markFollowerRead(connection, learner, paul, learner,
+                    fromClaire.message().id(), true)), "Message d’un autre fil : 404");
+            assertEquals("0", text(connection, "select count(*) from tracking.message_reads where learner_id = ?", learner),
+                    "Les accusés des fils de suiveur restent dans leur table");
+            assertEquals(List.of("Bravo Léa !", "Merci Claire"), ExchangeStore.followerPage(connection, learner, claire, null, 10)
+                    .stream().map(ExchangeStore.MessageRow::text).toList(), "Du plus ancien au plus récent");
+            assertEquals(1, ExchangeStore.followerThreads(connection, null, paul, paul, false).size(),
+                    "Liste du suiveur : ses fils seulement");
+            assertEquals(fromPaul.message().id(), ExchangeStore.followerThreads(connection, null, paul, paul, false).get(0)
+                    .last().id());
+
+            // La base refuse un message de suiveur sans fil, du personnel dans un fil de suiveur, ou au nom d'un autre.
+            rejected(connection, """
+                    insert into tracking.encouragements (learner_id, author_id, text, channel, author_role)
+                    values (?, ?, 'x', 'follower', 'follower')
+                    """, learner, claire);
+            rejected(connection, """
+                    insert into tracking.encouragements (learner_id, author_id, text, channel, author_role, follower_id)
+                    values (?, ?, 'x', 'follower', 'teacher', ?)
+                    """, learner, teacher, claire);
+            rejected(connection, """
+                    insert into tracking.encouragements (learner_id, author_id, text, channel, author_role, follower_id)
+                    values (?, ?, 'x', 'follower', 'follower', ?)
+                    """, learner, paul, claire);
+            rejected(connection, """
+                    insert into tracking.encouragements (learner_id, author_id, text, channel, author_role, follower_id)
+                    values (?, ?, 'x', 'teacher', 'teacher', ?)
+                    """, learner, teacher, claire);
+            rejected(connection, """
+                    insert into tracking.follower_message_reads (learner_id, follower_id, reader_id, read_until)
+                    values (?, ?, ?, now())
+                    """, learner, claire, teacher);
+        });
+    }
+
+    @Test
+    void lesLiensDeSuiviTiennentLaListeDesSuiveursDeLÉlève() throws Exception {
+        rolledBack(connection -> {
+            UUID learner = UUID.randomUUID();
+            UUID claire = UUID.randomUUID();
+            UUID teacher = UUID.randomUUID();
+            ObjectNode linked = JSON.createObjectNode().put("followerId", claire.toString()).put("learnerId", learner.toString());
+            OffsetDateTime at = OffsetDateTime.parse("2026-12-09T10:00:00Z");
+            NotificationFeed.updateContacts(connection, new TrackingSync.Event(UUID.randomUUID(), "identity.follower_linked",
+                    at, learner, linked));
+            NotificationFeed.updateContacts(connection, new TrackingSync.Event(UUID.randomUUID(), "identity.follower_linked",
+                    at, learner, linked));
+            assertEquals(List.of(claire), NotificationFeed.contacts(connection, learner).followerIds(), "Sans doublon au rejeu");
+            NotificationFeed.updateContacts(connection, new TrackingSync.Event(UUID.randomUUID(), "identity.teacher_assigned",
+                    at, learner, JSON.createObjectNode().put("teacherId", teacher.toString())));
+            NotificationFeed.Contacts contacts = NotificationFeed.contacts(connection, learner);
+            assertEquals(teacher, contacts.teacherId());
+            assertEquals(List.of(claire), contacts.followerIds(), "Le rattachement d’un professeur garde les suiveurs");
+            NotificationFeed.updateContacts(connection, new TrackingSync.Event(UUID.randomUUID(), "identity.follower_unlinked",
+                    at, learner, linked));
+            assertTrue(NotificationFeed.contacts(connection, learner).followerIds().isEmpty());
+        });
+    }
 }

@@ -28,24 +28,38 @@ final class Planner {
     /**
      * Élément à placer : activité, révision ou créneau d'évaluation. Dans un parcours multi-niveaux, l'élément porte
      * son niveau ; une activité ajoutée par le professeur porte aussi sa version source et son ajout d'origine, une
-     * ressource du professeur (genre « resource ») son identifiant de ressource.
+     * ressource du professeur (genre « resource ») son identifiant de ressource, un examen blanc au format du certificat
+     * visé (genre « mock », EVO-021) sa famille d'examens blancs.
      */
     record Item(String id, String kind, String title, int minutes, String moduleId, String levelCode,
-                String sourceVersionId, String sourceActivityId, String additionId, String resourceId) {
+                String sourceVersionId, String sourceActivityId, String additionId, String resourceId,
+                String mockFamily) {
         /** Élément d'un parcours d'un seul niveau (forme historique). */
         Item(String id, String kind, String title, int minutes, String moduleId) {
-            this(id, kind, title, minutes, moduleId, null, null, null, null, null);
+            this(id, kind, title, minutes, moduleId, null, null, null, null, null, null);
         }
 
         /** Élément sans ressource (contenu du catalogue, révision, évaluation, activité ajoutée). */
         Item(String id, String kind, String title, int minutes, String moduleId, String levelCode,
              String sourceVersionId, String sourceActivityId, String additionId) {
-            this(id, kind, title, minutes, moduleId, levelCode, sourceVersionId, sourceActivityId, additionId, null);
+            this(id, kind, title, minutes, moduleId, levelCode, sourceVersionId, sourceActivityId, additionId, null, null);
+        }
+
+        /** Élément qui n'est pas un examen blanc au format (forme d'avant EVO-021). */
+        Item(String id, String kind, String title, int minutes, String moduleId, String levelCode,
+             String sourceVersionId, String sourceActivityId, String additionId, String resourceId) {
+            this(id, kind, title, minutes, moduleId, levelCode, sourceVersionId, sourceActivityId, additionId, resourceId,
+                    null);
         }
 
         Item withLevel(String level) {
             return new Item(id, kind, title, minutes, moduleId, level, sourceVersionId, sourceActivityId, additionId,
-                    resourceId);
+                    resourceId, mockFamily);
+        }
+
+        Item withTitle(String value) {
+            return new Item(id, kind, value, minutes, moduleId, levelCode, sourceVersionId, sourceActivityId, additionId,
+                    resourceId, mockFamily);
         }
     }
 
@@ -71,6 +85,13 @@ final class Planner {
 
     static final String MIDTERM = "bilan-intermediaire";
     static final String FINAL = "examen-blanc";
+    /**
+     * Titre du créneau de fin de niveau (décision 11 : « Examens blancs » désigne les examens libres de l'espace
+     * exercices) ; « Examen de passage » quand le niveau a une banque d'examens de passage publiée. L'identifiant
+     * « examen-blanc » ne change pas (séances, événements et liens avec Évaluations).
+     */
+    static final String FINAL_TITLE = "Examen de fin de niveau";
+    static final String PASSAGE_TITLE = "Examen de passage";
 
     /**
      * Éléments restant à planifier : modules dans l'ordre de leurs prérequis, sans les modules acquis ni les
@@ -98,7 +119,7 @@ final class Planner {
             }
         }
         if (finalMinutes > 0 && !completedActivities.contains(FINAL)) {
-            items.add(new Item(FINAL, "assessment", "Examen blanc", finalMinutes, null));
+            items.add(new Item(FINAL, "assessment", FINAL_TITLE, finalMinutes, null));
         }
         return items;
     }
@@ -144,6 +165,12 @@ final class Planner {
         return new Plan(plan.from(), plan.target(), plan.availability(), plan.sessions(), plan.overflow(),
                 plan.capacityMinutes(), plan.requiredMinutes(), plan.weeks(),
                 suggestions(from, target, availability, items, maxDays, dated));
+    }
+
+    /** Répartition seule, sans ajustements proposés (essais de placement, EVO-021). */
+    static Plan schedule(LocalDate from, LocalDate target, List<Day> availability, List<Item> items, int maxDays,
+                         Map<LocalDate, Day> exceptions) {
+        return fill(from, target, availability, items, maxDays, exceptions == null ? Map.of() : exceptions);
     }
 
     private static Plan fill(LocalDate from, LocalDate target, List<Day> availability, List<Item> items, int maxDays,

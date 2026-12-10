@@ -32,7 +32,8 @@ class PathStore {
     private static final String PATH_COLUMNS = """
             id, learner_id, language_id, status, start_level, target_level, start_date, target_date, initial_target_date,
             weekly_minutes, required_minutes, difficulty, placement_attempt_id, origin, validated_revision,
-            availability_confirmed_at, paused_at, resume_date, created_by, created_at, ended_at
+            availability_confirmed_at, paused_at, resume_date, created_by, created_at, ended_at,
+            target_certificate::text as target_certificate, certificate_exam_date
             """;
     private static final String REVISION_COLUMNS = """
             path_id, number, base_revision, status, start_date, target_date, availability::text as availability,
@@ -60,7 +61,8 @@ class PathStore {
                    LocalDate startDate, LocalDate targetDate, LocalDate initialTargetDate, int weeklyMinutes,
                    int requiredMinutes, String difficulty, UUID placementAttemptId, String origin, int validatedRevision,
                    OffsetDateTime availabilityConfirmedAt, OffsetDateTime pausedAt, LocalDate resumeDate,
-                   UUID createdBy, OffsetDateTime createdAt, OffsetDateTime endedAt) {
+                   UUID createdBy, OffsetDateTime createdAt, OffsetDateTime endedAt,
+                   CertificateRules.TargetCertificate targetCertificate, LocalDate certificateExamDate) {
         boolean open() {
             return "draft".equals(status) || "active".equals(status);
         }
@@ -176,13 +178,15 @@ class PathStore {
     /** Brouillon issu de l'accueil : niveaux prévus, jours proposés, événement learning.path_created. */
     UUID createDraft(UUID learnerId, String languageId, String startLevel, String targetLevel, LocalDate start,
                      LocalDate target, int weeklyMinutes, int requiredMinutes, String difficulty, UUID placementAttemptId,
-                     List<LevelChoice> levels, List<Day> days) {
+                     List<LevelChoice> levels, List<Day> days, CertificateRules.TargetCertificate certificate,
+                     LocalDate examDate) {
         return transaction("create path", connection -> {
             if (path(connection, "where learner_id = ? and status in ('draft', 'active') limit 1", learnerId, true) != null) {
                 throw HttpError.conflict("Un parcours est déjà en préparation ou en cours : modifiez-le plutôt que d’en créer un autre.");
             }
             UUID pathId = insertPath(connection, learnerId, languageId, "draft", startLevel, targetLevel, start, target,
                     weeklyMinutes, requiredMinutes, difficulty, placementAttemptId, "onboarding", learnerId);
+            writeCertificate(connection, pathId, certificate, examDate);
             syncSteps(connection, pathId, levels);
             writeAvailability(connection, pathId, days);
             events.path(connection, pathId, "learning.path_created");
@@ -190,17 +194,23 @@ class PathStore {
         });
     }
 
-    /** Nouvel objectif d'un brouillon : niveaux et dates ; les niveaux qui sortent du parcours sont retirés. */
+    /**
+     * Nouvel objectif d'un brouillon : niveaux, dates, certificat visé et date de sa session (null : objectif de niveau) ;
+     * les niveaux qui sortent du parcours sont retirés.
+     */
     void updateObjective(UUID pathId, String startLevel, String targetLevel, LocalDate start, LocalDate target,
-                         int weeklyMinutes, int requiredMinutes, String difficulty, List<LevelChoice> levels) {
+                         int weeklyMinutes, int requiredMinutes, String difficulty, List<LevelChoice> levels,
+                         CertificateRules.TargetCertificate certificate, LocalDate examDate) {
         transaction("update objective", connection -> {
             PathRow path = lock(connection, pathId);
             if (!"draft".equals(path.status())) {
                 throw HttpError.conflict("L’objectif d’un parcours démarré se modifie par un avenant au contrat.");
             }
+            // Le certificat change dans la même instruction que le niveau visé : la contrainte de cohérence tient.
             try (var update = connection.prepareStatement("""
                     update learning.paths set start_level = ?, target_level = ?, start_date = ?, target_date = ?,
-                        initial_target_date = ?, weekly_minutes = ?, required_minutes = ?, difficulty = ?, updated_at = now()
+                        initial_target_date = ?, weekly_minutes = ?, required_minutes = ?, difficulty = ?,
+                        target_certificate = ?::jsonb, certificate_exam_date = ?, updated_at = now()
                     where id = ?
                     """)) {
                 update.setString(1, startLevel);
@@ -211,7 +221,9 @@ class PathStore {
                 update.setInt(6, weeklyMinutes);
                 update.setInt(7, requiredMinutes);
                 update.setString(8, difficulty);
-                update.setObject(9, pathId);
+                update.setString(9, certificateJson(json, certificate));
+                update.setObject(10, certificate == null ? null : examDate);
+                update.setObject(11, pathId);
                 update.executeUpdate();
             }
             syncSteps(connection, pathId, levels);
@@ -379,7 +391,8 @@ class PathStore {
             events.planValidated(connection, enrollmentId, number);
             events.path(connection, pathId, "learning.path_started");
             ContractStore.Terms terms = new ContractStore.Terms(path.startLevel(), path.targetLevel(), revision.startDate(),
-                    path.targetDate(), weekly, days, revision.requiredMinutes(), revision.difficulty());
+                    path.targetDate(), weekly, days, revision.requiredMinutes(), revision.difficulty(),
+                    path.targetCertificate(), path.certificateExamDate());
             contracts.insert(connection, pathId, accompanied ? ContractRules.PENDING_TEACHER : ContractRules.ACCEPTED,
                     "learner", path.learnerId(), terms, null, null);
             return null;
@@ -569,19 +582,63 @@ class PathStore {
     /** Applique les conditions d'un contrat : niveaux, date cible et engagement ; les niveaux prévus suivent la cible. */
     void applyTerms(Connection connection, UUID pathId, ContractStore.Terms terms, List<LevelChoice> levels)
             throws SQLException {
+        // Le certificat suit les termes (EVO-021) : posé dans la même instruction que le niveau visé qu'il fixe.
         try (var update = connection.prepareStatement("""
                 update learning.paths set start_level = ?, target_level = ?, target_date = ?, weekly_minutes = ?,
-                    updated_at = now()
+                    target_certificate = ?::jsonb, certificate_exam_date = ?, updated_at = now()
                 where id = ?
                 """)) {
             update.setString(1, terms.startLevel());
             update.setString(2, terms.targetLevel());
             update.setObject(3, terms.targetDate());
             update.setInt(4, terms.weeklyMinutes());
-            update.setObject(5, pathId);
+            update.setString(5, certificateJson(json, terms.targetCertificate()));
+            update.setObject(6, terms.examDate());
+            update.setObject(7, pathId);
             update.executeUpdate();
         }
         syncSteps(connection, pathId, levels);
+    }
+
+    /** Date de session d'examen passée : effacée (§6.8 du plan), l'objectif « certificat » reste. */
+    void clearPastExamDate(UUID pathId, LocalDate today) {
+        transaction("clear exam date", connection -> {
+            execute(connection, "update learning.paths set certificate_exam_date = null, updated_at = now()"
+                    + " where id = ? and certificate_exam_date <= ?", pathId, today);
+            return null;
+        });
+    }
+
+    /** Certificat visé et date de session d'un parcours (null, null : objectif de niveau seulement). */
+    private void writeCertificate(Connection connection, UUID pathId, CertificateRules.TargetCertificate certificate,
+                                  LocalDate examDate) throws SQLException {
+        try (var update = connection.prepareStatement("""
+                update learning.paths set target_certificate = ?::jsonb, certificate_exam_date = ? where id = ?
+                """)) {
+            update.setString(1, certificateJson(json, certificate));
+            update.setObject(2, certificate == null ? null : examDate);
+            update.setObject(3, pathId);
+            update.executeUpdate();
+        }
+    }
+
+    /** Forme enregistrée du certificat visé ({ name, issuer, format, levelCode }), null sans certificat. */
+    static String certificateJson(ObjectMapper json, CertificateRules.TargetCertificate certificate) {
+        return certificate == null ? null : json.valueToTree(certificate).toString();
+    }
+
+    /** Certificat lu en base ; une valeur illisible ou incomplète vaut « aucun certificat ». */
+    static CertificateRules.TargetCertificate certificate(ObjectMapper json, String stored) {
+        if (stored == null || stored.isBlank()) return null;
+        try {
+            JsonNode node = json.readTree(stored);
+            if (!node.isObject() || !node.path("name").isTextual() || !node.path("levelCode").isTextual()) return null;
+            String format = node.path("format").isTextual() ? node.path("format").asText() : null;
+            return new CertificateRules.TargetCertificate(node.path("name").asText(), node.path("issuer").asText(""),
+                    format, node.path("levelCode").asText());
+        } catch (Exception unreadable) {
+            return null;
+        }
     }
 
     // --- Ajouts de cours -----------------------------------------------------------------------------------
@@ -885,7 +942,8 @@ class PathStore {
                         rows.getInt("validated_revision"), rows.getObject("availability_confirmed_at", OffsetDateTime.class),
                         rows.getObject("paused_at", OffsetDateTime.class), rows.getObject("resume_date", LocalDate.class),
                         rows.getObject("created_by", UUID.class), rows.getObject("created_at", OffsetDateTime.class),
-                        rows.getObject("ended_at", OffsetDateTime.class));
+                        rows.getObject("ended_at", OffsetDateTime.class), certificate(json, rows.getString("target_certificate")),
+                        rows.getObject("certificate_exam_date", LocalDate.class));
             }
         }
     }

@@ -12,6 +12,7 @@ import { availableLanguages, languageName, languages as allLanguages } from '../
 import { formatDate, formatRelative, getError, RoleBadge, StateBadge } from './admin-common';
 import { UserSheet } from './admin-user-sheet';
 import './admin.css';
+import '../follower/follower.css';
 
 type InvitationStatus = 'pending' | 'accepted' | 'expired' | 'cancelled';
 
@@ -79,10 +80,12 @@ function useAdminUsers(token: string, enabled: boolean, refresh = 0) {
   return { users, error };
 }
 
-const inviteRoles: { value: Exclude<AccountRole, 'admin'>; label: string }[] = [
+/** Rôles invitables par ce formulaire : un suiveur s'invite depuis la fiche de son élève (EVO-022), jamais ici. */
+type InviteRole = Exclude<AccountRole, 'admin' | 'follower'>;
+const inviteRoles: { value: InviteRole; label: string }[] = [
   { value: 'learner', label: 'Élève' }, { value: 'teacher', label: 'Professeur' }, { value: 'staff', label: 'Équipe' },
 ];
-const inviteRoleHints: Record<Exclude<AccountRole, 'admin'>, string> = {
+const inviteRoleHints: Record<InviteRole, string> = {
   learner: 'Suit un parcours, avec un professeur référent ou en autonomie.',
   teacher: 'Suit ses élèves, définit leurs parcours et corrige leurs productions.',
   staff: 'Prépare le catalogue ou corrige ; les permissions se règlent ensuite dans sa fiche.',
@@ -106,7 +109,8 @@ export function InviteDialog({ profile, token, teacherLanguages, onClose, onDone
   const admin = profile.role === 'admin';
   const { users } = useAdminUsers(token, admin);
   const teachers = (users ?? []).filter((user) => user.role === 'teacher' && user.status === 'active');
-  const [role, setRole] = useState<Exclude<AccountRole, 'admin'>>('learner');
+  const [role, setRole] = useState<InviteRole>('learner');
+  const [under15, setUnder15] = useState(false);
   const selectable = invitationLanguages(admin ? undefined : teacherLanguages);
   const [languageId, setLanguageId] = useState<string | null>(selectable[0] ?? null);
   const learnerInvite = !admin || role === 'learner';
@@ -132,6 +136,8 @@ export function InviteDialog({ profile, token, teacherLanguages, onClose, onDone
           teacherId: admin && role === 'learner' && teacherId ? teacherId : null,
           // La langue ne concerne que les invitations d'élèves (le serveur refuse les autres).
           ...(learnerInvite && languageId ? { languageId } : {}),
+          // Élève de moins de 15 ans (1.16.0) : un suiveur invité ensuite par le référent ou l'administration est rattaché sans son accord.
+          ...(learnerInvite && under15 ? { under15: true } : {}),
         },
       }));
     } catch (requestError) {
@@ -174,6 +180,15 @@ export function InviteDialog({ profile, token, teacherLanguages, onClose, onDone
               onChange={setLanguageId} className="staff-invite-languages"
               description={admin ? 'L’élève commencera son parcours dans cette langue.' : 'Parmi les langues que vous enseignez. Les autres langues ouvriront bientôt.'} />
           </div>
+        )}
+        {learnerInvite && (
+          <label className="fl-under15 is-compact">
+            <span className="fl-under15-text">
+              <strong>Élève de moins de 15 ans</strong>
+              <small>Un parent ou un tuteur que vous inviterez ensuite le suivra sans attendre l’accord de l’élève.</small>
+            </span>
+            <input type="checkbox" role="switch" className="fl-switch" checked={under15} onChange={(event) => setUnder15(event.target.checked)} />
+          </label>
         )}
         <Callout tone="info" title="Valable sept jours">Inviter de nouveau la même adresse renvoie l’invitation existante.</Callout>
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
@@ -337,13 +352,14 @@ export function InvitationsPanel({ token, refresh, learnersOnly = false }: { tok
 
 const roleFilters: { value: AccountRole; label: string }[] = [
   { value: 'learner', label: 'Élèves' }, { value: 'teacher', label: 'Professeurs' },
-  { value: 'staff', label: 'Équipe' }, { value: 'admin', label: 'Administration' },
+  { value: 'staff', label: 'Équipe' }, { value: 'follower', label: 'Suiveurs' }, { value: 'admin', label: 'Administration' },
 ];
 
 function Attachment({ user, learners }: { user: AdminUser; learners: number }) {
   if (user.role !== 'learner') {
     const followed = user.role === 'teacher' ? <small>{learners ? `${learners} élève${learners > 1 ? 's' : ''} suivi${learners > 1 ? 's' : ''}` : 'Aucun élève suivi'}</small> : null;
     if (user.role === 'admin') return <span className="admin-muted">Accès complet</span>;
+    if (user.role === 'follower') return <span className="admin-muted">Suit des élèves : voir sa fiche</span>;
     return user.permissions.length || followed
       ? <span className="admin-permissions">{followed}{user.permissions.map((item) => <span key={item}>{permissionNames[item]}</span>)}</span>
       : <span className="admin-muted">Aucune permission</span>;
