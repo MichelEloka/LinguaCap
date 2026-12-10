@@ -16,7 +16,8 @@ jobs:
   pilote:
     name: Pilote avec Supabase local et navigateur
     if: github.ref == 'refs/heads/develop'
-    runs-on: ubuntu-latest
+    # Image figée : `playwright install --with-deps` échoue sur ubuntu-latest (26.04, paquets de polices absents).
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       LINGUACAP_SUPABASE_CLI: supabase

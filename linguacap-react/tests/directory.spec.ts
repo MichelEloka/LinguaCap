@@ -194,7 +194,9 @@ test('390 px : annuaire, fiche en feuille du bas, demandes du professeur, sans d
   const sections = page.getByRole('navigation', { name: 'Sections de l’application' });
   await expect(sections.getByRole('link')).toHaveText([/Aujourd’hui/, /Mon planning/, /Bibliothèque/, /Mes messages/, /Exercices/, /Mes cartes/,
     /Mon contrat/, /Professeurs/, /Mes résultats/, /Mon carnet de mots/]);
-  await page.getByRole('button', { name: 'Fermer le panneau de navigation' }).click();
+  // Bouton du panneau (le fond assombri peut être recouvert par le panneau selon la hauteur des polices).
+  await page.getByRole('button', { name: 'Fermer le menu' }).click();
+  await expect(learnerBar.getByRole('button', { name: 'Plus' })).toHaveAttribute('aria-expanded', 'false');
   await card(page, 'Marie Weber').getByRole('button', { name: 'Voir la fiche de Marie Weber' }).click();
   const sheet = page.getByRole('dialog', { name: 'Marie Weber' });
   await expect(sheet.getByRole('button', { name: 'Demander un suivi' })).toBeInViewport();
