@@ -42,12 +42,14 @@ import {
   voiceCreditOf, writeJson, writeLevel,
 } from './build-common.mjs';
 import {
-  BANKS, EXAM_SECTIONS, QUESTION_TYPES, allMedia, availableLevels, bankOf, examensDir, exercicesDir, isLibre, loadLevel, loadRegistry, root,
-  variantKey, variantLabel,
+  BANKS, EXAM_SECTIONS, QUESTION_TYPES, allMedia, availableLevels, bankOf, blancsDir, examensDir, exercicesDir, isLibre, loadLevel,
+  loadRegistry, mockKey, mockLabel, root, variantKey, variantLabel,
 } from './content-lib.mjs';
-import { isLevelId, profileOf } from './level-profiles.mjs';
+import { MOCK, MOCK_FORMATS, isLevelId, profileOf } from './level-profiles.mjs';
 import { GRILLES, LAUTE, SECTIONS, SECTION_ORDER, TYPES, consigne } from '../../content/exercices/lib.mjs';
 import { FORMATS, MENTION_EXAMEN } from '../../content/examens/lib.mjs';
+import { FORMATS_BLANC, LISTE } from '../../content/blancs/lib.mjs';
+import { COMPETENCES_NOTEES, RETIRES, SEUIL_LINGUACAP, descripteur, formatOf, mentionBlanc } from '../../content/blancs/formats.mjs';
 
 export const FORMAT = 6;
 export const SOURCE_DIR = join(exercicesDir, 'source');
@@ -597,6 +599,9 @@ export function examFormatOf(question) {
 /** Format attendu de la question de rang index (formats appliqués dans l'ordre et répétés) ; « c3|c4 » admet les deux. */
 export const examFormatAt = (formats, index) => formats[index % formats.length];
 export const formatAccepts = (expected, found) => String(expected).split('|').includes(found);
+/** Choix d'une question identiques à la liste partagée de sa partie (mêmes identifiants, mêmes libellés, même ordre). */
+export const sameOptions = (options, shared) => (options ?? []).length === shared.length
+  && shared.every((option, index) => options[index]?.id === option.id && text(options[index]?.label) === text(option.label));
 
 /**
  * Grille de 20 points ramenée aux points de la partie : critères entiers d'au moins 1 point, répartis au plus fort reste
@@ -891,16 +896,23 @@ function buildVariant(item, structure, context) {
   return { variant, media: kept };
 }
 
-/** Partie d'une variante : forme des évaluations (id, section, teil, maxPoints, competence, mode, title, instructions…). */
-function buildExamPart(part, shape, { levelId, profile, report, registry, partial, number, partAt, mediaByKey }) {
-  for (const key of unknownKeys(part, VARIANT_PART_KEYS)) report.fail(partAt, `clé « ${key} » inconnue (${[...VARIANT_PART_KEYS].join(', ')})`);
+/**
+ * Partie d'une variante : forme des évaluations (id, section, teil, maxPoints, competence, mode, title, instructions…).
+ * mock (examens blancs, --kind blanc) : { id, prefix, keys, instructionsChars } ; la partie porte alors sa compétence notée
+ * (skill), son titre est préfixé par la compétence quand l'épreuve en regroupe plusieurs (« Sprachbausteine, Teil 1 · … ») et une
+ * partie de format « liste » porte sa liste partagée (sharedOptions), reprise par chacune de ses questions.
+ */
+function buildExamPart(part, shape, { levelId, profile, report, registry, partial, number, partAt, mediaByKey, mock = null }) {
+  const partKeys = mock?.keys ?? VARIANT_PART_KEYS;
+  for (const key of unknownKeys(part, partKeys)) report.fail(partAt, `clé « ${key} » inconnue (${[...partKeys].join(', ')})`);
   for (const key of unknownKeys(part.lesson, LESSON_KEYS)) report.fail(partAt, `lesson : clé « ${key} » inconnue`);
   for (const key of ['kind', 'estimatedMinutes', 'maxPoints']) {
     if (part[key] !== undefined && part[key] !== shape[key]) report.fail(partAt, `${key} : imposé par _level.mjs (${shape[key]})`);
   }
   const closed = shape.mode === 'closed';
   const ownTitle = text(part.title) || shape.title;
-  const title = /^Teil\s/.test(ownTitle) ? ownTitle : `Teil ${shape.teil} · ${ownTitle}`;
+  const teilLabel = mock?.prefix ? `${mock.prefix}, Teil ${shape.teil}` : `Teil ${shape.teil}`;
+  const title = /^Teil\s/.test(ownTitle) || (mock?.prefix && ownTitle.startsWith(mock.prefix)) ? ownTitle : `${teilLabel} · ${ownTitle}`;
   if (title.length > EXAM_LIMITS.title) report.fail(partAt, `title : ${EXAM_LIMITS.title} caractères au plus, « Teil n · » compris`);
   const document = text(part.lesson?.description);
   if (!document) report.fail(partAt, 'lesson.description : document de la partie attendu (texte, situation, cartes…)');
@@ -911,6 +923,17 @@ function buildExamPart(part, shape, { levelId, profile, report, registry, partia
   const questions = [];
   let criteria = [];
   let prompt = '';
+  // Liste partagée (examens blancs, format « liste ») : { id, label } de 4 à 15 choix, reprise par chaque question de ce format.
+  const listed = closed && (shape.formats ?? []).some((format) => String(format).split('|').includes('liste'));
+  let sharedOptions = null;
+  if (listed) {
+    const list = Array.isArray(part.sharedOptions) ? part.sharedOptions : [];
+    const labels = list.map((option) => text(option?.label).toLowerCase());
+    if (list.length !== shape.liste || list.some((option, index) => option?.id !== 'abcdefghijklmno'[index] || !labels[index])
+      || new Set(labels).size !== labels.length) {
+      report.fail(partAt, `sharedOptions : liste partagée de ${shape.liste} choix attendue (partagee() de content/blancs/lib.mjs)`);
+    } else sharedOptions = list.map(({ id, label }) => ({ id, label: text(label) }));
+  } else if (part.sharedOptions !== undefined) report.fail(partAt, 'sharedOptions : réservée aux parties de format « liste »');
   if (closed) {
     if (part.mission !== undefined) report.fail(partAt, 'mission : réservée aux productions');
     const list = Array.isArray(part.questions) ? part.questions.filter(isObject) : [];
@@ -931,7 +954,7 @@ function buildExamPart(part, shape, { levelId, profile, report, registry, partia
       if (options.filter((option) => option.correct === true).length !== 1) report.fail(questionAt, 'une seule bonne réponse attendue');
       if (options.some((option) => !text(option.label))) report.fail(questionAt, 'choix sans libellé');
       const expected = examFormatAt(shape.formats, index);
-      const found = examFormatOf(question);
+      const found = sharedOptions && sameOptions(options, sharedOptions) ? 'liste' : examFormatOf(question);
       if (!formatAccepts(expected, found)) report.fail(questionAt, `format ${found} : ${expected} imposé à la question ${index + 1} (formats ${shape.formats.join(', ')})`);
       if (!text(question.explanation)) report.warn(questionAt, 'explanation : justification attendue pour la relecture et la correction (jamais servie à l’élève)');
       questions.push({ id: question.id, type: 'choice', prompt: question.prompt, explanation: text(question.explanation) || null,
@@ -988,13 +1011,14 @@ function buildExamPart(part, shape, { levelId, profile, report, registry, partia
   }
   const bounds = shape.production ? productionBounds(levelId, shape.production) : '';
   const instructions = [shape.consigne, document, prompt, bounds, ...credits].filter(Boolean).join('\n\n');
-  const [advised] = profile.bank.exam.instructionsChars;
+  const [advised] = mock?.instructionsChars ?? profile.bank.exam.instructionsChars;
   if (instructions.length > EXAM_LIMITS.instructions) report.fail(partAt, `consigne servie de ${instructions.length} caractères (${EXAM_LIMITS.instructions} au plus)`);
   else if (instructions.length > advised) report.warn(partAt, `consigne servie de ${instructions.length} caractères (${advised} conseillés au plus)`);
   return {
-    id: `${levelId}-e${number}-${shape.section}-${shape.teil}`, section: shape.section, teil: shape.teil, maxPoints: shape.maxPoints,
+    id: mock?.id ?? `${levelId}-e${number}-${shape.section}-${shape.teil}`, section: shape.section, ...(mock ? { skill: shape.skill } : {}),
+    teil: shape.teil, maxPoints: shape.maxPoints,
     competence: shape.competence, mode: shape.mode, title, estimatedMinutes: shape.estimatedMinutes, instructions, questions, criteria,
-    placements, ...(shape.production ? { production: shape.production } : {}),
+    placements, ...(sharedOptions ? { sharedOptions } : {}), ...(shape.production ? { production: shape.production } : {}),
     ...(Array.isArray(part.credits) && part.credits.length ? { credits: part.credits } : {}),
   };
 }
@@ -1054,6 +1078,445 @@ export function writeExamLevel(rootDir, { level, variants }) {
   return files;
 }
 
+// --- Examens blancs (EVO-018, EVO-020, plan vague 4 §2.2 et §5.4, genre de version mock) ------------------------------------
+// Sources content/blancs/source/<niveau> : _level.mjs (sujets prévus et leur format, structure imposée de chaque format,
+// thèmes réservés, sujets déjà pris) et <famille>-<n>.mjs (un sujet, numéro n unique dans le niveau). Sortie
+// content/de-blancs/<niveau> : level.json (genre mock, structures des formats, médias de tous les sujets) et subject-<n>.json
+// (épreuves dans l'ordre du format, parties avec leur compétence notée, descripteur de format, corrigé compris).
+
+export const MOCK_SOURCE_DIR = join(blancsDir, 'source');
+export const MOCK_ESSAI_SOURCE = join(MOCK_SOURCE_DIR, '_essai');
+export const MOCK_ESSAI_OUT = join(blancsDir, 'essai');
+const SUBJECT_FILE = /^(goethe|telc|osd)-([1-9]\d?)$/;
+const MOCK_LEVEL_KEYS = new Set(['levelId', 'banque', 'sujets', 'structures', 'dejaPris']);
+const BANQUE_KEYS = new Set(['title', 'description', 'settings']);
+const SUJET_KEYS = new Set(['numero', 'format', 'title', 'themes']);
+const STRUCTURE_KEYS = new Set(['description', 'epreuves']);
+const MOCK_EPREUVE_KEYS = new Set(['strategies', 'parts']);
+const MOCK_IMPOSED_KEYS = new Set([...IMPOSED_KEYS, 'skill', 'liste']);
+const SUBJECT_KEYS = new Set(['sujet', 'format', 'title', 'description', 'sources', 'audioProfile', 'sections', 'media']);
+const MOCK_PART_KEYS = new Set([...VARIANT_PART_KEYS, 'skill', 'sharedOptions']);
+/** Mention de non-affiliation exigée dans chaque présentation (décision Q6). */
+const NON_AFFILIATION = 'n’est affilié à aucun organisme certificateur';
+const ORAL_MODE = { group: 'en groupe simulé (partenaires enregistrés)', pair: 'en binôme simulé (partenaire enregistré)',
+  solo: 'avec un examinateur simulé (questions enregistrées)' };
+
+/** Présentation factuelle d'un format : épreuves et durées, oral, seuil retenu par LinguaCap. */
+function formatDescription(format, sections, own) {
+  const epreuves = sections.map((section) => `${section.label} ${section.minutes} min`).join(' · ');
+  const preparation = format.oral.preparationMinutes
+    ? `, après ${format.oral.preparationMinutes} minutes de préparation (comprises dans la durée de Sprechen)` : ', sans préparation';
+  const seuil = format.scoring.rule === 'sections'
+    ? `${format.scoring.passPercent} % dans chaque épreuve`
+    : format.scoring.blocks.map((block) => `${block.passPercent} % ${block.id === 'oral' ? 'à l’oral' : 'à l’écrit'}`).join(' et ');
+  return [own, `Examen blanc complet, chronométré : ${epreuves}. Oral ${ORAL_MODE[format.oral.mode]}${preparation}. `
+    + `Seuil retenu par LinguaCap : ${seuil}. Corrigé détaillé après la remise.`].filter(Boolean).join('\n\n');
+}
+
+/**
+ * Structure imposée d'un format dans un niveau (_level.mjs, structures.<format>) contrôlée contre son profil
+ * (level-profiles.mjs, MOCK_FORMATS) : épreuves de l'ordre du format, compétences notées et leurs parties numérotées,
+ * items, formats des questions, liste partagée, points, minutes (préparation de l'oral déduite), consignes, grilles, bornes.
+ */
+function formatStructure(source, formatId, levelId, { report, profileReport, at }) {
+  const format = formatOf(formatId);
+  const profile = MOCK_FORMATS[formatId];
+  if (!isObject(source)) {
+    report.fail(at, 'structure imposée du format manquante ({ description?, epreuves })');
+    return null;
+  }
+  for (const key of unknownKeys(source, STRUCTURE_KEYS)) report.fail(at, `clé « ${key} » inconnue (${[...STRUCTURE_KEYS].join(', ')})`);
+  const epreuves = isObject(source.epreuves) ? source.epreuves : {};
+  for (const name of Object.keys(epreuves)) if (!format.order.includes(name)) report.fail(at, `épreuve « ${name} » absente du format (${format.order.join(', ')})`);
+  const sections = [];
+  const parts = [];
+  for (const name of format.order) {
+    const sectionAt = `${at} › epreuves.${name}`;
+    const epreuve = epreuves[name];
+    if (!isObject(epreuve)) {
+      report.fail(sectionAt, `épreuve manquante (le format ${formatId} impose ${format.order.join(', ')})`);
+      continue;
+    }
+    for (const key of unknownKeys(epreuve, MOCK_EPREUVE_KEYS)) report.fail(sectionAt, `clé « ${key} » inconnue (strategies, parts)`);
+    const strategies = text(epreuve.strategies);
+    if (!strategies || strategies.length > EXAM_LIMITS.strategies) report.fail(sectionAt, `strategies : conseils de ${EXAM_LIMITS.strategies} caractères au plus`);
+    const sectionProfile = profile.sections[name];
+    const list = (Array.isArray(epreuve.parts) ? epreuve.parts : []).filter(isObject);
+    for (const part of list) {
+      if (!sectionProfile.skills.includes(part.skill ?? name)) {
+        report.fail(`${sectionAt} › ${part.skill ?? name} Teil ${part.teil}`, `compétence hors de l’épreuve (${sectionProfile.skills.join(', ')})`);
+      }
+    }
+    let minutes = 0;
+    let points = 0;
+    for (const skill of sectionProfile.skills) {
+      const skillProfile = profile.skills[skill];
+      const closed = skillProfile.mode === 'closed';
+      const own = list.filter((part) => (part.skill ?? name) === skill).sort((left, right) => (left.teil ?? 0) - (right.teil ?? 0));
+      let items = 0;
+      let skillPoints = 0;
+      own.forEach((part, index) => {
+        const partAt = `${sectionAt} › ${skill} Teil ${part.teil}`;
+        if (part.teil !== index + 1) report.fail(partAt, `parties numérotées 1, 2, 3… sans trou dans la compétence (Teil ${index + 1} attendu)`);
+        for (const key of unknownKeys(part, MOCK_IMPOSED_KEYS)) report.fail(partAt, `clé « ${key} » inconnue (fermee() ou production() de content/blancs/lib.mjs)`);
+        if (part.kind !== (closed ? 'exercise' : 'mission')) report.fail(partAt, closed ? `${skill} : parties fermées (fermee())` : `${skill} : productions (production())`);
+        if (!text(part.title) || text(part.title).length > 100) report.fail(partAt, 'title : titre de 100 caractères au plus');
+        if (!text(part.task)) report.fail(partAt, 'task : description de la tâche pour le rédacteur attendue');
+        if (!text(part.consigne)) report.fail(partAt, 'consigne : consigne servie en tête de la partie attendue');
+        if (!isInteger(part.estimatedMinutes, ...MOCK.partMinutes)) report.fail(partAt, `estimatedMinutes : ${MOCK.partMinutes.join(' à ')} minutes`);
+        const supports = { audio: part.supports?.audio ?? 0, images: part.supports?.images ?? 0 };
+        if (!isInteger(supports.audio, 0, 20) || !isInteger(supports.images, 0, 20)) report.fail(partAt, 'supports : { audio, images } entiers de 0 à 20');
+        if (skill === 'hoeren' && !(supports.audio >= 1)) report.fail(partAt, 'supports.audio : une partie d’écoute a au moins un son');
+        if (part.words !== undefined && !isRange(part.words, 10, 2000)) report.fail(partAt, 'words : [minimum, maximum] de mots');
+        if (part.seconds !== undefined && !isRange(part.seconds, 5, 600)) report.fail(partAt, 'seconds : [minimum, maximum] de secondes');
+        const shaped = {
+          section: name, skill, teil: part.teil, kind: part.kind, mode: skillProfile.mode, competence: skillProfile.competence,
+          title: text(part.title), task: text(part.task), consigne: text(part.consigne), estimatedMinutes: part.estimatedMinutes,
+          maxPoints: part.maxPoints, supports, ...(part.words ? { words: part.words } : {}), ...(part.seconds ? { seconds: part.seconds } : {}),
+        };
+        if (closed) {
+          if (!isInteger(part.items, ...MOCK.partQuestions)) report.fail(partAt, `items : ${MOCK.partQuestions.join(' à ')} questions`);
+          if (part.maxPoints !== part.items) report.fail(partAt, 'maxPoints : un point par question');
+          const formats = Array.isArray(part.formats) ? part.formats : [];
+          if (!formats.length || formats.some((entry) => !String(entry).split('|').every((value) => FORMATS_BLANC.includes(value)))) {
+            report.fail(partAt, `formats : liste de ${FORMATS_BLANC.join(', ')} (ou « c3|c4 »)`);
+          }
+          const listed = formats.some((entry) => String(entry).split('|').includes('liste'));
+          if (listed && !isInteger(part.liste, LISTE.min, LISTE.max)) report.fail(partAt, `liste : ${LISTE.min} à ${LISTE.max} choix partagés (format « liste »)`);
+          if (!listed && part.liste !== undefined) report.fail(partAt, 'liste : réservée au format « liste »');
+          if (part.grille !== undefined || part.mission !== undefined) report.fail(partAt, 'grille et mission concernent les productions');
+          Object.assign(shaped, { items: part.items, formats, ...(listed ? { liste: part.liste } : {}) });
+          items += Number.isInteger(part.items) ? part.items : 0;
+        } else {
+          if (!isInteger(part.maxPoints, 1, 200)) report.fail(partAt, 'maxPoints : points de la production (1 à 200)');
+          if (part.items !== undefined || part.formats !== undefined || part.liste !== undefined) report.fail(partAt, 'items, formats et liste concernent les parties fermées');
+          const criteria = imposedGrid(part.grille, levelId, skill, partAt, MOCK, report);
+          if (Number.isInteger(part.maxPoints) && part.maxPoints < criteria.length) {
+            report.fail(partAt, `maxPoints ${part.maxPoints} : au moins un point par critère (${criteria.length} critères) ; donnez une grille propre plus courte`);
+          }
+          const written = part.mission?.written;
+          const oral = part.mission?.oral;
+          let production = null;
+          if (skillProfile.mode === 'written') {
+            if (oral || !isInteger(written?.minWords, 1, 400) || !isInteger(written?.maxChars, 100, 8000) || written.minWords * 5 > written.maxChars) {
+              report.fail(partAt, 'written : { minWords (1 à 400), maxChars (100 à 8 000, au moins 5 caractères par mot) } attendu, sans oral');
+            } else production = { minWords: written.minWords, maxChars: written.maxChars };
+          } else if (written || !isInteger(oral?.maxSeconds, 30, 600)) {
+            report.fail(partAt, 'oral : { maxSeconds (30 à 600) } attendu, sans written');
+          } else production = { maxSeconds: oral.maxSeconds };
+          Object.assign(shaped, { grille: typeof part.grille === 'string' ? part.grille : 'propre', criteria, production });
+        }
+        minutes += Number.isInteger(part.estimatedMinutes) ? part.estimatedMinutes : 0;
+        points += Number.isInteger(part.maxPoints) ? part.maxPoints : 0;
+        skillPoints += Number.isInteger(part.maxPoints) ? part.maxPoints : 0;
+        parts.push(shaped);
+      });
+      const skillAt = `${sectionAt} › ${skill}`;
+      if (own.length !== skillProfile.parts) profileReport.fail(skillAt, `${skillProfile.parts} partie(s) imposée(s) par le format (${own.length})`);
+      if (closed && items !== skillProfile.items) profileReport.fail(skillAt, `${skillProfile.items} questions attendues par le profil du format (${items})`);
+      if (!closed && skillPoints !== skillProfile.points) profileReport.fail(skillAt, `${skillProfile.points} points attendus par le profil du format (${skillPoints})`);
+    }
+    const preparation = name === 'sprechen' ? profile.preparationMinutes : 0;
+    if (minutes !== sectionProfile.minutes - preparation) {
+      report.fail(sectionAt, `durées des parties (${minutes} min) : ${sectionProfile.minutes - preparation} min attendues (épreuve de ${sectionProfile.minutes} min`
+        + `${preparation ? `, dont ${preparation} de préparation` : ''})`);
+    }
+    sections.push({ section: name, label: sectionProfile.label, minutes: sectionProfile.minutes, maxPoints: points,
+      passPercent: SEUIL_LINGUACAP, strategies });
+  }
+  if (parts.length > MOCK.maxParts) report.fail(at, `${MOCK.maxParts} parties au plus par sujet (${parts.length})`);
+  const descriptor = descripteur(format);
+  if (Buffer.byteLength(JSON.stringify(descriptor)) > MOCK.descriptorBytes) report.fail(at, `descripteur de format de plus de ${MOCK.descriptorBytes} octets`);
+  return { format: formatId, descriptor, description: formatDescription(format, sections, text(source.description)),
+    minutes: profile.minutes, writtenMinutes: profile.writtenMinutes, preparationMinutes: profile.preparationMinutes, sections, parts };
+}
+
+/** Réglages d'un niveau d'examens blancs (_level.mjs) : banque, sujets prévus et leur format, structures des formats. */
+function mockStructure(levelSource, levelId, { report, essai, at }) {
+  const deviations = [];
+  const profileReport = essai ? { fail: (place, message) => deviations.push(`${place.split(' › ').slice(-2).join(' › ')} : ${message}`) } : report;
+  for (const key of unknownKeys(levelSource, MOCK_LEVEL_KEYS)) report.fail(at, `clé « ${key} » inconnue (${[...MOCK_LEVEL_KEYS].join(', ')})`);
+  if (levelSource.levelId !== levelId) report.fail(at, `levelId : « ${levelId} » attendu`);
+  const banque = isObject(levelSource.banque) ? levelSource.banque : {};
+  const banqueAt = `${at} › banque`;
+  for (const key of unknownKeys(banque, BANQUE_KEYS)) report.fail(banqueAt, `clé « ${key} » inconnue (${[...BANQUE_KEYS].join(', ')})`);
+  for (const key of unknownKeys(banque.settings, SETTINGS_KEYS)) report.fail(`${banqueAt}.settings`, `clé « ${key} » inconnue`);
+  if (!text(banque.title) || text(banque.title).length > EXAM_LIMITS.title) report.fail(banqueAt, `title : titre de ${EXAM_LIMITS.title} caractères au plus`);
+  const description = text(banque.description);
+  if (!description.includes(NON_AFFILIATION)) report.fail(banqueAt, 'description : « LinguaCap n’est affilié à aucun organisme certificateur. » exigée');
+  if (description.length > EXAM_LIMITS.description) report.fail(banqueAt, `description de ${EXAM_LIMITS.description} caractères au plus`);
+  const planned = [];
+  for (const sujet of (Array.isArray(levelSource.sujets) ? levelSource.sujets : []).filter(isObject)) {
+    const sujetAt = `${at} › sujets[${sujet.numero}]`;
+    for (const key of unknownKeys(sujet, SUJET_KEYS)) report.fail(sujetAt, `clé « ${key} » inconnue (${[...SUJET_KEYS].join(', ')})`);
+    const format = formatOf(sujet.format);
+    if (!isInteger(sujet.numero, 1, 99) || planned.some((entry) => entry.numero === sujet.numero)) report.fail(sujetAt, 'numero : 1 à 99, distinct dans le niveau');
+    if (!format) {
+      report.fail(sujetAt, `format « ${sujet.format} » inconnu (content/blancs/formats.mjs ; retirés faute de confirmation : ${Object.keys(RETIRES).join(', ')})`);
+    } else if (format.levelId !== levelId) report.fail(sujetAt, `format ${format.id} : niveau ${format.levelId}, pas ${levelId}`);
+    if (!text(sujet.title) || text(sujet.title).length > EXAM_LIMITS.title) report.fail(sujetAt, `title : titre de ${EXAM_LIMITS.title} caractères au plus`);
+    if (!Array.isArray(sujet.themes) || !sujet.themes.length) report.fail(sujetAt, 'themes : situations réservées au sujet attendues');
+    if (format && format.levelId === levelId) {
+      planned.push({ numero: sujet.numero, format: format.id, fichier: `${format.family}-${sujet.numero}`, title: text(sujet.title) });
+    }
+  }
+  if (!planned.length) report.fail(at, 'sujets : au moins un sujet prévu ({ numero, format, title, themes })');
+  const formats = new Map();
+  for (const formatId of new Set(planned.map((entry) => entry.format))) {
+    const built = formatStructure(levelSource.structures?.[formatId], formatId, levelId, { report, profileReport, at: `${at} › structures.${formatId}` });
+    if (built) formats.set(formatId, built);
+  }
+  for (const key of Object.keys(levelSource.structures ?? {})) {
+    if (!planned.some((entry) => entry.format === key)) report.warn(`${at} › structures.${key}`, 'structure sans sujet prévu (ignorée)');
+  }
+  if (deviations.length) report.warn(at, `essai : structure réduite, ${deviations.length} écart(s) au profil des formats (${deviations[0]}…)`);
+  return { title: text(banque.title), description, settings: banque.settings ?? {}, planned, formats };
+}
+
+/** Sources d'un niveau d'examens blancs : _level.mjs et <famille>-<n>.mjs (seulement ceux de --only pour un aperçu). */
+async function loadMockSources(directory, only, report) {
+  const subjects = new Map();
+  let levelSource = null;
+  for (const name of readdirSync(directory).filter((entry) => entry.endsWith('.mjs')).sort()) {
+    const stem = basename(name, '.mjs');
+    const file = join(directory, name);
+    const at = where(file);
+    const match = SUBJECT_FILE.exec(stem);
+    if (stem !== '_level' && !match) {
+      report.fail(at, 'fichier inattendu : _level.mjs ou <famille>-<n>.mjs (goethe, telc, osd ; n = numéro du sujet dans le niveau)');
+      continue;
+    }
+    if (match && only && !only.has(stem)) continue;
+    let loaded;
+    try {
+      loaded = (await importFile(file)).default;
+    } catch (error) {
+      report.fail(at, `lecture impossible : ${error.message}`);
+      continue;
+    }
+    if (!isObject(loaded)) {
+      report.fail(at, 'export par défaut attendu (objet)');
+      continue;
+    }
+    if (stem === '_level') {
+      levelSource = loaded;
+      continue;
+    }
+    const number = Number(match[2]);
+    if (loaded.sujet !== number) report.fail(at, `sujet : ${number} attendu (numéro du nom de fichier)`);
+    for (const key of unknownKeys(loaded, SUBJECT_KEYS)) report.fail(at, `clé « ${key} » inconnue (${[...SUBJECT_KEYS].join(', ')})`);
+    if (subjects.has(number)) report.fail(at, `numéro ${number} déjà pris par ${subjects.get(number).stem}.mjs`);
+    subjects.set(number, { number, stem, where: at, source: loaded });
+  }
+  for (const stem of only ?? []) {
+    if (![...subjects.values()].some((item) => item.stem === stem)) report.fail(where(directory), `--only : ${stem}.mjs introuvable (<famille>-<n>)`);
+  }
+  return { levelSource, subjects };
+}
+
+/**
+ * Sujet d'un niveau : épreuves dans l'ordre du format, parties (forme des évaluations, plus skill et sharedOptions) dans
+ * l'ordre de la structure imposée, médias préfixés <niveau>-m<numéro>-, descripteur du format, présentation avec mention.
+ */
+function buildMockSubject(item, plan, built, context) {
+  const { levelId, profile, report, partial } = context;
+  const { number, source } = item;
+  const format = formatOf(built.format);
+  const prefix = `${levelId}-m${number}-`;
+  if (source.format !== built.format) report.fail(item.where, `format : « ${built.format} » attendu (_level.mjs, sujets)`);
+  const media = withCredits((Array.isArray(source.media) ? source.media : []).filter(isObject)).map((entry) => (entry.kind === 'audio'
+    && source.audioProfile && !entry.audioProfile ? { ...entry, audioProfile: source.audioProfile } : entry));
+  checkMediaShape(media, item.where, report);
+  const mediaByKey = new Map();
+  for (const entry of media) {
+    if (!String(entry.key ?? '').startsWith(prefix)) report.fail(`${item.where} › média ${entry.key}`, `clé préfixée ${prefix} attendue (cles('${levelId}', ${number}))`);
+    if (mediaByKey.has(entry.key)) report.fail(`${item.where} › média ${entry.key}`, 'média en double');
+    mediaByKey.set(entry.key, entry);
+  }
+  const sectionSources = Array.isArray(source.sections) ? source.sections.filter(isObject) : [];
+  const names = sectionSources.map((section) => section.section);
+  for (const name of names) if (!format.order.includes(name)) report.fail(item.where, `épreuve « ${name} » absente du format (${format.order.join(', ')})`);
+  if (new Set(names).size !== names.length) report.fail(item.where, 'épreuve en double');
+  const missing = format.order.filter((name) => !names.includes(name));
+  if (missing.length) (partial ? report.warn : report.fail)(item.where, `épreuve(s) manquante(s) : ${missing.join(', ')}`);
+  const parts = [];
+  const sections = [];
+  for (const imposed of built.sections) {
+    const name = imposed.section;
+    const sectionSource = sectionSources.find((section) => section.section === name);
+    if (!sectionSource) continue;
+    const sectionAt = `${item.where} › ${name}`;
+    for (const key of unknownKeys(sectionSource, VARIANT_SECTION_KEYS)) report.fail(sectionAt, `clé « ${key} » inconnue (epreuve('${name}', { parts }))`);
+    for (const key of ['label', 'minutes', 'strategies', 'passPercent']) {
+      const value = typeof sectionSource[key] === 'string' ? text(sectionSource[key]) : sectionSource[key];
+      if (value !== undefined && value !== imposed[key]) report.fail(sectionAt, `${key} : imposé par _level.mjs et le format (ne l’écrivez pas dans le sujet)`);
+    }
+    const byPlace = new Map();
+    for (const part of (Array.isArray(sectionSource.parts) ? sectionSource.parts : []).filter(isObject)) {
+      const place = `${part.skill ?? name} Teil ${part.teil}`;
+      if (byPlace.has(place)) report.fail(`${sectionAt} › ${place}`, 'partie en double');
+      byPlace.set(place, part);
+    }
+    const expected = built.parts.filter((part) => part.section === name);
+    // Épreuve qui regroupe plusieurs compétences notées (Lesen und Schreiben, Lesen und Sprachbausteine) : titres préfixés.
+    const grouped = new Set(expected.map((part) => part.skill)).size > 1;
+    for (const place of byPlace.keys()) {
+      if (!expected.some((part) => `${part.skill} Teil ${part.teil}` === place)) {
+        report.fail(`${sectionAt} › ${place}`, `partie hors de la structure imposée (${expected.map((part) => `${part.skill} Teil ${part.teil}`).join(', ')})`);
+      }
+    }
+    for (const shape of expected) {
+      const partAt = `${sectionAt} › ${shape.skill} Teil ${shape.teil}`;
+      const part = byPlace.get(`${shape.skill} Teil ${shape.teil}`);
+      if (!part) {
+        report.fail(partAt, 'partie manquante');
+        continue;
+      }
+      parts.push(buildExamPart(part, shape, { ...context, number, partAt, mediaByKey, mock: {
+        id: `${prefix}${shape.skill}-${shape.teil}`, keys: MOCK_PART_KEYS, instructionsChars: MOCK.instructionsChars,
+        prefix: grouped ? COMPETENCES_NOTEES[shape.skill].label : null } }));
+    }
+    sections.push({ ...imposed });
+  }
+  const used = new Set(parts.flatMap((part) => part.placements.map((placement) => placement.media)));
+  const kept = media.filter((entry) => {
+    if (used.has(entry.key)) return true;
+    report.warn(`${item.where} › média ${entry.key}`, 'déclaré mais jamais placé : retiré');
+    return false;
+  });
+  const title = text(source.title) || plan.title || mockLabel(number);
+  if (title.length > EXAM_LIMITS.title) report.fail(item.where, `title : ${EXAM_LIMITS.title} caractères au plus`);
+  if (text(source.description).includes(NON_AFFILIATION)) report.warn(item.where, 'description : la mention est ajoutée par la construction (ne l’écrivez pas)');
+  const description = [text(source.description), built.description, mentionBlanc(format)].filter(Boolean).join('\n\n');
+  if (description.length > EXAM_LIMITS.description) {
+    report.fail(item.where, `présentation de ${description.length} caractères (${EXAM_LIMITS.description} au plus, mention comprise)`);
+  }
+  const subject = {
+    number, key: mockKey(levelId, number), label: mockLabel(number), title, description, format: built.descriptor,
+    totalMinutes: built.minutes, writtenMinutes: built.writtenMinutes,
+    sources: source.sources ?? ['Sujet original LinguaCap, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris).'],
+    audioProfile: source.audioProfile ?? profile.bank.audioProfile, layer: item.where, sections, parts,
+  };
+  return { subject, media: kept };
+}
+
+/**
+ * Construit les examens blancs d'un niveau : _level.mjs (sujets prévus, structures des formats) et <famille>-<n>.mjs.
+ * Renvoie { level, subjects } (level.json au format 6, genre mock ; un document par sujet) ou null.
+ */
+export async function buildMockLevel(levelId, { sourceDir = MOCK_SOURCE_DIR, only = null, essai = false, report }) {
+  const profile = profileOf(levelId, { warn: (message) => report.warn(levelId, message) });
+  const directory = join(sourceDir, levelId);
+  const partial = Boolean(only);
+  if (!existsSync(directory)) {
+    report.fail(where(directory), 'dossier de sources introuvable');
+    return null;
+  }
+  const { levelSource, subjects } = await loadMockSources(directory, only, report);
+  const levelWhere = `${where(directory)}/_level.mjs`;
+  if (!levelSource) {
+    report.fail(levelWhere, 'fichier de niveau manquant (sujets et structures imposées, lot C2)');
+    return null;
+  }
+  const structure = mockStructure(levelSource, levelId, { report, essai, at: levelWhere });
+  if (!partial) {
+    for (const plan of structure.planned) {
+      if (![...subjects.values()].some((item) => item.number === plan.numero)) report.fail(`${levelWhere} › sujets`, `fichier absent : ${plan.fichier}.mjs`);
+    }
+  }
+  const context = { levelId, profile, report, registry: loadRegistry(), partial };
+  const built = [];
+  for (const item of [...subjects.values()].sort((left, right) => left.number - right.number)) {
+    const plan = structure.planned.find((entry) => entry.numero === item.number);
+    if (!plan) {
+      report.fail(item.where, `sujet ${item.number} absent de _level.mjs (sujets)`);
+      continue;
+    }
+    if (item.stem !== plan.fichier) report.fail(item.where, `nom de fichier ${plan.fichier}.mjs attendu (famille du format ${plan.format})`);
+    const formatBuilt = structure.formats.get(plan.format);
+    if (formatBuilt) built.push(buildMockSubject(item, plan, formatBuilt, context));
+  }
+  const { title, description, settings, planned, formats } = structure;
+  const level = {
+    levelId, format: FORMAT, kind: 'mock', layer: null, source: where(directory),
+    ...(essai ? { essai: true } : {}), ...(partial ? { partial: true } : {}),
+    bank: { title, description },
+    settings: { expectedCompetences: COMPETENCES,
+      successCriteria: 'Examen blanc d’entraînement : résultat calculé selon la règle du format de chaque sujet (seuils retenus '
+        + 'par LinguaCap), corrigé détaillé servi après la remise.', passPercent: SEUIL_LINGUACAP, ...clone(settings),
+      reviewMinutes: 0, midtermMinutes: 0, finalMinutes: 0 },
+    mock: {
+      plannedSubjects: planned.map(({ numero, format }) => ({ number: numero, format })),
+      formats: Object.fromEntries([...formats].map(([id, entry]) => [id, { format: entry.descriptor, minutes: entry.minutes,
+        writtenMinutes: entry.writtenMinutes, preparationMinutes: entry.preparationMinutes, sections: entry.sections,
+        parts: entry.parts.map(({ task: _task, ...part }) => part) }])),
+    },
+    assessments: [], media: built.flatMap((entry) => entry.media),
+  };
+  return { level, subjects: built.map((entry) => entry.subject) };
+}
+
+/** Écrit un niveau d'examens blancs dans <racine>/<niveau> : level.json et subject-<n>.json (anciens fichiers JSON retirés). */
+export function writeMockLevel(rootDir, { level, subjects }) {
+  const directory = join(rootDir, level.levelId);
+  const files = subjects.map((subject) => ({ number: subject.number, key: subject.key, label: subject.label, title: subject.title,
+    format: subject.format.id, file: `subject-${subject.number}.json` }));
+  mkdirSync(directory, { recursive: true });
+  const keep = new Set(['level.json', ...files.map(({ file }) => file)]);
+  for (const name of readdirSync(directory)) if (name.endsWith('.json') && !keep.has(name)) rmSync(join(directory, name));
+  writeJson(join(directory, 'level.json'), { ...level, modules: [], variants: files });
+  subjects.forEach((subject, index) => writeJson(join(directory, files[index].file), subject));
+  return files;
+}
+
+function mockStats({ level, subjects }) {
+  const parts = subjects.flatMap((subject) => subject.parts);
+  return `${level.levelId.toUpperCase()} · examens blancs${level.partial ? ' (aperçu partiel)' : ''}${level.essai ? ' (essai)' : ''} · `
+    + `${subjects.length} sujet(s) (${subjects.map((subject) => `${subject.key} ${subject.format.id} ${subject.totalMinutes} min`).join(', ')}) · `
+    + `${parts.length} partie(s) · ${parts.reduce((sum, part) => sum + part.questions.length, 0)} questions · `
+    + `${parts.filter((part) => part.mode !== 'closed').length} production(s) · `
+    + `${level.media.filter((item) => item.kind === 'audio').length} sons · ${level.media.filter((item) => item.kind === 'image').length} images`;
+}
+
+/** Ligne de commande des examens blancs (--kind blanc) : niveaux des sources, aperçu (--only <famille>-<n>, --out), essai. */
+async function mainBlancs(args, values) {
+  const sourceDir = values('source')[0] ? resolve(values('source')[0]) : args.includes('--essai') ? MOCK_ESSAI_SOURCE : MOCK_SOURCE_DIR;
+  const essai = args.includes('--essai') || sourceDir === MOCK_ESSAI_SOURCE;
+  const levels = values('level').length ? values('level')
+    : existsSync(sourceDir) ? readdirSync(sourceDir).filter((name) => isLevelId(name)).sort() : [];
+  if (!levels.length) throw new Error(`Aucun niveau d’examens blancs à construire dans ${where(sourceDir)} (--level a1).`);
+  for (const levelId of levels) if (!isLevelId(levelId)) throw new Error(`Niveau « ${levelId} » invalide (a1 … c2).`);
+  const only = values('only').length
+    ? new Set(values('only').flatMap((value) => String(value).split(',')).map((id) => id.trim().replace(/\.mjs$/, '')).filter(Boolean)) : null;
+  const contentRoot = join(root, 'content');
+  const output = values('out')[0] ? resolve(values('out')[0]) : essai ? MOCK_ESSAI_OUT : contentRoot;
+  if (only && (output === contentRoot || output === MOCK_ESSAI_OUT)) {
+    throw new Error('--only construit un aperçu partiel : indiquez --out <dossier> (rien de partiel dans content/de-blancs).');
+  }
+  const bank = BANKS.blancs;
+  const report = reporter();
+  const built = [];
+  for (const levelId of levels) {
+    const result = await buildMockLevel(levelId, { sourceDir, only, essai, report });
+    if (result) built.push(result);
+  }
+  if (!args.includes('--quiet')) for (const message of report.warnings) console.log(`Avertissement · ${message}`);
+  if (report.errors.length) {
+    for (const message of report.errors) console.error(`Erreur · ${message}`);
+    console.error(`${report.errors.length} erreur(s) dans les sources : rien n’a été écrit.`);
+    process.exit(1);
+  }
+  if (!built.length) throw new Error('Rien à construire (aucun niveau d’examens blancs trouvé).');
+  const rootDir = join(output, bank.folder);
+  for (const result of built) {
+    const files = writeMockLevel(rootDir, result);
+    console.log(mockStats(result));
+    if (result.level.partial) console.log(`  Sujets : ${files.map(({ file }) => `${bank.folder}/${result.level.levelId}/${file}`).join(', ')}`);
+  }
+  writeJson(join(rootDir, 'media', 'credits.json'), bankCredits(rootDir, bank));
+  console.log(`Écrit dans ${relative(root, rootDir).replace(/\\/g, '/')}.`);
+}
+
 // --- Crédits et statistiques --------------------------------------------------------------------------------------------
 
 /**
@@ -1070,13 +1533,13 @@ export function bankCredits(rootDir, bank) {
   }).filter((level) => level?.format === FORMAT);
   const codes = levels.map((level) => level.levelId.toUpperCase()).join(', ') || 'aucun niveau';
   const label = { practice: 'banques d’entraînement', certification: 'modèles d’épreuves de type certification',
-    exam: 'examens de passage' }[bank.kind] ?? 'banques';
+    exam: 'examens de passage', mock: 'examens blancs' }[bank.kind] ?? 'banques';
   const base = baseCredits('v4').sources;
   const media = levels.flatMap((level) => allMedia(level).map((item) => ({ item, levelId: level.levelId })));
   const sources = [{
     name: 'Exercices LinguaCap', author: 'LinguaCap', license: 'Contenus originaux LinguaCap',
     used: `Textes, dialogues, consignes, questions, explications et productions des ${label} (${codes}).`,
-    ...(bank.kind === 'certification' || bank.kind === 'exam'
+    ...(['certification', 'exam', 'mock'].includes(bank.kind)
       ? { changes: 'formats publics des épreuves imités, aucun sujet officiel repris ; LinguaCap n’est affilié à aucun organisme certificateur' } : {}),
   }];
   if (media.some(({ item }) => item.kind === 'audio' && Array.isArray(item.script))) {
@@ -1191,8 +1654,10 @@ async function main() {
   const kindValue = values('kind')[0];
   // Examens de passage : chaîne à part (sources content/examens/source, racine content/de-examens).
   if (kindValue === 'examen' || bankOf(kindValue)?.kind === 'exam') return mainExamens(args, values);
+  // Examens blancs : chaîne à part (sources content/blancs/source, racine content/de-blancs).
+  if (kindValue === 'blanc' || bankOf(kindValue)?.kind === 'mock') return mainBlancs(args, values);
   const kinds = kindValue ? [BANKS[kindValue]?.kind ?? Object.values(BANKS).find((bank) => bank.kind === kindValue)?.kind] : ['practice', 'certification'];
-  if (kinds.some((kind) => !kind)) throw new Error(`--kind « ${kindValue} » : entrainement, certification ou examen.`);
+  if (kinds.some((kind) => !kind)) throw new Error(`--kind « ${kindValue} » : entrainement, certification, examen ou blanc.`);
   const only = values('only').length
     ? new Set(values('only').flatMap((value) => String(value).split(',')).map((id) => id.trim().replace(/\.mjs$/, '')).filter(Boolean)) : null;
   const contentRoot = join(root, 'content');

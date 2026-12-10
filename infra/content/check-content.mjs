@@ -28,8 +28,17 @@
 //   structure imposée comparée au profil d'examen du niveau (level-profiles.mjs, bank.exam), variantes de structure
 //   identique (épreuves, parties, questions, formats, grilles, bornes), consignes, marqueurs, supports masqués, voix
 //   Kerstin et Thorsten seulement, parité des formes parallèles (texte ±20 %, sons ±25 %), fuites (aucune suite de 8 mots
-//   commune avec content/de, content/de-entrainement, content/de-certification ou une autre variante, formules
-//   exceptées), place des bonnes réponses, mention de non-affiliation, sons, images, crédits et taille du document.
+//   commune avec content/de, content/de-entrainement, content/de-certification, content/de-blancs ou une autre variante,
+//   formules exceptées), place des bonnes réponses, mention de non-affiliation, sons, images, crédits et taille du document.
+// Examens blancs (genre mock, build-exercices.mjs --kind blanc, content/blancs/README.md) :
+//   node infra/content/check-content.mjs --strict --content content/de-blancs [b1 …]
+//   node infra/content/check-content.mjs --strict --content target/x-preview-r15/de-blancs        aperçu d'un lot
+//   structure de chaque format comparée à son descripteur et à son profil (content/blancs/formats.mjs, level-profiles.mjs,
+//   MOCK_FORMATS : ordre des épreuves, compétences notées, parties, questions, points, minutes, préparation de l'oral),
+//   sujets conformes à la structure de leur format (identifiants <niveau>-m<n>-<compétence>-<teil>, listes partagées de 4 à
+//   15 choix reprises par leurs questions, grilles, bornes), mention et libellé du format, aucun logo ni nom d'organisme dans
+//   les parties et les médias, voix Kerstin et Thorsten, transcriptions masquées, parité entre sujets d'un même format,
+//   fuites de 8 mots (cours, banques P2, sujets de passage publiés, autres sujets), sons, images, crédits, taille du document.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -39,9 +48,10 @@ import {
   questionType, sourceFile, spokenLines, transcriptOf,
 } from './content-lib.mjs';
 import { MAX_BODY, buildDocument } from './import-content.mjs';
-import { PROFILES, isAtelier, profileOf } from './level-profiles.mjs';
+import { MOCK, MOCK_FORMATS, PROFILES, isAtelier, profileOf } from './level-profiles.mjs';
 import { SECTION_ORDER, TYPES } from '../../content/exercices/lib.mjs';
-import { EXAM_LIMITS, examFormatAt, examFormatOf, formatAccepts, productionBounds } from './build-exercices.mjs';
+import { descripteur, formatOf } from '../../content/blancs/formats.mjs';
+import { EXAM_LIMITS, examFormatAt, examFormatOf, formatAccepts, productionBounds, sameOptions } from './build-exercices.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const icons = new Set(readFileSync(join(root, 'infra/content/icons.txt'), 'utf8').split(/\r?\n/).filter(Boolean));
@@ -123,7 +133,7 @@ let mediaRoot = join(root, 'content/de/media');
 const mediaFile = (kind, name) => [join(mediaRoot, kind, name), join(root, 'content/de/media', kind, name)].find(existsSync);
 
 function checkQuestions(where, questions, { min, max, moduleRefs, typed = false, format = 3, enforced = false, profile = NEUTRAL,
-  activityId = '', trueFalse = false }) {
+  activityId = '', trueFalse = false, maxOptions = 4 }) {
   if (!Array.isArray(questions) || questions.length < min || questions.length > max) {
     fail(where, `${min} à ${max} questions attendues`);
     return;
@@ -166,7 +176,12 @@ function checkQuestions(where, questions, { min, max, moduleRefs, typed = false,
     const options = question.options ?? [];
     // Banques (format 6) : « Richtig » / « Falsch » seuls, comme aux épreuves de certification.
     const binary = trueFalse && options.length === 2 && options.every((option) => TRUE_FALSE.test(text(option?.label)));
-    if ((options.length < 3 && !binary) || options.length > 4) fail(at, trueFalse ? '3 ou 4 choix attendus (2 pour Richtig / Falsch)' : '3 ou 4 choix attendus');
+    // Examens blancs : une partie de format « liste » reprend dans chaque question sa liste partagée (4 à 15 choix).
+    const most = Math.max(4, maxOptions);
+    if ((options.length < 3 && !binary) || options.length > most) {
+      const range = most > 4 ? `3 à ${most}` : '3 ou 4';
+      fail(at, `${range} choix attendus${trueFalse ? ' (2 pour Richtig / Falsch)' : ''}${most > 4 ? ' ; liste partagée de la partie' : ''}`);
+    }
     const optionIds = new Set();
     for (const option of options) {
       if (!ID.test(option?.id ?? '') || optionIds.has(option.id)) fail(at, `choix « ${option?.id} » invalide ou en double`);
@@ -1292,6 +1307,7 @@ function checkLevel(directory) {
   const format = levelFormat(level);
   if (format >= 6) {
     if (level.kind === 'exam') checkExamLevel(directory, level);
+    else if (level.kind === 'mock') checkMockLevel(directory, level);
     else checkBankLevel(directory, level);
     return;
   }
@@ -1923,6 +1939,14 @@ const EXAM_ROOT = 'de-examens';
 const EXAM_VOICE_MODEL = /kerstin|thorsten/i;
 /** Racines de référence du contrôle de fuite : cours, banques d'entraînement, modèles P2 (et examens publiés). */
 const LEAK_ROOTS = [['cours', 'content/de'], ['entraînement', 'content/de-entrainement'], ['certification', 'content/de-certification']];
+/** Racine des examens blancs (genre mock, build-exercices.mjs --kind blanc). */
+const MOCK_ROOT = 'de-blancs';
+/**
+ * Références croisées (plan vague 4 §5.4) : les sujets de passage sont comparés aussi aux examens blancs publiés, et les
+ * examens blancs aux sujets de passage publiés (scellés), dans les deux sens, sur des suites de 8 mots.
+ */
+const EXAM_LEAK_ROOTS = [...LEAK_ROOTS, ['examen blanc publié', `content/${MOCK_ROOT}`]];
+const MOCK_LEAK_ROOTS = [...LEAK_ROOTS, ['examen de passage publié', 'content/de-examens']];
 
 /** Segments d'un texte pour la recherche de fuites : lignes, partie allemande des lignes glosées, sans marqueur. */
 function leakSegments(value) {
@@ -1974,12 +1998,13 @@ function* rootOwners(label, directory, { skipVariant = null } = {}) {
     }
     if (level.diagnostic) yield [`${label} ${levelId}-diagnostic`, activityTexts({ questions: level.diagnostic.questions })];
     const examMedia = new Map((level.media ?? []).map((media) => [media.key, media]));
-    if (level.kind !== 'exam') {
+    if (level.kind !== 'exam' && level.kind !== 'mock') {
       for (const media of level.media ?? []) yield [`${label} ${media.key}`, scriptText(media).flatMap(leakSegments)];
       continue;
     }
+    // Sujets de passage (<niveau>-<n>) et sujets d'examen blanc (<niveau>-m<n>) : un propriétaire par sujet.
     for (const entry of level.variants ?? []) {
-      const key = `${levelId}-${entry.number}`;
+      const key = level.kind === 'mock' ? `${levelId}-m${entry.number}` : `${levelId}-${entry.number}`;
       const file = join(directory, levelId, entry.file ?? '');
       if (key === skipVariant || !existsSync(file)) continue;
       const variant = JSON.parse(readFileSync(file, 'utf8'));
@@ -1992,15 +2017,24 @@ function* rootOwners(label, directory, { skipVariant = null } = {}) {
  * même propriétaire par variante (ses explications et ses images reprennent ses textes sans fuite).
  */
 function examVariantTexts(variant, level, mediaByKey) {
-  const structure = new Map((level.exam?.parts ?? []).map((part) => [`${part.section}-${part.teil}`, part]));
+  const structure = new Map(variantShapes(variant, level).map((part) => [partPlace(part), part]));
   const segments = [];
   for (const part of variant.parts ?? []) {
-    segments.push(...leakSegments(examOwnText(part, structure.get(`${part.section}-${part.teil}`), level.levelId)));
+    segments.push(...leakSegments(examOwnText(part, structure.get(partPlace(part)), level.levelId)));
     for (const question of part.questions ?? []) segments.push(...leakSegments(question.prompt), ...(question.options ?? []).map((option) => option.label));
     for (const key of new Set((part.placements ?? []).map((placement) => placement.media))) segments.push(...scriptText(mediaByKey.get(key)).flatMap(leakSegments));
   }
   return segments;
 }
+/**
+ * Structure imposée d'un sujet : level.exam.parts (passage) ou, pour un examen blanc, celle de son format
+ * (level.mock.formats.<id>.parts). Place d'une partie : épreuve, compétence notée (l'épreuve par défaut) et numéro.
+ */
+function variantShapes(variant, level) {
+  if (level.kind === 'mock') return level.mock?.formats?.[variant.format?.id]?.parts ?? [];
+  return level.exam?.parts ?? [];
+}
+const partPlace = (part) => `${part?.section}-${part?.skill ?? part?.section}-${part?.teil}`;
 /** Texte propre d'une partie : consigne servie sans la consigne imposée (tête) ni le rappel des bornes (fin). */
 function examOwnText(part, shape, levelId) {
   let value = String(part.instructions ?? '');
@@ -2010,17 +2044,22 @@ function examOwnText(part, shape, levelId) {
   return value.trim();
 }
 
-let leakIndex = null;
-/** Index des racines de référence (cours, banques P2), construit une fois par contrôle. */
-function referenceIndex(size) {
-  if (leakIndex) return leakIndex;
-  leakIndex = new Map();
-  for (const [label, path] of LEAK_ROOTS) {
+const leakIndexes = new Map();
+/**
+ * Index des racines de référence (cours, banques P2 et, selon le contrôle, examens blancs ou sujets de passage publiés),
+ * construit une fois par contrôle et par liste de racines.
+ */
+function referenceIndex(size, roots = EXAM_LEAK_ROOTS) {
+  const cacheKey = `${size}|${roots.map(([, path]) => path).join('|')}`;
+  if (leakIndexes.has(cacheKey)) return leakIndexes.get(cacheKey);
+  const index = new Map();
+  for (const [label, path] of roots) {
     const directory = join(root, path);
     if (!existsSync(directory)) continue;
-    for (const [owner, segments] of rootOwners(label, directory)) addToIndex(leakIndex, owner, segments, size);
+    for (const [owner, segments] of rootOwners(label, directory)) addToIndex(index, owner, segments, size);
   }
-  return leakIndex;
+  leakIndexes.set(cacheKey, index);
+  return index;
 }
 
 /** Réglages d'un niveau d'examens : compétences, critères, seuil, ni diagnostic ni évaluation ni module, présentation. */
@@ -2178,10 +2217,10 @@ function checkExamVariant(file, variant, level, context) {
  * Formes parallèles : longueur du texte propre d'une même partie à ±20 % de la moyenne des variantes, durée de ses sons à
  * ±25 % (mesurée après synthèse, estimée d'après le script avant : avertissement seulement).
  */
-function checkExamParity(where, level, variants, keys, exam) {
-  for (const shape of level.exam?.parts ?? []) {
-    const place = `${shape.section} Teil ${shape.teil}`;
-    const parts = variants.map((variant) => [variant.number, (variant.parts ?? []).find((part) => part.section === shape.section && part.teil === shape.teil)])
+function checkExamParity(where, level, variants, keys, exam, shapes = level.exam?.parts ?? []) {
+  for (const shape of shapes) {
+    const place = `${shape.skill ?? shape.section} Teil ${shape.teil}`;
+    const parts = variants.map((variant) => [variant.number, (variant.parts ?? []).find((part) => partPlace(part) === partPlace(shape))])
       .filter(([, part]) => part);
     if (parts.length < 2) continue;
     const words = parts.map(([number, part]) => [number, wordCount(examOwnText(part, shape, level.levelId))]);
@@ -2205,18 +2244,21 @@ function checkExamParity(where, level, variants, keys, exam) {
     }
   }
   // Structure identique entre variantes (le catalogue refuse la publication sinon).
-  const shapeOf = (variant) => JSON.stringify((variant.parts ?? []).map((part) => [part.section, part.teil, part.mode, part.maxPoints,
+  const shapeOf = (variant) => JSON.stringify((variant.parts ?? []).map((part) => [part.section, part.skill ?? part.section, part.teil, part.mode, part.maxPoints,
     (part.questions ?? []).length, (part.criteria ?? []).map((criterion) => `${criterion.id}:${criterion.maxPoints}`)]));
   const reference = variants[0] ? shapeOf(variants[0]) : null;
   for (const variant of variants.slice(1)) if (shapeOf(variant) !== reference) fail(where, `sujet ${variant.number} : structure différente du sujet ${variants[0].number}`);
 }
 
-/** Fuites : aucune suite de huit mots commune avec les cours, les banques P2 ou une autre variante (formules exceptées). */
+/**
+ * Fuites : aucune suite de huit mots commune avec les cours, les banques P2, les examens blancs publiés (content/de-blancs)
+ * ou une autre variante (formules exceptées).
+ */
 function checkExamLeaks(where, level, variants, directory, { essai }) {
   const exam = profileOf(level.levelId, { warn: () => {} })?.bank?.exam ?? {};
   const size = exam.sharedWords ?? 8;
   const formula = exam.formulaOwners ?? 3;
-  const reference = referenceIndex(size);
+  const reference = referenceIndex(size, EXAM_LEAK_ROOTS);
   // Variantes de la racine contrôlée (tous niveaux) et, hors essai, celles de content/de-examens (sauf les mêmes sujets).
   const exams = new Map();
   const collect = (owner, segments) => {
@@ -2338,6 +2380,369 @@ function checkExamLevel(directory, level) {
   console.log(`${code} · examens${partial ? ' (aperçu partiel)' : ''}${essai ? ' (essai)' : ''} · ${variants.length} variante(s) · ${parts.length} partie(s) · `
     + `${parts.reduce((total, part) => total + (part.questions ?? []).length, 0)} questions · ${parts.filter((part) => part.mode !== 'closed').length} production(s) · `
     + `${level.exam?.minutes ?? 0} min par variante · ${sounds.length} sons · ${images.length} images${size !== null ? ` · document d’import ${(size / 1024).toFixed(0)} Ko` : ''}`);
+}
+
+// --- Examens blancs (EVO-018, EVO-020, genre mock, build-exercices.mjs --kind blanc, content/blancs/README.md) -------------
+// Racine content/de-blancs : un niveau par dossier, level.json (structures des formats du niveau, médias de tous les
+// sujets) et subject-<n>.json (un sujet avec son descripteur de format). Profils : level-profiles.mjs, MOCK et MOCK_FORMATS.
+/** Logo ou nom d'un organisme certificateur : jamais dans les parties d'un sujet ni dans ses médias (décision Q6). */
+const CERTIFIER = /(?<!\p{L})(?:logos?|goethe-(?:institut|zertifikat)|telc|ösd|osd|testdaf)(?!\p{L})/iu;
+const LIST_IDS = 'abcdefghijklmno';
+const sameJson = (left, right) => JSON.stringify(left) === JSON.stringify(right);
+
+/**
+ * Structures des formats du niveau (level.mock.formats) : descripteur identique à content/blancs/formats.mjs, épreuves dans
+ * l'ordre du format, compétences notées et parties numérotées, durées (préparation de l'oral comprise), points, questions,
+ * listes partagées, grilles et bornes ; écarts au profil du format résumés pour un essai.
+ */
+function checkMockFormats(where, level, essai) {
+  const formats = isObject(level.mock?.formats) ? level.mock.formats : {};
+  const deviations = [];
+  const report = essai ? (message) => deviations.push(message) : (message) => fail(where, message);
+  if (!Object.keys(formats).length) fail(where, 'mock.formats : structure d’au moins un format attendue');
+  for (const [id, entry] of Object.entries(formats)) {
+    const at = `${where} › mock.formats.${id}`;
+    const format = formatOf(id);
+    const profile = MOCK_FORMATS[id];
+    if (!format || !profile) {
+      fail(at, 'format inconnu (content/blancs/formats.mjs)');
+      continue;
+    }
+    if (format.levelId !== level.levelId) fail(at, `format du niveau ${format.levelId}`);
+    if (!sameJson(entry.format, descripteur(format))) fail(at, 'descripteur différent de content/blancs/formats.mjs : reconstruire (build-exercices.mjs --kind blanc)');
+    if (Buffer.byteLength(JSON.stringify(entry.format ?? {})) > MOCK.descriptorBytes) fail(at, `descripteur de ${MOCK.descriptorBytes} octets au plus`);
+    const sections = Array.isArray(entry.sections) ? entry.sections : [];
+    const parts = Array.isArray(entry.parts) ? entry.parts : [];
+    if (sections.map((section) => section?.section).join(',') !== format.order.join(',')) fail(at, `épreuves dans l’ordre du format (${format.order.join(', ')})`);
+    for (const section of sections) {
+      const sectionAt = `${at} › ${section?.section}`;
+      const expected = profile.sections[section?.section];
+      sized(sectionAt, section?.label, 3, 120, 'le libellé');
+      sized(sectionAt, section?.strategies, 20, EXAM_LIMITS.strategies, 'les stratégies');
+      if (!(section?.passPercent >= MOCK.passPercent[0] && section?.passPercent <= MOCK.passPercent[1])) fail(sectionAt, `passPercent : ${MOCK.passPercent.join(' à ')}`);
+      if (!Number.isInteger(section?.minutes) || section.minutes < MOCK.sectionMinutes[0] || section.minutes > MOCK.sectionMinutes[1]) {
+        fail(sectionAt, `minutes : ${MOCK.sectionMinutes.join(' à ')}`);
+      }
+      const own = parts.filter((part) => part.section === section?.section);
+      const points = own.reduce((total, part) => total + (part.maxPoints ?? 0), 0);
+      const minutes = own.reduce((total, part) => total + (part.estimatedMinutes ?? 0), 0);
+      const preparation = section?.section === 'sprechen' ? entry.preparationMinutes ?? 0 : 0;
+      if (section?.maxPoints !== points) fail(sectionAt, `maxPoints ${section?.maxPoints} : somme des parties ${points} attendue`);
+      if (minutes !== section?.minutes - preparation) {
+        fail(sectionAt, `durée des parties ${minutes} min : ${section?.minutes - preparation} attendues (épreuve de ${section?.minutes} min`
+          + `${preparation ? `, dont ${preparation} de préparation` : ''})`);
+      }
+      if (!expected) continue;
+      if (section.label !== expected.label) fail(sectionAt, `libellé « ${expected.label} » du format attendu`);
+      if (section.minutes !== expected.minutes) report(`${id} › ${section.section} : ${expected.minutes} min attendues par le format (${section.minutes})`);
+      for (const skill of expected.skills) {
+        const skillParts = own.filter((part) => part.skill === skill);
+        const numbers = skillParts.map((part) => part.teil).sort((left, right) => left - right);
+        if (numbers.some((teil, index) => teil !== index + 1)) fail(sectionAt, `${skill} : parties numérotées 1 à ${numbers.length} sans trou`);
+        const skillProfile = profile.skills[skill];
+        const total = skillParts.reduce((sum, part) => sum + (part.maxPoints ?? 0), 0);
+        if (skillParts.length !== skillProfile.parts) report(`${id} › ${skill} : ${skillProfile.parts} partie(s) attendue(s) par le format (${skillParts.length})`);
+        if (total !== skillProfile.points) report(`${id} › ${skill} : ${skillProfile.points} points attendus par le format (${total})`);
+      }
+    }
+    for (const part of parts) {
+      const partAt = `${at} › ${part.skill} Teil ${part.teil}`;
+      const skillProfile = profile.skills[part.skill];
+      if (!skillProfile || skillProfile.section !== part.section) {
+        fail(partAt, `compétence notée « ${part.skill} » hors de l’épreuve ${part.section} dans ce format`);
+        continue;
+      }
+      if (part.mode !== skillProfile.mode || part.competence !== skillProfile.competence) fail(partAt, `mode ${skillProfile.mode} et compétence ${skillProfile.competence} du format attendus`);
+      if (!(part.estimatedMinutes >= MOCK.partMinutes[0] && part.estimatedMinutes <= MOCK.partMinutes[1])) fail(partAt, `estimatedMinutes : ${MOCK.partMinutes.join(' à ')}`);
+      if (part.mode === 'closed') {
+        if (!(part.items >= MOCK.partQuestions[0] && part.items <= MOCK.partQuestions[1]) || part.maxPoints !== part.items) {
+          fail(partAt, `${MOCK.partQuestions.join(' à ')} questions, un point chacune`);
+        }
+        const list = Array.isArray(part.formats) ? part.formats : [];
+        if (!list.length) fail(partAt, 'formats des questions attendus');
+        const listed = list.some((value) => String(value).split('|').includes('liste'));
+        if (listed !== (part.liste !== undefined) || (listed && !(part.liste >= MOCK.liste[0] && part.liste <= MOCK.liste[1]))) {
+          fail(partAt, `liste : ${MOCK.liste.join(' à ')} choix partagés, avec le format « liste » seulement`);
+        }
+      } else {
+        const criteria = part.criteria ?? [];
+        if (criteria.length < MOCK.criteria[0] || criteria.length > MOCK.criteria[1]) fail(partAt, `grille de ${MOCK.criteria.join(' à ')} critères`);
+        if (criteria.reduce((total, criterion) => total + criterion.maxPoints, 0) !== MOCK.criteriaPoints) fail(partAt, `grille sur ${MOCK.criteriaPoints} points`);
+        if (!part.production) fail(partAt, 'bornes de la production attendues (production)');
+      }
+      sized(partAt, part.consigne, 10, 1000, 'la consigne imposée');
+    }
+    if (parts.length > MOCK.maxParts) fail(at, `${MOCK.maxParts} parties au plus par sujet (${parts.length})`);
+    const total = sections.reduce((sum, section) => sum + (section.minutes ?? 0), 0);
+    if (entry.minutes !== total) fail(at, `minutes ${entry.minutes} : somme des épreuves ${total} attendue`);
+    if (entry.writtenMinutes !== total - (sections.find((section) => section.section === 'sprechen')?.minutes ?? 0)) fail(at, 'writtenMinutes : durée des épreuves écrites attendue');
+    if (entry.preparationMinutes !== format.oral.preparationMinutes) fail(at, `preparationMinutes : ${format.oral.preparationMinutes} (format)`);
+    const items = parts.reduce((sum, part) => sum + (part.mode === 'closed' ? part.items ?? 0 : 0), 0);
+    const productions = parts.filter((part) => part.mode !== 'closed').length;
+    if (items !== profile.questions) report(`${id} : ${profile.questions} questions attendues par le format (${items})`);
+    if (productions !== profile.productions) report(`${id} : ${profile.productions} productions attendues par le format (${productions})`);
+  }
+  for (const planned of level.mock?.plannedSubjects ?? []) {
+    if (!formats[planned.format]) fail(where, `sujet ${planned.number} prévu au format ${planned.format} : structure absente (mock.formats)`);
+  }
+  if (deviations.length) warn(where, `essai : structure réduite, ${deviations.length} écart(s) au profil des formats (${deviations[0]}…)`);
+  return formats;
+}
+
+/** Textes d'une partie qui ne nomment ni organisme ni logo : titre, consigne servie, questions, choix, explications, liste. */
+const partWording = (part) => [part.title, part.instructions, ...(part.sharedOptions ?? []).map((option) => option.label),
+  ...(part.questions ?? []).flatMap((question) => [question.prompt, question.explanation, ...(question.options ?? []).map((option) => option.label)])]
+  .filter(Boolean).join('\n');
+
+/**
+ * Un sujet : présentation, mention et descripteur du format, épreuves de la structure du format, parties (compétence notée,
+ * identifiant, points, durées, consigne), questions (formats imposés, liste partagée), grilles, supports, marqueurs.
+ */
+function checkMockSubject(file, subject, level, context) {
+  const { levelId, profile, keys, used, partial, formats } = context;
+  const where = `${basename(dirname(file))}/${basename(file)}`;
+  const number = subject.number;
+  if (!Number.isInteger(number) || number < 1 || number > 99) fail(where, 'number : 1 à 99');
+  if (subject.key !== `${levelId}-m${number}`) fail(where, `key : ${levelId}-m${number} attendu`);
+  if (subject.label !== `Sujet ${number}`) fail(where, `label : « Sujet ${number} » attendu`);
+  sized(where, subject.title, 3, EXAM_LIMITS.title, 'le titre');
+  sized(where, subject.description, 20, EXAM_LIMITS.description, 'la présentation');
+  const id = subject.format?.id;
+  const structure = formats[id];
+  if (!structure || !formatOf(id)) {
+    fail(where, `format « ${id} » sans structure dans level.json (mock.formats)`);
+    return;
+  }
+  if (!sameJson(subject.format, structure.format)) fail(where, 'descripteur de format différent de level.json (mock.formats)');
+  const mention = text(subject.format?.mention);
+  if (!mention.startsWith('Sujet original LinguaCap') || !mention.replace(/'/g, '’').includes(NON_AFFILIATION)) {
+    fail(where, 'format.mention : « Sujet original LinguaCap au format de type … LinguaCap n’est affilié à aucun organisme certificateur. »');
+  }
+  if (!text(subject.format?.label).startsWith('Format de type ')) fail(where, 'format.label : « Format de type … » (nom exact de l’examen, sans logo)');
+  if (!mention || !text(subject.description).includes(mention)) fail(where, 'présentation : mention du format attendue (ajoutée par la construction)');
+  if (subject.totalMinutes !== structure.minutes || subject.writtenMinutes !== structure.writtenMinutes) {
+    fail(where, `durées du format attendues (totalMinutes ${structure.minutes}, writtenMinutes ${structure.writtenMinutes})`);
+  }
+  if (!Array.isArray(subject.sources) || !subject.sources.length) fail(where, 'indiquer au moins une source');
+  if (!sameJson(subject.sections, structure.sections)) fail(where, 'épreuves différentes de la structure du format (level.json, mock.formats)');
+  checkMarkers(where, { ...subject, format: undefined }, { format: 6, profile, scope: 'exam' });
+  const shapes = structure.parts ?? [];
+  const places = new Set((subject.parts ?? []).map(partPlace));
+  for (const shape of shapes) if (!places.has(partPlace(shape))) (partial ? warn : fail)(where, `${shape.skill} Teil ${shape.teil} manquante`);
+  const ids = new Set();
+  const closedQuestions = [];
+  for (const part of subject.parts ?? []) {
+    const at = `${where} › ${part.id}`;
+    const shape = shapes.find((entry) => partPlace(entry) === partPlace(part));
+    if (!shape) {
+      fail(at, 'partie hors de la structure du format');
+      continue;
+    }
+    const expectedId = `${levelId}-m${number}-${shape.skill}-${shape.teil}`;
+    if (part.id !== expectedId || ids.has(part.id) || part.id.length > 64) fail(at, `identifiant ${expectedId} attendu`);
+    ids.add(part.id);
+    for (const key of ['skill', 'maxPoints', 'competence', 'mode', 'estimatedMinutes']) if (part[key] !== shape[key]) fail(at, `${key} : ${shape[key]} imposé`);
+    sized(at, part.title, 3, EXAM_LIMITS.title, 'le titre');
+    const instructions = text(part.instructions);
+    if (instructions.length > EXAM_LIMITS.instructions) fail(at, `consigne servie de ${instructions.length} caractères (${EXAM_LIMITS.instructions} au plus)`);
+    else if (instructions.length > MOCK.instructionsChars[0]) warn(at, `consigne servie de ${instructions.length} caractères (${MOCK.instructionsChars[0]} conseillés au plus)`);
+    if (!instructions.startsWith(shape.consigne)) fail(at, 'la consigne servie commence par la consigne imposée (build-exercices.mjs)');
+    if (!examOwnText(part, shape, levelId)) fail(at, 'document de la partie vide');
+    const announce = ANNOUNCES_CORRECTION.exec(instructions);
+    if (announce) fail(at, `le texte annonce un corrigé (« ${announce[0].trim()} ») : le corrigé n’est servi qu’après la remise`);
+    const named = CERTIFIER.exec(partWording(part));
+    if (named) fail(at, `« ${named[0]} » : ni logo ni organisme certificateur dans un sujet (mention et descripteur seulement)`);
+    const questions = part.questions ?? [];
+    if (part.mode === 'closed') {
+      const listed = shape.liste !== undefined;
+      const shared = Array.isArray(part.sharedOptions) ? part.sharedOptions : null;
+      if (listed) {
+        const labels = (shared ?? []).map((option) => text(option?.label).toLowerCase());
+        if (!shared || shared.length !== shape.liste || shared.some((option, index) => option?.id !== LIST_IDS[index] || !labels[index])
+          || new Set(labels).size !== labels.length) {
+          fail(at, `sharedOptions : liste partagée de ${shape.liste} choix (a, b, c…) aux libellés distincts attendue`);
+        }
+        for (const option of shared ?? []) sized(`${at} › liste ${option?.id}`, option?.label, 1, 300, 'le libellé');
+      } else if (part.sharedOptions !== undefined) fail(at, 'sharedOptions : réservée aux parties de format « liste »');
+      checkQuestions(at, questions, { min: shape.items, max: shape.items, typed: true, format: 6, enforced: true, profile,
+        activityId: part.id, trueFalse: true, maxOptions: listed ? shape.liste : 4 });
+      const fromList = (question) => Boolean(shared) && sameOptions(question.options, shared);
+      questions.forEach((question, index) => {
+        if (questionType(question) !== 'choice') return;
+        const expected = examFormatAt(shape.formats ?? [], index);
+        const found = fromList(question) ? 'liste' : examFormatOf(question);
+        if (expected && !formatAccepts(expected, found)) fail(`${at} › question ${question.id}`, `format ${found} : ${expected} imposé`);
+      });
+      const answers = questions.filter(fromList).map((question) => question.options.find((option) => option.correct === true)?.id).filter(Boolean);
+      const counts = answers.reduce((total, answer) => ({ ...total, [answer]: (total[answer] ?? 0) + 1 }), {});
+      const repeated = Object.entries(counts).filter(([, count]) => count > 2).map(([answer, count]) => `${answer} (${count} fois)`);
+      if (repeated.length) warn(at, `liste partagée : même choix juste plus de deux fois (${repeated.join(', ')}) : varier`);
+      closedQuestions.push(...questions.filter((question) => !fromList(question)));
+      if ((part.criteria ?? []).length) fail(at, 'une partie fermée n’a pas de grille');
+    } else {
+      if (questions.length) fail(at, 'une production n’a pas de questions');
+      if (part.sharedOptions !== undefined) fail(at, 'sharedOptions : réservée aux parties de format « liste »');
+      const criteria = part.criteria ?? [];
+      const shapeIds = (shape.criteria ?? []).map((criterion) => criterion.id).join(',');
+      if (criteria.map((criterion) => criterion.id).join(',') !== shapeIds) fail(at, `critères ${shapeIds} imposés`);
+      if (criteria.some((criterion) => !Number.isInteger(criterion.maxPoints) || criterion.maxPoints < 1)) fail(at, 'critères d’un point au moins');
+      if (criteria.reduce((total, criterion) => total + (criterion.maxPoints ?? 0), 0) !== part.maxPoints) fail(at, `grille sur ${part.maxPoints} points attendue (somme des critères)`);
+      for (const criterion of criteria) sized(`${at} › critère ${criterion.id}`, criterion.label, 3, EXAM_LIMITS.criterion, 'le libellé');
+      if (!sameJson(part.production, shape.production)) fail(at, 'bornes de la production différentes de la structure du format');
+    }
+    checkPlacements(at, part.placements, questions, keys, used);
+    for (const placement of part.placements ?? []) {
+      if (placement.transcriptVisibility !== 'hidden') fail(`${at} › support ${placement.media}`, 'transcription masquée (hidden) pendant l’examen blanc');
+      if (!String(placement.media).startsWith(`${levelId}-m${number}-`)) fail(`${at} › support ${placement.media}`, `média d’un autre sujet (préfixe ${levelId}-m${number}-)`);
+    }
+    const distinct = (kind) => new Set((part.placements ?? []).filter((placement) => keys.get(placement.media)?.kind === kind)
+      .map((placement) => placement.media)).size;
+    if (distinct('audio') !== shape.supports?.audio) fail(at, `${shape.supports?.audio} son(s) imposé(s) (${distinct('audio')})`);
+    if (distinct('image') !== shape.supports?.images) warn(at, `${shape.supports?.images} image(s) prévue(s) (${distinct('image')})`);
+    if (part.skill === 'hoeren' && !distinct('audio')) fail(at, 'une partie d’écoute a un son');
+  }
+  checkBankChoices(where, closedQuestions, MOCK.choiceBalance);
+}
+
+/**
+ * Fuites d'un examen blanc : aucune suite de huit mots commune avec les cours, les banques P2, les sujets de passage publiés
+ * (content/de-examens, scellés), les autres sujets de la racine contrôlée ni, hors essai, ceux de content/de-blancs
+ * (formules présentes chez trois propriétaires au moins exceptées).
+ */
+function checkMockLeaks(where, level, subjects, directory, { essai }) {
+  const size = MOCK.sharedWords;
+  const formula = MOCK.formulaOwners;
+  const reference = referenceIndex(size, MOCK_LEAK_ROOTS);
+  const others = new Map();
+  const collect = (owner, segments) => {
+    for (const segment of segments) {
+      for (const key of shingles(segment, size)) {
+        if (!others.has(key)) others.set(key, new Set());
+        others.get(key).add(owner);
+      }
+    }
+  };
+  const rootDir = dirname(directory);
+  for (const [owner, segments] of rootOwners('examen blanc', rootDir)) collect(owner, segments);
+  const published = join(root, 'content', MOCK_ROOT);
+  if (!essai && resolve(rootDir) !== resolve(published) && existsSync(published)) {
+    const own = new Set(subjects.map((subject) => `${level.levelId}-m${subject.number}`));
+    for (const [owner, segments] of rootOwners('examen blanc publié', published)) if (!own.has(owner.split(' ').pop())) collect(owner, segments);
+  }
+  const mediaByKey = new Map((level.media ?? []).map((media) => [media.key, media]));
+  for (const subject of subjects) {
+    const self = `examen blanc ${level.levelId}-m${subject.number}`;
+    const leaks = new Map();
+    for (const segment of examVariantTexts(subject, level, mediaByKey)) {
+      for (const key of shingles(segment, size)) {
+        const course = reference.get(key);
+        const shared = [...(others.get(key) ?? [])].filter((owner) => owner !== self);
+        const owners = (course?.owners ?? 0) + shared.length;
+        if (!owners || owners >= formula) continue;
+        const source = course?.owner ?? shared[0];
+        if (!leaks.has(source)) leaks.set(source, key);
+      }
+    }
+    for (const [source, key] of leaks) fail(`${where} › sujet ${subject.number}`, `suite de ${size} mots commune avec ${source} (« ${clipText(key, 80)} ») : réécrire`);
+  }
+}
+
+/**
+ * Niveau d'examens blancs (genre mock) : réglages, structures des formats, médias (clés, voix, aucun logo), sujets,
+ * parité entre sujets d'un même format, fuites, sons, images, crédits et taille du document d'import.
+ */
+function checkMockLevel(directory, level) {
+  const rootName = basename(dirname(directory));
+  const where = `${rootName}/${basename(directory)}/level.json`;
+  mediaRoot = join(directory, '..', 'media');
+  const profile = profileOf(level.levelId, { warn: (message) => warn(where, message) }) ?? PROFILES.b2;
+  const partial = level.partial === true;
+  const essai = level.essai === true;
+  const code = String(level.levelId ?? '').toUpperCase();
+  if (!LEVEL_ID.test(level.levelId ?? '') || level.levelId !== basename(directory)) fail(where, `levelId attendu : nom du dossier (${basename(directory)})`);
+  if (level.format !== 6) fail(where, `format 6 attendu (actuellement ${level.format})`);
+  if (rootName !== MOCK_ROOT) warn(where, `racine « ${rootName} » : ${MOCK_ROOT} attendue`);
+  checkExamSettings(where, level);
+  const formats = checkMockFormats(where, level, essai);
+  const keys = new Map();
+  checkMedia(where, level.media ?? [], keys, profile);
+  for (const media of level.media ?? []) {
+    const at = `${where} › média ${media.key}`;
+    if (!/^[abc][12]-m\d{1,2}-/.test(media.key ?? '') || !media.key.startsWith(`${level.levelId}-m`)) fail(at, `clé ${level.levelId}-m<numéro>-… attendue`);
+    if (media.kind === 'audio' && media.native) fail(at, 'un examen blanc n’emploie que des sons de synthèse (Kerstin, Thorsten)');
+    for (const line of media.script ?? []) {
+      if ('pause' in line) continue;
+      const model = knownVoices[line.voice]?.model ?? line.voice;
+      if (!EXAM_VOICE_MODEL.test(String(model)) && !BASE_VOICE_NAMES.has(line.voice)) fail(at, `voix « ${line.voice} » : Kerstin, Thorsten ou leurs variantes seulement (jamais MLS)`);
+    }
+    const named = CERTIFIER.exec([media.title, media.alt, media.caption, media.image ? JSON.stringify(media.image) : '',
+      ...scriptText(media)].filter(Boolean).join('\n'));
+    if (named) fail(at, `« ${named[0]} » : ni logo ni organisme certificateur dans un média (titre, texte alternatif, gabarit, script)`);
+  }
+  const subjects = [];
+  const used = new Set();
+  for (const entry of Array.isArray(level.variants) ? level.variants : []) {
+    const file = join(directory, entry.file ?? '');
+    if (entry.file !== `subject-${entry.number}.json`) fail(where, `sujet ${entry.number} : fichier subject-${entry.number}.json attendu`);
+    if (!existsSync(file)) {
+      fail(where, `sujet ${entry.file} introuvable`);
+      continue;
+    }
+    const subject = JSON.parse(readFileSync(file, 'utf8'));
+    if (subject.number !== entry.number || subject.key !== entry.key || subject.title !== entry.title || subject.format?.id !== entry.format) {
+      fail(where, `${entry.file} : numéro, clé, titre et format de level.json attendus`);
+    }
+    checkMockSubject(file, subject, level, { levelId: level.levelId, profile, keys, used, partial, formats });
+    subjects.push(subject);
+  }
+  const numbers = subjects.map((subject) => subject.number);
+  if (new Set(numbers).size !== numbers.length) fail(where, 'numéro de sujet en double');
+  const planned = level.mock?.plannedSubjects ?? [];
+  for (const subject of subjects) {
+    const plan = planned.find((entry) => entry.number === subject.number);
+    if (!plan || plan.format !== subject.format?.id) fail(where, `sujet ${subject.number} : absent des sujets prévus ou d’un autre format (mock.plannedSubjects)`);
+  }
+  if (!partial) {
+    const absent = planned.filter((entry) => !numbers.includes(entry.number)).map((entry) => `${entry.number} (${entry.format})`);
+    if (absent.length) fail(where, `sujet(s) prévu(s) absent(s) : ${absent.join(', ')}`);
+    if (!subjects.length) fail(where, 'au moins un sujet attendu');
+  }
+  for (const media of level.media ?? []) if (!used.has(media.key)) fail(`${where} › média ${media.key}`, 'jamais utilisé');
+  for (const [id, structure] of Object.entries(formats)) {
+    const same = subjects.filter((subject) => subject.format?.id === id);
+    if (same.length >= 2) checkExamParity(`${where} › ${id}`, level, same, keys, MOCK, structure.parts ?? []);
+  }
+  checkMockLeaks(where, level, subjects, directory, { essai });
+  const sounds = [...keys.values()].filter((item) => item.kind === 'audio');
+  const manifest = checkBankSounds(where, sounds, profile, code);
+  const images = [...keys.values()].filter((item) => item.kind === 'image');
+  const missingImages = images.filter((item) => !existsSync(join(mediaRoot, 'images', `${item.key}.${item.photo ? 'jpg' : 'png'}`))).length;
+  if (missingImages) warn(where, `${missingImages} image(s) pas encore rendues (render-images.mjs --bank ${essai ? 'essai-blancs' : 'blancs'})`);
+  const creditsFile = join(mediaRoot, 'credits.json');
+  const libreFiles = [...keys.values()].map((item) => item.photo?.file ?? item.native?.file).filter(isLibre);
+  const textFiles = subjects.flatMap((subject) => subject.parts ?? []).flatMap((part) => part.credits ?? []);
+  if (!existsSync(creditsFile)) warn(where, `crédits absents (${creditsFile}) : build-exercices.mjs --kind blanc les compose`);
+  else {
+    const credited = new Set((JSON.parse(readFileSync(creditsFile, 'utf8')).sources ?? []).map((source) => source.file).filter(Boolean));
+    const absent = [...new Set([...libreFiles, ...textFiles])].filter((file) => !credited.has(file));
+    if (absent.length) fail(where, `crédits incomplets (${listed(absent)}) : reconstruire avec build-exercices.mjs --kind blanc`);
+  }
+  let size = null;
+  if (!partial) {
+    const assets = new Map([...keys.keys()].map((key) => [key, { assetId: `a-${key}`.slice(0, 60), version: 1 }]));
+    try {
+      size = Buffer.byteLength(JSON.stringify(buildDocument({ ...level, modules: [], variants: subjects }, assets, { manifest })));
+      if (size > MAX_BODY) fail(where, `document d’import de ${(size / 1024).toFixed(0)} Ko : 2 Mo au plus`);
+      else if (size > MAX_BODY * 0.85) warn(where, `document d’import de ${(size / 1024).toFixed(0)} Ko, proche de la limite de 2 Mo`);
+    } catch (error) {
+      fail(where, `document d’import impossible à construire : ${error.message}`);
+    }
+  }
+  const parts = subjects.flatMap((subject) => subject.parts ?? []);
+  console.log(`${code} · examens blancs${partial ? ' (aperçu partiel)' : ''}${essai ? ' (essai)' : ''} · ${subjects.length} sujet(s) `
+    + `(${subjects.map((subject) => `${subject.key} ${subject.format?.id} ${subject.totalMinutes} min`).join(', ')}) · ${parts.length} partie(s) · `
+    + `${parts.reduce((total, part) => total + (part.questions ?? []).length, 0)} questions · ${parts.filter((part) => part.mode !== 'closed').length} production(s) · `
+    + `${sounds.length} sons · ${images.length} images${size !== null ? ` · document d’import ${(size / 1024).toFixed(0)} Ko` : ''}`);
 }
 
 const TIER_CODES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];

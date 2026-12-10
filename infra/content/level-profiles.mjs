@@ -4,6 +4,10 @@
 // reçoit le profil B2, avec un avertissement. Règles du B2 : content/b/README.md, section « Profil B2 ». Le bloc bank de
 // chaque profil règle les banques de l'espace exercices (format 6, build-exercices.mjs, content/exercices/README.md) ;
 // son bloc bank.exam, les examens de passage (EVO-017, build-exercices.mjs --kind examen, content/examens/README.md).
+// Les examens blancs (EVO-018, EVO-020, --kind blanc, content/blancs/README.md) suivent MOCK et le profil de leur format
+// (MOCK_FORMATS, construit d'après content/blancs/formats.mjs), et non le profil du niveau.
+
+import { COMPETENCES_NOTEES, FORMATS_BLANCS } from '../../content/blancs/formats.mjs';
 
 /** Identifiant de niveau de parcours : a1 … c2 (échelle CECRL, minuscules). */
 export const LEVEL_ID = /^[abc][12]$/;
@@ -300,6 +304,58 @@ export function profileOf(levelId, { warn } = {}) {
     prerequisiteLevelId: null,
   };
 }
+
+/**
+ * Examens blancs (EVO-018, EVO-020, plan vague 4 §4.5 et §5.4, genre de version mock) : règles communes à tous les formats.
+ * Le détail de chaque partie (items, formats des questions, minutes, consignes, grilles, bornes) est imposé par
+ * content/blancs/source/<niveau>/_level.mjs et doit correspondre au profil de son format (MOCK_FORMATS, ci-dessous).
+ */
+export const MOCK = Object.freeze({
+  /** Parties par sujet au plus (catalogue) ; items d'une partie fermée ; durées d'une partie et d'une épreuve (minutes). */
+  maxParts: 20,
+  partQuestions: [3, 15],
+  partMinutes: [2, 75],
+  sectionMinutes: [5, 120],
+  passPercent: [50, 80],
+  /** Grille d'une production : 3 à 5 critères sur 20 points, ramenés aux points de la partie. */
+  criteria: [3, 5],
+  criteriaPoints: 20,
+  /** Liste partagée d'une partie (banque de mots, titres, annonces) : 4 à 15 choix ; préparation de l'oral (minutes). */
+  liste: [4, 15],
+  preparationMinutes: [0, 20],
+  /** Descripteur de format servi avec le sujet (catalogue.exam_variants.format) : 4 Ko au plus. */
+  descriptorBytes: 4096,
+  /** Parité entre sujets d'un même format (s'il y en a plusieurs) : texte ±20 %, sons ±25 %. */
+  parity: { text: 0.2, audio: 0.25 },
+  /** Fuites : aucune suite de 8 mots commune avec les cours, les banques P2, les examens de passage ni un autre sujet. */
+  sharedWords: 8,
+  formulaOwners: 3,
+  instructionsChars: [4000, 12000],
+  choiceBalance: { rankShare: 0.4, lengthRatio: 1.35, longestShare: 0.45 },
+});
+
+/**
+ * Profil de chaque format (content/blancs/formats.mjs) : épreuves chronométrées dans l'ordre, minutes (préparation de
+ * l'oral comprise), compétences notées avec leurs parties, questions (une par point) et points, productions, règle.
+ *   MOCK_FORMATS['telc-b1'].skills.sprachbausteine → { section: 'lesen', parts: 2, items: 20, points: 20, mode: 'closed' }
+ */
+export const MOCK_FORMATS = Object.freeze(Object.fromEntries(Object.values(FORMATS_BLANCS).map((format) => {
+  const skills = Object.fromEntries(format.skills.map(({ id, section, parts }) => {
+    const { mode, competence } = COMPETENCES_NOTEES[id];
+    const items = mode === 'closed' ? format.profil.items[id] : 0;
+    const points = mode === 'closed' ? items : format.profil.points[id];
+    return [id, { section, parts, items, points, mode, competence }];
+  }));
+  const sections = Object.fromEntries(format.order.map((section) => [section, { ...format.sections[section],
+    skills: format.skills.filter((skill) => skill.section === section).map((skill) => skill.id) }]));
+  const minutes = format.order.reduce((total, section) => total + format.sections[section].minutes, 0);
+  const writtenMinutes = minutes - (format.sections.sprechen?.minutes ?? 0);
+  const questions = Object.values(skills).reduce((total, skill) => total + skill.items, 0);
+  const productions = Object.values(skills).filter((skill) => skill.mode !== 'closed').reduce((total, skill) => total + skill.parts, 0);
+  return [format.id, Object.freeze({ ...MOCK, id: format.id, family: format.family, levelId: format.levelId, order: [...format.order],
+    sections, skills, minutes, writtenMinutes, preparationMinutes: format.oral.preparationMinutes, questions, productions,
+    parts: format.skills.reduce((total, skill) => total + skill.parts, 0), rule: format.scoring.rule })];
+})));
 
 /** Module « atelier » (production, médiation, examen) ou « thème » (compréhension, grammaire, lexique). */
 export const isAtelier = (moduleId) => /-atelier$/.test(String(moduleId ?? ''));

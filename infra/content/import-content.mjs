@@ -28,6 +28,11 @@
 // --publish (trois variantes au moins, niveau doté d'un cours publié) ; examens d'essai : --content content/examens/essai/de-examens.
 //   node infra/content/import-content.mjs --dry-run --bank examens [--level b1] [--content content/examens/essai/de-examens]
 //   node infra/content/import-content.mjs --api … --supabase … --publishable-key … --email … --bank examens [--publish]
+// Avec --bank blancs, ce sont les examens blancs (EVO-018, EVO-020, genre mock, build-exercices.mjs --kind blanc) :
+// content/de-blancs, un brouillon par niveau qui regroupe les sujets de tous ses formats (Goethe, telc, ÖSD), chacun avec
+// son descripteur de format ; publié si --publish (niveau doté d'un cours publié) ; essai : --content content/blancs/essai/de-blancs.
+//   node infra/content/import-content.mjs --dry-run --bank blancs [--level a1] [--content content/blancs/essai/de-blancs]
+//   node infra/content/import-content.mjs --api … --supabase … --publishable-key … --email … --bank blancs [--publish]
 // Le mot de passe est demandé sans écho (ou LINGUACAP_PASSWORD) ; LINGUACAP_TOKEN permet de fournir un jeton de session.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -106,6 +111,10 @@ function vocabularyAudio(entry, assets, manifest) {
  * { number, title, description, sections, parts: [{ id, section, teil, maxPoints, competence, mode, title, instructions,
  * questions, criteria, placements }] } ; ni module, ni diagnostic, ni évaluation. estimatedMinutes, production (bornes),
  * key et label des variantes restent locaux (rappelés dans instructions pour les bornes).
+ * Une banque d'examens blancs (genre mock, EVO-018 et EVO-020) envoie de même ses sujets, avec en plus le descripteur de
+ * format du sujet (format : { family, id, label, prepares, order, skills, scoring, oral, mention }), la compétence notée
+ * de chaque partie (skill) et la liste partagée d'une partie de format « liste » (sharedOptions : [{ id, label }], 4 à
+ * 15 choix, que chacune de ses questions reprend). Clé (<niveau>-m<n>), libellé (« Sujet n ») et durées restent locaux.
  */
 export function buildDocument(level, assets, { manifest = {} } = {}) {
   const v4 = levelFormat(level) >= 4;
@@ -144,18 +153,23 @@ export function buildDocument(level, assets, { manifest = {} } = {}) {
       .filter((item) => item.usage === 'audio' && !(item.questionId && hidden.has(item.questionId))).map((item) => item.media))];
     return keys.length ? keys.map((key) => transcriptOf(media.get(key))).join('\n\n') : null;
   };
-  if (levelKind(level) === 'exam') {
+  if (levelKind(level) === 'exam' || levelKind(level) === 'mock') {
+    // Examen blanc (genre mock) : chaque sujet porte son descripteur de format, chaque partie sa compétence notée (skill)
+    // et, pour une partie de format « liste », sa liste partagée (sharedOptions), reprise par chacune de ses questions.
+    const mock = levelKind(level) === 'mock';
     return {
-      kind: 'exam', settings: level.settings, diagnostic: null, modules: [], assessments: [],
+      kind: levelKind(level), settings: level.settings, diagnostic: null, modules: [], assessments: [],
       variants: (level.variants ?? []).map((variant) => ({
         number: variant.number, title: variant.title, description: variant.description ?? '',
+        ...(mock ? { format: variant.format } : {}),
         sections: (variant.sections ?? []).map(({ section, label, minutes, maxPoints, passPercent, strategies }) =>
           ({ section, label, minutes, maxPoints, passPercent, strategies })),
         parts: (variant.parts ?? []).map((part) => ({
-          id: part.id, section: part.section, teil: part.teil, maxPoints: part.maxPoints, competence: part.competence, mode: part.mode,
-          title: part.title, instructions: part.instructions, questions: questions(part.questions),
+          id: part.id, section: part.section, ...(mock ? { skill: part.skill } : {}), teil: part.teil, maxPoints: part.maxPoints,
+          competence: part.competence, mode: part.mode, title: part.title, instructions: part.instructions, questions: questions(part.questions),
           criteria: (part.criteria ?? []).map(({ id, label, maxPoints }) => ({ id, label, maxPoints })),
           placements: (part.placements ?? []).map(placement),
+          ...(mock && part.sharedOptions ? { sharedOptions: part.sharedOptions.map(({ id, label }) => ({ id, label })) } : {}),
         })),
       })),
     };
@@ -645,7 +659,7 @@ async function main() {
     const index = args.indexOf(`--${name}`);
     return index >= 0 ? args[index + 1] : undefined;
   };
-  // --bank entrainement|certification|examens : banques de l'espace exercices et examens de passage (racine
+  // --bank entrainement|certification|examens|blancs : banques de l'espace exercices, examens de passage et examens blancs (racine
   // BANKS[…].directory ou --content <racine>).
   const bank = option('bank') ? bankOf(option('bank')) : null;
   if (option('bank') && !bank) throw new Error(`--bank « ${option('bank')} » : ${Object.keys(BANKS).join(' ou ')}.`);
@@ -663,7 +677,7 @@ async function main() {
     const manifest = audioManifest(mediaDirectories(bankRoot).audio);
     for (const levelId of levels) {
       const level = loadLevel(levelId, bankRoot);
-      const label = `${levelId.toUpperCase()} · ${bank.label}${level.essai ? ' (essai)' : ''}${level.variants ? ` · ${level.variants.length} variante(s)` : ''}`;
+      const label = `${levelId.toUpperCase()} · ${bank.label}${level.essai ? ' (essai)' : ''}${level.variants ? ` · ${level.variants.length} ${bank.kind === 'mock' ? 'sujet(s)' : 'variante(s)'}` : ''}`;
       if (level.partial || levelKind(level) !== bank.kind) {
         console.error(`${label} · ${level.partial ? 'construction partielle (--only) : à reconstruire en entier avant l’import' : `genre ${levelKind(level)}, ${bank.kind} attendu`}.`);
         process.exitCode = 1;

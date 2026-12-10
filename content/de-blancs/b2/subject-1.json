@@ -1,0 +1,3192 @@
+{
+  "number": 1,
+  "key": "b2-m1",
+  "label": "Sujet 1",
+  "title": "Mobilität und Stadtentwicklung",
+  "description": "Examen blanc complet, chronométré : Lesen und Sprachbausteine 90 min · Hören 20 min · Schreiben 30 min · Sprechen 35 min. Oral en binôme simulé (partenaire enregistré), après 20 minutes de préparation (comprises dans la durée de Sprechen). Seuil retenu par LinguaCap : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaCap au format de type telc Deutsch B2. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "format": {
+    "family": "telc",
+    "id": "telc-b2",
+    "label": "Format de type telc Deutsch B2",
+    "prepares": [
+      "telc"
+    ],
+    "order": [
+      "lesen",
+      "hoeren",
+      "schreiben",
+      "sprechen"
+    ],
+    "skills": [
+      {
+        "id": "lesen",
+        "label": "Lesen",
+        "section": "lesen"
+      },
+      {
+        "id": "sprachbausteine",
+        "label": "Sprachbausteine",
+        "section": "lesen"
+      },
+      {
+        "id": "hoeren",
+        "label": "Hören",
+        "section": "hoeren"
+      },
+      {
+        "id": "schreiben",
+        "label": "Schreiben",
+        "section": "schreiben"
+      },
+      {
+        "id": "sprechen",
+        "label": "Sprechen",
+        "section": "sprechen"
+      }
+    ],
+    "scoring": {
+      "rule": "blocks",
+      "blocks": [
+        {
+          "id": "written",
+          "label": "Épreuve écrite",
+          "sections": [
+            "lesen",
+            "hoeren",
+            "schreiben"
+          ],
+          "passPercent": 60
+        },
+        {
+          "id": "oral",
+          "label": "Épreuve orale",
+          "sections": [
+            "sprechen"
+          ],
+          "passPercent": 60
+        }
+      ]
+    },
+    "oral": {
+      "mode": "pair",
+      "preparationMinutes": 20
+    },
+    "mention": "Sujet original LinguaCap au format de type telc Deutsch B2. LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "totalMinutes": 175,
+  "writtenMinutes": 140,
+  "sources": [
+    "Sujet original LinguaCap, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "b2-suite",
+  "layer": "content/blancs/source/b2/telc-1.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen und Sprachbausteine",
+      "minutes": 90,
+      "maxPoints": 40,
+      "passPercent": 60,
+      "strategies": "Lesen und Sprachbausteine bilden einen Block von 90 Minuten: etwa 55 Minuten Lesen, 35 Minuten Sprachbausteine. [fr?] Lesen et Sprachbausteine forment un bloc de 90 minutes : environ 55 minutes de lecture, 35 de Sprachbausteine.\nLesen Teil 1: Erfassen Sie die Hauptaussage jedes Textes, bevor Sie die Überschriften vergleichen. [fr?] Lesen, partie 1 : dégagez l’idée principale de chaque texte avant de comparer les titres.\nLesen Teil 3: Jede Anzeige passt höchstens einmal. Prüfen Sie jede Bedingung der Situation. [fr?] Lesen, partie 3 : chaque annonce sert au plus une fois ; vérifiez chaque condition de la situation.\nSprachbausteine: Lesen Sie den ganzen Satz. Achten Sie auf Rektion, Konnektoren, Kasus und feste Wendungen. [fr?] Sprachbausteine : lisez toute la phrase ; regardez la rection, les connecteurs, le cas et les expressions figées.\nBeantworten Sie alle Fragen: Eine leere Antwort bringt keinen Punkt. [fr?] Répondez à toutes les questions : une réponse vide ne rapporte aucun point."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören",
+      "minutes": 20,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "Lesen Sie vor jedem Teil die Aussagen und markieren Sie Schlüsselwörter. [fr?] Avant chaque partie, lisez les affirmations et soulignez les mots-clés.\nTeil 1 hören Sie nur einmal, Teil 2 und Teil 3 zweimal. [fr?] La partie 1 passe une seule fois, les parties 2 et 3 deux fois.\nEine Aussage ist nur richtig, wenn alle Teile stimmen. Achten Sie auf Einschränkungen und Zahlen. [fr?] Une affirmation n’est vraie que si toutes ses parties le sont ; attention aux restrictions et aux chiffres."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben",
+      "minutes": 30,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "Lesen Sie die Situation genau. Behandeln Sie alle vier Punkte und ergänzen Sie einen eigenen Gedanken. [fr?] Lisez la situation avec soin ; traitez les quatre points et ajoutez une idée personnelle.\nFormeller Brief: Betreff, Anrede, Einleitung mit Anlass, klare Absätze, eine Bitte oder ein Vorschlag, Gruß. [fr?] Lettre formelle : objet, appel, introduction avec le motif, paragraphes clairs, une demande ou une proposition, formule finale.\nPlanen Sie fünf Minuten, schreiben Sie zwanzig und kontrollieren Sie fünf Minuten. [fr?] Prévoyez cinq minutes de plan, vingt d’écriture, cinq de relecture."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen",
+      "minutes": 35,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "Sie haben 20 Minuten Vorbereitungszeit für alle drei Teile. Notieren Sie Stichwörter, keine ganzen Sätze. [fr?] Vous avez 20 minutes de préparation pour les trois parties : notez des mots-clés, pas des phrases entières.\nIhr Partner oder Ihre Partnerin ist aufgenommen. Hören Sie zu und gehen Sie auf das Gesagte ein. [fr?] Votre partenaire est enregistré : écoutez et reprenez ce qu’il dit.\nTeil 2: Begründen Sie Ihre Meinung, widersprechen Sie höflich und fassen Sie am Ende zusammen. [fr?] Partie 2 : justifiez votre avis, contredisez poliment et résumez à la fin."
+    }
+  ],
+  "parts": [
+    {
+      "id": "b2-m1-lesen-1",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Lesen, Teil 1 · Meldungen aus Stadt und Region",
+      "estimatedMinutes": 15,
+      "instructions": "Lesen Sie die Texte 1 bis 5 und die Überschriften a bis j. Welche Überschrift passt zu welchem Text? [fr?] Lisez les textes 1 à 5 et les titres a à j. Quel titre convient à chaque texte ?\n\nText 1\nWas im vergangenen Herbst als halbjähriger Versuch begann, wird nun zur festen Einrichtung: Ab Dezember verkehren in den Nächten auf Samstag und auf Sonntag vier Nachtbuslinien im Stundentakt. Die Verkehrsbetriebe hatten mit rund 300 Fahrgästen pro Nacht gerechnet, tatsächlich waren es im Schnitt fast doppelt so viele. Genutzt wird das Angebot keineswegs nur von jungen Leuten auf dem Heimweg vom Feiern, sondern auch von Beschäftigten in Kliniken, Hotels und Gaststätten, deren Schicht spät in der Nacht endet.\n\nText 2\nAls die Stadt im Frühjahr ankündigte, in der Brunnengasse sechs Parkplätze durch hölzerne Sitzinseln mit Pflanzkübeln zu ersetzen, liefen mehrere Geschäftsleute Sturm. Sie befürchteten, dass ihre Kundschaft ausbleiben würde. Ein halbes Jahr später klingt das ganz anders: Die Inhaberin eines Feinkostladens berichtet von spürbar mehr Laufkundschaft, und auch das Eiscafé an der Ecke hat seinen Umsatz gesteigert. Inzwischen fragen Händler aus benachbarten Straßen bei der Stadtverwaltung nach, ob auch vor ihren Läden solche Inseln entstehen könnten.\n\nText 3\nFast zwanzig Jahre lang stand die ehemalige Bankfiliale am Dorfplatz leer. Seit März wird dort wieder gearbeitet, allerdings nicht von Bankangestellten. Ein Verein aus dem Ort hat die Räume zu einem Gemeinschaftsbüro mit zwölf Arbeitsplätzen umgebaut. Wer dort einen Schreibtisch mietet, spart sich die tägliche Fahrt in die Großstadt, die für viele hin und zurück mehr als zwei Stunden dauert. Neben schnellem Internet gibt es eine kleine Küche und einen Besprechungsraum; abgerechnet wird tage- oder monatsweise.\n\nText 4\nZum ersten Mal durften die Bürgerinnen und Bürger selbst darüber bestimmen, wofür ein Teil des städtischen Haushalts ausgegeben wird. Insgesamt 500 000 Euro standen zur Verfügung, mehr als 200 Vorschläge gingen ein. Die meisten Stimmen erhielten die Beleuchtung des Radwegs entlang des Kanals und ein neuer Spielplatz im Westviertel. Weniger erfreulich: Nur etwa vier Prozent der Wahlberechtigten haben sich an der Abstimmung beteiligt, unter den Jüngeren sogar noch weniger. Die Stadt will das Verfahren im kommenden Jahr deshalb bekannter machen.\n\nText 5\nAls die Wohnungsgenossenschaft ankündigte, ihre Häuser aus den Fünfzigerjahren zu sanieren, rechneten viele Mieter mit dem Schlimmsten: monatelangem Baulärm, einem Umzug in eine Ersatzwohnung und deutlich höheren Mieten. Doch es kam anders. Dank vorgefertigter Fassadenteile konnten die Bewohner während der gesamten Arbeiten in ihren Wohnungen bleiben; die neuen Fenster wurden an einem einzigen Tag eingesetzt. Die Miete steigt zwar um 40 Cent pro Quadratmeter, durch die geringeren Heizkosten zahlen die meisten am Ende aber kaum mehr als vorher.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: Welche Überschrift passt? [fr?] Texte 1 : quel titre convient ?",
+          "explanation": "Der Versuch wird „zur festen Einrichtung“, weil fast doppelt so viele Fahrgäste kamen wie erwartet. Von einer Einstellung mangels Nachfrage (c) kann keine Rede sein. [fr?] L’essai devient permanent : presque deux fois plus de passagers que prévu.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Stadt streicht Geld für neue Spielplätze",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Aus der alten Bankfiliale wird ein Gemeinschaftsbüro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nachtbusse werden mangels Nachfrage eingestellt",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Bürger entscheiden erstmals über städtische Ausgaben",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Händler wehren sich gegen höhere Parkgebühren",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Sanierung, ohne ausziehen zu müssen",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Pendler fordern bessere Zugverbindungen",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Nachtbusse fahren nach erfolgreichem Test dauerhaft",
+              "correct": true
+            },
+            {
+              "id": "i",
+              "label": "Mieten steigen nach Sanierung drastisch",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Geschäftsleute ändern ihre Meinung über Sitzinseln",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 2: Welche Überschrift passt? [fr?] Texte 2 : quel titre convient ?",
+          "explanation": "Zuerst „liefen mehrere Geschäftsleute Sturm“, ein halbes Jahr später berichten sie von mehr Kundschaft und wünschen sich selbst solche Inseln. Parkgebühren (e) spielen keine Rolle. [fr?] Les commerçants, d’abord hostiles, ont changé d’avis.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Stadt streicht Geld für neue Spielplätze",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Aus der alten Bankfiliale wird ein Gemeinschaftsbüro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nachtbusse werden mangels Nachfrage eingestellt",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Bürger entscheiden erstmals über städtische Ausgaben",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Händler wehren sich gegen höhere Parkgebühren",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Sanierung, ohne ausziehen zu müssen",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Pendler fordern bessere Zugverbindungen",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Nachtbusse fahren nach erfolgreichem Test dauerhaft",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Mieten steigen nach Sanierung drastisch",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Geschäftsleute ändern ihre Meinung über Sitzinseln",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 3: Welche Überschrift passt? [fr?] Texte 3 : quel titre convient ?",
+          "explanation": "Die leere Bankfiliale wurde „zu einem Gemeinschaftsbüro mit zwölf Arbeitsplätzen umgebaut“. Pendler sparen sich zwar die Fahrt, fordern aber keine besseren Zugverbindungen (g). [fr?] L’ancienne agence bancaire devient un bureau partagé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Stadt streicht Geld für neue Spielplätze",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Aus der alten Bankfiliale wird ein Gemeinschaftsbüro",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Nachtbusse werden mangels Nachfrage eingestellt",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Bürger entscheiden erstmals über städtische Ausgaben",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Händler wehren sich gegen höhere Parkgebühren",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Sanierung, ohne ausziehen zu müssen",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Pendler fordern bessere Zugverbindungen",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Nachtbusse fahren nach erfolgreichem Test dauerhaft",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Mieten steigen nach Sanierung drastisch",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Geschäftsleute ändern ihre Meinung über Sitzinseln",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 4: Welche Überschrift passt? [fr?] Texte 4 : quel titre convient ?",
+          "explanation": "„Zum ersten Mal durften die Bürgerinnen und Bürger selbst darüber bestimmen“, wofür Geld ausgegeben wird. Ein Spielplatz erhält sogar Geld, statt gestrichen zu werden (a). [fr?] Pour la première fois, les habitants décident d’une partie du budget.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Stadt streicht Geld für neue Spielplätze",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Aus der alten Bankfiliale wird ein Gemeinschaftsbüro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nachtbusse werden mangels Nachfrage eingestellt",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Bürger entscheiden erstmals über städtische Ausgaben",
+              "correct": true
+            },
+            {
+              "id": "e",
+              "label": "Händler wehren sich gegen höhere Parkgebühren",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Sanierung, ohne ausziehen zu müssen",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Pendler fordern bessere Zugverbindungen",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Nachtbusse fahren nach erfolgreichem Test dauerhaft",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Mieten steigen nach Sanierung drastisch",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Geschäftsleute ändern ihre Meinung über Sitzinseln",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 5: Welche Überschrift passt? [fr?] Texte 5 : quel titre convient ?",
+          "explanation": "Die Bewohner „konnten … während der gesamten Arbeiten in ihren Wohnungen bleiben“. Die Miete steigt nur leicht und wird durch geringere Heizkosten ausgeglichen, also nicht drastisch (i). [fr?] Les locataires restent chez eux pendant les travaux ; le loyer augmente peu.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Stadt streicht Geld für neue Spielplätze",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Aus der alten Bankfiliale wird ein Gemeinschaftsbüro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nachtbusse werden mangels Nachfrage eingestellt",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Bürger entscheiden erstmals über städtische Ausgaben",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Händler wehren sich gegen höhere Parkgebühren",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Sanierung, ohne ausziehen zu müssen",
+              "correct": true
+            },
+            {
+              "id": "g",
+              "label": "Pendler fordern bessere Zugverbindungen",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Nachtbusse fahren nach erfolgreichem Test dauerhaft",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Mieten steigen nach Sanierung drastisch",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Geschäftsleute ändern ihre Meinung über Sitzinseln",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [],
+      "sharedOptions": [
+        {
+          "id": "a",
+          "label": "Stadt streicht Geld für neue Spielplätze"
+        },
+        {
+          "id": "b",
+          "label": "Aus der alten Bankfiliale wird ein Gemeinschaftsbüro"
+        },
+        {
+          "id": "c",
+          "label": "Nachtbusse werden mangels Nachfrage eingestellt"
+        },
+        {
+          "id": "d",
+          "label": "Bürger entscheiden erstmals über städtische Ausgaben"
+        },
+        {
+          "id": "e",
+          "label": "Händler wehren sich gegen höhere Parkgebühren"
+        },
+        {
+          "id": "f",
+          "label": "Sanierung, ohne ausziehen zu müssen"
+        },
+        {
+          "id": "g",
+          "label": "Pendler fordern bessere Zugverbindungen"
+        },
+        {
+          "id": "h",
+          "label": "Nachtbusse fahren nach erfolgreichem Test dauerhaft"
+        },
+        {
+          "id": "i",
+          "label": "Mieten steigen nach Sanierung drastisch"
+        },
+        {
+          "id": "j",
+          "label": "Geschäftsleute ändern ihre Meinung über Sitzinseln"
+        }
+      ]
+    },
+    {
+      "id": "b2-m1-lesen-2",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Lesen, Teil 2 · Ein Zeitungsartikel: Der lange Weg zur Arbeit",
+      "estimatedMinutes": 20,
+      "instructions": "Lesen Sie den Artikel und die Aufgaben. Welche Lösung (a, b oder c) ist richtig? [fr?] Lisez l’article et les questions. Quelle réponse (a, b ou c) est juste ?\n\nDER LANGE WEG ZUR ARBEIT\n\nWenn Claudia Neubert morgens um 5.40 Uhr in den Regionalzug steigt, schlafen ihre Kinder noch. Die Pflegefachkraft arbeitet in einer Klinik, die 70 Kilometer von ihrem Wohnort entfernt liegt; mit Umsteigen und Fußweg ist sie täglich fast drei Stunden unterwegs. „Umziehen kommt für uns nicht infrage“, sagt sie. „In der Stadt könnten wir uns eine Wohnung dieser Größe nie leisten, und mein Mann arbeitet hier im Ort.“\n\nClaudia Neubert ist keine Ausnahme. Einer Auswertung des Landkreises zufolge pendelt inzwischen mehr als die Hälfte der Beschäftigten über die Gemeindegrenze hinweg zur Arbeit, und die durchschnittliche Strecke ist innerhalb von zehn Jahren um fast ein Viertel gewachsen. Besonders deutlich ist der Anstieg im Gesundheitswesen und im Handwerk, wo sich die Arbeit nicht einfach nach Hause verlagern lässt. Die Gründe liegen auf der Hand: In den Städten sind Wohnungen knapp und teuer, zugleich wechseln Beschäftigte häufiger die Stelle als früher. Wer nicht bei jedem neuen Arbeitsvertrag sein Haus verkaufen will, nimmt eben einen längeren Weg in Kauf.\n\nFolgenlos bleibt das nicht. Wer täglich mehr als eine Stunde pro Strecke unterwegs ist, klagt Befragungen zufolge häufiger über Rückenschmerzen, Schlafmangel und Stress. Hinzu kommt ein Preis, der sich nicht in Euro messen lässt: Wer viel Zeit im Zug oder im Auto verbringt, hat weniger übrig für Familie, Freunde und Ehrenamt. Vereine auf dem Land berichten bereits, dass ihnen ausgerechnet die Mittdreißiger fehlen. Die Mobilitätsforscherin Imke Hartwig weist allerdings auf einen Unterschied hin: „Entscheidend ist nicht allein die Dauer, sondern wie verlässlich der Weg ist. Eine Stunde im Zug, in der man lesen kann, belastet weniger als vierzig Minuten Stau, bei denen man nie weiß, wann man ankommt.“\n\nLange galt Pendeln als reine Privatsache: Jeder sucht sich seinen Wohnort selbst aus und muss sehen, wie er zur Arbeit kommt. Diese Sichtweise gerät jedoch ins Wanken. Immer mehr Arbeitgeber stellen fest, dass sie Fachkräfte nur noch gewinnen, wenn sie ihnen den Arbeitsweg erleichtern. Die Klinik, in der Claudia Neubert arbeitet, hat ihre Schichtzeiten an die Zugfahrpläne angepasst und bezuschusst die Monatskarte. Andere Betriebe organisieren Fahrgemeinschaften oder mieten Plätze in Gemeinschaftsbüros auf dem Land, damit ihre Leute wenigstens an einigen Tagen nicht in die Stadt fahren müssen. Ein Maschinenbauer aus der Region zahlt sogar einen Zuschuss an alle, die mit dem Rad zur Arbeit kommen.\n\nAuch die Gemeinden sind gefragt. Was nützt die beste Zugverbindung, wenn der Bahnhof nur mit dem Auto zu erreichen ist und dort kein Parkplatz frei ist? Einige Orte haben überdachte Fahrradstellplätze gebaut und die Busse auf die Ankunftszeiten der Züge abgestimmt. In einer Gemeinde bringt seit dem Frühjahr ein kleiner Bus auf Bestellung die Pendler abends vom Bahnhof nach Hause. Das kostet vergleichsweise wenig, erleichtert den Alltag aber spürbar.\n\nWenn Wohnen und Arbeiten weiter auseinanderrücken, darf man die Folgen nicht allein den Pendlerinnen und Pendlern überlassen. Arbeitgeber, Gemeinden und Verkehrsbetriebe müssen gemeinsam dafür sorgen, dass der Weg zur Arbeit nicht zur täglichen Zumutung wird. Claudia Neubert hat sich mit ihrer Situation arrangiert. Im Zug erledigt sie ihre Bankgeschäfte und telefoniert mit ihrer Schwester. „Das ist meine Zeit“, sagt sie. „Zu Hause komme ich dazu nie.“",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum zieht Claudia Neubert nicht in die Nähe ihrer Arbeit? [fr?] Pourquoi Claudia Neubert ne déménage-t-elle pas près de son travail ?",
+          "explanation": "„In der Stadt könnten wir uns eine Wohnung dieser Größe nie leisten, und mein Mann arbeitet hier im Ort.“ Von einem Schulwechsel ist nicht die Rede; die Zeit im Zug nutzt sie am Ende für Erledigungen, sie ist aber nicht der Grund zu bleiben. [fr?] Le logement en ville serait trop cher et son mari travaille sur place.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ihre Kinder sollen nicht mitten im Schuljahr die Schule wechseln.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie braucht die Zeit im Zug, um sich von der Arbeit zu erholen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wohnen in der Stadt wäre zu teuer, und ihr Mann arbeitet am Ort.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was sagt der Artikel über das Pendeln im Landkreis? [fr?] Que dit l’article des trajets domicile-travail dans le district ?",
+          "explanation": "„Die durchschnittliche Strecke ist innerhalb von zehn Jahren um fast ein Viertel gewachsen.“ Mehr als die Hälfte pendelt über die Gemeindegrenze, und wer die Stelle wechselt, behält eher sein Haus. [fr?] La distance moyenne a augmenté de près d’un quart en dix ans.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Wege zur Arbeit sind im Durchschnitt deutlich länger geworden.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die meisten Beschäftigten arbeiten in ihrem eigenen Wohnort.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wer häufig die Stelle wechselt, zieht meistens in die Stadt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Ansicht vertritt Imke Hartwig? [fr?] Quel avis défend Imke Hartwig ?",
+          "explanation": "„Entscheidend ist nicht allein die Dauer, sondern wie verlässlich der Weg ist“: Eine Stunde Zugfahrt belastet weniger als vierzig Minuten Stau. Von zwangsläufiger Krankheit spricht sie nicht. [fr?] Un trajet fiable pèse moins qu’un trajet plus court mais imprévisible.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wer über eine Stunde pendelt, wird zwangsläufig krank.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein verlässlicher Weg belastet weniger als ein kürzerer, unsicherer.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Mit dem Auto pendelt man grundsätzlich entspannter als mit dem Zug.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie reagieren manche Arbeitgeber auf das Pendeln ihrer Beschäftigten? [fr?] Comment certains employeurs réagissent-ils aux trajets de leurs salariés ?",
+          "explanation": "Die Klinik hat „ihre Schichtzeiten an die Zugfahrpläne angepasst und bezuschusst die Monatskarte“; andere Betriebe organisieren Fahrgemeinschaften oder mieten Plätze in Gemeinschaftsbüros. [fr?] Ils adaptent les horaires et facilitent le trajet (abonnement, covoiturage, bureaux partagés).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie bezahlen ihren Beschäftigten einen Umzug in die Stadt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie stellen bevorzugt Bewerber ein, die in der Nähe wohnen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie passen Arbeitszeiten an und helfen beim Arbeitsweg.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was möchte der Autor mit seinem Artikel vor allem zeigen? [fr?] Que veut surtout montrer l’auteur avec son article ?",
+          "explanation": "Der Autor stellt fest, dass die Sicht auf Pendeln als „reine Privatsache“ ins Wanken gerät, und fordert, dass Arbeitgeber, Gemeinden und Verkehrsbetriebe „gemeinsam dafür sorgen“. Einen Umzug empfiehlt er nicht. [fr?] L’auteur veut montrer que les trajets ne sont pas une affaire purement privée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dass Pendeln nicht nur eine private Angelegenheit ist",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "dass Pendler auf Dauer besser in die Stadt ziehen sollten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "dass Gemeinschaftsbüros das Pendeln bald überflüssig machen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b2-m1-lesen-3",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 3,
+      "maxPoints": 10,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Lesen, Teil 3 · Anzeigen: Wohnen, Arbeiten, Unterwegssein",
+      "estimatedMinutes": 20,
+      "instructions": "Lesen Sie die Situationen 1 bis 10 und die Anzeigen a bis l. Welche Anzeige passt zu welcher Situation? [fr?] Lisez les situations 1 à 10 et les annonces a à l. Quelle annonce convient à chaque situation ?\n\nANZEIGEN\n\na) Gemeinschaftsbüro am Bahnhof der Kreisstadt: 30 Arbeitsplätze, Zugang rund um die Uhr mit persönlichem Chip, zwei Besprechungsräume für Kundentermine, Kaffeeküche. Wir vermieten ausschließlich im Monatsvertrag ab 220 Euro; Tagesplätze bieten wir nicht an. Besichtigung nach Vereinbarung.\nb) Umzug ohne Stress: Wir sind ein Team aus Studierenden mit eigenem Transporter und packen an, wo Sie uns brauchen, vom Tragen bis zum Möbelaufbau. Einsätze auch am Wochenende, 35 Euro pro Helfer und Stunde, Fahrzeug inklusive. Rufen Sie uns an!\nc) Zimmer in Altbau-WG frei: Wir, drei Berufstätige zwischen 28 und 35, suchen ab 1. März eine Mitbewohnerin oder einen Mitbewohner. 16 Quadratmeter, hohe Decken, Gemeinschaftsküche mit Balkon, 420 Euro warm. Wir wünschen uns jemanden, der mindestens ein Jahr bleiben möchte.\nd) Anruf-Sammeltaxi: In den Ortsteilen ohne Abendbus fahren wir Sie täglich von 20 bis 1 Uhr zum Bustarif plus einem Euro Zuschlag. Bestellen Sie Ihre Fahrt spätestens 30 Minuten vorher telefonisch; wir holen Sie an jeder Haltestelle ab und bringen Sie bis vor die Haustür.\ne) Energieberatung der Stadtwerke: Sie besitzen ein Haus, das vor 1980 gebaut wurde, und möchten Heizkosten sparen? Unsere Fachleute prüfen bei Ihnen vor Ort Dämmung, Fenster und Heizung und zeigen Ihnen, welche Fördermittel es gibt. Die Erstberatung ist für Eigentümer kostenlos.\nf) Möbliertes Mikroapartment, 22 Quadratmeter, fünf Gehminuten vom Hauptbahnhof: Kochnische, Duschbad, schnelles Internet. Ideal für alle, die unter der Woche in der Stadt arbeiten und am Wochenende nach Hause fahren. 590 Euro inklusive Nebenkosten, monatlich kündbar.\ng) Einen Platten am Arbeitsplatz? Unsere mobile Fahrradwerkstatt holt Ihr Rad direkt bei Ihrem Arbeitgeber ab und bringt es am selben Tag repariert zurück. Für Firmen mit vielen Radfahrenden bieten wir regelmäßige Inspektionstage an. Termine online oder telefonisch.\nh) Gemeinsam statt einsam pendeln: Das Pendlernetz der Region bringt Menschen zusammen, die regelmäßig dieselbe Strecke zurücklegen. Tragen Sie Start, Ziel und Arbeitszeiten ein, wir schlagen Ihnen passende Fahrgemeinschaften vor. Die Nutzung ist kostenlos, die Fahrtkosten teilen Sie untereinander.\ni) Transporter zu vermieten: 3,5-Tonner mit großer Ladefläche, mit dem Autoführerschein zu fahren. Ideal für Umzüge und sperrige Einkäufe. Tagesmiete 89 Euro inklusive 200 Kilometer; Sackkarre und Spanngurte leihen wir Ihnen kostenlos dazu. Abholung im Gewerbegebiet Ost.\nj) Radfahren lernen, auch mit 50 noch! In unserem Kurs für Erwachsene, die nie Rad fahren gelernt haben, üben Sie in kleinen Gruppen auf einem abgesperrten Platz. Räder und Helme stellen wir. Vier Samstagvormittage, 60 Euro.\nk) Dorfbüro im alten Rathaus: Sie arbeiten von zu Hause und brauchen ab und zu einen ruhigen Schreibtisch? Bei uns mieten Sie einen Arbeitsplatz tageweise für 15 Euro, ganz ohne Vertrag. Geöffnet Montag bis Freitag von 8 bis 18 Uhr, Kaffee inklusive.\nl) Die Marktstraße wird neu gestaltet: Reden Sie mit! Bei der Bürgerversammlung am Mittwoch um 19 Uhr im Saal der Stadtbibliothek stellt das Planungsbüro drei Entwürfe vor. Wer nicht kommen kann, schickt seine Anregungen bis Monatsende per E-Mail an die Stadtplanung.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Situation 1 · Malina tritt im März eine Stelle in der Stadt an und sucht für die nächsten Jahre ein günstiges Zimmer. Sie möchte gern mit anderen zusammenwohnen. Welche Anzeige passt? [fr?] Situation 1 : quelle annonce convient à Malina ?",
+          "explanation": "Anzeige c: WG-Zimmer ab 1. März, gesucht wird jemand für mindestens ein Jahr. Das Mikroapartment (f) ist teurer und für Menschen gedacht, die allein und nur unter der Woche in der Stadt wohnen. [fr?] Annonce c : chambre en colocation dès mars, pour au moins un an.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Situation 2 · Herr Lorenz arbeitet ein Jahr lang von Montag bis Donnerstag in der Stadt und fährt am Wochenende zu seiner Familie. Er braucht eine kleine möblierte Unterkunft mit kurzer Kündigungsfrist. Welche Anzeige passt? [fr?] Situation 2 : quelle annonce convient à M. Lorenz ?",
+          "explanation": "Anzeige f: möbliertes Mikroapartment, „ideal für alle, die unter der Woche in der Stadt arbeiten“, monatlich kündbar. Die WG (c) wünscht sich jemanden, der mindestens ein Jahr bleibt, und ist nicht möbliert angeboten. [fr?] Annonce f : studio meublé, résiliable chaque mois.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": true
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Situation 3 · Frau Kühne übersetzt von zu Hause aus. Zwei- bis dreimal im Monat möchte sie in der Nähe an einem ruhigen Schreibtisch arbeiten, ohne einen Vertrag abzuschließen. Welche Anzeige passt? [fr?] Situation 3 : quelle annonce convient à Mme Kühne ?",
+          "explanation": "Anzeige k: Arbeitsplätze tageweise für 15 Euro, „ganz ohne Vertrag“. Das Büro am Bahnhof (a) vermietet nur im Monatsvertrag und bietet keine Tagesplätze an. [fr?] Annonce k : poste de travail à la journée, sans contrat.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": true
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Situation 4 · Ein Softwareentwickler arbeitet oft bis spät in die Nacht und empfängt regelmäßig Kunden. Er sucht ein Büro, das er jederzeit betreten kann. Welche Anzeige passt? [fr?] Situation 4 : quelle annonce convient à un développeur ?",
+          "explanation": "Anzeige a: „Zugang rund um die Uhr“ und Besprechungsräume „für Kundentermine“. Das Dorfbüro (k) schließt um 18 Uhr. [fr?] Annonce a : accès jour et nuit et salles de réunion pour les clients.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Situation 5 · Frau Adeyemi hat kein Auto und fährt jeden Tag zur selben Zeit in ein Gewerbegebiet am Stadtrand. Sie würde gern bei Kollegen oder Nachbarn mitfahren. Welche Anzeige passt? [fr?] Situation 5 : quelle annonce convient à Mme Adeyemi ?",
+          "explanation": "Anzeige h: Das Pendlernetz vermittelt Fahrgemeinschaften für Menschen, die regelmäßig dieselbe Strecke fahren. Das Sammeltaxi (d) fährt nur abends und nur in Ortsteilen ohne Abendbus. [fr?] Annonce h : covoiturage pour des trajets réguliers.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": true
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Situation 6 · Herr Vossberg wohnt in der Marktstraße und hat Ideen für ihre Umgestaltung. Am Mittwochabend muss er allerdings arbeiten. Welche Anzeige passt? [fr?] Situation 6 : quelle annonce convient à M. Vossberg ?",
+          "explanation": "Anzeige l: Wer nicht zur Versammlung kommen kann, „schickt seine Anregungen … per E-Mail an die Stadtplanung“. [fr?] Annonce l : on peut envoyer ses idées par courriel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Situation 7 · Die 16-jährige Tochter der Familie Rautenberg trainiert abends in der Stadt. In ihrem Ortsteil fährt nach 20 Uhr kein Bus mehr, und die Eltern können sie nicht immer abholen. Welche Anzeige passt? [fr?] Situation 7 : quelle annonce convient à la famille Rautenberg ?",
+          "explanation": "Anzeige d: Das Anruf-Sammeltaxi fährt in Ortsteilen ohne Abendbus von 20 bis 1 Uhr bis vor die Haustür. Fahrgemeinschaften (h) richten sich an Berufspendler. [fr?] Annonce d : taxi collectif le soir, dans les quartiers sans bus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": true
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Situation 8 · Frau Lindemann ist 54 und hat als Kind nie Fahrrad fahren gelernt. Jetzt möchte sie mit dem Rad zur Arbeit fahren. Welche Anzeige passt? [fr?] Situation 8 : quelle annonce convient à Mme Lindemann ?",
+          "explanation": "Anzeige j: Kurs für Erwachsene, „die nie Rad fahren gelernt haben“. Die Werkstatt (g) repariert Räder, sie bringt niemandem das Fahren bei. [fr?] Annonce j : cours de vélo pour adultes débutants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": true
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Situation 9 · Herr Tessmann hat ein Haus von 1972 geerbt. Bevor er renoviert, möchte er sich zum Energiesparen beraten lassen, ohne dafür zu bezahlen. Welche Anzeige passt? [fr?] Situation 9 : quelle annonce convient à M. Tessmann ?",
+          "explanation": "Anzeige e: Beratung für Häuser, die vor 1980 gebaut wurden; „die Erstberatung ist für Eigentümer kostenlos“. [fr?] Annonce e : premier conseil gratuit pour les maisons d’avant 1980.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": true
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Situation 10 · Ole zieht mit seiner Freundin in eine größere Wohnung. Freunde helfen beim Tragen; er braucht nur ein Fahrzeug, das er selbst fahren kann. Welche Anzeige passt? [fr?] Situation 10 : quelle annonce convient à Ole ?",
+          "explanation": "Anzeige i: Transporter, „mit dem Autoführerschein zu fahren“. Die Umzugshelfer (b) kommen mit Fahrer und Personal und kosten pro Stunde und Person; Helfer hat Ole aber schon. [fr?] Annonce i : utilitaire à conduire soi-même.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": true
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [],
+      "sharedOptions": [
+        {
+          "id": "a",
+          "label": "Anzeige a"
+        },
+        {
+          "id": "b",
+          "label": "Anzeige b"
+        },
+        {
+          "id": "c",
+          "label": "Anzeige c"
+        },
+        {
+          "id": "d",
+          "label": "Anzeige d"
+        },
+        {
+          "id": "e",
+          "label": "Anzeige e"
+        },
+        {
+          "id": "f",
+          "label": "Anzeige f"
+        },
+        {
+          "id": "g",
+          "label": "Anzeige g"
+        },
+        {
+          "id": "h",
+          "label": "Anzeige h"
+        },
+        {
+          "id": "i",
+          "label": "Anzeige i"
+        },
+        {
+          "id": "j",
+          "label": "Anzeige j"
+        },
+        {
+          "id": "k",
+          "label": "Anzeige k"
+        },
+        {
+          "id": "l",
+          "label": "Anzeige l"
+        }
+      ]
+    },
+    {
+      "id": "b2-m1-sprachbausteine-1",
+      "section": "lesen",
+      "skill": "sprachbausteine",
+      "teil": 1,
+      "maxPoints": 10,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Sprachbausteine, Teil 1 · Ein Brief an die Wohnungsgesellschaft",
+      "estimatedMinutes": 15,
+      "instructions": "Lesen Sie den Brief. Welches Wort (a, b oder c) passt in die Lücken 1 bis 10? [fr?] Lisez la lettre. Quel mot (a, b ou c) convient dans les trous 1 à 10 ?\n\nBetreff: Ihr Programm zum Wohnungstausch\n\nSehr geehrte Damen und Herren,\n\nin der letzten Ausgabe Ihrer Mieterzeitung habe ich von Ihrem neuen Programm zum Wohnungstausch gelesen, (1) dem ich gern teilnehmen möchte.\n\nSeit dem Tod meines Mannes bewohne ich allein eine Vierzimmerwohnung im dritten Stock, (2) für mich inzwischen viel zu groß ist. Ich würde daher gern in eine kleinere Wohnung im Erdgeschoss oder in einem Haus mit Aufzug (3), (4) mir das Treppensteigen zunehmend schwerfällt. Am liebsten würde ich in unserem Viertel bleiben, in dem ich seit über dreißig Jahren lebe. Meine Wohnung wäre dagegen ideal für eine junge Familie, die dringend mehr Platz braucht.\n\nWie ich Ihrem Artikel entnommen habe, (5) Sie bei einem Tausch die Umzugskosten. Außerdem soll die bisherige Miete pro Quadratmeter (6) bleiben. Das finde ich ausgesprochen fair.\n\nEinige Fragen sind für mich allerdings noch offen. Zunächst hätte ich gern gewusst, (7) ich die Wohnung vor dem Auszug renovieren muss. Darüber hinaus wüsste ich gern, wie lange man im Durchschnitt auf ein passendes Angebot (8) muss.\n\nFür ein persönliches Gespräch stehe ich Ihnen jederzeit zur (9). Ich danke Ihnen (10) Voraus für Ihre Mühe.\n\nMit freundlichen Grüßen\nHildegard Krämer",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Lücke 1 [fr?] Trou 1",
+          "explanation": "„teilnehmen an + Dativ“: ein Programm, an dem ich teilnehmen möchte. „mit“ und „für“ passen nicht zu diesem Verb. [fr?] teilnehmen se construit avec an + datif.",
+          "options": [
+            {
+              "id": "a",
+              "label": "mit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "an",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "für",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Lücke 2 [fr?] Trou 2",
+          "explanation": "Relativpronomen im Nominativ, feminin Singular, bezogen auf „eine Vierzimmerwohnung“: „die … zu groß ist“. „deren“ ist ein Genitiv, „denen“ ein Dativ Plural. [fr?] Pronom relatif féminin au nominatif, qui reprend « Wohnung ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "die",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "deren",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "denen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Lücke 3 [fr?] Trou 3",
+          "explanation": "Nach „würde“ steht der Infinitiv ohne „zu“ am Satzende: „würde … umziehen“. [fr?] Après würde, infinitif sans zu.",
+          "options": [
+            {
+              "id": "a",
+              "label": "umzuziehen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "umgezogen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "umziehen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Lücke 4 [fr?] Trou 4",
+          "explanation": "„zumal“ nennt einen zusätzlichen, besonders wichtigen Grund (etwa: vor allem, weil). „sofern“ (vorausgesetzt, dass) und „indem“ (Art und Weise) ergeben hier keinen Sinn. [fr?] zumal : d’autant plus que.",
+          "options": [
+            {
+              "id": "a",
+              "label": "zumal",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "sofern",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "indem",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Lücke 5 [fr?] Trou 5",
+          "explanation": "„die Kosten übernehmen“ bedeutet: die Kosten bezahlen. „unternehmen“ (etwas tun) und „vernehmen“ (hören, befragen) passen nicht. [fr?] die Kosten übernehmen : prendre les frais en charge.",
+          "options": [
+            {
+              "id": "a",
+              "label": "unternehmen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "übernehmen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "vernehmen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Lücke 6 [fr?] Trou 6",
+          "explanation": "Feste Verbindung „erhalten bleiben“ (= bestehen bleiben, nicht verloren gehen). „behalten“ braucht ein Akkusativobjekt, „enthalten“ bedeutet „in sich haben“. [fr?] erhalten bleiben : être maintenu.",
+          "options": [
+            {
+              "id": "a",
+              "label": "behalten",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "enthalten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "erhalten",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Lücke 7 [fr?] Trou 7",
+          "explanation": "Indirekte Ja-Nein-Frage nach „ich hätte gern gewusst“: „ob“. „weil“ nennt einen Grund, „falls“ eine Bedingung. [fr?] Question indirecte fermée : ob (si).",
+          "options": [
+            {
+              "id": "a",
+              "label": "ob",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "weil",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "falls",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Lücke 8 [fr?] Trou 8",
+          "explanation": "„warten auf + Akkusativ“. „erwarten“ und „abwarten“ haben ein direktes Objekt ohne „auf“. [fr?] warten auf : attendre quelque chose.",
+          "options": [
+            {
+              "id": "a",
+              "label": "erwarten",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "warten",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "abwarten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Lücke 9 [fr?] Trou 9",
+          "explanation": "Feste Wendung „jemandem zur Verfügung stehen“ (= für jemanden bereit sein). „zur Auswahl stehen“ heißt „wählbar sein“, „zur Hand“ steht nicht mit „stehen“. [fr?] zur Verfügung stehen : être à la disposition de quelqu’un.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Auswahl",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Hand",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Verfügung",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Lücke 10 [fr?] Trou 10",
+          "explanation": "Feste Wendung „im Voraus“ (= schon vorher). [fr?] im Voraus : d’avance.",
+          "options": [
+            {
+              "id": "a",
+              "label": "im",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "zum",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "am",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b2-m1-sprachbausteine-2",
+      "section": "lesen",
+      "skill": "sprachbausteine",
+      "teil": 2,
+      "maxPoints": 10,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Sprachbausteine, Teil 2 · Ein Bericht: Mitfahrbänke auf dem Land",
+      "estimatedMinutes": 20,
+      "instructions": "Lesen Sie den Text. Welches Wort aus der Liste passt in die Lücken 1 bis 10? Jedes Wort passt nur einmal; fünf Wörter bleiben übrig. [fr?] Lisez le texte. Quel mot de la liste convient dans les trous 1 à 10 ? Chaque mot sert une seule fois ; cinq mots restent.\n\nMITFAHRBÄNKE: EINE IDEE MACHT SCHULE\n\nWer auf dem Land kein Auto hat, ist oft auf den Bus (1), der in vielen Dörfern nur wenige Male am Tag fährt. Seit dem vergangenen Frühjahr gibt es im Landkreis deshalb zwölf sogenannte Mitfahrbänke. Das Prinzip ist denkbar einfach: Wer mitgenommen werden möchte, setzt sich auf die Bank und klappt ein Schild mit seinem (2) aus. Autofahrerinnen und Autofahrer, die in dieselbe Richtung unterwegs sind, können anhalten und die wartende Person mitnehmen. Geld (3) dafür nicht verlangt.\n\nAnfangs waren viele skeptisch: Würde überhaupt jemand anhalten? Und wie steht es um die (4)? Eine erste Bilanz fällt nun positiv aus. Die Wartezeit liegt im (5) unter zehn Minuten, Zwischenfälle wurden bisher keine gemeldet. Vor allem ältere Menschen und Jugendliche nutzen das Angebot, (6) Berufspendler es bislang kaum in Anspruch nehmen.\n\n(7) sich noch mehr Fahrer beteiligen, hat der Landkreis eine Kampagne gestartet: Plakate an Tankstellen und in Bäckereien sollen auf die Bänke (8) machen. Kritiker wenden ein, die Bänke seien nur ein billiger Ersatz für einen besseren Busverkehr. Der Landkreis widerspricht: Die Bänke sollen den Bus nicht ersetzen, (9) ergänzen. Noch in diesem Jahr sollen zehn weitere Standorte (10).",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Lücke 1 [fr?] Trou 1",
+          "explanation": "„auf etwas angewiesen sein“ = etwas unbedingt brauchen. „abhängig“ verlangt die Präposition „von“. [fr?] auf etwas angewiesen sein : dépendre de quelque chose.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sicherheit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "worden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sondern",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "angewiesen",
+              "correct": true
+            },
+            {
+              "id": "e",
+              "label": "Verspätung",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "damit",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "hinzukommen",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "abhängig",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Ziel",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "aufmerksam",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "wird",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "aufgestellt",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "Durchschnitt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Lücke 2 [fr?] Trou 2",
+          "explanation": "Auf dem Schild steht, wohin man möchte: „mit seinem Ziel“ (das Ziel, neutral). „Verspätung“ ist feminin und passt auch inhaltlich nicht. [fr?] Le panneau indique la destination.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sicherheit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "worden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sondern",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "angewiesen",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Verspätung",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "damit",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "hinzukommen",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "abhängig",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Ziel",
+              "correct": true
+            },
+            {
+              "id": "j",
+              "label": "aufmerksam",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "wird",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "aufgestellt",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "Durchschnitt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Lücke 3 [fr?] Trou 3",
+          "explanation": "Passiv im Präsens: „Geld wird dafür nicht verlangt“. „worden“ ist ein Partizip und braucht ein Hilfsverb. [fr?] Passif présent : wird + participe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sicherheit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "worden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sondern",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "angewiesen",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Verspätung",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "damit",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "hinzukommen",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "abhängig",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Ziel",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "aufmerksam",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "wird",
+              "correct": true
+            },
+            {
+              "id": "m",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "aufgestellt",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "Durchschnitt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Lücke 4 [fr?] Trou 4",
+          "explanation": "Die Skepsis betrifft die Gefahr beim Mitfahren: „wie steht es um die Sicherheit?“. Der nächste Satz nennt passend „Zwischenfälle“. [fr?] La question porte sur la sécurité.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sicherheit",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "worden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sondern",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "angewiesen",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Verspätung",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "damit",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "hinzukommen",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "abhängig",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Ziel",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "aufmerksam",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "wird",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "aufgestellt",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "Durchschnitt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Lücke 5 [fr?] Trou 5",
+          "explanation": "Feste Wendung „im Durchschnitt“ = durchschnittlich. [fr?] im Durchschnitt : en moyenne.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sicherheit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "worden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sondern",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "angewiesen",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Verspätung",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "damit",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "hinzukommen",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "abhängig",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Ziel",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "aufmerksam",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "wird",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "aufgestellt",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "Durchschnitt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Lücke 6 [fr?] Trou 6",
+          "explanation": "„während“ als Konnektor des Gegensatzes (= wohingegen): Ältere und Jugendliche nutzen die Bänke, Berufspendler kaum. Das Verb steht am Ende des Nebensatzes. [fr?] während marque ici l’opposition (alors que).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sicherheit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "worden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sondern",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "angewiesen",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Verspätung",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "damit",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "hinzukommen",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "abhängig",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Ziel",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "aufmerksam",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "wird",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "während",
+              "correct": true
+            },
+            {
+              "id": "n",
+              "label": "aufgestellt",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "Durchschnitt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Lücke 7 [fr?] Trou 7",
+          "explanation": "Ziel der Kampagne: „Damit sich noch mehr Fahrer beteiligen“. „deshalb“ würde die Verbzweitstellung verlangen. [fr?] damit introduit le but.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sicherheit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "worden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sondern",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "angewiesen",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Verspätung",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "damit",
+              "correct": true
+            },
+            {
+              "id": "g",
+              "label": "hinzukommen",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "abhängig",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Ziel",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "aufmerksam",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "wird",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "aufgestellt",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "Durchschnitt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Lücke 8 [fr?] Trou 8",
+          "explanation": "Feste Verbindung „auf etwas aufmerksam machen“ = auf etwas hinweisen. [fr?] aufmerksam machen auf : attirer l’attention sur.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sicherheit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "worden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sondern",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "angewiesen",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Verspätung",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "damit",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "hinzukommen",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "abhängig",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Ziel",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "aufmerksam",
+              "correct": true
+            },
+            {
+              "id": "k",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "wird",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "aufgestellt",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "Durchschnitt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Lücke 9 [fr?] Trou 9",
+          "explanation": "Nach einer Verneinung steht „nicht …, sondern …“: Die Bänke sollen den Bus nicht ersetzen, sondern ergänzen. [fr?] nicht … sondern : non pas … mais.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sicherheit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "worden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sondern",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "angewiesen",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Verspätung",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "damit",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "hinzukommen",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "abhängig",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Ziel",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "aufmerksam",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "wird",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "aufgestellt",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "Durchschnitt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Lücke 10 [fr?] Trou 10",
+          "explanation": "Nach dem Modalverb „sollen“ steht der Infinitiv: „sollen zehn weitere Standorte hinzukommen“. „aufgestellt“ ist ein Partizip und bräuchte „werden“. [fr?] Après sollen, infinitif : hinzukommen (s’ajouter).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sicherheit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "worden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sondern",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "angewiesen",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Verspätung",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "damit",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "hinzukommen",
+              "correct": true
+            },
+            {
+              "id": "h",
+              "label": "abhängig",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Ziel",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "aufmerksam",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "wird",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "aufgestellt",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "Durchschnitt",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [],
+      "sharedOptions": [
+        {
+          "id": "a",
+          "label": "Sicherheit"
+        },
+        {
+          "id": "b",
+          "label": "worden"
+        },
+        {
+          "id": "c",
+          "label": "sondern"
+        },
+        {
+          "id": "d",
+          "label": "angewiesen"
+        },
+        {
+          "id": "e",
+          "label": "Verspätung"
+        },
+        {
+          "id": "f",
+          "label": "damit"
+        },
+        {
+          "id": "g",
+          "label": "hinzukommen"
+        },
+        {
+          "id": "h",
+          "label": "abhängig"
+        },
+        {
+          "id": "i",
+          "label": "Ziel"
+        },
+        {
+          "id": "j",
+          "label": "aufmerksam"
+        },
+        {
+          "id": "k",
+          "label": "deshalb"
+        },
+        {
+          "id": "l",
+          "label": "wird"
+        },
+        {
+          "id": "m",
+          "label": "während"
+        },
+        {
+          "id": "n",
+          "label": "aufgestellt"
+        },
+        {
+          "id": "o",
+          "label": "Durchschnitt"
+        }
+      ]
+    },
+    {
+      "id": "b2-m1-hoeren-1",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Meinungen: Bus und Bahn zum Nulltarif?",
+      "estimatedMinutes": 6,
+      "instructions": "Sie hören fünf Meinungen einmal. Sind die Aussagen richtig oder falsch? [fr?] Vous entendez cinq avis une fois. Les affirmations sont-elles vraies ou fausses ?\n\nEin Radiosender hat Menschen auf der Straße gefragt: „Sollten Bus und Bahn in Ihrer Stadt kostenlos sein?“ [fr?] Une radio a demandé à des passants : « Le bus et le tram devraient-ils être gratuits dans votre ville ? »\nPerson 1\nPerson 2\nPerson 3\nPerson 4\nPerson 5",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Person 1: Für die Frau ist ein zuverlässigeres Angebot wichtiger als ein kostenloses. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Der Preis ist ihr „gar nicht so wichtig“; sie ärgert sich über Verspätungen und volle Bahnen und würde das Geld lieber in mehr Fahrzeuge stecken. [fr?] Elle préfère plus de véhicules et moins de retards à la gratuité.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Person 2: Der Mann fährt zurzeit oft mit dem Bus, obwohl er die Fahrkarte zu teuer findet. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Seit die Monatskarte so teuer ist, geht er „lieber zu Fuß“, obwohl ihm das schwerfällt. Er fährt also gerade nicht oft mit dem Bus. [fr?] Il marche à pied depuis que l’abonnement est trop cher.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Person 3: Die Frau ist für einen niedrigen, aber nicht ganz kostenlosen Fahrpreis. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Sie schlägt ein günstiges Ticket für alle vor, „zum Beispiel einen Euro pro Tag“, damit das Angebot einen Wert behält. [fr?] Elle propose un billet bon marché, pas la gratuité.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Person 4: Mit einem kostenlosen Ticket würde der Mann sein Auto stehen lassen. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Daran ändert ein kostenloses Ticket gar nichts“: Solange direkte Verbindungen fehlen, fährt er weiter mit dem Auto, „egal was der Bus kostet“. [fr?] Sans liaisons directes, il garde sa voiture.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Person 5: Die Frau glaubt, dass ihre Familie ohne Fahrpreis öfter auf das Auto verzichten würde. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Wenn Bus und Bahn nichts kosten würden, würden wir viel öfter umsteigen“: Heute nimmt die Familie wegen der Kosten meistens das Auto. [fr?] Avec la gratuité, sa famille prendrait plus souvent les transports.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b2-m1-hoeren-1-person1",
+          "questionId": "q1",
+          "caption": "Person 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-m1-hoeren-1-person2",
+          "questionId": "q2",
+          "caption": "Person 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-m1-hoeren-1-person3",
+          "questionId": "q3",
+          "caption": "Person 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-m1-hoeren-1-person4",
+          "questionId": "q4",
+          "caption": "Person 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-m1-hoeren-1-person5",
+          "questionId": "q5",
+          "caption": "Person 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b2-m1-hoeren-2",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 2,
+      "maxPoints": 10,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Ein Interview: Die Schulstraße",
+      "estimatedMinutes": 8,
+      "instructions": "Sie hören ein Interview zweimal. Sind die Aussagen richtig oder falsch? [fr?] Vous entendez un entretien deux fois. Les affirmations sont-elles vraies ou fausses ?\n\nSie hören ein Radiointerview mit Florian Seidel, Verkehrsplaner der Stadt, über einen Versuch vor einer Grundschule. [fr?] Vous entendez un entretien radio avec Florian Seidel, urbaniste chargé des transports, sur un essai devant une école primaire.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Die Idee für die Schulstraße stammt von der Stadtverwaltung. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Der Anstoß kam nicht von uns, sondern vom Elternbeirat der Schule.“ [fr?] L’idée vient des représentants des parents.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Der Versuch ist zunächst auf ein Schulhalbjahr begrenzt. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Die Stadt hat sich „für einen Test von einem Schulhalbjahr entschieden“. [fr?] L’essai dure un semestre scolaire.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Während der Sperrung dürfen Anwohner mit dem Auto in die Straße hineinfahren. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Anwohner dürfen hinausfahren, aber nicht hineinfahren.“ [fr?] Les riverains peuvent sortir, pas entrer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Die Absperrgitter werden von Eltern aufgestellt. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Die Gitter stellen „nicht städtische Mitarbeiter auf, sondern Eltern, die sich dafür in einen Plan eintragen“. [fr?] Ce sont des parents qui installent les barrières.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Viele Eltern hatten anfangs Bedenken wegen des Fußwegs von den Haltezonen. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Der Weg von den Haltezonen zur Schule „war anfangs die größte Sorge vieler Eltern“. [fr?] Le trajet à pied inquiétait d’abord les parents.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Seit dem Versuch kommt nur noch jedes zehnte Kind mit dem Auto. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Der Anteil sank von rund 40 auf „knapp 25 Prozent“, also etwa jedes vierte Kind. [fr?] Environ un enfant sur quatre, pas un sur dix.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Dass die Kinder wacher im Unterricht sind, hat die Stadt durch Messungen belegt. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Das berichten die Lehrerinnen; Herr Seidel sagt ausdrücklich: „Das können wir natürlich nicht messen.“ [fr?] Ce n’est pas mesuré : ce sont des observations des enseignantes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Ein Betrieb in der Straße darf trotz der Sperrung beliefert werden. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Für den Handwerksbetrieb mit Lieferproblemen „haben wir eine Ausnahmegenehmigung erteilt“. [fr?] Une dérogation a été accordée à un artisan.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Im Lauf des Versuchs hat die Zahl der Beschwerden zugenommen. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Die Beschwerden sind „deutlich weniger geworden, nachdem die ersten Wochen vorbei waren“. [fr?] Les plaintes ont diminué.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Herr Seidel meint, dass sich das Modell nicht an jeder Schule umsetzen lässt. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Man kann es nicht überall einfach kopieren“: An Hauptstraßen mit Busverkehr ist keine Sperrung möglich. [fr?] Le modèle ne convient pas aux grands axes desservis par des bus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b2-m1-hoeren-2-interview",
+          "caption": "Interview mit Florian Seidel",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b2-m1-hoeren-3",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Durchsagen und Nachrichten rund um den Verkehr",
+      "estimatedMinutes": 6,
+      "instructions": "Sie hören fünf kurze Texte zweimal. Sind die Aussagen richtig oder falsch? [fr?] Vous entendez cinq documents courts deux fois. Les affirmations sont-elles vraies ou fausses ?\n\nText 1 · Eine Durchsage am Bahnhof\nText 2 · Eine Nachricht auf dem Anrufbeantworter\nText 3 · Eine Information im Radio\nText 4 · Der Verkehrsfunk\nText 5 · Eine Sprachnachricht",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: In den Ersatzbussen dürfen Fahrräder mitgenommen werden. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Fahrräder können in den Ersatzbussen nicht mitgenommen werden.“ [fr?] Les vélos ne sont pas admis dans les bus de remplacement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 2: Die Besichtigung der Wohnung wurde auf Freitag verschoben. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Die Besichtigung findet „nicht wie geplant am Donnerstag statt, sondern am Freitag um 17 Uhr“. [fr?] La visite est reportée au vendredi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 3: Haushalte mit geringem Einkommen zahlen für den Parkausweis 60 Euro im Jahr. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Der Ausweis kostet künftig 120 Euro im Jahr; Haushalte mit geringem Einkommen bekommen „eine Ermäßigung um die Hälfte“, zahlen also 60 Euro. [fr?] Moitié de 120 euros : 60 euros par an.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 4: Die Umgehungsstraße ist wegen des Unfalls vollständig gesperrt. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Zwischen den beiden Ausfahrten ist „nur eine Spur frei“; die Straße ist also nicht ganz gesperrt. [fr?] Une voie reste ouverte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 5: Wer ein Monatsabo hat, zahlt für den Samstag nichts extra. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Für alle mit Monatsabo ist der Samstag ohne Aufpreis.“ [fr?] Le samedi est inclus dans l’abonnement mensuel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b2-m1-hoeren-3-text1",
+          "questionId": "q1",
+          "caption": "Text 1 · Eine Durchsage am Bahnhof",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-m1-hoeren-3-text2",
+          "questionId": "q2",
+          "caption": "Text 2 · Eine Nachricht auf dem Anrufbeantworter",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-m1-hoeren-3-text3",
+          "questionId": "q3",
+          "caption": "Text 3 · Eine Information im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-m1-hoeren-3-text4",
+          "questionId": "q4",
+          "caption": "Text 4 · Der Verkehrsfunk",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-m1-hoeren-3-text5",
+          "questionId": "q5",
+          "caption": "Text 5 · Eine Sprachnachricht",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b2-m1-schreiben-1",
+      "section": "schreiben",
+      "skill": "schreiben",
+      "teil": 1,
+      "maxPoints": 20,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Ein Brief an die Verkehrsbetriebe",
+      "estimatedMinutes": 30,
+      "instructions": "Lesen Sie die Situation und schreiben Sie einen formellen Brief. Behandeln Sie alle vier Punkte. [fr?] Lisez la situation et écrivez une lettre formelle en traitant les quatre points.\n\nSITUATION\nSie wohnen in einem Ortsteil am Stadtrand. In der Lokalzeitung haben Sie gelesen, dass die Verkehrsbetriebe die Buslinie, die Ihren Ortsteil mit dem Zentrum verbindet, ab dem nächsten Fahrplanwechsel abends nach 20 Uhr nur noch stündlich statt alle zwanzig Minuten fahren lassen wollen. Begründung: zu wenige Fahrgäste. [fr?] Vous habitez un quartier en périphérie. Dans le journal local, vous avez lu qu’au prochain changement d’horaires, la compagnie de transport ne ferait plus passer qu’un bus par heure après 20 heures, au lieu d’un toutes les vingt minutes, sur la ligne qui relie votre quartier au centre. Motif : trop peu de passagers.\n\nAUFGABE\nSchreiben Sie an die Verkehrsbetriebe einen formellen Brief. Gehen Sie auf die folgenden vier Punkte ein: [fr?] Écrivez une lettre formelle à la compagnie de transport en traitant les quatre points suivants :\n• Grund Ihres Schreibens [fr?] le motif de votre lettre\n• Folgen der Änderung für Sie und andere Fahrgäste [fr?] les conséquences du changement pour vous et pour d’autres passagers\n• Ein Vorschlag für eine andere Lösung [fr?] une proposition de solution différente\n• Die Bitte, die Fahrgäste vor der Entscheidung anzuhören [fr?] la demande de consulter les passagers avant la décision\nAchten Sie auf Betreff, Anrede, eine sinnvolle Reihenfolge der Punkte und einen passenden Schluss. [fr?] Soignez l’objet, l’appel, l’ordre des points et la conclusion.\n\nLänge: mindestens 150 Wörter, höchstens 2500 Zeichen. [fr?] Longueur : au moins 150 mots, 2500 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Aufgabenerfüllung: Anlass, Folgen, Gegenvorschlag, Bitte um Anhörung; formeller Brief mit Betreff [fr?] Tâche : les quatre points, lettre formelle",
+          "maxPoints": 5
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+          "maxPoints": 5
+        },
+        {
+          "id": "wortschatz",
+          "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+          "maxPoints": 5
+        },
+        {
+          "id": "strukturen",
+          "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+          "maxPoints": 5
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 150,
+        "maxChars": 2500
+      }
+    },
+    {
+      "id": "b2-m1-sprechen-1",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 1,
+      "maxPoints": 6,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Präsentation: Wohnen auf kleinem Raum",
+      "estimatedMinutes": 5,
+      "instructions": "Stellen Sie den Inhalt Ihres Textes vor und sagen Sie Ihre Meinung. Beantworten Sie dann die Frage Ihrer Partnerin. [fr?] Présentez le contenu de votre texte et donnez votre avis, puis répondez à la question de votre partenaire.\n\nIHR TEXT\n\nKlein, aber mein: Wohnen auf zwanzig Quadratmetern\nIn vielen Städten entstehen derzeit Häuser mit sogenannten Mikroapartments: möblierten Wohnungen von 18 bis 25 Quadratmetern mit Kochnische und Duschbad. Sie richten sich vor allem an Studierende, Berufseinsteiger und Pendler, die nur unter der Woche in der Stadt sind. Für die Bauherren lohnt sich das, denn pro Quadratmeter lassen sich deutlich höhere Mieten verlangen als bei großen Wohnungen. Stadtplaner warnen deshalb: Familien finden in solchen Neubauten keinen Platz, und gemeinsame Räume fehlen oft ganz.\n\nStellen Sie den Inhalt Ihres Textes vor, sagen Sie Ihre Meinung und berichten Sie, wenn möglich, von eigenen Erfahrungen. [fr?] Présentez le contenu du texte, donnez votre avis et, si possible, parlez de vos expériences.\nDanach stellt Ihre Partnerin eine Frage und präsentiert kurz ihren eigenen Text. Reagieren Sie darauf. [fr?] Votre partenaire pose ensuite une question et présente brièvement son propre texte. Réagissez.\n\nAufnahme: höchstens 4 Minuten. [fr?] Enregistrement : 4 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Aufgabenerfüllung: Inhalt, Meinung, Erfahrung; Antwort auf die Frage, Reaktion auf den Text der Partnerin [fr?] Tâche : contenu, avis, expérience, réponse et réaction",
+          "maxPoints": 2
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+          "maxPoints": 1
+        },
+        {
+          "id": "wortschatz",
+          "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-m1-sprechen-1-partnerin",
+          "caption": "Frage und Präsentation Ihrer Partnerin",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 240
+      }
+    },
+    {
+      "id": "b2-m1-sprechen-2",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 2,
+      "maxPoints": 6,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Diskussion: Neue Einfamilienhäuser verbieten?",
+      "estimatedMinutes": 5,
+      "instructions": "Diskutieren Sie mit Ihrer Partnerin. Begründen Sie Ihre Meinung und gehen Sie auf ihre Argumente ein. [fr?] Discutez avec votre partenaire : justifiez votre avis et répondez à ses arguments.\n\nTHESE\n„Neue Einfamilienhäuser sollten nicht mehr genehmigt werden.“\n\nDAFÜR\n• Jedes Neubaugebiet verbraucht Wiesen und Äcker.\n• Am Ortsrand ist man fast immer auf das eigene Auto angewiesen.\nDAGEGEN\n• Viele Familien wünschen sich ein Haus mit Garten.\n• Kleine Gemeinden brauchen Zuzug, damit Schule und Geschäfte bleiben.\n\nIhre Partnerin ist gegen ein Verbot. Vertreten Sie die Gegenposition und gehen Sie auf ihre Argumente ein. [fr?] Votre partenaire est contre une interdiction. Défendez la position inverse et répondez à ses arguments.\n\nAufnahme: höchstens 4 Minuten. [fr?] Enregistrement : 4 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Aufgabenerfüllung: Position begründet, auf Einwände eingegangen, Kompromiss oder Fazit formuliert [fr?] Tâche : avis justifié, réponses aux objections, conclusion",
+          "maxPoints": 2
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+          "maxPoints": 1
+        },
+        {
+          "id": "wortschatz",
+          "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-m1-sprechen-2-partnerin",
+          "caption": "Die Argumente Ihrer Partnerin",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 240
+      }
+    },
+    {
+      "id": "b2-m1-sprechen-3",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 3,
+      "maxPoints": 8,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Gemeinsam eine Lösung finden: der Quartiersfonds",
+      "estimatedMinutes": 5,
+      "instructions": "Finden Sie gemeinsam mit Ihrer Partnerin eine Lösung. Machen Sie Vorschläge, begründen Sie sie und einigen Sie sich. [fr?] Trouvez une solution avec votre partenaire : proposez, justifiez et mettez-vous d’accord.\n\nSITUATION\nSie und Ihre Partnerin sitzen im Quartiersrat Ihres Viertels. Für das nächste Jahr stehen 20 000 Euro aus einem Quartiersfonds zur Verfügung. Sie sollen gemeinsam vorschlagen, wofür das Geld verwendet wird. [fr?] Votre partenaire et vous siégez au conseil de votre quartier. Pour l’an prochain, 20 000 euros d’un fonds de quartier sont disponibles. Vous devez proposer ensemble leur utilisation.\n\nZU KLÄREN\n• Welche Projekte? (Ideen: Sitzbänke und Trinkbrunnen, überdachte Fahrradständer, neue Spielgeräte, ein Straßenfest)\n• Wie viel Geld für welches Projekt?\n• Wer kümmert sich um die Umsetzung?\n• Wie werden die Nachbarn informiert und beteiligt?\n\nAufnahme: höchstens 4 Minuten. [fr?] Enregistrement : 4 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Aufgabenerfüllung: Vorschläge begründet, Einwände berücksichtigt, Einigung über alle vier Punkte [fr?] Tâche : propositions justifiées, accord sur les quatre points",
+          "maxPoints": 2
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-m1-sprechen-3-partnerin",
+          "caption": "Die Vorschläge Ihrer Partnerin",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 240
+      }
+    }
+  ]
+}

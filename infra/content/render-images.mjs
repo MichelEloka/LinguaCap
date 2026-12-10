@@ -5,8 +5,9 @@
 // réduits en JPEG. Tous les niveaux disponibles de content/de (A1, A2, B1…) sont parcourus.
 // Usage : node infra/content/render-images.mjs [--force] [--content <dossier>] [clé …]   (PLAYWRIGHT_CHANNEL=msedge sous Windows)
 //   --content <dossier> : niveaux construits ailleurs (aperçu, banque d'exercices), images dans <dossier>/media/images ;
-//   --bank entrainement|certification : raccourci pour les banques de l'espace exercices (content/de-entrainement,
-//   content/de-certification, format 6) ; --bank essai-entrainement|essai-certification : banque d'essai de la recette.
+//   --bank entrainement|certification|examens|blancs : raccourci pour les banques de l'espace exercices (content/de-entrainement,
+//   content/de-certification, format 6), les examens de passage (content/de-examens) et les examens blancs (content/de-blancs) ;
+//   --bank essai-entrainement|essai-certification|essai-examens|essai-blancs : banque d'essai de la recette.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -738,7 +739,7 @@ const contentIndex = args.indexOf('--content');
 const bankIndex = args.indexOf('--bank');
 const bankName = bankIndex >= 0 ? String(args[bankIndex + 1] ?? '') : null;
 const bankRoot = bankName === null ? null : bankName.startsWith('essai-') ? ESSAI_DIRS[bankName.slice(6)] : bankOf(bankName)?.directory;
-if (bankName !== null && !bankRoot) throw new Error(`--bank « ${bankName} » : entrainement, certification, essai-entrainement ou essai-certification.`);
+if (bankName !== null && !bankRoot) throw new Error(`--bank « ${bankName} » : entrainement, certification, examens, blancs ou leur essai (essai-entrainement, essai-certification, essai-examens, essai-blancs).`);
 const base = bankRoot ?? (contentIndex >= 0 ? resolve(args[contentIndex + 1]) : null);
 const only = args.filter((value, index) => !value.startsWith('--') && (contentIndex < 0 || index !== contentIndex + 1)
   && (bankIndex < 0 || index !== bankIndex + 1));

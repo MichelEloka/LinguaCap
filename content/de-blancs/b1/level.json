@@ -1,0 +1,1949 @@
+{
+  "levelId": "b1",
+  "format": 6,
+  "kind": "mock",
+  "layer": null,
+  "source": "content/blancs/source/b1",
+  "bank": {
+    "title": "Examens blancs B1",
+    "description": "Examens blancs complets du niveau B1, chronométrés comme le jour de l’examen, au format d’un certificat (Zertifikat B1 du Goethe-Institut et de l’ÖSD, Zertifikat Deutsch / telc Deutsch B1), avec corrigé détaillé à la fin. Sujets originaux LinguaCap. LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "settings": {
+    "expectedCompetences": [
+      "lecture",
+      "ecoute",
+      "expression-ecrite",
+      "expression-orale"
+    ],
+    "successCriteria": "Examen blanc d’entraînement : résultat calculé selon la règle du format de chaque sujet (seuils retenus par LinguaCap), corrigé détaillé servi après la remise.",
+    "passPercent": 60,
+    "reviewMinutes": 0,
+    "midtermMinutes": 0,
+    "finalMinutes": 0
+  },
+  "mock": {
+    "plannedSubjects": [
+      {
+        "number": 1,
+        "format": "goethe-b1"
+      },
+      {
+        "number": 2,
+        "format": "telc-b1"
+      }
+    ],
+    "formats": {
+      "goethe-b1": {
+        "format": {
+          "family": "goethe",
+          "id": "goethe-b1",
+          "label": "Format de type Zertifikat B1 (Goethe-Institut et ÖSD)",
+          "prepares": [
+            "goethe",
+            "osd"
+          ],
+          "order": [
+            "lesen",
+            "hoeren",
+            "schreiben",
+            "sprechen"
+          ],
+          "skills": [
+            {
+              "id": "lesen",
+              "label": "Lesen",
+              "section": "lesen"
+            },
+            {
+              "id": "hoeren",
+              "label": "Hören",
+              "section": "hoeren"
+            },
+            {
+              "id": "schreiben",
+              "label": "Schreiben",
+              "section": "schreiben"
+            },
+            {
+              "id": "sprechen",
+              "label": "Sprechen",
+              "section": "sprechen"
+            }
+          ],
+          "scoring": {
+            "rule": "sections",
+            "passPercent": 60
+          },
+          "oral": {
+            "mode": "pair",
+            "preparationMinutes": 0
+          },
+          "mention": "Sujet original LinguaCap au format de type Zertifikat B1 (Goethe-Institut et ÖSD). LinguaCap n’est affilié à aucun organisme certificateur."
+        },
+        "minutes": 180,
+        "writtenMinutes": 165,
+        "preparationMinutes": 0,
+        "sections": [
+          {
+            "section": "lesen",
+            "label": "Lesen",
+            "minutes": 65,
+            "maxPoints": 30,
+            "passPercent": 60,
+            "strategies": "Die Zeit läuft für die ganze Prüfung. Planen Sie: Teil 1 etwa 10 Minuten, Teil 2 etwa 20, Teil 3 etwa 10, Teil 4 etwa 15, Teil 5 etwa 10 Minuten. [fr] Le chronomètre tourne pour toute l’épreuve. Prévoyez : partie 1 environ 10 minutes, partie 2 environ 20, partie 3 environ 10, partie 4 environ 15, partie 5 environ 10.\nLesen Sie zuerst die Aufgaben. Suchen Sie dann im Text die Stelle, die zur Aufgabe passt. [fr] Lisez d’abord les questions, puis cherchez dans le texte le passage qui leur correspond.\nDie richtige Lösung sagt oft dasselbe mit anderen Wörtern. Ein Wort aus dem Text allein ist noch kein Beweis. [fr] La bonne réponse dit souvent la même chose avec d’autres mots. Un mot repris du texte ne prouve rien à lui seul.\nTeil 3: Prüfen Sie alle Wünsche der Person. Eine Anzeige passt nur, wenn alles stimmt. [fr] Partie 3 : vérifiez toutes les attentes de la personne. Une annonce ne convient que si tout correspond.\nTeil 4: Fragen Sie sich bei jedem Beitrag nur, ob die Person dafür oder dagegen ist. [fr] Partie 4 : pour chaque commentaire, demandez-vous seulement si la personne est pour ou contre."
+          },
+          {
+            "section": "hoeren",
+            "label": "Hören",
+            "minutes": 40,
+            "maxPoints": 30,
+            "passPercent": 60,
+            "strategies": "Jeder Text kommt zweimal. Lesen Sie vor dem Hören die Aufgaben und achten Sie auf Zeit, Ort, Grund und Meinung. [fr] Chaque document passe deux fois. Avant l’écoute, lisez les questions et soyez attentif à l’heure, au lieu, à la raison et à l’opinion.\nBeim ersten Hören wählen Sie eine Lösung, beim zweiten Hören kontrollieren Sie sie. [fr] À la première écoute, choisissez une réponse ; à la seconde, vérifiez-la.\nVorsicht: Oft nennt jemand zuerst eine Möglichkeit und entscheidet sich dann anders. [fr] Attention : souvent, quelqu’un cite d’abord une possibilité, puis décide autrement.\nTeil 4: Merken Sie sich, wer welche Meinung hat. Die Moderatorin oder der Moderator kann auch eine Lösung sein. [fr] Partie 4 : retenez qui défend quelle opinion. L’animatrice ou l’animateur peut aussi être la réponse."
+          },
+          {
+            "section": "schreiben",
+            "label": "Schreiben",
+            "minutes": 60,
+            "maxPoints": 100,
+            "passPercent": 60,
+            "strategies": "Planen Sie: Teil 1 etwa 20 Minuten, Teil 2 etwa 25, Teil 3 etwa 15, jeweils mit zwei Minuten zum Kontrollieren. [fr] Prévoyez : partie 1 environ 20 minutes, partie 2 environ 25, partie 3 environ 15, avec chaque fois deux minutes de relecture.\nSchreiben Sie zu jedem Punkt der Aufgabe mindestens zwei Sätze. Ein fehlender Punkt kostet viele Punkte. [fr] Écrivez au moins deux phrases sur chaque point de la tâche. Un point oublié coûte beaucoup de points.\nVerbinden Sie Ihre Sätze: weil, deshalb, obwohl, außerdem, zum Schluss. [fr] Reliez vos phrases : weil, deshalb, obwohl, außerdem, zum Schluss.\nAchten Sie auf die Anrede: du in Teil 1, Sie in Teil 3. Im Forum schreiben Sie ohne Anrede. [fr] Attention au registre : du dans la partie 1, Sie dans la partie 3. Sur le forum, pas de formule d’appel."
+          },
+          {
+            "section": "sprechen",
+            "label": "Sprechen",
+            "minutes": 15,
+            "maxPoints": 100,
+            "passPercent": 60,
+            "strategies": "Hier hören Sie die Rolle Ihrer Gesprächspartnerin oder Ihres Gesprächspartners und nehmen Ihre Antworten auf. [fr] Ici, vous entendez le rôle de votre interlocutrice ou interlocuteur et vous enregistrez vos réponses.\nMachen Sie sich zu jedem Punkt ein paar Stichwörter, aber lesen Sie keinen fertigen Text vor. [fr] Préparez quelques mots-clés pour chaque point, mais ne lisez pas un texte rédigé.\nTeil 1: Reagieren Sie auf jeden Vorschlag, machen Sie eigene Vorschläge und einigen Sie sich am Ende. [fr] Partie 1 : réagissez à chaque proposition, faites les vôtres et mettez-vous d’accord à la fin.\nTeil 2: Folgen Sie den fünf Schritten: Thema, eigene Erfahrung, Situation in Ihrem Land, Vor- und Nachteile, Schluss. [fr] Partie 2 : suivez les cinq étapes : sujet, expérience personnelle, situation dans votre pays, avantages et inconvénients, conclusion."
+          }
+        ],
+        "parts": [
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 1,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Einen Blogbeitrag lesen",
+            "consigne": "Lesen Sie den Blogbeitrag und die Aussagen 1 bis 6. Wählen Sie jeweils: richtig oder falsch. [fr] Lisez l’article de blog et les affirmations 1 à 6. Choisissez chaque fois : vrai ou faux.",
+            "estimatedMinutes": 10,
+            "maxPoints": 6,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              230,
+              300
+            ],
+            "items": 6,
+            "formats": [
+              "rf"
+            ]
+          },
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 2,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Zwei Zeitungsartikel lesen",
+            "consigne": "Lesen Sie die zwei Zeitungsartikel und die Aufgaben 1 bis 6. Wählen Sie jeweils a, b oder c. [fr] Lisez les deux articles de journal et les questions 1 à 6. Choisissez chaque fois a, b ou c.",
+            "estimatedMinutes": 20,
+            "maxPoints": 6,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              340,
+              420
+            ],
+            "items": 6,
+            "formats": [
+              "c3"
+            ]
+          },
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 3,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Anzeigen und Personen",
+            "consigne": "Sieben Personen suchen ein Angebot. Lesen Sie die Anzeigen a bis j. Welche Anzeige passt zu welcher Person? Für eine Person passt keine Anzeige. [fr] Sept personnes cherchent une offre. Lisez les annonces a à j. Quelle annonce convient à quelle personne ? Pour une personne, aucune annonce ne convient.",
+            "estimatedMinutes": 10,
+            "maxPoints": 7,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              260,
+              340
+            ],
+            "items": 7,
+            "formats": [
+              "c4"
+            ]
+          },
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 4,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Meinungen zu einem Thema",
+            "consigne": "Lesen Sie die Frage und die sieben Beiträge. Ist die Person dafür? Wählen Sie jeweils: richtig oder falsch. [fr] Lisez la question et les sept commentaires. La personne est-elle pour ? Choisissez chaque fois : vrai ou faux.",
+            "estimatedMinutes": 15,
+            "maxPoints": 7,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              280,
+              380
+            ],
+            "items": 7,
+            "formats": [
+              "rf"
+            ]
+          },
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 5,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Regeln und Informationen lesen",
+            "consigne": "Lesen Sie den Text und die Aufgaben 1 bis 4. Wählen Sie jeweils die richtige Antwort. [fr] Lisez le texte et les questions 1 à 4. Choisissez chaque fois la bonne réponse.",
+            "estimatedMinutes": 10,
+            "maxPoints": 4,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              170,
+              240
+            ],
+            "items": 4,
+            "formats": [
+              "c3|c4"
+            ]
+          },
+          {
+            "section": "hoeren",
+            "skill": "hoeren",
+            "teil": 1,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "ecoute",
+            "title": "Kurze Texte",
+            "consigne": "Sie hören fünf kurze Texte, jeden Text zweimal. Zu jedem Text gibt es zwei Aufgaben. [fr] Vous entendez cinq textes courts, chacun deux fois. Chaque texte a deux questions.",
+            "estimatedMinutes": 10,
+            "maxPoints": 10,
+            "supports": {
+              "audio": 5,
+              "images": 0
+            },
+            "seconds": [
+              95,
+              125
+            ],
+            "items": 10,
+            "formats": [
+              "rf",
+              "c3"
+            ]
+          },
+          {
+            "section": "hoeren",
+            "skill": "hoeren",
+            "teil": 2,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "ecoute",
+            "title": "Eine Führung oder ein Vortrag",
+            "consigne": "Sie hören einen Text zweimal. Lesen Sie zuerst die Aufgaben 1 bis 5 und wählen Sie dann jeweils a, b oder c. [fr] Vous entendez un texte deux fois. Lisez d’abord les questions 1 à 5, puis choisissez chaque fois a, b ou c.",
+            "estimatedMinutes": 8,
+            "maxPoints": 5,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "seconds": [
+              70,
+              100
+            ],
+            "items": 5,
+            "formats": [
+              "c3"
+            ]
+          },
+          {
+            "section": "hoeren",
+            "skill": "hoeren",
+            "teil": 3,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "ecoute",
+            "title": "Ein Gespräch",
+            "consigne": "Sie hören ein Gespräch zweimal. Lesen Sie zuerst die Aussagen 1 bis 7. Sind sie richtig oder falsch? [fr] Vous entendez une conversation deux fois. Lisez d’abord les affirmations 1 à 7. Sont-elles vraies ou fausses ?",
+            "estimatedMinutes": 10,
+            "maxPoints": 7,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "seconds": [
+              85,
+              110
+            ],
+            "items": 7,
+            "formats": [
+              "rf"
+            ]
+          },
+          {
+            "section": "hoeren",
+            "skill": "hoeren",
+            "teil": 4,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "ecoute",
+            "title": "Eine Radiodiskussion",
+            "consigne": "Sie hören eine Diskussion im Radio zweimal. Lesen Sie zuerst die Aussagen 1 bis 8. Wer sagt was? [fr] Vous entendez un débat à la radio deux fois. Lisez d’abord les affirmations 1 à 8. Qui dit quoi ?",
+            "estimatedMinutes": 12,
+            "maxPoints": 8,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "seconds": [
+              120,
+              150
+            ],
+            "items": 8,
+            "formats": [
+              "c3"
+            ]
+          },
+          {
+            "section": "schreiben",
+            "skill": "schreiben",
+            "teil": 1,
+            "kind": "mission",
+            "mode": "written",
+            "competence": "expression-ecrite",
+            "title": "Eine E-Mail an eine Freundin oder einen Freund",
+            "consigne": "Lesen Sie die Situation und die Aufgabe. Schreiben Sie Ihren Text in das Feld unten. [fr] Lisez la situation et la tâche. Écrivez votre texte dans le champ ci-dessous.",
+            "estimatedMinutes": 20,
+            "maxPoints": 40,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "grille": "ecrit",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Tâche : tous les points sont traités, destinataire et registre (du / Sie) respectés",
+                "maxPoints": 5
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+                "maxPoints": 5
+              },
+              {
+                "id": "wortschatz",
+                "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+                "maxPoints": 5
+              },
+              {
+                "id": "strukturen",
+                "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+                "maxPoints": 5
+              }
+            ],
+            "production": {
+              "minWords": 70,
+              "maxChars": 1000
+            }
+          },
+          {
+            "section": "schreiben",
+            "skill": "schreiben",
+            "teil": 2,
+            "kind": "mission",
+            "mode": "written",
+            "competence": "expression-ecrite",
+            "title": "Ein Beitrag in einem Forum",
+            "consigne": "Lesen Sie die Frage im Forum und den Beitrag. Schreiben Sie Ihre Meinung in das Feld unten. [fr] Lisez la question du forum et la contribution. Écrivez votre avis dans le champ ci-dessous.",
+            "estimatedMinutes": 25,
+            "maxPoints": 40,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "grille": "ecrit",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Tâche : tous les points sont traités, destinataire et registre (du / Sie) respectés",
+                "maxPoints": 5
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+                "maxPoints": 5
+              },
+              {
+                "id": "wortschatz",
+                "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+                "maxPoints": 5
+              },
+              {
+                "id": "strukturen",
+                "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+                "maxPoints": 5
+              }
+            ],
+            "production": {
+              "minWords": 70,
+              "maxChars": 1000
+            }
+          },
+          {
+            "section": "schreiben",
+            "skill": "schreiben",
+            "teil": 3,
+            "kind": "mission",
+            "mode": "written",
+            "competence": "expression-ecrite",
+            "title": "Eine formelle Nachricht",
+            "consigne": "Lesen Sie die Situation. Schreiben Sie eine höfliche Nachricht in das Feld unten. [fr] Lisez la situation. Écrivez un message poli dans le champ ci-dessous.",
+            "estimatedMinutes": 15,
+            "maxPoints": 20,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "grille": "ecrit",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Tâche : tous les points sont traités, destinataire et registre (du / Sie) respectés",
+                "maxPoints": 5
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+                "maxPoints": 5
+              },
+              {
+                "id": "wortschatz",
+                "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+                "maxPoints": 5
+              },
+              {
+                "id": "strukturen",
+                "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+                "maxPoints": 5
+              }
+            ],
+            "production": {
+              "minWords": 50,
+              "maxChars": 600
+            }
+          },
+          {
+            "section": "sprechen",
+            "skill": "sprechen",
+            "teil": 1,
+            "kind": "mission",
+            "mode": "oral",
+            "competence": "expression-orale",
+            "title": "Gemeinsam etwas planen",
+            "consigne": "Hören Sie die Vorschläge Ihres Gesprächspartners oder Ihrer Gesprächspartnerin. Planen Sie dann gemeinsam und nehmen Sie Ihre Antwort auf. [fr] Écoutez les propositions de votre interlocuteur ou interlocutrice. Planifiez ensuite ensemble et enregistrez votre réponse.",
+            "estimatedMinutes": 5,
+            "maxPoints": 34,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "grille": "oral",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Tâche : tous les points sont traités dans le temps imparti",
+                "maxPoints": 4
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+                "maxPoints": 4
+              },
+              {
+                "id": "wortschatz",
+                "label": "Vocabulaire : précis, formules d’usage adaptées",
+                "maxPoints": 4
+              },
+              {
+                "id": "strukturen",
+                "label": "Structures : phrases variées, verbe à la bonne place",
+                "maxPoints": 4
+              },
+              {
+                "id": "aussprache",
+                "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+                "maxPoints": 4
+              }
+            ],
+            "production": {
+              "maxSeconds": 180
+            }
+          },
+          {
+            "section": "sprechen",
+            "skill": "sprechen",
+            "teil": 2,
+            "kind": "mission",
+            "mode": "oral",
+            "competence": "expression-orale",
+            "title": "Ein Thema präsentieren",
+            "consigne": "Wählen Sie ein Thema, A oder B. Präsentieren Sie es in etwa drei Minuten. [fr] Choisissez un sujet, A ou B. Présentez-le en trois minutes environ.",
+            "estimatedMinutes": 6,
+            "maxPoints": 46,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "grille": "oral",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Tâche : tous les points sont traités dans le temps imparti",
+                "maxPoints": 4
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+                "maxPoints": 4
+              },
+              {
+                "id": "wortschatz",
+                "label": "Vocabulaire : précis, formules d’usage adaptées",
+                "maxPoints": 4
+              },
+              {
+                "id": "strukturen",
+                "label": "Structures : phrases variées, verbe à la bonne place",
+                "maxPoints": 4
+              },
+              {
+                "id": "aussprache",
+                "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+                "maxPoints": 4
+              }
+            ],
+            "production": {
+              "maxSeconds": 240
+            }
+          },
+          {
+            "section": "sprechen",
+            "skill": "sprechen",
+            "teil": 3,
+            "kind": "mission",
+            "mode": "oral",
+            "competence": "expression-orale",
+            "title": "Über die Präsentationen sprechen",
+            "consigne": "Hören Sie die Präsentation und reagieren Sie darauf. Hören Sie dann die Fragen zu Ihrem Thema und antworten Sie. [fr] Écoutez la présentation et réagissez. Écoutez ensuite les questions sur votre sujet et répondez-y.",
+            "estimatedMinutes": 4,
+            "maxPoints": 20,
+            "supports": {
+              "audio": 3,
+              "images": 0
+            },
+            "grille": "oral",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Tâche : tous les points sont traités dans le temps imparti",
+                "maxPoints": 4
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+                "maxPoints": 4
+              },
+              {
+                "id": "wortschatz",
+                "label": "Vocabulaire : précis, formules d’usage adaptées",
+                "maxPoints": 4
+              },
+              {
+                "id": "strukturen",
+                "label": "Structures : phrases variées, verbe à la bonne place",
+                "maxPoints": 4
+              },
+              {
+                "id": "aussprache",
+                "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+                "maxPoints": 4
+              }
+            ],
+            "production": {
+              "maxSeconds": 150
+            }
+          }
+        ]
+      },
+      "telc-b1": {
+        "format": {
+          "family": "telc",
+          "id": "telc-b1",
+          "label": "Format de type Zertifikat Deutsch / telc Deutsch B1",
+          "prepares": [
+            "telc"
+          ],
+          "order": [
+            "lesen",
+            "hoeren",
+            "schreiben",
+            "sprechen"
+          ],
+          "skills": [
+            {
+              "id": "lesen",
+              "label": "Lesen",
+              "section": "lesen"
+            },
+            {
+              "id": "sprachbausteine",
+              "label": "Sprachbausteine",
+              "section": "lesen"
+            },
+            {
+              "id": "hoeren",
+              "label": "Hören",
+              "section": "hoeren"
+            },
+            {
+              "id": "schreiben",
+              "label": "Schreiben",
+              "section": "schreiben"
+            },
+            {
+              "id": "sprechen",
+              "label": "Sprechen",
+              "section": "sprechen"
+            }
+          ],
+          "scoring": {
+            "rule": "blocks",
+            "blocks": [
+              {
+                "id": "written",
+                "label": "Épreuve écrite",
+                "sections": [
+                  "lesen",
+                  "hoeren",
+                  "schreiben"
+                ],
+                "passPercent": 60
+              },
+              {
+                "id": "oral",
+                "label": "Épreuve orale",
+                "sections": [
+                  "sprechen"
+                ],
+                "passPercent": 60
+              }
+            ]
+          },
+          "oral": {
+            "mode": "pair",
+            "preparationMinutes": 20
+          },
+          "mention": "Sujet original LinguaCap au format de type Zertifikat Deutsch / telc Deutsch B1. LinguaCap n’est affilié à aucun organisme certificateur."
+        },
+        "minutes": 185,
+        "writtenMinutes": 150,
+        "preparationMinutes": 20,
+        "sections": [
+          {
+            "section": "lesen",
+            "label": "Lesen und Sprachbausteine",
+            "minutes": 90,
+            "maxPoints": 40,
+            "passPercent": 60,
+            "strategies": "Lesen und Sprachbausteine bilden einen Block von 90 Minuten: etwa 55 Minuten Lesen, 35 Minuten Sprachbausteine. [fr] Lesen et Sprachbausteine forment un bloc de 90 minutes : environ 55 minutes de lecture, 35 de Sprachbausteine.\nLesen Teil 1: Lesen Sie zuerst die Texte, dann die Überschriften. Fünf Überschriften bleiben übrig. [fr] Lesen, partie 1 : lisez d’abord les textes, puis les titres ; cinq titres restent sans texte.\nLesen Teil 3: Nicht für jede Situation gibt es eine passende Anzeige. Jede Anzeige passt höchstens einmal. [fr] Lesen, partie 3 : chaque annonce convient au plus une fois ; deux annonces ne servent pas.\nSprachbausteine: Lesen Sie den ganzen Satz. Achten Sie auf Kasus, Verbform, Präpositionen und Konnektoren. [fr] Sprachbausteine : lisez toute la phrase ; regardez le cas, la forme du verbe, les prépositions et les connecteurs.\nBeantworten Sie alle Fragen: Eine leere Antwort bringt keinen Punkt. [fr] Répondez à toutes les questions : une réponse vide ne rapporte aucun point."
+          },
+          {
+            "section": "hoeren",
+            "label": "Hören",
+            "minutes": 30,
+            "maxPoints": 20,
+            "passPercent": 60,
+            "strategies": "Sie hören jeden Text zweimal. Lesen Sie vor dem ersten Hören die Aussagen. [fr] Chaque document passe deux fois. Lisez les affirmations avant la première écoute.\nTeil 2: Die Aussagen folgen dem Interview. Markieren Sie beim ersten Hören, beim zweiten kontrollieren Sie. [fr] Partie 2 : les affirmations suivent l’entretien ; répondez à la première écoute, vérifiez à la seconde.\nEine Aussage ist nur richtig, wenn alle Teile stimmen. [fr] Une affirmation n’est vraie que si toutes ses parties le sont."
+          },
+          {
+            "section": "schreiben",
+            "label": "Schreiben",
+            "minutes": 30,
+            "maxPoints": 20,
+            "passPercent": 60,
+            "strategies": "Lesen Sie die Situation genau. Behandeln Sie alle vier Punkte, jeden in zwei bis drei Sätzen. [fr] Lisez la situation avec soin ; traitez les quatre points, deux ou trois phrases pour chacun.\nAchten Sie auf Anrede, Gruß, Absätze und eine sinnvolle Reihenfolge der Punkte. [fr] Soignez l’appel, la formule finale, les paragraphes et l’ordre des points.\nPlanen Sie fünf Minuten, schreiben Sie zwanzig und kontrollieren Sie fünf Minuten. [fr] Prévoyez cinq minutes de plan, vingt d’écriture, cinq de relecture."
+          },
+          {
+            "section": "sprechen",
+            "label": "Sprechen",
+            "minutes": 35,
+            "maxPoints": 20,
+            "passPercent": 60,
+            "strategies": "Sie haben 20 Minuten Vorbereitungszeit für alle drei Teile. Notieren Sie Stichwörter, keine ganzen Sätze. [fr] Vous avez 20 minutes de préparation pour les trois parties : notez des mots-clés, pas des phrases entières.\nIhr Partner oder Ihre Partnerin ist aufgenommen. Hören Sie zu und reagieren Sie auf das, was gesagt wird. [fr] Votre partenaire est enregistré : écoutez et réagissez à ce qu’il dit.\nTeil 3: Machen Sie Vorschläge, begründen Sie, gehen Sie auf die Vorschläge ein und einigen Sie sich. [fr] Partie 3 : proposez, justifiez, répondez aux propositions et mettez-vous d’accord."
+          }
+        ],
+        "parts": [
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 1,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Texte und Überschriften",
+            "consigne": "Lesen Sie die Texte 1 bis 5 und die Überschriften a bis j. Welche Überschrift passt zu welchem Text? [fr] Lisez les textes 1 à 5 et les titres a à j. Quel titre convient à chaque texte ?",
+            "estimatedMinutes": 15,
+            "maxPoints": 5,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              300,
+              400
+            ],
+            "items": 5,
+            "formats": [
+              "liste"
+            ],
+            "liste": 10
+          },
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 2,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Ein Zeitungsartikel",
+            "consigne": "Lesen Sie den Artikel und die Aufgaben. Welche Lösung (a, b oder c) ist richtig? [fr] Lisez l’article et les questions. Quelle réponse (a, b ou c) est juste ?",
+            "estimatedMinutes": 20,
+            "maxPoints": 5,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              350,
+              450
+            ],
+            "items": 5,
+            "formats": [
+              "c3"
+            ]
+          },
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 3,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Anzeigen",
+            "consigne": "Lesen Sie die Situationen 1 bis 10 und die Anzeigen a bis l. Welche Anzeige passt zu welcher Situation? [fr] Lisez les situations 1 à 10 et les annonces a à l. Quelle annonce convient à chaque situation ?",
+            "estimatedMinutes": 20,
+            "maxPoints": 10,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              380,
+              500
+            ],
+            "items": 10,
+            "formats": [
+              "liste"
+            ],
+            "liste": 12
+          },
+          {
+            "section": "lesen",
+            "skill": "sprachbausteine",
+            "teil": 1,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Ein Brief mit Lücken",
+            "consigne": "Lesen Sie den Brief. Welches Wort (a, b oder c) passt in die Lücken 1 bis 10? [fr] Lisez la lettre. Quel mot (a, b ou c) convient dans les trous 1 à 10 ?",
+            "estimatedMinutes": 15,
+            "maxPoints": 10,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              150,
+              220
+            ],
+            "items": 10,
+            "formats": [
+              "c3"
+            ]
+          },
+          {
+            "section": "lesen",
+            "skill": "sprachbausteine",
+            "teil": 2,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Ein Text mit Lücken",
+            "consigne": "Lesen Sie den Text. Welches Wort aus der Liste passt in die Lücken 1 bis 10? Jedes Wort passt nur einmal; fünf Wörter bleiben übrig. [fr] Lisez le texte. Quel mot de la liste convient dans les trous 1 à 10 ? Chaque mot sert une seule fois ; cinq mots restent.",
+            "estimatedMinutes": 20,
+            "maxPoints": 10,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              150,
+              220
+            ],
+            "items": 10,
+            "formats": [
+              "liste"
+            ],
+            "liste": 15
+          },
+          {
+            "section": "hoeren",
+            "skill": "hoeren",
+            "teil": 1,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "ecoute",
+            "title": "Nachrichten im Radio",
+            "consigne": "Sie hören fünf Nachrichten zweimal. Sind die Aussagen richtig oder falsch? [fr] Vous entendez cinq brèves deux fois. Les affirmations sont-elles vraies ou fausses ?",
+            "estimatedMinutes": 8,
+            "maxPoints": 5,
+            "supports": {
+              "audio": 5,
+              "images": 0
+            },
+            "seconds": [
+              120,
+              170
+            ],
+            "items": 5,
+            "formats": [
+              "rf"
+            ]
+          },
+          {
+            "section": "hoeren",
+            "skill": "hoeren",
+            "teil": 2,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "ecoute",
+            "title": "Ein Interview",
+            "consigne": "Sie hören ein Interview zweimal. Sind die Aussagen richtig oder falsch? [fr] Vous entendez un entretien deux fois. Les affirmations sont-elles vraies ou fausses ?",
+            "estimatedMinutes": 12,
+            "maxPoints": 10,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "seconds": [
+              200,
+              260
+            ],
+            "items": 10,
+            "formats": [
+              "rf"
+            ]
+          },
+          {
+            "section": "hoeren",
+            "skill": "hoeren",
+            "teil": 3,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "ecoute",
+            "title": "Kurze Texte",
+            "consigne": "Sie hören fünf kurze Texte zweimal. Sind die Aussagen richtig oder falsch? [fr] Vous entendez cinq documents courts deux fois. Les affirmations sont-elles vraies ou fausses ?",
+            "estimatedMinutes": 10,
+            "maxPoints": 5,
+            "supports": {
+              "audio": 5,
+              "images": 0
+            },
+            "seconds": [
+              120,
+              170
+            ],
+            "items": 5,
+            "formats": [
+              "rf"
+            ]
+          },
+          {
+            "section": "schreiben",
+            "skill": "schreiben",
+            "teil": 1,
+            "kind": "mission",
+            "mode": "written",
+            "competence": "expression-ecrite",
+            "title": "Ein Brief",
+            "consigne": "Lesen Sie die Situation und schreiben Sie einen Brief. Behandeln Sie alle vier Punkte. [fr] Lisez la situation et écrivez une lettre en traitant les quatre points.",
+            "estimatedMinutes": 30,
+            "maxPoints": 20,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "grille": "ecrit",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Tâche : tous les points sont traités, destinataire et registre (du / Sie) respectés",
+                "maxPoints": 5
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+                "maxPoints": 5
+              },
+              {
+                "id": "wortschatz",
+                "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+                "maxPoints": 5
+              },
+              {
+                "id": "strukturen",
+                "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+                "maxPoints": 5
+              }
+            ],
+            "production": {
+              "minWords": 80,
+              "maxChars": 1500
+            }
+          },
+          {
+            "section": "sprechen",
+            "skill": "sprechen",
+            "teil": 1,
+            "kind": "mission",
+            "mode": "oral",
+            "competence": "expression-orale",
+            "title": "Kontakt aufnehmen",
+            "consigne": "Hören Sie Ihre Partnerin. Stellen Sie sich vor, antworten Sie auf ihre Fragen und fragen Sie zurück. [fr] Écoutez votre partenaire. Présentez-vous, répondez à ses questions et posez-lui une question.",
+            "estimatedMinutes": 3,
+            "maxPoints": 5,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "grille": "oral",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Tâche : tous les points sont traités dans le temps imparti",
+                "maxPoints": 4
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+                "maxPoints": 4
+              },
+              {
+                "id": "wortschatz",
+                "label": "Vocabulaire : précis, formules d’usage adaptées",
+                "maxPoints": 4
+              },
+              {
+                "id": "strukturen",
+                "label": "Structures : phrases variées, verbe à la bonne place",
+                "maxPoints": 4
+              },
+              {
+                "id": "aussprache",
+                "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+                "maxPoints": 4
+              }
+            ],
+            "production": {
+              "maxSeconds": 150
+            }
+          },
+          {
+            "section": "sprechen",
+            "skill": "sprechen",
+            "teil": 2,
+            "kind": "mission",
+            "mode": "oral",
+            "competence": "expression-orale",
+            "title": "Über ein Thema sprechen",
+            "consigne": "Lesen Sie die Information. Berichten Sie, was Sie gelesen haben, und sagen Sie Ihre Meinung. Reagieren Sie auf Ihre Partnerin. [fr] Lisez l’information. Résumez-la, donnez votre avis et réagissez à votre partenaire.",
+            "estimatedMinutes": 6,
+            "maxPoints": 7,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "grille": "oral",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Tâche : tous les points sont traités dans le temps imparti",
+                "maxPoints": 4
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+                "maxPoints": 4
+              },
+              {
+                "id": "wortschatz",
+                "label": "Vocabulaire : précis, formules d’usage adaptées",
+                "maxPoints": 4
+              },
+              {
+                "id": "strukturen",
+                "label": "Structures : phrases variées, verbe à la bonne place",
+                "maxPoints": 4
+              },
+              {
+                "id": "aussprache",
+                "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+                "maxPoints": 4
+              }
+            ],
+            "production": {
+              "maxSeconds": 240
+            }
+          },
+          {
+            "section": "sprechen",
+            "skill": "sprechen",
+            "teil": 3,
+            "kind": "mission",
+            "mode": "oral",
+            "competence": "expression-orale",
+            "title": "Gemeinsam etwas planen",
+            "consigne": "Planen Sie gemeinsam mit Ihrer Partnerin. Machen Sie Vorschläge und reagieren Sie auf ihre Vorschläge. [fr] Planifiez avec votre partenaire : proposez et réagissez à ses propositions.",
+            "estimatedMinutes": 6,
+            "maxPoints": 8,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "grille": "oral",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Tâche : tous les points sont traités dans le temps imparti",
+                "maxPoints": 4
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+                "maxPoints": 4
+              },
+              {
+                "id": "wortschatz",
+                "label": "Vocabulaire : précis, formules d’usage adaptées",
+                "maxPoints": 4
+              },
+              {
+                "id": "strukturen",
+                "label": "Structures : phrases variées, verbe à la bonne place",
+                "maxPoints": 4
+              },
+              {
+                "id": "aussprache",
+                "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+                "maxPoints": 4
+              }
+            ],
+            "production": {
+              "maxSeconds": 240
+            }
+          }
+        ]
+      }
+    }
+  },
+  "assessments": [],
+  "media": [
+    {
+      "key": "b1-m1-hoeren-1-text1",
+      "kind": "audio",
+      "title": "Text 1 · Nachricht der Energieberatung",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Guten Tag, Herr Kühn, hier ist Silke Hesse von der Energieberatung der Stadt. Wir haben für Donnerstag um neun Uhr einen Termin bei Ihnen. Leider schaffe ich es an diesem Morgen nicht, ich komme deshalb erst um vierzehn Uhr.",
+          "name": "Silke Hesse"
+        },
+        {
+          "voice": "frau2",
+          "text": "Bitte legen Sie Ihre letzte Heizkostenabrechnung bereit, die brauchen wir für die Beratung. Wenn Ihnen vierzehn Uhr nicht passt, rufen Sie mich bitte zurück. Vielen Dank!",
+          "name": "Silke Hesse"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m1-hoeren-1-text2",
+      "kind": "audio",
+      "title": "Text 2 · Durchsage im Supermarkt",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Liebe Kundinnen und Kunden, unser Pfandautomat ist im Moment leider außer Betrieb. Bitte geben Sie Ihre leeren Flaschen an Kasse drei ab, dort bekommen Sie Ihr Pfand sofort zurück.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Und noch eine gute Nachricht: Ab Montag dürfen Sie an unserer Käsetheke auch Ihre eigenen Dosen benutzen. Das spart Verpackung. Vielen Dank!",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m1-hoeren-1-text3",
+      "kind": "audio",
+      "title": "Text 3 · Spartipp im Radio",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Und jetzt unser Spartipp der Woche: Wer die Heizung nur um ein Grad herunterdreht, spart ungefähr sechs Prozent Energie. Lüften Sie lieber mehrmals am Tag kurz mit weit offenem Fenster, statt es stundenlang gekippt zu lassen.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann3",
+          "text": "Übrigens: Die Stadtbibliothek verleiht ab sofort kostenlos Strommessgeräte, jeweils für zwei Wochen.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m1-hoeren-1-text4",
+      "kind": "audio",
+      "title": "Text 4 · Sprachnachricht von Nicole",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Hallo, hier ist Nicole! Du, ich fahre ja morgen für eine Woche zu meinen Eltern. Könntest du bitte meine Tomaten auf dem Balkon gießen? Am besten abends, wenn es nicht mehr so heiß ist.",
+          "name": "Nicole"
+        },
+        {
+          "voice": "frau",
+          "text": "Den Schlüssel gebe ich heute noch deinem Mann. Und nimm dir ruhig die reifen Tomaten mit, so viele du willst. Danke dir!",
+          "name": "Nicole"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m1-hoeren-1-text5",
+      "kind": "audio",
+      "title": "Text 5 · Durchsage am Bahnhof",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Information für alle Fahrgäste der Regionalbahn: Wegen Bauarbeiten fahren am kommenden Wochenende keine Züge in Richtung Norden. Stattdessen fahren Ersatzbusse, und zwar vom Busbahnhof vor dem Haupteingang.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Bitte beachten Sie: In den Bussen können keine Fahrräder mitgenommen werden. Rechnen Sie mit etwa dreißig Minuten mehr Fahrzeit.",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m1-hoeren-2-kaufhaus",
+      "kind": "audio",
+      "title": "Begrüßung im Kaufhaus für gebrauchte Sachen",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Guten Morgen und herzlich willkommen im Kaufhaus „Zweite Chance“! Ich bin Sabrina Voigt und zeige Ihnen heute, wie bei uns alles funktioniert. Schön, dass Sie uns ehrenamtlich unterstützen wollen.",
+          "name": "Sabrina Voigt"
+        },
+        {
+          "voice": "frau3",
+          "text": "Bei uns gibt es fast alles, was andere Leute nicht mehr brauchen: Möbel, Geschirr, Bücher, Spielzeug und Kleidung. Wir kaufen nichts an, alle Sachen sind Spenden aus der Stadt.",
+          "name": "Sabrina Voigt"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Bevor etwas in den Verkauf kommt, schauen wir es uns hinten in der Annahme genau an. Elektrogeräte prüft immer unser Elektriker, Herr Lenz. Bitte testen Sie so etwas nie selbst. Und was kaputt ist, nehmen wir leider nicht an. Schicken Sie die Leute dann bitte freundlich zum Wertstoffhof nebenan.",
+          "name": "Sabrina Voigt"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Preisschilder finden Sie bei uns nicht. An jedem Regal hängt eine bunte Liste, da steht zum Beispiel: Teller fünfzig Cent, Taschenbücher ein Euro. Mit dem Geld bezahlen wir die Miete und unsere drei festen Mitarbeiter, und was übrig bleibt, geht an ein Projekt für Jugendliche ohne Ausbildungsplatz.",
+          "name": "Sabrina Voigt"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Zum Schluss noch das Praktische: Sie helfen mindestens vier Stunden pro Woche. Wann, entscheiden Sie selbst. Tragen Sie Ihre Zeiten einfach in den Plan in der Küche ein. Kaffee und Tee sind für Sie natürlich gratis. So, und jetzt gehen wir zusammen in die Annahme.",
+          "name": "Sabrina Voigt"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m1-hoeren-3-gespraech",
+      "kind": "audio",
+      "title": "Carla und Finn · Gespräch vor dem Haus",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Hallo Finn! Sag mal, was hängt denn da an deinem Balkon? Ist das etwa ein Solarmodul? Das habe ich ja noch nie gesehen.",
+          "name": "Carla"
+        },
+        {
+          "voice": "mann2",
+          "text": "Genau, seit zwei Wochen. Das ist ein kleines Balkonkraftwerk. Damit mache ich meinen eigenen Strom, direkt hier am Haus.",
+          "name": "Finn"
+        },
+        {
+          "voice": "frau",
+          "text": "Und das darfst du einfach so? Du wohnst doch zur Miete.",
+          "name": "Carla"
+        },
+        {
+          "voice": "mann2",
+          "text": "Einfach so nicht. Ich musste vorher meinen Vermieter fragen. Der hatte zuerst Bedenken wegen der Fassade, aber nach ein paar Tagen hat er dann doch zugestimmt.",
+          "name": "Finn"
+        },
+        {
+          "voice": "frau",
+          "text": "Und was hat das Ganze gekostet?",
+          "name": "Carla"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ungefähr fünfhundert Euro, mit allem. Hundert Euro davon hat die Stadt bezahlt, die fördert solche Anlagen gerade. In drei, vier Jahren habe ich das Geld wieder drin.",
+          "name": "Finn"
+        },
+        {
+          "voice": "frau",
+          "text": "So schnell? Spart man damit wirklich so viel Geld?",
+          "name": "Carla"
+        },
+        {
+          "voice": "mann2",
+          "text": "Wenn die Sonne scheint, laufen mein Kühlschrank und mein Internet praktisch umsonst. Im Winter bringt es natürlich deutlich weniger, die Tage sind ja kurz.",
+          "name": "Finn"
+        },
+        {
+          "voice": "frau",
+          "text": "Hast du das Modul selbst angebracht?",
+          "name": "Carla"
+        },
+        {
+          "voice": "mann2",
+          "text": "Nein, das hat mein Bruder gemacht, der ist Elektriker. Danach steckt man nur noch den Stecker in die Steckdose. Angemeldet habe ich die Anlage aber selbst, im Internet. Das hat keine zehn Minuten gedauert.",
+          "name": "Finn"
+        },
+        {
+          "voice": "frau",
+          "text": "Klingt toll. Aber mein Balkon geht leider nach Norden.",
+          "name": "Carla"
+        },
+        {
+          "voice": "mann2",
+          "text": "Dann lohnt es sich wahrscheinlich nicht. Aber kennst du die Energiegenossenschaft? Die baut Solaranlagen auf die Dächer von Schulen, und man kann schon mit zweihundertfünfzig Euro Mitglied werden.",
+          "name": "Finn"
+        },
+        {
+          "voice": "frau",
+          "text": "Davon habe ich schon gehört. Schickst du mir mal den Link?",
+          "name": "Carla"
+        },
+        {
+          "voice": "mann2",
+          "text": "Klar, mache ich heute Abend.",
+          "name": "Finn"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m1-hoeren-4-diskussion",
+      "kind": "audio",
+      "title": "Radiodiskussion · Neunzehn Grad im Büro?",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Guten Abend und willkommen bei „Stadtgespräch“. Seit Anfang November werden die Büros im Rathaus nur noch auf neunzehn Grad geheizt. Nicht alle sind damit glücklich. Bei mir im Studio sind Birgit Lammers, die Energiebeauftragte der Stadt, und Olaf Brenninger vom Personalrat. Frau Lammers, warum ausgerechnet neunzehn Grad?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Weil wir damit im Jahr ungefähr vierzigtausend Euro sparen. Dieses Geld brauchen wir dringend an anderen Stellen, zum Beispiel für die Schwimmbäder oder die Jugendzentren.",
+          "name": "Birgit Lammers"
+        },
+        {
+          "voice": "mann3",
+          "text": "Herr Brenninger, wie sehen das die Beschäftigten?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ehrlich gesagt nicht so positiv. Ich habe in den letzten Wochen über sechzig Beschwerden bekommen. Wer acht Stunden am Schreibtisch sitzt, bewegt sich kaum, und da wird es bei neunzehn Grad schnell ungemütlich. Manche Kolleginnen arbeiten schon mit Schal und dicken Socken.",
+          "name": "Olaf Brenninger"
+        },
+        {
+          "voice": "mann3",
+          "text": "In vielen Unternehmen ist das ja inzwischen ähnlich. Auch dort wird weniger geheizt als noch vor ein paar Jahren.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Genau. Und schauen Sie in andere Länder: In Skandinavien zum Beispiel sind kühlere Büros ganz normal. Dort zieht man sich einfach entsprechend an, das ist gar kein großes Thema.",
+          "name": "Birgit Lammers"
+        },
+        {
+          "voice": "mann2",
+          "text": "Man muss aber unterscheiden. In den neuen Büros im zweiten Stock mit vielen Computern ist es oft warm genug. Aber in den alten Räumen im Erdgeschoss zieht es durch die Fenster. Da fühlen sich neunzehn Grad viel kälter an.",
+          "name": "Olaf Brenninger"
+        },
+        {
+          "voice": "mann3",
+          "text": "Wäre es dann nicht klüger, zuerst die alten Fenster auszutauschen, bevor man die Heizung herunterdreht?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Das ist geplant, keine Frage. Aber neue Fenster für das ganze Rathaus kosten mehrere Millionen, und das dauert mindestens fünf Jahre. Sparen müssen wir aber jetzt.",
+          "name": "Birgit Lammers"
+        },
+        {
+          "voice": "mann2",
+          "text": "Dann hätte ich einen Vorschlag: Wer im Erdgeschoss arbeitet, darf im Winter zwei Tage pro Woche von zu Hause aus arbeiten. Dort kann jeder selbst entscheiden, wie warm er es haben möchte.",
+          "name": "Olaf Brenninger"
+        },
+        {
+          "voice": "frau2",
+          "text": "Darüber kann man reden. Ich wäre bereit, das in diesem Winter für drei Monate auszuprobieren. Danach schauen wir uns die Ergebnisse gemeinsam an.",
+          "name": "Birgit Lammers"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das freut mich. Und ich gebe zu: Viele Kolleginnen und Kollegen haben sich nach ein paar Wochen an die neunzehn Grad gewöhnt.",
+          "name": "Olaf Brenninger"
+        },
+        {
+          "voice": "mann3",
+          "text": "Dann sind Sie sich ja fast einig. Vielen Dank Ihnen beiden für das Gespräch.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m1-sprechen-1-partner",
+      "kind": "audio",
+      "title": "Ein Fest planen · Vorschläge von Kolja",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Sie organisieren mit Ihrem Kurskollegen Kolja ein Sommerfest ohne Müll. Kolja fängt an.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann",
+          "text": "Ich finde, die Wiese am Fluss wäre schön. Vielleicht am letzten Kurstag, so ab fünf Uhr? Was meinst du?",
+          "name": "Kolja"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann",
+          "text": "Beim Essen könnte jeder etwas mitbringen, zum Beispiel einen Salat oder einen Kuchen. Oder sollen wir lieber zusammen grillen?",
+          "name": "Kolja"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann",
+          "text": "Pappteller sind natürlich praktisch. Aber das passt nicht zu einem Fest ohne Müll, oder? Hast du eine Idee?",
+          "name": "Kolja"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann",
+          "text": "Ein bisschen Musik oder ein paar Spiele wären auch schön. Was schlägst du vor?",
+          "name": "Kolja"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann",
+          "text": "Und am Ende muss jemand aufräumen. Wie machen wir das?",
+          "name": "Kolja"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m1-sprechen-2-auftrag",
+      "kind": "audio",
+      "title": "Ein Thema präsentieren · Aufgabe",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Danke. Wir kommen jetzt zum zweiten Teil. Suchen Sie sich bitte eines der beiden Themen aus und sprechen Sie ungefähr drei Minuten darüber.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m1-sprechen-3-partner",
+      "kind": "audio",
+      "title": "Die Präsentation von Kolja",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Mein Thema war Kleidung aus zweiter Hand. Seit zwei Jahren kaufe ich fast nur noch gebrauchte Sachen, meistens auf Flohmärkten. In meinem Heimatland, in der Ukraine, ist das bei jungen Leuten inzwischen ganz normal.",
+          "name": "Kolja"
+        },
+        {
+          "voice": "mann",
+          "text": "Ein Nachteil ist, dass man oft lange suchen muss, bis man etwas in der richtigen Größe findet. Aber die Sachen sind günstig, und man schont die Umwelt. Deshalb kann ich es allen empfehlen. Vielen Dank.",
+          "name": "Kolja"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Danke, Kolja. Wie finden Sie seine Präsentation? Haben Sie auch eine Frage an ihn?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m1-sprechen-3-fragen-a",
+      "kind": "audio",
+      "title": "Fragen zu Thema A · Fahrgemeinschaften",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Danke für deine Präsentation. Wie findet man eigentlich passende Leute für eine Fahrgemeinschaft?",
+          "name": "Kolja"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und meine Frage: Sollten Arbeitgeber Fahrgemeinschaften belohnen, zum Beispiel mit besseren Parkplätzen?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m1-sprechen-3-fragen-b",
+      "kind": "audio",
+      "title": "Fragen zu Thema B · Einkaufen beim Bauernhof",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Ein interessantes Thema! Kaufst du selbst manchmal direkt beim Bauern ein?",
+          "name": "Kolja"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und ich möchte gern wissen: Warum kaufen trotzdem so viele Menschen lieber im Supermarkt ein?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m2-hoeren-1-nachricht1",
+      "kind": "audio",
+      "title": "Nachricht 1 · Ein Preis für das Ehrenamt",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Die Stadt vergibt in diesem Jahr zum ersten Mal einen Preis für ehrenamtliches Engagement. Ausgezeichnet werden Menschen, die sich in ihrer Freizeit für andere einsetzen, zum Beispiel in Vereinen oder in der Nachbarschaft. Vorschläge können bis zum 31. März im Rathaus abgegeben werden.",
+          "name": "Sprecherin"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Wichtig: Man kann nur andere Personen vorschlagen, nicht sich selbst. Eine Jury aus fünf Personen wählt die Preisträger aus. Der Preis ist mit tausend Euro verbunden und wird im Juni verliehen.",
+          "name": "Sprecherin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m2-hoeren-1-nachricht2",
+      "kind": "audio",
+      "title": "Nachricht 2 · Instrumente für Kinder",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Die Musikschule sammelt ab Montag gebrauchte Instrumente. Gesucht werden vor allem Geigen, Flöten und Trompeten, die zu Hause nicht mehr gespielt werden. Ein Fachmann repariert die Instrumente. Dann werden sie an Kinder ausgeliehen, deren Eltern sich kein eigenes Instrument leisten können. Abgeben kann man sie montags bis freitags zwischen vierzehn und achtzehn Uhr im Sekretariat.",
+          "name": "Sprecher"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Auch Instrumente mit kleinen Schäden sind willkommen. Die Aktion läuft bis zu den Sommerferien.",
+          "name": "Sprecher"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m2-hoeren-1-nachricht3",
+      "kind": "audio",
+      "title": "Nachricht 3 · Stadtfest und Verkehr",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Wegen des Stadtfests ist die Hauptstraße am kommenden Wochenende von Freitagabend bis Sonntagnacht für den Verkehr gesperrt. Die Buslinien 3 und 5 fahren in dieser Zeit eine Umleitung über den Bahnhof. Besucherinnen und Besucher sollen ihr Auto am besten zu Hause lassen, denn auf dem Parkplatz am Stadion gibt es nur wenige freie Plätze.",
+          "name": "Sprecherin"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Das Fest beginnt am Freitag um achtzehn Uhr mit einem Konzert auf dem Marktplatz.",
+          "name": "Sprecherin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m2-hoeren-1-nachricht4",
+      "kind": "audio",
+      "title": "Nachricht 4 · Keramik im Rathaus",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Die Töpfergruppe der Volkshochschule zeigt ab Montag ihre Arbeiten im Foyer des Rathauses. Zu sehen sind Vasen, Schalen und kleine Figuren aus den letzten zwei Jahren. Die Ausstellung ist bis Ende des Monats von Montag bis Freitag während der Öffnungszeiten des Rathauses geöffnet. Der Eintritt ist frei. Viele Stücke kann man auch kaufen, das Geld bekommt ein Kinderheim in der Stadt.",
+          "name": "Sprecher"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Am Eröffnungsabend zeigt die Gruppe außerdem, wie man an der Drehscheibe arbeitet.",
+          "name": "Sprecher"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m2-hoeren-1-nachricht5",
+      "kind": "audio",
+      "title": "Nachricht 5 · Sturmschaden am Vereinsheim",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Gute Nachricht für den Fußballverein im Ortsteil Nord: Nach dem Sturm in der vergangenen Woche ist das Dach des Vereinsheims inzwischen repariert. Die Umkleiden bleiben allerdings bis Ende Mai geschlossen. So lange trainieren die Mannschaften auf dem Platz des Nachbarvereins im Ortsteil Süd. Die Heimspiele finden aber wie geplant statt.",
+          "name": "Sprecherin"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Der Verein bedankt sich bei allen Mitgliedern, die beim Aufräumen geholfen haben. Den größten Teil des Schadens zahlt die Versicherung.",
+          "name": "Sprecherin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m2-hoeren-2-interview",
+      "kind": "audio",
+      "title": "Interview · Sprachen lernen im Tandem",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Guten Tag und willkommen bei „Treffpunkt Stadt“. Sprachen lernen ohne Kurs und ohne Geld, das verspricht das Tandemprogramm der Volkshochschule. Bei mir im Studio ist Svenja Martens, die das Programm seit vier Jahren betreut. Frau Martens, vielleicht für alle, die das Wort noch nie gehört haben: Wie funktioniert so ein Tandem?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Ganz einfach: Zwei Menschen mit verschiedenen Muttersprachen treffen sich regelmäßig und bringen sich gegenseitig ihre Sprache bei. Die eine Hälfte der Zeit spricht man zum Beispiel Deutsch, die andere Hälfte Italienisch. Es gibt keinen Lehrer und keinen Stundenplan, die beiden entscheiden alles selbst.",
+          "name": "Svenja Martens"
+        },
+        {
+          "voice": "mann",
+          "text": "Und wie findet man einen Partner?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Man füllt bei uns einen Fragebogen aus: Welche Sprache spricht man, welche möchte man lernen, wann hat man Zeit? Wir fragen auch nach Hobbys, denn wer gemeinsame Interessen hat, hat sich mehr zu erzählen. Dann suchen wir ein passendes Paar zusammen. Das dauert meistens zwei bis drei Wochen.",
+          "name": "Svenja Martens"
+        },
+        {
+          "voice": "mann",
+          "text": "Wie viele Tandems gibt es im Moment?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Zurzeit sind es ungefähr hundertzwanzig Paare. Die jüngste Teilnehmerin ist siebzehn, der älteste Teilnehmer ist über achtzig. Er lernt Griechisch, weil er jeden Sommer auf einer kleinen Insel Urlaub macht und sich dort endlich mit den Nachbarn unterhalten möchte.",
+          "name": "Svenja Martens"
+        },
+        {
+          "voice": "mann",
+          "text": "Ist das Angebot wirklich kostenlos?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Ja, die Vermittlung kostet nichts. Wir bitten nur um eine Sache: Wer nicht mehr mitmachen möchte, soll uns Bescheid sagen. Leider melden sich manche einfach nicht mehr, und dann wartet der Partner vergeblich.",
+          "name": "Svenja Martens"
+        },
+        {
+          "voice": "mann",
+          "text": "Welche Sprachen sind denn besonders gefragt?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Spanisch und Italienisch, und das schon seit Jahren. Da haben wir mehr Interessenten als Partner. Bei Arabisch oder Polnisch ist es umgekehrt: Viele Menschen möchten ihr Deutsch verbessern und bieten diese Sprachen an, aber es gibt zu wenige Deutsche, die sie lernen wollen. Das finde ich schade.",
+          "name": "Svenja Martens"
+        },
+        {
+          "voice": "mann",
+          "text": "Wo treffen sich die Tandems?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Wo sie möchten: im Café, im Park oder bei jemandem zu Hause. Für das erste Treffen empfehlen wir aber unseren Raum in der Volkshochschule. Dann bin ich auch da, stelle die beiden einander vor und gebe ein paar Tipps.",
+          "name": "Svenja Martens"
+        },
+        {
+          "voice": "mann",
+          "text": "Was für Tipps sind das?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Zum Beispiel: die Zeit wirklich gerecht teilen. Sonst sprechen viele fast nur Deutsch, weil das leichter ist. Und: nicht jeden Fehler korrigieren. Besser ist es, sich zwei oder drei wichtige Fehler zu merken und am Ende des Treffens darüber zu sprechen.",
+          "name": "Svenja Martens"
+        },
+        {
+          "voice": "mann",
+          "text": "Und wie oft sollte man sich treffen?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Am besten einmal pro Woche, und dann mindestens eine Stunde. Wer sich nur alle paar Wochen sieht, vergisst zu viel. Außerdem hilft es, vorher ein Thema auszumachen, zum Beispiel Kochen, Musik oder die eigene Stadt. Dann gehen einem die Wörter nicht so schnell aus.",
+          "name": "Svenja Martens"
+        },
+        {
+          "voice": "mann",
+          "text": "Haben Sie selbst Erfahrungen mit einem Tandem?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Oh ja. Ich habe während des Studiums Portugiesisch gelernt, mit einer Studentin aus Brasilien. Einen Kurs habe ich nie besucht. Wir haben uns jeden Mittwoch in der Mensa getroffen. Nach einem Jahr konnte ich mich gut unterhalten, und wir sind bis heute befreundet.",
+          "name": "Svenja Martens"
+        },
+        {
+          "voice": "mann",
+          "text": "Zum Schluss: Für wen ist ein Tandem nicht das Richtige?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Für absolute Anfänger. Wer noch gar nichts versteht, sollte zuerst einen Grundkurs machen. Ein Tandem ist ideal, wenn man schon ein bisschen sprechen kann und mehr Praxis braucht.",
+          "name": "Svenja Martens"
+        },
+        {
+          "voice": "mann",
+          "text": "Und wo bekommt man den Fragebogen?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "An der Anmeldung im Erdgeschoss der Volkshochschule. Man kann ihn dort gleich ausfüllen und abgeben, und bei Fragen helfen die Kolleginnen gern weiter.",
+          "name": "Svenja Martens"
+        },
+        {
+          "voice": "mann",
+          "text": "Frau Martens, vielen Dank für das Gespräch.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m2-hoeren-3-text1",
+      "kind": "audio",
+      "title": "Text 1 · Anruf aus dem Gemeindezentrum",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Guten Tag, Herr Lindqvist, hier ist Gisela Hausmann vom Gemeindezentrum. Sie hatten nach dem großen Saal für Samstag, den 8. November, gefragt. Der Saal ist an diesem Tag noch frei, und ich habe ihn bis Mittwoch für Sie reserviert.",
+          "name": "Gisela Hausmann"
+        },
+        {
+          "voice": "frau2",
+          "text": "Den Schlüssel können Sie am Freitag zwischen 16 und 18 Uhr bei mir im Büro abholen. Bringen Sie dann bitte auch die Kaution von hundert Euro in bar mit. Und noch ein Hinweis zur Musik: Ab zweiundzwanzig Uhr bitte nur noch leise. Auf Wiederhören!",
+          "name": "Gisela Hausmann"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m2-hoeren-3-text2",
+      "kind": "audio",
+      "title": "Text 2 · Durchsage im Reisebus",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Liebe Fahrgäste, in wenigen Minuten erreichen wir die Raststätte. Wir machen dort eine halbe Stunde Pause. Bitte seien Sie pünktlich um Viertel nach elf wieder am Bus, denn wir möchten rechtzeitig zur Stadtführung ankommen. Von der Raststätte sind es danach noch etwa fünfzig Minuten.",
+          "name": "Busfahrer"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Leider ist die Toilette hier im Bus heute außer Betrieb. Nutzen Sie also bitte die Gelegenheit an der Raststätte. Lassen Sie außerdem keine Wertsachen im Bus liegen. Vielen Dank!",
+          "name": "Busfahrer"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m2-hoeren-3-text3",
+      "kind": "audio",
+      "title": "Text 3 · Veranstaltungstipp im Radio",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Und hier noch ein Tipp für Sonntag: Im Bürgerhaus stellen sich von elf bis siebzehn Uhr mehr als vierzig Vereine aus unserer Stadt vor.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann3",
+          "text": "Die Bürgermeisterin eröffnet den Tag um elf Uhr mit einer kurzen Begrüßung. Ob Kanu, Schach oder Kunstturnen: An vielen Ständen dürfen Sie gleich mitmachen und ausprobieren. Für Kinder gibt es eine Rallye mit kleinen Preisen. Der Eintritt ist frei, und wer sich direkt anmeldet, bekommt bei vielen Vereinen den ersten Monat geschenkt.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m2-hoeren-3-text4",
+      "kind": "audio",
+      "title": "Text 4 · Sprachnachricht der Theatergruppe",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Hallo, hier ist Konstantin von der Theatergruppe. Kurze Info an alle: Die Probe am Mittwoch fällt aus, weil der Saal renoviert wird. Wir proben stattdessen am Donnerstag zur gleichen Zeit, also um halb acht. Und bringt diesmal bitte eure Kostüme mit, denn wir spielen das Stück zum ersten Mal ganz durch, mit Licht und Musik.",
+          "name": "Konstantin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Wer am Donnerstag nicht kann, schreibt mir bitte bis morgen Abend eine kurze Nachricht. Bis Donnerstag!",
+          "name": "Konstantin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m2-hoeren-3-text5",
+      "kind": "audio",
+      "title": "Text 5 · Durchsage auf dem Sportplatz",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Achtung, eine Durchsage: Die Siegerehrung des Tischtennisturniers beginnt um siebzehn Uhr auf der Bühne vor der Halle. Außerdem bitten wir den Fahrer oder die Fahrerin des roten Kleinwagens, der vor der Einfahrt zum Sportplatz steht, das Auto sofort wegzufahren. Der Lieferwagen mit den Getränken kann sonst nicht durchfahren.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "frau",
+          "text": "Und noch eine Bitte: Fundsachen geben Sie bitte am Turniertisch neben dem Eingang ab. Vielen Dank!",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m2-sprechen-1-partnerin",
+      "kind": "audio",
+      "title": "Sich kennenlernen · Teresa",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Hallo! Ich glaube, wir kennen uns noch nicht. Ich bin Teresa. Ich komme aus Portugal und wohne seit zwei Jahren hier in der Stadt. Ich arbeite als Physiotherapeutin in einer Praxis am Marktplatz. Und du? Erzähl doch mal: Woher kommst du, und was machst du beruflich?",
+          "name": "Teresa"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Ah, interessant! Und wie ist das mit Hobbys, was machst du am Wochenende? Welche Sprachen sprichst du eigentlich?",
+          "name": "Teresa"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m2-sprechen-2-partnerin",
+      "kind": "audio",
+      "title": "Ehrenamt auf Zeit · Teresa",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Du hast ja einen Text über das Ehrenamt gelesen. Erzähl doch mal: Worum geht es da, und was denkst du darüber?",
+          "name": "Teresa"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Das kann ich gut verstehen. Ich habe letzten Sommer beim Fest unseres Vereins am Kuchenstand geholfen, aber nur an einem Wochenende. Ein festes Amt möchte ich im Moment nicht, dafür habe ich neben der Arbeit keine Zeit. Wie ist das bei dir: Hast du dich schon einmal ehrenamtlich engagiert?",
+          "name": "Teresa"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-m2-sprechen-3-partnerin",
+      "kind": "audio",
+      "title": "Abschiedsfeier planen · Vorschläge von Teresa",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Also, ich finde, wir sollten direkt nach dem letzten Training feiern, an einem Samstagnachmittag in der Turnhalle. Was meinst du?",
+          "name": "Teresa"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Gut. Und wen laden wir ein? Nur die Kinder, oder auch die Eltern und die anderen Trainer?",
+          "name": "Teresa"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Beim Geschenk bin ich unsicher. Vielleicht ein Fotobuch mit Bildern aus zwanzig Jahren? Oder hast du eine bessere Idee?",
+          "name": "Teresa"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Und zum Essen: Ich kann einen Kuchen backen. Was könntest du mitbringen? Und wer kümmert sich um die Getränke?",
+          "name": "Teresa"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ],
+  "modules": [],
+  "variants": [
+    {
+      "number": 1,
+      "key": "b1-m1",
+      "label": "Sujet 1",
+      "title": "Umwelt und Alltag",
+      "format": "goethe-b1",
+      "file": "subject-1.json"
+    },
+    {
+      "number": 2,
+      "key": "b1-m2",
+      "label": "Sujet 2",
+      "title": "Vereine, Ehrenamt und Freizeit",
+      "format": "telc-b1",
+      "file": "subject-2.json"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "items": {
+    "a1-m1-hoeren-1-durchsage": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "b2e0ed91c7f23668d48fe58452c19e0458cc8ab65f80927e459702719a1d2589",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 25.104,
+      "sha256": "2dd49e64033b7fa1aea20355105bd5931c6e2d493694b6b391d54bcbe5fdd912",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-m1-sprechen-1-gruppe": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "b22567285812f27c7a00d61b756f94d79bfc06563cf8020cd2e6063831f40fe8",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 21.734,
+      "sha256": "a32381ee24b5bdffe629c4b03e684deb96ba6d91d2777d489ea6fc02b7b3826b",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-m2-hoeren-1-nachricht": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "6961eb30c66f451864a0cb745d03ce55c10edf6b00bba01057ec49e792d83bf5",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 19.853,
+      "sha256": "91c7e0cf39cf65dd47aea0eb1f26b2411e139d5ba9a08921702feadaf94e199b",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-m2-sprechen-1-pruefung": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "f74aac964c6ccac6ba29f167f1ba5d1127cea6fe69a2e1b45437f20add703dbf",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 24.66,
+      "sha256": "d01b79269361ed0d33e1a56082a3fc51253b3c89460952d4a7773ede723260d1",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    }
+  },
+  "renderer": "Piper V3 · Thorsten et Kerstin et voix de voices.json"
+}

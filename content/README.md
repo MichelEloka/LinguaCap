@@ -341,6 +341,26 @@ node infra/content/import-content.mjs --api … --supabase … --publishable-key
 - **Contrôle** (`check-content.mjs --content content/de-examens`) : structure du profil et de `_level.mjs` dans chaque variante, nombre et formats des questions, une bonne réponse à des places variées, grilles (critères imposés, somme des points), bornes des productions, supports (préfixe des clés, transcription masquée, sons et images prévus), marqueurs du niveau, voix Kerstin et Thorsten seulement ; **parité** des variantes d’un niveau (longueur des documents à ±20 %, durée des sons à ±25 % d’après le manifeste) ; **fuites** : aucune suite de 8 mots commune avec `content/de`, `de-entrainement`, `de-certification` ou une autre variante (formules présentes chez trois auteurs ou plus exceptées) ; crédits ; taille du document d’import.
 - **Import** (`--bank examens`) : brouillon de genre `exam` par niveau, document `{ kind: "exam", settings, diagnostic: null, modules: [], assessments: [], variants }` (`ExamVariant`, `ExamPart` du catalogue) ; médias déposés comme pour les banques ; publication refusée tant que le niveau n’a pas de cours publié et sans trois variantes. Les examens d’essai (`examens/essai`, `essai: true`) ne s’importent que sur une pile locale.
 
+## Examens blancs (EVO-018, EVO-020)
+
+L’examen blanc reproduit le déroulement d’un certificat (ordre des épreuves, blocs communs, oral simulé, préparation), corrigé servi après la remise. Chaque sujet est un sujet original LinguaCap au « Format de type » d’un examen nommé exactement, sans logo ; une version de genre `mock` par niveau regroupe les sujets de tous ses formats. Formats confirmés sur les pages publiques des organismes (10 décembre 2026, `blancs/formats.mjs`) : Start Deutsch 1 / telc Deutsch A1, ÖSD ZA1, Start Deutsch 2 / telc Deutsch A2, ÖSD ZA2, Zertifikat B1 (Goethe-Institut et ÖSD), telc Deutsch B1, telc Deutsch B2, ÖSD ZB2 ; Goethe-Zertifikat A2 et B2 retirés (structure non confirmée), TestDaF reporté. Les sujets s’écrivent dans `blancs/source/<niveau>/<famille>-<n>.mjs` (guide : [`blancs/README.md`](blancs/README.md), plan vague 4 §2.2, §4, §5.4) et se construisent dans `content/de-blancs` :
+
+```bash
+node infra/content/build-exercices.mjs --kind blanc [--level b1]                                    # 1. de-blancs, crédits
+node infra/content/build-exercices.mjs --kind blanc --level b1 --only telc-2 --out target/x-preview-r15   #    aperçu d’un sujet (refusé à l’import)
+MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/repo" -v "$(pwd -W)/target/linguacap-piper-voices-v3:/voices:ro" -w /repo   linguacap-tts-v3 python -B infra/content/tts/synthesize-v3.py --content /repo/content/de-blancs   # 2. sons
+PLAYWRIGHT_CHANNEL=msedge node infra/content/render-images.mjs --bank blancs                       # 3. images (essai : --bank essai-blancs)
+node infra/content/check-content.mjs --strict --content content/de-blancs                          # 4. contrôles
+node infra/content/expected-transcripts.mjs target/expected-m.json --bank blancs                   # 5. textes attendus, puis reconnaissance vocale
+node infra/content/import-content.mjs --dry-run --bank blancs                                      # 6. fichiers présents, document < 2 Mo
+node infra/content/import-content.mjs --api … --supabase … --publishable-key … --email … --bank blancs [--level a1] [--publish]
+```
+
+- **Sources** : `_level.mjs` déclare les sujets prévus et leur format, la structure imposée de chaque format (épreuves dans l’ordre du format, compétences notées `skill`, parties numérotées dans chaque compétence, formats des questions dont la liste partagée `liste`, minutes, points, consignes, grilles, bornes), les thèmes de chaque sujet et les sujets déjà pris (modèles P2 et sujets de passage). Aides : `blancs/lib.mjs` (réexport de `examens/lib.mjs`, `cles()`, `fermee()`, `production()`, `partagee()`, `MENTION_BLANC()`).
+- **Construction** (`--kind blanc`) : structure confrontée au profil de son format (`level-profiles.mjs`, `MOCK_FORMATS`) ; identifiants `<niveau>-m<n>-<compétence>-<teil>`, clé `<niveau>-m<n>`, libellé « Sujet n » ; descripteur de format (`format`, 4 Ko au plus) et présentation avec la mention ; sortie `level.json` (`kind: "mock"`, bloc `mock`) et `subject-<n>.json`.
+- **Contrôle** (`check-content.mjs --content content/de-blancs`) : structures des formats et sujets conformes, listes partagées, mention et libellé, aucun logo ni nom d’organisme dans les parties et les médias, voix Kerstin et Thorsten, transcriptions masquées, parité entre sujets d’un même format ; **fuites** de 8 mots contre `content/de`, `de-entrainement`, `de-certification`, `de-examens` et les autres sujets (et, en retour, `de-blancs` entre dans le contrôle des examens de passage) ; crédits ; taille du document.
+- **Import** (`--bank blancs`) : brouillon de genre `mock` par niveau, document `{ kind: "mock", settings, diagnostic: null, modules: [], assessments: [], variants }`, chaque sujet avec `format`, chaque partie avec `skill` et, s’il y a lieu, `sharedOptions`. Les examens blancs d’essai (`blancs/essai`, `essai: true`) ne s’importent que sur une pile locale.
+
 ## Vérifier et importer
 
 ```bash

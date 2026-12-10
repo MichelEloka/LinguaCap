@@ -1,0 +1,359 @@
+{
+  "number": 2,
+  "key": "a1-m2",
+  "label": "Sujet 2",
+  "title": "Essai · Ein Konzert im Park",
+  "description": "Sujet d’essai de la recette : un concert en plein air, une partie par compétence.\n\nExamen blanc complet, chronométré : Lesen 25 min · Hören 10 min · Schreiben 20 min · Sprechen 10 min. Oral avec un examinateur simulé (questions enregistrées), sans préparation. Seuil retenu par LinguaCap : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaCap au format de type ÖSD Zertifikat A1 (ZA1). LinguaCap n’est affilié à aucun organisme certificateur.",
+  "format": {
+    "family": "osd",
+    "id": "osd-a1",
+    "label": "Format de type ÖSD Zertifikat A1 (ZA1)",
+    "prepares": [
+      "osd"
+    ],
+    "order": [
+      "lesen",
+      "hoeren",
+      "schreiben",
+      "sprechen"
+    ],
+    "skills": [
+      {
+        "id": "lesen",
+        "label": "Lesen",
+        "section": "lesen"
+      },
+      {
+        "id": "hoeren",
+        "label": "Hören",
+        "section": "hoeren"
+      },
+      {
+        "id": "schreiben",
+        "label": "Schreiben",
+        "section": "schreiben"
+      },
+      {
+        "id": "sprechen",
+        "label": "Sprechen",
+        "section": "sprechen"
+      }
+    ],
+    "scoring": {
+      "rule": "blocks",
+      "blocks": [
+        {
+          "id": "written",
+          "label": "Épreuve écrite",
+          "sections": [
+            "lesen",
+            "hoeren",
+            "schreiben"
+          ],
+          "passPercent": 60
+        },
+        {
+          "id": "oral",
+          "label": "Épreuve orale",
+          "sections": [
+            "sprechen"
+          ],
+          "passPercent": 60
+        }
+      ]
+    },
+    "oral": {
+      "mode": "solo",
+      "preparationMinutes": 0
+    },
+    "mention": "Sujet original LinguaCap au format de type ÖSD Zertifikat A1 (ZA1). LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "totalMinutes": 65,
+  "writtenMinutes": 55,
+  "sources": [
+    "Sujet original LinguaCap, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a1-suite",
+  "layer": "content/blancs/source/_essai/a1/osd-2.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen",
+      "minutes": 25,
+      "maxPoints": 3,
+      "passPercent": 60,
+      "strategies": "• Lisez d’abord les affirmations : elles disent quelles informations chercher sur l’affiche.\n• Repérez les jours, les heures et les prix ; un seul détail différent rend une affirmation fausse."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören",
+      "minutes": 10,
+      "maxPoints": 3,
+      "passPercent": 60,
+      "strategies": "• Lisez les trois questions avant d’écouter.\n• Certains mots viennent d’Autriche (Jänner, Paradeiser) : le sens reste celui de l’allemand d’Allemagne."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben",
+      "minutes": 20,
+      "maxPoints": 5,
+      "passPercent": 60,
+      "strategies": "• Écrivez au moins une phrase pour chacun des trois points.\n• Commencez par une salutation et terminez par une formule (« Liebe Grüße »)."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen",
+      "minutes": 10,
+      "maxPoints": 3,
+      "passPercent": 60,
+      "strategies": "• Écoutez les trois questions de l’examinatrice jusqu’au bout avant d’enregistrer.\n• Répondez à chaque question par une phrase complète."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a1-m2-lesen-1",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Ein Plakat im Park",
+      "estimatedMinutes": 25,
+      "instructions": "Lisez l’affiche. Les affirmations sont-elles vraies (Richtig) ou fausses (Falsch) ?\n\nPLAKAT\n\nSommerkonzert im Park\nSamstag, 12. Juli, um 19 Uhr\nDie Musikschule spielt Lieder aus vielen Ländern.\nDer Eintritt ist frei.\nBei Regen findet das Konzert in der Turnhalle der Schule statt.\nBitte bringen Sie keine Hunde mit.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Das Konzert ist am Samstagabend.",
+          "explanation": "L’affiche dit : « Samstag, 12. Juli, um 19 Uhr ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Man muss für das Konzert bezahlen.",
+          "explanation": "« Der Eintritt ist frei » : l’entrée est gratuite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Bei Regen gibt es kein Konzert.",
+          "explanation": "S’il pleut, le concert a lieu « in der Turnhalle der Schule » : il n’est pas annulé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-m2-lesen-1-plakat",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-m2-hoeren-1",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Eine Nachricht von Paul",
+      "estimatedMinutes": 10,
+      "instructions": "Vous entendez un message sur un répondeur. Lisez les questions, écoutez, puis choisissez a, b ou c.\n\nPaul ruft seine Freundin Anna an. Sie ist nicht zu Hause. Paul spricht auf die Mailbox.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wann beginnt das Konzert?",
+          "explanation": "Paul dit : « um sieben Uhr am Abend ». À six heures et demie, c’est le rendez-vous.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um halb sieben",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um sieben Uhr",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Um acht Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was bringt Paul mit?",
+          "explanation": "« Brote mit Topfen und Paradeiser » : « Paradeiser » est le mot autrichien pour « Tomaten », « Topfen » pour « Quark ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Brote und Tomaten",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Kuchen und Kaffee",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wasser und Obst",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wo treffen sich Anna und Paul?",
+          "explanation": "« Treffen wir uns um halb sieben beim Eingang vom Park? »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Vor der Schule",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "An der Bushaltestelle",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Beim Eingang vom Park",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-m2-hoeren-1-nachricht",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-m2-schreiben-1",
+      "section": "schreiben",
+      "skill": "schreiben",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Eine Nachricht an Paul",
+      "estimatedMinutes": 20,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre message (environ 20 mots) dans le champ ci-dessous.\n\nPaul vous invite au concert de samedi. Vous ne pouvez pas venir. Écrivez-lui un message.\n• Sie kommen nicht zum Konzert.\n• Warum nicht?\n• Vorschlag: ein anderer Tag?\n\nLongueur : au moins 10 mots, 400 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les informations demandées sont toutes données, avec salutation et formule finale",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples et justes pour la situation",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 10,
+        "maxChars": 400
+      }
+    },
+    {
+      "id": "a1-m2-sprechen-1",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Fragen zum Thema Musik",
+      "estimatedMinutes": 10,
+      "instructions": "Écoutez les trois questions jusqu’au bout, puis répondez par des phrases simples et enregistrez-vous.\n\nThema: Musik\n• Lieblingsmusik?\n• Instrument?\n• Konzert?\n\nEnregistrement : 60 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : une réponse à chacune des trois questions",
+          "maxPoints": 1
+        },
+        {
+          "id": "sprache",
+          "label": "Langue : mots simples et phrases courtes, verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-m2-sprechen-1-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 60
+      }
+    }
+  ]
+}

@@ -1,0 +1,3192 @@
+{
+  "number": 2,
+  "key": "b1-m2",
+  "label": "Sujet 2",
+  "title": "Vereine, Ehrenamt und Freizeit",
+  "description": "Examen blanc complet, chronométré : Lesen und Sprachbausteine 90 min · Hören 30 min · Schreiben 30 min · Sprechen 35 min. Oral en binôme simulé (partenaire enregistré), après 20 minutes de préparation (comprises dans la durée de Sprechen). Seuil retenu par LinguaCap : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaCap au format de type Zertifikat Deutsch / telc Deutsch B1. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "format": {
+    "family": "telc",
+    "id": "telc-b1",
+    "label": "Format de type Zertifikat Deutsch / telc Deutsch B1",
+    "prepares": [
+      "telc"
+    ],
+    "order": [
+      "lesen",
+      "hoeren",
+      "schreiben",
+      "sprechen"
+    ],
+    "skills": [
+      {
+        "id": "lesen",
+        "label": "Lesen",
+        "section": "lesen"
+      },
+      {
+        "id": "sprachbausteine",
+        "label": "Sprachbausteine",
+        "section": "lesen"
+      },
+      {
+        "id": "hoeren",
+        "label": "Hören",
+        "section": "hoeren"
+      },
+      {
+        "id": "schreiben",
+        "label": "Schreiben",
+        "section": "schreiben"
+      },
+      {
+        "id": "sprechen",
+        "label": "Sprechen",
+        "section": "sprechen"
+      }
+    ],
+    "scoring": {
+      "rule": "blocks",
+      "blocks": [
+        {
+          "id": "written",
+          "label": "Épreuve écrite",
+          "sections": [
+            "lesen",
+            "hoeren",
+            "schreiben"
+          ],
+          "passPercent": 60
+        },
+        {
+          "id": "oral",
+          "label": "Épreuve orale",
+          "sections": [
+            "sprechen"
+          ],
+          "passPercent": 60
+        }
+      ]
+    },
+    "oral": {
+      "mode": "pair",
+      "preparationMinutes": 20
+    },
+    "mention": "Sujet original LinguaCap au format de type Zertifikat Deutsch / telc Deutsch B1. LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "totalMinutes": 185,
+  "writtenMinutes": 150,
+  "sources": [
+    "Sujet original LinguaCap, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "b1-suite",
+  "layer": "content/blancs/source/b1/telc-2.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen und Sprachbausteine",
+      "minutes": 90,
+      "maxPoints": 40,
+      "passPercent": 60,
+      "strategies": "Lesen und Sprachbausteine bilden einen Block von 90 Minuten: etwa 55 Minuten Lesen, 35 Minuten Sprachbausteine. [fr] Lesen et Sprachbausteine forment un bloc de 90 minutes : environ 55 minutes de lecture, 35 de Sprachbausteine.\nLesen Teil 1: Lesen Sie zuerst die Texte, dann die Überschriften. Fünf Überschriften bleiben übrig. [fr] Lesen, partie 1 : lisez d’abord les textes, puis les titres ; cinq titres restent sans texte.\nLesen Teil 3: Nicht für jede Situation gibt es eine passende Anzeige. Jede Anzeige passt höchstens einmal. [fr] Lesen, partie 3 : chaque annonce convient au plus une fois ; deux annonces ne servent pas.\nSprachbausteine: Lesen Sie den ganzen Satz. Achten Sie auf Kasus, Verbform, Präpositionen und Konnektoren. [fr] Sprachbausteine : lisez toute la phrase ; regardez le cas, la forme du verbe, les prépositions et les connecteurs.\nBeantworten Sie alle Fragen: Eine leere Antwort bringt keinen Punkt. [fr] Répondez à toutes les questions : une réponse vide ne rapporte aucun point."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören",
+      "minutes": 30,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "Sie hören jeden Text zweimal. Lesen Sie vor dem ersten Hören die Aussagen. [fr] Chaque document passe deux fois. Lisez les affirmations avant la première écoute.\nTeil 2: Die Aussagen folgen dem Interview. Markieren Sie beim ersten Hören, beim zweiten kontrollieren Sie. [fr] Partie 2 : les affirmations suivent l’entretien ; répondez à la première écoute, vérifiez à la seconde.\nEine Aussage ist nur richtig, wenn alle Teile stimmen. [fr] Une affirmation n’est vraie que si toutes ses parties le sont."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben",
+      "minutes": 30,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "Lesen Sie die Situation genau. Behandeln Sie alle vier Punkte, jeden in zwei bis drei Sätzen. [fr] Lisez la situation avec soin ; traitez les quatre points, deux ou trois phrases pour chacun.\nAchten Sie auf Anrede, Gruß, Absätze und eine sinnvolle Reihenfolge der Punkte. [fr] Soignez l’appel, la formule finale, les paragraphes et l’ordre des points.\nPlanen Sie fünf Minuten, schreiben Sie zwanzig und kontrollieren Sie fünf Minuten. [fr] Prévoyez cinq minutes de plan, vingt d’écriture, cinq de relecture."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen",
+      "minutes": 35,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "Sie haben 20 Minuten Vorbereitungszeit für alle drei Teile. Notieren Sie Stichwörter, keine ganzen Sätze. [fr] Vous avez 20 minutes de préparation pour les trois parties : notez des mots-clés, pas des phrases entières.\nIhr Partner oder Ihre Partnerin ist aufgenommen. Hören Sie zu und reagieren Sie auf das, was gesagt wird. [fr] Votre partenaire est enregistré : écoutez et réagissez à ce qu’il dit.\nTeil 3: Machen Sie Vorschläge, begründen Sie, gehen Sie auf die Vorschläge ein und einigen Sie sich. [fr] Partie 3 : proposez, justifiez, répondez aux propositions et mettez-vous d’accord."
+    }
+  ],
+  "parts": [
+    {
+      "id": "b1-m2-lesen-1",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Lesen, Teil 1 · Meldungen aus der Lokalzeitung",
+      "estimatedMinutes": 15,
+      "instructions": "Lesen Sie die Texte 1 bis 5 und die Überschriften a bis j. Welche Überschrift passt zu welchem Text? [fr] Lisez les textes 1 à 5 et les titres a à j. Quel titre convient à chaque texte ?\n\nText 1\nSeit drei Jahren machen jeden Dienstag- und Donnerstagnachmittag Schulkinder in der Stadtbücherei gemeinsam ihre Hausaufgaben. Dabei helfen ihnen Ehrenamtliche, vor allem Studierende und Menschen im Ruhestand. Das Angebot ist kostenlos und so beliebt, dass inzwischen zwölf Kinder auf einer Warteliste stehen. Das Team bittet deshalb um Unterstützung: Wer pro Woche zwei Stunden übrig hat und sich besonders in Mathematik sicher fühlt, kann sich direkt an der Ausleihtheke melden.\n\nText 2\nZum ersten Mal spielt die Theatergruppe des Heimatvereins ein Stück, das ihre Mitglieder selbst geschrieben haben. Es erzählt, wie das Dorf vor hundert Jahren seine erste Schule bekam. Zwei Jahre lang haben die Spielerinnen und Spieler dafür alte Briefe, Fotos und Zeitungsartikel gesammelt und ältere Nachbarn befragt. Viele Szenen beruhen auf wahren Geschichten. Die Premiere findet am 14. März in der Mehrzweckhalle statt, Karten gibt es ab sofort im Rathaus.\n\nText 3\nAuf der Jahresversammlung des Turnvereins wurde am Freitagabend lange diskutiert. Am Ende stimmte eine knappe Mehrheit dafür, den Beitrag für Erwachsene ab Januar von acht auf elf Euro im Monat zu erhöhen. Der Vorstand begründete den Schritt mit den gestiegenen Kosten für Strom und Heizung in der vereinseigenen Halle. Für Kinder, Schüler und Familien bleibt es bei den bisherigen Tarifen. Wer den neuen Betrag nicht zahlen kann, darf sich vertraulich an die Kassenwartin wenden.\n\nText 4\nVor zwei Jahren habe ich eine Anzeige für ein Sprachtandem aufgegeben, weil ich mein Spanisch verbessern wollte. Gemeldet hat sich Rodrigo, der Deutsch lernen wollte. Wir haben uns jede Woche in einem Café getroffen: eine Stunde auf Deutsch, eine Stunde auf Spanisch. Bald haben wir auch zusammen gekocht und Ausflüge gemacht. Mein Spanisch ist heute ganz ordentlich, aber viel wichtiger ist etwas anderes: Ich habe einen echten Freund gewonnen. Im Sommer war ich sogar Gast auf seiner Hochzeit.\nInes W.\n\nText 5\nGute Nachricht für die Lebensmittelausgabe in der Bahnhofstraße: Dank vieler Spenden konnte der Verein ein gebrauchtes Kühlfahrzeug kaufen. Bisher haben die Ehrenamtlichen Obst, Gemüse und Milchprodukte mit ihren eigenen Autos bei Bäckereien und Supermärkten abgeholt. Vor allem im Sommer wurde dabei manches schnell schlecht und musste weggeworfen werden. Mit dem neuen Wagen bleiben die Waren nun auch auf längeren Fahrten frisch. Allen Spenderinnen und Spendern dankt der Verein herzlich.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: Welche Überschrift passt? [fr] Texte 1 : quel titre convient ?",
+          "explanation": "Le texte présente l’aide aux devoirs gratuite de la bibliothèque et lance un appel : « Das Team bittet deshalb um Unterstützung ». Il ne s’agit pas de cours payants (titre f).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Freiwillige für die Hausaufgabenhilfe gesucht",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Turnverein wählt einen neuen Vorstand",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Theaterstück über die eigene Ortsgeschichte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sprachpartner für Spanisch dringend gesucht",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Spenden machen ein Kühlfahrzeug möglich",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Bücherei bietet jetzt bezahlte Nachhilfe an",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Der Mitgliedsbeitrag steigt ab Januar",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Laienbühne sucht neue Mitspieler",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Aus einem Sprachpartner wurde ein Freund",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Supermärkte spenden immer weniger Lebensmittel",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 2: Welche Überschrift passt? [fr] Texte 2 : quel titre convient ?",
+          "explanation": "La troupe joue une pièce écrite par ses membres sur la première école du village, il y a cent ans : l’histoire du lieu. Elle ne cherche pas de nouveaux acteurs (titre h).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Freiwillige für die Hausaufgabenhilfe gesucht",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Turnverein wählt einen neuen Vorstand",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Theaterstück über die eigene Ortsgeschichte",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Sprachpartner für Spanisch dringend gesucht",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Spenden machen ein Kühlfahrzeug möglich",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Bücherei bietet jetzt bezahlte Nachhilfe an",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Der Mitgliedsbeitrag steigt ab Januar",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Laienbühne sucht neue Mitspieler",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Aus einem Sprachpartner wurde ein Freund",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Supermärkte spenden immer weniger Lebensmittel",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 3: Welche Überschrift passt? [fr] Texte 3 : quel titre convient ?",
+          "explanation": "L’assemblée a voté « den Beitrag … ab Januar von acht auf elf Euro im Monat zu erhöhen ». Le comité explique la hausse ; aucune élection n’est mentionnée (titre b).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Freiwillige für die Hausaufgabenhilfe gesucht",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Turnverein wählt einen neuen Vorstand",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Theaterstück über die eigene Ortsgeschichte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sprachpartner für Spanisch dringend gesucht",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Spenden machen ein Kühlfahrzeug möglich",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Bücherei bietet jetzt bezahlte Nachhilfe an",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Der Mitgliedsbeitrag steigt ab Januar",
+              "correct": true
+            },
+            {
+              "id": "h",
+              "label": "Laienbühne sucht neue Mitspieler",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Aus einem Sprachpartner wurde ein Freund",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Supermärkte spenden immer weniger Lebensmittel",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 4: Welche Überschrift passt? [fr] Texte 4 : quel titre convient ?",
+          "explanation": "L’essentiel pour l’auteure : « Ich habe einen echten Freund gewonnen ». Elle a trouvé son partenaire il y a deux ans et n’en cherche plus (titre d).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Freiwillige für die Hausaufgabenhilfe gesucht",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Turnverein wählt einen neuen Vorstand",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Theaterstück über die eigene Ortsgeschichte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sprachpartner für Spanisch dringend gesucht",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Spenden machen ein Kühlfahrzeug möglich",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Bücherei bietet jetzt bezahlte Nachhilfe an",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Der Mitgliedsbeitrag steigt ab Januar",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Laienbühne sucht neue Mitspieler",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Aus einem Sprachpartner wurde ein Freund",
+              "correct": true
+            },
+            {
+              "id": "j",
+              "label": "Supermärkte spenden immer weniger Lebensmittel",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 5: Welche Überschrift passt? [fr] Texte 5 : quel titre convient ?",
+          "explanation": "« Dank vieler Spenden konnte der Verein ein gebrauchtes Kühlfahrzeug kaufen. » Rien n’indique que les supermarchés donnent moins (titre j).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Freiwillige für die Hausaufgabenhilfe gesucht",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Turnverein wählt einen neuen Vorstand",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Theaterstück über die eigene Ortsgeschichte",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Sprachpartner für Spanisch dringend gesucht",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Spenden machen ein Kühlfahrzeug möglich",
+              "correct": true
+            },
+            {
+              "id": "f",
+              "label": "Bücherei bietet jetzt bezahlte Nachhilfe an",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Der Mitgliedsbeitrag steigt ab Januar",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Laienbühne sucht neue Mitspieler",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Aus einem Sprachpartner wurde ein Freund",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Supermärkte spenden immer weniger Lebensmittel",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [],
+      "sharedOptions": [
+        {
+          "id": "a",
+          "label": "Freiwillige für die Hausaufgabenhilfe gesucht"
+        },
+        {
+          "id": "b",
+          "label": "Turnverein wählt einen neuen Vorstand"
+        },
+        {
+          "id": "c",
+          "label": "Ein Theaterstück über die eigene Ortsgeschichte"
+        },
+        {
+          "id": "d",
+          "label": "Sprachpartner für Spanisch dringend gesucht"
+        },
+        {
+          "id": "e",
+          "label": "Spenden machen ein Kühlfahrzeug möglich"
+        },
+        {
+          "id": "f",
+          "label": "Bücherei bietet jetzt bezahlte Nachhilfe an"
+        },
+        {
+          "id": "g",
+          "label": "Der Mitgliedsbeitrag steigt ab Januar"
+        },
+        {
+          "id": "h",
+          "label": "Laienbühne sucht neue Mitspieler"
+        },
+        {
+          "id": "i",
+          "label": "Aus einem Sprachpartner wurde ein Freund"
+        },
+        {
+          "id": "j",
+          "label": "Supermärkte spenden immer weniger Lebensmittel"
+        }
+      ]
+    },
+    {
+      "id": "b1-m2-lesen-2",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Lesen, Teil 2 · Ein Zeitungsartikel: Lotsen für den Neuanfang",
+      "estimatedMinutes": 20,
+      "instructions": "Lesen Sie den Artikel und die Aufgaben. Welche Lösung (a, b oder c) ist richtig? [fr] Lisez l’article et les questions. Quelle réponse (a, b ou c) est juste ?\n\nLOTSEN FÜR DEN NEUANFANG\n\nWer in eine fremde Stadt zieht, hat viele Fragen: Wo melde ich mich an? Welche Kinderärztin nimmt noch neue Patienten? Und wie lernt man hier Leute kennen? Seit zwei Jahren gibt es in unserer Stadt Antworten auf zwei Beinen: Rund vierzig ehrenamtliche „Willkommenslotsen“ begleiten Menschen, die neu hierhergezogen sind, durch ihre ersten Monate.\n\nDie Idee stammt vom Bürgerverein. „Viele kommen wegen einer Arbeitsstelle zu uns, manche aus dem Ausland, andere aus einem anderen Bundesland“, erzählt die Koordinatorin Annegret Sauer. „Die Arbeit ist meistens kein Problem. Schwierig ist alles andere.“ Die Lotsen helfen deshalb nicht beim Deutschlernen und auch nicht bei der Wohnungssuche, sondern im Alltag: Sie erklären Formulare, gehen mit zum Bürgeramt oder zeigen, wo man am Samstag frisches Gemüse bekommt. Bevor sie anfangen, besuchen alle Freiwilligen eine Schulung an drei Abenden. Dort erfahren sie zum Beispiel, wo es Beratungsstellen gibt und wann sie besser Fachleute um Hilfe bitten. Außerdem verpflichten sie sich, „ihre“ Neubürger sechs Monate lang mindestens alle zwei Wochen zu treffen.\n\nEine, die das Angebot genutzt hat, ist Farida Haidari. Die Krankenpflegerin kam vor einem Jahr mit ihrem Mann und zwei Kindern in die Stadt. Ihr Lotse war Günter Reinholz, ein pensionierter Lehrer. „Am meisten hat mir geholfen, dass er mich zum ersten Elternabend in der Schule begleitet hat“, erzählt sie. „Allein hätte ich mich nicht getraut, etwas zu fragen.“ Die offizielle Begleitung war nach sechs Monaten zu Ende. Trotzdem treffen sich die beiden Familien bis heute manchmal zum Grillen.\n\nGanz ohne Probleme läuft das Projekt aber nicht. Es melden sich deutlich mehr Neubürger, als Lotsen zur Verfügung stehen. Zurzeit warten etwa zwanzig Familien auf eine Begleitung. „Uns fehlen vor allem Berufstätige, die abends oder am Wochenende Zeit haben“, sagt Annegret Sauer. Die meisten Lotsen sind nämlich Rentnerinnen und Rentner, die eher vormittags können. Die Koordinatorin hofft deshalb auf Firmen in der Region, die ihren Beschäftigten ein paar Stunden im Monat für ein Ehrenamt freigeben.\n\nFür das kommende Jahr gibt es trotzdem gute Nachrichten: Die Stadt übernimmt die Kosten für eine halbe Stelle, sodass Annegret Sauer ihre Arbeit nicht mehr ehrenamtlich machen muss. Und Farida Haidari möchte selbst Lotsin werden. „Ich weiß ja jetzt, wie es sich anfühlt, neu zu sein.“",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wobei helfen die Willkommenslotsen? [fr] Pour quoi les guides d’accueil apportent-ils leur aide ?",
+          "explanation": "Les guides aident « im Alltag » : formulaires, démarches à la mairie, marché du samedi. Le texte précise qu’ils n’aident ni à apprendre l’allemand ni à chercher un logement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "bei Fragen und Wegen im Alltag",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "bei der Suche nach einer Wohnung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "beim Lernen der deutschen Sprache",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was müssen die Freiwilligen vor ihrem ersten Einsatz tun? [fr] Que doivent faire les bénévoles avant leur première mission ?",
+          "explanation": "« Bevor sie anfangen, besuchen alle Freiwilligen eine Schulung an drei Abenden. » Six mois, c’est la durée de l’accompagnement ; aucun examen n’est demandé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine Prüfung beim Bürgeramt ablegen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "an drei Abenden eine Schulung besuchen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "sechs Monate lang einen Kurs machen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was war für Farida Haidari besonders hilfreich? [fr] Qu’est-ce qui a été particulièrement utile à Farida Haidari ?",
+          "explanation": "« Am meisten hat mir geholfen, dass er mich zum ersten Elternabend in der Schule begleitet hat. » Le texte ne parle ni de recherche d’emploi ni de cours pour les enfants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ihr Lotse hat ihr bei der Suche nach Arbeit geholfen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ihr Lotse ist mit ihr zu einem Elternabend gegangen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ihr Lotse hat ihren Kindern Nachhilfe gegeben.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welches Problem hat das Projekt? [fr] Quel problème le projet rencontre-t-il ?",
+          "explanation": "« Es melden sich deutlich mehr Neubürger, als Lotsen zur Verfügung stehen » : une vingtaine de familles attendent. Il manque surtout des bénévoles libres le soir ou le week-end.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Viele Lotsen hören nach kurzer Zeit wieder auf.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Neubürger nehmen das Angebot kaum an.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Es gibt nicht genug Lotsen für alle Anfragen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was ändert sich im nächsten Jahr? [fr] Qu’est-ce qui change l’année prochaine ?",
+          "explanation": "La ville finance un mi-temps, « sodass Annegret Sauer ihre Arbeit nicht mehr ehrenamtlich machen muss » : elle sera rémunérée. La ville paie un poste, elle ne reprend pas le projet.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Koordinatorin wird für ihre Arbeit bezahlt.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Begleitung dauert künftig ein ganzes Jahr.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Stadt übernimmt das Projekt vom Bürgerverein.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-m2-lesen-3",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 3,
+      "maxPoints": 10,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Lesen, Teil 3 · Anzeigen: Freizeit, Räume und Ehrenamt",
+      "estimatedMinutes": 20,
+      "instructions": "Lesen Sie die Situationen 1 bis 10 und die Anzeigen a bis l. Welche Anzeige passt zu welcher Situation? [fr] Lisez les situations 1 à 10 et les annonces a à l. Quelle annonce convient à chaque situation ?\n\nANZEIGEN\n\na) Reisebusse für Gruppen: Ob Vereinsausflug, Klassenfahrt oder Hochzeit, wir bringen Ihre Gruppe sicher ans Ziel. Unsere Busse haben 20 bis 50 Sitzplätze und fahren immer mit erfahrenem Fahrer. Ein unverbindliches Angebot bekommen Sie innerhalb von 24 Stunden.\nb) Offene Töpferwerkstatt: Jeden Dienstag von 18 bis 21 Uhr steht unsere Werkstatt allen offen, die schon Erfahrung mit Ton haben. Drehscheiben und Brennofen sind vorhanden, den Ton bringen Sie mit oder kaufen ihn bei uns. 8 Euro pro Abend, ohne Anmeldung.\nc) Die Lebensmittelausgabe sucht Verstärkung! Jeden Samstag von 9 bis 12 Uhr sortieren wir gespendete Lebensmittel und geben sie an Menschen mit wenig Geld aus. Sie arbeiten gern im Team? Dann kommen Sie einfach vorbei, eine Einführung gibt es am ersten Tag.\nd) Gemeindesaal zu vermieten: Unser Saal im Gemeindezentrum bietet Platz für bis zu 80 Personen und hat eine voll ausgestattete Küche. Ideal für Familienfeiern, Vereinsfeste und Versammlungen. Miete am Wochenende 250 Euro pro Tag. Laute Musik ist nur bis 22 Uhr erlaubt.\ne) Sprachen tauschen statt bezahlen: Unsere Tandembörse bringt Menschen zusammen, die voneinander lernen möchten. Sie bieten Ihre Muttersprache an und üben dafür eine andere Sprache im Gespräch. Das Formular liegt im Bürgerhaus aus, die Vermittlung ist kostenlos.\nf) Töpfern für Einsteiger: Sie haben noch nie mit Ton gearbeitet? In unserem Wochenendkurs (Samstag und Sonntag, jeweils 10 bis 16 Uhr) lernen Sie Schritt für Schritt, Schalen und Becher herzustellen. Material und Brennen sind im Preis von 140 Euro enthalten.\ng) Unser Fotoclub trifft sich am ersten Montag im Monat. Wir sprechen über unsere Bilder und machen gemeinsame Fototouren. Einmal im Jahr zeigen wir die besten Fotos in einer Ausstellung im Rathaus. Gäste sind jederzeit willkommen, eine eigene Kamera ist nötig.\nh) Kleinbus zu vermieten: Neunsitzer mit großem Kofferraum, ideal für Mannschaften und kleine Gruppen. Sie fahren selbst, ein normaler Autoführerschein reicht. Ab 79 Euro pro Tag, am Wochenende 199 Euro von Freitag bis Montag.\ni) Unsere Theatergruppe probt für ein neues Stück und sucht Hilfe hinter den Kulissen: Wer kann Kostüme nähen, beim Bühnenbild helfen oder sich um Licht und Ton kümmern? Wir proben mittwochs ab 19.30 Uhr im Jugendhaus. Erfahrung ist nicht nötig.\nj) Fußball ohne Leistungsdruck: Unsere Hobbymannschaft für Frauen sucht Verstärkung. Wir trainieren donnerstags um 19 Uhr und spielen ab und zu gegen andere Freizeitteams, aber nicht in einer Liga. Mitgliedsbeitrag: 6 Euro im Monat.\nk) Lernpaten gesucht: Als Lernpatin oder Lernpate treffen Sie einmal pro Woche am Nachmittag ein Grundschulkind und üben mit ihm Lesen oder Rechnen. Sie brauchen keine pädagogische Ausbildung, nur Geduld und Zuverlässigkeit. Eine Einführung bekommen Sie bei uns.\nl) Grillhütte am Waldsportplatz: Die Hütte bietet Platz für 30 Personen, davor liegt ein großer Grillplatz mit Tischen und Bänken. Strom und Toiletten sind vorhanden, die Holzkohle bringen Sie selbst mit. 90 Euro pro Tag, Reservierung im Bürgerbüro.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Situation 1 · Leonie möchte töpfern lernen. Sie hat noch nie mit Ton gearbeitet, und unter der Woche fehlt ihr die Zeit. Welche Anzeige passt? [fr] Situation 1 : quelle annonce convient à Leonie ?",
+          "explanation": "Annonce f : stage du week-end pour débutants (« Sie haben noch nie mit Ton gearbeitet? »). L’atelier libre b a lieu le mardi soir et s’adresse aux personnes expérimentées.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": true
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Situation 2 · Herr Ostermann hat früher jahrelang getöpfert. Er möchte wieder an der Drehscheibe arbeiten, aber keinen Kurs besuchen. Welche Anzeige passt? [fr] Situation 2 : quelle annonce convient à M. Ostermann ?",
+          "explanation": "Annonce b : atelier ouvert aux personnes qui ont déjà de l’expérience, sans cours ni inscription. Le stage f s’adresse aux débutants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Situation 3 · Carla näht gern und interessiert sich für Theater. Selbst auf der Bühne stehen möchte sie aber nicht. Welche Anzeige passt? [fr] Situation 3 : quelle annonce convient à Carla ?",
+          "explanation": "Annonce i : la troupe cherche de l’aide « hinter den Kulissen », notamment pour coudre des costumes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": true
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Situation 4 · Ein Sportverein sucht für seine Weihnachtsfeier einen Raum für etwa 70 Gäste, in dem man auch kochen kann. Welche Anzeige passt? [fr] Situation 4 : quelle annonce convient à un club de sport ?",
+          "explanation": "Annonce d : salle pour 80 personnes avec une cuisine équipée. La cabane l n’accueille que 30 personnes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": true
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Situation 5 · Familie Brückner möchte im Sommer mit 25 Gästen den Geburtstag der Großmutter feiern, am liebsten draußen und mit Würstchen vom Grill. Welche Anzeige passt? [fr] Situation 5 : quelle annonce convient à la famille Brückner ?",
+          "explanation": "Annonce l : cabane pour 30 personnes avec un grand barbecue en plein air. La salle d est une salle intérieure, sans barbecue.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Situation 6 · Ein Schachclub fährt mit 40 Mitgliedern zu einem Turnier in eine andere Stadt. Niemand möchte selbst fahren. Welche Anzeige passt? [fr] Situation 6 : quelle annonce convient à un club d’échecs ?",
+          "explanation": "Annonce a : cars de 20 à 50 places, « immer mit erfahrenem Fahrer ». Le minibus h n’a que neuf places et se conduit soi-même.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Situation 7 · Ein Trainer möchte mit sieben Jugendlichen zu einem Turnier fahren. Er hat einen normalen Führerschein und will das Fahrzeug selbst fahren. Welche Anzeige passt? [fr] Situation 7 : quelle annonce convient à un entraîneur ?",
+          "explanation": "Annonce h : minibus de neuf places que l’on conduit soi-même avec un permis voiture. Les cars a se louent toujours avec chauffeur.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": true
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Situation 8 · Martin studiert und hat nachmittags Zeit. Er möchte sich ehrenamtlich engagieren, am liebsten mit Kindern. Welche Anzeige passt? [fr] Situation 8 : quelle annonce convient à Martin ?",
+          "explanation": "Annonce k : parrainage d’un écolier une fois par semaine l’après-midi, sans formation pédagogique. La distribution alimentaire c a lieu le samedi matin et ne concerne pas les enfants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": true
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Situation 9 · Herr Nakamura möchte sein Deutsch im Gespräch verbessern. Er kann dafür Japanisch anbieten, aber für einen Kurs möchte er kein Geld ausgeben. Welche Anzeige passt? [fr] Situation 9 : quelle annonce convient à M. Nakamura ?",
+          "explanation": "Annonce e : la bourse aux tandems met en relation des personnes qui échangent leurs langues, et « die Vermittlung ist kostenlos ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": true
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Situation 10 · Sophie hat als Jugendliche im Verein Fußball gespielt. Jetzt möchte sie wieder in einem Team spielen, aber ohne Wettkampfstress. Welche Anzeige passt? [fr] Situation 10 : quelle annonce convient à Sophie ?",
+          "explanation": "Annonce j : équipe de loisir féminine, « Fußball ohne Leistungsdruck », qui ne joue pas en championnat (« nicht in einer Liga »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Anzeige j",
+              "correct": true
+            },
+            {
+              "id": "k",
+              "label": "Anzeige k",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Anzeige l",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [],
+      "sharedOptions": [
+        {
+          "id": "a",
+          "label": "Anzeige a"
+        },
+        {
+          "id": "b",
+          "label": "Anzeige b"
+        },
+        {
+          "id": "c",
+          "label": "Anzeige c"
+        },
+        {
+          "id": "d",
+          "label": "Anzeige d"
+        },
+        {
+          "id": "e",
+          "label": "Anzeige e"
+        },
+        {
+          "id": "f",
+          "label": "Anzeige f"
+        },
+        {
+          "id": "g",
+          "label": "Anzeige g"
+        },
+        {
+          "id": "h",
+          "label": "Anzeige h"
+        },
+        {
+          "id": "i",
+          "label": "Anzeige i"
+        },
+        {
+          "id": "j",
+          "label": "Anzeige j"
+        },
+        {
+          "id": "k",
+          "label": "Anzeige k"
+        },
+        {
+          "id": "l",
+          "label": "Anzeige l"
+        }
+      ]
+    },
+    {
+      "id": "b1-m2-sprachbausteine-1",
+      "section": "lesen",
+      "skill": "sprachbausteine",
+      "teil": 1,
+      "maxPoints": 10,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Sprachbausteine, Teil 1 · Eine Beschwerde an ein Busunternehmen",
+      "estimatedMinutes": 15,
+      "instructions": "Lesen Sie den Brief. Welches Wort (a, b oder c) passt in die Lücken 1 bis 10? [fr] Lisez la lettre. Quel mot (a, b ou c) convient dans les trous 1 à 10 ?\n\nSehr geehrte Damen und Herren,\n\nam 14. Juni haben 38 Mitglieder unseres Heimatvereins einen Tagesausflug gemacht, (1) wir bei Ihnen gebucht hatten. Leider war der Tag (2) so schön, wie wir gehofft hatten.\n\nDer Bus sollte uns um 7 Uhr am Marktplatz abholen, kam aber erst (3) Viertel nach acht. (4) wir so spät losgefahren sind, haben wir die Führung durch die Burg verpasst. Außerdem funktionierte die Klimaanlage nicht, (5) es im Bus sehr heiß war. Einige ältere Mitglieder haben sich (6) nicht wohlgefühlt. Ihr Fahrer war zwar freundlich, konnte uns aber nicht sagen, (7) wen wir uns mit unserer Beschwerde wenden sollen.\n\nFür den Ausflug haben wir insgesamt 1520 Euro bezahlt. Wir bitten Sie deshalb, uns einen Teil dieses Betrags (8). Gern würden wir auch im nächsten Jahr wieder mit Ihnen fahren, (9) wir uns auf eine pünktliche Abfahrt verlassen können.\n\nIch freue mich auf (10) Antwort.\n\nMit freundlichen Grüßen\nWaltraud Fiedler, Schriftführerin des Heimatvereins",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Lücke 1 [fr] Trou 1",
+          "explanation": "Pronom relatif masculin à l’accusatif : on a réservé « den Tagesausflug » (buchen + accusatif). « dem » serait un datif, « der » un nominatif.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dem",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "der",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "den",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Lücke 2 [fr] Trou 2",
+          "explanation": "« nicht » nie l’adjectif « so schön ». « kein » et « keine » ne nient qu’un nom.",
+          "options": [
+            {
+              "id": "a",
+              "label": "nicht",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "kein",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "keine",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Lücke 3 [fr] Trou 3",
+          "explanation": "L’heure se donne avec « um » : « um Viertel nach acht ». « am » s’emploie avec les jours, « im » avec les mois.",
+          "options": [
+            {
+              "id": "a",
+              "label": "am",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "um",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "im",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Lücke 4 [fr] Trou 4",
+          "explanation": "Cause : le départ tardif explique la visite manquée. « Obwohl » marquerait une opposition, « Damit » un but.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Obwohl",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Damit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Lücke 5 [fr] Trou 5",
+          "explanation": "Conséquence : la climatisation en panne a pour effet la chaleur dans le bus. « damit » exprime un but, « obwohl » une opposition.",
+          "options": [
+            {
+              "id": "a",
+              "label": "damit",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "obwohl",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sodass",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Lücke 6 [fr] Trou 6",
+          "explanation": "Conséquence de la chaleur : « deshalb » (c’est pourquoi). « trotzdem » dirait le contraire ; « sondern » ne s’emploie qu’après une négation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "trotzdem",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "deshalb",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "sondern",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Lücke 7 [fr] Trou 7",
+          "explanation": "sich an jemanden wenden (s’adresser à quelqu’un) : « an wen wir uns … wenden sollen ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "für",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "bei",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "an",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Lücke 8 [fr] Trou 8",
+          "explanation": "Après « jemanden bitten », infinitif avec « zu » ; avec un verbe à particule séparable, « zu » se place entre la particule et le verbe : « zurückzuzahlen ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "zurückzuzahlen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "zurückzahlen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "zurückgezahlt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Lücke 9 [fr] Trou 9",
+          "explanation": "Condition (« si », « à condition que ») : « wenn ». « ob » introduit une question indirecte, « als » un fait unique du passé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ob",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "wenn",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "als",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Lücke 10 [fr] Trou 10",
+          "explanation": "sich freuen auf + accusatif ; « Antwort » est féminin : « auf Ihre Antwort ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ihrer",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ihren",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ihre",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-m2-sprachbausteine-2",
+      "section": "lesen",
+      "skill": "sprachbausteine",
+      "teil": 2,
+      "maxPoints": 10,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Sprachbausteine, Teil 2 · Eine Einladung zum Sommerfest",
+      "estimatedMinutes": 20,
+      "instructions": "Lesen Sie den Text. Welches Wort aus der Liste passt in die Lücken 1 bis 10? Jedes Wort passt nur einmal; fünf Wörter bleiben übrig. [fr] Lisez le texte. Quel mot de la liste convient dans les trous 1 à 10 ? Chaque mot sert une seule fois ; cinq mots restent.\n\nLiebe Vereinsmitglieder,\n\nin diesem Jahr wird unser Tischtennisverein 50 Jahre alt. (1) laden wir euch alle am Samstag, dem 12. Juli, zu einem großen Sommerfest ein. Los geht es um 11 Uhr mit einem Turnier, (2) dem alle teilnehmen können, auch Gäste. Bitte meldet euch (3) zum 30. Juni bei unserer Jugendwartin an.\n\n(4) die Großen spielen, gibt es für die Kinder eine Hüpfburg und einen Malwettbewerb. Am Nachmittag (5) unsere jüngsten Mitglieder, was sie im Training gelernt haben.\n\nFür das Büfett brauchen wir noch Kuchen und Salate. Wer etwas mitbringen möchte, trägt sich bitte in die (6) am Schwarzen Brett ein. Außerdem suchen wir (7) für den Auf- und Abbau. Der Eintritt ist (8), über Spenden für neue Tischtennisplatten freuen wir uns aber sehr.\n\nDas Fest findet bei jedem (9) statt: Falls es regnet, ziehen wir einfach in die Halle um.\n\nWir freuen uns auf einen schönen Tag (10) euch!\nEuer Vorstand",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Lücke 1 [fr] Trou 1",
+          "explanation": "Le club a 50 ans : c’est la raison de l’invitation, d’où « deshalb », suivi du verbe en deuxième position (« laden wir »). « obwohl » ou « seit » exigeraient le verbe à la fin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Liste",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "seit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "zeigen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "deshalb",
+              "correct": true
+            },
+            {
+              "id": "e",
+              "label": "frei",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "obwohl",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Termin",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Freiwillige",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "pünktlich",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Wetter",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "bis",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "Mannschaft",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "mit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Lücke 2 [fr] Trou 2",
+          "explanation": "teilnehmen an + datif : « ein Turnier, an dem alle teilnehmen können ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Liste",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "seit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "zeigen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "frei",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "obwohl",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "an",
+              "correct": true
+            },
+            {
+              "id": "h",
+              "label": "Termin",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Freiwillige",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "pünktlich",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Wetter",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "bis",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "Mannschaft",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "mit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Lücke 3 [fr] Trou 3",
+          "explanation": "Date limite : « bis zum 30. Juni » (jusqu’au 30 juin).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Liste",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "seit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "zeigen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "frei",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "obwohl",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Termin",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Freiwillige",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "pünktlich",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Wetter",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "bis",
+              "correct": true
+            },
+            {
+              "id": "n",
+              "label": "Mannschaft",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "mit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Lücke 4 [fr] Trou 4",
+          "explanation": "Simultanéité : pendant que les adultes jouent, les enfants ont leurs activités. « während » introduit une subordonnée, verbe à la fin (« spielen »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Liste",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "seit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "zeigen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "frei",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "obwohl",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Termin",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "während",
+              "correct": true
+            },
+            {
+              "id": "j",
+              "label": "Freiwillige",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "pünktlich",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Wetter",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "bis",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "Mannschaft",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "mit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Lücke 5 [fr] Trou 5",
+          "explanation": "Il manque le verbe conjugué de la phrase : les plus jeunes « zeigen », montrent ce qu’ils ont appris à l’entraînement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Liste",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "seit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "zeigen",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "frei",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "obwohl",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Termin",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Freiwillige",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "pünktlich",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Wetter",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "bis",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "Mannschaft",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "mit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Lücke 6 [fr] Trou 6",
+          "explanation": "Nom féminin après « in die » : on s’inscrit sur une liste (« sich in eine Liste eintragen ») affichée au tableau.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Liste",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "seit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "zeigen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "frei",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "obwohl",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Termin",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Freiwillige",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "pünktlich",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Wetter",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "bis",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "Mannschaft",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "mit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Lücke 7 [fr] Trou 7",
+          "explanation": "On cherche des personnes pour monter et démonter : « Freiwillige » (des bénévoles), pluriel sans article.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Liste",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "seit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "zeigen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "frei",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "obwohl",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Termin",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Freiwillige",
+              "correct": true
+            },
+            {
+              "id": "k",
+              "label": "pünktlich",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Wetter",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "bis",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "Mannschaft",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "mit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Lücke 8 [fr] Trou 8",
+          "explanation": "« Der Eintritt ist frei » : l’entrée est gratuite ; les dons restent bienvenus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Liste",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "seit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "zeigen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "frei",
+              "correct": true
+            },
+            {
+              "id": "f",
+              "label": "obwohl",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Termin",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Freiwillige",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "pünktlich",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Wetter",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "bis",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "Mannschaft",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "mit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Lücke 9 [fr] Trou 9",
+          "explanation": "« bei jedem Wetter » : quel que soit le temps ; la suite parle de la pluie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Liste",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "seit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "zeigen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "frei",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "obwohl",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Termin",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Freiwillige",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "pünktlich",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Wetter",
+              "correct": true
+            },
+            {
+              "id": "m",
+              "label": "bis",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "Mannschaft",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "mit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Lücke 10 [fr] Trou 10",
+          "explanation": "« einen schönen Tag mit euch » : une belle journée avec vous (mit + datif).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Liste",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "seit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "zeigen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "deshalb",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "frei",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "obwohl",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "an",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Termin",
+              "correct": false
+            },
+            {
+              "id": "i",
+              "label": "während",
+              "correct": false
+            },
+            {
+              "id": "j",
+              "label": "Freiwillige",
+              "correct": false
+            },
+            {
+              "id": "k",
+              "label": "pünktlich",
+              "correct": false
+            },
+            {
+              "id": "l",
+              "label": "Wetter",
+              "correct": false
+            },
+            {
+              "id": "m",
+              "label": "bis",
+              "correct": false
+            },
+            {
+              "id": "n",
+              "label": "Mannschaft",
+              "correct": false
+            },
+            {
+              "id": "o",
+              "label": "mit",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [],
+      "sharedOptions": [
+        {
+          "id": "a",
+          "label": "Liste"
+        },
+        {
+          "id": "b",
+          "label": "seit"
+        },
+        {
+          "id": "c",
+          "label": "zeigen"
+        },
+        {
+          "id": "d",
+          "label": "deshalb"
+        },
+        {
+          "id": "e",
+          "label": "frei"
+        },
+        {
+          "id": "f",
+          "label": "obwohl"
+        },
+        {
+          "id": "g",
+          "label": "an"
+        },
+        {
+          "id": "h",
+          "label": "Termin"
+        },
+        {
+          "id": "i",
+          "label": "während"
+        },
+        {
+          "id": "j",
+          "label": "Freiwillige"
+        },
+        {
+          "id": "k",
+          "label": "pünktlich"
+        },
+        {
+          "id": "l",
+          "label": "Wetter"
+        },
+        {
+          "id": "m",
+          "label": "bis"
+        },
+        {
+          "id": "n",
+          "label": "Mannschaft"
+        },
+        {
+          "id": "o",
+          "label": "mit"
+        }
+      ]
+    },
+    {
+      "id": "b1-m2-hoeren-1",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Nachrichten aus dem Regionalradio",
+      "estimatedMinutes": 8,
+      "instructions": "Sie hören fünf Nachrichten zweimal. Sind die Aussagen richtig oder falsch? [fr] Vous entendez cinq brèves deux fois. Les affirmations sont-elles vraies ou fausses ?\n\nNachricht 1\nNachricht 2\nNachricht 3\nNachricht 4\nNachricht 5",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Nachricht 1: Man kann sich selbst für den Preis vorschlagen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "La présentatrice le précise : « Man kann nur andere Personen vorschlagen, nicht sich selbst. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Nachricht 2: Die Musikschule verkauft die Instrumente günstig an Familien. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Les instruments sont réparés puis « an Kinder ausgeliehen » : ils sont prêtés, pas vendus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Nachricht 3: Am Wochenende fahren zwei Buslinien einen anderen Weg. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Die Buslinien 3 und 5 fahren in dieser Zeit eine Umleitung über den Bahnhof. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Nachricht 4: Die Ausstellung kann man auch am Wochenende besuchen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "L’exposition est ouverte « von Montag bis Freitag », aux heures d’ouverture de la mairie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Nachricht 5: Die Mannschaften trainieren zurzeit an einem anderen Ort. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Les vestiaires restent fermés ; les équipes s’entraînent « auf dem Platz des Nachbarvereins ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-m2-hoeren-1-nachricht1",
+          "questionId": "q1",
+          "caption": "Nachricht 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m2-hoeren-1-nachricht2",
+          "questionId": "q2",
+          "caption": "Nachricht 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m2-hoeren-1-nachricht3",
+          "questionId": "q3",
+          "caption": "Nachricht 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m2-hoeren-1-nachricht4",
+          "questionId": "q4",
+          "caption": "Nachricht 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m2-hoeren-1-nachricht5",
+          "questionId": "q5",
+          "caption": "Nachricht 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-m2-hoeren-2",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 2,
+      "maxPoints": 10,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Ein Interview: Sprachen lernen im Tandem",
+      "estimatedMinutes": 12,
+      "instructions": "Sie hören ein Interview zweimal. Sind die Aussagen richtig oder falsch? [fr] Vous entendez un entretien deux fois. Les affirmations sont-elles vraies ou fausses ?\n\nSie hören ein Interview mit Svenja Martens. Sie betreut das Tandemprogramm der Volkshochschule. [fr] Vous entendez un entretien avec Svenja Martens, qui s’occupe du programme de tandem de l’université populaire.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "In einem Tandem gibt eine Lehrkraft den Plan vor. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Es gibt keinen Lehrer und keinen Stundenplan, die beiden entscheiden alles selbst. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Bei der Suche nach einem Partner spielen auch die Hobbys eine Rolle. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Le questionnaire demande les loisirs, car « wer gemeinsame Interessen hat, hat sich mehr zu erzählen ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Für die Vermittlung muss man eine kleine Gebühr bezahlen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Die Vermittlung kostet nichts. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Manche Teilnehmende hören auf, ohne Bescheid zu sagen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Leider melden sich manche einfach nicht mehr » : le partenaire attend alors pour rien.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Für Spanisch und Italienisch gibt es mehr Partner als Interessenten. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "C’est l’inverse : « Da haben wir mehr Interessenten als Partner. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Frau Martens wünscht sich mehr Deutsche, die Arabisch oder Polnisch lernen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Trop peu d’Allemands veulent apprendre ces langues : « Das finde ich schade. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Das erste Treffen muss in der Volkshochschule stattfinden. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "La salle de l’université populaire est seulement recommandée (« empfehlen wir ») ; ensuite, les tandems se retrouvent où ils veulent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Frau Martens rät, beim Treffen jeden Fehler sofort zu korrigieren. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle conseille au contraire « nicht jeden Fehler korrigieren » et de noter deux ou trois erreurs importantes pour en parler à la fin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Frau Martens hat Portugiesisch ohne Sprachkurs gelernt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Einen Kurs habe ich nie besucht » : elle a appris en tandem avec une étudiante brésilienne.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Ein Tandem ist auch für Menschen ohne Vorkenntnisse gut geeignet. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Pas pour les grands débutants : « Wer noch gar nichts versteht, sollte zuerst einen Grundkurs machen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-m2-hoeren-2-interview",
+          "caption": "Interview mit Svenja Martens",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-m2-hoeren-3",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Kurze Texte aus dem Vereinsleben",
+      "estimatedMinutes": 10,
+      "instructions": "Sie hören fünf kurze Texte zweimal. Sind die Aussagen richtig oder falsch? [fr] Vous entendez cinq documents courts deux fois. Les affirmations sont-elles vraies ou fausses ?\n\nText 1 · Ein Anruf\nText 2 · Eine Durchsage im Bus\nText 3 · Ein Tipp im Radio\nText 4 · Eine Sprachnachricht\nText 5 · Eine Durchsage auf dem Sportplatz",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: Herr Lindqvist kann den Schlüssel am Freitagnachmittag abholen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Mme Hausmann dit : « Den Schlüssel können Sie am Freitag zwischen 16 und 18 Uhr bei mir im Büro abholen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 2: Die Fahrgäste können während der Fahrt die Toilette im Bus benutzen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Leider ist die Toilette hier im Bus heute außer Betrieb » : il faut profiter de l’aire d’autoroute.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 3: Bei der Veranstaltung kann man verschiedene Sportarten selbst ausprobieren. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Canoë, échecs, gymnastique : « an vielen Ständen dürfen Sie gleich mitmachen und ausprobieren ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 4: Die Probe findet diese Woche an einem anderen Tag statt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "La répétition du mercredi est annulée : « Wir proben stattdessen am Donnerstag zur gleichen Zeit. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 5: Die Siegerehrung findet in der Sporthalle statt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "La remise des prix a lieu « auf der Bühne vor der Halle », devant la salle et non dedans.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-m2-hoeren-3-text1",
+          "questionId": "q1",
+          "caption": "Text 1 · Ein Anruf",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m2-hoeren-3-text2",
+          "questionId": "q2",
+          "caption": "Text 2 · Eine Durchsage im Bus",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m2-hoeren-3-text3",
+          "questionId": "q3",
+          "caption": "Text 3 · Ein Tipp im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m2-hoeren-3-text4",
+          "questionId": "q4",
+          "caption": "Text 4 · Eine Sprachnachricht",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m2-hoeren-3-text5",
+          "questionId": "q5",
+          "caption": "Text 5 · Eine Durchsage auf dem Sportplatz",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-m2-schreiben-1",
+      "section": "schreiben",
+      "skill": "schreiben",
+      "teil": 1,
+      "maxPoints": 20,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Ein Brief an den Kulturverein",
+      "estimatedMinutes": 30,
+      "instructions": "Lesen Sie die Situation und schreiben Sie einen Brief. Behandeln Sie alle vier Punkte. [fr] Lisez la situation et écrivez une lettre en traitant les quatre points.\n\nSITUATION\nSie sind seit einem Jahr Mitglied im Kulturverein Ihrer Stadt. Die Vorsitzende, Frau Hollerbach, hat allen Mitgliedern diese E-Mail geschrieben: [fr] Vous êtes membre de l’association culturelle de votre ville depuis un an. La présidente, Mme Hollerbach, a écrit ce courriel à tous les membres :\n\nLiebe Mitglieder,\nim September zeigen wir im Bürgerhaus unsere erste große Ausstellung: Bilder, Fotos und Keramik von Menschen aus unserer Stadt. Für die Vorbereitung und für die drei Ausstellungstage brauchen wir noch Hilfe. Wer hat Zeit und Lust? Bitte schreiben Sie mir bis Ende Juli.\nHerzliche Grüße\nMarlene Hollerbach\n\nAUFGABE\nAntworten Sie Frau Hollerbach. Schreiben Sie etwas zu allen vier Punkten: [fr] Répondez à Mme Hollerbach en traitant les quatre points :\n• Ob und wann Sie helfen können [fr] si vous pouvez aider, et quand\n• Welche Aufgabe Sie übernehmen möchten und warum [fr] quelle tâche vous aimeriez prendre et pourquoi\n• Eine Frage zur Organisation [fr] une question sur l’organisation\n• Ein Vorschlag für die Ausstellung [fr] une proposition pour l’exposition\nDenken Sie an Anrede, Einleitung, Schluss und Gruß. [fr] Pensez à l’appel, à l’introduction, à la conclusion et à la salutation.\n\nLänge: mindestens 80 Wörter, höchstens 1500 Zeichen. [fr] Longueur : au moins 80 mots, 1500 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les quatre points (disponibilité, tâche choisie et raison, question sur l’organisation, proposition), registre semi-formel (Sie), appel et salutation",
+          "maxPoints": 5
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+          "maxPoints": 5
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+          "maxPoints": 5
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 5
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 80,
+        "maxChars": 1500
+      }
+    },
+    {
+      "id": "b1-m2-sprechen-1",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Sich kennenlernen",
+      "estimatedMinutes": 3,
+      "instructions": "Hören Sie Ihre Partnerin. Stellen Sie sich vor, antworten Sie auf ihre Fragen und fragen Sie zurück. [fr] Écoutez votre partenaire. Présentez-vous, répondez à ses questions et posez-lui une question.\n\nSie sind auf einem Kennenlernabend für neue Mitglieder eines Sportvereins. Ihre Partnerin Teresa spricht Sie an. [fr] Vous êtes à une soirée d’accueil des nouveaux membres d’un club de sport. Votre partenaire Teresa vous aborde.\n\nSTICHWÖRTER\n• Herkunft\n• Wohnort\n• Arbeit oder Ausbildung\n• Sprachen\n• Freizeit und Vereine\n\nAufnahme: höchstens 150 Sekunden. [fr] Enregistrement : 150 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : présentation (origine, lieu de vie, travail, langues, loisirs), réponses aux deux questions de Teresa, une question en retour",
+          "maxPoints": 1
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 1
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-m2-sprechen-1-partnerin",
+          "caption": "Teresa stellt sich vor",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 150
+      }
+    },
+    {
+      "id": "b1-m2-sprechen-2",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 2,
+      "maxPoints": 7,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Über ein Thema sprechen: Ehrenamt auf Zeit",
+      "estimatedMinutes": 6,
+      "instructions": "Lesen Sie die Information. Berichten Sie, was Sie gelesen haben, und sagen Sie Ihre Meinung. Reagieren Sie auf Ihre Partnerin. [fr] Lisez l’information. Résumez-la, donnez votre avis et réagissez à votre partenaire.\n\nINFORMATION AUS DER ZEITUNG\n\nEhrenamt auf Zeit\nImmer weniger Menschen übernehmen ein festes Amt in einem Verein, zum Beispiel als Kassenwart oder als Trainerin. Viele wollen sich nicht für Jahre verpflichten. Trotzdem engagieren sich heute nicht weniger Menschen als früher: Sie helfen lieber bei einzelnen Projekten, etwa bei einem Fest, einer Sammelaktion oder für ein paar Wochen in einer Kleiderkammer. Die Vereine müssen sich darauf einstellen.\n\nBerichten Sie kurz, was Sie gelesen haben. Sagen Sie Ihre Meinung und erzählen Sie von Ihren Erfahrungen. Antworten Sie dann auf die Frage von Teresa. [fr] Résumez brièvement ce que vous avez lu. Donnez votre avis et parlez de vos expériences. Répondez ensuite à la question de Teresa.\n\nAufnahme: höchstens 4 Minuten. [fr] Enregistrement : 4 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : résumé de l’information, avis personnel, expérience, réaction à Teresa et réponse à sa question",
+          "maxPoints": 2
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-m2-sprechen-2-partnerin",
+          "caption": "Teresa fragt nach Ihrem Text",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 240
+      }
+    },
+    {
+      "id": "b1-m2-sprechen-3",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 3,
+      "maxPoints": 8,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Gemeinsam eine Abschiedsfeier planen",
+      "estimatedMinutes": 6,
+      "instructions": "Planen Sie gemeinsam mit Ihrer Partnerin. Machen Sie Vorschläge und reagieren Sie auf ihre Vorschläge. [fr] Planifiez avec votre partenaire : proposez et réagissez à ses propositions.\n\nSITUATION\nFrau Ehrlich hat zwanzig Jahre lang die Kindergruppe Ihres Sportvereins geleitet. Im Juni hört sie auf. Sie und Teresa möchten für sie eine Abschiedsfeier organisieren. [fr] Mme Ehrlich a dirigé le groupe des enfants de votre club pendant vingt ans. Elle arrête en juin. Teresa et vous voulez lui organiser une fête d’adieu.\n\nPLANUNG\n• Wann und wo feiern?\n• Wen einladen?\n• Welches Geschenk?\n• Essen und Getränke: Wer bringt was mit?\n\nAufnahme: höchstens 4 Minuten. [fr] Enregistrement : 4 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : propositions et réactions sur les quatre points (date et lieu, invités, cadeau, repas), accord final avec Teresa",
+          "maxPoints": 2
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-m2-sprechen-3-partnerin",
+          "caption": "Teresa macht Vorschläge",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 240
+      }
+    }
+  ]
+}

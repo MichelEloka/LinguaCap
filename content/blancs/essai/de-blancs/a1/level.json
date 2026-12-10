@@ -1,0 +1,669 @@
+{
+  "levelId": "a1",
+  "format": 6,
+  "kind": "mock",
+  "layer": null,
+  "source": "content/blancs/source/_essai/a1",
+  "essai": true,
+  "bank": {
+    "title": "Examens blancs A1 (essai)",
+    "description": "Examens blancs d’essai de la recette : deux mini-sujets au format d’un certificat, une partie par compétence. Sujets originaux LinguaCap. LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "settings": {
+    "expectedCompetences": [
+      "lecture",
+      "ecoute",
+      "expression-ecrite",
+      "expression-orale"
+    ],
+    "successCriteria": "Examen blanc d’entraînement : résultat calculé selon la règle du format de chaque sujet (seuils retenus par LinguaCap), corrigé détaillé servi après la remise.",
+    "passPercent": 60,
+    "reviewMinutes": 0,
+    "midtermMinutes": 0,
+    "finalMinutes": 0
+  },
+  "mock": {
+    "plannedSubjects": [
+      {
+        "number": 1,
+        "format": "telc-a1"
+      },
+      {
+        "number": 2,
+        "format": "osd-a1"
+      }
+    ],
+    "formats": {
+      "telc-a1": {
+        "format": {
+          "family": "telc",
+          "id": "telc-a1",
+          "label": "Format de type Start Deutsch 1 / telc Deutsch A1",
+          "prepares": [
+            "telc"
+          ],
+          "order": [
+            "hoeren",
+            "lesen",
+            "sprechen"
+          ],
+          "skills": [
+            {
+              "id": "hoeren",
+              "label": "Hören",
+              "section": "hoeren"
+            },
+            {
+              "id": "lesen",
+              "label": "Lesen",
+              "section": "lesen"
+            },
+            {
+              "id": "schreiben",
+              "label": "Schreiben",
+              "section": "lesen"
+            },
+            {
+              "id": "sprechen",
+              "label": "Sprechen",
+              "section": "sprechen"
+            }
+          ],
+          "scoring": {
+            "rule": "blocks",
+            "blocks": [
+              {
+                "id": "written",
+                "label": "Épreuve écrite",
+                "sections": [
+                  "hoeren",
+                  "lesen"
+                ],
+                "passPercent": 60
+              },
+              {
+                "id": "oral",
+                "label": "Épreuve orale",
+                "sections": [
+                  "sprechen"
+                ],
+                "passPercent": 60
+              }
+            ]
+          },
+          "oral": {
+            "mode": "group",
+            "preparationMinutes": 0
+          },
+          "mention": "Sujet original LinguaCap au format de type Start Deutsch 1 / telc Deutsch A1. LinguaCap n’est affilié à aucun organisme certificateur."
+        },
+        "minutes": 80,
+        "writtenMinutes": 65,
+        "preparationMinutes": 0,
+        "sections": [
+          {
+            "section": "hoeren",
+            "label": "Hören",
+            "minutes": 20,
+            "maxPoints": 3,
+            "passPercent": 60,
+            "strategies": "• Lisez les trois questions avant d’écouter.\n• Vous entendez l’annonce deux fois : d’abord pour répondre, ensuite pour vérifier."
+          },
+          {
+            "section": "lesen",
+            "label": "Lesen und Schreiben",
+            "minutes": 45,
+            "maxPoints": 8,
+            "passPercent": 60,
+            "strategies": "• Lesen et Schreiben forment un seul bloc : gardez environ vingt minutes pour le message.\n• Lisez les trois petits textes, puis les quatre titres : un titre ne sert pas."
+          },
+          {
+            "section": "sprechen",
+            "label": "Sprechen",
+            "minutes": 15,
+            "maxPoints": 3,
+            "passPercent": 60,
+            "strategies": "• Les autres participants sont enregistrés : écoutez leurs questions jusqu’au bout.\n• Répondez à chaque question par une phrase complète."
+          }
+        ],
+        "parts": [
+          {
+            "section": "hoeren",
+            "skill": "hoeren",
+            "teil": 1,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "ecoute",
+            "title": "Eine Durchsage",
+            "consigne": "Vous entendez une annonce. Lisez les questions, écoutez, puis choisissez a, b ou c.",
+            "estimatedMinutes": 20,
+            "maxPoints": 3,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "seconds": [
+              20,
+              45
+            ],
+            "items": 3,
+            "formats": [
+              "c3"
+            ]
+          },
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 1,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Kleine Texte",
+            "consigne": "Lisez les textes 1 à 3 et les titres a à d. Quel titre va avec quel texte ? Un titre ne sert pas.",
+            "estimatedMinutes": 25,
+            "maxPoints": 3,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              45,
+              90
+            ],
+            "items": 3,
+            "formats": [
+              "liste"
+            ],
+            "liste": 4
+          },
+          {
+            "section": "lesen",
+            "skill": "schreiben",
+            "teil": 1,
+            "kind": "mission",
+            "mode": "written",
+            "competence": "expression-ecrite",
+            "title": "Eine kurze Nachricht schreiben",
+            "consigne": "Lisez la situation et les trois points. Écrivez votre message (environ 20 mots) dans le champ ci-dessous.",
+            "estimatedMinutes": 20,
+            "maxPoints": 5,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "grille": "ecrit",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Tâche : les informations demandées sont toutes données, avec salutation et formule finale",
+                "maxPoints": 8
+              },
+              {
+                "id": "wortschatz",
+                "label": "Vocabulaire : mots simples et justes pour la situation",
+                "maxPoints": 6
+              },
+              {
+                "id": "strukturen",
+                "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+                "maxPoints": 6
+              }
+            ],
+            "production": {
+              "minWords": 10,
+              "maxChars": 400
+            }
+          },
+          {
+            "section": "sprechen",
+            "skill": "sprechen",
+            "teil": 1,
+            "kind": "mission",
+            "mode": "oral",
+            "competence": "expression-orale",
+            "title": "Fragen in der Gruppe",
+            "consigne": "Écoutez les trois questions jusqu’au bout, puis répondez par des phrases simples et enregistrez-vous.",
+            "estimatedMinutes": 15,
+            "maxPoints": 3,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "grille": "propre",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Tâche : une réponse à chacune des trois questions",
+                "maxPoints": 8
+              },
+              {
+                "id": "sprache",
+                "label": "Langue : mots simples et phrases courtes, verbe à la bonne place",
+                "maxPoints": 6
+              },
+              {
+                "id": "aussprache",
+                "label": "Prononciation : compréhensible malgré l’accent",
+                "maxPoints": 6
+              }
+            ],
+            "production": {
+              "maxSeconds": 60
+            }
+          }
+        ]
+      },
+      "osd-a1": {
+        "format": {
+          "family": "osd",
+          "id": "osd-a1",
+          "label": "Format de type ÖSD Zertifikat A1 (ZA1)",
+          "prepares": [
+            "osd"
+          ],
+          "order": [
+            "lesen",
+            "hoeren",
+            "schreiben",
+            "sprechen"
+          ],
+          "skills": [
+            {
+              "id": "lesen",
+              "label": "Lesen",
+              "section": "lesen"
+            },
+            {
+              "id": "hoeren",
+              "label": "Hören",
+              "section": "hoeren"
+            },
+            {
+              "id": "schreiben",
+              "label": "Schreiben",
+              "section": "schreiben"
+            },
+            {
+              "id": "sprechen",
+              "label": "Sprechen",
+              "section": "sprechen"
+            }
+          ],
+          "scoring": {
+            "rule": "blocks",
+            "blocks": [
+              {
+                "id": "written",
+                "label": "Épreuve écrite",
+                "sections": [
+                  "lesen",
+                  "hoeren",
+                  "schreiben"
+                ],
+                "passPercent": 60
+              },
+              {
+                "id": "oral",
+                "label": "Épreuve orale",
+                "sections": [
+                  "sprechen"
+                ],
+                "passPercent": 60
+              }
+            ]
+          },
+          "oral": {
+            "mode": "solo",
+            "preparationMinutes": 0
+          },
+          "mention": "Sujet original LinguaCap au format de type ÖSD Zertifikat A1 (ZA1). LinguaCap n’est affilié à aucun organisme certificateur."
+        },
+        "minutes": 65,
+        "writtenMinutes": 55,
+        "preparationMinutes": 0,
+        "sections": [
+          {
+            "section": "lesen",
+            "label": "Lesen",
+            "minutes": 25,
+            "maxPoints": 3,
+            "passPercent": 60,
+            "strategies": "• Lisez d’abord les affirmations : elles disent quelles informations chercher sur l’affiche.\n• Repérez les jours, les heures et les prix ; un seul détail différent rend une affirmation fausse."
+          },
+          {
+            "section": "hoeren",
+            "label": "Hören",
+            "minutes": 10,
+            "maxPoints": 3,
+            "passPercent": 60,
+            "strategies": "• Lisez les trois questions avant d’écouter.\n• Certains mots viennent d’Autriche (Jänner, Paradeiser) : le sens reste celui de l’allemand d’Allemagne."
+          },
+          {
+            "section": "schreiben",
+            "label": "Schreiben",
+            "minutes": 20,
+            "maxPoints": 5,
+            "passPercent": 60,
+            "strategies": "• Écrivez au moins une phrase pour chacun des trois points.\n• Commencez par une salutation et terminez par une formule (« Liebe Grüße »)."
+          },
+          {
+            "section": "sprechen",
+            "label": "Sprechen",
+            "minutes": 10,
+            "maxPoints": 3,
+            "passPercent": 60,
+            "strategies": "• Écoutez les trois questions de l’examinatrice jusqu’au bout avant d’enregistrer.\n• Répondez à chaque question par une phrase complète."
+          }
+        ],
+        "parts": [
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 1,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Ein Plakat",
+            "consigne": "Lisez l’affiche. Les affirmations sont-elles vraies (Richtig) ou fausses (Falsch) ?",
+            "estimatedMinutes": 25,
+            "maxPoints": 3,
+            "supports": {
+              "audio": 0,
+              "images": 1
+            },
+            "words": [
+              35,
+              70
+            ],
+            "items": 3,
+            "formats": [
+              "rf"
+            ]
+          },
+          {
+            "section": "hoeren",
+            "skill": "hoeren",
+            "teil": 1,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "ecoute",
+            "title": "Eine Nachricht",
+            "consigne": "Vous entendez un message sur un répondeur. Lisez les questions, écoutez, puis choisissez a, b ou c.",
+            "estimatedMinutes": 10,
+            "maxPoints": 3,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "seconds": [
+              20,
+              45
+            ],
+            "items": 3,
+            "formats": [
+              "c3"
+            ]
+          },
+          {
+            "section": "schreiben",
+            "skill": "schreiben",
+            "teil": 1,
+            "kind": "mission",
+            "mode": "written",
+            "competence": "expression-ecrite",
+            "title": "Eine kurze Nachricht schreiben",
+            "consigne": "Lisez la situation et les trois points. Écrivez votre message (environ 20 mots) dans le champ ci-dessous.",
+            "estimatedMinutes": 20,
+            "maxPoints": 5,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "grille": "ecrit",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Tâche : les informations demandées sont toutes données, avec salutation et formule finale",
+                "maxPoints": 8
+              },
+              {
+                "id": "wortschatz",
+                "label": "Vocabulaire : mots simples et justes pour la situation",
+                "maxPoints": 6
+              },
+              {
+                "id": "strukturen",
+                "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+                "maxPoints": 6
+              }
+            ],
+            "production": {
+              "minWords": 10,
+              "maxChars": 400
+            }
+          },
+          {
+            "section": "sprechen",
+            "skill": "sprechen",
+            "teil": 1,
+            "kind": "mission",
+            "mode": "oral",
+            "competence": "expression-orale",
+            "title": "Auf Fragen antworten",
+            "consigne": "Écoutez les trois questions jusqu’au bout, puis répondez par des phrases simples et enregistrez-vous.",
+            "estimatedMinutes": 10,
+            "maxPoints": 3,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "grille": "propre",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Tâche : une réponse à chacune des trois questions",
+                "maxPoints": 8
+              },
+              {
+                "id": "sprache",
+                "label": "Langue : mots simples et phrases courtes, verbe à la bonne place",
+                "maxPoints": 6
+              },
+              {
+                "id": "aussprache",
+                "label": "Prononciation : compréhensible malgré l’accent",
+                "maxPoints": 6
+              }
+            ],
+            "production": {
+              "maxSeconds": 60
+            }
+          }
+        ]
+      }
+    }
+  },
+  "assessments": [],
+  "media": [
+    {
+      "key": "a1-m1-hoeren-1-durchsage",
+      "kind": "audio",
+      "title": "Durchsage im Zoo",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Liebe Besucherinnen und Besucher, willkommen in unserem Tierpark!",
+          "name": "Durchsage"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Um 14 Uhr füttert unsere Tierpflegerin die Seehunde. Kommen Sie zum großen Wasserbecken!",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Achtung: Das Affenhaus ist heute geschlossen. Dort gibt es Bauarbeiten.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Der Zoo schließt heute um 18 Uhr. Wir wünschen Ihnen einen schönen Tag!",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-m1-sprechen-1-gruppe",
+      "kind": "audio",
+      "title": "Fragen zum Thema Tiere · questions des participants",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Hallo! Unser Thema heute: Tiere. Ich fange an. Haben Sie ein Haustier?",
+          "name": "Teilnehmerin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann",
+          "text": "Und meine Frage: Welches Tier finden Sie schön?",
+          "name": "Teilnehmer"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau",
+          "text": "Noch eine Frage zum Schluss: Gehen Sie gern in den Zoo?",
+          "name": "Teilnehmerin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-m2-lesen-1-plakat",
+      "kind": "image",
+      "title": "Plakat · Sommerkonzert im Park",
+      "alt": "Affiche d’un concert d’été dans un parc : samedi 12 juillet à 19 h, l’école de musique joue, entrée gratuite, en cas de pluie dans le gymnase de l’école, pas de chiens.",
+      "image": {
+        "layout": "document",
+        "icon": "music",
+        "title": "Sommerkonzert im Park",
+        "lines": [
+          {
+            "text": "Samstag, 12. Juli, um 19 Uhr"
+          },
+          {
+            "text": "Die Musikschule spielt Lieder aus vielen Ländern."
+          },
+          {
+            "text": "Der Eintritt ist frei."
+          },
+          {
+            "text": "Bei Regen findet das Konzert in der Turnhalle der Schule statt."
+          },
+          {
+            "text": "Bitte bringen Sie keine Hunde mit."
+          }
+        ],
+        "size": 26
+      }
+    },
+    {
+      "key": "a1-m2-hoeren-1-nachricht",
+      "kind": "audio",
+      "title": "Nachricht von Paul",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Servus Anna, hier ist Paul.",
+          "name": "Paul"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Hast du am Samstag Zeit? Im Park gibt es ein Konzert, um sieben Uhr am Abend.",
+          "name": "Paul"
+        },
+        {
+          "voice": "mann",
+          "text": "Ich nehme etwas zum Essen mit: Brote mit Topfen und Paradeiser.",
+          "name": "Paul"
+        },
+        {
+          "voice": "mann",
+          "text": "Treffen wir uns um halb sieben beim Eingang vom Park? Ruf mich bitte zurück. Bis bald!",
+          "name": "Paul"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-m2-sprechen-1-pruefung",
+      "kind": "audio",
+      "title": "Fragen zum Thema Musik · questions de l’examinatrice",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Grüß Gott! Wir sprechen jetzt über Musik. Ich habe drei Fragen an Sie.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Erstens: Welche Musik hören Sie gern?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Zweitens: Spielen Sie ein Instrument?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und drittens: Gehen Sie gern ins Konzert?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ],
+  "modules": [],
+  "variants": [
+    {
+      "number": 1,
+      "key": "a1-m1",
+      "label": "Sujet 1",
+      "title": "Essai · Ein Tag im Zoo",
+      "format": "telc-a1",
+      "file": "subject-1.json"
+    },
+    {
+      "number": 2,
+      "key": "a1-m2",
+      "label": "Sujet 2",
+      "title": "Essai · Ein Konzert im Park",
+      "format": "osd-a1",
+      "file": "subject-2.json"
+    }
+  ]
+}

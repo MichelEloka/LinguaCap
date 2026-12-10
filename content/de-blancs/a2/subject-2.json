@@ -1,0 +1,1197 @@
+{
+  "number": 2,
+  "key": "a2-m2",
+  "label": "Sujet 2",
+  "title": "Natur, Wetter und Umwelt",
+  "description": "Examen blanc complet, chronométré : Lesen 30 min · Hören 15 min · Schreiben 30 min · Sprechen 10 min. Oral avec un examinateur simulé (questions enregistrées), sans préparation. Seuil retenu par LinguaCap : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaCap au format de type ÖSD Zertifikat A2 (ZA2). LinguaCap n’est affilié à aucun organisme certificateur.",
+  "format": {
+    "family": "osd",
+    "id": "osd-a2",
+    "label": "Format de type ÖSD Zertifikat A2 (ZA2)",
+    "prepares": [
+      "osd"
+    ],
+    "order": [
+      "lesen",
+      "hoeren",
+      "schreiben",
+      "sprechen"
+    ],
+    "skills": [
+      {
+        "id": "lesen",
+        "label": "Lesen",
+        "section": "lesen"
+      },
+      {
+        "id": "hoeren",
+        "label": "Hören",
+        "section": "hoeren"
+      },
+      {
+        "id": "schreiben",
+        "label": "Schreiben",
+        "section": "schreiben"
+      },
+      {
+        "id": "sprechen",
+        "label": "Sprechen",
+        "section": "sprechen"
+      }
+    ],
+    "scoring": {
+      "rule": "blocks",
+      "blocks": [
+        {
+          "id": "written",
+          "label": "Épreuve écrite",
+          "sections": [
+            "lesen",
+            "hoeren",
+            "schreiben"
+          ],
+          "passPercent": 60
+        },
+        {
+          "id": "oral",
+          "label": "Épreuve orale",
+          "sections": [
+            "sprechen"
+          ],
+          "passPercent": 60
+        }
+      ]
+    },
+    "oral": {
+      "mode": "solo",
+      "preparationMinutes": 0
+    },
+    "mention": "Sujet original LinguaCap au format de type ÖSD Zertifikat A2 (ZA2). LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "totalMinutes": 85,
+  "writtenMinutes": 75,
+  "sources": [
+    "Sujet original LinguaCap, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a2-suite",
+  "layer": "content/blancs/source/a2/osd-2.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen",
+      "minutes": 30,
+      "maxPoints": 12,
+      "passPercent": 60,
+      "strategies": "• Deux parties : environ 12 minutes pour la première, 18 pour la seconde.\n• Partie 1 : lisez chaque texte en entier, puis choisissez le titre qui résume l’idée principale ; deux titres restent.\n• Partie 2 : lisez les questions avant le texte ; la réponse est souvent formulée autrement que dans le texte.\n• Répondez à toutes les questions : une réponse vide ne rapporte aucun point."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören",
+      "minutes": 15,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Chaque document passe deux fois. Lisez les questions avant d’écouter.\n• Les documents viennent d’Allemagne, d’Autriche ou de Suisse : quelques mots changent (Jänner, Matura, Velo, grüezi).\n• Partie 2 : les affirmations suivent l’ordre de la conversation.\n• Notez un mot-clé pendant la première écoute et vérifiez-le pendant la seconde."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben",
+      "minutes": 30,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Lisez le message reçu en entier : votre réponse doit traiter chacun des points demandés.\n• Écrivez 60 à 80 mots : salutation, un paragraphe par point, formule finale.\n• Reliez vos phrases (und, aber, denn, weil, deshalb) et variez les temps (présent, Perfekt).\n• Gardez cinq minutes pour relire : verbe à la bonne place, majuscules des noms, du ou Sie."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen",
+      "minutes": 10,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• L’examinatrice est enregistrée : écoutez chaque question jusqu’au bout avant d’appuyer sur « Enregistrer ».\n• Partie 1 : parlez des cinq thèmes, deux ou trois phrases pour chacun.\n• Partie 2 : proposez, réagissez aux propositions de l’examinatrice et mettez-vous d’accord.\n• Parlez lentement et clairement ; reliez vos phrases."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a2-m2-lesen-1",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Kurze Meldungen aus der Stadt",
+      "estimatedMinutes": 12,
+      "instructions": "Lisez les textes 1 à 5 et les titres a à g. Quel titre convient à chaque texte ? Deux titres ne conviennent pas.\n\nTEXT 1\nBis Sonntag wird es jeden Tag über 30 Grad heiß. Ärztinnen und Ärzte raten: Trinken Sie viel Wasser und bleiben Sie mittags lieber im Schatten. Die Stadt stellt in den Parks zehn neue Trinkbrunnen auf. Dort gibt es kostenlos frisches Wasser.\n\nTEXT 2\nAb 1. März holt die Stadt den Biomüll jede Woche ab, nicht mehr nur alle zwei Wochen. Bitte werfen Sie keine Plastiktüten in die braune Tonne. Papiertüten für Küchenabfälle bekommen Sie kostenlos im Rathaus.\n\nTEXT 3\nAm Samstag haben sechzig Freiwillige den Stadtpark aufgeräumt. In vier Stunden haben sie 35 Säcke Müll gesammelt: Flaschen, Dosen, Papier und sogar ein altes Fahrrad. Danach gab es für alle Helferinnen und Helfer eine warme Suppe.\n\nTEXT 4\nNach dem Gewitter gestern Abend ist die Straße durch den Wald bis Freitag gesperrt, denn mehrere Bäume liegen auf der Fahrbahn. Autos müssen einen Umweg über die Autobahn fahren. Für Fußgänger und Radfahrer bleibt der Weg am Bach offen.\n\nTEXT 5\nAb Juni fährt jeden Samstag und Sonntag ein Bus vom Bahnhof direkt zum See, von 8 bis 19 Uhr jede Stunde. Kinder unter 14 Jahren fahren gratis. Fahrräder kann man im Bus kostenlos mitnehmen.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1 · Welche Überschrift passt?",
+          "explanation": "Le texte annonce plus de 30 degrés jusqu’à dimanche et donne des conseils : boire beaucoup, rester à l’ombre à midi ; la ville installe aussi des fontaines.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Neue Regeln für den Biomüll",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Der Stadtpark bleibt geschlossen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Wochenende mit dem Bus zum See",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Heiße Tage: Tipps gegen die Hitze",
+              "correct": true
+            },
+            {
+              "id": "e",
+              "label": "Straße nach dem Unwetter gesperrt",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Neue Radwege in der Stadt",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Viele Helfer für einen sauberen Park",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 2 · Welche Überschrift passt?",
+          "explanation": "Les déchets bio sont ramassés chaque semaine à partir du 1er mars, et les sacs en plastique sont interdits dans la poubelle brune : ce sont de nouvelles règles.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Neue Regeln für den Biomüll",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Der Stadtpark bleibt geschlossen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Wochenende mit dem Bus zum See",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Heiße Tage: Tipps gegen die Hitze",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Straße nach dem Unwetter gesperrt",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Neue Radwege in der Stadt",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Viele Helfer für einen sauberen Park",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 3 · Welche Überschrift passt?",
+          "explanation": "Soixante bénévoles (« Freiwillige ») ont nettoyé le parc et rempli 35 sacs. Le parc n’est pas fermé : le titre b ne convient pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Neue Regeln für den Biomüll",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Der Stadtpark bleibt geschlossen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Wochenende mit dem Bus zum See",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Heiße Tage: Tipps gegen die Hitze",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Straße nach dem Unwetter gesperrt",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Neue Radwege in der Stadt",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Viele Helfer für einen sauberen Park",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 4 · Welche Überschrift passt?",
+          "explanation": "Après l’orage (« Gewitter », un « Unwetter »), des arbres sont tombés sur la route : elle est fermée (« gesperrt ») jusqu’à vendredi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Neue Regeln für den Biomüll",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Der Stadtpark bleibt geschlossen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Wochenende mit dem Bus zum See",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Heiße Tage: Tipps gegen die Hitze",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Straße nach dem Unwetter gesperrt",
+              "correct": true
+            },
+            {
+              "id": "f",
+              "label": "Neue Radwege in der Stadt",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Viele Helfer für einen sauberen Park",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 5 · Welche Überschrift passt?",
+          "explanation": "Un bus relie la gare au lac le samedi et le dimanche. On peut y prendre son vélo, mais le texte ne parle pas de nouvelles pistes cyclables (titre f).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Neue Regeln für den Biomüll",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Der Stadtpark bleibt geschlossen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Wochenende mit dem Bus zum See",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Heiße Tage: Tipps gegen die Hitze",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Straße nach dem Unwetter gesperrt",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Neue Radwege in der Stadt",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Viele Helfer für einen sauberen Park",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [],
+      "sharedOptions": [
+        {
+          "id": "a",
+          "label": "Neue Regeln für den Biomüll"
+        },
+        {
+          "id": "b",
+          "label": "Der Stadtpark bleibt geschlossen"
+        },
+        {
+          "id": "c",
+          "label": "Am Wochenende mit dem Bus zum See"
+        },
+        {
+          "id": "d",
+          "label": "Heiße Tage: Tipps gegen die Hitze"
+        },
+        {
+          "id": "e",
+          "label": "Straße nach dem Unwetter gesperrt"
+        },
+        {
+          "id": "f",
+          "label": "Neue Radwege in der Stadt"
+        },
+        {
+          "id": "g",
+          "label": "Viele Helfer für einen sauberen Park"
+        }
+      ]
+    },
+    {
+      "id": "a2-m2-lesen-2",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 2,
+      "maxPoints": 7,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 2 · Ein Artikel aus dem Naturpark",
+      "estimatedMinutes": 18,
+      "instructions": "Lisez le texte, puis les questions 1 à 7. Choisissez la bonne réponse : a, b ou c.\n\nMIT DER FÖRSTERIN DURCH DEN WALD\n\nVon Mai bis September bietet der Naturpark jeden Samstag eine besondere Führung an: Zwei Stunden lang geht die Försterin Agnes Kofler mit Besucherinnen und Besuchern durch den Wald. Treffpunkt ist um acht Uhr am Parkplatz beim Besucherzentrum. Die Führung kostet nichts. Man muss sich aber bis Donnerstag anmelden, denn es dürfen nur zwanzig Personen mitgehen.\n\nAm letzten Samstag waren viele Familien dabei. Zuerst hat Frau Kofler den Kindern gezeigt, wie man das Alter eines Baumes erkennt. Der älteste Baum auf dem Weg ist eine Eiche, über dreihundert Jahre alt. Danach haben alle am Bach ganz still gewartet, und wirklich: Nach zehn Minuten ist ein Reh aus dem Wald gekommen und hat getrunken. „Früh am Morgen sieht man die meisten Tiere“, erklärt die Försterin. „Deshalb beginnen wir so früh.“\n\nFrau Kofler erzählt auch von den Problemen im Wald. Die Sommer sind oft sehr heiß und trocken, und viele Fichten werden krank. „Wir pflanzen jetzt mehr Buchen und Eichen, denn diese Bäume brauchen weniger Wasser.“ Ein Problem ist auch der Müll: Jede Woche findet sie im Wald Flaschen und Plastiktüten. „Das ist gefährlich für die Tiere“, sagt sie.\n\nWichtig für alle Gäste: Kinder ab sechs Jahren sind herzlich willkommen. Man soll feste Schuhe tragen und etwas zu trinken mitnehmen. Hunde dürfen mitkommen, aber sie müssen immer an der Leine bleiben. Bei Gewitter gibt es keine Führung. Informationen und Anmeldung im Besucherzentrum, täglich von 9 bis 17 Uhr.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was muss man vor der Führung machen?",
+          "explanation": "« Man muss sich aber bis Donnerstag anmelden », car vingt personnes seulement peuvent venir. La visite est gratuite, et le rendez-vous est à huit heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine Karte im Besucherzentrum kaufen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sich bis Donnerstag anmelden",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Um sieben Uhr am Parkplatz sein",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was haben die Kinder zuerst gelernt?",
+          "explanation": "« Zuerst hat Frau Kofler den Kindern gezeigt, wie man das Alter eines Baumes erkennt. » Le chevreuil au ruisseau vient ensuite ; il n’y a pas eu de plantation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wie man das Alter eines Baumes erkennt",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Wie man junge Bäume im Wald richtig pflanzt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Welche Tiere am Bach Wasser trinken",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Warum beginnt die Führung so früh?",
+          "explanation": "« Früh am Morgen sieht man die meisten Tiere … Deshalb beginnen wir so früh. » Les orages annulent la visite, mais ils n’expliquent pas l’heure.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil es am Nachmittag oft Gewitter gibt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil das Besucherzentrum früh öffnet",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil man am Morgen mehr Tiere sieht",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Warum werden viele Fichten krank?",
+          "explanation": "« Die Sommer sind oft sehr heiß und trocken, und viele Fichten werden krank. » Il ne pleut pas trop : c’est le contraire.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil es im Sommer zu viel regnet",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil die Sommer heiß und trocken sind",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Weil zu viele Rehe im Wald leben",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welche Bäume pflanzt man jetzt mehr?",
+          "explanation": "On plante des hêtres et des chênes, « denn diese Bäume brauchen weniger Wasser ». Les épicéas, eux, tombent malades.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bäume, die wenig Wasser brauchen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Junge Fichten aus der eigenen Baumschule",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bäume, die sehr schnell wachsen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was findet Frau Kofler jede Woche im Wald?",
+          "explanation": "« Jede Woche findet sie im Wald Flaschen und Plastiktüten » : des déchets, dangereux pour les animaux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kranke und verletzte Tiere",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Pilze und frische Beeren",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Flaschen und Plastiktüten",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Was gilt für Hunde?",
+          "explanation": "« Hunde dürfen mitkommen, aber sie müssen immer an der Leine bleiben » : les chiens viennent, mais en laisse.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie dürfen nicht mitkommen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie müssen an der Leine bleiben.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie dürfen im Wald frei laufen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a2-m2-hoeren-1",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Durchsagen bei Wind und Wetter",
+      "estimatedMinutes": 5,
+      "instructions": "Vous entendez cinq annonces, chacune deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nDURCHSAGE 1 · Am Bahnhof\nDURCHSAGE 2 · Im Radio\nDURCHSAGE 3 · Information der Stadt\nDURCHSAGE 4 · Im Supermarkt\nDURCHSAGE 5 · Auf dem Schiff",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was sagt die Durchsage über die Fahrkarten?",
+          "explanation": "« Ihr Billett gilt auch im Bus » : « das Billett » est le mot suisse pour « die Fahrkarte », le billet. Le train est supprimé à cause d’un arbre sur la voie ; un bus de remplacement part à 16 h 20.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man kann sie auch im Bus benutzen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Man bekommt am Schalter das Geld zurück.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man muss eine neue Karte kaufen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was sollen die Leute morgen früh machen?",
+          "explanation": "« Bitte räumen Sie … den Schnee vom Gehsteig vor Ihrem Haus » : en Autriche et dans le sud de l’Allemagne, « der Gehsteig » est le trottoir (der Gehweg, der Bürgersteig). La rue, elle, doit rester libre : on ne s’y gare pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Den Schnee vom Gehweg räumen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Den Schnee von der Straße räumen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ihr Auto auf die Straße stellen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wann ist der Wertstoffhof wieder offen?",
+          "explanation": "La déchetterie (« Wertstoffhof ») est fermée samedi pour travaux ; on peut y revenir « ab Montag », de huit à dix-huit heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Samstag um acht Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Am Sonntag um acht Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Montag um acht Uhr",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wo kann man heute leere Flaschen abgeben?",
+          "explanation": "L’automate pour les bouteilles consignées est en panne : « Leere Flaschen nehmen wir heute an der Information beim Eingang zurück. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Automaten beim Eingang",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "An der Kasse",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "An der Information",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was dürfen die Fahrgäste heute nicht mitnehmen?",
+          "explanation": "« Velos dürfen heute leider nicht mit auf das Schiff » : en Suisse, « das Velo » est le vélo (das Fahrrad). À cause du vent, le bateau s’arrête à la plage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Große Koffer",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ihre Fahrräder",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ihre Kinderwagen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-m2-hoeren-1-bahnhof",
+          "questionId": "q1",
+          "caption": "Durchsage 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m2-hoeren-1-schnee",
+          "questionId": "q2",
+          "caption": "Durchsage 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m2-hoeren-1-wertstoffhof",
+          "questionId": "q3",
+          "caption": "Durchsage 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m2-hoeren-1-pfand",
+          "questionId": "q4",
+          "caption": "Durchsage 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m2-hoeren-1-schiff",
+          "questionId": "q5",
+          "caption": "Durchsage 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-m2-hoeren-2",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Zwei Balkone",
+      "estimatedMinutes": 5,
+      "instructions": "Vous entendez une conversation deux fois. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nChristoph und seine Nachbarin Michaela sprechen über ihre Balkone.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Michaela hat dieses Jahr zum ersten Mal Tomaten auf dem Balkon.",
+          "explanation": "« heuer habe ich zum ersten Mal Gemüse gepflanzt: Paradeiser … » : en Autriche, « heuer » veut dire « dieses Jahr » (cette année) et « der Paradeiser » est la tomate (die Tomate).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Christophs Balkon bekommt viel Sonne.",
+          "explanation": "« mein Balkon hat fast keine Sonne » : c’est le balcon de Michaela qui est au soleil du matin au soir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Michaela gießt ihre Pflanzen meistens mit Regenwasser.",
+          "explanation": "Elle récupère l’eau de pluie dans un vieux tonneau : « Wasser aus der Leitung brauche ich fast nie. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Michaela wirft ihre Küchenabfälle in den Biomüll.",
+          "explanation": "« Nein, ich mache selbst Erde daraus » : elle fait son propre compost dans une caisse sur le balcon.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Christoph soll Michaela im Herbst etwas kochen.",
+          "explanation": "Pour la remercier d’arroser ses fleurs en août : « Und als Dank kochst du mir im Herbst eine Suppe! » — « Abgemacht! »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-m2-hoeren-2-balkon",
+          "questionId": "q1",
+          "caption": "Gespräch",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m2-hoeren-2-balkon",
+          "questionId": "q2",
+          "caption": "Gespräch",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m2-hoeren-2-balkon",
+          "questionId": "q3",
+          "caption": "Gespräch",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m2-hoeren-2-balkon",
+          "questionId": "q4",
+          "caption": "Gespräch",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m2-hoeren-2-balkon",
+          "questionId": "q5",
+          "caption": "Gespräch",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-m2-hoeren-3",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Ein Interview im Radio",
+      "estimatedMinutes": 5,
+      "instructions": "Vous entendez un interview deux fois. Lisez les questions, écoutez, puis choisissez a, b ou c.\n\nEine Radiosendung über das Leben in den Bergen stellt die Hüttenwirtin Corinne Gasser vor.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist ein „Znüni“?",
+          "explanation": "« ein Znüni, also eine kleine Mahlzeit am Vormittag » : en Suisse, le « Znüni » est la collation de neuf heures (du pain, du fromage, un café).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein warmes Essen am Mittag",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein kleines Essen am Vormittag",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ein Getränk nach dem Wandern",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie kommen die Lebensmittel auf die Hütte?",
+          "explanation": "Il n’y a pas de route : « Einmal pro Woche bringt ein Helikopter das Essen und die Getränke. » Il n’est pas question de téléphérique.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mit einem Helikopter",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Mit einer kleinen Seilbahn",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Mit einem Lastwagen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Worum bittet Frau Gasser die Gäste?",
+          "explanation": "Descendre les déchets en hélicoptère coûte cher : « Nehmen Sie Ihren eigenen Abfall wieder mit nach Hause. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Früh ein Bett zu reservieren",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kein eigenes Essen mitzubringen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ihren Abfall wieder mitzunehmen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was rät Frau Gasser den Wanderern?",
+          "explanation": "Les orages arrivent souvent l’après-midi : « Gehen Sie früh am Morgen los, dann sind Sie vor dem Gewitter wieder im Tal. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Früh am Morgen loszugehen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Nur bei Sonne zu wandern",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Nachmittag auf der Hütte zu bleiben",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was macht Frau Gasser im Winter?",
+          "explanation": "« Dann … arbeite ich in einem Velogeschäft » : en Suisse, « das Velo » est le vélo ; elle répare des vélos au village.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie arbeitet in einem Skigebiet.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie arbeitet in einem Fahrradgeschäft.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie macht lange Urlaub am Meer.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-m2-hoeren-3-interview",
+          "questionId": "q1",
+          "caption": "Interview",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m2-hoeren-3-interview",
+          "questionId": "q2",
+          "caption": "Interview",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m2-hoeren-3-interview",
+          "questionId": "q3",
+          "caption": "Interview",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m2-hoeren-3-interview",
+          "questionId": "q4",
+          "caption": "Interview",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m2-hoeren-3-interview",
+          "questionId": "q5",
+          "caption": "Interview",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-m2-schreiben-1",
+      "section": "schreiben",
+      "skill": "schreiben",
+      "teil": 1,
+      "maxPoints": 15,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Eine E-Mail an Bernadette",
+      "estimatedMinutes": 30,
+      "instructions": "Lisez le courriel et les quatre points. Écrivez votre réponse (60 à 80 mots) dans le champ ci-dessous.\n\nVous recevez ce courriel de votre amie Bernadette, membre d’une association de protection de la nature.\n\nE-MAIL\nHallo,\nwie geht es dir? Unser Naturschutzverein plant für Samstag, den 14. Oktober, einen Aktionstag im Stadtwald: Am Vormittag pflanzen wir junge Bäume, am Nachmittag bauen wir Häuschen für Vögel. Am Abend grillen wir zusammen beim Waldspielplatz. Wir brauchen noch Helferinnen und Helfer! Hast du Lust mitzumachen? Du kannst gern auch jemanden mitbringen.\nLiebe Grüße\nBernadette\n\nRépondez à Bernadette (registre du). Votre courriel traite ces quatre points : 1) remerciez-la pour l’invitation ; 2) dites si vous venez le matin ou l’après-midi, et pourquoi pas toute la journée ; 3) proposez d’apporter quelque chose pour le barbecue ; 4) demandez comment aller au lieu de rendez-vous.\n\nLongueur : au moins 50 mots, 1200 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : remerciement, réponse avec une raison, proposition pour le barbecue, question sur le trajet ; registre du",
+          "maxPoints": 4
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+          "maxPoints": 4
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+          "maxPoints": 4
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+          "maxPoints": 3
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 50,
+        "maxChars": 1200
+      }
+    },
+    {
+      "id": "a2-m2-sprechen-1",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Sich vorstellen",
+      "estimatedMinutes": 4,
+      "instructions": "Écoutez l’examinatrice. Présentez-vous à l’aide des cinq thèmes, puis répondez à sa question.\n\nTHEMEN\nWohnen · Familie · Arbeit oder Schule · Freizeit · Sprachen\n\nEnregistrement : 150 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les cinq thèmes, deux ou trois phrases chacun, puis réponse à la question sur la nature",
+          "maxPoints": 1
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : phrases reliées, peu d’hésitations",
+          "maxPoints": 1
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : adapté au sujet, formules d’usage",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, temps du passé justes",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : claires et compréhensibles",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-m2-sprechen-1-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m2-sprechen-1-themen",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 150
+      }
+    },
+    {
+      "id": "a2-m2-sprechen-2",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 2,
+      "maxPoints": 10,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Ein Ausflug an den See",
+      "estimatedMinutes": 6,
+      "instructions": "Regardez les quatre points et écoutez l’examinatrice. Planifiez ensemble l’activité : proposez, réagissez, décidez.\n\nDimanche, l’examinatrice et vous voulez faire une excursion au lac. La météo annonce des orages pour l’après-midi. L’examinatrice parle d’une « Jause » : en Autriche, c’est un casse-croûte.\n\nVIER PUNKTE\nWann fahren wir los? · Wo treffen wir uns? · Was nehmen wir mit? · Wie fahren wir hin?\n\nEnregistrement : 3 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les quatre points réglés (départ, rendez-vous, provisions, trajet), avec propositions et réactions",
+          "maxPoints": 2
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : phrases reliées, peu d’hésitations",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : adapté au sujet, formules d’usage",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, temps du passé justes",
+          "maxPoints": 2
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : claires et compréhensibles",
+          "maxPoints": 2
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-m2-sprechen-2-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m2-sprechen-2-punkte",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 180
+      }
+    }
+  ]
+}

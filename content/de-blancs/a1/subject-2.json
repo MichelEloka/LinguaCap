@@ -1,0 +1,1208 @@
+{
+  "number": 2,
+  "key": "a1-m2",
+  "label": "Sujet 2",
+  "title": "Freizeit und Wetter",
+  "description": "Examen blanc complet, chronométré : Lesen 25 min · Hören 10 min · Schreiben 20 min · Sprechen 10 min. Oral avec un examinateur simulé (questions enregistrées), sans préparation. Seuil retenu par LinguaCap : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaCap au format de type ÖSD Zertifikat A1 (ZA1). LinguaCap n’est affilié à aucun organisme certificateur.",
+  "format": {
+    "family": "osd",
+    "id": "osd-a1",
+    "label": "Format de type ÖSD Zertifikat A1 (ZA1)",
+    "prepares": [
+      "osd"
+    ],
+    "order": [
+      "lesen",
+      "hoeren",
+      "schreiben",
+      "sprechen"
+    ],
+    "skills": [
+      {
+        "id": "lesen",
+        "label": "Lesen",
+        "section": "lesen"
+      },
+      {
+        "id": "hoeren",
+        "label": "Hören",
+        "section": "hoeren"
+      },
+      {
+        "id": "schreiben",
+        "label": "Schreiben",
+        "section": "schreiben"
+      },
+      {
+        "id": "sprechen",
+        "label": "Sprechen",
+        "section": "sprechen"
+      }
+    ],
+    "scoring": {
+      "rule": "blocks",
+      "blocks": [
+        {
+          "id": "written",
+          "label": "Épreuve écrite",
+          "sections": [
+            "lesen",
+            "hoeren",
+            "schreiben"
+          ],
+          "passPercent": 60
+        },
+        {
+          "id": "oral",
+          "label": "Épreuve orale",
+          "sections": [
+            "sprechen"
+          ],
+          "passPercent": 60
+        }
+      ]
+    },
+    "oral": {
+      "mode": "solo",
+      "preparationMinutes": 0
+    },
+    "mention": "Sujet original LinguaCap au format de type ÖSD Zertifikat A1 (ZA1). LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "totalMinutes": 65,
+  "writtenMinutes": 55,
+  "sources": [
+    "Sujet original LinguaCap, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a1-suite",
+  "layer": "content/blancs/source/a1/osd-2.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen",
+      "minutes": 25,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Le chronomètre tourne pour toute l’épreuve : environ 8 minutes par partie.\n• Lisez d’abord les affirmations ou les situations, puis cherchez la réponse dans le texte.\n• Partie 3 : une annonce ne sert qu’une fois et une annonce reste sans situation.\n• Un seul détail différent (jour, prix, lieu) rend une affirmation fausse.\n• Répondez à toutes les questions : une réponse vide ne rapporte aucun point."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören",
+      "minutes": 10,
+      "maxPoints": 12,
+      "passPercent": 60,
+      "strategies": "• Chaque document passe deux fois. Lisez la question avant la première écoute.\n• Repérez l’information demandée pendant la première écoute ; vérifiez-la pendant la seconde.\n• On entend souvent deux heures ou deux prix : la bonne réponse est celle qui vaut à la fin.\n• Les documents viennent d’Allemagne, d’Autriche ou de Suisse : quelques mots changent (Jänner, Paradeiser, Velo)."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben",
+      "minutes": 20,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Partie 1 : recopiez chaque information exactement comme dans le texte (nombres, noms, dates).\n• Partie 2 : écrivez au moins une phrase pour chacun des trois points ; chaque point oublié coûte des points.\n• Commencez par une salutation et terminez par une formule ; tutoyez un ami, vouvoyez un inconnu.\n• Gardez deux minutes pour relire : majuscules des noms, verbe à la bonne place."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen",
+      "minutes": 10,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Écoutez la question enregistrée de l’examinatrice jusqu’au bout avant d’appuyer sur « Enregistrer ».\n• Partie 1 : dites au moins six informations sur vous, en phrases complètes.\n• Partie 2 : décrivez ce que vous voyez (personnes, lieu, objets, couleurs) avec « Ich sehe … », « Hier ist … ».\n• Partie 3 : jouez la situation de la carte ; posez une question et répondez poliment.\n• Un mot vous manque ? Dites-le autrement et continuez."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a1-m2-lesen-1",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Nachrichten für das Wochenende",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez les messages, puis les affirmations 1 à 5. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nTEXT 1 · SMS\nHallo Sonja, am Sonntag soll es warm und sonnig sein. Gehen wir am Nachmittag im Stadtpark spazieren? Danach gehen wir ins Museum, am Sonntag kostet der Eintritt nichts. Ich hole dich um zwei ab. Bring deine Sonnenbrille mit! Kathi\n\nTEXT 2 · ZETTEL AN DER TÜR\nLiebe Frau Moser, ich fahre am Freitag für drei Tage zu meiner Schwester. Können Sie bitte meine Katze Minka füttern? Das Futter steht in der Küche. Minka bekommt morgens und abends eine kleine Dose. Den Schlüssel bringe ich Ihnen am Donnerstag. Danke! Hans Lechner\n\nTEXT 3 · AUSHANG IN DER VOLKSHOCHSCHULE\nKochkurs „Suppen für den Winter“: Nächsten Mittwoch kochen wir nicht in der Schulküche, sondern in Raum 12 im ersten Stock. Wir beginnen wie immer um 18 Uhr.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1 · Sonja und Kathi gehen am Sonntagvormittag spazieren.",
+          "explanation": "Kathi propose la promenade « am Nachmittag », l’après-midi : elle passe chercher Sonja à deux heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1 · Am Sonntag bezahlt man im Museum nichts.",
+          "explanation": "« am Sonntag kostet der Eintritt nichts » : le dimanche, l’entrée du musée est gratuite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 2 · Herr Lechner ist am Wochenende nicht zu Hause.",
+          "explanation": "Il part vendredi pour trois jours chez sa sœur : vendredi, samedi et dimanche, il n’est pas là.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2 · Minka bekommt nur am Abend Futter.",
+          "explanation": "« Minka bekommt morgens und abends eine kleine Dose » : la chatte mange matin et soir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 3 · Nächste Woche ist der Kochkurs in einem anderen Raum.",
+          "explanation": "Mercredi prochain, le cours n’a pas lieu dans la cuisine de l’école, mais « in Raum 12 im ersten Stock ». L’heure ne change pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a1-m2-lesen-2",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 2 · Anzeigen in der Stadt",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez les cinq annonces. Pour chaque question, choisissez la bonne réponse : a, b ou c.\n\nANZEIGE 1 · Ludothek im Stadtteilzentrum\nSpiele ausleihen statt kaufen! Brettspiele und Puzzles für Kinder und Erwachsene. Ein Spiel kostet 1 Euro pro Woche. Geöffnet: Dienstag und Freitag, 15 bis 18 Uhr.\n\nANZEIGE 2 · Fotokurs am Abend\nSchöne Fotos mit dem Handy: fünf Abende, immer donnerstags von 18.30 bis 20 Uhr. Preis: 45 Euro. Sie brauchen keine Kamera, nur Ihr Handy.\n\nANZEIGE 3 · Kino unter Sternen\nIm Juli zeigen wir jeden Freitag um 21.30 Uhr einen Film im Schlosspark. Karten nur an der Abendkasse: Erwachsene 6 Euro, Kinder bis 12 Jahre 3 Euro.\n\nANZEIGE 4 · Stadtpark\nAchtung, Sturm! Der Park ist ab heute geschlossen, denn es fallen Äste von den Bäumen. Ab Montag ist der Park wieder offen.\n\nANZEIGE 5 · Straßenfest in der Lindengasse\nAm Samstag ab 14 Uhr: Musik, Spiele für Kinder und Essen aus vielen Ländern. Bitte bringen Sie Ihre eigenen Teller und Becher mit, wir wollen keinen Müll!",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Anzeige 1 · Wann kann man in der Ludothek Spiele ausleihen?",
+          "explanation": "La ludothèque est ouverte « Dienstag und Freitag, 15 bis 18 Uhr » : le mardi après-midi, c’est possible. Elle n’ouvre ni le lundi ni tous les jours.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Dienstagnachmittag",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Am Montagvormittag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Jeden Tag bis 18 Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Anzeige 2 · Was braucht man für den Fotokurs?",
+          "explanation": "« Sie brauchen keine Kamera, nur Ihr Handy » : le cours apprend à photographier avec son téléphone portable.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine gute Kamera",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einen Computer",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Handy",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Anzeige 3 · Sie gehen mit Ihrem Sohn ins Kino. Er ist zehn Jahre alt. Was kostet seine Karte?",
+          "explanation": "Les enfants jusqu’à 12 ans paient 3 euros (« Kinder bis 12 Jahre 3 Euro ») ; 6 euros, c’est le prix pour un adulte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nichts",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "3 Euro",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "6 Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Anzeige 4 · Wann können Sie wieder in den Park gehen?",
+          "explanation": "À cause de la tempête, le parc est fermé dès aujourd’hui : « Ab Montag ist der Park wieder offen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Heute Abend",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Am Wochenende",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ab Montag",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Anzeige 5 · Was sollen die Gäste zum Straßenfest mitbringen?",
+          "explanation": "« Bitte bringen Sie Ihre eigenen Teller und Becher mit » : la fête ne veut pas de déchets. Les jeux pour enfants sont prévus sur place.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Teller und Becher",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Kuchen und Salat",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Spiele für Kinder",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a1-m2-lesen-3",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 3 · Freizeitangebote",
+      "estimatedMinutes": 9,
+      "instructions": "Lisez les situations 1 à 5 et les annonces a à f. Quelle annonce convient à chaque personne ? Une annonce ne convient à personne.\n\nANZEIGE a\nMalkurs für Kinder von 7 bis 12 Jahren: jeden Samstag von 10 bis 12 Uhr im Jugendzentrum. Farben und Pinsel bekommen Sie bei uns.\n\nANZEIGE b\nSpieleabend in der Stadtbibliothek: jeden Freitag ab 19 Uhr, nur für Erwachsene. Wir spielen Brettspiele und Karten. Neue Leute sind herzlich willkommen!\n\nANZEIGE c\nSie fahren weg? Ich (45) füttere Ihre Katze oder gehe mit Ihrem Hund spazieren, auch in den Sommerferien.\n\nANZEIGE d\nFamiliensonntag im Stadtmuseum: Jeden Sonntag basteln Kinder ab 6 Jahren mit Papier und Holz. Die Eltern trinken in der Zeit Kaffee im Museumscafé.\n\nANZEIGE e\nVerkaufe warme Winterjacke für Herren, Größe L, blau, fast neu. Nur 30 Euro!\n\nANZEIGE f\nUnser Chor sucht neue Sängerinnen und Sänger! Wir singen jeden Donnerstag um 19.30 Uhr im Gemeindehaus. Sie müssen keine Noten lesen können.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Person 1 · Livia ist neun Jahre alt und malt sehr gern. Ihre Mutter sucht für sie einen Kurs am Samstag.",
+          "explanation": "Annonce a : un cours de peinture pour les enfants de 7 à 12 ans, chaque samedi matin. L’atelier du musée (d) a lieu le dimanche et on y bricole.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Person 2 · Herr Wimmer singt gern, aber er kann keine Noten lesen. Am Donnerstagabend hat er Zeit.",
+          "explanation": "Annonce f : la chorale chante le jeudi à 19 h 30, et « Sie müssen keine Noten lesen können ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Person 3 · Kilian fährt im August zwei Wochen weg. Er sucht jemanden für seine Katze.",
+          "explanation": "Annonce c : une dame nourrit les chats et promène les chiens, « auch in den Sommerferien », donc aussi en août.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Person 4 · Theresa spielt gern Karten. Sie möchte am Abend neue Leute kennenlernen.",
+          "explanation": "Annonce b : soirée jeux de société et de cartes à la bibliothèque, le vendredi soir ; « Neue Leute sind herzlich willkommen! »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Person 5 · Valentin friert im Winter. Er braucht eine warme Jacke, aber er hat nicht viel Geld.",
+          "explanation": "Annonce e : une veste d’hiver chaude, presque neuve, pour seulement 30 euros. L’annonce d reste sans personne.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": true
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [],
+      "sharedOptions": [
+        {
+          "id": "a",
+          "label": "Anzeige a"
+        },
+        {
+          "id": "b",
+          "label": "Anzeige b"
+        },
+        {
+          "id": "c",
+          "label": "Anzeige c"
+        },
+        {
+          "id": "d",
+          "label": "Anzeige d"
+        },
+        {
+          "id": "e",
+          "label": "Anzeige e"
+        },
+        {
+          "id": "f",
+          "label": "Anzeige f"
+        }
+      ]
+    },
+    {
+      "id": "a1-m2-hoeren-1",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 1,
+      "maxPoints": 4,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Durchsagen in der Freizeit",
+      "estimatedMinutes": 3,
+      "instructions": "Vous entendez quatre annonces, chacune deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nDURCHSAGE 1 · Im Freibad\nDURCHSAGE 2 · An der Bergbahn\nDURCHSAGE 3 · Auf dem Weihnachtsmarkt\nDURCHSAGE 4 · Beim Hundekurs",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was bekommen Kinder heute gratis?",
+          "explanation": "« Am Kiosk bekommen alle Kinder eine Glace gratis » : « die Glace » est le mot suisse pour « das Eis », la glace. Seule la glace est offerte, et seulement aux enfants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Getränk",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein Eis",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Eine Eintrittskarte",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wo bekommen die Gäste ihr Geld zurück?",
+          "explanation": "« Ihr Geld … bekommen Sie an der Kassa zurück » : « die Kassa » est le mot autrichien pour « die Kasse », la caisse. La remontée mécanique ne fonctionne pas à cause de la tempête.",
+          "options": [
+            {
+              "id": "a",
+              "label": "An der Kasse",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Im Restaurant",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Oben am Berg",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was gibt es um 18 Uhr?",
+          "explanation": "« Um achtzehn Uhr singt der Kinderchor vor der Kirche » : une chorale d’enfants chante. Pour le thé à un euro, l’annonce ne donne pas d’heure ; il n’y a pas de fête à la mairie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Tee für einen Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein Konzert von Kindern",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ein Fest im Rathaus",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wo ist der Hundekurs heute?",
+          "explanation": "Il pleut trop : le cours n’est pas « auf der Wiese, sondern in der Halle neben dem Parkplatz ». Le parking sert seulement de repère.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Auf der Wiese",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Auf dem Parkplatz",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "In der Halle",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-m2-hoeren-1-freibad",
+          "questionId": "q1",
+          "caption": "Durchsage 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m2-hoeren-1-bergbahn",
+          "questionId": "q2",
+          "caption": "Durchsage 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m2-hoeren-1-weihnachtsmarkt",
+          "questionId": "q3",
+          "caption": "Durchsage 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m2-hoeren-1-hundekurs",
+          "questionId": "q4",
+          "caption": "Durchsage 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-m2-hoeren-2",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 2,
+      "maxPoints": 4,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Ein Ausflug am Sonntag",
+      "estimatedMinutes": 3,
+      "instructions": "Vous entendez une conversation deux fois. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nHannes und Resi telefonieren. Sie planen den Sonntag.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Am Sonntag soll es kalt sein.",
+          "explanation": "À la radio, on annonce du temps chaud : « am Sonntag wird es warm, fast zwanzig Grad ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Resi bringt Brötchen und Obst mit.",
+          "explanation": "« Ich bringe Semmeln mit Käse und ein paar Marillen mit » : en Autriche, « die Semmel » est un petit pain (Brötchen) et « die Marille » un abricot (Aprikose).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Hannes und Resi treffen sich um zehn Uhr.",
+          "explanation": "Dix heures, c’est trop tôt pour Resi : ils se retrouvent « um elf », à onze heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Resis Hund kommt auch mit.",
+          "explanation": "« Natürlich! Bello läuft doch so gern im Wald » : Resi emmène son chien.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-m2-hoeren-2-sonntag",
+          "questionId": "q1",
+          "caption": "Gespräch",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m2-hoeren-2-sonntag",
+          "questionId": "q2",
+          "caption": "Gespräch",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m2-hoeren-2-sonntag",
+          "questionId": "q3",
+          "caption": "Gespräch",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m2-hoeren-2-sonntag",
+          "questionId": "q4",
+          "caption": "Gespräch",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-m2-hoeren-3",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 3,
+      "maxPoints": 4,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Nachrichten auf der Mailbox",
+      "estimatedMinutes": 4,
+      "instructions": "Vous entendez quatre messages, chacun deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nNACHRICHT 1 · Für Frau Steiner\nNACHRICHT 2 · Für Selina\nNACHRICHT 3 · Für Herrn Gruber\nNACHRICHT 4 · Für Herrn Aigner",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wann beginnt der Walzerkurs?",
+          "explanation": "« nicht am zwölften Dezember, sondern erst am zwölften Jänner » : « Jänner » est le mot autrichien pour « Januar », janvier. Le 12 décembre était l’ancienne date.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am 12. Dezember",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Am 2. Januar",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am 12. Januar",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie fährt Reto ins Kino?",
+          "explanation": "« Ich fahre mit dem Velo hin » : en Suisse, « das Velo » est le vélo (das Fahrrad).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mit dem Bus",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mit dem Fahrrad",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Mit dem Auto",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wann geht Magdalena morgen mit dem Hund spazieren?",
+          "explanation": "« Aber ich kann erst um fünf, nicht um drei » : elle travaille jusqu’à quatre heures, puis elle promène le chien à cinq heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um fünf Uhr",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Um drei Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Um vier Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was soll Herr Aigner machen?",
+          "explanation": "« Bitte bringen Sie es bis Freitag zurück » : il garde un jeu de la ludothèque depuis trois semaines, et d’autres familles l’attendent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein neues Spiel kaufen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das Spiel zurückbringen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Am Freitag anrufen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-m2-hoeren-3-tanzschule",
+          "questionId": "q1",
+          "caption": "Nachricht 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m2-hoeren-3-reto",
+          "questionId": "q2",
+          "caption": "Nachricht 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m2-hoeren-3-magdalena",
+          "questionId": "q3",
+          "caption": "Nachricht 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m2-hoeren-3-ludothek",
+          "questionId": "q4",
+          "caption": "Nachricht 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-m2-schreiben-1",
+      "section": "schreiben",
+      "skill": "schreiben",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Anmeldung in der Ludothek",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez le texte, puis le formulaire. Cinq informations manquent : écrivez-les, une par ligne, avec le numéro du champ.\n\nVotre voisine japonaise Ayumi Tanaka veut une carte de la ludothèque. Elle vous demande de l’aider à remplir le formulaire.\n\nTEXT\nAyumi Tanaka kommt aus Japan. Sie wohnt mit ihrem Mann und ihren zwei Söhnen in der Gartenstraße 12. Die Familie spielt sehr gern zusammen. Darum möchte Ayumi eine Familienkarte für die Ludothek. Die Karte kostet 20 Euro im Jahr. Ayumi bezahlt nicht bar, sondern mit Karte. Die Spiele holt sie am liebsten am Freitag ab, denn am Wochenende hat die ganze Familie Zeit.\n\nFORMULAR · LUDOTHEK · ANMELDUNG\nName: Tanaka · Vorname: Ayumi\n(1) Land: …\n(2) Straße und Hausnummer: …\n(3) Personen in der Familie: …\n(4) Bezahlung, bar oder mit Karte: …\n(5) Abholtag: …\n\nLongueur : au moins 5 mots, 300 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : cinq réponses exactes, chacune à sa place (pays, adresse, nombre de personnes, paiement, jour)",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Mots : informations recopiées sans faute (Japan, Gartenstraße 12, Freitag)",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Forme : une réponse par ligne, précédée du numéro du champ ; nombre écrit en chiffres ou en lettres",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-m2-schreiben-1-formular",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "minWords": 5,
+        "maxChars": 300
+      }
+    },
+    {
+      "id": "a1-m2-schreiben-2",
+      "section": "schreiben",
+      "skill": "schreiben",
+      "teil": 2,
+      "maxPoints": 10,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 2 · Eine Nachricht an Jasmin",
+      "estimatedMinutes": 12,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre message (environ 30 mots) dans le champ ci-dessous.\n\nVotre amie Jasmin vous propose un pique-nique au bord du lac samedi midi. Mais la météo annonce de la pluie et seulement dix degrés. Vous lui écrivez un message.\n\nVotre message parle de ces trois points : 1) remerciez Jasmin pour son idée ; 2) proposez une autre activité pour samedi, à l’intérieur ; 3) demandez à quelle heure et où vous vous retrouvez.\n\nLongueur : au moins 25 mots, 600 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : remerciement, autre activité proposée, question sur l’heure et le lieu ; salutation et formule finale avec du",
+          "maxPoints": 4
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples et justes pour la situation",
+          "maxPoints": 3
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 3
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 25,
+        "maxChars": 600
+      }
+    },
+    {
+      "id": "a1-m2-sprechen-1",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Sich vorstellen",
+      "estimatedMinutes": 3,
+      "instructions": "Écoutez l’examinatrice. Présentez-vous ensuite en une minute environ : vous pouvez vous aider des mots-clés.\n\nSTICHWÖRTER\nName · Alter · Land · Wohnort · Sprachen · Beruf · Hobbys\n\nEnregistrement : 90 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : au moins six informations sur vous, dans des phrases complètes",
+          "maxPoints": 1
+        },
+        {
+          "id": "sprache",
+          "label": "Langue : mots simples et phrases courtes, verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-m2-sprechen-1-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 90
+      }
+    },
+    {
+      "id": "a1-m2-sprechen-2",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 2,
+      "maxPoints": 6,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Ein Wintertag im Park",
+      "estimatedMinutes": 3,
+      "instructions": "Regardez l’image et écoutez la question. Décrivez l’image, puis répondez à la question.\n\nRegardez l’image « Ein Wintertag im Park ». Dites qui vous voyez, où sont les personnes, quel temps il fait et quels objets vous voyez. Pour finir, l’examinatrice vous pose une question sur vous.\n\nEnregistrement : 90 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : description de l’image (personnes, lieu, temps, objets) et réponse à la question sur l’hiver",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples adaptés à la situation",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes et compréhensibles, verbe à la bonne place",
+          "maxPoints": 2
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-m2-sprechen-2-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m2-sprechen-2-bild",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 90
+      }
+    },
+    {
+      "id": "a1-m2-sprechen-3",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 3,
+      "maxPoints": 6,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Am Eislaufplatz",
+      "estimatedMinutes": 4,
+      "instructions": "Lisez la carte de situation et écoutez l’examinatrice. Jouez la scène : demandez les informations, puis réagissez à ses réponses.\n\nSITUATIONSKARTE\nOrt: Eislaufplatz, an der Kassa\nSie möchten: Schlittschuhe leihen\nFragen Sie: Was kostet das? · Wie lange ist der Eislaufplatz heute offen?\nL’examinatrice joue l’employée de la caisse (« Kassa » : la caisse, en Autriche).\n\nEnregistrement : 2 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : demande polie, deux questions (prix, horaires), réponse sur la pointure, remerciement",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples adaptés à la situation",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes et compréhensibles, verbe à la bonne place",
+          "maxPoints": 2
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-m2-sprechen-3-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m2-sprechen-3-karte",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 120
+      }
+    }
+  ]
+}

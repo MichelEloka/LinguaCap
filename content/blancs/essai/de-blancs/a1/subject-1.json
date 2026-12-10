@@ -1,0 +1,390 @@
+{
+  "number": 1,
+  "key": "a1-m1",
+  "label": "Sujet 1",
+  "title": "Essai · Ein Tag im Zoo",
+  "description": "Sujet d’essai de la recette : une visite au zoo, une partie par compétence.\n\nExamen blanc complet, chronométré : Hören 20 min · Lesen und Schreiben 45 min · Sprechen 15 min. Oral en groupe simulé (partenaires enregistrés), sans préparation. Seuil retenu par LinguaCap : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaCap au format de type Start Deutsch 1 / telc Deutsch A1. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "format": {
+    "family": "telc",
+    "id": "telc-a1",
+    "label": "Format de type Start Deutsch 1 / telc Deutsch A1",
+    "prepares": [
+      "telc"
+    ],
+    "order": [
+      "hoeren",
+      "lesen",
+      "sprechen"
+    ],
+    "skills": [
+      {
+        "id": "hoeren",
+        "label": "Hören",
+        "section": "hoeren"
+      },
+      {
+        "id": "lesen",
+        "label": "Lesen",
+        "section": "lesen"
+      },
+      {
+        "id": "schreiben",
+        "label": "Schreiben",
+        "section": "lesen"
+      },
+      {
+        "id": "sprechen",
+        "label": "Sprechen",
+        "section": "sprechen"
+      }
+    ],
+    "scoring": {
+      "rule": "blocks",
+      "blocks": [
+        {
+          "id": "written",
+          "label": "Épreuve écrite",
+          "sections": [
+            "hoeren",
+            "lesen"
+          ],
+          "passPercent": 60
+        },
+        {
+          "id": "oral",
+          "label": "Épreuve orale",
+          "sections": [
+            "sprechen"
+          ],
+          "passPercent": 60
+        }
+      ]
+    },
+    "oral": {
+      "mode": "group",
+      "preparationMinutes": 0
+    },
+    "mention": "Sujet original LinguaCap au format de type Start Deutsch 1 / telc Deutsch A1. LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "totalMinutes": 80,
+  "writtenMinutes": 65,
+  "sources": [
+    "Sujet original LinguaCap, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a1-suite",
+  "layer": "content/blancs/source/_essai/a1/telc-1.mjs",
+  "sections": [
+    {
+      "section": "hoeren",
+      "label": "Hören",
+      "minutes": 20,
+      "maxPoints": 3,
+      "passPercent": 60,
+      "strategies": "• Lisez les trois questions avant d’écouter.\n• Vous entendez l’annonce deux fois : d’abord pour répondre, ensuite pour vérifier."
+    },
+    {
+      "section": "lesen",
+      "label": "Lesen und Schreiben",
+      "minutes": 45,
+      "maxPoints": 8,
+      "passPercent": 60,
+      "strategies": "• Lesen et Schreiben forment un seul bloc : gardez environ vingt minutes pour le message.\n• Lisez les trois petits textes, puis les quatre titres : un titre ne sert pas."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen",
+      "minutes": 15,
+      "maxPoints": 3,
+      "passPercent": 60,
+      "strategies": "• Les autres participants sont enregistrés : écoutez leurs questions jusqu’au bout.\n• Répondez à chaque question par une phrase complète."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a1-m1-hoeren-1",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Eine Durchsage im Zoo",
+      "estimatedMinutes": 20,
+      "instructions": "Vous entendez une annonce. Lisez les questions, écoutez, puis choisissez a, b ou c.\n\nSie sind im Zoo. Sie hören eine Durchsage.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was passiert um 14 Uhr?",
+          "explanation": "L’annonce dit : « Um 14 Uhr füttert unsere Tierpflegerin die Seehunde. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Seehunde bekommen Futter.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Das Affenhaus macht auf.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Der Zoo macht zu.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was ist heute geschlossen?",
+          "explanation": "« Das Affenhaus ist heute geschlossen » : il y a des travaux. Le café et l’aire de jeux ne sont pas cités.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Zoo-Café",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das Affenhaus",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Der Spielplatz",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wann schließt der Zoo heute?",
+          "explanation": "« Der Zoo schließt heute um 18 Uhr. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um 16 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um 17 Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Um 18 Uhr",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-m1-hoeren-1-durchsage",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-m1-lesen-1",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Lesen, Teil 1 · Drei kleine Texte im Zoo",
+      "estimatedMinutes": 25,
+      "instructions": "Lisez les textes 1 à 3 et les titres a à d. Quel titre va avec quel texte ? Un titre ne sert pas.\n\nText 1 · Schild\nSpielplatz für Kinder von 3 bis 10 Jahren. Eltern bleiben bitte bei ihren Kindern.\n\nText 2 · Plakat\nZoo-Café: Pizza, Würstchen und Eis. Jeden Tag von 10 bis 17 Uhr geöffnet.\n\nText 3 · Nachricht\nHallo Tim, ich warte vor dem Elefantenhaus, direkt beim Eingang. Bis gleich! Lea",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: Welcher Titel passt?",
+          "explanation": "Le panneau parle d’une aire de jeux (« Spielplatz ») pour les enfants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Treffpunkt am Eingang",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tickets im Internet kaufen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Platz zum Spielen",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Essen und Trinken",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 2: Welcher Titel passt?",
+          "explanation": "L’affiche présente le café du zoo : pizza, saucisses et glaces.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Treffpunkt am Eingang",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tickets im Internet kaufen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Platz zum Spielen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Essen und Trinken",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 3: Welcher Titel passt?",
+          "explanation": "Lea attend Tim « vor dem Elefantenhaus, direkt beim Eingang » : c’est un lieu de rendez-vous.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Treffpunkt am Eingang",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Tickets im Internet kaufen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Platz zum Spielen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Essen und Trinken",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [],
+      "sharedOptions": [
+        {
+          "id": "a",
+          "label": "Treffpunkt am Eingang"
+        },
+        {
+          "id": "b",
+          "label": "Tickets im Internet kaufen"
+        },
+        {
+          "id": "c",
+          "label": "Ein Platz zum Spielen"
+        },
+        {
+          "id": "d",
+          "label": "Essen und Trinken"
+        }
+      ]
+    },
+    {
+      "id": "a1-m1-schreiben-1",
+      "section": "lesen",
+      "skill": "schreiben",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Schreiben, Teil 1 · Eine Nachricht an Sandra",
+      "estimatedMinutes": 20,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre message (environ 20 mots) dans le champ ci-dessous.\n\nVous êtes au zoo avec votre fils. Votre amie Sandra veut vous rejoindre. Écrivez-lui un message.\n• Wo sind Sie?\n• Was machen Sie gerade?\n• Wann und wo treffen Sie Sandra?\n\nLongueur : au moins 10 mots, 400 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les informations demandées sont toutes données, avec salutation et formule finale",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples et justes pour la situation",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 10,
+        "maxChars": 400
+      }
+    },
+    {
+      "id": "a1-m1-sprechen-1",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Fragen zum Thema Tiere",
+      "estimatedMinutes": 15,
+      "instructions": "Écoutez les trois questions jusqu’au bout, puis répondez par des phrases simples et enregistrez-vous.\n\nThema: Tiere\n• Haustier?\n• Lieblingstier?\n• Zoo?\n\nEnregistrement : 60 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : une réponse à chacune des trois questions",
+          "maxPoints": 1
+        },
+        {
+          "id": "sprache",
+          "label": "Langue : mots simples et phrases courtes, verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-m1-sprechen-1-gruppe",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 60
+      }
+    }
+  ]
+}

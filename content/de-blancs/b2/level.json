@@ -1,0 +1,1808 @@
+{
+  "levelId": "b2",
+  "format": 6,
+  "kind": "mock",
+  "layer": null,
+  "source": "content/blancs/source/b2",
+  "bank": {
+    "title": "Examens blancs B2",
+    "description": "Examens blancs complets du niveau B2, chronométrés comme le jour de l’examen, au format d’un certificat (telc Deutsch B2, ÖSD Zertifikat B2), avec corrigé détaillé à la fin. Sujets originaux LinguaCap. LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "settings": {
+    "expectedCompetences": [
+      "lecture",
+      "ecoute",
+      "expression-ecrite",
+      "expression-orale"
+    ],
+    "successCriteria": "Examen blanc d’entraînement : résultat calculé selon la règle du format de chaque sujet (seuils retenus par LinguaCap), corrigé détaillé servi après la remise.",
+    "passPercent": 60,
+    "reviewMinutes": 0,
+    "midtermMinutes": 0,
+    "finalMinutes": 0
+  },
+  "mock": {
+    "plannedSubjects": [
+      {
+        "number": 1,
+        "format": "telc-b2"
+      },
+      {
+        "number": 2,
+        "format": "osd-b2"
+      }
+    ],
+    "formats": {
+      "telc-b2": {
+        "format": {
+          "family": "telc",
+          "id": "telc-b2",
+          "label": "Format de type telc Deutsch B2",
+          "prepares": [
+            "telc"
+          ],
+          "order": [
+            "lesen",
+            "hoeren",
+            "schreiben",
+            "sprechen"
+          ],
+          "skills": [
+            {
+              "id": "lesen",
+              "label": "Lesen",
+              "section": "lesen"
+            },
+            {
+              "id": "sprachbausteine",
+              "label": "Sprachbausteine",
+              "section": "lesen"
+            },
+            {
+              "id": "hoeren",
+              "label": "Hören",
+              "section": "hoeren"
+            },
+            {
+              "id": "schreiben",
+              "label": "Schreiben",
+              "section": "schreiben"
+            },
+            {
+              "id": "sprechen",
+              "label": "Sprechen",
+              "section": "sprechen"
+            }
+          ],
+          "scoring": {
+            "rule": "blocks",
+            "blocks": [
+              {
+                "id": "written",
+                "label": "Épreuve écrite",
+                "sections": [
+                  "lesen",
+                  "hoeren",
+                  "schreiben"
+                ],
+                "passPercent": 60
+              },
+              {
+                "id": "oral",
+                "label": "Épreuve orale",
+                "sections": [
+                  "sprechen"
+                ],
+                "passPercent": 60
+              }
+            ]
+          },
+          "oral": {
+            "mode": "pair",
+            "preparationMinutes": 20
+          },
+          "mention": "Sujet original LinguaCap au format de type telc Deutsch B2. LinguaCap n’est affilié à aucun organisme certificateur."
+        },
+        "minutes": 175,
+        "writtenMinutes": 140,
+        "preparationMinutes": 20,
+        "sections": [
+          {
+            "section": "lesen",
+            "label": "Lesen und Sprachbausteine",
+            "minutes": 90,
+            "maxPoints": 40,
+            "passPercent": 60,
+            "strategies": "Lesen und Sprachbausteine bilden einen Block von 90 Minuten: etwa 55 Minuten Lesen, 35 Minuten Sprachbausteine. [fr?] Lesen et Sprachbausteine forment un bloc de 90 minutes : environ 55 minutes de lecture, 35 de Sprachbausteine.\nLesen Teil 1: Erfassen Sie die Hauptaussage jedes Textes, bevor Sie die Überschriften vergleichen. [fr?] Lesen, partie 1 : dégagez l’idée principale de chaque texte avant de comparer les titres.\nLesen Teil 3: Jede Anzeige passt höchstens einmal. Prüfen Sie jede Bedingung der Situation. [fr?] Lesen, partie 3 : chaque annonce sert au plus une fois ; vérifiez chaque condition de la situation.\nSprachbausteine: Lesen Sie den ganzen Satz. Achten Sie auf Rektion, Konnektoren, Kasus und feste Wendungen. [fr?] Sprachbausteine : lisez toute la phrase ; regardez la rection, les connecteurs, le cas et les expressions figées.\nBeantworten Sie alle Fragen: Eine leere Antwort bringt keinen Punkt. [fr?] Répondez à toutes les questions : une réponse vide ne rapporte aucun point."
+          },
+          {
+            "section": "hoeren",
+            "label": "Hören",
+            "minutes": 20,
+            "maxPoints": 20,
+            "passPercent": 60,
+            "strategies": "Lesen Sie vor jedem Teil die Aussagen und markieren Sie Schlüsselwörter. [fr?] Avant chaque partie, lisez les affirmations et soulignez les mots-clés.\nTeil 1 hören Sie nur einmal, Teil 2 und Teil 3 zweimal. [fr?] La partie 1 passe une seule fois, les parties 2 et 3 deux fois.\nEine Aussage ist nur richtig, wenn alle Teile stimmen. Achten Sie auf Einschränkungen und Zahlen. [fr?] Une affirmation n’est vraie que si toutes ses parties le sont ; attention aux restrictions et aux chiffres."
+          },
+          {
+            "section": "schreiben",
+            "label": "Schreiben",
+            "minutes": 30,
+            "maxPoints": 20,
+            "passPercent": 60,
+            "strategies": "Lesen Sie die Situation genau. Behandeln Sie alle vier Punkte und ergänzen Sie einen eigenen Gedanken. [fr?] Lisez la situation avec soin ; traitez les quatre points et ajoutez une idée personnelle.\nFormeller Brief: Betreff, Anrede, Einleitung mit Anlass, klare Absätze, eine Bitte oder ein Vorschlag, Gruß. [fr?] Lettre formelle : objet, appel, introduction avec le motif, paragraphes clairs, une demande ou une proposition, formule finale.\nPlanen Sie fünf Minuten, schreiben Sie zwanzig und kontrollieren Sie fünf Minuten. [fr?] Prévoyez cinq minutes de plan, vingt d’écriture, cinq de relecture."
+          },
+          {
+            "section": "sprechen",
+            "label": "Sprechen",
+            "minutes": 35,
+            "maxPoints": 20,
+            "passPercent": 60,
+            "strategies": "Sie haben 20 Minuten Vorbereitungszeit für alle drei Teile. Notieren Sie Stichwörter, keine ganzen Sätze. [fr?] Vous avez 20 minutes de préparation pour les trois parties : notez des mots-clés, pas des phrases entières.\nIhr Partner oder Ihre Partnerin ist aufgenommen. Hören Sie zu und gehen Sie auf das Gesagte ein. [fr?] Votre partenaire est enregistré : écoutez et reprenez ce qu’il dit.\nTeil 2: Begründen Sie Ihre Meinung, widersprechen Sie höflich und fassen Sie am Ende zusammen. [fr?] Partie 2 : justifiez votre avis, contredisez poliment et résumez à la fin."
+          }
+        ],
+        "parts": [
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 1,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Texte und Überschriften",
+            "consigne": "Lesen Sie die Texte 1 bis 5 und die Überschriften a bis j. Welche Überschrift passt zu welchem Text? [fr?] Lisez les textes 1 à 5 et les titres a à j. Quel titre convient à chaque texte ?",
+            "estimatedMinutes": 15,
+            "maxPoints": 5,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              380,
+              480
+            ],
+            "items": 5,
+            "formats": [
+              "liste"
+            ],
+            "liste": 10
+          },
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 2,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Ein Zeitungsartikel",
+            "consigne": "Lesen Sie den Artikel und die Aufgaben. Welche Lösung (a, b oder c) ist richtig? [fr?] Lisez l’article et les questions. Quelle réponse (a, b ou c) est juste ?",
+            "estimatedMinutes": 20,
+            "maxPoints": 5,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              500,
+              650
+            ],
+            "items": 5,
+            "formats": [
+              "c3"
+            ]
+          },
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 3,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Anzeigen",
+            "consigne": "Lesen Sie die Situationen 1 bis 10 und die Anzeigen a bis l. Welche Anzeige passt zu welcher Situation? [fr?] Lisez les situations 1 à 10 et les annonces a à l. Quelle annonce convient à chaque situation ?",
+            "estimatedMinutes": 20,
+            "maxPoints": 10,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              450,
+              600
+            ],
+            "items": 10,
+            "formats": [
+              "liste"
+            ],
+            "liste": 12
+          },
+          {
+            "section": "lesen",
+            "skill": "sprachbausteine",
+            "teil": 1,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Ein Brief mit Lücken",
+            "consigne": "Lesen Sie den Brief. Welches Wort (a, b oder c) passt in die Lücken 1 bis 10? [fr?] Lisez la lettre. Quel mot (a, b ou c) convient dans les trous 1 à 10 ?",
+            "estimatedMinutes": 15,
+            "maxPoints": 10,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              180,
+              250
+            ],
+            "items": 10,
+            "formats": [
+              "c3"
+            ]
+          },
+          {
+            "section": "lesen",
+            "skill": "sprachbausteine",
+            "teil": 2,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Ein Text mit Lücken",
+            "consigne": "Lesen Sie den Text. Welches Wort aus der Liste passt in die Lücken 1 bis 10? Jedes Wort passt nur einmal; fünf Wörter bleiben übrig. [fr?] Lisez le texte. Quel mot de la liste convient dans les trous 1 à 10 ? Chaque mot sert une seule fois ; cinq mots restent.",
+            "estimatedMinutes": 20,
+            "maxPoints": 10,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              180,
+              250
+            ],
+            "items": 10,
+            "formats": [
+              "liste"
+            ],
+            "liste": 15
+          },
+          {
+            "section": "hoeren",
+            "skill": "hoeren",
+            "teil": 1,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "ecoute",
+            "title": "Meinungen",
+            "consigne": "Sie hören fünf Meinungen einmal. Sind die Aussagen richtig oder falsch? [fr?] Vous entendez cinq avis une fois. Les affirmations sont-elles vraies ou fausses ?",
+            "estimatedMinutes": 6,
+            "maxPoints": 5,
+            "supports": {
+              "audio": 5,
+              "images": 0
+            },
+            "seconds": [
+              100,
+              150
+            ],
+            "items": 5,
+            "formats": [
+              "rf"
+            ]
+          },
+          {
+            "section": "hoeren",
+            "skill": "hoeren",
+            "teil": 2,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "ecoute",
+            "title": "Ein Interview",
+            "consigne": "Sie hören ein Interview zweimal. Sind die Aussagen richtig oder falsch? [fr?] Vous entendez un entretien deux fois. Les affirmations sont-elles vraies ou fausses ?",
+            "estimatedMinutes": 8,
+            "maxPoints": 10,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "seconds": [
+              180,
+              240
+            ],
+            "items": 10,
+            "formats": [
+              "rf"
+            ]
+          },
+          {
+            "section": "hoeren",
+            "skill": "hoeren",
+            "teil": 3,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "ecoute",
+            "title": "Durchsagen und Nachrichten",
+            "consigne": "Sie hören fünf kurze Texte zweimal. Sind die Aussagen richtig oder falsch? [fr?] Vous entendez cinq documents courts deux fois. Les affirmations sont-elles vraies ou fausses ?",
+            "estimatedMinutes": 6,
+            "maxPoints": 5,
+            "supports": {
+              "audio": 5,
+              "images": 0
+            },
+            "seconds": [
+              100,
+              150
+            ],
+            "items": 5,
+            "formats": [
+              "rf"
+            ]
+          },
+          {
+            "section": "schreiben",
+            "skill": "schreiben",
+            "teil": 1,
+            "kind": "mission",
+            "mode": "written",
+            "competence": "expression-ecrite",
+            "title": "Ein formeller Brief",
+            "consigne": "Lesen Sie die Situation und schreiben Sie einen formellen Brief. Behandeln Sie alle vier Punkte. [fr?] Lisez la situation et écrivez une lettre formelle en traitant les quatre points.",
+            "estimatedMinutes": 30,
+            "maxPoints": 20,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "grille": "ecrit",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Aufgabenerfüllung: alle Punkte, Textsorte und Register angemessen [fr?] Tâche, genre et registre",
+                "maxPoints": 5
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+                "maxPoints": 5
+              },
+              {
+                "id": "wortschatz",
+                "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+                "maxPoints": 5
+              },
+              {
+                "id": "strukturen",
+                "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+                "maxPoints": 5
+              }
+            ],
+            "production": {
+              "minWords": 150,
+              "maxChars": 2500
+            }
+          },
+          {
+            "section": "sprechen",
+            "skill": "sprechen",
+            "teil": 1,
+            "kind": "mission",
+            "mode": "oral",
+            "competence": "expression-orale",
+            "title": "Präsentation",
+            "consigne": "Stellen Sie den Inhalt Ihres Textes vor und sagen Sie Ihre Meinung. Beantworten Sie dann die Frage Ihrer Partnerin. [fr?] Présentez le contenu de votre texte et donnez votre avis, puis répondez à la question de votre partenaire.",
+            "estimatedMinutes": 5,
+            "maxPoints": 6,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "grille": "oral",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Aufgabenerfüllung: alle Punkte in der vorgegebenen Zeit, Standpunkt begründet [fr?] Tâche : tous les points dans le temps imparti, avis justifié",
+                "maxPoints": 4
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+                "maxPoints": 4
+              },
+              {
+                "id": "wortschatz",
+                "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+                "maxPoints": 4
+              },
+              {
+                "id": "strukturen",
+                "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+                "maxPoints": 4
+              },
+              {
+                "id": "aussprache",
+                "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+                "maxPoints": 4
+              }
+            ],
+            "production": {
+              "maxSeconds": 240
+            }
+          },
+          {
+            "section": "sprechen",
+            "skill": "sprechen",
+            "teil": 2,
+            "kind": "mission",
+            "mode": "oral",
+            "competence": "expression-orale",
+            "title": "Diskussion",
+            "consigne": "Diskutieren Sie mit Ihrer Partnerin. Begründen Sie Ihre Meinung und gehen Sie auf ihre Argumente ein. [fr?] Discutez avec votre partenaire : justifiez votre avis et répondez à ses arguments.",
+            "estimatedMinutes": 5,
+            "maxPoints": 6,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "grille": "oral",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Aufgabenerfüllung: alle Punkte in der vorgegebenen Zeit, Standpunkt begründet [fr?] Tâche : tous les points dans le temps imparti, avis justifié",
+                "maxPoints": 4
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+                "maxPoints": 4
+              },
+              {
+                "id": "wortschatz",
+                "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+                "maxPoints": 4
+              },
+              {
+                "id": "strukturen",
+                "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+                "maxPoints": 4
+              },
+              {
+                "id": "aussprache",
+                "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+                "maxPoints": 4
+              }
+            ],
+            "production": {
+              "maxSeconds": 240
+            }
+          },
+          {
+            "section": "sprechen",
+            "skill": "sprechen",
+            "teil": 3,
+            "kind": "mission",
+            "mode": "oral",
+            "competence": "expression-orale",
+            "title": "Gemeinsam eine Lösung finden",
+            "consigne": "Finden Sie gemeinsam mit Ihrer Partnerin eine Lösung. Machen Sie Vorschläge, begründen Sie sie und einigen Sie sich. [fr?] Trouvez une solution avec votre partenaire : proposez, justifiez et mettez-vous d’accord.",
+            "estimatedMinutes": 5,
+            "maxPoints": 8,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "grille": "oral",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Aufgabenerfüllung: alle Punkte in der vorgegebenen Zeit, Standpunkt begründet [fr?] Tâche : tous les points dans le temps imparti, avis justifié",
+                "maxPoints": 4
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+                "maxPoints": 4
+              },
+              {
+                "id": "wortschatz",
+                "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+                "maxPoints": 4
+              },
+              {
+                "id": "strukturen",
+                "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+                "maxPoints": 4
+              },
+              {
+                "id": "aussprache",
+                "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+                "maxPoints": 4
+              }
+            ],
+            "production": {
+              "maxSeconds": 240
+            }
+          }
+        ]
+      },
+      "osd-b2": {
+        "format": {
+          "family": "osd",
+          "id": "osd-b2",
+          "label": "Format de type ÖSD Zertifikat B2 (ZB2)",
+          "prepares": [
+            "osd"
+          ],
+          "order": [
+            "lesen",
+            "hoeren",
+            "schreiben",
+            "sprechen"
+          ],
+          "skills": [
+            {
+              "id": "lesen",
+              "label": "Lesen",
+              "section": "lesen"
+            },
+            {
+              "id": "hoeren",
+              "label": "Hören",
+              "section": "hoeren"
+            },
+            {
+              "id": "schreiben",
+              "label": "Schreiben",
+              "section": "schreiben"
+            },
+            {
+              "id": "sprechen",
+              "label": "Sprechen",
+              "section": "sprechen"
+            }
+          ],
+          "scoring": {
+            "rule": "blocks",
+            "blocks": [
+              {
+                "id": "written",
+                "label": "Épreuve écrite",
+                "sections": [
+                  "lesen",
+                  "hoeren",
+                  "schreiben"
+                ],
+                "passPercent": 60
+              },
+              {
+                "id": "oral",
+                "label": "Épreuve orale",
+                "sections": [
+                  "sprechen"
+                ],
+                "passPercent": 60
+              }
+            ]
+          },
+          "oral": {
+            "mode": "solo",
+            "preparationMinutes": 0
+          },
+          "mention": "Sujet original LinguaCap au format de type ÖSD Zertifikat B2 (ZB2). LinguaCap n’est affilié à aucun organisme certificateur."
+        },
+        "minutes": 230,
+        "writtenMinutes": 210,
+        "preparationMinutes": 0,
+        "sections": [
+          {
+            "section": "lesen",
+            "label": "Lesen",
+            "minutes": 90,
+            "maxPoints": 25,
+            "passPercent": 60,
+            "strategies": "Die Zeit läuft für alle vier Teile. Richtwerte: Teil 1 und 3 je 20 Minuten, Teil 2 und 4 je 25 Minuten. [fr?] Le chronomètre tourne pour les quatre parties. Repères : parties 1 et 3 vingt minutes chacune, parties 2 et 4 vingt-cinq.\nDie Texte stammen aus Deutschland, Österreich und der Schweiz: Manche Wörter unterscheiden sich (Matura, Jänner, Velo, Trottoir). [fr?] Les textes viennent d’Allemagne, d’Autriche et de Suisse : quelques mots changent (Matura, Jänner, Velo, Trottoir).\nTeil 4: „Nicht im Text“ heißt, der Text sagt dazu nichts, weder richtig noch falsch. [fr?] Partie 4 : « pas dans le texte » signifie que le texte n’en dit rien, ni vrai ni faux."
+          },
+          {
+            "section": "hoeren",
+            "label": "Hören",
+            "minutes": 30,
+            "maxPoints": 20,
+            "passPercent": 60,
+            "strategies": "Sie hören beide Texte zweimal. Lesen Sie vorher alle Aufgaben des Teils. [fr?] Les deux documents passent deux fois. Lisez d’abord toutes les questions de la partie.\nDie Aufgaben folgen dem Text. Verpassen Sie eine Stelle, gehen Sie zur nächsten Aufgabe. [fr?] Les questions suivent le document ; si vous manquez un passage, passez à la question suivante.\nDie Sprecherinnen und Sprecher kommen aus Deutschland, Österreich oder der Schweiz. [fr?] Les personnes qui parlent viennent d’Allemagne, d’Autriche ou de Suisse."
+          },
+          {
+            "section": "schreiben",
+            "label": "Schreiben",
+            "minutes": 90,
+            "maxPoints": 40,
+            "passPercent": 60,
+            "strategies": "Teilen Sie die Zeit ein: etwa 35 Minuten für Teil 1, etwa 55 für Teil 2, jeweils mit einigen Minuten zum Korrekturlesen. [fr?] Répartissez le temps : environ 35 minutes pour la partie 1, 55 pour la partie 2, avec quelques minutes de relecture.\nTeil 1: Betreff, formelle Anrede, sachlicher Ton, alle Punkte der Aufgabe, ein passender Gruß. [fr?] Partie 1 : objet, appel formel, ton factuel, tous les points de la consigne, formule finale adaptée.\nTeil 2: Einleitung, Argumente mit Beispielen, Gegenargument, eigene Position und Schluss, in Absätzen. [fr?] Partie 2 : introduction, arguments avec exemples, contre-argument, position personnelle et conclusion, en paragraphes."
+          },
+          {
+            "section": "sprechen",
+            "label": "Sprechen",
+            "minutes": 20,
+            "maxPoints": 30,
+            "passPercent": 60,
+            "strategies": "Sie sprechen mit der Prüferin, die aufgenommen ist. Hören Sie zuerst ganz zu, dann nehmen Sie Ihre Antwort auf. [fr?] Vous parlez avec l’examinatrice enregistrée : écoutez d’abord en entier, puis enregistrez votre réponse.\nTeil 2: Beschreiben Sie das Bild kurz und sprechen Sie dann über das Thema: Erfahrungen, Vergleich, Meinung. [fr?] Partie 2 : décrivez brièvement l’image, puis parlez du thème : expériences, comparaison, avis.\nTeil 3: Nehmen Sie Stellung, begründen Sie und gehen Sie auf die Einwände der Prüferin ein. [fr?] Partie 3 : prenez position, justifiez et répondez aux objections de l’examinatrice."
+          }
+        ],
+        "parts": [
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 1,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Abschnitte und Überschriften",
+            "consigne": "Lesen Sie den Text. Welche Überschrift (a bis i) passt zu welchem Abschnitt? Drei Überschriften bleiben übrig. [fr?] Lisez le texte. Quel intertitre (a à i) convient à chaque paragraphe ? Trois intertitres restent.",
+            "estimatedMinutes": 20,
+            "maxPoints": 6,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              420,
+              520
+            ],
+            "items": 6,
+            "formats": [
+              "liste"
+            ],
+            "liste": 9
+          },
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 2,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Ein Sachtext",
+            "consigne": "Lesen Sie den Text und die Aufgaben. Welche Lösung (a, b, c oder d) ist richtig? [fr?] Lisez le texte et les questions. Quelle réponse (a, b, c ou d) est juste ?",
+            "estimatedMinutes": 25,
+            "maxPoints": 6,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              550,
+              700
+            ],
+            "items": 6,
+            "formats": [
+              "c4"
+            ]
+          },
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 3,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Meinungen zu einem Thema",
+            "consigne": "Lesen Sie die Meinungen. Welche Person (A bis E) sagt das? Eine Person kann zweimal die Lösung sein. [fr?] Lisez les avis. Quelle personne (A à E) dit cela ? Une même personne peut être la réponse deux fois.",
+            "estimatedMinutes": 20,
+            "maxPoints": 6,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              420,
+              520
+            ],
+            "items": 6,
+            "formats": [
+              "liste"
+            ],
+            "liste": 5
+          },
+          {
+            "section": "lesen",
+            "skill": "lesen",
+            "teil": 4,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "lecture",
+            "title": "Ein Bericht",
+            "consigne": "Lesen Sie den Bericht. Sind die Aussagen richtig, falsch oder steht das nicht im Text? [fr?] Lisez le compte rendu. Les affirmations sont-elles vraies, fausses, ou le texte n’en dit-il rien ?",
+            "estimatedMinutes": 25,
+            "maxPoints": 7,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "words": [
+              450,
+              600
+            ],
+            "items": 7,
+            "formats": [
+              "rfn"
+            ]
+          },
+          {
+            "section": "hoeren",
+            "skill": "hoeren",
+            "teil": 1,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "ecoute",
+            "title": "Ein Radiobeitrag",
+            "consigne": "Sie hören einen Radiobeitrag zweimal. Welche Lösung (a, b oder c) ist richtig? [fr?] Vous entendez un reportage radio deux fois. Quelle réponse (a, b ou c) est juste ?",
+            "estimatedMinutes": 15,
+            "maxPoints": 10,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "seconds": [
+              240,
+              330
+            ],
+            "items": 10,
+            "formats": [
+              "c3"
+            ]
+          },
+          {
+            "section": "hoeren",
+            "skill": "hoeren",
+            "teil": 2,
+            "kind": "exercise",
+            "mode": "closed",
+            "competence": "ecoute",
+            "title": "Ein Vortrag",
+            "consigne": "Sie hören einen Vortrag zweimal. Sind die Aussagen richtig, falsch oder wird das nicht gesagt? [fr?] Vous entendez un exposé deux fois. Les affirmations sont-elles vraies, fausses, ou ne sont-elles pas dites ?",
+            "estimatedMinutes": 15,
+            "maxPoints": 10,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "seconds": [
+              270,
+              360
+            ],
+            "items": 10,
+            "formats": [
+              "rfn"
+            ]
+          },
+          {
+            "section": "schreiben",
+            "skill": "schreiben",
+            "teil": 1,
+            "kind": "mission",
+            "mode": "written",
+            "competence": "expression-ecrite",
+            "title": "Eine formelle E-Mail",
+            "consigne": "Lesen Sie die Situation und schreiben Sie eine formelle E-Mail. Behandeln Sie alle Punkte. [fr?] Lisez la situation et écrivez un courriel formel en traitant tous les points.",
+            "estimatedMinutes": 35,
+            "maxPoints": 15,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "grille": "ecrit",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Aufgabenerfüllung: alle Punkte, Textsorte und Register angemessen [fr?] Tâche, genre et registre",
+                "maxPoints": 5
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+                "maxPoints": 5
+              },
+              {
+                "id": "wortschatz",
+                "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+                "maxPoints": 5
+              },
+              {
+                "id": "strukturen",
+                "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+                "maxPoints": 5
+              }
+            ],
+            "production": {
+              "minWords": 120,
+              "maxChars": 2000
+            }
+          },
+          {
+            "section": "schreiben",
+            "skill": "schreiben",
+            "teil": 2,
+            "kind": "mission",
+            "mode": "written",
+            "competence": "expression-ecrite",
+            "title": "Eine Stellungnahme",
+            "consigne": "Lesen Sie die Aufgabe und die Meinungen. Schreiben Sie eine Stellungnahme. [fr?] Lisez la consigne et les avis, puis rédigez une prise de position.",
+            "estimatedMinutes": 55,
+            "maxPoints": 25,
+            "supports": {
+              "audio": 0,
+              "images": 0
+            },
+            "grille": "ecrit",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Aufgabenerfüllung: alle Punkte, Textsorte und Register angemessen [fr?] Tâche, genre et registre",
+                "maxPoints": 5
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+                "maxPoints": 5
+              },
+              {
+                "id": "wortschatz",
+                "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+                "maxPoints": 5
+              },
+              {
+                "id": "strukturen",
+                "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+                "maxPoints": 5
+              }
+            ],
+            "production": {
+              "minWords": 200,
+              "maxChars": 3500
+            }
+          },
+          {
+            "section": "sprechen",
+            "skill": "sprechen",
+            "teil": 1,
+            "kind": "mission",
+            "mode": "oral",
+            "competence": "expression-orale",
+            "title": "Ein Informationsgespräch",
+            "consigne": "Sie möchten Informationen bekommen. Hören Sie die Prüferin, stellen Sie Ihre Fragen und antworten Sie auf ihre Fragen. [fr?] Vous souhaitez obtenir des informations : écoutez l’examinatrice, posez vos questions et répondez aux siennes.",
+            "estimatedMinutes": 5,
+            "maxPoints": 8,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "grille": "oral",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Aufgabenerfüllung: alle Punkte in der vorgegebenen Zeit, Standpunkt begründet [fr?] Tâche : tous les points dans le temps imparti, avis justifié",
+                "maxPoints": 4
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+                "maxPoints": 4
+              },
+              {
+                "id": "wortschatz",
+                "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+                "maxPoints": 4
+              },
+              {
+                "id": "strukturen",
+                "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+                "maxPoints": 4
+              },
+              {
+                "id": "aussprache",
+                "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+                "maxPoints": 4
+              }
+            ],
+            "production": {
+              "maxSeconds": 240
+            }
+          },
+          {
+            "section": "sprechen",
+            "skill": "sprechen",
+            "teil": 2,
+            "kind": "mission",
+            "mode": "oral",
+            "competence": "expression-orale",
+            "title": "Über ein Bild sprechen",
+            "consigne": "Beschreiben Sie das Bild und sprechen Sie über das Thema. Beantworten Sie dann die Fragen der Prüferin. [fr?] Décrivez l’image et parlez du thème, puis répondez aux questions de l’examinatrice.",
+            "estimatedMinutes": 6,
+            "maxPoints": 10,
+            "supports": {
+              "audio": 1,
+              "images": 1
+            },
+            "grille": "oral",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Aufgabenerfüllung: alle Punkte in der vorgegebenen Zeit, Standpunkt begründet [fr?] Tâche : tous les points dans le temps imparti, avis justifié",
+                "maxPoints": 4
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+                "maxPoints": 4
+              },
+              {
+                "id": "wortschatz",
+                "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+                "maxPoints": 4
+              },
+              {
+                "id": "strukturen",
+                "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+                "maxPoints": 4
+              },
+              {
+                "id": "aussprache",
+                "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+                "maxPoints": 4
+              }
+            ],
+            "production": {
+              "maxSeconds": 240
+            }
+          },
+          {
+            "section": "sprechen",
+            "skill": "sprechen",
+            "teil": 3,
+            "kind": "mission",
+            "mode": "oral",
+            "competence": "expression-orale",
+            "title": "Diskussion",
+            "consigne": "Diskutieren Sie mit der Prüferin. Nehmen Sie Stellung, begründen Sie und reagieren Sie auf ihre Einwände. [fr?] Discutez avec l’examinatrice : prenez position, justifiez et répondez à ses objections.",
+            "estimatedMinutes": 9,
+            "maxPoints": 12,
+            "supports": {
+              "audio": 1,
+              "images": 0
+            },
+            "grille": "oral",
+            "criteria": [
+              {
+                "id": "aufgabe",
+                "label": "Aufgabenerfüllung: alle Punkte in der vorgegebenen Zeit, Standpunkt begründet [fr?] Tâche : tous les points dans le temps imparti, avis justifié",
+                "maxPoints": 4
+              },
+              {
+                "id": "kohaerenz",
+                "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+                "maxPoints": 4
+              },
+              {
+                "id": "wortschatz",
+                "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+                "maxPoints": 4
+              },
+              {
+                "id": "strukturen",
+                "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+                "maxPoints": 4
+              },
+              {
+                "id": "aussprache",
+                "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+                "maxPoints": 4
+              }
+            ],
+            "production": {
+              "maxSeconds": 300
+            }
+          }
+        ]
+      }
+    }
+  },
+  "assessments": [],
+  "media": [
+    {
+      "key": "b2-m1-hoeren-1-person1",
+      "kind": "audio",
+      "title": "Person 1 · Bus und Bahn zum Nulltarif?",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Ich fahre jeden Tag mit der Straßenbahn zur Arbeit, und ehrlich gesagt ist mir der Preis gar nicht so wichtig. Was mich viel mehr ärgert, sind die ständigen Verspätungen und die überfüllten Bahnen im Berufsverkehr. Wenn das Fahren nichts mehr kostet, steigen noch mehr Leute ein, und dann wird es noch enger. Ich würde das Geld lieber in mehr Fahrzeuge stecken.",
+          "name": "Passantin"
+        },
+        {
+          "voice": "frau",
+          "text": "Gestern zum Beispiel musste ich zwei Bahnen fahren lassen, weil ich einfach nicht mehr hineingekommen bin.",
+          "name": "Passantin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m1-hoeren-1-person2",
+      "kind": "audio",
+      "title": "Person 2 · Bus und Bahn zum Nulltarif?",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Ich finde die Idee großartig. Ich bin Rentner und habe nur eine kleine Rente. Seit die Monatskarte so teuer geworden ist, gehe ich lieber zu Fuß, auch wenn mir das mit meinem Knie schwerfällt. Kostenlose Busse wären für Menschen wie mich ein Stück Freiheit: Dann könnte ich auch meine Tochter am anderen Ende der Stadt wieder öfter besuchen. Und für die Umwelt wäre es sicher auch gut.",
+          "name": "Passant"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m1-hoeren-1-person3",
+      "kind": "audio",
+      "title": "Person 3 · Bus und Bahn zum Nulltarif?",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Kostenlos klingt schön, aber irgendjemand muss es ja bezahlen, und am Ende sind das wir alle, über Steuern oder Gebühren. Ich wäre eher für ein günstiges Ticket für alle, das sich jeder leisten kann, zum Beispiel einen Euro pro Tag. Dann bleibt auch das Gefühl, dass das Angebot einen Wert hat. Was gar nichts kostet, wird außerdem schnell als selbstverständlich betrachtet.",
+          "name": "Passantin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m1-hoeren-1-person4",
+      "kind": "audio",
+      "title": "Person 4 · Bus und Bahn zum Nulltarif?",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Ich wohne am Stadtrand und arbeite im Gewerbegebiet auf der anderen Seite der Stadt. Mit dem Bus brauche ich dafür über eine Stunde, mit dem Auto zwanzig Minuten. Daran ändert ein kostenloses Ticket gar nichts. Solange es keine direkten Verbindungen gibt, lasse ich mein Auto nicht stehen, egal was der Bus kostet.",
+          "name": "Passant"
+        },
+        {
+          "voice": "mann3",
+          "text": "Die Stadt sollte lieber Schnellbusse in die Gewerbegebiete einrichten. Das würde mir wirklich helfen.",
+          "name": "Passant"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m1-hoeren-1-person5",
+      "kind": "audio",
+      "title": "Person 5 · Bus und Bahn zum Nulltarif?",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Wir haben drei Kinder, und jeder Ausflug in die Stadt kostet uns mit Bus und Bahn fast so viel wie das Mittagessen. Deshalb nehmen wir meistens doch das Auto. Wenn Bus und Bahn nichts kosten würden, würden wir viel öfter umsteigen, da bin ich mir sicher. Gerade für Familien wäre das eine echte Entlastung.",
+          "name": "Passantin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Als Familie muss man eben auf jeden Euro achten, und das Auto ist ja sowieso schon bezahlt.",
+          "name": "Passantin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m1-hoeren-2-interview",
+      "kind": "audio",
+      "title": "Interview · Die Schulstraße",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Vor der Grundschule am Mühlenweg herrschte morgens lange Zeit Chaos: Eltern hielten in zweiter Reihe, Kinder liefen zwischen den Autos hindurch. Seit drei Monaten ist das anders. Die Straße vor der Schule ist jeden Morgen eine halbe Stunde lang für Autos gesperrt, eine sogenannte Schulstraße.",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau",
+          "text": "Bei mir ist Florian Seidel, Verkehrsplaner der Stadt. Herr Seidel, wie kam es zu dem Versuch?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Der Anstoß kam nicht von uns, sondern vom Elternbeirat der Schule. Die Eltern haben über Monate beobachtet und dokumentiert, wie gefährlich die Situation vor dem Schultor ist, und uns dann einen sehr konkreten Vorschlag gemacht. Wir haben ihn geprüft und uns für einen Test von einem Schulhalbjahr entschieden.",
+          "name": "Florian Seidel"
+        },
+        {
+          "voice": "frau",
+          "text": "Wie funktioniert die Sperrung genau?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Von halb acht bis acht wird die Straße an beiden Enden mit Absperrgittern geschlossen. Anwohner dürfen hinausfahren, aber nicht hineinfahren. Die Gitter stellen übrigens nicht städtische Mitarbeiter auf, sondern Eltern, die sich dafür in einen Plan eintragen. Ohne dieses Engagement wäre der Versuch gar nicht möglich.",
+          "name": "Florian Seidel"
+        },
+        {
+          "voice": "frau",
+          "text": "Und was passiert, wenn jemand die Gitter einfach ignoriert?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das kommt zum Glück selten vor. In den ersten Wochen stand jeden Morgen jemand vom Ordnungsamt dabei und hat die Autofahrer freundlich, aber bestimmt zurückgeschickt. Bußgelder haben wir bisher kaum verhängt, meistens reicht ein kurzes Gespräch.",
+          "name": "Florian Seidel"
+        },
+        {
+          "voice": "frau",
+          "text": "Und wo lassen die Eltern, die mit dem Auto kommen, ihre Kinder jetzt aussteigen?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Wir haben zwei Haltezonen in etwa dreihundert Metern Entfernung eingerichtet. Von dort laufen die Kinder den Rest des Weges, an manchen Tagen begleitet von ehrenamtlichen Lotsen aus der Nachbarschaft. Das war anfangs die größte Sorge vieler Eltern, aber es hat erstaunlich gut geklappt.",
+          "name": "Florian Seidel"
+        },
+        {
+          "voice": "frau",
+          "text": "Gibt es schon Zahlen?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ja, wir zählen jeden Morgen. Vor dem Versuch kamen rund vierzig Prozent der Kinder mit dem Auto, inzwischen sind es knapp fünfundzwanzig Prozent. Viele Eltern haben gemerkt, dass der Fußweg gar nicht so weit ist. Und die Lehrerinnen berichten, dass die Kinder wacher im Unterricht ankommen. Das können wir natürlich nicht messen, aber es ist ein schöner Nebeneffekt.",
+          "name": "Florian Seidel"
+        },
+        {
+          "voice": "frau",
+          "text": "Gab es auch Kritik?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Natürlich. Einige Anwohner haben sich beschwert, weil sie morgens Umwege fahren müssen. Und ein Handwerksbetrieb in der Straße hatte Probleme mit seinen Lieferungen. Für ihn haben wir eine Ausnahmegenehmigung erteilt. Insgesamt sind die Beschwerden aber deutlich weniger geworden, nachdem die ersten Wochen vorbei waren.",
+          "name": "Florian Seidel"
+        },
+        {
+          "voice": "frau",
+          "text": "Was hat der Versuch die Stadt eigentlich gekostet?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Erstaunlich wenig. Die Gitter hatten wir schon, dazu kamen ein paar Schilder und die Markierungen für die Haltezonen. Insgesamt waren es weniger als zweitausend Euro. Der größte Aufwand ist die Zeit, die Eltern und Schule investieren.",
+          "name": "Florian Seidel"
+        },
+        {
+          "voice": "frau",
+          "text": "Wie geht es jetzt weiter?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Im Februar entscheidet der Stadtrat, ob die Schulstraße dauerhaft bleibt. Ich bin vorsichtig optimistisch. Außerdem haben sich bereits drei weitere Grundschulen gemeldet, die das Modell übernehmen möchten. Allerdings kann man es nicht überall einfach kopieren: An Hauptstraßen, durch die Busse fahren, ist eine Sperrung nicht möglich.",
+          "name": "Florian Seidel"
+        },
+        {
+          "voice": "mann2",
+          "text": "Dort brauchen wir andere Lösungen, zum Beispiel breitere Gehwege oder eine Ampel direkt vor dem Schultor.",
+          "name": "Florian Seidel"
+        },
+        {
+          "voice": "frau",
+          "text": "Herr Seidel, vielen Dank für das Gespräch.",
+          "name": "Moderatorin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m1-hoeren-3-text1",
+      "kind": "audio",
+      "title": "Text 1 · Durchsage am Bahnhof",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Eine Information für Reisende in Richtung Kreisstadt: Wegen Bauarbeiten fahren vom dritten bis zum vierzehnten März zwischen dem Hauptbahnhof und dem Haltepunkt Ostpark keine Züge. Bitte nutzen Sie die Ersatzbusse, die vor dem Haupteingang abfahren. Die Fahrzeit verlängert sich um etwa zwanzig Minuten. Fahrräder können in den Ersatzbussen nicht mitgenommen werden.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Wir bitten um Ihr Verständnis.",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m1-hoeren-3-text2",
+      "kind": "audio",
+      "title": "Text 2 · Nachricht der Hausverwaltung",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Guten Tag, Frau Lewandowski, hier spricht Herr Lohmeier von der Hausverwaltung. Sie haben sich für die Zweizimmerwohnung in der Gartenstraße interessiert. Die Besichtigung findet nicht wie geplant am Donnerstag statt, sondern am Freitag um 17 Uhr. Bitte bringen Sie Ihre Gehaltsnachweise der letzten drei Monate mit. Falls Ihnen der Termin nicht passt, rufen Sie mich bitte bis Mittwoch zurück.",
+          "name": "Herr Lohmeier"
+        },
+        {
+          "voice": "mann",
+          "text": "Vielen Dank und auf Wiederhören.",
+          "name": "Herr Lohmeier"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m1-hoeren-3-text3",
+      "kind": "audio",
+      "title": "Text 3 · Information im Radio",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Ab dem ersten April können Anwohnerinnen und Anwohner der Altstadt ihren Parkausweis online beantragen. Der Ausweis kostet künftig 120 Euro im Jahr statt bisher 30 Euro. Haushalte mit geringem Einkommen erhalten eine Ermäßigung um die Hälfte. Wer den Ausweis lieber persönlich beantragen möchte, braucht einen Termin im Bürgerbüro. Die Anträge werden innerhalb von zwei Wochen bearbeitet.",
+          "name": "Moderatorin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m1-hoeren-3-text4",
+      "kind": "audio",
+      "title": "Text 4 · Verkehrsfunk",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Und nun der Verkehr: Auf der Umgehungsstraße ist nach einem Unfall zwischen den Ausfahrten Gewerbegebiet und Klinikum nur eine Spur frei. Der Stau ist inzwischen etwa drei Kilometer lang. Die Polizei empfiehlt, über die Innenstadt auszuweichen. Die Bergungsarbeiten dauern voraussichtlich bis zum frühen Nachmittag. Fahren Sie bitte vorsichtig an das Stauende heran.",
+          "name": "Verkehrsfunk"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m1-hoeren-3-text5",
+      "kind": "audio",
+      "title": "Text 5 · Sprachnachricht aus dem Dorfbüro",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Hallo zusammen, hier ist Britta vom Dorfbüro. Kurze Info: Ab nächster Woche haben wir auch samstags von neun bis vierzehn Uhr geöffnet. Ein Tagesplatz kostet weiterhin fünfzehn Euro, und für alle mit Monatsabo ist der Samstag ohne Aufpreis. Und wer Lust hat: Am ersten Samstag gibt es um zwölf Uhr für alle eine Suppe zur Eröffnung. Anmelden müsst ihr euch dafür nicht. Bis dann!",
+          "name": "Britta"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m1-sprechen-1-partnerin",
+      "kind": "audio",
+      "title": "Präsentation · Frage und Text der Partnerin",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Vielen Dank für Ihre Präsentation. Eine Frage habe ich noch: Könnten Sie sich vorstellen, selbst in so einer kleinen Wohnung zu leben, und wenn ja, wie lange?",
+          "name": "Partnerin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Dann stelle ich jetzt kurz meinen Text vor. Er berichtet von einer mittelgroßen Stadt, die vor zwei Jahren auf fast allen Straßen Tempo 30 eingeführt hat. Seitdem ist die Zahl der schweren Unfälle deutlich gesunken, und viele Anwohner empfinden ihre Straßen als ruhiger.",
+          "name": "Partnerin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Allerdings sind die Busse jetzt langsamer, und manche Pendler brauchen länger zur Arbeit. Ich finde die Idee trotzdem richtig, weil Sicherheit wichtiger ist als ein paar Minuten. Was meinen Sie dazu?",
+          "name": "Partnerin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m1-sprechen-2-partnerin",
+      "kind": "audio",
+      "title": "Diskussion · Argumente der Partnerin",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Ich sehe das ganz anders. Ein Verbot wäre ein viel zu starker Eingriff. Viele Familien sparen jahrelang für ein eigenes Haus mit Garten. Warum sollte man ihnen das verbieten?",
+          "name": "Partnerin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Mag sein, dass dabei Flächen verloren gehen. Aber denken Sie an die kleinen Dörfer: Wenn dort niemand mehr bauen darf, ziehen die jungen Leute weg, und irgendwann schließen Schule und Bäckerei.",
+          "name": "Partnerin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Na gut, das Problem mit dem Verkehr sehe ich auch. Vielleicht könnte man kleinere Grundstücke vorschreiben, statt gleich alles zu verbieten? Was halten Sie davon?",
+          "name": "Partnerin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m1-sprechen-3-partnerin",
+      "kind": "audio",
+      "title": "Quartiersfonds · Vorschläge der Partnerin",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Also, ich würde den größten Teil des Geldes für neue Spielgeräte ausgeben. Auf dem Spielplatz an der Schule ist fast alles kaputt. Was meinen Sie?",
+          "name": "Partnerin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Sitzbänke und Trinkbrunnen sind auch sinnvoll, das stimmt. Aber ein Straßenfest finde ich für einen einzigen Tag zu teuer. Wie wollen wir das Geld also aufteilen?",
+          "name": "Partnerin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Einverstanden. Und wer kümmert sich um die Umsetzung? Ich schlage vor, dass wir die Aufträge selbst vergeben und die Stadt die Arbeiten anschließend prüft.",
+          "name": "Partnerin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Gut, dann fehlt nur noch die Information. Ein Aushang im Treppenhaus reicht sicher nicht. Wie erreichen wir möglichst viele Nachbarn?",
+          "name": "Partnerin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m2-hoeren-1-kaffeehaus",
+      "kind": "audio",
+      "title": "Radiobeitrag · Das Kaffeehaus gehört jetzt allen",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Ein Kaffeehaus in einer kleinen Stadt in der Steiermark. Es ist kurz nach acht Uhr, und im Café Fortuna sind fast alle Tische besetzt. Ältere Herren lesen Zeitung, zwei Mütter plaudern bei einem Kaffee, ein paar Schüler essen schnell noch ein Kipferl.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "mann2",
+          "text": "Dass es dieses Bild noch gibt, ist keine Selbstverständlichkeit. Im vergangenen Jänner sollte das Café nach fast hundert Jahren zusperren. Hermine Pichler, pensionierte Volksschullehrerin und seit vierzig Jahren Stammgast, kennt die Geschichte.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau2",
+          "text": "Der alte Besitzer wollte in Pension gehen und hat zwei Jahre lang einen Nachfolger gesucht. Gefunden hat er niemanden. Junge Wirte machen heute lieber eine Bar auf, aber kein Kaffeehaus, in dem die Leute stundenlang bei einer Melange sitzen.",
+          "name": "Hermine Pichler"
+        },
+        {
+          "voice": "mann2",
+          "text": "Was ist denn das Besondere an einem Kaffeehaus?",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ein Kaffeehaus ist bei uns nicht einfach ein Café. Man darf mit einem einzigen Verlängerten den ganzen Vormittag sitzen bleiben, Zeitung lesen, mit Bekannten reden, und keiner schaut auf die Uhr. Genau das wollten wir retten.",
+          "name": "Hermine Pichler"
+        },
+        {
+          "voice": "mann2",
+          "text": "Als sie von der Schließung hörte, lud Hermine Pichler zu einem Treffen ein. Weil im Café zu wenig Platz war, traf man sich im Turnsaal der Volksschule.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich habe mit zwanzig Leuten gerechnet. Gekommen sind über zweihundert. Da war mir klar: Das Café ist für die Stadt mehr als ein Ort, an dem man Kaffee trinkt. Für viele Ältere ist es der einzige Platz, an dem sie jeden Tag jemanden treffen.",
+          "name": "Hermine Pichler"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann2",
+          "text": "Aus dem Treffen wurde eine Genossenschaft. Jedes Mitglied kauft mindestens einen Anteil zu zweihundertfünfzig Euro. Inzwischen sind es hundertvierzig Mitglieder, vom Schüler bis zur Neunzigjährigen. Mit dem Geld hat man dem alten Besitzer die Einrichtung abgekauft und die Küche erneuert. Hermine Pichler ist die Obfrau, also die Vorsitzende.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau2",
+          "text": "Wichtig war uns, dass niemand damit reich werden will. Wenn wir einen Gewinn machen, bleibt er im Café. Und jedes Mitglied hat genau eine Stimme, egal wie viele Anteile es besitzt.",
+          "name": "Hermine Pichler"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das Geld war schneller beisammen als gedacht: Nach sechs Wochen konnte die Genossenschaft das Café übernehmen. Im Fortuna arbeiten heute zwei angestellte Kellner, am Wochenende helfen Mitglieder freiwillig mit.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ohne die beiden Kellner ginge es nicht. Freiwillige können am Wochenende aushelfen, aber ein Kaffeehaus braucht jeden Tag dieselben Gesichter. Die Stammgäste wollen von jemandem begrüßt werden, der weiß, wie sie ihren Kaffee trinken.",
+          "name": "Hermine Pichler"
+        },
+        {
+          "voice": "mann2",
+          "text": "Die Mehlspeisen kommen von Alois Aigner. Er war bis zu seiner Pension Konditor.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ich backe dreimal in der Woche, in der Früh, wenn es noch ruhig ist. Apfelstrudel, Topfenkuchen, was halt gerade passt. Bezahlen lasse ich mich nicht, aber die Melange danach ist gratis. Ein bisserl Bewegung tut mir gut, sonst sitze ich ja nur daheim. Und die Leute reden mit mir, das ist das Schönste.",
+          "name": "Alois Aigner"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann2",
+          "text": "Was hat sich für die Gäste geändert? Auf den ersten Blick wenig. Es gibt weiterhin die Zeitungen in Holzhaltern, zum Verlängerten wie immer ein Glas Wasser, und niemand wird gedrängt, schnell zu zahlen. Neu sind die Abende: Einmal pro Woche wird Karten gespielt, einmal im Monat liest jemand aus der Stadt aus einem Buch vor.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "mann3",
+          "text": "Am Anfang war ich skeptisch. Ich habe gedacht, die machen jetzt so ein modernes Lokal mit Hafermilch und lauter Musik. Aber das alte Kaffeehaus ist geblieben. Nur die Preise sind ein wenig gestiegen, die Melange kostet jetzt vierzig Cent mehr. Das versteht aber jeder.",
+          "name": "Alois Aigner"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ganz einfach ist die neue Freiheit allerdings nicht. Jede größere Entscheidung trifft die Versammlung der Mitglieder.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau2",
+          "text": "Über die Farbe der neuen Vorhänge haben wir drei Abende lang diskutiert. Das ist die Schattenseite der Demokratie. Aber dafür tragen am Ende alle die Entscheidungen mit.",
+          "name": "Hermine Pichler"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann2",
+          "text": "Und wirtschaftlich? Im ersten Jahr hat das Café noch einen kleinen Verlust gemacht, rund achttausend Euro. Heuer soll es zum ersten Mal ohne Verlust gehen. Dazu soll auch ein Mittagstisch beitragen, den es seit dem Herbst gibt, mit zwei Gerichten aus der Region.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "frau2",
+          "text": "Mein Traum ist, dass irgendwann jemand Junger die Leitung übernimmt. Zwei Studentinnen aus der Genossenschaft machen gerade eine Ausbildung in der Gastronomie. Vielleicht ist eine von ihnen in zehn Jahren hier die Chefin.",
+          "name": "Hermine Pichler"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das Beispiel macht übrigens Schule: Aus zwei anderen Orten haben sich schon Leute gemeldet, deren Gasthaus ebenfalls zusperren soll. Hermine Pichler hat ihnen ihre Unterlagen geschickt, kostenlos. Es wäre ja schade, sagt sie, wenn jeder wieder von vorn anfangen müsste.",
+          "name": "Reporter"
+        },
+        {
+          "voice": "mann2",
+          "text": "Im Fortuna wird inzwischen schon über das nächste Projekt diskutiert: neue Sessel für den Gastgarten. Das kann dauern, sagt Hermine Pichler und lacht.",
+          "name": "Reporter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m2-hoeren-2-vortrag",
+      "kind": "audio",
+      "title": "Vortrag · Vereine im digitalen Zeitalter",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Guten Abend, meine Damen und Herren. Ich bin Regula Imhof und forsche seit fünfzehn Jahren zum Vereinsleben, bei uns in der Schweiz und in den Nachbarländern. Vielen Dank, dass Sie nach einem langen Arbeitstag hier sind, und das erst noch freiwillig. Damit sind wir schon mitten im Thema. Denn ohne Freiwillige gäbe es kein Vereinsfest, keine Jugendmannschaft und keinen Chor.",
+          "name": "Regula Imhof"
+        },
+        {
+          "voice": "frau3",
+          "text": "Ich möchte heute drei Fragen beantworten. Stimmt es, dass die Vereine sterben? Was hat das Internet damit zu tun? Und was können Sie als Vorstand konkret tun? Dabei bringe ich nicht nur Zahlen mit, sondern auch ein paar Geschichten.",
+          "name": "Regula Imhof"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Vielleicht haben Sie den Satz auch schon gehört: Die Vereine sterben. Die Zahlen zeigen etwas anderes. Es gibt heute sogar etwas mehr Vereine als vor zwanzig Jahren. Bei uns in der Schweiz ist ungefähr jede zweite erwachsene Person Mitglied in mindestens einem Verein, ob im Turnverein, im Chor, im Musikverein oder bei der Feuerwehr.",
+          "name": "Regula Imhof"
+        },
+        {
+          "voice": "frau3",
+          "text": "Was sich verändert hat, ist das Innenleben. Die einzelnen Vereine sind kleiner geworden, und vor allem finden sie kaum noch Leute für den Vorstand.",
+          "name": "Regula Imhof"
+        },
+        {
+          "voice": "frau3",
+          "text": "Und es sind nicht die Jungen, die fehlen, wie oft behauptet wird. Sie treten Vereinen eher häufiger bei als früher. In unseren Umfragen sagen junge Mitglieder oft, dass sie gern mithelfen, aber lieber bei einem konkreten Projekt als jahrelang im Vorstand.",
+          "name": "Regula Imhof"
+        },
+        {
+          "voice": "frau3",
+          "text": "Es fehlen vielmehr Menschen mittleren Alters, die ein Amt übernehmen, also die Kasse führen, die Generalversammlung vorbereiten oder Anlässe organisieren. Diese Leute haben Kinder, einen Beruf und oft noch Eltern, um die sie sich kümmern.",
+          "name": "Regula Imhof"
+        },
+        {
+          "voice": "frau3",
+          "text": "Wer abends um zehn noch Rechnungen für den Verein schreibt, hört irgendwann auf. Das ist verständlich und hat nichts mit Egoismus zu tun.",
+          "name": "Regula Imhof"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Damit komme ich zum Internet. Denn gleichzeitig ist eine neue Konkurrenz entstanden. Nehmen Sie einen Lauftreff, der sich über eine App organisiert. Es gibt keinen Beitrag, keinen Vorstand, keine Pflicht. Man kommt, wenn man Zeit hat, und bleibt weg, wenn nicht.",
+          "name": "Regula Imhof"
+        },
+        {
+          "voice": "frau3",
+          "text": "Oder eine Chatgruppe, in der sich Leute zum Wandern verabreden: Wer Lust hat, schreibt am Freitag, wohin es am Sonntag geht. Viele Menschen wollen sich in ihrer Freizeit nicht mehr fest binden, und solche lockeren Gruppen passen genau dazu.",
+          "name": "Regula Imhof"
+        },
+        {
+          "voice": "frau3",
+          "text": "Für die Vereine ist das eine echte Konkurrenz, denn die freie Zeit ist begrenzt. Wer dreimal pro Woche mit seiner App-Gruppe joggt, hat für das Training im Turnverein keine Zeit mehr. Ich will diese Gruppen übrigens nicht schlechtreden: Sie bringen viele Menschen in Bewegung, die nie einem Verein beitreten würden.",
+          "name": "Regula Imhof"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Was können Vereine also tun? Ich gebe Ihnen ein Beispiel aus der Ostschweiz. Ein Veloclub stand vor drei Jahren kurz vor dem Ende. Die Präsidentin wollte nach zwanzig Jahren aufhören, und niemand wollte ihr Amt übernehmen.",
+          "name": "Regula Imhof",
+          "say": "Was können Vereine also tun? Ich gebe Ihnen ein Beispiel aus der Ostschweiz. Ein Welloclub stand vor drei Jahren kurz vor dem Ende. Die Präsidentin wollte nach zwanzig Jahren aufhören, und niemand wollte ihr Amt übernehmen."
+        },
+        {
+          "voice": "frau3",
+          "text": "Statt einen Nachfolger zu suchen, hat der Club die Arbeit in kleine Aufgaben geteilt. Jemand organisiert nur die Velotour im Sommer, eine andere Person nur den Abend, an dem man zusammen grilliert. Heute teilen sich zwölf Leute, was früher drei gemacht haben. Und plötzlich sagen Leute ja, die sich für ein ganzes Amt nie gemeldet hätten.",
+          "name": "Regula Imhof",
+          "say": "Statt einen Nachfolger zu suchen, hat der Club die Arbeit in kleine Aufgaben geteilt. Jemand organisiert nur die Wellotour im Sommer, eine andere Person nur den Abend, an dem man zusammen grilliert. Heute teilen sich zwölf Leute, was früher drei gemacht haben. Und plötzlich sagen Leute ja, die sich für ein ganzes Amt nie gemeldet hätten."
+        },
+        {
+          "voice": "frau3",
+          "text": "Die frühere Präsidentin ist übrigens noch dabei. Sie kümmert sich jetzt nur noch um die Kasse, und sie sagt, so mache ihr der Verein wieder Freude.",
+          "name": "Regula Imhof"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Ein zweiter Punkt betrifft die Verwaltung. Viele Vereine arbeiten noch mit Papierlisten und Telefonketten. Ein gemeinsamer Kalender und eine Anmeldung im Internet sparen dem Vorstand viele Stunden im Jahr.",
+          "name": "Regula Imhof"
+        },
+        {
+          "voice": "frau3",
+          "text": "Ein Turnverein, den wir begleitet haben, hat das ausgerechnet: Seine Kassierin war früher jedes Jahr rund vierzig Stunden mit Einzahlungsscheinen beschäftigt, heute sind es noch fünf.",
+          "name": "Regula Imhof"
+        },
+        {
+          "voice": "frau3",
+          "text": "Nutzen Sie also diese Werkzeuge. Wichtig ist nur, dass niemand ausgeschlossen wird: Ältere Mitglieder ohne Smartphone sollen sich weiterhin per Telefon anmelden können. Und machen Sie sich nichts vor: Eine App ersetzt keine Gemeinschaft.",
+          "name": "Regula Imhof"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Denn Vereine bieten etwas, das keine App bieten kann. Man trifft Menschen, die man sonst nie kennenlernen würde: die Lehrerin, den Landwirt, den Studenten. Und man lernt Demokratie im Kleinen. An der Generalversammlung lernt man, abzustimmen, zu verlieren und trotzdem dabeizubleiben. Man lernt auch, eine Meinung zu vertreten, die nicht alle teilen.",
+          "name": "Regula Imhof"
+        },
+        {
+          "voice": "frau3",
+          "text": "Wer einmal über das Budget für das Vereinsfest gestritten hat, versteht auch die Politik in seiner Gemeinde besser. Das ist heute vielleicht wichtiger denn je.",
+          "name": "Regula Imhof"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Oft werde ich gefragt, ob die Vereine einfach billiger werden müssten. An den Beiträgen liegt es selten, die sind in den meisten Vereinen tief.",
+          "name": "Regula Imhof"
+        },
+        {
+          "voice": "frau3",
+          "text": "Lassen Sie mich zusammenfassen. Die Vereine sterben nicht, aber sie müssen sich verändern: kleine Aufgaben statt langer Amtszeiten, digitale Werkzeuge für die Verwaltung und vor allem Gemeinschaft, die man vor Ort erlebt.",
+          "name": "Regula Imhof"
+        },
+        {
+          "voice": "frau3",
+          "text": "Mein Rat zum Schluss: Fragen Sie Ihre Mitglieder, was sie geben können, statt ihnen zu sagen, was sie geben müssen. Vielen Dank für Ihre Aufmerksamkeit.",
+          "name": "Regula Imhof"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m2-sprechen-1-gisler",
+      "kind": "audio",
+      "title": "Ein Informationsgespräch · Frau Gisler",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil eins. Sie möchten in einem Chor singen und rufen Frau Gisler an, die Präsidentin des Chors. Ich spiele Frau Gisler.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Grüezi, hier ist Gisler vom Gemischten Chor. Sie interessieren sich für unseren Chor? Das freut mich. Was möchten Sie denn wissen?",
+          "name": "Frau Gisler"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Wir proben jeweils am Dienstagabend von halb acht bis halb zehn, im Singsaal vom Schulhaus beim Bahnhof. Haben Sie denn schon einmal in einem Chor gesungen?",
+          "name": "Frau Gisler"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Das ist kein Problem. Noten lesen müssen Sie nicht können, aber Sie sollten möglichst jede Woche dabei sein. Der Jahresbeitrag beträgt hundertzwanzig Franken, für Studierende die Hälfte. Singen Sie eher hoch oder eher tief?",
+          "name": "Frau Gisler"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Gut. Im Dezember geben wir zwei Konzerte in der Kirche, und nach jedem Konzert gibt es einen Apéro für alle. Sie können übrigens zuerst zwei-, dreimal schnuppern kommen, ganz unverbindlich. Wann würde es Ihnen passen?",
+          "name": "Frau Gisler"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Wunderbar. Haben Sie sonst noch eine Frage?",
+          "name": "Frau Gisler"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Dann freue ich mich, Sie bald kennenzulernen. Auf Wiederhören!",
+          "name": "Frau Gisler"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m2-sprechen-2-bild",
+      "kind": "image",
+      "title": "Bild · Ein Konzert im Freien",
+      "alt": "Un concert en plein air dans un parc, par beau temps : une spectatrice se réjouit (« Endlich wieder live! »), un spectateur commente le prix (« 89 Euro pro Karte … »), une amie propose la prochaine fois un petit club. Pictogrammes : note de musique, billet, tente, soleil.",
+      "image": {
+        "layout": "scene",
+        "setting": "park",
+        "people": [
+          {
+            "name": "Besucherin",
+            "say": "Endlich wieder live!"
+          },
+          {
+            "name": "Besucher",
+            "say": "89 Euro pro Karte …"
+          },
+          {
+            "name": "Freundin",
+            "say": "Nächstes Mal lieber im Club?"
+          }
+        ],
+        "items": [
+          "music",
+          "ticket",
+          "tent",
+          "sun"
+        ]
+      }
+    },
+    {
+      "key": "b2-m2-sprechen-2-fragen",
+      "kind": "audio",
+      "title": "Über ein Bild sprechen · Fragen der Prüferin",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil zwei. Bitte sehen Sie sich das Bild an, beschreiben Sie es und sprechen Sie über das Thema. Danach habe ich zwei Fragen an Sie.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Meine erste Frage: Sollte der Staat Konzerte mit Steuergeld unterstützen, damit die Karten günstiger werden?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und zum Schluss: Was ist Ihnen bei einem Konzert wichtiger, die Musik oder die Stimmung im Publikum? Warum?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-m2-sprechen-3-pruefung",
+      "kind": "audio",
+      "title": "Diskussion · Kultur auf dem Bildschirm?",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil drei. Wir diskutieren über die These: Kultureinrichtungen sollten viel mehr digital anbieten. Ich sage gleich, wo ich stehe: Ich finde, das ist längst überfällig. Was meinen Sie?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Aber denken Sie an Menschen, die zwei Stunden vom nächsten Theater entfernt wohnen, oder an jemanden im Rollstuhl. Sollen diese Menschen einfach verzichten?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und noch etwas: Viele junge Leute entdecken eine Oper oder ein Museum zuerst im Internet und kommen erst danach ins Haus. Ist das nicht eher eine Chance als eine Gefahr?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Gut, wir sehen das unterschiedlich. Fassen Sie zum Schluss bitte Ihren Standpunkt kurz zusammen.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ],
+  "modules": [],
+  "variants": [
+    {
+      "number": 1,
+      "key": "b2-m1",
+      "label": "Sujet 1",
+      "title": "Mobilität und Stadtentwicklung",
+      "format": "telc-b2",
+      "file": "subject-1.json"
+    },
+    {
+      "number": 2,
+      "key": "b2-m2",
+      "label": "Sujet 2",
+      "title": "Kultur und Freizeit im Wandel",
+      "format": "osd-b2",
+      "file": "subject-2.json"
+    }
+  ]
+}

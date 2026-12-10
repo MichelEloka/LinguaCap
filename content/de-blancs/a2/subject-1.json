@@ -1,0 +1,1330 @@
+{
+  "number": 1,
+  "key": "a2-m1",
+  "label": "Sujet 1",
+  "title": "Lernen und Weiterbildung",
+  "description": "Sujet 1 : cours à l’université populaire, médiathèque et cours en ligne, formation au travail, groupe d’étude, parcours scolaire et projets.\n\nExamen blanc complet, chronométré : Hören 20 min · Lesen und Schreiben 50 min · Sprechen 15 min. Oral en binôme simulé (partenaire enregistré), sans préparation. Seuil retenu par LinguaCap : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaCap au format de type Start Deutsch 2 / telc Deutsch A2. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "format": {
+    "family": "telc",
+    "id": "telc-a2",
+    "label": "Format de type Start Deutsch 2 / telc Deutsch A2",
+    "prepares": [
+      "telc"
+    ],
+    "order": [
+      "hoeren",
+      "lesen",
+      "sprechen"
+    ],
+    "skills": [
+      {
+        "id": "hoeren",
+        "label": "Hören",
+        "section": "hoeren"
+      },
+      {
+        "id": "lesen",
+        "label": "Lesen",
+        "section": "lesen"
+      },
+      {
+        "id": "schreiben",
+        "label": "Schreiben",
+        "section": "lesen"
+      },
+      {
+        "id": "sprechen",
+        "label": "Sprechen",
+        "section": "sprechen"
+      }
+    ],
+    "scoring": {
+      "rule": "blocks",
+      "blocks": [
+        {
+          "id": "written",
+          "label": "Épreuve écrite",
+          "sections": [
+            "hoeren",
+            "lesen"
+          ],
+          "passPercent": 60
+        },
+        {
+          "id": "oral",
+          "label": "Épreuve orale",
+          "sections": [
+            "sprechen"
+          ],
+          "passPercent": 60
+        }
+      ]
+    },
+    "oral": {
+      "mode": "pair",
+      "preparationMinutes": 0
+    },
+    "mention": "Sujet original LinguaCap au format de type Start Deutsch 2 / telc Deutsch A2. LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "totalMinutes": 85,
+  "writtenMinutes": 70,
+  "sources": [
+    "Sujet original LinguaCap, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a2-suite",
+  "layer": "content/blancs/source/a2/telc-1.mjs",
+  "sections": [
+    {
+      "section": "hoeren",
+      "label": "Hören",
+      "minutes": 20,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• L’épreuve écrite commence par Hören : chaque document passe deux fois.\n• Avant la première écoute, lisez la question et les réponses ; repérez l’information demandée.\n• Deux heures, deux prix ou deux lieux sont souvent cités : retenez celui qui est choisi à la fin.\n• Répondez tout de suite après chaque document, puis passez au suivant."
+    },
+    {
+      "section": "lesen",
+      "label": "Lesen und Schreiben",
+      "minutes": 50,
+      "maxPoints": 30,
+      "passPercent": 60,
+      "strategies": "• Lesen et Schreiben forment un seul bloc de 50 minutes : environ 30 minutes pour lire, 20 minutes pour écrire.\n• Lisez les questions avant les textes ; cherchez seulement les informations utiles.\n• Partie 3 : chaque annonce sert au plus une fois ; certaines annonces ne conviennent à personne.\n• Formulaire : recopiez exactement les informations ; message : traitez chacun des points demandés.\n• Gardez trois minutes pour relire votre message."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen",
+      "minutes": 15,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• L’épreuve orale se passe en binôme : la partenaire est enregistrée ; écoutez-la jusqu’au bout avant de répondre.\n• Partie 1 : posez une question complète avec chaque carte et répondez à la question de la partenaire.\n• Partie 2 : racontez avec des exemples (quand, où, avec qui) ; reliez vos phrases (und, aber, weil, dann).\n• Partie 3 : proposez, acceptez ou refusez poliment, et trouvez ensemble une solution.\n• Un mot vous manque ? Expliquez-le autrement et continuez."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a2-m1-hoeren-1",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Ansagen und Informationen",
+      "estimatedMinutes": 7,
+      "instructions": "Vous entendez cinq annonces, chacune deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nANSAGE 1 · Im Bildungszentrum\nANSAGE 2 · Ein Tipp im Radio\nANSAGE 3 · Verkehr im Radio\nANSAGE 4 · In der Mediathek\nANSAGE 5 · Ein Termin im Radio",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wo ist der Kurs „Fotos bearbeiten am Computer“ heute?",
+          "explanation": "« nicht in Raum hundertvier, sondern in Raum zweihundertzehn » : aujourd’hui, le cours a lieu salle 210, au deuxième étage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "In Raum 104",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "In Raum 210",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "In Raum 201",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was ist in der Stadtbibliothek ab Montag neu?",
+          "explanation": "Avec la carte de bibliothèque, on peut suivre gratuitement des cours en ligne. Le prix de la carte (10 euros par an) et les horaires ne changent pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein billigerer Ausweis",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Längere Öffnungszeiten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Kostenlose Online-Kurse",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wo halten die Busse der Linie 8 bis Freitag?",
+          "explanation": "À cause du chantier, les bus ne s’arrêtent pas à l’arrêt « Bildungszentrum » : « Bitte steigen Sie am Marktplatz aus. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Marktplatz",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Am Bildungszentrum",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "In der Gartenstraße",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wann öffnet die Mediathek morgen?",
+          "explanation": "« nicht wie immer um zehn Uhr, sondern erst um dreizehn Uhr ». Les « fünfzehn Minuten » concernent la fermeture d’aujourd’hui.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um 10 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um 13 Uhr",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Um 15 Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was muss man für den Infotag tun?",
+          "explanation": "« Sie müssen sich nicht anmelden, kommen Sie einfach vorbei! » : ni inscription ni billet, on vient directement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sich vorher anmelden",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Eine Eintrittskarte kaufen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Einfach hingehen",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-m1-hoeren-1-raum",
+          "questionId": "q1",
+          "caption": "Ansage 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m1-hoeren-1-bibliothek",
+          "questionId": "q2",
+          "caption": "Ansage 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m1-hoeren-1-verkehr",
+          "questionId": "q3",
+          "caption": "Ansage 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m1-hoeren-1-mediathek",
+          "questionId": "q4",
+          "caption": "Ansage 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m1-hoeren-1-infotag",
+          "questionId": "q5",
+          "caption": "Ansage 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-m1-hoeren-2",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Zusammen lernen",
+      "estimatedMinutes": 6,
+      "instructions": "Vous entendez une conversation deux fois. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nDilara und Konstantin sind im selben Deutschkurs.\nSie sprechen über die Prüfung.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Dilara findet das Schreiben schwierig.",
+          "explanation": "« das Schreiben ist für mich wirklich schwer » ; la lecture et l’écoute, elle les trouve correctes (« okay »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Die Prüfung ist nächste Woche.",
+          "explanation": "Dilara dit : « Die Prüfung ist ja in drei Wochen. » Ce n’est donc pas la semaine prochaine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Die Lerngruppe trifft sich am Dienstag.",
+          "explanation": "Le mardi, Dilara va au yoga. Ils fixent la séance au jeudi à 17 h : « dann Donnerstag um fünf ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Für den Gruppenraum in der Mediathek muss man nichts bezahlen.",
+          "explanation": "On peut réserver une salle de groupe à la médiathèque : « Das kostet nichts. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Konstantin bringt ein Übungsbuch mit.",
+          "explanation": "Il a un livre d’exercices avec des sujets d’examen : « das bringe ich mit ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-m1-hoeren-2-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-m1-hoeren-3",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Nachrichten am Telefon",
+      "estimatedMinutes": 7,
+      "instructions": "Vous entendez cinq messages, chacun deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nNACHRICHT 1 · Die Volkshochschule ruft an\nNACHRICHT 2 · Henrike ruft Yasemin an\nNACHRICHT 3 · Eine Nachricht von der Arbeit\nNACHRICHT 4 · Carla ruft Emre an\nNACHRICHT 5 · Die Bibliothek ruft an",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wann ist die nächste Spanischstunde?",
+          "explanation": "Le cours de mercredi est annulé (« fällt leider aus ») ; il a lieu vendredi, à la même heure.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Mittwoch",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Am Donnerstag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Freitag",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was ist im Englischkurs neu?",
+          "explanation": "« Ab nächster Woche haben wir einen neuen Lehrer » ; la salle et l’heure ne changent pas (« bleiben aber gleich »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Der Lehrer",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Der Raum",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Uhrzeit",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wohin soll Herr Ivanov am Montag gehen?",
+          "explanation": "« Bitte kommen Sie nicht ins Büro, sondern direkt in den Schulungsraum im Erdgeschoss. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ins Büro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "In den Schulungsraum",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "In die Personalabteilung",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was soll Emre mitbringen?",
+          "explanation": "« Bring bitte dein Heft mit den Notizen mit. » Il n’a pas besoin d’ordinateur : Carla apporte le sien.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sein Heft",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Seinen Laptop",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sein Lehrbuch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Bis wann kann man das Wörterbuch abholen?",
+          "explanation": "Aujourd’hui, c’est le 2 mars ; le dictionnaire attend à la bibliothèque « bis zum zwölften März ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bis zum 2. März",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Bis zum 12. März",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Bis zum 20. März",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-m1-hoeren-3-spanisch",
+          "questionId": "q1",
+          "caption": "Nachricht 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m1-hoeren-3-englisch",
+          "questionId": "q2",
+          "caption": "Nachricht 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m1-hoeren-3-schulung",
+          "questionId": "q3",
+          "caption": "Nachricht 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m1-hoeren-3-lerngruppe",
+          "questionId": "q4",
+          "caption": "Nachricht 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m1-hoeren-3-abholen",
+          "questionId": "q5",
+          "caption": "Nachricht 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-m1-lesen-1",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Lesen, Teil 1 · Wegweiser im Bildungszentrum",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez le panneau d’information et les situations 1 à 5. Où allez-vous ? Choisissez a, b ou c.\n\nBILDUNGSZENTRUM AM STADTPARK · WEGWEISER\nÖffnungszeiten: Montag bis Freitag 8–21 Uhr, Samstag 9–14 Uhr\n4. Stock: Computerräume 401–404 · Kurse „Internet und Büro“ · Hilfe bei Lernprogrammen\n3. Stock: Sprachkurse in den Räumen 301–310 · Prüfungsbüro (Termine und Zeugnisse)\n2. Stock: Anmeldung · Kursberatung · Kasse · Fundbüro\n1. Stock: Mediathek · Lernzentrum mit Gruppenräumen und Einzelplätzen\nErdgeschoss: Information · Cafeteria · Kinderbetreuung (Kinder von 2 bis 6 Jahren)\nUntergeschoss: Lehrküche für Kochkurse · Holzwerkstatt · Schließfächer",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Sie möchten einen Deutschkurs machen. Sie wissen aber nicht, welcher Kurs zu Ihnen passt.",
+          "explanation": "Le conseil pour choisir un cours (« Kursberatung ») est au 2e étage. Au 3e, il n’y a que les salles des cours de langue ; au rez-de-chaussée, l’accueil ne donne que des informations générales.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Erdgeschoss",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "2. Stock",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "3. Stock",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Sie haben Ihre Prüfung bestanden und möchten Ihr Zeugnis abholen.",
+          "explanation": "Le « Prüfungsbüro (Termine und Zeugnisse) », au 3e étage, remet les certificats de réussite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "1. Stock",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "2. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "3. Stock",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Ihr Sohn ist vier Jahre alt. Während Ihres Kurses soll jemand auf ihn aufpassen.",
+          "explanation": "La garde d’enfants (« Kinderbetreuung », de 2 à 6 ans) se trouve au rez-de-chaussée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Erdgeschoss",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "1. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Untergeschoss",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Sie möchten mit drei Freunden in Ruhe zusammen lernen.",
+          "explanation": "Le centre d’apprentissage du 1er étage a des salles de groupe (« Gruppenräume »). La cafétéria du rez-de-chaussée n’est pas un endroit calme.",
+          "options": [
+            {
+              "id": "a",
+              "label": "1. Stock",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "4. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Erdgeschoss",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Sie haben sich schon für einen Kochkurs angemeldet. Heute ist die erste Stunde.",
+          "explanation": "Les cours de cuisine ont lieu dans la « Lehrküche für Kochkurse », au sous-sol. Au 2e étage, on s’inscrit seulement, et l’inscription est déjà faite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Erdgeschoss",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "2. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Untergeschoss",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a2-m1-lesen-2",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Lesen, Teil 2 · Abends in die Schule",
+      "estimatedMinutes": 10,
+      "instructions": "Lisez le texte, puis les affirmations 1 à 5. Choisissez Richtig (vrai) ou Falsch (faux).\n\nLOKALZEITUNG · MENSCHEN IN UNSEREM VIERTEL\n\nMit 34 Jahren wieder in der Schule\n\nTagsüber repariert Arash Nouri Autos, abends sitzt er im Klassenzimmer. Seit September geht der 34-Jährige dreimal pro Woche in die Abendschule in der Rosenstraße. Sein Ziel ist der Realschulabschluss. „In meiner Heimat musste ich schon mit fünfzehn arbeiten. Für die Schule hatte ich damals keine Zeit“, erzählt er.\n\nVor sechs Jahren ist Arash nach Deutschland gekommen. Deutsch hat er zuerst in einem Kurs gelernt, später allein mit Büchern und Filmen. Leicht ist sein Alltag nicht: Der Unterricht dauert von 18 bis 21.30 Uhr, und am Wochenende lernt er oft mit zwei Freunden aus seiner Klasse. Am schwersten findet er Mathematik, am liebsten hat er Biologie.\n\nSeine Chefin in der Werkstatt hilft ihm: Freitags darf Arash schon um 15 Uhr nach Hause gehen. Nach dem Abschluss möchte er eine Ausbildung als Mechaniker machen. „Und vielleicht habe ich später einmal eine eigene Werkstatt“, sagt er.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Arash Nouri geht nur am Wochenende zur Schule.",
+          "explanation": "Il va à l’école du soir « dreimal pro Woche » ; le week-end, il révise avec des amis de sa classe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "In seiner Heimat konnte Arash nicht lange zur Schule gehen.",
+          "explanation": "Il a dû travailler dès quinze ans : « Für die Schule hatte ich damals keine Zeit. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Deutsch hat Arash nur in einem Kurs gelernt.",
+          "explanation": "Il a d’abord suivi un cours, puis il a appris seul, « mit Büchern und Filmen ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Mathematik ist für Arash das schwierigste Fach.",
+          "explanation": "« Am schwersten findet er Mathematik » : c’est la matière la plus difficile pour lui ; il préfère la biologie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Am Freitag arbeitet Arash länger als an anderen Tagen.",
+          "explanation": "Sa cheffe l’aide : le vendredi, il peut rentrer « schon um 15 Uhr », donc plus tôt, pas plus tard.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a2-m1-lesen-3",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Lesen, Teil 3 · Kurse und Angebote",
+      "estimatedMinutes": 12,
+      "instructions": "Lisez les situations 1 à 5 et les annonces a à h. Quelle annonce convient à chaque personne ?\n\nANZEIGE A\nComputer für Einsteiger: E-Mails schreiben, im Internet suchen, Fotos speichern. Montags 9–11 Uhr, 6 Wochen, 48 Euro. Volkshochschule, Raum 12.\n\nANZEIGE B\nItalienisch für die Reise (für Anfänger): im Restaurant bestellen, nach dem Weg fragen, ein Hotelzimmer buchen. Dienstag und Donnerstag 18.30–20 Uhr, 10 Wochen, 140 Euro.\n\nANZEIGE C\nLerngruppe sucht Mitglieder! Wir lernen für die Deutschprüfung B1 im Juni. Treffen samstags um 10 Uhr in der Mediathek. Kostenlos. Telefon 0151 22039481.\n\nANZEIGE D\nOnline-Kurs „Tabellen leicht gemacht“: Lernen Sie zu Hause, wann Sie wollen. 8 Lektionen mit Videos, Hilfe per Chat. 29 Euro.\n\nANZEIGE E\nNachhilfe in Mathe und Deutsch für die Klassen 5 bis 10. Eine Studentin kommt zu Ihnen nach Hause. 15 Euro pro Stunde.\n\nANZEIGE F\nPraktikum in unserer Bäckerei: zwei Wochen in den Sommerferien, Brot und Brötchen backen. Arbeitszeit 5–11 Uhr. Für Jugendliche ab 16 Jahren.\n\nANZEIGE G\nErste-Hilfe-Kurs am Wochenende: Samstag und Sonntag, 9–16 Uhr. Für den Führerschein oder den Beruf. 60 Euro, mit Bescheinigung.\n\nANZEIGE H\nSprachcafé in der Mediathek: jeden Mittwoch ab 17 Uhr Deutsch sprechen mit Muttersprachlern, bei Kaffee und Tee. Ohne Anmeldung, kostenlos.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Person 1 · Wei möchte mit anderen Leuten Deutsch sprechen. Sie hat nur am Mittwochabend Zeit.",
+          "explanation": "Le café des langues (h) a lieu chaque mercredi à partir de 17 h, sans inscription : on y parle allemand avec des germanophones.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Person 2 · Herr Lenz ist 67 und hat zum ersten Mal einen Computer. Er möchte seinen Enkeln E-Mails schreiben.",
+          "explanation": "Le cours a est fait pour les débutants (« für Einsteiger ») et apprend à écrire des e-mails, le lundi matin. Le cours en ligne d suppose de savoir déjà se servir d’un ordinateur.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Person 3 · Familie Seidel sucht Hilfe für ihre Tochter. Sie ist in der 7. Klasse und hat Probleme in Mathe.",
+          "explanation": "L’annonce e propose du soutien en maths pour les classes 5 à 10, à domicile.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": true
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Person 4 · Frau Adeyemi fährt im Sommer nach Italien und möchte ein bisschen Italienisch lernen. Sie arbeitet jeden Tag bis 17 Uhr.",
+          "explanation": "Le cours b, pour débutants, prépare au voyage en Italie ; il a lieu le soir à 18 h 30, donc après son travail.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Person 5 · Bogdan macht im Juni eine Deutschprüfung. Er möchte nicht allein lernen und hat wenig Geld.",
+          "explanation": "Le groupe c prépare l’examen de juin, gratuitement. Le café des langues h est gratuit aussi, mais il ne prépare pas à un examen.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "e",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "f",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "g",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "h",
+              "label": "Anzeige h",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [],
+      "sharedOptions": [
+        {
+          "id": "a",
+          "label": "Anzeige a"
+        },
+        {
+          "id": "b",
+          "label": "Anzeige b"
+        },
+        {
+          "id": "c",
+          "label": "Anzeige c"
+        },
+        {
+          "id": "d",
+          "label": "Anzeige d"
+        },
+        {
+          "id": "e",
+          "label": "Anzeige e"
+        },
+        {
+          "id": "f",
+          "label": "Anzeige f"
+        },
+        {
+          "id": "g",
+          "label": "Anzeige g"
+        },
+        {
+          "id": "h",
+          "label": "Anzeige h"
+        }
+      ]
+    },
+    {
+      "id": "a2-m1-schreiben-1",
+      "section": "lesen",
+      "skill": "schreiben",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Schreiben, Teil 1 · Anmeldung zum Computerkurs",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez le texte et le formulaire. Cinq informations manquent : écrivez-les, une par ligne, avec le numéro du champ.\n\nVotre voisine Joanna Nowak s’inscrit à un cours de l’université populaire. Elle vous demande de compléter sa demande d’inscription.\n\nTEXT\nJoanna Nowak möchte im Herbst einen Computerkurs an der Volkshochschule machen. Sie ist am 3. Juli 1984 geboren und arbeitet als Kassiererin in einem Supermarkt. Am Vormittag hat sie keine Zeit, deshalb wählt sie den Abendkurs „Texte und Tabellen am Computer“ mit der Kursnummer 214B. Die Kursgebühr möchte sie nicht bar bezahlen, sondern überweisen. Bei Fragen soll die Volkshochschule sie anrufen, aber erst nach 18 Uhr. Ihre Handynummer ist 0162 7359048.\n\nFORMULAR · VOLKSHOCHSCHULE · KURSANMELDUNG\nName: Nowak · Vorname: Joanna\n(1) Geburtsdatum: …\n(2) Beruf: …\n(3) Kursnummer: …\n(4) Zahlung: bar / Überweisung\n(5) Telefon: …\n\nLongueur : au moins 5 mots, 300 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les cinq informations sont justes, chacune dans son champ (naissance, métier, cours, virement, téléphone)",
+          "maxPoints": 2
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Présentation : une réponse par ligne, précédée du numéro du champ",
+          "maxPoints": 1
+        },
+        {
+          "id": "wortschatz",
+          "label": "Mots : informations recopiées sans faute (Kassiererin, Überweisung)",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Exactitude : date de naissance, numéro du cours et numéro de téléphone recopiés sans erreur",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-m1-schreiben-1-formular",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "minWords": 5,
+        "maxChars": 300
+      }
+    },
+    {
+      "id": "a2-m1-schreiben-2",
+      "section": "lesen",
+      "skill": "schreiben",
+      "teil": 2,
+      "maxPoints": 10,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Schreiben, Teil 2 · Eine Nachricht an Ilja",
+      "estimatedMinutes": 12,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre message (30 à 40 mots) dans le champ ci-dessous.\n\nVous préparez un examen avec un petit groupe d’étude. Samedi, vous ne pouvez pas venir à la séance chez Ilja.\nVous lui écrivez un message.\n\nÉcrivez à Ilja avec du. Traitez les trois points : 1) excusez-vous et dites pourquoi vous ne pouvez pas venir ; 2) proposez un autre jour pour réviser ensemble ; 3) demandez-lui de vous envoyer les exercices de samedi.\n\nLongueur : au moins 30 mots, 800 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : excuse et raison, autre jour proposé, demande des exercices ; registre du, salutation et formule finale",
+          "maxPoints": 3
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+          "maxPoints": 3
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+          "maxPoints": 2
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 30,
+        "maxChars": 800
+      }
+    },
+    {
+      "id": "a2-m1-sprechen-1",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 1,
+      "maxPoints": 4,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Fragen zur Person",
+      "estimatedMinutes": 4,
+      "instructions": "Regardez les quatre cartes. Posez une question avec chaque mot, puis répondez à la question de votre partenaire.\n\nVotre partenaire s’appelle Rebekka. Écoutez sa question, posez-lui ensuite une question avec chaque carte, puis répondez à sa question.\n\nVOS CARTES · LERNEN\nSchule · Sprachen · Kurs · Internet\n\nEnregistrement : 150 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : une question complète par carte et une réponse juste à la question du partenaire",
+          "maxPoints": 2
+        },
+        {
+          "id": "sprache",
+          "label": "Langue : question bien construite (verbe en tête ou mot interrogatif), mots du thème",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : claires, intonation de la question",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-m1-sprechen-1-rebekka",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m1-sprechen-1-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 150
+      }
+    },
+    {
+      "id": "a2-m1-sprechen-2",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Schule und Lernen",
+      "estimatedMinutes": 5,
+      "instructions": "Écoutez la question de votre partenaire. Racontez ensuite : les questions d’aide vous guident.\n\nTHEMA · SCHULE UND LERNEN\nFragen zur Hilfe:\n• Wo und wie lange sind Sie zur Schule gegangen?\n• Was haben Sie gern gelernt, was nicht so gern?\n• Was möchten Sie in Zukunft noch lernen, und warum?\n\nEnregistrement : 3 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : l’école (où, combien de temps), ce que vous aimiez ou non, un projet d’apprentissage, avec des exemples",
+          "maxPoints": 1
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : phrases reliées, peu d’hésitations",
+          "maxPoints": 1
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : adapté au sujet, formules d’usage",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, temps du passé justes",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : claires et compréhensibles",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-m1-sprechen-2-rebekka",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 180
+      }
+    },
+    {
+      "id": "a2-m1-sprechen-3",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 3,
+      "maxPoints": 6,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Eine Präsentation vorbereiten",
+      "estimatedMinutes": 6,
+      "instructions": "Regardez votre agenda et écoutez votre partenaire. Trouvez ensemble un moment pour l’activité proposée.\n\nAvec Rebekka, vous devez préparer une petite présentation pour votre cours d’allemand. Il vous faut environ deux heures, samedi.\n\nVOTRE AGENDA · SAMSTAG\n9:00–12:00: Arbeit im Blumenladen\n12:00–13:00: frei\n13:00–15:30: Fahrradtour mit den Nachbarn\n15:30–18:30: frei\nab 19:00: Geburtstagsessen bei Onkel Kurt\n\nRegardez votre agenda et répondez aux propositions de Rebekka : dites si l’heure vous va ou non, et pourquoi. Quand l’heure est fixée, choisissez avec elle l’endroit du travail.\n\nEnregistrement : 3 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : réponses aux propositions avec une raison, moment commun trouvé (à partir de 16 h), accord sur le lieu",
+          "maxPoints": 2
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : phrases reliées, peu d’hésitations",
+          "maxPoints": 1
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : adapté au sujet, formules d’usage",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, temps du passé justes",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : claires et compréhensibles",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-m1-sprechen-3-rebekka",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-m1-sprechen-3-kalender",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 180
+      }
+    }
+  ]
+}

@@ -1,0 +1,1206 @@
+{
+  "number": 1,
+  "key": "a1-m1",
+  "label": "Sujet 1",
+  "title": "Einkaufen und Essen",
+  "description": "Sujet 1 : faire les courses, aller au café et au restaurant, cuisiner pour des invités, échanger un vêtement.\n\nExamen blanc complet, chronométré : Hören 20 min · Lesen und Schreiben 45 min · Sprechen 15 min. Oral en groupe simulé (partenaires enregistrés), sans préparation. Seuil retenu par LinguaCap : 60 % à l’écrit et 60 % à l’oral. Corrigé détaillé après la remise.\n\nSujet original LinguaCap au format de type Start Deutsch 1 / telc Deutsch A1. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "format": {
+    "family": "telc",
+    "id": "telc-a1",
+    "label": "Format de type Start Deutsch 1 / telc Deutsch A1",
+    "prepares": [
+      "telc"
+    ],
+    "order": [
+      "hoeren",
+      "lesen",
+      "sprechen"
+    ],
+    "skills": [
+      {
+        "id": "hoeren",
+        "label": "Hören",
+        "section": "hoeren"
+      },
+      {
+        "id": "lesen",
+        "label": "Lesen",
+        "section": "lesen"
+      },
+      {
+        "id": "schreiben",
+        "label": "Schreiben",
+        "section": "lesen"
+      },
+      {
+        "id": "sprechen",
+        "label": "Sprechen",
+        "section": "sprechen"
+      }
+    ],
+    "scoring": {
+      "rule": "blocks",
+      "blocks": [
+        {
+          "id": "written",
+          "label": "Épreuve écrite",
+          "sections": [
+            "hoeren",
+            "lesen"
+          ],
+          "passPercent": 60
+        },
+        {
+          "id": "oral",
+          "label": "Épreuve orale",
+          "sections": [
+            "sprechen"
+          ],
+          "passPercent": 60
+        }
+      ]
+    },
+    "oral": {
+      "mode": "group",
+      "preparationMinutes": 0
+    },
+    "mention": "Sujet original LinguaCap au format de type Start Deutsch 1 / telc Deutsch A1. LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "totalMinutes": 80,
+  "writtenMinutes": 65,
+  "sources": [
+    "Sujet original LinguaCap, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a1-suite",
+  "layer": "content/blancs/source/a1/telc-1.mjs",
+  "sections": [
+    {
+      "section": "hoeren",
+      "label": "Hören",
+      "minutes": 20,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Chaque document passe deux fois. Avant la première écoute, lisez la question et les réponses : vous savez quoi écouter.\n• Pendant la première écoute, repérez l’information demandée (heure, prix, jour, lieu) ; vérifiez-la pendant la seconde.\n• On entend souvent deux heures ou deux prix : la bonne réponse est celle que les personnes choisissent à la fin.\n• Répondez à chaque question tout de suite après le document, puis passez au suivant."
+    },
+    {
+      "section": "lesen",
+      "label": "Lesen und Schreiben",
+      "minutes": 45,
+      "maxPoints": 30,
+      "passPercent": 60,
+      "strategies": "• Lesen et Schreiben forment un seul bloc de 45 minutes : environ 25 minutes pour lire, 20 minutes pour écrire.\n• Lisez la consigne et les questions avant le texte : vous savez quelles informations chercher.\n• Cherchez les mots importants (jour, heure, prix, lieu). Vous n’avez pas besoin de comprendre chaque mot.\n• Formulaire : recopiez exactement les informations du texte (nombres, noms, code postal).\n• Message : au moins une phrase par point demandé, une salutation et une formule finale.\n• Gardez deux minutes pour relire vos réponses et votre message."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen",
+      "minutes": 15,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Écoutez la consigne enregistrée jusqu’au bout avant d’appuyer sur « Enregistrer ».\n• Parlez lentement et clairement ; une phrase simple et juste vaut mieux qu’une phrase longue.\n• Partie 1 : dites au moins six informations sur vous (nom, âge, pays, ville, langues, métier, loisirs).\n• Parties 2 et 3 : utilisez le mot de chaque carte dans une question ou une demande complète (« Haben Sie … ? », « Kann ich … ? »).\n• Un mot vous manque ? Dites-le autrement et continuez."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a1-m1-hoeren-1",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 1,
+      "maxPoints": 6,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Kurze Gespräche",
+      "estimatedMinutes": 7,
+      "instructions": "Vous entendez six courtes conversations, chacune deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nGESPRÄCH 1 · Im Supermarkt\nGESPRÄCH 2 · Im Café\nGESPRÄCH 3 · Im Restaurant\nGESPRÄCH 4 · Am Telefon\nGESPRÄCH 5 · Im Kaufhaus\nGESPRÄCH 6 · In der Küche",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wo findet die Frau den Reis?",
+          "explanation": "Le vendeur : « Reis ist hinten links, neben den Nudeln. » C’est le café qui se trouve à côté du pain.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Neben den Nudeln",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Neben dem Brot",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Vorne an der Kasse",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was bestellt der Mann?",
+          "explanation": "Il commence par un jus d’orange, puis change d’avis : « Lieber einen Tee mit Zitrone. » Il refuse le gâteau : « Nur den Tee, bitte. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Einen Orangensaft",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einen Tee mit Zitrone",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ein Stück Kuchen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was kostet alles zusammen?",
+          "explanation": "Pizzas et eaux : « Das macht zweiundzwanzig Euro achtzig. » L’homme donne 25 euros et laisse le reste en pourboire (« Stimmt so »). Attention à l’inversion 22,80 / 28,20.",
+          "options": [
+            {
+              "id": "a",
+              "label": "22,80 Euro",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "25,00 Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "28,20 Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wann isst der Mann im Gasthaus?",
+          "explanation": "Vendredi à 20 h, c’est complet, et 18 h 30 est trop tôt pour lui. Il prend la table de « Samstag um acht ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Freitag um acht",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Am Freitag um halb sieben",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Samstag um acht",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was bekommt die Frau?",
+          "explanation": "Elle échange la taille L contre la taille M ; en M, il n’y a plus de rouge : « Dann nehme ich den blauen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Einen roten Pullover in M",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einen blauen Pullover in M",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Einen blauen Pullover in L",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was kauft der Mann?",
+          "explanation": "Il y a déjà des pommes de terre, et les oignons sont à la cave. La femme conclut : « Dann kauf bitte nur die Sahne. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kartoffeln",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Zwiebeln",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sahne",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-m1-hoeren-1-supermarkt",
+          "questionId": "q1",
+          "caption": "Gespräch 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-hoeren-1-cafe",
+          "questionId": "q2",
+          "caption": "Gespräch 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-hoeren-1-rechnung",
+          "questionId": "q3",
+          "caption": "Gespräch 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-hoeren-1-reservierung",
+          "questionId": "q4",
+          "caption": "Gespräch 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-hoeren-1-pullover",
+          "questionId": "q5",
+          "caption": "Gespräch 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-hoeren-1-suppe",
+          "questionId": "q6",
+          "caption": "Gespräch 6",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-m1-hoeren-2",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 2,
+      "maxPoints": 4,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Durchsagen",
+      "estimatedMinutes": 5,
+      "instructions": "Vous entendez quatre annonces, chacune deux fois. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nDURCHSAGE 1 · Im Supermarkt\nDURCHSAGE 2 · In der Markthalle\nDURCHSAGE 3 · Ein Tipp im Radio\nDURCHSAGE 4 · In der Firma",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Heute kann man im Supermarkt keinen Fisch kaufen.",
+          "explanation": "Le comptoir poisson est fermé, mais le poisson frais est au rayon frais : « im Kühlregal, gleich neben den Getränken ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Das Probieren an Stand 12 kostet nichts.",
+          "explanation": "« Das Probieren ist kostenlos » : goûter le fromage au stand 12 est gratuit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Das Fest im Stadtpark beginnt am Samstagabend.",
+          "explanation": "La fête commence samedi « um zwölf Uhr », donc à midi, pas le soir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "In der Kantine gibt es heute auch ein Essen ohne Fleisch.",
+          "explanation": "Au menu : « Nudeln mit Gemüse » (des pâtes aux légumes, sans viande) ou du poulet avec du riz.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-m1-hoeren-2-fisch",
+          "questionId": "q1",
+          "caption": "Durchsage 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-hoeren-2-markthalle",
+          "questionId": "q2",
+          "caption": "Durchsage 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-hoeren-2-fest",
+          "questionId": "q3",
+          "caption": "Durchsage 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-hoeren-2-kantine",
+          "questionId": "q4",
+          "caption": "Durchsage 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-m1-hoeren-3",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Nachrichten auf dem Anrufbeantworter",
+      "estimatedMinutes": 8,
+      "instructions": "Vous entendez cinq messages sur un répondeur, chacun deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nNACHRICHT 1 · Das Schuhgeschäft ruft an\nNACHRICHT 2 · Rieke ruft Timo an\nNACHRICHT 3 · Das Gasthaus ruft an\nNACHRICHT 4 · Anja ruft Kerem an\nNACHRICHT 5 · Der Lieferservice ruft an",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wann kann Frau Petersen ihre Schuhe abholen?",
+          "explanation": "Le magasin est fermé demain, mardi : « Sie können die Schuhe ab Mittwoch abholen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ab Dienstag",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ab Mittwoch",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ab Donnerstag",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was soll Timo kaufen?",
+          "explanation": "Rieke demande « Nudeln und Käse » et, pour ses parents, « eine Flasche Wein ». Elle ne parle ni de jus ni de pain.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nudeln, Käse und Wein",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Nudeln, Käse und Saft",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Brot, Käse und Wein",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was ist das Problem?",
+          "explanation": "Le cuisinier est malade : « wir haben heute geschlossen ». Le restaurant n’est pas complet : il propose même une table pour demain soir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Gasthaus hat heute zu.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Das Gasthaus ist heute voll.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Der Tisch ist heute zu klein.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was soll Kerem machen?",
+          "explanation": "Anja prépare la salade et la soupe ; Kerem doit faire le dessert (« den Nachtisch »), par exemple une salade de fruits.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Den Salat",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Suppe",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Den Nachtisch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wann kommt die Bestellung?",
+          "explanation": "La livraison n’arrive pas à 16 h comme prévu : « Wir sind erst um achtzehn Uhr bei Ihnen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um 16 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um 18 Uhr",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Um 19 Uhr",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-m1-hoeren-3-schuhe",
+          "questionId": "q1",
+          "caption": "Nachricht 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-hoeren-3-einkauf",
+          "questionId": "q2",
+          "caption": "Nachricht 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-hoeren-3-gasthaus",
+          "questionId": "q3",
+          "caption": "Nachricht 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-hoeren-3-nachtisch",
+          "questionId": "q4",
+          "caption": "Nachricht 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-hoeren-3-lieferung",
+          "questionId": "q5",
+          "caption": "Nachricht 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-m1-lesen-1",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Lesen, Teil 1 · Eine Einladung und ein Zettel",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez les deux messages, puis les affirmations 1 à 5. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nTEXT 1 · E-MAIL\nHallo Ben,\nam Samstag koche ich für meine Freunde. Kommst du auch? Es gibt eine Gemüsesuppe und danach Fisch mit Kartoffeln. Meine Schwester backt einen Apfelkuchen. Wir essen um sieben Uhr, aber du kannst gern schon um sechs kommen. Bringst du bitte Brot mit? Getränke habe ich genug.\nBis Samstag!\nKatja\n\nTEXT 2 · ZETTEL AM KÜHLSCHRANK\nLieber Jan,\nich arbeite heute bis 19 Uhr. Kannst du bitte einkaufen gehen? Wir brauchen Milch, sechs Eier, Reis und Käse. Das Geld liegt in der Küche auf dem Tisch. Achtung: Der kleine Laden an der Ecke hat heute geschlossen. Der Supermarkt am Bahnhof ist bis 22 Uhr offen.\nDanke!\nMama",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1 · Bei Katja gibt es am Samstag Fleisch.",
+          "explanation": "Katja écrit : « Es gibt eine Gemüsesuppe und danach Fisch mit Kartoffeln. » Il y a du poisson (Fisch), pas de viande (Fleisch).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1 · Ben kann schon vor dem Essen kommen.",
+          "explanation": "Le repas est à 19 h, mais Katja écrit : « du kannst gern schon um sechs kommen ». Ben peut arriver une heure avant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 1 · Ben soll Getränke mitbringen.",
+          "explanation": "Katja demande du pain (« Bringst du bitte Brot mit? ») ; des boissons, elle en a assez : « Getränke habe ich genug. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2 · Das Geld für den Einkauf liegt in der Küche.",
+          "explanation": "« Das Geld liegt in der Küche auf dem Tisch. » Jan trouve l’argent des courses sur la table de la cuisine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 2 · Jan kann heute im Laden an der Ecke einkaufen.",
+          "explanation": "Le petit magasin du coin est fermé aujourd’hui (« hat heute geschlossen ») ; Jan doit aller au supermarché de la gare, ouvert jusqu’à 22 h.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a1-m1-lesen-2",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Lesen, Teil 2 · Einkaufen und essen gehen",
+      "estimatedMinutes": 9,
+      "instructions": "Lisez chaque situation et les trois annonces a, b et c. Quelle annonce donne l’information qui convient ?\n\nSie möchten in der Stadt einkaufen oder essen gehen.\nSie suchen Geschäfte, Restaurants und Angebote.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Sie möchten am Sonntag mit Ihrer Familie zu Mittag essen.",
+          "explanation": "Le restaurant Seeblick ouvre le dimanche à midi. Le Gasthaus Krone sert le déjeuner du lundi au vendredi seulement ; la pizzeria n’ouvre le dimanche qu’à 17 h.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Gasthaus Krone · Mittagessen Montag bis Freitag 11.30–14 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Restaurant Seeblick · Sonntag ab 12 Uhr · bitte Tisch reservieren",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Pizzeria Sole · Sonntag ab 17 Uhr · Pizza auch zum Mitnehmen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Ihre neue Hose ist zu klein. Sie haben noch den Kassenbon. Sie möchten eine andere Größe.",
+          "explanation": "Chez Mode Lindner, on échange un vêtement avec le ticket de caisse pendant 14 jours. La couturière raccourcit ou rallonge, elle ne change pas la taille ; le Kleidermarkt achète des vêtements d’occasion.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mode Lindner · Umtausch mit Kassenbon bis 14 Tage nach dem Kauf",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Schneiderei Arslan · Wir machen Ihre Hose kürzer oder länger",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Kleidermarkt · Wir kaufen Ihre alte Kleidung · Mo–Fr 10–18 Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Es ist Donnerstag, 21 Uhr. Sie möchten noch Lebensmittel kaufen.",
+          "explanation": "À 21 h, le Frischemarkt est encore ouvert (jusqu’à 22 h) et vend de l’alimentation. Le Biomarkt ferme à 20 h ; la laverie est ouverte, mais ne vend pas d’aliments.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Biomarkt Sonnenblume · Obst, Gemüse, Brot · Mo–Sa 8–20 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Waschsalon Blitz · Waschen und Trocknen · Mo–Sa 7–22 Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Frischemarkt · Lebensmittel und Getränke · Mo–Sa 7–22 Uhr",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Sie brauchen Kaffee für zu Hause. Sie möchten wenig bezahlen.",
+          "explanation": "Avec le bon du supermarché Kornfeld, un kilo de café coûte 3 euros de moins. Au café, on boit son café sur place ; au Teeladen, la réduction porte sur le thé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Café Mohn · Kaffee und Kuchen im Garten · jeden Tag 9–18 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Supermarkt Kornfeld · Gutschein: 1 kg Kaffee 3 Euro billiger",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Teeladen Blatt · Diese Woche: alle Teesorten 20 % billiger",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Sie lernen Deutsch in der Sprachschule. Sie haben am Mittag 30 Minuten Pause und wenig Geld.",
+          "explanation": "La cantine de l’école sert un déjeuner à 4,50 euros entre 12 h et 14 h, sur place. Le restaurant n’ouvre que le soir et coûte cher ; le snack de la gare n’ouvre qu’à 17 h.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kantine der Sprachschule · Mittagessen 4,50 Euro · Mo–Fr 12–14 Uhr",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Restaurant Goldener Hirsch · Abendessen ab 18 Uhr · Menü 29 Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Imbiss am Bahnhof · Currywurst und Pommes · täglich ab 17 Uhr",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a1-m1-lesen-3",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Lesen, Teil 3 · Schilder in Geschäften und Restaurants",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez les cinq panneaux. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nSCHILD 1\nModehaus Berger\nSALE: Alle T-Shirts und Hosen 30 % billiger!\nNur bis Samstag.\n\nSCHILD 2\nRestaurant Zur Linde\nBitte warten Sie hier.\nWir bringen Sie an Ihren Tisch.\nMittagessen: 11.30–14.30 Uhr\n\nSCHILD 3\nKasse 3\nHier nur mit Karte bezahlen.\nKein Bargeld, bitte!\n\nSCHILD 4\nBäckerei Hafer\nBrot von gestern: halber Preis!\nJeden Tag ab 16 Uhr.\n\nSCHILD 5\nKochkurs: Kochen für Gäste\nDonnerstag, 18–21 Uhr\nPreis: 25 Euro, mit Essen und Getränken\nAnmeldung an der Kasse",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Schild 1 · Im Moment kosten die Hosen hier weniger.",
+          "explanation": "« Alle T-Shirts und Hosen 30 % billiger! Nur bis Samstag. » En ce moment, et jusqu’à samedi, les pantalons coûtent moins cher.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Schild 2 · Im Restaurant suchen Sie selbst einen Tisch.",
+          "explanation": "À l’entrée, on attend : « Bitte warten Sie hier. Wir bringen Sie an Ihren Tisch. » Le personnel conduit les clients à leur table.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Schild 3 · An Kasse 3 können Sie bar bezahlen.",
+          "explanation": "« Hier nur mit Karte bezahlen. Kein Bargeld, bitte! » À la caisse 3, on paie seulement par carte, pas en espèces (bar).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Schild 4 · Um 17 Uhr kostet das Brot von gestern nur die Hälfte.",
+          "explanation": "L’offre vaut « jeden Tag ab 16 Uhr » : à 17 h, le pain de la veille est à moitié prix (« halber Preis »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Schild 5 · Der Kochkurs ist am Donnerstagvormittag.",
+          "explanation": "Le cours a lieu jeudi « 18–21 Uhr », donc le soir, pas le matin (Vormittag).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-m1-lesen-3-sale",
+          "questionId": "q1",
+          "caption": "Schild 1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-lesen-3-restaurant",
+          "questionId": "q2",
+          "caption": "Schild 2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-lesen-3-kasse",
+          "questionId": "q3",
+          "caption": "Schild 3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-lesen-3-baeckerei",
+          "questionId": "q4",
+          "caption": "Schild 4",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-lesen-3-kochkurs",
+          "questionId": "q5",
+          "caption": "Schild 5",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-m1-schreiben-1",
+      "section": "lesen",
+      "skill": "schreiben",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Schreiben, Teil 1 · Anmeldung für einen Kochkurs",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez le texte, puis le formulaire. Cinq informations manquent : écrivez-les, une par ligne, avec le numéro du champ.\n\nVotre amie Sofia Martins veut suivre un cours de cuisine. Vous remplissez pour elle sa fiche d’inscription.\n\nTEXT\nSofia Martins kommt aus Portugal und wohnt seit drei Jahren in Deutschland. Sie kocht sehr gern für ihre Freunde. Jetzt möchte sie bei der Kochschule Pfeffer einen Kurs machen: „Pasta selbst machen“. Der Kurs ist am Freitag, dem 16. Mai, von 18 bis 21 Uhr. Ihr Mann Rui kommt auch mit. Sofia und Rui essen kein Fleisch. Sie bezahlen den Kurs mit Karte. Sofias Handynummer ist 0176 28491357.\n\nFORMULAR · KOCHSCHULE PFEFFER · ANMELDUNG\nName: Martins · Vorname: Sofia\nKurs: Pasta selbst machen\n(1) Datum: …\n(2) Personen: …\n(3) Essen: mit Fleisch / ohne Fleisch\n(4) Bezahlung: bar / mit Karte\n(5) Handynummer: …\n\nLongueur : au moins 5 mots, 300 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les cinq informations sont justes, chacune dans son champ (date, deux personnes, sans viande, carte, numéro)",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Mots : informations recopiées sans faute (Mai, ohne Fleisch, mit Karte)",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Forme : date et numéro de téléphone exacts, une réponse par ligne avec le numéro du champ",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-m1-schreiben-1-formular",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "minWords": 5,
+        "maxChars": 300
+      }
+    },
+    {
+      "id": "a1-m1-schreiben-2",
+      "section": "lesen",
+      "skill": "schreiben",
+      "teil": 2,
+      "maxPoints": 10,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Schreiben, Teil 2 · Eine Nachricht an Bettina",
+      "estimatedMinutes": 12,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre message (environ 30 mots) dans le champ ci-dessous.\n\nVous avez un nouveau travail. Vous voulez fêter cela au restaurant avec votre amie Bettina.\nVous lui écrivez un message.\n\nTraitez les trois points : 1) pourquoi vous l’invitez ; 2) quel jour et à quelle heure ; 3) une question : quel restaurant préfère-t-elle ? Bettina est une amie : écrivez-lui avec du.\n\nLongueur : au moins 20 mots, 600 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : la raison de l’invitation, le jour et l’heure, la question sur le restaurant ; salutation et formule finale avec du",
+          "maxPoints": 4
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples et justes pour la situation",
+          "maxPoints": 3
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 3
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 20,
+        "maxChars": 600
+      }
+    },
+    {
+      "id": "a1-m1-sprechen-1",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Sich vorstellen",
+      "estimatedMinutes": 5,
+      "instructions": "Écoutez l’examinatrice. Présentez-vous ensuite en une minute environ : vous pouvez vous aider des mots-clés.\n\nVous passez l’oral en groupe : trois autres participants sont enregistrés.\n\nSTICHWÖRTER\nName · Alter · Land · Wohnort · Sprachen · Beruf · Hobby\n\nEnregistrement : 90 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : au moins six informations sur vous (nom, âge, pays, ville, langues, métier, loisirs)",
+          "maxPoints": 1
+        },
+        {
+          "id": "sprache",
+          "label": "Langue : mots simples et phrases courtes, verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-m1-sprechen-1-gruppe",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 90
+      }
+    },
+    {
+      "id": "a1-m1-sprechen-2",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 2,
+      "maxPoints": 6,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Fragen zum Thema Essen und Trinken",
+      "estimatedMinutes": 5,
+      "instructions": "Regardez le thème et les cartes. Posez une question avec chaque mot, puis répondez à la question enregistrée.\n\nTHEMA · ESSEN UND TRINKEN\nKarte 1 · Kochen\nKarte 2 · Restaurant\nKarte 3 · Kaffee\nKarte 4 · Abendessen\nVotre partenaire s’appelle Pavel. Il vous pose d’abord une question.\n\nEnregistrement : 90 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : une réponse complète à Pavel et quatre questions justes avec les cartes",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples adaptés à la situation",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes et compréhensibles, verbe à la bonne place",
+          "maxPoints": 2
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-m1-sprechen-2-pavel",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-sprechen-2-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 90
+      }
+    },
+    {
+      "id": "a1-m1-sprechen-3",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 3,
+      "maxPoints": 6,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Bitten beim Einkaufen",
+      "estimatedMinutes": 5,
+      "instructions": "Regardez les quatre cartes. Faites une demande pour chaque carte, puis réagissez à la demande enregistrée.\n\nVOS CARTES\nKarte 1 : un chariot · Karte 2 : de la monnaie · Karte 3 : une liste de courses · Karte 4 : un sac\nVous faites les courses au supermarché avec Ingrid, une participante du groupe.\n\nEnregistrement : 90 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : une réaction adaptée à la demande d’Ingrid et quatre demandes polies avec les cartes",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples adaptés à la situation",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes et compréhensibles, verbe à la bonne place",
+          "maxPoints": 2
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-m1-sprechen-3-ingrid",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-m1-sprechen-3-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 90
+      }
+    }
+  ]
+}

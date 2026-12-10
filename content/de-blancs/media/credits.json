@@ -1,0 +1,26 @@
+{
+  "description": "Origine et licence des ressources des examens blancs LinguaCap (A1, A2, B1, B2).",
+  "sources": [
+    {
+      "name": "Exercices LinguaCap",
+      "author": "LinguaCap",
+      "license": "Contenus originaux LinguaCap",
+      "used": "Textes, dialogues, consignes, questions, explications et productions des examens blancs (A1, A2, B1, B2).",
+      "changes": "formats publics des épreuves imités, aucun sujet officiel repris ; LinguaCap n’est affilié à aucun organisme certificateur"
+    },
+    {
+      "name": "Piper 1.8 · Thorsten et Kerstin",
+      "author": "Thorsten Müller, OHF Voice et Cori Samuel (Hi-Fi TTS, locutrice 92)",
+      "license": "Données Thorsten et modèle de base rdh : CC0. Données Kerstin : CC0. Voix de base Hi-Fi TTS de Cori Samuel : CC BY 4.0.",
+      "used": "Toutes les synthèses vocales des examens blancs (A1, A2, B1, B2), Kerstin, Thorsten et leurs variantes de hauteur.",
+      "url": "https://huggingface.co/rhasspy/piper-voices/tree/cf910fb59f1d79ab3b625a63993a108751c6c25d/de/de_DE",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "name": "Lucide",
+      "author": "Lucide Contributors",
+      "license": "ISC",
+      "used": "pictogrammes des illustrations composées"
+    }
+  ]
+}

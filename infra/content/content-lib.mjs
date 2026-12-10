@@ -23,6 +23,12 @@ export const exercicesDir = join(root, 'content', 'exercices');
  * « build-exercices.mjs --kind examen » dans content/de-examens (genre de version exam : variantes, ni modules ni activités).
  */
 export const examensDir = join(root, 'content', 'examens');
+/**
+ * Examens blancs (EVO-018, EVO-020, plan vague 4 §5.4) : sources content/blancs/source, construites par
+ * « build-exercices.mjs --kind blanc » dans content/de-blancs (genre de version mock : sujets avec leur format, ni modules
+ * ni activités, comme le genre exam).
+ */
+export const blancsDir = join(root, 'content', 'blancs');
 export const BANKS = Object.freeze({
   entrainement: Object.freeze({ name: 'entrainement', kind: 'practice', folder: 'de-entrainement', label: 'entraînement',
     directory: join(root, 'content', 'de-entrainement') }),
@@ -30,6 +36,8 @@ export const BANKS = Object.freeze({
     directory: join(root, 'content', 'de-certification') }),
   examens: Object.freeze({ name: 'examens', kind: 'exam', folder: 'de-examens', label: 'examen de passage',
     directory: join(root, 'content', 'de-examens') }),
+  blancs: Object.freeze({ name: 'blancs', kind: 'mock', folder: 'de-blancs', label: 'examens blancs',
+    directory: join(root, 'content', 'de-blancs') }),
 });
 /**
  * Banques d'essai de la recette (build-exercices.mjs --essai, --kind examen --essai) : mêmes racines sous
@@ -41,15 +49,22 @@ export const ESSAI_DIRS = Object.freeze({
   entrainement: join(exercicesDir, 'essai', 'de-entrainement'),
   certification: join(exercicesDir, 'essai', 'de-certification'),
   examens: join(examensDir, 'essai', 'de-examens'),
+  blancs: join(blancsDir, 'essai', 'de-blancs'),
 });
-/** Banque désignée par son nom (entrainement, certification, examens) ou par son genre (practice, certification, exam), sinon null. */
+/** Banque désignée par son nom (entrainement, certification, examens, blancs) ou par son genre (practice, certification, exam, mock), sinon null. */
 export const bankOf = (value) => Object.values(BANKS).find((bank) => bank.name === value || bank.kind === value) ?? null;
-/** Genre d'un niveau construit : course (formats 3 à 5), practice, certification ou exam (format 6). */
+/** Genre d'un niveau construit : course (formats 3 à 5), practice, certification, exam ou mock (format 6). */
 export const levelKind = (level) => level?.kind ?? 'course';
 /** Libellé d'une variante d'examen : « Sujet A », « Sujet B »… (numéro 1 à 26). */
 export const variantLabel = (number) => `Sujet ${String.fromCharCode(64 + Number(number))}`;
 /** Clé d'une variante (tentatives d'Évaluations, variant_key) : <niveau>-<numéro>, « b1-2 ». */
 export const variantKey = (levelId, number) => `${levelId}-${number}`;
+/** Clé d'un sujet d'examen blanc (assessment.mock_attempts.subject_key) : <niveau>-m<numéro>, « b1-m2 ». */
+export const mockKey = (levelId, number) => `${levelId}-m${number}`;
+/** Libellé d'un sujet d'examen blanc : « Sujet 2 ». */
+export const mockLabel = (number) => `Sujet ${Number(number)}`;
+/** Niveau à sujets (genres exam et mock) : variantes ou sujets listés dans level.json, ni modules ni activités. */
+export const hasSubjects = (level) => ['exam', 'mock'].includes(level?.kind);
 /** Compétence et mode (forme des évaluations) d'une épreuve d'examen. */
 export const EXAM_SECTIONS = Object.freeze({
   lesen: Object.freeze({ competence: 'lecture', mode: 'closed' }),

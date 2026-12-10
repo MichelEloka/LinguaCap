@@ -1,0 +1,1935 @@
+{
+  "number": 1,
+  "key": "b1-m1",
+  "label": "Sujet 1",
+  "title": "Umwelt und Alltag",
+  "description": "Un examen blanc complet sur l’environnement au quotidien : réparer plutôt que jeter, acheter local, économiser l’énergie, réduire les déchets et se déplacer autrement.\n\nExamen blanc complet, chronométré : Lesen 65 min · Hören 40 min · Schreiben 60 min · Sprechen 15 min. Oral en binôme simulé (partenaire enregistré), sans préparation. Seuil retenu par LinguaCap : 60 % dans chaque épreuve. Corrigé détaillé après la remise.\n\nSujet original LinguaCap au format de type Zertifikat B1 (Goethe-Institut et ÖSD). LinguaCap n’est affilié à aucun organisme certificateur.",
+  "format": {
+    "family": "goethe",
+    "id": "goethe-b1",
+    "label": "Format de type Zertifikat B1 (Goethe-Institut et ÖSD)",
+    "prepares": [
+      "goethe",
+      "osd"
+    ],
+    "order": [
+      "lesen",
+      "hoeren",
+      "schreiben",
+      "sprechen"
+    ],
+    "skills": [
+      {
+        "id": "lesen",
+        "label": "Lesen",
+        "section": "lesen"
+      },
+      {
+        "id": "hoeren",
+        "label": "Hören",
+        "section": "hoeren"
+      },
+      {
+        "id": "schreiben",
+        "label": "Schreiben",
+        "section": "schreiben"
+      },
+      {
+        "id": "sprechen",
+        "label": "Sprechen",
+        "section": "sprechen"
+      }
+    ],
+    "scoring": {
+      "rule": "sections",
+      "passPercent": 60
+    },
+    "oral": {
+      "mode": "pair",
+      "preparationMinutes": 0
+    },
+    "mention": "Sujet original LinguaCap au format de type Zertifikat B1 (Goethe-Institut et ÖSD). LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "totalMinutes": 180,
+  "writtenMinutes": 165,
+  "sources": [
+    "Sujet original LinguaCap, rédigé pour les examens blancs (format public imité, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "b1-suite",
+  "layer": "content/blancs/source/b1/goethe-1.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen",
+      "minutes": 65,
+      "maxPoints": 30,
+      "passPercent": 60,
+      "strategies": "Die Zeit läuft für die ganze Prüfung. Planen Sie: Teil 1 etwa 10 Minuten, Teil 2 etwa 20, Teil 3 etwa 10, Teil 4 etwa 15, Teil 5 etwa 10 Minuten. [fr] Le chronomètre tourne pour toute l’épreuve. Prévoyez : partie 1 environ 10 minutes, partie 2 environ 20, partie 3 environ 10, partie 4 environ 15, partie 5 environ 10.\nLesen Sie zuerst die Aufgaben. Suchen Sie dann im Text die Stelle, die zur Aufgabe passt. [fr] Lisez d’abord les questions, puis cherchez dans le texte le passage qui leur correspond.\nDie richtige Lösung sagt oft dasselbe mit anderen Wörtern. Ein Wort aus dem Text allein ist noch kein Beweis. [fr] La bonne réponse dit souvent la même chose avec d’autres mots. Un mot repris du texte ne prouve rien à lui seul.\nTeil 3: Prüfen Sie alle Wünsche der Person. Eine Anzeige passt nur, wenn alles stimmt. [fr] Partie 3 : vérifiez toutes les attentes de la personne. Une annonce ne convient que si tout correspond.\nTeil 4: Fragen Sie sich bei jedem Beitrag nur, ob die Person dafür oder dagegen ist. [fr] Partie 4 : pour chaque commentaire, demandez-vous seulement si la personne est pour ou contre."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören",
+      "minutes": 40,
+      "maxPoints": 30,
+      "passPercent": 60,
+      "strategies": "Jeder Text kommt zweimal. Lesen Sie vor dem Hören die Aufgaben und achten Sie auf Zeit, Ort, Grund und Meinung. [fr] Chaque document passe deux fois. Avant l’écoute, lisez les questions et soyez attentif à l’heure, au lieu, à la raison et à l’opinion.\nBeim ersten Hören wählen Sie eine Lösung, beim zweiten Hören kontrollieren Sie sie. [fr] À la première écoute, choisissez une réponse ; à la seconde, vérifiez-la.\nVorsicht: Oft nennt jemand zuerst eine Möglichkeit und entscheidet sich dann anders. [fr] Attention : souvent, quelqu’un cite d’abord une possibilité, puis décide autrement.\nTeil 4: Merken Sie sich, wer welche Meinung hat. Die Moderatorin oder der Moderator kann auch eine Lösung sein. [fr] Partie 4 : retenez qui défend quelle opinion. L’animatrice ou l’animateur peut aussi être la réponse."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben",
+      "minutes": 60,
+      "maxPoints": 100,
+      "passPercent": 60,
+      "strategies": "Planen Sie: Teil 1 etwa 20 Minuten, Teil 2 etwa 25, Teil 3 etwa 15, jeweils mit zwei Minuten zum Kontrollieren. [fr] Prévoyez : partie 1 environ 20 minutes, partie 2 environ 25, partie 3 environ 15, avec chaque fois deux minutes de relecture.\nSchreiben Sie zu jedem Punkt der Aufgabe mindestens zwei Sätze. Ein fehlender Punkt kostet viele Punkte. [fr] Écrivez au moins deux phrases sur chaque point de la tâche. Un point oublié coûte beaucoup de points.\nVerbinden Sie Ihre Sätze: weil, deshalb, obwohl, außerdem, zum Schluss. [fr] Reliez vos phrases : weil, deshalb, obwohl, außerdem, zum Schluss.\nAchten Sie auf die Anrede: du in Teil 1, Sie in Teil 3. Im Forum schreiben Sie ohne Anrede. [fr] Attention au registre : du dans la partie 1, Sie dans la partie 3. Sur le forum, pas de formule d’appel."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen",
+      "minutes": 15,
+      "maxPoints": 100,
+      "passPercent": 60,
+      "strategies": "Hier hören Sie die Rolle Ihrer Gesprächspartnerin oder Ihres Gesprächspartners und nehmen Ihre Antworten auf. [fr] Ici, vous entendez le rôle de votre interlocutrice ou interlocuteur et vous enregistrez vos réponses.\nMachen Sie sich zu jedem Punkt ein paar Stichwörter, aber lesen Sie keinen fertigen Text vor. [fr] Préparez quelques mots-clés pour chaque point, mais ne lisez pas un texte rédigé.\nTeil 1: Reagieren Sie auf jeden Vorschlag, machen Sie eigene Vorschläge und einigen Sie sich am Ende. [fr] Partie 1 : réagissez à chaque proposition, faites les vôtres et mettez-vous d’accord à la fin.\nTeil 2: Folgen Sie den fünf Schritten: Thema, eigene Erfahrung, Situation in Ihrem Land, Vor- und Nachteile, Schluss. [fr] Partie 2 : suivez les cinq étapes : sujet, expérience personnelle, situation dans votre pays, avantages et inconvénients, conclusion."
+    }
+  ],
+  "parts": [
+    {
+      "id": "b1-m1-lesen-1",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 1,
+      "maxPoints": 6,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Ein Blogbeitrag: Dreißig Tage nichts Neues",
+      "estimatedMinutes": 10,
+      "instructions": "Lesen Sie den Blogbeitrag und die Aussagen 1 bis 6. Wählen Sie jeweils: richtig oder falsch. [fr] Lisez l’article de blog et les affirmations 1 à 6. Choisissez chaque fois : vrai ou faux.\n\nMEIN EXPERIMENT: DREISSIG TAGE NICHTS NEUES KAUFEN\nEin Beitrag von Romy, 14. März\n\nIm Februar habe ich mir eine Aufgabe gestellt: dreißig Tage lang keine neuen Sachen kaufen. Lebensmittel und Medikamente waren natürlich erlaubt, alles andere nicht. Meine Kollegin hat nur gelacht und gesagt, dass ich keine Woche durchhalte.\n\nSchon am vierten Tag ist mein Wasserkocher kaputtgegangen. Früher hätte ich sofort einen neuen bestellt. Diesmal habe ich ihn ins Reparaturcafé in unserer Nachbarschaft gebracht. Dort hat ihn ein Elektriker im Ruhestand in zwanzig Minuten repariert. Bezahlen musste ich nichts, aber ich habe fünf Euro in die Spendenkasse gelegt.\n\nSchwieriger war es mit der Kleidung. Für eine Hochzeit brauchte ich ein Kleid, und in meinem Schrank war nichts Passendes. Zum Glück hat mir meine Schwester eines geliehen. Es war ein bisschen zu lang, aber das hat auf dem Fest niemand gemerkt.\n\nAm meisten hat mich überrascht, wie viel Zeit ich plötzlich hatte. Ich habe abends nicht mehr stundenlang in Onlineshops gesucht, sondern gelesen oder Freunde angerufen. Und am Ende des Monats hatte ich fast 200 Euro mehr auf dem Konto als sonst.\n\nGanz perfekt war ich allerdings nicht. Meine Joggingschuhe hatten ein Loch, und auf dem Flohmarkt habe ich keine gebrauchten in meiner Größe gefunden. In der dritten Woche habe ich dann doch ein neues Paar gekauft.\n\nMein Fazit: Ich werde nicht für immer auf neue Dinge verzichten. Aber bevor ich etwas kaufe, frage ich mich jetzt immer: Brauche ich das wirklich, oder kann man das Alte reparieren?",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Romys Kollegin glaubte nicht, dass Romy das Experiment schafft. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Meine Kollegin hat nur gelacht und gesagt, dass ich keine Woche durchhalte » : elle ne croyait pas que Romy tiendrait une semaine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Für die Reparatur des Wasserkochers musste Romy fünf Euro bezahlen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Bezahlen musste ich nichts » : la réparation était gratuite ; Romy a donné cinq euros de son plein gré (« in die Spendenkasse »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Für die Hochzeit hat Romy sich ein Kleid geliehen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Zum Glück hat mir meine Schwester eines geliehen » : sa sœur lui a prêté une robe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Während des Experiments hatte Romy abends mehr freie Zeit. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« wie viel Zeit ich plötzlich hatte » : elle ne passait plus ses soirées dans les boutiques en ligne et lisait ou téléphonait à des amis.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Am Ende des Monats hatte Romy weniger Geld als in anderen Monaten. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "C’est le contraire : « fast 200 Euro mehr auf dem Konto als sonst », presque 200 euros de plus que d’habitude.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Romy hat bis zum Ende des Experiments nur gebrauchte Sachen gekauft. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Faute de chaussures d’occasion à sa taille, elle a acheté « in der dritten Woche … doch ein neues Paar » : une paire neuve.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-m1-lesen-2",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 2,
+      "maxPoints": 6,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 2 · Zwei Zeitungsartikel lesen",
+      "estimatedMinutes": 20,
+      "instructions": "Lesen Sie die zwei Zeitungsartikel und die Aufgaben 1 bis 6. Wählen Sie jeweils a, b oder c. [fr] Lisez les deux articles de journal et les questions 1 à 6. Choisissez chaque fois a, b ou c.\n\nTEXT A · Pflücken ausdrücklich erlaubt\n\nIn der Altstadt wachsen seit dem letzten Frühjahr Tomaten, Bohnen und Kräuter dort, wo früher nur Rasen war. Auf zwölf öffentlichen Beeten darf jeder ernten, was reif ist. Die Idee kam von einer Gruppe aus der Nachbarschaft, die beim Gartenamt um Erlaubnis gebeten hatte. Die Stadt stellt die Flächen, das Wasser und die Erde zur Verfügung, die Pflanzen und die Arbeit kommen von den Freiwilligen.\n„Am Anfang hatten viele Angst, dass jemand alles auf einmal mitnimmt“, erzählt Gerda Kranich, die das Projekt von Anfang an begleitet. „Das ist aber kaum passiert. Die meisten nehmen nur eine Handvoll Kräuter oder ein paar Tomaten.“ Mehr Sorgen machen ihr Hunde und die trockenen Sommer. In Hitzewochen gießen die Freiwilligen deshalb jeden Abend, nach einem festen Plan.\nAuch Stadtgärtner Henrik Jansen ist zufrieden: Die Pflege der Beete kostet die Stadt weniger als der Rasen, der früher jede Woche gemäht werden musste. Im nächsten Jahr sollen deshalb auch vor zwei Grundschulen Beete entstehen, in denen die Kinder selbst säen und ernten.\n\nTEXT B · Gemüse im Abo\n\nJeden Donnerstag holen rund 200 Haushalte im Gemeindehaus eine Kiste mit frischem Gemüse ab. Sie sind Mitglieder einer Genossenschaft, die eng mit einem Biohof zusammenarbeitet. Die Mitglieder zahlen jeden Monat einen festen Betrag, egal wie gut die Ernte ist. Dafür bekommen sie einen Anteil von allem, was auf den Feldern wächst.\n„So trage ich das Risiko nicht mehr allein“, sagt Landwirt Anton Riedel. Nach einem verregneten Sommer gibt es eben weniger Zucchini und mehr Kohl. Die Mitglieder wissen das und beschweren sich selten. Zweimal im Jahr helfen sie außerdem auf dem Hof mit, zum Beispiel bei der Kartoffelernte.\nPaula Schenk ist seit drei Jahren dabei. Am Anfang musste sie sich umstellen: „Im Winter gab es wochenlang Rüben und Kohl. Da habe ich viele neue Rezepte gelernt.“ Teuer findet sie das Abo nicht. Ein Anteil kostet 75 Euro im Monat, für Menschen mit wenig Geld gibt es einen günstigeren Beitrag. Allerdings ist die Warteliste lang: Im Moment wartet man etwa ein Jahr auf einen Platz.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text A: Wer kümmert sich um die Pflanzen in den Beeten? [fr] Texte A : qui s’occupe des plantes dans les plates-bandes ?",
+          "explanation": "« die Pflanzen und die Arbeit kommen von den Freiwilligen » : ce sont des habitants bénévoles. La ville fournit seulement le terrain, l’eau et la terre ; les écoles n’auront des plates-bandes que l’an prochain.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Angestellte des städtischen Gartenamts",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Freiwillige aus der Nachbarschaft",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Kinder aus zwei Grundschulen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text A: Was macht Gerda Kranich die größten Sorgen? [fr] Texte A : qu’est-ce qui inquiète le plus Gerda Kranich ?",
+          "explanation": "« Mehr Sorgen machen ihr Hunde und die trockenen Sommer. » La peur des pillages ne s’est pas confirmée (« kaum passiert ») ; l’eau est fournie par la ville.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Viele Leute nehmen zu viel mit.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Stadt liefert zu wenig Wasser.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Hunde und Hitze schaden den Beeten.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text A: Warum ist der Stadtgärtner mit dem Projekt zufrieden? [fr] Texte A : pourquoi le jardinier municipal est-il satisfait du projet ?",
+          "explanation": "« Die Pflege der Beete kostet die Stadt weniger als der Rasen » qu’il fallait tondre chaque semaine. Rien n’est dit sur un financement par les écoles.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Beete kosten weniger als der Rasen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Schulen bezahlen die neuen Beete.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Freiwilligen mähen jetzt den Rasen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text B: Was gilt für die Mitglieder der Genossenschaft? [fr] Texte B : qu’est-ce qui vaut pour les membres de la coopérative ?",
+          "explanation": "« Die Mitglieder zahlen jeden Monat einen festen Betrag, egal wie gut die Ernte ist » : le montant ne change pas. Ils reçoivent une part de toute la récolte, sans commande.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie zahlen mehr, wenn die Ernte gut ist.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie zahlen jeden Monat gleich viel.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie bestellen ihr Gemüse jede Woche neu.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text B: Was müssen die Mitglieder außerdem tun? [fr] Texte B : que doivent faire les membres en plus ?",
+          "explanation": "« Zweimal im Jahr helfen sie außerdem auf dem Hof mit », par exemple pour la récolte des pommes de terre. Le jeudi, ils viennent seulement chercher leur caisse.",
+          "options": [
+            {
+              "id": "a",
+              "label": "zweimal im Jahr auf dem Hof mithelfen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "jeden Donnerstag die Kisten packen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "einen Teil der Ernte selbst verkaufen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text B: Was erfährt man über die Kosten? [fr] Texte B : qu’apprend-on sur le prix ?",
+          "explanation": "« für Menschen mit wenig Geld gibt es einen günstigeren Beitrag » : 75 euros n’est donc pas le prix pour tous. L’année d’attente concerne la liste d’attente, pas le prix.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Alle Mitglieder zahlen 75 Euro im Monat.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Neue Mitglieder zahlen ein Jahr lang mehr.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wer wenig verdient, zahlt einen kleineren Betrag.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-m1-lesen-3",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 3,
+      "maxPoints": 7,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 3 · Anzeigen und Personen",
+      "estimatedMinutes": 10,
+      "instructions": "Sieben Personen suchen ein Angebot. Lesen Sie die Anzeigen a bis j. Welche Anzeige passt zu welcher Person? Für eine Person passt keine Anzeige. [fr] Sept personnes cherchent une offre. Lisez les annonces a à j. Quelle annonce convient à quelle personne ? Pour une personne, aucune annonce ne convient.\n\nANZEIGEN\n\na) Kleidertausch im Jugendzentrum: Bringen Sie bis zu acht gut erhaltene Kleidungsstücke mit und nehmen Sie mit, was Ihnen gefällt. Kinderkleidung und Schuhe können wir leider nicht annehmen. Samstag von 14 bis 18 Uhr, Eintritt frei.\nb) Kostenloser Energie-Check für Mieterinnen und Mieter: Eine Beraterin kommt zu Ihnen nach Hause, prüft Heizung, Fenster und Geräte und zeigt Ihnen, wo Sie sparen können. Termine nach Vereinbarung, auch samstags. Nur im Stadtgebiet.\nc) Gebrauchtmöbelhalle: Schränke, Tische, Betten und Sofas aus zweiter Hand zu kleinen Preisen. Innerhalb der Stadt liefern wir für 25 Euro, auf Wunsch bauen wir die Möbel auch auf. Montag bis Freitag von 10 bis 18 Uhr.\nd) Gemüse vom Biohof: Jeden Donnerstag bringen wir Ihnen eine Kiste mit Gemüse der Saison bis an die Haustür. Mindestens drei Monate, danach jederzeit kündbar. Zum Kennenlernen gibt es eine Probekiste für 15 Euro.\ne) Reparaturtreff: Lampe, Radio oder Kaffeemaschine kaputt? Jeden ersten Samstag im Monat helfen Ihnen Ehrenamtliche beim Reparieren. Bitte bringen Sie das Gerät mit. Handys und Computer reparieren wir nicht.\nf) Pflanzentausch im Stadtpark: Tauschen Sie Samen und junge Pflanzen für Balkon und Garten. Erfahrene Gärtnerinnen beraten Sie gern. Sonntag, 27. April, von 10 bis 13 Uhr.\ng) Upcycling-Werkstatt: Am Wochenende bauen Sie aus alten Holzpaletten einen Tisch oder eine Bank für Ihren Balkon. Werkzeug und Material sind im Preis von 40 Euro enthalten. Vorkenntnisse sind nicht nötig.\nh) Carsharing-Verein: Fahren Sie nur dann Auto, wenn Sie es wirklich brauchen. Zwölf Autos in der ganzen Stadt, Buchung per App oder Telefon. Bedingung: Sie haben seit mindestens zwei Jahren einen Führerschein.\ni) Unverpackt einkaufen: Bei uns füllen Sie Nudeln, Reis, Müsli, Öl und Waschmittel in Ihre eigenen Gläser und Dosen. Studierende bekommen zehn Prozent Rabatt. Dienstag bis Samstag geöffnet.\nj) Hofladen mit Selbstbedienung: Milch, Eier, Kartoffeln und Käse aus der Region, rund um die Uhr. Sie bezahlen bar oder mit Karte am Automaten. Zwei Kilometer außerhalb, direkt am Radweg.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Jasper zieht im Herbst in seine erste Wohnung. Er braucht ein Bett und einen Schrank, hat aber kein Auto und wenig Geld. Welche Anzeige passt? [fr] Quelle annonce convient à Jasper ?",
+          "explanation": "Annonce c : meubles d’occasion bon marché, livrés en ville pour 25 euros, ce qui règle le problème de la voiture. L’atelier g ne fabrique que des meubles de balcon ; i est une épicerie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige c",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige i",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Frau Ostermann hat viele Hosen und Jacken, aus denen ihre Kinder herausgewachsen sind. Sie möchte diese Sachen gegen andere Kleidung tauschen. Welche Anzeige passt? [fr] Quelle annonce convient à Mme Ostermann ?",
+          "explanation": "Aucune annonce : le troc de vêtements (a) n’accepte pas les vêtements d’enfants (« Kinderkleidung … können wir leider nicht annehmen »). e répare des appareils, f échange des plantes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Herr Petersen wohnt zur Miete in der Innenstadt. Seine Heizkosten sind stark gestiegen. Unter der Woche arbeitet er bis zum Abend. Welche Anzeige passt? [fr] Quelle annonce convient à M. Petersen ?",
+          "explanation": "Annonce b : bilan énergétique gratuit pour les locataires de la ville, avec des rendez-vous possibles le samedi. Le Reparaturtreff (e) et l’autopartage (h) ne l’aident pas à moins chauffer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige b",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Mila hat von ihrer Großmutter eine alte Stehlampe geerbt. Die Lampe funktioniert nicht mehr, aber Mila möchte sie auf keinen Fall wegwerfen. Welche Anzeige passt? [fr] Quelle annonce convient à Mila ?",
+          "explanation": "Annonce e : des bénévoles aident à réparer les lampes, radios et cafetières, le premier samedi du mois. g transforme des palettes, c vend des meubles d’occasion.",
+          "options": [
+            {
+              "id": "a",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige e",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Anzeige c",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Familie Kaya möchte mehr Gemüse aus der Region essen. Für Fahrten zum Bauernhof hat sie keine Zeit, und sie möchte das Angebot zuerst einmal ausprobieren. Welche Anzeige passt? [fr] Quelle annonce convient à la famille Kaya ?",
+          "explanation": "Annonce d : livraison à domicile de légumes de saison, avec une caisse d’essai à 15 euros. Le magasin à la ferme (j) suppose de se déplacer hors de la ville.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige d",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Rosa studiert und hat wenig Geld. Sie kauft vor allem Nudeln, Reis und Müsli und möchte dabei weniger Plastikmüll produzieren. Welche Anzeige passt? [fr] Quelle annonce convient à Rosa ?",
+          "explanation": "Annonce i : épicerie en vrac pour pâtes, riz et muesli, dans ses propres bocaux, avec une remise pour les étudiants. j et d vendent surtout des produits frais.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige i",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige d",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Herr Wiechert braucht nur ein- oder zweimal im Monat ein Auto, zum Beispiel für große Einkäufe. Ein eigenes Auto findet er zu teuer. Er fährt seit zehn Jahren Auto. Welche Anzeige passt? [fr] Quelle annonce convient à M. Wiechert ?",
+          "explanation": "Annonce h : autopartage, une voiture seulement quand on en a besoin ; il a le permis depuis dix ans, la condition des deux ans est remplie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige h",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-m1-lesen-4",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 4,
+      "maxPoints": 7,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 4 · Meinungen zu Mehrweggeschirr auf Festen",
+      "estimatedMinutes": 15,
+      "instructions": "Lesen Sie die Frage und die sieben Beiträge. Ist die Person dafür? Wählen Sie jeweils: richtig oder falsch. [fr] Lisez la question et les sept commentaires. La personne est-elle pour ? Choisissez chaque fois : vrai ou faux.\n\nLESERFORUM · FRAGE DER WOCHE\n„Nach dem Stadtfest lagen wieder überall Plastikbecher auf den Straßen. Soll die Stadt bei allen Festen nur noch Mehrweggeschirr erlauben?“\n\nHelena, 36: Ich habe mich nach dem Stadtfest richtig über den Müll geärgert. Dabei gibt es eine einfache Lösung: Pfand auf Becher und Teller. Wer sein Geschirr zurückbringt, bekommt sein Geld wieder. Auf vielen Festivals funktioniert das seit Jahren. Warum also nicht bei uns?\n\nDieter, 63: Ich verkaufe seit zwanzig Jahren Bratwürste auf Festen. Mehrweggeschirr muss man spülen, und dafür braucht man Wasser, Strom und Personal. Für einen kleinen Stand wie meinen lohnt sich das einfach nicht. Am Ende werden die Würstchen teurer, und das wollen die Gäste auch nicht.\n\nLina, 21: Natürlich ist Pfand etwas umständlich. Man muss anstehen, um den Becher zurückzugeben, und manchmal verliert man die Pfandmarke. Aber das ist doch ein kleiner Preis für saubere Straßen. Ich warte lieber zehn Minuten, als am nächsten Tag durch Müll zu laufen.\n\nMarco, 45: Ein Verbot klingt gut, aber wer soll das kontrollieren? Die Stadt hat schon jetzt zu wenig Personal. Besser wäre es, wenn die Veranstalter nach dem Fest die Reinigung selbst bezahlen müssten. Dann würden sie ganz von allein weniger Müll produzieren. Von einer Pflicht für alle halte ich nichts.\n\nErika, 70: Früher gab es auf jedem Dorffest Porzellanteller und Gläser, und niemand hat sich beschwert. Die Vereine haben nach dem Fest zusammen gespült, das gehörte einfach dazu. Ich verstehe nicht, warum das heute nicht mehr gehen soll. Die Stadt sollte es unbedingt vorschreiben.\n\nJannik, 19: Ich helfe ehrenamtlich bei einem kleinen Musikfestival. Für uns wäre eine Spülmaschine viel zu teuer, wir haben ja kaum Geld für die Bühne. Mit so einer Regel müssten kleine Feste wie unseres aufhören, und übrig blieben nur die großen Veranstalter.\n\nSvetlana, 39: Viele sagen, Mehrweg sei zu teuer. Das stimmt nicht unbedingt: In unserer Nachbarstadt kann man Geschirr und eine mobile Spülmaschine günstig bei der Stadt ausleihen. So ein Angebot brauchen wir hier auch, und dann sollte Mehrweg für alle Pflicht werden.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Helena ist für Mehrweggeschirr auf allen Festen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle propose une consigne sur les gobelets et les assiettes, qui fonctionne depuis des années dans les festivals : « Warum also nicht bei uns? » Elle est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Dieter ist für Mehrweggeschirr auf allen Festen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Pour un petit stand, laver la vaisselle coûte trop cher (eau, électricité, personnel) et les saucisses deviendraient plus chères. Il est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Lina ist für Mehrweggeschirr auf allen Festen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Natürlich … Aber » : elle reconnaît que la consigne est un peu compliquée, mais c’est « ein kleiner Preis für saubere Straßen ». Elle est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Marco ist für Mehrweggeschirr auf allen Festen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il doute qu’on puisse contrôler une interdiction, préfère faire payer le nettoyage aux organisateurs et conclut : « Von einer Pflicht für alle halte ich nichts. » Il est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Erika ist für Mehrweggeschirr auf allen Festen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle rappelle la vaisselle en porcelaine des fêtes d’autrefois et conclut : « Die Stadt sollte es unbedingt vorschreiben. » Elle est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Jannik ist für Mehrweggeschirr auf allen Festen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Une telle règle obligerait les petits festivals comme le sien à arrêter, faute d’argent pour un lave-vaisselle. Il est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Svetlana ist für Mehrweggeschirr auf allen Festen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle cite la ville voisine, qui prête vaisselle et lave-vaisselle mobile, et conclut : « dann sollte Mehrweg für alle Pflicht werden ». Elle est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-m1-lesen-5",
+      "section": "lesen",
+      "skill": "lesen",
+      "teil": 5,
+      "maxPoints": 4,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 5 · Informationen zur Mitfahrbörse",
+      "estimatedMinutes": 10,
+      "instructions": "Lesen Sie den Text und die Aufgaben 1 bis 4. Wählen Sie jeweils die richtige Antwort. [fr] Lisez le texte et les questions 1 à 4. Choisissez chaque fois la bonne réponse.\n\nMITFAHRBÖRSE DER STADT · SO FUNKTIONIERT ES\n\nANMELDUNG\nWer Fahrten anbieten oder suchen möchte, registriert sich einmal kostenlos auf unserer Internetseite. Dafür brauchen Sie eine E-Mail-Adresse und eine Handynummer. Personen unter 18 Jahren dürfen nur mitfahren, wenn ein Elternteil schriftlich zustimmt. Ihre Daten geben wir nicht an andere weiter.\n\nFAHRTEN ANBIETEN\nFahrerinnen und Fahrer tragen ihre Fahrt spätestens zwei Stunden vor der Abfahrt ein. Bitte geben Sie an, wie viele Plätze frei sind und ob Gepäck mitgenommen werden kann. Im Auto wird nicht geraucht.\n\nKOSTEN\nMitfahrende beteiligen sich an den Kosten für das Benzin. Wir empfehlen fünf Cent pro Kilometer. Das Geld geben Sie der Fahrerin oder dem Fahrer direkt bei der Fahrt. Die Mitfahrbörse selbst verdient nichts.\n\nABSAGEN\nWer nicht mitfahren kann, sagt bitte so früh wie möglich über die Internetseite ab. Wer dreimal ohne Absage nicht zum Treffpunkt kommt, wird für einen Monat gesperrt.\n\nMITFAHRBÄNKE\nAn zwölf Stellen in der Stadt stehen unsere gelben Mitfahrbänke. Dort können Sie auch ohne Anmeldung warten: Wer sich auf die Bank setzt, zeigt den Autofahrern, dass er mitfahren möchte.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was braucht man für die Anmeldung? [fr] De quoi a-t-on besoin pour s’inscrire ?",
+          "explanation": "« Dafür brauchen Sie eine E-Mail-Adresse und eine Handynummer. » L’accord écrit d’un parent n’est demandé qu’aux moins de 18 ans ; aucun permis ni carte bancaire n’est demandé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine E-Mail-Adresse und eine Handynummer",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "einen Führerschein und eine Kreditkarte",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "immer die Zustimmung der Eltern",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie bezahlt man eine Fahrt? [fr] Comment paie-t-on un trajet ?",
+          "explanation": "« Das Geld geben Sie der Fahrerin oder dem Fahrer direkt bei der Fahrt » ; cinq centimes par kilomètre sont recommandés. La bourse elle-même ne gagne rien, et le conducteur n’inscrit pas de prix.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man überweist der Mitfahrbörse fünf Cent pro Kilometer.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man bezahlt nur, wenn man sich im Internet anmeldet.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man bezahlt den Preis, den der Fahrer vorher einträgt.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Man gibt dem Fahrer etwa fünf Cent pro Kilometer.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was passiert, wenn jemand dreimal ohne Absage nicht kommt? [fr] Que se passe-t-il quand quelqu’un ne vient pas trois fois sans prévenir ?",
+          "explanation": "« wird für einen Monat gesperrt » : la personne est bloquée pendant un mois. Il n’est question ni d’amende ni de nouvelle inscription.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er muss eine Strafe von zehn Euro zahlen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er kann die Börse einen Monat nicht nutzen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Er muss sich mit neuen Daten anmelden.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was gilt für die Mitfahrbänke? [fr] Qu’est-ce qui vaut pour les bancs de covoiturage ?",
+          "explanation": "« Dort können Sie auch ohne Anmeldung warten » : s’asseoir sur le banc suffit à montrer qu’on cherche un trajet. Il y a douze bancs en ville.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man muss sich dort vorher im Internet anmelden.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Es gibt sie nur an zwei Stellen in der Stadt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man kann dort auch ohne Registrierung warten.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Dort zahlt man die Fahrt vorher am Automaten.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-m1-hoeren-1",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 1,
+      "maxPoints": 10,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Kurze Texte",
+      "estimatedMinutes": 10,
+      "instructions": "Sie hören fünf kurze Texte, jeden Text zweimal. Zu jedem Text gibt es zwei Aufgaben. [fr] Vous entendez cinq textes courts, chacun deux fois. Chaque texte a deux questions.\n\nText 1 · Eine Nachricht auf dem Anrufbeantworter\nText 2 · Eine Durchsage im Supermarkt\nText 3 · Ein Tipp im Radio\nText 4 · Eine Sprachnachricht von einer Freundin\nText 5 · Eine Durchsage am Bahnhof",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: Frau Hesse möchte den Termin auf einen anderen Tag verschieben. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Le rendez-vous reste le jeudi : Mme Hesse viendra seulement plus tard, « erst um vierzehn Uhr » au lieu de neuf heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1: Was soll Herr Kühn vorbereiten? [fr] Texte 1 : que doit préparer M. Kühn ?",
+          "explanation": "« Bitte legen Sie Ihre letzte Heizkostenabrechnung bereit » : le dernier décompte des frais de chauffage. Ni liste d’appareils ni bail ne sont demandés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die letzte Abrechnung der Heizkosten",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "eine Liste seiner Elektrogeräte",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "den Vertrag mit dem Vermieter",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 2: Kundinnen und Kunden sollen ihre leeren Flaschen heute wieder mit nach Hause nehmen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "L’automate est en panne, mais on rend les bouteilles « an Kasse drei » et la consigne est remboursée tout de suite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2: Was ist ab Montag neu? [fr] Texte 2 : qu’est-ce qui change à partir de lundi ?",
+          "explanation": "« Ab Montag dürfen Sie an unserer Käsetheke auch Ihre eigenen Dosen benutzen. » Rien n’est dit sur la date de réparation de l’automate.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Der Pfandautomat funktioniert wieder.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man darf an der Theke eigene Dosen nutzen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "An Kasse drei kann man Dosen kaufen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 3: Wer die Heizung ein Grad niedriger stellt, spart etwa sechs Prozent Energie. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Wer die Heizung nur um ein Grad herunterdreht, spart ungefähr sechs Prozent Energie. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text 3: Was verleiht die Stadtbibliothek ab sofort? [fr] Texte 3 : que prête désormais la bibliothèque municipale ?",
+          "explanation": "« Die Stadtbibliothek verleiht ab sofort kostenlos Strommessgeräte » : des appareils qui mesurent la consommation d’électricité, pour deux semaines.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Thermostate für die Heizung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Thermometer für die Wohnung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Geräte zum Messen des Stroms",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Text 4: Nicole ist eine Woche lang nicht zu Hause. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« ich fahre ja morgen für eine Woche zu meinen Eltern » : elle part une semaine chez ses parents.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Text 4: Wann soll man die Tomaten gießen? [fr] Texte 4 : quand faut-il arroser les tomates ?",
+          "explanation": "« Am besten abends, wenn es nicht mehr so heiß ist » : le soir, quand il fait moins chaud.",
+          "options": [
+            {
+              "id": "a",
+              "label": "früh am Morgen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "in der Mittagspause",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "am Abend",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Text 5: In den Ersatzbussen darf man sein Fahrrad mitnehmen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« In den Bussen können keine Fahrräder mitgenommen werden » : les vélos ne sont pas acceptés dans les bus de remplacement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Text 5: Wo fahren die Ersatzbusse ab? [fr] Texte 5 : d’où partent les bus de remplacement ?",
+          "explanation": "« vom Busbahnhof vor dem Haupteingang » : la gare routière devant l’entrée principale. Les autres lieux ne sont pas cités.",
+          "options": [
+            {
+              "id": "a",
+              "label": "auf dem Parkplatz an Gleis eins",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "vor dem Haupteingang des Bahnhofs",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "hinter dem Bahnhof an der Post",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-m1-hoeren-1-text1",
+          "questionId": "q1",
+          "caption": "Text 1 · Eine Nachricht auf dem Anrufbeantworter",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m1-hoeren-1-text1",
+          "questionId": "q2",
+          "caption": "Text 1 · Eine Nachricht auf dem Anrufbeantworter",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m1-hoeren-1-text2",
+          "questionId": "q3",
+          "caption": "Text 2 · Eine Durchsage im Supermarkt",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m1-hoeren-1-text2",
+          "questionId": "q4",
+          "caption": "Text 2 · Eine Durchsage im Supermarkt",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m1-hoeren-1-text3",
+          "questionId": "q5",
+          "caption": "Text 3 · Ein Tipp im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m1-hoeren-1-text3",
+          "questionId": "q6",
+          "caption": "Text 3 · Ein Tipp im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m1-hoeren-1-text4",
+          "questionId": "q7",
+          "caption": "Text 4 · Eine Sprachnachricht von einer Freundin",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m1-hoeren-1-text4",
+          "questionId": "q8",
+          "caption": "Text 4 · Eine Sprachnachricht von einer Freundin",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m1-hoeren-1-text5",
+          "questionId": "q9",
+          "caption": "Text 5 · Eine Durchsage am Bahnhof",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m1-hoeren-1-text5",
+          "questionId": "q10",
+          "caption": "Text 5 · Eine Durchsage am Bahnhof",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-m1-hoeren-2",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Im Kaufhaus für gebrauchte Sachen",
+      "estimatedMinutes": 8,
+      "instructions": "Sie hören einen Text zweimal. Lesen Sie zuerst die Aufgaben 1 bis 5 und wählen Sie dann jeweils a, b oder c. [fr] Vous entendez un texte deux fois. Lisez d’abord les questions 1 à 5, puis choisissez chaque fois a, b ou c.\n\nSie möchten in einem Kaufhaus für gebrauchte Sachen ehrenamtlich mithelfen. Eine Mitarbeiterin begrüßt die neuen Helferinnen und Helfer. [fr] Vous voulez aider bénévolement dans un grand magasin d’objets d’occasion. Une employée accueille les nouveaux bénévoles.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Woher kommen die Sachen im Kaufhaus? [fr] D’où viennent les objets du magasin ?",
+          "explanation": "« Wir kaufen nichts an, alle Sachen sind Spenden aus der Stadt » : tout vient de dons. Le Wertstoffhof est l’endroit où l’on envoie les objets cassés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Leute aus der Stadt schenken sie dem Kaufhaus.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Das Kaufhaus kauft sie günstig bei Händlern.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Helfer holen sie vom Wertstoffhof.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was gilt für Elektrogeräte? [fr] Quelle règle s’applique aux appareils électriques ?",
+          "explanation": "« Elektrogeräte prüft immer unser Elektriker, Herr Lenz. Bitte testen Sie so etwas nie selbst. » Seuls les objets cassés sont refusés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Helfer testen sie in der Annahme.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nur der Elektriker darf sie prüfen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Das Kaufhaus nimmt sie nicht an.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was sollen die Helfer tun, wenn jemand etwas Kaputtes bringt? [fr] Que doivent faire les bénévoles quand quelqu’un apporte un objet cassé ?",
+          "explanation": "« was kaputt ist, nehmen wir leider nicht an. Schicken Sie die Leute dann bitte freundlich zum Wertstoffhof nebenan. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "es selbst in der Annahme reparieren",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "es zu einem niedrigen Preis verkaufen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "die Person zum Wertstoffhof schicken",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie erfahren die Kunden die Preise? [fr] Comment les clients connaissent-ils les prix ?",
+          "explanation": "« Preisschilder finden Sie bei uns nicht. An jedem Regal hängt eine bunte Liste » : par exemple assiettes 50 centimes, livres de poche un euro.",
+          "options": [
+            {
+              "id": "a",
+              "label": "durch ein Schild an jedem Teil",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "durch eine Frage an der Kasse",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "durch eine Liste an den Regalen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wann arbeiten die Ehrenamtlichen? [fr] Quand les bénévoles travaillent-ils ?",
+          "explanation": "« mindestens vier Stunden pro Woche. Wann, entscheiden Sie selbst » : chacun inscrit ses horaires dans le planning de la cuisine. Quatre heures, c’est le minimum par semaine, pas par jour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "zu Zeiten, die sie selbst wählen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "jeden Tag genau vier Stunden",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "nach einem Plan von Frau Voigt",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-m1-hoeren-2-kaufhaus",
+          "caption": "Begrüßung im Kaufhaus „Zweite Chance“",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-m1-hoeren-3",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 3,
+      "maxPoints": 7,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Ein Gespräch über ein Balkonkraftwerk",
+      "estimatedMinutes": 10,
+      "instructions": "Sie hören ein Gespräch zweimal. Lesen Sie zuerst die Aussagen 1 bis 7. Sind sie richtig oder falsch? [fr] Vous entendez une conversation deux fois. Lisez d’abord les affirmations 1 à 7. Sont-elles vraies ou fausses ?\n\nCarla trifft ihren Nachbarn Finn vor dem Haus. An Finns Balkon hängt etwas Neues. [fr] Carla rencontre son voisin Finn devant l’immeuble. Quelque chose de nouveau est accroché au balcon de Finn.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Finn hat die Anlage schon seit einigen Monaten. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Genau, seit zwei Wochen » : l’installation est toute récente.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Der Vermieter war sofort mit der Anlage einverstanden. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Le propriétaire avait d’abord des réserves à cause de la façade (« zuerst Bedenken ») ; il n’a accepté qu’au bout de quelques jours.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Finn hat einen Teil der Kosten nicht selbst bezahlt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Hundert Euro davon hat die Stadt bezahlt » : la ville a pris en charge 100 des 500 euros environ.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Im Winter produziert die Anlage weniger Strom. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Im Winter bringt es natürlich deutlich weniger, die Tage sind ja kurz. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Finn hat das Modul selbst am Balkon befestigt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Nein, das hat mein Bruder gemacht, der ist Elektriker. » Finn a seulement fait la déclaration en ligne.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Für Carlas Wohnung lohnt sich ein Balkonkraftwerk wahrscheinlich nicht. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Le balcon de Carla est orienté au nord ; Finn répond : « Dann lohnt es sich wahrscheinlich nicht. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Finn will Carla noch heute Informationen schicken. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Carla demande le lien de la coopérative d’énergie ; Finn répond : « Klar, mache ich heute Abend. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-m1-hoeren-3-gespraech",
+          "caption": "Carla und Finn vor dem Haus",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-m1-hoeren-4",
+      "section": "hoeren",
+      "skill": "hoeren",
+      "teil": 4,
+      "maxPoints": 8,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 4 · Eine Radiodiskussion: Neunzehn Grad im Büro?",
+      "estimatedMinutes": 12,
+      "instructions": "Sie hören eine Diskussion im Radio zweimal. Lesen Sie zuerst die Aussagen 1 bis 8. Wer sagt was? [fr] Vous entendez un débat à la radio deux fois. Lisez d’abord les affirmations 1 à 8. Qui dit quoi ?\n\nDer Moderator spricht mit Birgit Lammers, der Energiebeauftragten der Stadt, und mit Olaf Brenninger vom Personalrat der Stadtverwaltung. [fr] L’animateur parle avec Birgit Lammers, chargée de l’énergie de la ville, et avec Olaf Brenninger, représentant du personnel de l’administration municipale.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer sagt das? Mit dem gesparten Geld kann die Stadt andere Aufgaben finanzieren. [fr] Qui dit cela ?",
+          "explanation": "Birgit Lammers : la ville économise environ 40 000 euros par an, « Dieses Geld brauchen wir dringend an anderen Stellen » (piscines, centres de jeunes).",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Birgit Lammers",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Olaf Brenninger",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer sagt das? Zahlreiche Beschäftigte haben sich über die Kälte beschwert. [fr] Qui dit cela ?",
+          "explanation": "Olaf Brenninger : « Ich habe in den letzten Wochen über sechzig Beschwerden bekommen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Birgit Lammers",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Olaf Brenninger",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wer sagt das? Auch in vielen Firmen sind die Büros heute kühler als früher. [fr] Qui dit cela ?",
+          "explanation": "C’est l’animateur qui le dit : « In vielen Unternehmen ist das ja inzwischen ähnlich. Auch dort wird weniger geheizt … »",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Birgit Lammers",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Olaf Brenninger",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer sagt das? Woanders zieht man sich im Büro einfach wärmer an. [fr] Qui dit cela ?",
+          "explanation": "Birgit Lammers cite la Scandinavie, où des bureaux plus frais sont normaux : « Dort zieht man sich einfach entsprechend an. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Birgit Lammers",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Olaf Brenninger",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer sagt das? Wie kalt es sich anfühlt, hängt auch vom Raum ab. [fr] Qui dit cela ?",
+          "explanation": "Olaf Brenninger distingue les nouveaux bureaux, assez chauds, et les vieilles pièces du rez-de-chaussée, où l’air passe par les fenêtres.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Birgit Lammers",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Olaf Brenninger",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wer sagt das? Vielleicht sollte man zuerst die Fenster erneuern. [fr] Qui dit cela ?",
+          "explanation": "L’animateur demande : « Wäre es dann nicht klüger, zuerst die alten Fenster auszutauschen …? » Birgit Lammers répond que c’est prévu, mais que cela prendra des années.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Birgit Lammers",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Olaf Brenninger",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Wer sagt das? Für einen Teil des Personals wäre Arbeit von zu Hause eine Lösung. [fr] Qui dit cela ?",
+          "explanation": "Olaf Brenninger propose que le personnel du rez-de-chaussée travaille deux jours par semaine à la maison en hiver.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Birgit Lammers",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Olaf Brenninger",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Wer sagt das? Ich bin bereit, einen Vorschlag für eine begrenzte Zeit zu testen. [fr] Qui dit cela ?",
+          "explanation": "Birgit Lammers : « Ich wäre bereit, das in diesem Winter für drei Monate auszuprobieren. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Birgit Lammers",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Olaf Brenninger",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-m1-hoeren-4-diskussion",
+          "caption": "Radiosendung „Stadtgespräch“",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-m1-schreiben-1",
+      "section": "schreiben",
+      "skill": "schreiben",
+      "teil": 1,
+      "maxPoints": 40,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Eine E-Mail an Matteo",
+      "estimatedMinutes": 20,
+      "instructions": "Lesen Sie die Situation und die Aufgabe. Schreiben Sie Ihren Text in das Feld unten. [fr] Lisez la situation et la tâche. Écrivez votre texte dans le champ ci-dessous.\n\nSITUATION\nSie haben am Samstag mit Ihren Nachbarn bei einer Aufräumaktion im Stadtpark mitgemacht. Ihr Freund Matteo konnte nicht kommen. Er hat Ihnen geschrieben und möchte wissen, wie es war. [fr] Samedi, vous avez participé avec vos voisins à une opération de nettoyage du parc municipal. Votre ami Matteo n’a pas pu venir. Il vous a écrit pour savoir comment cela s’est passé.\n\nAUFGABE\nSchreiben Sie Matteo eine E-Mail (circa 80 Wörter). Gehen Sie dabei auf die folgenden drei Punkte ein: [fr] Écrivez un courriel à Matteo (environ 80 mots) en traitant les trois points suivants :\n• Beschreiben Sie: Was haben Sie am Samstag gemacht und gefunden? [fr] Décrivez ce que vous avez fait et trouvé samedi.\n• Begründen Sie: Was hat Ihnen an der Aktion gefallen, was nicht? [fr] Expliquez ce qui vous a plu dans cette action, et ce qui ne vous a pas plu.\n• Machen Sie einen Vorschlag: Im Herbst gibt es die nächste Aktion. [fr] Faites une proposition : la prochaine action a lieu à l’automne.\n\nLänge: mindestens 70 Wörter, höchstens 1000 Zeichen. [fr] Longueur : au moins 70 mots, 1000 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les trois points (déroulement de la journée, ce qui a plu ou non et pourquoi, proposition pour l’automne), courriel amical avec appel et salutation (du)",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+          "maxPoints": 10
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+          "maxPoints": 10
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 10
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 70,
+        "maxChars": 1000
+      }
+    },
+    {
+      "id": "b1-m1-schreiben-2",
+      "section": "schreiben",
+      "skill": "schreiben",
+      "teil": 2,
+      "maxPoints": 40,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 2 · Ein Beitrag im Forum: Reparieren oder neu kaufen?",
+      "estimatedMinutes": 25,
+      "instructions": "Lesen Sie die Frage im Forum und den Beitrag. Schreiben Sie Ihre Meinung in das Feld unten. [fr] Lisez la question du forum et la contribution. Écrivez votre avis dans le champ ci-dessous.\n\nSITUATION\nIm Onlineforum einer Stadtzeitung geht es um die Frage: „Soll man kaputte Geräte reparieren lassen, auch wenn die Reparatur fast so viel kostet wie ein neues Gerät?“ Sie lesen diesen Beitrag: [fr] Sur le forum en ligne d’un journal local, on débat de la question : « Faut-il faire réparer un appareil cassé, même si la réparation coûte presque autant qu’un appareil neuf ? » Vous lisez cette contribution :\n\nHeinz, 59: Letztes Jahr habe ich meine Waschmaschine reparieren lassen. Das hat 180 Euro gekostet, und drei Monate später war sie wieder kaputt. Neue Geräte brauchen außerdem weniger Strom. Ich kaufe lieber gleich etwas Neues.\n\nAUFGABE\nWas denken Sie darüber? Schreiben Sie einen Beitrag für das Forum (circa 80 Wörter). Begründen Sie Ihre Meinung mit einem Beispiel. Gehen Sie außerdem auf den Beitrag von Heinz ein. [fr] Qu’en pensez-vous ? Écrivez une contribution pour le forum (environ 80 mots). Justifiez votre avis par un exemple et réagissez aussi au message de Heinz.\n\nLänge: mindestens 70 Wörter, höchstens 1000 Zeichen. [fr] Longueur : au moins 70 mots, 1000 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : avis clair sur la réparation des appareils, illustré par un exemple ; réponse au message de Heinz",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+          "maxPoints": 10
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+          "maxPoints": 10
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 10
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 70,
+        "maxChars": 1000
+      }
+    },
+    {
+      "id": "b1-m1-schreiben-3",
+      "section": "schreiben",
+      "skill": "schreiben",
+      "teil": 3,
+      "maxPoints": 20,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 3 · Eine Nachricht an die Koordinatorin",
+      "estimatedMinutes": 15,
+      "instructions": "Lesen Sie die Situation. Schreiben Sie eine höfliche Nachricht in das Feld unten. [fr] Lisez la situation. Écrivez un message poli dans le champ ci-dessous.\n\nSITUATION\nSie sind Mitglied einer Gemüse-Genossenschaft. Am letzten Samstag sollten Sie auf dem Hof bei der Kartoffelernte helfen, aber Sie sind nicht gekommen. Die Koordinatorin der Genossenschaft heißt Frau Lindner. [fr] Vous êtes membre d’une coopérative de légumes. Samedi dernier, vous deviez aider à la récolte des pommes de terre à la ferme, mais vous n’êtes pas venu(e). La coordinatrice de la coopérative s’appelle Mme Lindner.\n\nAUFGABE\nSchreiben Sie Frau Lindner (circa 50 Wörter): Bitten Sie um Entschuldigung, erklären Sie, warum Sie nicht gekommen sind, und fragen Sie, wann Sie die Arbeit nachholen können. [fr] Écrivez à Mme Lindner (environ 50 mots) : excusez-vous, expliquez pourquoi vous n’êtes pas venu(e) et demandez quand vous pouvez rattraper ce travail.\n\nLänge: mindestens 50 Wörter, höchstens 600 Zeichen. [fr] Longueur : au moins 50 mots, 600 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : excuses, raison de l’absence, demande d’une autre date ; registre formel (Sie), appel et salutation formels",
+          "maxPoints": 5
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+          "maxPoints": 5
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+          "maxPoints": 5
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 5
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 50,
+        "maxChars": 600
+      }
+    },
+    {
+      "id": "b1-m1-sprechen-1",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 1,
+      "maxPoints": 34,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Ein Sommerfest ohne Müll planen",
+      "estimatedMinutes": 5,
+      "instructions": "Hören Sie die Vorschläge Ihres Gesprächspartners oder Ihrer Gesprächspartnerin. Planen Sie dann gemeinsam und nehmen Sie Ihre Antwort auf. [fr] Écoutez les propositions de votre interlocuteur ou interlocutrice. Planifiez ensuite ensemble et enregistrez votre réponse.\n\nSITUATION\nIhr Deutschkurs möchte zum Kursende ein Sommerfest im Park feiern, und zwar ohne Müll. Sie und Ihr Kurskollege Kolja sollen das Fest organisieren. [fr] Votre cours d’allemand veut fêter la fin du cours par une fête d’été dans un parc, sans déchets. Votre camarade Kolja et vous devez organiser la fête.\n\nPLANUNG\n• Wann und wo genau?\n• Essen und Getränke: Wer bringt was mit?\n• Teller, Becher und Besteck?\n• Musik oder Spiele?\n• Aufräumen: Wer und wann?\n\nAufnahme: höchstens 3 Minuten. [fr] Enregistrement : 3 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : réactions aux propositions de Kolja, propositions sur les cinq points (lieu et heure, repas, vaisselle, animation, rangement) et accord final",
+          "maxPoints": 7
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 7
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 7
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 7
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 6
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-m1-sprechen-1-partner",
+          "caption": "Kolja macht Vorschläge",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 180
+      }
+    },
+    {
+      "id": "b1-m1-sprechen-2",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 2,
+      "maxPoints": 46,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Ein Thema präsentieren",
+      "estimatedMinutes": 6,
+      "instructions": "Wählen Sie ein Thema, A oder B. Präsentieren Sie es in etwa drei Minuten. [fr] Choisissez un sujet, A ou B. Présentez-le en trois minutes environ.\n\nTHEMA A · Fahrgemeinschaften: gemeinsam zur Arbeit fahren?\nTHEMA B · Lebensmittel direkt beim Bauernhof kaufen?\n\nIHRE PRÄSENTATION\n1. Das Thema nennen und kurz erklären [fr] Annoncer le sujet et l’expliquer brièvement\n2. Ihre persönlichen Erfahrungen [fr] Votre expérience personnelle\n3. Die Situation in Ihrem Heimatland [fr] La situation dans votre pays\n4. Vorteile, Nachteile und Ihre Meinung [fr] Avantages, inconvénients et votre avis\n5. Abschluss und Dank [fr] Conclusion et remerciements\n\nAufnahme: höchstens 4 Minuten. [fr] Enregistrement : 4 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : présentation en cinq étapes du sujet A ou B (covoiturage, achat à la ferme), environ trois minutes",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 9
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 9
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 9
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 9
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-m1-sprechen-2-auftrag",
+          "caption": "Die Prüferin bittet um Ihre Präsentation",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 240
+      }
+    },
+    {
+      "id": "b1-m1-sprechen-3",
+      "section": "sprechen",
+      "skill": "sprechen",
+      "teil": 3,
+      "maxPoints": 20,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Über die Präsentationen sprechen",
+      "estimatedMinutes": 4,
+      "instructions": "Hören Sie die Präsentation und reagieren Sie darauf. Hören Sie dann die Fragen zu Ihrem Thema und antworten Sie. [fr] Écoutez la présentation et réagissez. Écoutez ensuite les questions sur votre sujet et répondez-y.\n\nKolja hat über Kleidung aus zweiter Hand gesprochen. Hören Sie zu, reagieren Sie auf seine Präsentation und fragen Sie ihn etwas dazu. [fr] Kolja a parlé des vêtements d’occasion. Écoutez-le, réagissez à sa présentation et posez-lui une question.\nAnschließend beantworten Sie zwei Fragen zu dem Thema, das Sie präsentiert haben. [fr] Vous répondez ensuite à deux questions sur le sujet que vous avez présenté.\n\nAufnahme: höchstens 150 Sekunden. [fr] Enregistrement : 150 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : réaction à la présentation de Kolja, une question pertinente, réponses aux deux questions sur votre sujet",
+          "maxPoints": 4
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 4
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 4
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 4
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 4
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-m1-sprechen-3-partner",
+          "caption": "Die Präsentation von Kolja",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m1-sprechen-3-fragen-a",
+          "caption": "Fragen zu Thema A",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-m1-sprechen-3-fragen-b",
+          "caption": "Fragen zu Thema B",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 150
+      }
+    }
+  ]
+}
