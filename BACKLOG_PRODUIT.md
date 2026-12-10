@@ -66,12 +66,12 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-053 | Ressources classées par niveau | P3 · ◐ en partie : bibliothèque et Ciné-club par niveau | S | — |
 | EVO-054 | Clés API : automatisation de l’administration et services tiers | P3 | L | — |
 | EVO-055 | Ciné-club : s’entraîner avec un film (Nicos Weg) et carnet de mots | P2 · ✅ fait, à déployer | L | EVO-051 |
-| EVO-018 | Séries d’examens blancs d’entraînement | P3 · ◐ en partie : entraînement libre au bilan intermédiaire et épreuves de type certification par partie, avec corrigé · (en cours) | L | EVO-017 |
+| EVO-018 | Séries d’examens blancs d’entraînement | P3 · ✅ fait, à déployer | L | EVO-017 |
 | EVO-019 | Équivalences avec les certificats connus | P3 · ✅ fait, à déployer | S | — |
-| EVO-020 | Préparation aux certificats au format réel | P3 · (en cours) | XL | EVO-017, EVO-018 |
-| EVO-021 | Objectif « obtenir un certificat » | P3 · (en cours) | M | EVO-020 |
-| EVO-022 | Suiveur d’un élève (parent, tuteur) | P3 · (en cours) | M | EVO-015 |
-| EVO-023 | Annuaire des professeurs et demande de suivi | P3 · ◐ base : présentation et disponibilité du professeur · (en cours) | L | EVO-033, EVO-015 |
+| EVO-020 | Préparation aux certificats au format réel | P3 · ✅ fait, à déployer | XL | EVO-017, EVO-018 |
+| EVO-021 | Objectif « obtenir un certificat » | P3 · ✅ fait, à déployer | M | EVO-020 |
+| EVO-022 | Suiveur d’un élève (parent, tuteur) | P3 · ✅ fait, à déployer | M | EVO-015 |
+| EVO-023 | Annuaire des professeurs et demande de suivi | P3 · ✅ fait, à déployer | L | EVO-033, EVO-015 |
 | EVO-024 | Abonnements et paiement | P3 | XL | EVO-016, EVO-023 |
 | EVO-025 | Classes d’un professeur | P3 | M | — |
 | EVO-026 | Mini-jeux d’apprentissage | P3 | L | EVO-047 |
@@ -210,15 +210,14 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 - **EVO-054 Clés API.**
   - **Automatiser l’administration** : l’administration crée des clés pour piloter LinguaCap par scripts (import de contenus, comptes, invitations, exports) sans mot de passe. Clés à droits limités, révocables et journalisées.
   - **Services tiers** : les clés des services externes (synthèse vocale, IA, paiement, e-mails) sont saisies dans l’administration et stockées chiffrées, plutôt que dans l’infrastructure.
-- **EVO-018 Examens blancs d’entraînement.** *(en cours)* Séries dédiées, distinctes des examens de passage, en libre accès avec corrigé.
-  *Déjà fait (EVO-045)* : entraînement libre au bilan intermédiaire et épreuves de type certification par partie (deux modèles
-  par niveau), avec corrigé question par question après la remise. *Reste* : des examens blancs complets en une seule séance,
-  minutés comme l’épreuve réelle.
+- ✅ **EVO-018 Examens blancs d’entraînement.** *Fait le 10 décembre 2026, à déployer.* Séries dédiées, distinctes des
+  examens de passage, en libre accès avec corrigé : examens blancs complets dans l’espace exercices, minutés comme
+  l’épreuve réelle, en plus de l’entraînement par partie (EVO-045).
 - ✅ **EVO-019 Équivalences avec les certificats.** *Fait le 10 décembre 2026 pour l’allemand, à déployer.* Pour chaque niveau : Goethe-Zertifikat, telc, TestDaF et ÖSD pour l’allemand, puis DELF/DALF, DELE, CILS, TOEFL, IELTS et Cambridge selon la langue.
-- **EVO-020 Préparation aux certificats.** *(en cours)* Examens blancs au format exact de chaque certificat.
-- **EVO-021 Objectif « certificat ».** *(en cours)* L’élève peut viser par exemple « Goethe-Zertifikat B1 » plutôt qu’un niveau.
-- **EVO-022 Suiveur d’un élève.** *(en cours)* Un parent ou un tuteur voit la progression, les statistiques et les encouragements de l’élève, sans enseigner. Un élève d’école peut aussi en avoir.
-- **EVO-023 Annuaire des professeurs.** *(en cours)* Seuls les professeurs qui se déclarent disponibles pour de nouveaux élèves y apparaissent (EVO-033). L’élève demande un suivi ; le professeur l’accepte ou la refuse ; l’acceptation ouvre le contrat.
+- ✅ **EVO-020 Préparation aux certificats.** *Fait le 10 décembre 2026, à déployer (8 formats confirmés).* Examens blancs au format exact de chaque certificat.
+- ✅ **EVO-021 Objectif « certificat ».** *Fait le 10 décembre 2026, à déployer.* L’élève peut viser par exemple « Goethe-Zertifikat B1 » plutôt qu’un niveau.
+- ✅ **EVO-022 Suiveur d’un élève.** *Fait le 10 décembre 2026, à déployer.* Un parent ou un tuteur voit la progression, les statistiques et les encouragements de l’élève, sans enseigner. Un élève d’école peut aussi en avoir.
+- ✅ **EVO-023 Annuaire des professeurs.** *Fait le 10 décembre 2026, à déployer.* Seuls les professeurs qui se déclarent disponibles pour de nouveaux élèves y apparaissent (EVO-033). L’élève demande un suivi ; le professeur l’accepte ou la refuse ; l’acceptation ouvre le contrat.
 - **EVO-024 Abonnements et paiement.** Les tarifs restent à définir.
   - Élève autonome : plein tarif.
   - Élève invité par un professeur : tarif réduit.
@@ -244,10 +243,10 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 3. ✅ **« Pédagogie »** : EVO-044, 045, 046, 043, 047 et EVO-055 (Ciné-club) — fait, à déployer.
 4. ✅ **« Échanges »** : EVO-011, 012, 013, 015, 014 — fait, à déployer.
 5. **« Administration et confiance »** : EVO-048 ✅, 049 ✅, 016 ✅ — fait, à déployer ; EVO-050 reporté après la monétisation (EVO-024).
-6. **« Examens »** : EVO-017 ✅, 019 ✅ — fait, à déployer ; 018 (en cours).
-7. **« Ouverture »** : EVO-031, 051 ✅, 052, 053, 054, 024, 023 (en cours), 022 (en cours).
+6. ✅ **« Examens »** : EVO-017, 019, 018 — fait, à déployer.
+7. **« Ouverture »** : EVO-031, 051 ✅, 052, 053, 054, 024, 023 ✅, 022 ✅.
 8. **« Motivation »** : EVO-025, 026, 027.
-9. **« Écoles et défis »** : EVO-029, 030, 028, 020 (en cours), 021 (en cours).
+9. **« Écoles et défis »** : EVO-029, 030, 028, 020 ✅, 021 ✅.
 
 ## ✅ Fait, en attente de déploiement
 
@@ -402,12 +401,56 @@ entre services et de 10 s au Worker) et celle de la vue d'ensemble de l'administ
   `linguacap-identity-daily` (traitement quotidien à 3 h : suppressions échues, demandes d’inscription expirées et purgées) ; espace Storage des ressources
   du professeur ; puis import des examens de passage par l’administration (`publier-production.ps1`).
 
+**Examens blancs, certificat, suiveurs et annuaire** (EVO-018, 020, 021, 022, 023), sur `develop` le 10 décembre 2026 :
+- **Examens blancs** (EVO-018, 020) : 8 sujets originaux LinguaCap au format exact de huit certificats (telc Deutsch A1,
+  A2, B1 et B2 ; ÖSD Zertifikat A1, A2 et B2 ; Zertifikat B1 commun au Goethe-Institut et à l’ÖSD), 99 sons, 17 images.
+  Passés librement dans l’espace exercices : épreuves dans l’ordre du format, chronomètre tenu par le serveur, pause,
+  oral à la suite ou dans les 24 h avec préparation en plein écran, liste de mots des Sprachbausteine ; règle de
+  réussite du format (60 %, seuil retenu par LinguaCap) ; corrigé détaillé après la remise ; productions corrigées par le
+  référent ou le correcteur, ou auto-évaluées (« estimation personnelle ») selon le réglage « Productions d’entraînement
+  en auto-évaluation » de la fiche élève. Les 8 modèles de l’espace exercices se passent aussi en conditions réelles. Le
+  professeur peut proposer un sujet à un élève. Nom exact du format, sans logo, « Sujet original LinguaCap » et mention
+  de non-affiliation. Le créneau qui valide un niveau s’appelle désormais « Examen de passage » ou « Examen de fin de
+  niveau ».
+- **Objectif « certificat »** (EVO-021) : au choix de l’objectif, au contrat et à l’avenant, l’élève vise un certificat
+  (le niveau en découle) et peut indiquer sa date de session ; le parcours planifie deux examens blancs au format dans le
+  dernier niveau, avant l’examen de passage ; objectif affiché à l’accueil, au planning, au contrat et dans la fiche
+  élève. Sans sujet au format exact, les sujets qui préparent la même famille puis les modèles LinguaCap prennent le
+  relais.
+- **Suiveur** (EVO-022) : rôle « Suiveur » (parent, tuteur), invité par l’élève, son professeur ou l’administration ;
+  lien accepté des deux côtés, adulte déclaré ; espace en lecture (progression, séances, résultats, objectif, examens
+  blancs, jamais le contenu des productions) ; fil de messages avec l’élève (lecture seule pour l’administration, fermé
+  au professeur) ; synthèse hebdomadaire. Élève de moins de 15 ans : le lien posé par le référent est actif d’emblée et
+  l’élève ne peut pas le retirer. Lien retiré : le fil reste lisible par l’élève. Compte du suiveur supprimé : ses
+  messages restent sous « Ancien suiveur ».
+- **Annuaire des professeurs** (EVO-023) : réservé aux élèves autonomes connectés ; fiches factuelles (langues, niveaux,
+  présentation, disponibilités), sans avis ni tarif ; seuls les professeurs « disponibles », avec une présentation
+  suffisante et des places, y figurent ; une demande à la fois ; le professeur l’accepte ou la refuse dans « Mes élèves ›
+  Demandes » ; l’acceptation rattache l’élève et soumet son contrat au professeur (« Contrat transmis à la reprise du
+  suivi »). L’administration peut masquer une fiche.
+- **Corrections** : pendant un examen (de passage ou blanc), une réponse lente du serveur ne peut plus effacer une saisie
+  ni deux enregistrements arriver dans le désordre ; l’avenant proposé par un élève déjà sous contrat est présenté
+  correctement au professeur ; les copies d’examen blanc comptent avec les copies à corriger.
+- **Recette** : services, contrat 1.16.0 (211 routes, 249 opérations), 123 tests de l’interface, recette complète sur
+  base neuve (45 parcours, API et mobile à 390 px).
+- **Limites connues** : un parcours préparé par le professeur reçoit un certificat par avenant ; un examen blanc remis
+  pendant l’auto-évaluation revient dans les corrections si le réglage est retiré ; la synthèse vocale n’imite pas les
+  accents autrichien et suisse (la couleur régionale des sujets ÖSD tient au lexique).
+- **À faire par le responsable produit** : relecture par un germanophone des 8 sujets et écoute des sons signalés (liste
+  tenue par l’équipe) ; 8 sujets au lieu des 10 décidés, Goethe-Zertifikat A2 et B2 retirés faute de pouvoir confirmer
+  leur structure sur une page publique (goethe.de refuse l’accès automatique), à rouvrir si le format est confirmé ;
+  compléter les textes juridiques pour le suiveur et les élèves de moins de 15 ans (messages entre un adulte et un
+  mineur) ; confirmer le libellé « Ancien suiveur » ; prévenir les professeurs du pilote qu’ils apparaîtront dans
+  l’annuaire et leur faire relire leur présentation.
+- **Au déploiement** : migrations `20261211000100` à `20261211000700` et droits SQL ; services dans l’ordre Catalogue,
+  Évaluations, Apprentissage, Identités, Suivi, passerelle, puis interface ; aucun secret ni tâche planifiée nouveaux ;
+  vérifier que le modèle d’invitation Supabase convient à un suiveur ; import des examens blancs en brouillon
+  (`publier-production.ps1`), publiés après relecture.
+
 ## Questions encore ouvertes
 
 - Les tarifs de chaque abonnement, et si les élèves d’un professeur abonné sont gratuits.
 - La durée exacte de la période d’essai des comptes gratuits (14 jours ?) et le contenu du questionnaire d’avis.
-- Le nom du « suiveur », et s’il peut envoyer des encouragements.
-- L’annuaire des professeurs : avis d’élèves et tarif propre au professeur ?
 - Les premiers mini-jeux à faire, et la période du classement (semaine ou mois).
 - Le rôle exact du directeur d’école.
 
