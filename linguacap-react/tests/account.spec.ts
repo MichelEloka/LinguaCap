@@ -334,8 +334,9 @@ test('navigation : quatre raccourcis mobiles par rôle, « Ressources » et « S
 });
 
 test('textes juridiques des comptes existants : fenêtre non bloquante, « Plus tard » jusqu’à la connexion suivante, acceptation', async ({ page }) => {
-  // Textes non validés (réglage de legal-texts.ts) : aucune fenêtre.
-  await page.goto('/espace?as=eleve-autonome&reset=1');
+  // Textes non validés (réglage de legal-texts.ts) : aucune fenêtre. Nora a terminé son accueil : son espace reste affiché
+  // (l'accueil plein écran d'un élève qui ne l'a pas fini recouvrirait l'espace et son bouton « Se déconnecter »).
+  await page.goto('/espace?as=eleve-parcours&reset=1');
   await expect(page.getByRole('navigation', { name: 'Sections de l’application' })).toBeVisible(FIRST_LOAD);
   await expect(page.getByRole('dialog', { name: 'Nos textes juridiques évoluent' })).toHaveCount(0);
 
@@ -360,7 +361,7 @@ test('textes juridiques des comptes existants : fenêtre non bloquante, « Plus 
   await page.getByRole('button', { name: 'Se déconnecter' }).click();
   await expect(page).toHaveURL(/127\.0\.0\.1:5191\/$/);
   await page.goto('/connexion');
-  await page.getByLabel('Adresse e-mail').fill('hugo.petit@exemple.fr');
+  await page.getByLabel('Adresse e-mail').fill('nora.lefevre@exemple.fr');
   await page.getByLabel('Mot de passe', { exact: true }).fill(MOCK_PASSWORD);
   await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
   await expect(dialog).toBeVisible(FIRST_LOAD);
