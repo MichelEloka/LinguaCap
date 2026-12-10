@@ -275,7 +275,7 @@ test('notifications : une catégorie d’avis masquée reste masquée, les élé
 
   // Le professeur ne voit que les catégories qui le concernent.
   await page.goto('/espace/profil?onglet=notifications&as=professeur');
-  await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch')).toHaveCount(3);
+  await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch')).toHaveCount(4);
 });
 
 test('administration : retrait de la photo d’un élève ; la photo n’apparaît qu’à ceux qui voient déjà le profil', async ({ page }) => {

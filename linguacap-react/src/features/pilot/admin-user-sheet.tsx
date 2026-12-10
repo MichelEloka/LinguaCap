@@ -1,6 +1,7 @@
 /**
  * Fiche d'un compte dans le panneau latéral : identité (photo, adresse vérifiée, présentation), rôle et permissions,
- * rattachements, historique, accès. La photo d'un compte peut être retirée (modération, EVO-015).
+ * rattachements, historique, accès. La photo d'un compte peut être retirée (modération, EVO-015). Suppression du compte
+ * (EVO-049) : programmer, annuler, état des étapes.
  */
 import { useEffect, useState, type FormEvent } from 'react';
 import { BookOpen, Camera, CircleCheck, GraduationCap, History, KeyRound, PenLine, Power, Quote, ShieldCheck, Trash2, UserRoundCheck } from 'lucide-react';
@@ -10,6 +11,8 @@ import { Avatar, Callout, Drawer, Facts, Segmented, SkeletonCard, Timeline, useT
 import { languageName } from '../../domain/languages';
 import { requestApi, roleNames, type AccountRole, type Permission } from '../../integration/api';
 import type { TeacherProfile } from '../../integration/v2';
+import { parseDeletion, type AccountDeletion } from '../../integration/account';
+import { DeletionSection } from '../account/DeletionsPanel';
 import type { AdminUser } from './AccountsPilot';
 import { formatDate, formatRelative, getError, RoleBadge, SheetSection, StateBadge, SwitchRow } from './admin-common';
 import '../profile/profile.css';
@@ -30,6 +33,8 @@ interface AdminUserDetail {
   teacherHistory: Assignment[];
   reviewerHistory: Assignment[];
   teacherProfile?: TeacherProfile | null;
+  /** Suppression ouverte ou dernière suppression du compte (contrat 1.15.0). */
+  deletion?: unknown;
 }
 
 const permissionDetails: Record<Permission, { title: string; description: string; icon: typeof BookOpen }> = {
@@ -160,6 +165,9 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
   const reviewers = users.filter((item) => item.role !== 'learner' && item.status === 'active' && item.permissions.includes('correction'));
   const self = user?.id === currentUserId;
   const active = user?.status === 'active';
+  const [deletionOverride, setDeletionOverride] = useState<{ value: AccountDeletion | null } | null>(null);
+  const deletion = deletionOverride ? deletionOverride.value : parseDeletion(detail?.deletion ?? null);
+  const followedLearners = users.filter((item) => item.teacherId === userId && item.status === 'active').length;
   // La personne actuellement rattachée reste proposée même si elle n'est plus disponible.
   const withCurrent = (list: AdminUser[], id: string | null | undefined, name: string | null | undefined) =>
     id && !list.some((item) => item.id === id) ? [...list, { id, displayName: `${name ?? 'Personne actuelle'} · plus disponible` }] : list;
@@ -268,6 +276,8 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
                 </button>
               )}
             </SheetSection>
+            <DeletionSection token={token} user={user} deletion={deletion} self={self} learners={followedLearners}
+              onChanged={(value) => { setDeletionOverride({ value }); onChanged(); }} />
           </div>
         )}
       </Drawer>

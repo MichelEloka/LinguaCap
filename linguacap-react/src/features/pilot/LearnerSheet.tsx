@@ -17,6 +17,9 @@ import { languageName } from '../../domain/languages';
 import { formatDue, sessionStatus, type Grade, type SessionSummary } from './LearnerSession';
 import { GoalPanel, type PlannedEnrollment } from './GoalPanel';
 import { StaffPathTab } from './staff-path';
+import { SessionDrawer } from '../sessions/SessionDrawer';
+import { CertificateEquivalences } from '../../components/CertificateEquivalences';
+import { useLevelCertificates } from '../../integration/languages';
 import type { TrackingAlert, TrackingSummary } from './StaffPilot';
 import {
   DateTile, LearningUnavailableNotice, StaffError, StaffFreshness, correctionsText, dayOffset, encourageSuggestions, errorText, formatMinutes,
@@ -78,24 +81,31 @@ function Figure({ icon, label, value, tone }: { icon: ReactNode; label: string; 
   );
 }
 
-function SessionRow({ session }: { session: SessionSummary }) {
+/** Ligne d'une séance ; une séance à venir s'ouvre dans le panneau de séance du professeur (EVO-014). */
+function SessionRow({ session, onOpen }: { session: SessionSummary; onOpen?: () => void }) {
   const done = session.activities.filter((activity) => activity.status === 'completed').length;
   const total = session.activities.length;
   const status = sessionStatus[session.status];
+  const Body = onOpen ? 'button' : 'div';
   return (
-    <li className={`staff-session is-${session.status}`}>
+    <li className={`staff-session is-${session.status}${onOpen ? ' is-openable' : ''}`}>
       <span className="staff-session-marker" aria-hidden="true">{sessionIcons[session.status] ?? session.position}</span>
-      <div className="staff-session-body">
+      <Body className="staff-session-body" {...(onOpen ? { type: 'button' as const, onClick: onOpen, 'aria-haspopup': 'dialog' as const,
+        'aria-label': `Ouvrir la séance ${session.position} · ${session.title}, échéance le ${formatDue(session.dueAt)}` } : {})}>
         <div className="staff-session-head">
           <strong>Séance {session.position} · {session.title}</strong>
-          <Badge tone={status.tone}>{status.label}</Badge>
+          <span className="staff-tags">
+            {session.modified && <Badge tone="violet">Modifiée</Badge>}
+            <Badge tone={status.tone}>{status.label}</Badge>
+          </span>
         </div>
         <div className="staff-session-meta">
           <span><CalendarDays size={14} aria-hidden="true" /> Échéance le {formatDue(session.dueAt)}</span>
           <span><ListChecks size={14} aria-hidden="true" /> {done} / {total} activités terminées</span>
         </div>
         {total > 0 && <ProgressBar value={(done / total) * 100} label={`Activités terminées, séance ${session.position}`} />}
-      </div>
+        {onOpen && <ChevronRight className="staff-session-chevron" size={18} aria-hidden="true" />}
+      </Body>
     </li>
   );
 }
@@ -165,8 +175,9 @@ function OnboardingCard({ learning, onPath }: { learning: LearnerLearningState; 
   );
 }
 
-function SessionsTab({ sheet, onPath }: { sheet: Sheet; onPath: () => void }) {
+function SessionsTab({ sheet, token, onPath, onChanged }: { sheet: Sheet; token: string; onPath: () => void; onChanged: () => void }) {
   const [filter, setFilter] = useState<SessionFilter>('toutes');
+  const [opened, setOpened] = useState<string | null>(null);
   const enrollment = sheet.enrollment;
   const learning = sheet.learning ?? null;
   // Accueil en cours (pas encore de parcours démarré) : la carte « Accueil » passe en tête.
@@ -200,8 +211,14 @@ function SessionsTab({ sheet, onPath }: { sheet: Sheet; onPath: () => void }) {
         <EmptyState icon={<CheckCircle2 size={26} />} title="Aucune séance dans ce filtre" />
       ) : (
         <ol className="staff-sessions lc-stagger">
-          {visible.map((session) => <SessionRow key={session.id} session={session} />)}
+          {visible.map((session) => (
+            <SessionRow key={session.id} session={session} onOpen={session.status === 'completed' ? undefined : () => setOpened(session.id)} />
+          ))}
         </ol>
+      )}
+      {opened && (
+        <SessionDrawer token={token} learnerId={sheet.profile.id} learnerName={sheet.profile.displayName} sessionId={opened}
+          onClose={() => setOpened(null)} onChanged={onChanged} />
       )}
     </Card>
   );
@@ -567,6 +584,9 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false }: { lea
     : tracking?.sessionsOnTime;
   const completed = live ? finished.length : tracking?.sessionsCompleted ?? done;
   const learnerCorrections = corrections.byLearner?.get(learnerId);
+  // Équivalences avec les certificats connus du niveau en cours (EVO-019, carte de F8), à côté du badge du niveau.
+  const sheetLevel = enrollment?.levelCode ?? livePath?.targetLevel ?? sheet?.goal?.level ?? null;
+  const certificates = useLevelCertificates(token, sheet?.learning?.languageId ?? (sheet ? 'de' : null), sheetLevel);
   const toCorrect = corrections.byLearner ? learnerCorrections?.total ?? 0 : tracking?.pendingGrading ?? 0;
 
   return (
@@ -590,6 +610,7 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false }: { lea
                   {contractToDecide && <button type="button" className="badge badge-amber staff-badge-button" onClick={() => openTab('parcours')}>
                     <FileSignature size={12} aria-hidden="true" /> Contrat à valider</button>}
                 </span>
+                {sheetLevel && <CertificateEquivalences certificates={certificates} levelCode={sheetLevel} variant="inline" className="staff-profile-certificates" />}
               </div>
               <div className="staff-profile-actions">
                 {canMessage && (
@@ -632,7 +653,7 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false }: { lea
             { id: 'messages', label: 'Messages', icon: <MessagesSquare size={17} aria-hidden="true" /> },
           ]} />
           <TabPanel id={tab} idPrefix="fiche">
-            {tab === 'seances' && <SessionsTab sheet={sheet} onPath={() => openTab('parcours')} />}
+            {tab === 'seances' && <SessionsTab sheet={sheet} token={token} onPath={() => openTab('parcours')} onChanged={() => { refresh(); pending.reload(); }} />}
             {tab === 'parcours' && (
               <StaffPathTab learnerId={learnerId} learnerName={sheet.profile.displayName} token={token}
                 onChanged={() => { refresh(); pending.reload(); }}

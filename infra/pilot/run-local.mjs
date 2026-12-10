@@ -27,6 +27,12 @@ const env = {
   SUPABASE_SECRET_KEY: local.secret,
   SITE_URL: 'http://127.0.0.1:5186/activer-compte',
   DB_JDBC_URL: local.jdbc,
+  // Vague 3 : adresses des services (Identités appelle Médias, Apprentissage, Évaluations et Suivi pour l'effacement et
+  // l'export), inscription publique ouverte pour la recette (202), jeton anti-robot de test et aucun courriel réel.
+  ...Object.fromEntries(businessServices.map((name, index) => [`${name.toUpperCase()}_URL`, `http://127.0.0.1:${8081 + index}`])),
+  SIGNUP_OPEN: 'true',
+  TURNSTILE_SECRET_KEY: '',
+  RESEND_API_KEY: '',
 };
 // La recette lance le traitement périodique de Suivi avec ce secret, à la place de Cloud Scheduler.
 writeFileSync(join(tmpdir(), 'linguacap-recette-secret'), env.LINGUACAP_INTERNAL_SECRET, { mode: 0o600 });

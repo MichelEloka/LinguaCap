@@ -16,7 +16,8 @@ const signedOut = (page: Page) => page.addInitScript(() => window.sessionStorage
 test('la vitrine, son pied de page et la connexion annoncent les niveaux publiés, B1 compris', async ({ page }) => {
   await signedOut(page);
   await page.goto('/');
-  await expect(page.locator('.home-pill')).toHaveText('Pilote d’allemand A1, A2 et B1 sur invitation', FIRST);
+  // « sur invitation » disparaît quand les inscriptions sont ouvertes (ouvertes par défaut en développement, EVO-016).
+  await expect(page.locator('.home-pill')).toHaveText(/^\s*Pilote d’allemand A1, A2 et B1( sur invitation)?\s*$/, FIRST);
   const proof = page.locator('.home-proof li').first();
   await expect(proof).toContainText('A1 → B1');
   await expect(proof).toContainText('trois niveaux complets');

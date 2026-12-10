@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight, Bell, BellOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
-  MessageCircle, PartyPopper, Route as RouteIcon, Settings2, Sparkles, UserRoundCheck, type LucideIcon,
+  MessageCircle, PartyPopper, Route as RouteIcon, Settings2, Sparkles, UserPlus, UserRoundCheck, UserRoundX, type LucideIcon,
 } from 'lucide-react';
 import { EmptyState, PageHeading } from '../../components/ui';
 import { Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
@@ -20,18 +20,41 @@ import { notifyAttentionChanged, useAttention, useAttentionPolling } from './att
 import { errorText, plural, sinceMoment } from './common';
 import './exchanges.css';
 
-const todoIcons: Record<TodoKind, LucideIcon> = {
+/**
+ * Genres « À traiter » de l'administration pour les comptes (contrat 1.15.0, vague 3) : demandes d'inscription à valider,
+ * suppressions en attente (élèves à confier ou échec). Ajoutés ici sans élargir `TodoKind` (integration/exchanges.ts).
+ */
+type AccountTodoKind = 'signups' | 'deletions';
+type BellKind = TodoKind | AccountTodoKind;
+const accountUnavailable: Record<AccountTodoKind, string> = { signups: 'Demandes d’inscription', deletions: 'Suppressions' };
+const unavailableText = (kind: string) => (unavailableLabels as Record<string, string | undefined>)[kind] ?? accountUnavailable[kind as AccountTodoKind] ?? 'Une source';
+
+const todoIcons: Record<BellKind, LucideIcon> = {
   contracts: FileSignature, corrections: ClipboardCheck, questions: HelpCircle, answers: Sparkles, messages: MessageCircle, reports: Flag,
+  signups: UserPlus, deletions: UserRoundX,
 };
-const todoTones: Record<TodoKind, string> = {
+const todoTones: Record<BellKind, string> = {
   contracts: 'amber', corrections: 'violet', questions: 'brand', answers: 'green', messages: 'brand', reports: 'red',
+  signups: 'brand', deletions: 'red',
 };
+/** Une demande d'inscription en attente depuis plus de 14 jours (`detail.overdue`, si le service le précise) passe en rouge. */
+const toneOf = (item: TodoItem) => ((item.kind as BellKind) === 'signups' && (item.detail?.overdue ?? 0) > 0 ? 'red' : todoTones[item.kind] ?? 'muted');
+/**
+ * Lien d'un « À traiter » : Suivi envoie `/espace/utilisateurs` pour les demandes d'inscription et les suppressions ;
+ * la cloche ouvre directement l'onglet concerné de la page Utilisateurs.
+ */
+const accountTabs: Partial<Record<BellKind, string>> = { signups: 'demandes', deletions: 'suppressions' };
+function linkOf(item: TodoItem) {
+  const tab = accountTabs[item.kind as BellKind];
+  return tab && item.link === '/espace/utilisateurs' ? `${item.link}?onglet=${tab}` : item.link;
+}
 const noticeIcons: Record<string, LucideIcon> = {
-  planning: CalendarClock, path: RouteIcon, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck,
+  planning: CalendarClock, path: RouteIcon, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck, report: Flag,
 };
 
 const detailNames: Record<string, [string, string]> = {
   copies: ['copie', 'copies'], missions: ['mission', 'missions'], oral: ['répétition', 'répétitions'],
+  overdue: ['en attente depuis plus de 14 jours', 'en attente depuis plus de 14 jours'],
 };
 function detailText(item: TodoItem) {
   if (!item.detail) return null;
@@ -40,13 +63,15 @@ function detailText(item: TodoItem) {
 }
 
 /** Libellé d'un « À traiter » et sa précision, adaptés au rôle (l'élève répond à un contrat, le professeur le décide). */
-const todoTexts: Record<TodoKind, { title: string; learnerTitle?: string; hint: string; learnerHint?: string }> = {
+const todoTexts: Record<BellKind, { title: string; learnerTitle?: string; hint: string; learnerHint?: string }> = {
   contracts: { title: 'Contrats à décider', learnerTitle: 'Votre contrat attend votre réponse', hint: 'Proposés par vos élèves', learnerHint: 'Une proposition de votre professeur' },
   corrections: { title: 'Remises à corriger', hint: 'Copies, missions et répétitions' },
   questions: { title: 'Questions d’élèves', hint: 'Sur un passage, une question ou un support du cours' },
   answers: { title: 'Réponses à vos questions', hint: 'À lire sous l’élément du cours' },
   messages: { title: 'Messages non lus', hint: 'Vos élèves vous ont écrit', learnerHint: 'Votre professeur ou l’équipe vous a écrit' },
   reports: { title: 'Signalements', hint: 'À examiner' },
+  signups: { title: 'Demandes d’inscription', hint: 'À valider ou refuser' },
+  deletions: { title: 'Suppressions en attente', hint: 'Élèves à confier ou exécution à reprendre' },
 };
 // Un genre inconnu de cette version de l'interface (ajout du service) reste affiché, sous un libellé neutre.
 const textsOf = (item: TodoItem) => todoTexts[item.kind] ?? { title: 'À consulter', hint: '' };
@@ -70,8 +95,8 @@ export function TodoList({ summary, learner, onNavigate }: { summary: Notificati
         const detail = todoHint(item, learner);
         return (
           <li key={item.kind}>
-            <Link to={item.link} className="ex-todo-item" onClick={onNavigate}>
-              <span className={`ex-todo-icon is-${todoTones[item.kind] ?? 'muted'}`} aria-hidden="true"><Icon size={18} /></span>
+            <Link to={linkOf(item)} className="ex-todo-item" onClick={onNavigate}>
+              <span className={`ex-todo-icon is-${toneOf(item)}`} aria-hidden="true"><Icon size={18} /></span>
               <span className="ex-todo-text"><strong>{todoTitle(item, learner)}</strong>{detail && <small>{detail}</small>}</span>
               <b className="ex-todo-count">{item.count}</b>
               <ChevronRight size={17} aria-hidden="true" />
@@ -82,7 +107,7 @@ export function TodoList({ summary, learner, onNavigate }: { summary: Notificati
       {summary.unavailable.map((kind) => (
         <li key={`off-${kind}`} className="ex-todo-off" role="status">
           <span className="ex-todo-icon is-muted" aria-hidden="true"><CircleAlert size={18} /></span>
-          <span className="ex-todo-text"><strong>{unavailableLabels[kind]} : indisponible pour le moment</strong><small>Le compte reviendra à la prochaine actualisation.</small></span>
+          <span className="ex-todo-text"><strong>{unavailableText(kind)} : indisponible pour le moment</strong><small>Le compte reviendra à la prochaine actualisation.</small></span>
         </li>
       ))}
     </ul>

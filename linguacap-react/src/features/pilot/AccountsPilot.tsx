@@ -1,7 +1,11 @@
-import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react';
-import { Ban, ChevronRight, Clock3, Languages, MailCheck, RefreshCw, Send, TimerOff, UserRound, UsersRound, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Ban, ChevronRight, Clock3, Languages, MailCheck, RefreshCw, Send, TimerOff, UserPlus, UserRound, UserRoundX, UsersRound, X } from 'lucide-react';
 import { Badge, Dialog, EmptyState } from '../../components/ui';
-import { Avatar, Callout, Chip, Drawer, SearchField, Segmented, SkeletonCard, Toolbar, useToast } from '../../design/kit';
+import { Avatar, Callout, Chip, Drawer, SearchField, Segmented, SkeletonCard, TabPanel, Tabs, Toolbar, useToast } from '../../design/kit';
+import { fetchDeletions, fetchSignups, openDeletion, type AccountDeletion, type SignupRequest } from '../../integration/account';
+import { SignupRequestsPanel } from '../account/SignupRequests';
+import { DeletionsPanel } from '../account/DeletionsPanel';
 import { requestApi, type AccountRole, type Permission, type Profile } from '../../integration/api';
 import { LanguagePicker } from '../../components/LanguagePicker';
 import { availableLanguages, languageName, languages as allLanguages } from '../../domain/languages';
@@ -34,7 +38,8 @@ export interface AdminUser {
   displayName: string;
   email: string | null;
   role: AccountRole;
-  status: 'active' | 'disabled';
+  /** `pending` : inscription publique à valider ; `erased` : compte supprimé (absents de la liste sauf filtre explicite). */
+  status: 'active' | 'disabled' | 'pending' | 'erased';
   permissions: Permission[];
   teacherId: string | null;
   teacherName: string | null;
@@ -363,19 +368,28 @@ function Attachment({ user, learners }: { user: AdminUser; learners: number }) {
   );
 }
 
-export function UsersPanel({ profile, token }: { profile: Profile; token: string }) {
+export function UsersPanel({ profile, token, initialSelected = null, onChanged }: {
+  profile: Profile; token: string;
+  /** Fiche ouverte à l'arrivée (depuis l'onglet Suppressions). */
+  initialSelected?: string | null;
+  /** Une fiche a changé (suppression programmée ou annulée) : les compteurs des onglets se relisent. */
+  onChanged?: () => void;
+}) {
   const [refresh, setRefresh] = useState(0);
-  const { users, error } = useAdminUsers(token, true, refresh);
+  const { users: listed, error } = useAdminUsers(token, true, refresh);
+  // Une inscription à valider ou un compte effacé ne sont pas des comptes à gérer ici (onglets dédiés).
+  const users = useMemo(() => listed?.filter((user) => user.status === 'active' || user.status === 'disabled') ?? null, [listed]);
   const [role, setRole] = useState<AccountRole | null>(null);
   const [state, setState] = useState<'all' | 'active' | 'disabled'>('all');
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(initialSelected);
   const search = normalize(query.trim());
   const visible = useMemo(() => (users ?? []).filter((user) => (!role || user.role === role)
     && (state === 'all' || user.status === state)
     && (!search || normalize(`${user.displayName} ${user.email ?? ''}`).includes(search))), [users, role, state, search]);
   const roleCount = (value: AccountRole) => (users ?? []).filter((user) => user.role === value).length;
   const disabledCount = (users ?? []).filter((user) => user.status === 'disabled').length;
+  const activeCount = (users ?? []).filter((user) => user.status === 'active').length;
   const followers = useMemo(() => {
     const result = new Map<string, number>();
     for (const user of users ?? []) if (user.teacherId && user.status === 'active') result.set(user.teacherId, (result.get(user.teacherId) ?? 0) + 1);
@@ -410,7 +424,7 @@ export function UsersPanel({ profile, token }: { profile: Profile; token: string
             {(['active', 'disabled'] as const).map((value) => (
               <Chip key={value} selected={state === value} onClick={() => setState(state === value ? 'all' : value)}>
                 <i className={`admin-dot${value === 'active' ? ' is-active' : ''}`} aria-hidden="true" />
-                {value === 'active' ? 'Actifs' : 'Désactivés'} <span className="admin-chip-count">{value === 'active' ? (users?.length ?? 0) - disabledCount : disabledCount}</span>
+                {value === 'active' ? 'Actifs' : 'Désactivés'} <span className="admin-chip-count">{value === 'active' ? activeCount : disabledCount}</span>
               </Chip>
             ))}
           </div>
@@ -461,8 +475,95 @@ export function UsersPanel({ profile, token }: { profile: Profile; token: string
       )}
       {selected && users && (
         <UserSheet userId={selected} token={token} users={users} currentUserId={profile.id}
-          onClose={() => setSelected(null)} onChanged={() => setRefresh((count) => count + 1)} />
+          onClose={() => setSelected(null)} onChanged={() => { setRefresh((count) => count + 1); onChanged?.(); }} />
       )}
     </section>
+  );
+}
+
+type UsersTab = 'comptes' | 'demandes' | 'suppressions';
+const usersTabs: readonly UsersTab[] = ['comptes', 'demandes', 'suppressions'];
+
+/**
+ * Page Utilisateurs de l'administration : comptes, demandes d'inscription (EVO-016) et suppressions (EVO-049). L'onglet
+ * est dans l'adresse (`?onglet=demandes`, `?onglet=suppressions`) : la cloche y mène directement ; l'onglet Comptes garde
+ * l'adresse `/espace/utilisateurs`.
+ */
+export function UsersWorkspace({ profile, token }: { profile: Profile; token: string }) {
+  const [params, setParams] = useSearchParams();
+  const requested = params.get('onglet');
+  const tab: UsersTab = usersTabs.includes(requested as UsersTab) ? requested as UsersTab : 'comptes';
+  const [signups, setSignups] = useState<SignupRequest[] | null>(null);
+  const [signupsError, setSignupsError] = useState('');
+  const [deletions, setDeletions] = useState<AccountDeletion[] | null>(null);
+  const [deletionsError, setDeletionsError] = useState('');
+  const [reload, setReload] = useState({ signups: 0, deletions: 0 });
+  const [focusUser, setFocusUser] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setSignupsError('');
+    fetchSignups(token).then(
+      (list) => { if (active) setSignups(list); },
+      (error: unknown) => { if (active) { setSignups(null); setSignupsError(getError(error)); } },
+    );
+    return () => { active = false; };
+  }, [token, reload.signups]);
+
+  useEffect(() => {
+    let active = true;
+    setDeletionsError('');
+    fetchDeletions(token).then(
+      (list) => { if (active) setDeletions(list); },
+      (error: unknown) => { if (active) { setDeletions(null); setDeletionsError(getError(error)); } },
+    );
+    return () => { active = false; };
+  }, [token, reload.deletions]);
+
+  const select = useCallback((next: UsersTab) => {
+    setParams((current) => {
+      const updated = new URLSearchParams(current);
+      if (next === 'comptes') updated.delete('onglet'); else updated.set('onglet', next);
+      return updated;
+    }, { replace: true });
+  }, [setParams]);
+
+  const awaiting = signups?.filter((signup) => signup.status === 'awaiting_approval').length;
+  const pendingDeletions = deletions?.filter((deletion) => openDeletion(deletion) || deletion.status === 'processing').length;
+
+  // Sur mobile, la rangée d'onglets défile : l'onglet ouvert (lien de la cloche, par exemple) est ramené dans le cadre,
+  // à nouveau quand les compteurs arrivent (ils élargissent les onglets).
+  useEffect(() => {
+    const button = document.getElementById(`utilisateurs-${tab}`);
+    const list = button?.parentElement;
+    if (!button || !list || list.scrollWidth <= list.clientWidth) return;
+    const shown = list.getBoundingClientRect();
+    const target = button.getBoundingClientRect();
+    list.scrollLeft += target.left - shown.left - (shown.width - target.width) / 2;
+  }, [tab, awaiting, pendingDeletions]);
+
+  return (
+    <div className="acct-users">
+      <Tabs label="Utilisateurs" idPrefix="utilisateurs" value={tab} onChange={(id) => { setFocusUser(null); select(id as UsersTab); }} tabs={[
+        { id: 'comptes', label: 'Comptes', icon: <UsersRound size={16} aria-hidden="true" /> },
+        { id: 'demandes', label: 'Demandes d’inscription', icon: <UserPlus size={16} aria-hidden="true" />, count: awaiting || undefined },
+        { id: 'suppressions', label: 'Suppressions', icon: <UserRoundX size={16} aria-hidden="true" />, count: pendingDeletions || undefined },
+      ]} />
+      <TabPanel id={tab} idPrefix="utilisateurs">
+        {tab === 'comptes' && (
+          <UsersPanel key={focusUser ?? 'comptes'} profile={profile} token={token} initialSelected={focusUser}
+            onChanged={() => setReload((count) => ({ ...count, deletions: count.deletions + 1 }))} />
+        )}
+        {tab === 'demandes' && (
+          <SignupRequestsPanel token={token} signups={signups} error={signupsError}
+            onReload={() => setReload((count) => ({ ...count, signups: count.signups + 1 }))} />
+        )}
+        {tab === 'suppressions' && (
+          <DeletionsPanel token={token} deletions={deletions} error={deletionsError}
+            onReload={() => setReload((count) => ({ ...count, deletions: count.deletions + 1 }))}
+            onOpenUser={(userId) => { setFocusUser(userId); select('comptes'); }} />
+        )}
+      </TabPanel>
+    </div>
   );
 }

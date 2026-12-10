@@ -209,16 +209,48 @@ final class PathRules {
     /** Suite donnée à un événement d'examen pour le parcours. */
     enum ExamFollowUp { NONE, ACTIVATE_NEXT, COMPLETE_PATH }
 
-    /**
-     * La remise de l'examen blanc d'un niveau actif ouvre le niveau suivant s'il est prévu ; sa validation sur le
-     * dernier niveau termine le parcours. Un niveau déjà terminé (reprise d'un examen « à consolider ») ne déclenche
-     * jamais rien : rejouer l'événement ne change rien de plus.
-     */
+    /** Règle de l'examen de fin de niveau : examen de passage tiré d'une banque (Q11) ou examen du cours (repli). */
+    static final String RULE_PASSAGE = "passage";
+    static final String RULE_COURSE = "course";
+
+    /** Règle annoncée par Évaluations : « passage » ou « course » (valeur absente ou inconnue : « course »). */
+    static String examRule(String rule) {
+        return RULE_PASSAGE.equals(rule) ? RULE_PASSAGE : RULE_COURSE;
+    }
+
+    /** Suite d'un événement d'examen selon la règle de l'examen du cours (remise : niveau suivant). */
     static ExamFollowUp examFollowUp(String stepStatus, boolean hasNextStep, String kind, String event, String decision) {
+        return examFollowUp(stepStatus, hasNextStep, kind, event, decision, RULE_COURSE);
+    }
+
+    /**
+     * Règle « course » : la remise de l'examen blanc d'un niveau actif ouvre le niveau suivant s'il est prévu ; sa
+     * validation sur le dernier niveau termine le parcours. Règle « passage » (Q11) : seule la réussite (correction
+     * « validated ») ouvre le niveau suivant, ou termine le parcours au dernier niveau ; un échec laisse le niveau en
+     * cours. Un niveau déjà terminé (reprise d'un examen « à consolider ») ne déclenche jamais rien : rejouer
+     * l'événement ne change rien de plus.
+     */
+    static ExamFollowUp examFollowUp(String stepStatus, boolean hasNextStep, String kind, String event, String decision,
+                                     String rule) {
         if (!"active".equals(stepStatus) || !"final".equals(kind)) return ExamFollowUp.NONE;
+        boolean passed = "graded".equals(event) && "validated".equals(decision);
+        if (RULE_PASSAGE.equals(examRule(rule))) {
+            if (!passed) return ExamFollowUp.NONE;
+            return hasNextStep ? ExamFollowUp.ACTIVATE_NEXT : ExamFollowUp.COMPLETE_PATH;
+        }
         if ("submitted".equals(event) && hasNextStep) return ExamFollowUp.ACTIVATE_NEXT;
-        if ("graded".equals(event) && !hasNextStep && "validated".equals(decision)) return ExamFollowUp.COMPLETE_PATH;
+        if (passed && !hasNextStep) return ExamFollowUp.COMPLETE_PATH;
         return ExamFollowUp.NONE;
+    }
+
+    /**
+     * L'élève ouvre lui-même le niveau suivant (si l'ouverture automatique n'a pas eu lieu) : après la remise de
+     * l'examen du cours, ou après la réussite d'un examen de passage (Q11). Le professeur et l'administration forcent.
+     */
+    static boolean learnerMayAdvance(String goalStatus, String rule) {
+        if (goalStatus == null) return false;
+        if (RULE_PASSAGE.equals(examRule(rule))) return "validated".equals(goalStatus);
+        return SUBMITTED_FINAL.contains(goalStatus);
     }
 
     /** Appelant d'une action sur un parcours : l'élève lui-même, son professeur référent ou l'administration. */
@@ -228,9 +260,14 @@ final class PathRules {
         }
     }
 
-    /** État du parcours utile au calcul des droits. */
+    /** État du parcours utile au calcul des droits ; finalRule : règle de l'examen du niveau actif (null : « course »). */
     record PathState(String status, boolean paused, boolean hasNextStep, String activeGoalStatus, String pendingContract,
-                     boolean engaged) {}
+                     boolean engaged, String finalRule) {
+        PathState(String status, boolean paused, boolean hasNextStep, String activeGoalStatus, String pendingContract,
+                  boolean engaged) {
+            this(status, paused, hasNextStep, activeGoalStatus, pendingContract, engaged, null);
+        }
+    }
 
     /**
      * État d'une proposition de planning, comparée au planning en vigueur et au contrat accepté. prerequisiteMet :
@@ -290,9 +327,8 @@ final class PathRules {
                 : "pending_learner".equals(path.pendingContract()) && caller.learner());
         boolean pause = active && !path.paused() && (caller.learner() && !caller.accompanied() || caller.educator());
         boolean addCourses = active && caller.educator();
-        boolean finalSubmitted = path.activeGoalStatus() != null && SUBMITTED_FINAL.contains(path.activeGoalStatus());
         boolean advance = active && path.hasNextStep()
-                && (caller.educator() || caller.learner() && finalSubmitted);
+                && (caller.educator() || caller.learner() && learnerMayAdvance(path.activeGoalStatus(), path.finalRule()));
         return new Permissions(editAvailability, validate, changeObjective, proposeContract, decide, pause, addCourses,
                 advance);
     }

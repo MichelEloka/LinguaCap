@@ -13,9 +13,10 @@ import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 
 export const schemas = ['identity', 'catalogue', 'media', 'learning', 'assessment', 'tracking'];
-export const buckets = ['linguacap-course', 'linguacap-productions', 'linguacap-avatars'];
+// linguacap-resources : documents, images et sons des ressources du professeur (vague 3, EVO-014).
+export const buckets = ['linguacap-course', 'linguacap-productions', 'linguacap-avatars', 'linguacap-resources'];
 // Espaces créés par une migration récente : absents d'une base pas encore à jour, ils sont alors notés vides.
-const optionalBuckets = new Set(['linguacap-avatars']);
+const optionalBuckets = new Set(['linguacap-avatars', 'linguacap-resources']);
 const image = 'postgres:17-alpine';
 
 function docker(args, input) {

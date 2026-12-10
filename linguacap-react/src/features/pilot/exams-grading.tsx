@@ -1,6 +1,10 @@
 /**
  * Correction des évaluations (DEV-069) : file des copies à gauche, copie et grille à droite. Les questions fermées sont
  * corrigées automatiquement ; l'écrit et l'oral sont notés critère par critère, avec le total mis à jour en direct.
+ *
+ * Examen de passage (EVO-017) : « Examen de passage · B1 · sujet B », un onglet par épreuve (Lesen, Hören, Schreiben,
+ * Sprechen) avec ses parties, sous-total et seuil de chaque épreuve dans la synthèse ; une production absente vaut 0 point
+ * et ne demande pas de grille.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -12,8 +16,9 @@ import {
 import { requestApi } from '../../integration/api';
 import { LessonContent } from './LessonContent';
 import {
-  ClosedAnswers, CompetenceIcon, ProductionText, ResultSummary, competenceNames, competenceTone, countWords, examNames,
-  fromNow, getError, plural, shortDate, statusBadge, timeOnly, type ExamPart, type ExamView, type QueueItem,
+  ClosedAnswers, CompetenceIcon, PASSAGE_NAME, ProductionText, ResultSummary, SECTION_ORDER, competenceNames, competenceTone, countWords,
+  examNames, fromNow, getError, isPassage, passageSections, plural, sectionCompetence, sectionNames, shortDate, statusBadge, timeOnly,
+  type ExamPart, type ExamView, type QueueItem,
 } from './exams-shared';
 
 type Points = Record<string, Record<string, number | null>>;
@@ -54,13 +59,24 @@ function CriterionControl({ id, name, label, max, value, missing, onChange }: {
   );
 }
 
+/** « Examen de passage · B1 · sujet B » (file et copie). */
+export function passageCopyTitle(exam: { levelCode?: string | null; variantLabel?: string | null }) {
+  return [PASSAGE_NAME, exam.levelCode, exam.variantLabel ? exam.variantLabel.replace(/^Sujet/, 'sujet') : null].filter(Boolean).join(' · ');
+}
+
+/** Production remise (écrit non vide, enregistrement déposé) : sans elle, la partie vaut 0 point sans grille. */
+const hasProduction = (part: ExamPart, exam: ExamView) => (part.mode === 'written' ? Boolean(exam.texts[part.id]?.trim())
+  : part.mode === 'oral' ? exam.recordings.some((recording) => recording.partId === part.id) : true);
+
 function PartHeading({ part, index, total, level = 3 }: { part: ExamPart; index: number; total: number; level?: 2 | 3 }) {
   const Heading = level === 2 ? 'h2' : 'h3';
   return (
     <header className="ev-part-head">
       <span className={`ev-part-icon is-${competenceTone(part.competence)}`}><CompetenceIcon competence={part.competence} size={20} /></span>
       <div>
-        <p className="ev-part-kicker">Partie {index + 1} sur {total} · {competenceNames[part.competence] ?? part.competence}</p>
+        <p className="ev-part-kicker">{part.section
+          ? <><span lang="de">{sectionNames[part.section].de}{part.teil ? ` · Teil ${part.teil}` : ''}</span> · {part.maxPoints ?? ''}{part.maxPoints ? ' points' : ''}</>
+          : <>Partie {index + 1} sur {total} · {competenceNames[part.competence] ?? part.competence}</>}</p>
         <Heading id={`grade-${part.id}`}>{part.title}</Heading>
       </div>
     </header>
@@ -92,14 +108,18 @@ function GradingCopy({ token, attemptId, item, next, onGraded }: {
         if (!active) return;
         setExam(data);
         const first = data.definition.parts.find((part) => part.mode !== 'closed') ?? data.definition.parts[0];
-        setTab(data.status === 'graded' ? 'resultat' : first?.id ?? 'synthese');
+        const tabOf = isPassage(data) && first?.section ? `section-${first.section}` : first?.id;
+        setTab(data.status === 'graded' ? 'resultat' : tabOf ?? 'synthese');
       },
       (failure: unknown) => { if (active) setError(getError(failure)); },
     );
     return () => { active = false; };
   }, [attemptId, token]);
 
-  const gradable = useMemo(() => exam?.definition.parts.filter((part) => part.mode !== 'closed') ?? [], [exam]);
+  const passage = isPassage(exam);
+  // Examen de passage : une production absente vaut 0 point, sans grille à remplir.
+  const gradable = useMemo(() => exam?.definition.parts.filter((part) => part.mode !== 'closed' && (!isPassage(exam) || hasProduction(part, exam))) ?? [], [exam]);
+  const tabOfPart = (part: ExamPart) => (passage && part.section ? `section-${part.section}` : part.id);
   const valueOf = (part: ExamPart, criterionId: string) => points[part.id]?.[criterionId] ?? null;
   const partFilled = (part: ExamPart) => part.criteria.every((criterion) => valueOf(part, criterion.id) !== null);
   const totals = useMemo(() => {
@@ -113,6 +133,7 @@ function GradingCopy({ token, attemptId, item, next, onGraded }: {
         if (score) { earned += score.points; max += score.max; }
         continue;
       }
+      if (isPassage(exam) && exam && !hasProduction(part, exam)) { max += part.criteria.reduce((sum, criterion) => sum + criterion.maxPoints, 0); continue; }
       for (const criterion of part.criteria) {
         const value = points[part.id]?.[criterion.id] ?? null;
         count += 1;
@@ -128,7 +149,7 @@ function GradingCopy({ token, attemptId, item, next, onGraded }: {
     const incomplete = gradable.filter((part) => !partFilled(part));
     if (incomplete.length) {
       setMissing(true);
-      setTab(incomplete[0].id);
+      setTab(tabOfPart(incomplete[0]));
       toast(`Notez chaque critère avant d’enregistrer (${plural(totals.count - totals.filled, 'critère restant', 'critères restants')}).`, 'warning');
       return;
     }
@@ -169,15 +190,99 @@ function GradingCopy({ token, attemptId, item, next, onGraded }: {
   const parts = exam.definition.parts;
   const grading = exam.status === 'submitted';
   const learnerName = name.current ?? 'Élève';
+  const sections = passage ? SECTION_ORDER.filter((section) => parts.some((part) => part.section === section)) : [];
+  const sectionReady = (section: string) => gradable.filter((part) => part.section === section).every(partFilled);
   const tabs = [
     ...(exam.status === 'graded' ? [{ id: 'resultat', label: 'Résultat', icon: <Sparkles size={16} aria-hidden="true" /> }] : []),
-    ...parts.map((part) => ({
-      id: part.id, label: tabLabel(part, parts),
-      icon: grading && part.mode !== 'closed' && partFilled(part)
-        ? <Check size={16} className="ev-tab-done" aria-hidden="true" /> : <CompetenceIcon competence={part.competence} size={16} />,
-    })),
+    ...(passage
+      ? sections.map((section) => ({
+        id: `section-${section}`, label: sectionNames[section].de,
+        icon: grading && gradable.some((part) => part.section === section) && sectionReady(section)
+          ? <Check size={16} className="ev-tab-done" aria-hidden="true" /> : <CompetenceIcon competence={sectionCompetence(section)} size={16} />,
+      }))
+      : parts.map((part) => ({
+        id: part.id, label: tabLabel(part, parts),
+        icon: grading && part.mode !== 'closed' && partFilled(part)
+          ? <Check size={16} className="ev-tab-done" aria-hidden="true" /> : <CompetenceIcon competence={part.competence} size={16} />,
+      }))),
     ...(grading ? [{ id: 'synthese', label: 'Synthèse', icon: <ListChecks size={16} aria-hidden="true" /> }] : []),
   ];
+  const partEarned = (part: ExamPart) => (part.mode === 'closed' ? exam.closedScores?.[part.id]?.points ?? 0
+    : hasProduction(part, exam) ? part.criteria.reduce((sum, criterion) => sum + (valueOf(part, criterion.id) ?? 0), 0) : 0);
+  const partMax = (part: ExamPart) => (part.mode === 'closed' ? exam.closedScores?.[part.id]?.max ?? part.maxPoints ?? 0
+    : part.criteria.reduce((sum, criterion) => sum + criterion.maxPoints, 0));
+  const sectionDefs = passage ? passageSections(exam) : [];
+
+  /** Une partie de la copie : production, grille et commentaire. */
+  const renderPart = (part: ExamPart, index: number) => (
+    <section key={part.id} className="ev-grade-part" aria-labelledby={`grade-${part.id}`}>
+      <PartHeading part={part} index={index} total={parts.length} />
+      {part.instructions && (
+        <details className="ev-instructions-toggle">
+          <summary>Consigne donnée à l’élève</summary>
+          <LessonContent text={part.instructions} compact />
+        </details>
+      )}
+      <div className="ev-grade-columns">
+        <div className="ev-grade-copy">
+          {part.mode === 'closed' && (
+            <div className="ev-auto">
+              {exam.closedScores?.[part.id] ? (
+                <div className="ev-auto-score">
+                  <ProgressRing value={exam.closedScores[part.id].percent} size={60} stroke={6}
+                    label={`${exam.closedScores[part.id].points} sur ${exam.closedScores[part.id].max}`} />
+                  <div><strong>{exam.closedScores[part.id].points} / {exam.closedScores[part.id].max} points</strong>
+                    <small>Questions fermées corrigées automatiquement</small></div>
+                </div>
+              ) : <Callout tone="info">Les questions fermées sont corrigées automatiquement à la remise.</Callout>}
+              <ClosedAnswers part={part} exam={exam} />
+            </div>
+          )}
+          {part.mode === 'written' && (
+            <article className="ev-paper">
+              <header><PenLine size={15} aria-hidden="true" /> Copie de l’élève<span>{plural(countWords(exam.texts[part.id] ?? ''), 'mot', 'mots')}</span></header>
+              <ProductionText text={exam.texts[part.id] ?? ''} />
+            </article>
+          )}
+          {part.mode === 'oral' && (() => {
+            const recording = exam.recordings.find((entry) => entry.partId === part.id);
+            return recording?.url
+              ? <div className="ev-audio"><AudioPlayer src={recording.url} title={`Production orale · ${part.title}`} /></div>
+              : <Callout tone="warning">L’enregistrement n’est pas disponible pour le moment.</Callout>;
+          })()}
+        </div>
+
+        {part.mode !== 'closed' && grading && passage && !hasProduction(part, exam) && (
+          <Callout tone="info" title="Aucune production remise">Cette partie vaut 0 point : aucune grille à remplir.</Callout>
+        )}
+        {part.mode !== 'closed' && grading && (!passage || hasProduction(part, exam)) && (
+          <fieldset className="ev-rubric" disabled={!exam.canGrade || busy}>
+            <legend>Grille de correction</legend>
+            {part.criteria.map((criterion) => (
+              <CriterionControl key={criterion.id} id={`grade-${part.id}-${criterion.id}`} name={`${part.id}:${criterion.id}`}
+                label={criterion.label} max={criterion.maxPoints} value={valueOf(part, criterion.id)} missing={missing}
+                onChange={(value) => setPoints((current) => ({ ...current, [part.id]: { ...current[part.id], [criterion.id]: value } }))} />
+            ))}
+            <div className="ev-rubric-total">
+              <span>Sous-total</span>
+              <strong>{part.criteria.reduce((sum, criterion) => sum + (valueOf(part, criterion.id) ?? 0), 0)} / {part.criteria.reduce((sum, criterion) => sum + criterion.maxPoints, 0)}</strong>
+            </div>
+            <label className="ev-rubric-comment">Commentaire
+              <textarea name={`${part.id}:comment`} rows={3} maxLength={2000} value={comments[part.id] ?? ''}
+                placeholder="Ce qui est réussi, ce qu’il faut retravailler…"
+                onChange={(event) => setComments((current) => ({ ...current, [part.id]: event.target.value }))} />
+            </label>
+          </fieldset>
+        )}
+        {part.mode !== 'closed' && exam.status === 'graded' && exam.result?.comments[part.id] && (
+          <div className="ev-given">
+            <strong>Commentaire laissé</strong>
+            <p>{exam.result.comments[part.id]}</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
 
   return (
     <div className="ev-copy lc-enter">
@@ -187,11 +292,16 @@ function GradingCopy({ token, attemptId, item, next, onGraded }: {
           <Avatar name={learnerName} size={46} />
           <div>
             <p className="ev-copy-learner">{learnerName}{exam.definition.levelCode ? ` · ${exam.definition.levelCode}` : ''}</p>
-            <h2 id="grading-title">{exam.definition.title} · tentative {exam.number}</h2>
+            <h2 id="grading-title">{passage ? passageCopyTitle({ levelCode: exam.definition.levelCode, variantLabel: exam.variantLabel }) : exam.definition.title} · tentative {exam.number}</h2>
           </div>
-          <span className="ev-copy-status">{statusBadge({ status: exam.status, decision: exam.result?.decision ?? null })}</span>
+          <span className="ev-copy-status">{statusBadge({ status: exam.status, decision: exam.result?.decision ?? null, rule: exam.rule })}</span>
         </div>
-        <Facts items={[
+        <Facts items={passage ? [
+          { label: 'Remise', value: exam.submittedAt ? `${shortDate.format(new Date(exam.submittedAt))} · ${timeOnly.format(new Date(exam.submittedAt))}` : '—' },
+          { label: 'Sujet', value: exam.variantLabel ?? '—' },
+          { label: 'Épreuves passées', value: `${sectionDefs.filter((section) => section.startedAt).length} / ${sectionDefs.length}` },
+          { label: 'Réussite', value: `${exam.definition.passPercent} % par épreuve` },
+        ] : [
           { label: 'Remise', value: exam.submittedAt ? `${shortDate.format(new Date(exam.submittedAt))} · ${timeOnly.format(new Date(exam.submittedAt))}` : '—' },
           { label: 'Délai', value: exam.onTime ? <span className="ev-ok">À temps</span> : <span className="ev-late">En retard</span> },
           { label: 'Échéance', value: exam.dueAt ? shortDate.format(new Date(exam.dueAt)) : 'Aucune' },
@@ -204,79 +314,33 @@ function GradingCopy({ token, attemptId, item, next, onGraded }: {
         <Tabs tabs={tabs} value={tab} onChange={setTab} label="Parties de la copie" idPrefix="grade" />
         {tab === 'resultat' && (
           <TabPanel id="resultat" idPrefix="grade">
-            <ResultSummary exam={exam} action={next && next.id !== exam.id ? (
+            <ResultSummary exam={exam} audience="staff" action={next && next.id !== exam.id ? (
               <button type="button" className="btn btn-primary" onClick={() => navigate(`/espace/corrections/${next.id}`)}>
                 Copie suivante : {next.learnerName} <ArrowRight size={16} aria-hidden="true" /></button>
             ) : undefined} />
           </TabPanel>
         )}
-        {parts.map((part, index) => tab === part.id && (
-          <TabPanel key={part.id} id={part.id} idPrefix="grade">
-            <section className="ev-grade-part" aria-labelledby={`grade-${part.id}`}>
-              <PartHeading part={part} index={index} total={parts.length} />
-              {part.instructions && (
-                <details className="ev-instructions-toggle">
-                  <summary>Consigne donnée à l’élève</summary>
-                  <LessonContent text={part.instructions} compact />
-                </details>
-              )}
-              <div className="ev-grade-columns">
-                <div className="ev-grade-copy">
-                  {part.mode === 'closed' && (
-                    <div className="ev-auto">
-                      {exam.closedScores?.[part.id] ? (
-                        <div className="ev-auto-score">
-                          <ProgressRing value={exam.closedScores[part.id].percent} size={60} stroke={6}
-                            label={`${exam.closedScores[part.id].points} sur ${exam.closedScores[part.id].max}`} />
-                          <div><strong>{exam.closedScores[part.id].points} / {exam.closedScores[part.id].max} points</strong>
-                            <small>Questions fermées corrigées automatiquement</small></div>
-                        </div>
-                      ) : <Callout tone="info">Les questions fermées sont corrigées automatiquement à la remise.</Callout>}
-                      <ClosedAnswers part={part} exam={exam} />
-                    </div>
-                  )}
-                  {part.mode === 'written' && (
-                    <article className="ev-paper">
-                      <header><PenLine size={15} aria-hidden="true" /> Copie de l’élève<span>{plural(countWords(exam.texts[part.id] ?? ''), 'mot', 'mots')}</span></header>
-                      <ProductionText text={exam.texts[part.id] ?? ''} />
-                    </article>
-                  )}
-                  {part.mode === 'oral' && (() => {
-                    const recording = exam.recordings.find((entry) => entry.partId === part.id);
-                    return recording?.url
-                      ? <div className="ev-audio"><AudioPlayer src={recording.url} title={`Production orale · ${part.title}`} /></div>
-                      : <Callout tone="warning">L’enregistrement n’est pas disponible pour le moment.</Callout>;
-                  })()}
-                </div>
-
-                {part.mode !== 'closed' && grading && (
-                  <fieldset className="ev-rubric" disabled={!exam.canGrade || busy}>
-                    <legend>Grille de correction</legend>
-                    {part.criteria.map((criterion) => (
-                      <CriterionControl key={criterion.id} id={`grade-${part.id}-${criterion.id}`} name={`${part.id}:${criterion.id}`}
-                        label={criterion.label} max={criterion.maxPoints} value={valueOf(part, criterion.id)} missing={missing}
-                        onChange={(value) => setPoints((current) => ({ ...current, [part.id]: { ...current[part.id], [criterion.id]: value } }))} />
-                    ))}
-                    <div className="ev-rubric-total">
-                      <span>Sous-total</span>
-                      <strong>{part.criteria.reduce((sum, criterion) => sum + (valueOf(part, criterion.id) ?? 0), 0)} / {part.criteria.reduce((sum, criterion) => sum + criterion.maxPoints, 0)}</strong>
-                    </div>
-                    <label className="ev-rubric-comment">Commentaire
-                      <textarea name={`${part.id}:comment`} rows={3} maxLength={2000} value={comments[part.id] ?? ''}
-                        placeholder="Ce qui est réussi, ce qu’il faut retravailler…"
-                        onChange={(event) => setComments((current) => ({ ...current, [part.id]: event.target.value }))} />
-                    </label>
-                  </fieldset>
-                )}
-                {part.mode !== 'closed' && exam.status === 'graded' && exam.result?.comments[part.id] && (
-                  <div className="ev-given">
-                    <strong>Commentaire laissé</strong>
-                    <p>{exam.result.comments[part.id]}</p>
-                  </div>
-                )}
-              </div>
-            </section>
+        {/* Examen de passage : un onglet par épreuve, ses parties à la suite ; sinon un onglet par partie. */}
+        {passage ? sections.map((section) => tab === `section-${section}` && (
+          <TabPanel key={section} id={`section-${section}`} idPrefix="grade">
+            <div className="ev-section-parts">
+              <p className="ev-section-banner">
+                <span lang="de">{sectionNames[section].de}</span> · {sectionNames[section].fr}
+                {(() => {
+                  const state = sectionDefs.find((item) => item.section === section);
+                  if (!state?.startedAt) return <Badge tone="amber">Non passée : 0 point</Badge>;
+                  return state.reopenedAt ? <Badge tone="violet">Rouverte (+{state.extraMinutes} min)</Badge> : null;
+                })()}
+              </p>
+              {(() => {
+                const reason = sectionDefs.find((item) => item.section === section)?.reopenReason;
+                return reason ? <p className="ev-section-incident"><small>Incident signalé à la réouverture : {reason}</small></p> : null;
+              })()}
+              {parts.filter((part) => part.section === section).map((part) => renderPart(part, parts.indexOf(part)))}
+            </div>
           </TabPanel>
+        )) : parts.map((part, index) => tab === part.id && (
+          <TabPanel key={part.id} id={part.id} idPrefix="grade">{renderPart(part, index)}</TabPanel>
         ))}
         {tab === 'synthese' && grading && (
           <TabPanel id="synthese" idPrefix="grade">
@@ -285,20 +349,39 @@ function GradingCopy({ token, attemptId, item, next, onGraded }: {
                 <span className="ev-part-icon is-brand"><ListChecks size={20} aria-hidden="true" /></span>
                 <div><p className="ev-part-kicker">Avant d’enregistrer</p><h3 id="grade-synthese">Synthèse de la correction</h3></div>
               </header>
+              {passage && (
+                <ul className="ev-section-summary">
+                  {sections.map((section) => {
+                    const own = parts.filter((part) => part.section === section);
+                    const earned = own.reduce((sum, part) => sum + partEarned(part), 0);
+                    const max = own.reduce((sum, part) => sum + partMax(part), 0);
+                    const percent = max ? Math.round((earned / max) * 100) : 0;
+                    const pass = sectionDefs.find((item) => item.section === section)?.passPercent ?? exam.definition.passPercent;
+                    return (
+                      <li key={section} className={percent >= pass ? 'is-pass' : 'is-low'}>
+                        <strong lang="de">{sectionNames[section].de}</strong>
+                        <span>{earned} / {max} · <b>{percent} %</b></span>
+                        <small>{percent >= pass ? `Seuil de ${pass} % atteint` : `Sous le seuil de ${pass} %`}</small>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
               <ul className="kit-list ev-summary">
                 {parts.map((part) => {
                   const score = part.mode === 'closed' ? exam.closedScores?.[part.id] : null;
                   const earned = part.criteria.reduce((sum, criterion) => sum + (valueOf(part, criterion.id) ?? 0), 0);
                   const max = part.criteria.reduce((sum, criterion) => sum + criterion.maxPoints, 0);
-                  const done = part.mode === 'closed' || partFilled(part);
+                  const absent = passage && part.mode !== 'closed' && !hasProduction(part, exam);
+                  const done = part.mode === 'closed' || absent || partFilled(part);
                   return (
                     <li key={part.id}>
-                      <button type="button" className="kit-list-item" onClick={() => setTab(part.id)}>
+                      <button type="button" className="kit-list-item" onClick={() => setTab(tabOfPart(part))}>
                         <span className={`ev-icon-tile is-${competenceTone(part.competence)}`}><CompetenceIcon competence={part.competence} size={16} /></span>
-                        <span className="kit-list-main"><strong>{part.title}</strong>
-                          <small>{part.mode === 'closed' ? 'Corrigé automatiquement' : done ? 'Grille complète' : 'Grille à compléter'}</small></span>
+                        <span className="kit-list-main"><strong>{part.section ? `${sectionNames[part.section].de}${part.teil ? ` · Teil ${part.teil}` : ''} · ` : ''}{part.title}</strong>
+                          <small>{part.mode === 'closed' ? 'Corrigé automatiquement' : absent ? 'Aucune production : 0 point' : done ? 'Grille complète' : 'Grille à compléter'}</small></span>
                         <span className="kit-list-end">
-                          <b className="ev-summary-points">{score ? `${score.points} / ${score.max}` : `${earned} / ${max}`}</b>
+                          <b className="ev-summary-points">{score ? `${score.points} / ${score.max}` : `${absent ? 0 : earned} / ${max}`}</b>
                           {done ? <Badge tone="green">Prêt</Badge> : <Badge tone="amber">À noter</Badge>}
                         </span>
                       </button>
@@ -386,7 +469,7 @@ export function GradingWorkspace({ token }: { token: string }) {
                 <Avatar name={item.learnerName} size={40} />
                 <span className="kit-list-main">
                   <strong>{item.learnerName}</strong>
-                  <small>{item.levelCode ? `${item.levelCode} · ` : ''}{examNames[item.kind]} · tentative {item.number}</small>
+                  <small>{item.rule === 'passage' || item.variantLabel ? passageCopyTitle(item) : `${item.levelCode ? `${item.levelCode} · ` : ''}${examNames[item.kind]}`} · tentative {item.number}</small>
                   <small className="ev-queue-when">Remise {fromNow(item.submittedAt)}</small>
                 </span>
                 <span className="kit-list-end">{item.onTime ? <Badge tone="green">Dans les délais</Badge> : <Badge tone="amber">En retard</Badge>}</span>

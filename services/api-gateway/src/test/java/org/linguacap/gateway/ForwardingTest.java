@@ -1,8 +1,11 @@
 package org.linguacap.gateway;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.emptyOrNullString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -21,11 +24,17 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
 
 /**
  * Relais de la passerelle vers des services simulés (serveur HTTP du JDK, sans dépendance) : route publique des
@@ -44,6 +53,15 @@ class ForwardingTest {
     static final String WORD_ID = "5c3e1a2b-4d6f-4a8b-9c0d-1e2f3a4b5c6d";
     static final String VERSION_ID = "b1000000-0000-4000-8000-0000000000a1";
     static final String BEFORE = "2026-11-25T09:30:00.000Z";
+    static final String RESOURCE_ID = "3e2d1c0b-9a8f-4e7d-8c6b-5a4f3e2d1c0b";
+    /** Profil d'Identités avec l'état d'accès donné (fragment JSON de la clé `access`, ou rien). */
+    static String profile(String access) {
+        return "{\"id\":\"" + USER_ID + "\",\"role\":\"learner\"" + (access == null ? "" : ",\"access\":" + access) + "}";
+    }
+    static final String OPEN_PROFILE = profile("{\"state\":\"open\"}");
+    /** Routes permises à un compte restreint (§2.1 du plan de la vague 3), telles que le contrat les déclare. */
+    static final Set<String> PERMITTED = Set.of("GET /me", "GET /me/deletion", "POST /me/deletion", "POST /me/deletion/cancel",
+            "GET /me/export", "POST /me/signup/withdraw");
     static final String LANGUAGES = """
             [{"id":"de","name":"Allemand","nativeName":"Deutsch","position":1,"levels":[
               {"code":"A1","title":"Allemand A1","position":1,"moduleCount":23,"plannedMinutes":2596},
@@ -57,6 +75,8 @@ class ForwardingTest {
         static final Map<String, Map<String, String>> HEADERS = new ConcurrentHashMap<>();
         static final Map<String, String> BODIES = new ConcurrentHashMap<>();
         static volatile int catalogueStatus = 200;
+        /** Profil renvoyé par Identités à `/v1/me` (état d'accès de la vague 3 compris). */
+        static volatile String me = OPEN_PROFILE;
         static final HttpServer SERVER = start();
 
         private static HttpServer start() {
@@ -98,7 +118,10 @@ class ForwardingTest {
                         + "\"email_confirmed_at\":\"2026-11-24T08:00:00Z\"}" : "{\"msg\":\"invalid\"}";
             } else if (path.equals("/v1/me")) {
                 status = 200;
-                answer = "{\"id\":\"" + USER_ID + "\",\"role\":\"teacher\"}";
+                answer = me;
+            } else if (path.equals("/v1/public/signup")) {
+                status = 202;
+                answer = "{\"message\":\"Demande reçue.\",\"received\":" + body + "}";
             } else if (path.equals("/v1/public/languages")) {
                 status = catalogueStatus;
                 answer = status == 200 ? LANGUAGES : "{\"code\":\"UNAVAILABLE\",\"message\":\"Catalogue indisponible.\"}";
@@ -113,7 +136,10 @@ class ForwardingTest {
                 answer = "{\"id\":\"" + WORD_ID + "\",\"method\":\"" + exchange.getRequestMethod() + "\",\"received\":"
                         + (body.isEmpty() ? "null" : body) + "}";
             } else if (path.matches("/v1/(messages|questions|notifications|me/profile|admin/users|media/profile-photo"
-                    + "|learning/(practice|cards)|tracks).*")) {
+                    + "|learning/(practice|cards)|tracks"
+                    // Vague 3 : suppression, export, inscription, signalements, séances, ressources, examens de passage.
+                    + "|me/(deletion|export|signup|terms)|admin/(signups|deletions)|reports|learning/(paths|resources|course-recommendations)"
+                    + "|media/resource-files|assessments/exams).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -142,6 +168,7 @@ class ForwardingTest {
     @AfterEach
     void reset() {
         Stub.catalogueStatus = 200;
+        Stub.me = OPEN_PROFILE;
         Stub.HEADERS.clear();
         Stub.BODIES.clear();
     }
@@ -359,5 +386,284 @@ class ForwardingTest {
         assertEquals(USER_ID, sent.get("x-linguacap-actor"));
         assertEquals("Bearer " + TOKEN, sent.get("authorization"), "Les missions reçoivent le jeton (enregistrements privés).");
         assertTrue(Stub.HEADERS.containsKey("/v1/me"), "Le profil est vérifié avant le relais.");
+    }
+
+    // -----------------------------------------------------------------------------------------------------------------
+    // Vague 3 : garde des comptes restreints, inscription publique, filtres et jetons des routes nouvelles
+    // -----------------------------------------------------------------------------------------------------------------
+
+    /** Opérations du contrat appelées avec une session (les routes publiques sont vérifiées à part). */
+    static List<ContractRoutesTest.Operation> sessionOperations() throws IOException {
+        return ContractRoutesTest.operations().stream().filter(operation -> operation.declared() && !operation.open()).toList();
+    }
+
+    static io.restassured.response.Response send(ContractRoutesTest.Operation operation) {
+        var spec = authorized();
+        if (!operation.method().equals("get") && !operation.method().equals("delete")) spec = spec.contentType(ContentType.JSON).body("{}");
+        return spec.when().request(operation.method().toUpperCase(), "/api/v1" + operation.path());
+    }
+
+    static String key(ContractRoutesTest.Operation operation) {
+        return operation.method().toUpperCase() + " " + operation.template();
+    }
+
+    @Test
+    void lesRoutesPermisesEnEtatRestreintSontDeclareesAuContratEtALaPasserelle() throws IOException {
+        Set<String> declared = sessionOperations().stream().map(ForwardingTest::key).collect(Collectors.toSet());
+        assertTrue(declared.containsAll(PERMITTED), "routes permises absentes du contrat : " + PERMITTED);
+        Set<String> gateway = Gateway.RESTRICTED_ROUTES.stream().map(route -> route.replaceFirst(" ", " /")).collect(Collectors.toSet());
+        assertEquals(PERMITTED, gateway, "liste de la passerelle");
+    }
+
+    /**
+     * Chaque état restreint (connus, futur, état absent ou illisible) : les seules routes permises sont relayées ; toute autre
+     * opération du contrat répond 403 ACCOUNT_RESTRICTED, avec l'état, sans être relayée.
+     */
+    @TestFactory
+    Stream<DynamicTest> unCompteRestreintNePasseQueParSesRoutesPermises() throws IOException {
+        List<ContractRoutesTest.Operation> operations = sessionOperations();
+        Map<String, String> states = new LinkedHashMap<>();
+        states.put("pending_approval", "{\"state\":\"pending_approval\",\"signup\":{\"role\":\"teacher\",\"submittedAt\":\"2026-12-09T08:00:00Z\"}}");
+        states.put("deletion_scheduled", "{\"state\":\"deletion_scheduled\",\"deletion\":{\"scheduledFor\":\"2026-12-23T03:00:00Z\","
+                + "\"requestedBy\":\"self\",\"cancellable\":true}}");
+        states.put("feedback_required", "{\"state\":\"feedback_required\"}");
+        states.put("unknown", "{\"signup\":null}");
+        states.put("unknown ", "{\"state\":42}");
+        states.put(" unknown", "\"open\"");
+        return states.entrySet().stream().map(entry -> DynamicTest.dynamicTest("état " + entry.getValue(), () -> {
+            Stub.me = profile(entry.getValue());
+            String expected = entry.getKey().trim();
+            int permitted = 0;
+            for (var operation : operations) {
+                Stub.HEADERS.clear();
+                var response = send(operation);
+                if (PERMITTED.contains(key(operation))) {
+                    permitted++;
+                    assertTrue(Stub.HEADERS.containsKey("/v1/" + operation.path().substring(1)), "route permise relayée : " + key(operation));
+                    assertFalse("ACCOUNT_RESTRICTED".equals(response.jsonPath().getString("code")), key(operation));
+                } else {
+                    response.then().statusCode(403).contentType(ContentType.JSON).header("Cache-Control", "no-store")
+                            .header("X-Request-Id", matchesPattern("^[0-9a-f-]{36}$"))
+                            .body("code", equalTo("ACCOUNT_RESTRICTED")).body("state", equalTo(expected))
+                            .body("message", not(emptyOrNullString()));
+                    nothingRelayed(key(operation));
+                }
+            }
+            assertEquals(PERMITTED.size(), permitted, "routes permises essayées");
+        }));
+    }
+
+    /** Accès ouvert, ou réponse d'une Identités antérieure (sans `access`, ou `access: null`) : toutes les routes sont relayées. */
+    @TestFactory
+    Stream<DynamicTest> unCompteOuvertPasseParToutesLesRoutes() throws IOException {
+        List<ContractRoutesTest.Operation> operations = sessionOperations();
+        return Stream.of(OPEN_PROFILE, profile(null), profile("null")).map(me -> DynamicTest.dynamicTest("profil " + me, () -> {
+            Stub.me = me;
+            for (var operation : operations) {
+                Stub.HEADERS.clear();
+                var response = send(operation);
+                assertFalse("ACCOUNT_RESTRICTED".equals(response.jsonPath().getString("code")), key(operation));
+                assertTrue(Stub.HEADERS.containsKey("/v1/" + operation.path().substring(1)), "route relayée : " + key(operation));
+            }
+        }));
+    }
+
+    @Test
+    void unCompteRestreintGardeSesRoutesPermisesAvecLeurCorps() throws IOException {
+        Stub.me = profile("{\"state\":\"deletion_scheduled\"}");
+        authorized().contentType(ContentType.JSON).body("{\"confirmEmail\":\"eleve@example.test\"}")
+                .when().post("/api/v1/me/deletion").then().statusCode(200).body("method", equalTo("POST"));
+        assertEquals(Stub.JSON.readTree("{\"confirmEmail\":\"eleve@example.test\"}"), Stub.JSON.readTree(Stub.BODIES.get("/v1/me/deletion")));
+        assertNull(Stub.HEADERS.get("/v1/me/deletion").get("authorization"), "aucun jeton vers la suppression");
+        assertEquals(USER_ID, Stub.HEADERS.get("/v1/me/deletion").get("x-linguacap-actor"));
+        // Une requête mal formée sur une route interdite est refusée par la garde, avant tout contrôle de forme.
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body("[]").when().post("/api/v1/reports")
+                .then().statusCode(403).body("code", equalTo("ACCOUNT_RESTRICTED"));
+        authorized().when().get("/api/v1/reports?scope=all").then().statusCode(403).body("code", equalTo("ACCOUNT_RESTRICTED"));
+        nothingRelayed("garde avant la forme");
+        // Une route inconnue reste inconnue (404), sans lecture du profil.
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/me/inconnu").then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        assertTrue(Stub.HEADERS.isEmpty(), "aucune vérification pour une route inconnue");
+    }
+
+    /** Textes juridiques acceptés par un compte existant (§7.6) : relayés à Identités comme les autres routes me/*, sans jeton. */
+    @Test
+    void lAcceptationDesTextesJuridiquesEstRelayeeAIdentites() throws IOException {
+        String request = "{\"termsVersion\":\"2026-12\",\"privacyVersion\":\"2026-12\"}";
+        authorized().contentType(ContentType.JSON).body(request).when().post("/api/v1/me/terms")
+                .then().statusCode(200).header("Cache-Control", "no-store").body("method", equalTo("POST"));
+        assertEquals(Stub.JSON.readTree(request), Stub.JSON.readTree(Stub.BODIES.get("/v1/me/terms")), "corps transmis tel quel");
+        assertNull(Stub.HEADERS.get("/v1/me/terms").get("authorization"), "aucun jeton vers Identités");
+        assertEquals(USER_ID, Stub.HEADERS.get("/v1/me/terms").get("x-linguacap-actor"));
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body(request).when().post("/api/v1/me/terms?version=2026-12")
+                .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+        authorized().when().get("/api/v1/me/terms").then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        assertFalse(Stub.HEADERS.containsKey("/v1/me/terms"), "aucun relais d'une demande refusée");
+        // Le compte reste ouvert : la route n'est pas permise à un compte restreint.
+        assertFalse(Gateway.RESTRICTED_ROUTES.contains("POST me/terms"));
+        Stub.me = profile("{\"state\":\"pending_approval\"}");
+        authorized().contentType(ContentType.JSON).body(request).when().post("/api/v1/me/terms")
+                .then().statusCode(403).body("code", equalTo("ACCOUNT_RESTRICTED")).body("state", equalTo("pending_approval"));
+        assertFalse(Stub.HEADERS.containsKey("/v1/me/terms"), "garde des comptes restreints");
+    }
+
+    @Test
+    void laDemandeDInscriptionPubliqueEstRelayeeSansSession() throws IOException {
+        String request = "{\"role\":\"learner\",\"displayName\":\"Lina Roche\",\"email\":\"lina@example.test\",\"languageId\":\"de\","
+                + "\"termsVersion\":\"2026-12\",\"privacyVersion\":\"2026-12\",\"adult\":true,\"captchaToken\":\"XXXX.DUMMY.TOKEN.XXXX\"}";
+        given().header("X-Linguacap-Origin", ORIGIN).header("Authorization", "Bearer " + TOKEN)
+                .contentType(ContentType.JSON).accept(ContentType.JSON).body(request)
+                .when().post("/api/v1/public/signup")
+                .then().statusCode(202).header("Cache-Control", "no-store").header("X-Request-Id", matchesPattern("^[0-9a-f-]{36}$"))
+                .body("message", equalTo("Demande reçue."));
+        assertEquals(Stub.JSON.readTree(request), Stub.JSON.readTree(Stub.BODIES.get("/v1/public/signup")), "corps transmis tel quel");
+        Map<String, String> sent = Stub.HEADERS.get("/v1/public/signup");
+        assertEquals(INTERNAL, sent.get("x-linguacap-internal"));
+        assertEquals("00000000-0000-0000-0000-000000000000", sent.get("x-linguacap-actor"), "acteur anonyme");
+        assertNull(sent.get("authorization"), "aucun jeton");
+        assertNull(sent.get("x-linguacap-actor-email"), "aucune adresse de session");
+        assertFalse(Stub.HEADERS.containsKey("/auth/v1/user"), "aucune session vérifiée");
+        assertFalse(Stub.HEADERS.containsKey("/v1/me"), "aucun profil lu");
+
+        Stub.HEADERS.clear();
+        given().contentType(ContentType.JSON).body(request).when().post("/api/v1/public/signup")
+                .then().statusCode(403).body("code", equalTo("FORBIDDEN"));
+        given().header("X-Linguacap-Origin", ORIGIN).contentType(ContentType.JSON).body(request)
+                .when().post("/api/v1/public/signup?role=teacher")
+                .then().statusCode(400).body("code", equalTo("INVALID_INPUT")).header("Cache-Control", "no-store");
+        given().header("X-Linguacap-Origin", ORIGIN).contentType(ContentType.JSON).body("[]")
+                .when().post("/api/v1/public/signup").then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+        String large = "{\"role\":\"teacher\",\"motivation\":\"" + "a".repeat(4100) + "\"}";
+        given().header("X-Linguacap-Origin", ORIGIN).contentType(ContentType.JSON).body(large)
+                .when().post("/api/v1/public/signup").then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+        given().header("X-Linguacap-Origin", ORIGIN).accept(ContentType.JSON).when().get("/api/v1/public/signup")
+                .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        assertTrue(Stub.HEADERS.isEmpty(), "aucun relais d'une demande refusée : " + Stub.HEADERS.keySet());
+    }
+
+    @Test
+    void lesFiltresDesRoutesDeLaVague3SontRelayesTelsQuels() {
+        Map<String, String> relayed = Map.of(
+                "/reports?scope=queue&status=in_progress&category=content", "/v1/reports",
+                "/reports?scope=mine", "/v1/reports",
+                "/learning/resources?ownerId=" + USER_ID, "/v1/learning/resources",
+                "/learning/course-recommendations?learnerId=" + USER_ID, "/v1/learning/course-recommendations",
+                "/admin/signups?status=awaiting_approval", "/v1/admin/signups",
+                "/admin/deletions?status=failed", "/v1/admin/deletions",
+                "/admin/users?status=pending", "/v1/admin/users",
+                "/admin/users?status=erased", "/v1/admin/users");
+        relayed.forEach((url, path) -> {
+            Stub.HEADERS.clear();
+            authorized().when().get("/api/v1" + url).then().statusCode(200).header("Cache-Control", "no-store");
+            assertEquals(Set.of(url.substring(url.indexOf('?') + 1).split("&")), Set.of(Stub.HEADERS.get(path).get(":query").split("&")), url);
+        });
+        for (String refused : new String[] {"/reports?scope=all", "/reports?status=done", "/reports?category=bogue",
+                "/reports?scope=mine&scope=queue", "/reports?learnerId=" + USER_ID, "/learning/resources?ownerId=abc",
+                "/learning/resources?learnerId=" + USER_ID, "/learning/course-recommendations?level=A1",
+                "/admin/signups?status=open", "/admin/deletions?learnerId=" + USER_ID, "/me/export?format=csv",
+                "/admin/users?status=deleted", "/admin/users?role=admin", "/admin/users?status=active&status=pending",
+                "/learning/paths/" + USER_ID + "/adjustments?learnerId=" + USER_ID, "/learning/resources/" + RESOURCE_ID + "?ownerId=" + USER_ID}) {
+            Stub.HEADERS.clear();
+            authorized().urlEncodingEnabled(false).when().get("/api/v1" + refused)
+                    .then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+            nothingRelayed(refused);
+        }
+    }
+
+    @Test
+    void leJetonSuitLesRessourcesEtLesExamensMaisNiLesSignalementsNiLesComptes() {
+        authorized().when().get("/api/v1/learning/resources/" + RESOURCE_ID).then().statusCode(200);
+        authorized().when().get("/api/v1/learning/course-recommendations").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"mimeType\":\"application/pdf\",\"size\":20480}")
+                .when().post("/api/v1/media/resource-files").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/media/resource-files/" + RESOURCE_ID + "/finalize")
+                .then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{}")
+                .when().post("/api/v1/assessments/exams/" + MISSION_ID + "/sections/hoeren/start").then().statusCode(200);
+        for (String path : new String[] {"/v1/learning/resources/" + RESOURCE_ID, "/v1/learning/course-recommendations",
+                "/v1/media/resource-files", "/v1/media/resource-files/" + RESOURCE_ID + "/finalize",
+                "/v1/assessments/exams/" + MISSION_ID + "/sections/hoeren/start"}) {
+            assertEquals("Bearer " + TOKEN, Stub.HEADERS.get(path).get("authorization"), "jeton vers " + path);
+        }
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/learning/course-recommendations?learnerId=" + USER_ID).then().statusCode(200);
+        assertEquals("Bearer " + TOKEN, Stub.HEADERS.get("/v1/learning/course-recommendations").get("authorization"),
+                "cours proposés d'un élève lus par son professeur");
+
+        Stub.HEADERS.clear();
+        authorized().when().get("/api/v1/learning/resources").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/learning/resources").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{}").when().put("/api/v1/learning/resources/" + RESOURCE_ID).then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/learning/course-recommendations").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/learning/paths/" + USER_ID + "/adjustments").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/reports").then().statusCode(200);
+        authorized().when().get("/api/v1/reports/" + RESOURCE_ID).then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/reports/" + RESOURCE_ID + "/hide-message").then().statusCode(200);
+        authorized().when().get("/api/v1/me/export").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/admin/signups/" + RESOURCE_ID + "/approve").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"when\":\"now\",\"reason\":\"\"}")
+                .when().post("/api/v1/admin/users/" + USER_ID + "/deletion").then().statusCode(200);
+        for (String path : new String[] {"/v1/learning/resources", "/v1/learning/resources/" + RESOURCE_ID, "/v1/learning/course-recommendations",
+                "/v1/learning/paths/" + USER_ID + "/adjustments", "/v1/reports", "/v1/reports/" + RESOURCE_ID,
+                "/v1/reports/" + RESOURCE_ID + "/hide-message", "/v1/me/export", "/v1/admin/signups/" + RESOURCE_ID + "/approve",
+                "/v1/admin/users/" + USER_ID + "/deletion"}) {
+            assertNull(Stub.HEADERS.get(path).get("authorization"), "aucun jeton vers " + path);
+            assertNull(Stub.HEADERS.get(path).get("x-linguacap-actor-email"), "aucune adresse vers " + path);
+            assertEquals(USER_ID, Stub.HEADERS.get(path).get("x-linguacap-actor"), path);
+        }
+    }
+
+    @Test
+    void laRemiseDUneEpreuveTransmetSaCleDIdempotence() {
+        String path = "/assessments/exams/" + MISSION_ID + "/sections/schreiben/submit";
+        authorized().header("Idempotency-Key", "remise-schreiben-1").contentType(ContentType.JSON).body("{}")
+                .when().post("/api/v1" + path).then().statusCode(200);
+        assertEquals("remise-schreiben-1", Stub.HEADERS.get("/v1" + path).get("idempotency-key"));
+        Stub.HEADERS.clear();
+        authorized().header("Idempotency-Key", "clé invalide").contentType(ContentType.JSON).body("{}")
+                .when().post("/api/v1" + path).then().statusCode(400).body("code", equalTo("INVALID_INPUT"));
+        nothingRelayed("clé invalide");
+        Stub.HEADERS.clear();
+        authorized().contentType(ContentType.JSON).body("{}")
+                .when().post("/api/v1/assessments/exams/" + MISSION_ID + "/sections/muendlich/start").then().statusCode(404);
+        assertTrue(Stub.HEADERS.isEmpty(), "épreuve inconnue : aucun relais");
+    }
+
+    @Test
+    void lExportSeTelechargeCommeUnFichier() {
+        authorized().when().get("/api/v1/me/export")
+                .then().statusCode(200).contentType(ContentType.JSON).header("Cache-Control", "no-store")
+                .header("Content-Disposition", matchesPattern("^attachment; filename=\"linguacap-mes-donnees-\\d{4}-\\d{2}-\\d{2}\\.json\"$"));
+        authorized().when().get("/api/v1/me/deletion").then().statusCode(200).header("Content-Disposition", nullValue());
+    }
+
+    @Test
+    void lesFichiersDeRessourcesNeSontPasDesMediasDuCatalogue() {
+        authorized().when().get("/api/v1/media/resource-files").then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        authorized().contentType(ContentType.JSON).body("{}").when().put("/api/v1/media/resource-files")
+                .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        authorized().when().delete("/api/v1/learning/resources/" + RESOURCE_ID).then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        nothingRelayed("routes absentes du contrat");
+    }
+
+    /** Routes internes de la vague 3 (effacement, données personnelles, fichiers signés) : jamais exposées. */
+    @Test
+    void lesRoutesInternesDeLaVague3NeSontPasExposees() {
+        for (String path : List.of("internal/media/resource-files/" + RESOURCE_ID + "?ownerId=" + RESOURCE_ID,
+                "internal/media/resource-files/read-urls", "internal/media/erasure", "internal/media/erasure/confirm",
+                "internal/media/personal-data?userId=" + RESOURCE_ID, "internal/tracking/erasure",
+                "internal/tracking/personal-data?userId=" + RESOURCE_ID, "internal/learning/erasure",
+                "internal/learning/personal-data?userId=" + RESOURCE_ID, "internal/learning/enrollments/" + RESOURCE_ID + "/exam-events",
+                "internal/assessments/erasure", "internal/identity/jobs/daily", "internal/identity/attention",
+                "internal/assessments/personal-data?userId=" + RESOURCE_ID, "internal/exams?languageId=de&level=a1",
+                "internal/exams/" + RESOURCE_ID + "/variants/1")) {
+            authorized().when().get("/api/v1/" + path).then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+            authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/" + path)
+                    .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+        }
+        nothingRelayed("routes internes");
     }
 }

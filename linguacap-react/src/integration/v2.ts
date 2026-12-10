@@ -310,8 +310,8 @@ export interface ValidateProposalRequest { number: number }
 /** Corps de POST /learning/paths/{pathId}/resume. */
 export interface ResumeRequest { resumeDate: string }
 
-/** V4 : `mission` en plus (activité remise au professeur). */
-export type PlanItemKind = 'lesson' | 'exercise' | 'review' | 'assessment' | 'mission';
+/** V4 : `mission` en plus (activité remise au professeur) ; EVO-014 : `resource` (ressource du professeur). */
+export type PlanItemKind = 'lesson' | 'exercise' | 'review' | 'assessment' | 'mission' | 'resource';
 export interface PlanItem {
   id: string; kind: PlanItemKind; title: string; minutes: number;
   moduleId: string | null; levelCode: LevelCode | null; sourceVersionId: string | null; sourceActivityId: string | null; additionId: string | null;
@@ -353,13 +353,18 @@ export interface PathSessionActivity {
   id: string; position: number; kind: string; title: string; estimatedMinutes: number;
   status: 'todo' | 'started' | 'completed'; completedAt: string | null; added: boolean;
 }
-/** Séance du parcours. Niveau futur : `id: null`, `locked: true`, `status: 'locked'` (projection, sans lien). */
+/**
+ * Séance du parcours. Niveau futur : `id: null`, `locked: true`, `status: 'locked'` (projection, sans lien).
+ * EVO-014 (contrat 1.15.0) : `modified` vaut true quand une modification active du professeur touche la séance (jour,
+ * retrait, ordre, note ou ajout) ; absent d'un service antérieur (lu comme false).
+ */
 export interface PathSession {
   id: string | null; enrollmentId: string | null; stepPosition: number; levelCode: LevelCode;
   locked: boolean; position: number; date: string; slot: number; dueAt: string; moduleId: string; title: string;
   status: PathSessionStatus; estimatedMinutes: number;
   startedAt: string | null; completedAt: string | null;
   activities: PathSessionActivity[];
+  modified?: boolean;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -415,16 +420,27 @@ export interface PendingContract {
 // Ajouts de cours
 // ---------------------------------------------------------------------------------------------------------------------
 
-export type AdditionPlacement = 'next' | 'end_of_level';
-/** Corps de POST /learning/paths/{pathId}/additions. */
-export interface AdditionRequest {
-  stepLevel: LevelCode; trackVersionId: string; moduleId: string; activityId?: string;
-  placement: AdditionPlacement; note?: string;
-}
+/** EVO-014 : `before` place l'ajout juste avant une activité choisie (la première d'une séance). */
+export type AdditionPlacement = 'next' | 'end_of_level' | 'before';
+/**
+ * Corps de POST /learning/paths/{pathId}/additions : un module ou une activité d'une version publiée
+ * (`trackVersionId`, `moduleId`, `activityId?`), ou une ressource du professeur (`resourceId`, EVO-014).
+ * `placement: 'before'` exige `beforeActivityId`.
+ */
+export type AdditionRequest = {
+  stepLevel: LevelCode; placement: AdditionPlacement; beforeActivityId?: string; note?: string;
+} & ({ trackVersionId: string; moduleId: string; activityId?: string; resourceId?: never }
+  | { resourceId: string; trackVersionId?: never; moduleId?: never; activityId?: never });
+/**
+ * Ajout au parcours. EVO-014 : une ressource du professeur n'a ni version source, ni niveau source, ni module
+ * (`resourceId` renseigné) ; `beforeActivityId` accompagne le placement `before`. Les deux champs sont absents d'un service
+ * antérieur.
+ */
 export interface Addition {
-  id: string; pathId: string; stepLevel: LevelCode; sourceTrackVersionId: string; sourceLevelCode: LevelCode;
-  moduleId: string; activityId: string | null; title: string; minutes: number; placement: AdditionPlacement;
+  id: string; pathId: string; stepLevel: LevelCode; sourceTrackVersionId: string | null; sourceLevelCode: LevelCode | null;
+  moduleId: string | null; activityId: string | null; title: string; minutes: number; placement: AdditionPlacement;
   note: string | null; addedBy: string; addedAt: string; removedAt: string | null; status: 'planned' | 'in_progress' | 'completed';
+  resourceId?: string | null; beforeActivityId?: string | null;
 }
 /** Réponse 201 de POST …/additions. */
 export interface AdditionCreated { addition: Addition; proposal: PathProposal }
@@ -559,7 +575,7 @@ export const competenceLabels: Record<string, string> = {
 
 export const examKindLabels: Record<ExamKind, string> = { midterm: 'Bilan intermédiaire', final: 'Examen blanc' };
 export const additionPlacementLabels: Record<AdditionPlacement, string> = {
-  next: 'Dès la prochaine séance', end_of_level: 'Avant l’examen blanc du niveau',
+  next: 'Dès la prochaine séance', end_of_level: 'Avant l’examen blanc du niveau', before: 'Au début d’une séance choisie',
 };
 export const additionStatusLabels: Record<Addition['status'], string> = {
   planned: 'Prévu', in_progress: 'En cours', completed: 'Terminé',

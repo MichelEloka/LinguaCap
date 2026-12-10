@@ -7,6 +7,12 @@ GRANT SELECT, INSERT, UPDATE ON identity.teacher_assignments TO lingua_identity;
 GRANT SELECT, INSERT, UPDATE ON identity.reviewer_assignments TO lingua_identity;
 GRANT SELECT, INSERT, UPDATE ON identity.outbox_events TO lingua_identity;
 GRANT SELECT, INSERT, UPDATE ON identity.teacher_profiles TO lingua_identity;
+-- Vague 3 (20261210000100, 20261210000200) : inscription publique, suppression d'un compte, journal des courriels ;
+-- effacement des invitations de la personne (EVO-049).
+GRANT SELECT, INSERT, UPDATE, DELETE ON identity.signup_requests, identity.terms_acceptances TO lingua_identity;
+GRANT SELECT, INSERT, UPDATE ON identity.account_deletions TO lingua_identity;
+GRANT SELECT, INSERT, DELETE ON identity.mail_log TO lingua_identity;
+GRANT DELETE ON identity.invitations TO lingua_identity;
 
 GRANT USAGE ON SCHEMA catalogue TO lingua_catalogue;
 GRANT SELECT, INSERT, UPDATE ON catalogue.levels TO lingua_catalogue;
@@ -17,6 +23,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON catalogue.modules, catalogue.activities,
 GRANT SELECT, INSERT, UPDATE ON catalogue.placement_tests TO lingua_catalogue;
 GRANT SELECT, INSERT, UPDATE ON catalogue.films TO lingua_catalogue;
 GRANT SELECT, INSERT, UPDATE, DELETE ON catalogue.film_sequences TO lingua_catalogue;
+-- Vague 3 (20261210000600) : variantes des examens de passage (comme version_assessments). Les équivalences
+-- (20261210000800) sont une colonne de catalogue.levels, déjà modifiable.
+GRANT SELECT, INSERT, UPDATE, DELETE ON catalogue.exam_variants TO lingua_catalogue;
 
 GRANT USAGE ON SCHEMA media TO lingua_media;
 GRANT SELECT, INSERT, UPDATE ON media.assets, media.asset_versions, media.uploads TO lingua_media;
@@ -24,6 +33,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON media.storage_read_grants TO lingua_medi
 GRANT SELECT, INSERT, UPDATE ON media.productions TO lingua_media;
 GRANT SELECT, INSERT, UPDATE, DELETE ON media.production_read_grants TO lingua_media;
 GRANT SELECT, INSERT, UPDATE ON media.profile_photos TO lingua_media;
+-- Vague 3 (20261210000400) : fichiers des ressources du professeur et autorisations de lecture ; effacement des
+-- enregistrements et des photos d'un compte supprimé (EVO-049).
+GRANT SELECT, INSERT, UPDATE, DELETE ON media.teacher_files, media.teacher_file_grants TO lingua_media;
+GRANT DELETE ON media.productions, media.profile_photos TO lingua_media;
 
 GRANT USAGE ON SCHEMA learning TO lingua_learning;
 GRANT SELECT, INSERT, UPDATE ON learning.goal_plans TO lingua_learning;
@@ -40,6 +53,12 @@ GRANT SELECT, INSERT, UPDATE ON learning.film_recommendations TO lingua_learning
 GRANT SELECT, INSERT, UPDATE ON learning.practice_recommendations TO lingua_learning;
 GRANT SELECT, INSERT, UPDATE ON learning.review_cards, learning.card_settings TO lingua_learning;
 GRANT SELECT, INSERT, DELETE ON learning.review_logs TO lingua_learning;
+-- Vague 3 (20261210000300) : modifications de séance, ressources du professeur, cours proposés ; effacement des données
+-- propres d'un élève supprimé (EVO-049).
+GRANT SELECT, INSERT, UPDATE, DELETE ON learning.path_adjustments, learning.teacher_resources,
+    learning.course_recommendations TO lingua_learning;
+GRANT DELETE ON learning.goal_plans, learning.review_cards, learning.card_settings, learning.film_recommendations,
+    learning.practice_recommendations TO lingua_learning;
 
 GRANT USAGE ON SCHEMA assessment TO lingua_assessment;
 GRANT SELECT, INSERT, UPDATE ON assessment.quiz_attempts TO lingua_assessment;
@@ -47,6 +66,7 @@ GRANT SELECT, INSERT, UPDATE ON assessment.exam_attempts TO lingua_assessment;
 GRANT SELECT, INSERT, UPDATE ON assessment.placement_attempts, assessment.practice_attempts TO lingua_assessment;
 GRANT SELECT, INSERT, UPDATE ON assessment.speech_attempts, assessment.mission_submissions TO lingua_assessment;
 GRANT SELECT, INSERT ON assessment.outbox_events TO lingua_assessment;
+-- Vague 3 (20261210000700) : colonnes nouvelles de assessment.exam_attempts, aucun droit nouveau (effacement : sort A).
 
 GRANT USAGE ON SCHEMA tracking TO lingua_tracking;
 GRANT SELECT, INSERT, UPDATE ON tracking.encouragements TO lingua_tracking;
@@ -55,4 +75,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.event_log, tracking.checkpoints
 GRANT SELECT, INSERT, UPDATE ON tracking.message_reads, tracking.course_questions, tracking.course_question_messages,
     tracking.notification_cursors, tracking.notification_settings, tracking.people, tracking.learner_contacts TO lingua_tracking;
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.notifications TO lingua_tracking;
+-- Vague 3 (20261210000500) : signalements et leur historique ; effacement des échanges d'un compte supprimé (EVO-049).
+GRANT SELECT, INSERT, UPDATE ON tracking.reports, tracking.report_events TO lingua_tracking;
+GRANT DELETE ON tracking.encouragements, tracking.message_reads, tracking.course_questions,
+    tracking.course_question_messages, tracking.notification_settings, tracking.people, tracking.learner_contacts TO lingua_tracking;
 COMMIT;

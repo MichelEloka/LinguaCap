@@ -23,8 +23,9 @@ import org.linguacap.common.HttpError;
 /**
  * Langues du catalogue (proposées ou bientôt disponibles), avec leurs niveaux et la version publiée de chacun.
  * Lisible par tout utilisateur connecté : choix de la langue à l'accueil, invitations, profil du professeur. C'est la
- * source de vérité de la disponibilité d'un niveau (published), de son ordre (position) et de son prérequis : un
- * niveau publié demain apparaît partout sans changer le code.
+ * source de vérité de la disponibilité d'un niveau (published), de son ordre (position), de son prérequis et de ses
+ * équivalences avec les certificats connus (EVO-019) : un niveau publié demain apparaît partout sans changer le code.
+ * Seul le cours d'un niveau compte : une banque d'exercices ou d'examens de passage n'en fait jamais un niveau ouvert.
  */
 @Path("/v1/languages")
 @Produces(MediaType.APPLICATION_JSON)
@@ -54,6 +55,7 @@ public class LanguageResource {
         // une seule ligne avec la version de son cours.
         try (var query = connection.prepareStatement("""
                 select l.language_id, l.code, l.title, l.position, prereq.code as prerequisite, v.id as version_id,
+                       l.certificates::text as certificates,
                        (select count(*) from catalogue.modules m where m.version_id = v.id) as modules,
                        (select coalesce(sum(a.estimated_minutes), 0) from catalogue.activities a where a.version_id = v.id)
                            as activity_minutes,
@@ -77,7 +79,8 @@ public class LanguageResource {
                 levels.computeIfAbsent(rows.getString("language_id"), key -> new ArrayList<>())
                         .add(new LanguageLevel(rows.getString("code"), rows.getString("title"), versionId != null,
                                 versionId, minutes, versionId == null ? 0 : rows.getInt("modules"),
-                                (Integer) rows.getObject("position"), Cefr.isLevel(prerequisite) ? prerequisite : null));
+                                (Integer) rows.getObject("position"), Cefr.isLevel(prerequisite) ? prerequisite : null,
+                                LevelCertificates.read(rows.getString("certificates"))));
             }
         }
         List<Language> languages = new ArrayList<>();
@@ -120,10 +123,22 @@ public class LanguageResource {
 
     /**
      * Niveau d'une langue : publié s'il a un cours attribuable ; plannedMinutes est la durée prévue de ce cours.
-     * position : ordre au catalogue (null s'il n'est pas renseigné) ; prerequisiteCode : niveau prérequis ou null.
+     * position : ordre au catalogue (null s'il n'est pas renseigné) ; prerequisiteCode : niveau prérequis ou null ;
+     * certificates : équivalences indicatives avec les certificats connus (EVO-019), [] si aucune.
      */
     public record LanguageLevel(String code, String title, boolean published, UUID trackVersionId, Integer plannedMinutes,
-                                int moduleCount, Integer position, String prerequisiteCode) {}
+                                int moduleCount, Integer position, String prerequisiteCode,
+                                List<LevelCertificates.Certificate> certificates) {
+        public LanguageLevel {
+            certificates = certificates == null ? List.of() : List.copyOf(certificates);
+        }
+
+        /** Niveau sans équivalence (forme antérieure à EVO-019). */
+        public LanguageLevel(String code, String title, boolean published, UUID trackVersionId, Integer plannedMinutes,
+                             int moduleCount, Integer position, String prerequisiteCode) {
+            this(code, title, published, trackVersionId, plannedMinutes, moduleCount, position, prerequisiteCode, List.of());
+        }
+    }
 
     /** placementTiers : codes des paliers de la banque de test publiée, dans l'ordre ([] sans banque publiée). */
     public record Language(String id, String name, String nativeName, String status, int position, boolean placementAvailable,

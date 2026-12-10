@@ -2,6 +2,7 @@
  * Onglet « Parcours » de la fiche élève (professeur, administration) : frise des niveaux, planning et jours,
  * contrat et historique, test de niveau, cours ajoutés, passage au niveau suivant, pause et reprise.
  * Il remplace l'ancienne attribution d'un parcours : l'élève construit son parcours, le professeur l'ajuste.
+ * Vague 3 : modifications des séances et cours proposés hors planning (EVO-014), examen de passage (EVO-017, carte de F8).
  */
 import { useState, type FormEvent, type ReactNode } from 'react';
 import {
@@ -25,6 +26,9 @@ import {
 } from './staff-contracts';
 import { goalStatusOf, plural, StaffError } from './staff-kit';
 import { AddCourseDrawer } from './staff-add-course';
+import { StaffExamCard } from './staff-exam-card';
+import { AdjustmentsCard } from '../sessions/AdjustmentsCard';
+import { RecommendationsCard } from '../sessions/RecommendationsCard';
 
 /** Conditions en vigueur reconstituées depuis le parcours (avant tout contrat accepté). */
 export function pathTerms(path: PathView): ContractTerms {
@@ -245,7 +249,7 @@ function AdditionsCard({ path, token, refresh, onAdd, onChanged }: {
                 <span className={`spx-addition-icon is-${addition.status}`} aria-hidden="true">{addition.status === 'completed' ? <Check size={16} strokeWidth={3} /> : <BookPlus size={16} />}</span>
                 <span className="spx-addition-main">
                   <strong>{addition.title}</strong>
-                  <small>{addition.activityId ? 'Activité' : 'Module'} {addition.sourceLevelCode} · {formatMinutes(addition.minutes)} · {additionPlacementLabels[addition.placement]}{addition.stepLevel !== addition.sourceLevelCode ? ` (niveau ${addition.stepLevel})` : ''}</small>
+                  <small>{addition.resourceId ? `Ressource · niveau ${addition.stepLevel}` : `${addition.activityId ? 'Activité' : 'Module'} ${addition.sourceLevelCode ?? ''}`} · {formatMinutes(addition.minutes)} · {additionPlacementLabels[addition.placement]}{!addition.resourceId && addition.stepLevel !== addition.sourceLevelCode ? ` (niveau ${addition.stepLevel})` : ''}</small>
                   {addition.note && <q>{addition.note}</q>}
                 </span>
                 <span className="spx-addition-end">
@@ -398,6 +402,7 @@ export function StaffPathTab({ learnerId, learnerName, token, legacy, onChanged 
   const id = encodeURIComponent(learnerId);
   const [reload, setReload] = useState(0);
   const [adding, setAdding] = useState(false);
+  const [proposing, setProposing] = useState(false);
   const path = useLoad<PathView | null>(() => requestApi<PathView | null>(`/learning/path?learnerId=${id}`, token), [id, token, reload]);
   const first = learnerName.trim().split(/\s+/)[0] || learnerName;
   const changed = () => { setReload((count) => count + 1); onChanged?.(); };
@@ -425,9 +430,13 @@ export function StaffPathTab({ learnerId, learnerName, token, legacy, onChanged 
         <div className="staff-col">
           <PlanningCard path={data} token={token} onChanged={changed} />
           <AdditionsCard path={data} token={token} refresh={reload} onAdd={() => setAdding(true)} onChanged={changed} />
+          <AdjustmentsCard path={data} token={token} refresh={reload} onChanged={changed} />
         </div>
         <div className="staff-col">
           <ContractCard path={data} learnerName={learnerName} token={token} onChanged={changed} />
+          <StaffExamCard token={token} path={data} onChanged={changed} />
+          <RecommendationsCard learnerId={learnerId} token={token} refresh={reload} canPropose={data.permissions.canAddCourses}
+            onPropose={() => setProposing(true)} />
           <Card title="Test de niveau" icon={<ClipboardList size={18} />}>
             <PlacementLoader learnerId={learnerId} attemptId={data.placementAttemptId} token={token} />
           </Card>
@@ -436,6 +445,10 @@ export function StaffPathTab({ learnerId, learnerName, token, legacy, onChanged 
       {adding && (
         <AddCourseDrawer path={data} learnerName={learnerName} token={token} onClose={() => setAdding(false)}
           onChanged={() => { setAdding(false); changed(); }} />
+      )}
+      {proposing && (
+        <AddCourseDrawer mode="recommend" path={data} learnerName={learnerName} token={token} onClose={() => setProposing(false)}
+          onChanged={() => { setProposing(false); setReload((count) => count + 1); }} />
       )}
     </div>
   );

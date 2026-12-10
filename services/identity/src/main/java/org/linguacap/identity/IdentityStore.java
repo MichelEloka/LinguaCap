@@ -28,15 +28,22 @@ import org.linguacap.identity.IdentityResource.TeacherProfileRequest;
 /** Comptes, rattachements, correcteurs et permissions du schéma identity. */
 @ApplicationScoped
 class IdentityStore {
+    /** Compte et sa demande de suppression ouverte (au plus une, account_deletions_open_idx) : lu à chaque /v1/me. */
     private static final String ACCOUNT = """
             select p.id, p.display_name, p.role, p.teacher_id, p.status, p.last_seen_at, p.language_id,
                    p.email, p.bio, p.photo_id, p.photo_url,
+                   d.id as deletion_id, d.status as deletion_status, d.scheduled_for as deletion_scheduled_for,
+                   d.requested_by_role as deletion_requested_by,
+                   coalesce((select array_agg(t.document || ':' || t.version) from identity.terms_acceptances t
+                             where t.user_id = p.id), '{}') as acceptances,
                    coalesce(array_agg(pe.permission order by pe.permission)
                             filter (where pe.permission is not null), '{}') as permissions
             from identity.profiles p
             left join identity.permissions pe on pe.profile_id = p.id
+            left join identity.account_deletions d
+                   on d.user_id = p.id and d.status in ('scheduled', 'waiting', 'processing', 'failed')
             where p.id = ?
-            group by p.id
+            group by p.id, d.id
             """;
 
     private static final String ADMIN_USERS = """
@@ -52,7 +59,7 @@ class IdentityStore {
             left join identity.profiles rp on rp.id = r.reviewer_id
             left join identity.invitations i on i.invited_user_id = p.id and i.accepted_at is not null
             left join identity.permissions pe on pe.profile_id = p.id
-            %s
+            where %s
             group by p.id, t.display_name, r.reviewer_id, rp.display_name, i.email, i.created_at, i.accepted_at
             order by p.display_name, p.id
             """;
@@ -79,6 +86,8 @@ class IdentityStore {
     /**
      * Crée le profil prévu par une invitation valide lors de la première connexion vérifiée. Un élève reçoit la langue
      * de son invitation, à défaut la première langue de son professeur référent ; sinon il la choisira lui-même.
+     * Une invitation née d'une inscription publique (EVO-016) crée un compte « pending » : la demande passe à
+     * awaiting_approval, les textes acceptés sont recopiés, et l'événement account_activated attend la validation.
      */
     Account activate(UUID id, String verifiedEmail, String requestId) {
         return db.transaction("activate invitation", connection -> {
@@ -88,12 +97,15 @@ class IdentityStore {
             UUID teacherId;
             UUID invitedBy;
             String languageId;
+            UUID signupRequestId;
             try (PreparedStatement statement = connection.prepareStatement("""
-                    select id, display_name, role, teacher_id, invited_by, language_id
-                    from identity.invitations
-                    where email = ? and accepted_at is null and cancelled_at is null and expires_at > now()
-                        and (invited_user_id is null or invited_user_id = ?)
-                    for update
+                    select i.id, i.display_name, i.role, i.teacher_id, i.invited_by, i.language_id, i.signup_request_id,
+                           s.status as signup_status
+                    from identity.invitations i
+                    left join identity.signup_requests s on s.id = i.signup_request_id
+                    where i.email = ? and i.accepted_at is null and i.cancelled_at is null and i.expires_at > now()
+                        and (i.invited_user_id is null or i.invited_user_id = ?)
+                    for update of i
                     """)) {
                 statement.setString(1, verifiedEmail);
                 statement.setObject(2, id);
@@ -105,8 +117,14 @@ class IdentityStore {
                     teacherId = rows.getObject("teacher_id", UUID.class);
                     invitedBy = rows.getObject("invited_by", UUID.class);
                     languageId = rows.getString("language_id");
+                    signupRequestId = rows.getObject("signup_request_id", UUID.class);
+                    // Inscription close (expirée, retirée, refusée) : le lien ne crée plus de compte.
+                    if (signupRequestId != null && !"email_pending".equals(rows.getString("signup_status"))) {
+                        return findAccount(connection, id);
+                    }
                 }
             }
+            boolean signup = signupRequestId != null;
             if (!"learner".equals(role)) {
                 languageId = null;
             } else if (languageId == null && teacherId != null) {
@@ -115,8 +133,8 @@ class IdentityStore {
             }
             db.setActor(connection, invitedBy);
             try (PreparedStatement insert = connection.prepareStatement("""
-                    insert into identity.profiles (id, display_name, role, teacher_id, language_id, email)
-                    values (?, ?, ?, ?, ?, ?)
+                    insert into identity.profiles (id, display_name, role, teacher_id, language_id, email, status)
+                    values (?, ?, ?, ?, ?, ?, ?)
                     on conflict (id) do nothing
                     """)) {
                 insert.setObject(1, id);
@@ -125,6 +143,7 @@ class IdentityStore {
                 insert.setObject(4, teacherId);
                 insert.setString(5, languageId);
                 insert.setString(6, verifiedEmail);
+                insert.setString(7, signup ? "pending" : "active");
                 insert.executeUpdate();
             }
             try (PreparedStatement accept = connection.prepareStatement("""
@@ -133,6 +152,12 @@ class IdentityStore {
                 accept.setObject(1, id);
                 accept.setObject(2, invitationId);
                 accept.executeUpdate();
+            }
+            if (signup) {
+                SignupStore.verified(connection, signupRequestId, id);
+                db.record(connection, "identity.signup_verified", "signup_request", signupRequestId, null, requestId,
+                        Map.of("role", role));
+                return findAccount(connection, id);
             }
             Map<String, Object> data = new HashMap<>();
             data.put("invitationId", invitationId.toString());
@@ -149,7 +174,7 @@ class IdentityStore {
         String sql = """
                 select id, display_name, role, teacher_id, language_id, bio, photo_url
                 from identity.profiles
-                where role = 'learner'
+                where role = 'learner' and status in ('active', 'disabled')
                 """ + (teacherId == null ? "" : " and teacher_id = ?") + " order by display_name, id";
         return db.read("list learners", connection -> {
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -167,13 +192,20 @@ class IdentityStore {
         });
     }
 
-    List<AdminUser> users() {
+    /**
+     * Comptes de la liste de l'administration : actifs et désactivés par défaut ; un statut explicite (pending, erased…)
+     * montre ceux-là seulement.
+     */
+    List<AdminUser> users(String status) {
         return db.read("list users", connection -> {
-            try (PreparedStatement statement = connection.prepareStatement(ADMIN_USERS.formatted(""));
-                    ResultSet rows = statement.executeQuery()) {
-                List<AdminUser> users = new ArrayList<>();
-                while (rows.next()) users.add(adminUser(rows));
-                return users;
+            try (PreparedStatement statement = connection.prepareStatement(ADMIN_USERS.formatted(
+                    status == null ? "p.status in ('active', 'disabled')" : "p.status = ?"))) {
+                if (status != null) statement.setString(1, status);
+                try (ResultSet rows = statement.executeQuery()) {
+                    List<AdminUser> users = new ArrayList<>();
+                    while (rows.next()) users.add(adminUser(rows));
+                    return users;
+                }
             }
         });
     }
@@ -181,7 +213,7 @@ class IdentityStore {
     AdminUserDetail user(UUID id) {
         return db.read("read user", connection -> {
             AdminUser user;
-            try (PreparedStatement statement = connection.prepareStatement(ADMIN_USERS.formatted("where p.id = ?"))) {
+            try (PreparedStatement statement = connection.prepareStatement(ADMIN_USERS.formatted("p.id = ?"))) {
                 statement.setObject(1, id);
                 try (ResultSet rows = statement.executeQuery()) {
                     if (!rows.next()) throw HttpError.notFound("Compte introuvable.");
@@ -191,7 +223,8 @@ class IdentityStore {
             TeacherProfile teaching = "teacher".equals(user.role()) ? teacherProfile(connection, id) : null;
             return new AdminUserDetail(user,
                     history(connection, "teacher_assignments", "teacher_id", id),
-                    history(connection, "reviewer_assignments", "reviewer_id", id), teaching);
+                    history(connection, "reviewer_assignments", "reviewer_id", id), teaching,
+                    DeletionStore.latest(connection, id));
         });
     }
 
@@ -368,6 +401,26 @@ class IdentityStore {
             data.put("previousLanguageId", previous);
             db.record(connection, "identity.language_chosen", "account", learner.id(), learner.id(), requestId, data);
             return null;
+        });
+    }
+
+    /**
+     * Acceptation des textes juridiques dans la version courante (§7.6) : une ligne par texte et par version, rejouable
+     * sans doublon (clé primaire). Renvoie le nombre de lignes ajoutées.
+     */
+    int acceptTerms(UUID userId, String version) {
+        return db.read("record terms acceptance", connection -> {
+            try (PreparedStatement insert = connection.prepareStatement("""
+                    insert into identity.terms_acceptances (user_id, document, version)
+                    values (?, 'terms', ?), (?, 'privacy', ?)
+                    on conflict (user_id, document, version) do nothing
+                    """)) {
+                insert.setObject(1, userId);
+                insert.setString(2, version);
+                insert.setObject(3, userId);
+                insert.setString(4, version);
+                return insert.executeUpdate();
+            }
         });
     }
 
@@ -597,7 +650,7 @@ class IdentityStore {
         });
     }
 
-    private List<String> teacherLanguages(Connection connection, UUID teacherId) throws SQLException {
+    List<String> teacherLanguages(Connection connection, UUID teacherId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "select languages from identity.teacher_profiles where profile_id = ?")) {
             statement.setObject(1, teacherId);
@@ -612,16 +665,37 @@ class IdentityStore {
             statement.setObject(1, id);
             try (ResultSet rows = statement.executeQuery()) {
                 if (!rows.next()) return null;
+                UUID deletionId = rows.getObject("deletion_id", UUID.class);
+                Account.OpenDeletion deletion = deletionId == null ? null : new Account.OpenDeletion(deletionId,
+                        rows.getString("deletion_status"), rows.getObject("deletion_scheduled_for", OffsetDateTime.class),
+                        rows.getString("deletion_requested_by"));
                 return new Account(rows.getObject("id", UUID.class), rows.getString("display_name"),
                         rows.getString("role"), rows.getObject("teacher_id", UUID.class), rows.getString("status"),
                         rows.getObject("last_seen_at", OffsetDateTime.class), Set.copyOf(texts(rows.getArray("permissions"))),
                         rows.getString("language_id"), rows.getString("email"), rows.getString("bio"),
-                        rows.getObject("photo_id", UUID.class), rows.getString("photo_url"));
+                        rows.getObject("photo_id", UUID.class), rows.getString("photo_url"), deletion,
+                        Set.copyOf(texts(rows.getArray("acceptances"))));
             }
         }
     }
 
-    private Account lockOrNull(Connection connection, UUID id) throws SQLException {
+    /** Date de la demande d'inscription en attente d'un compte « pending » (pour l'état d'accès), ou null. */
+    OffsetDateTime signupSubmittedAt(UUID userId) {
+        return db.read("read signup submission", connection -> {
+            try (PreparedStatement statement = connection.prepareStatement("""
+                    select created_at from identity.signup_requests
+                    where user_id = ? and status = 'awaiting_approval'
+                    order by created_at desc limit 1
+                    """)) {
+                statement.setObject(1, userId);
+                try (ResultSet rows = statement.executeQuery()) {
+                    return rows.next() ? rows.getObject(1, OffsetDateTime.class) : null;
+                }
+            }
+        });
+    }
+
+    Account lockOrNull(Connection connection, UUID id) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "select id from identity.profiles where id = ? for update")) {
             statement.setObject(1, id);
@@ -632,7 +706,7 @@ class IdentityStore {
         return findAccount(connection, id);
     }
 
-    private Account lock(Connection connection, UUID id) throws SQLException {
+    Account lock(Connection connection, UUID id) throws SQLException {
         Account account = lockOrNull(connection, id);
         if (account == null) throw HttpError.notFound("Compte introuvable.");
         return account;
@@ -726,7 +800,7 @@ class IdentityStore {
                 rows.getString("bio"), rows.getString("photo_url"));
     }
 
-    private static List<String> texts(Array array) throws SQLException {
+    static List<String> texts(Array array) throws SQLException {
         if (array == null) return List.of();
         try {
             Set<String> values = new LinkedHashSet<>();

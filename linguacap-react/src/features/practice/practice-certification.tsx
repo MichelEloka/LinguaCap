@@ -6,7 +6,9 @@
  */
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Award, Check, ChevronRight, Clock, Hourglass, Lightbulb, Target } from 'lucide-react';
+import { CertificateEquivalences } from '../../components/CertificateEquivalences';
 import { Callout, Card, Facts, ListItem, ProgressRing, SkeletonCard, Steps } from '../../design/kit';
+import { useLevelCertificates } from '../../integration/languages';
 import {
   certificationPartHref, practiceLevelHref, resultPercent, sectionLabels, type CertificationPart, type CertificationSectionView,
 } from '../../integration/practice';
@@ -48,6 +50,8 @@ function SectionResult({ section }: { section: CertificationSectionView }) {
 export function CertificationModelPage({ token }: { token: string }) {
   const { level = '', model: modelParam = '' } = useParams();
   const { overview, error, reload } = usePractice(token, level);
+  // Équivalences indicatives du niveau (EVO-019), sous l'en-tête du modèle.
+  const certificates = useLevelCertificates(token, overview?.languageId, level.toUpperCase());
   const number = Number(modelParam);
   const back = <Link className="study-back xs-back" to={practiceLevelHref(level)}><ArrowLeft size={16} aria-hidden="true" /> Exercices · {level.toUpperCase()}</Link>;
   if (!overview) {
@@ -84,6 +88,7 @@ export function CertificationModelPage({ token }: { token: string }) {
           <div><dt>Seuil indicatif</dt><dd>{model.passPercent} % par épreuve</dd></div>
         </dl>
       </header>
+      <CertificateEquivalences certificates={certificates} levelCode={level.toUpperCase()} variant="details" disclaimer="indicative" />
 
       <ol className="xs-overview lc-stagger" aria-label="Épreuves du modèle">
         {model.sections.map((section, index) => {

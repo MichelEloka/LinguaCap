@@ -16,13 +16,28 @@ import org.linguacap.common.HttpError;
  * la publication exige un document complet. L'ancien format (questions sans type, sans explication ni clé typée,
  * modules sans vocabulaire) reste accepté : une question sans type est une question à choix.
  * <p>
- * kind : genre de la version (EVO-045) — cours (course), banque d'entraînement de l'espace exercices (practice) ou
- * modèles d'épreuves au format des certifications (certification). Une banque porte ses métadonnées d'entraînement
- * (practice des modules et des activités) et ses propres contrôles de publication ; un cours n'en porte aucune.
+ * kind : genre de la version (EVO-045) — cours (course), banque d'entraînement de l'espace exercices (practice),
+ * modèles d'épreuves au format des certifications (certification) ou banque d'examens de passage (exam, EVO-017). Une
+ * banque porte ses métadonnées d'entraînement (practice des modules et des activités) et ses propres contrôles de
+ * publication ; un cours n'en porte aucune. Une banque d'examens n'a ni module, ni activité, ni diagnostic, ni
+ * évaluation : seulement ses sujets (variants), rangés hors des activités pour qu'aucune route de bibliothèque, de leçon,
+ * de corrigé ou d'entraînement ne puisse les servir ; variants est vide pour les autres genres.
  */
 public record VersionDocument(UUID id, String levelId, String levelCode, String levelTitle, int number, String status,
                               String kind, String publishedAt, String updatedAt, Settings settings, Diagnostic diagnostic,
-                              List<Module> modules, List<Assessment> assessments) {
+                              List<Module> modules, List<Assessment> assessments, List<ExamVariant> variants) {
+
+    public VersionDocument {
+        variants = variants == null ? List.of() : variants;
+    }
+
+    /** Document sans sujets d'examen (genres antérieurs à EVO-017). */
+    public VersionDocument(UUID id, String levelId, String levelCode, String levelTitle, int number, String status,
+                           String kind, String publishedAt, String updatedAt, Settings settings, Diagnostic diagnostic,
+                           List<Module> modules, List<Assessment> assessments) {
+        this(id, levelId, levelCode, levelTitle, number, status, kind, publishedAt, updatedAt, settings, diagnostic,
+                modules, assessments, List.of());
+    }
 
     /** Document d'un cours (forme antérieure aux genres de version). */
     public VersionDocument(UUID id, String levelId, String levelCode, String levelTitle, int number, String status,
@@ -36,7 +51,23 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
     static final String COURSE = "course";
     static final String PRACTICE = "practice";
     static final String CERTIFICATION = "certification";
-    static final List<String> VERSION_KINDS = List.of(COURSE, PRACTICE, CERTIFICATION);
+    /** Banque d'examens de passage (EVO-017) : sujets scellés, servis à Évaluations seulement. */
+    static final String EXAM = "exam";
+    static final List<String> VERSION_KINDS = List.of(COURSE, PRACTICE, CERTIFICATION, EXAM);
+    /** Banque d'examens : 3 sujets au moins pour publier (formes parallèles), 20 au plus ; 20 parties par sujet. */
+    static final int MIN_EXAM_VARIANTS = 3;
+    static final int MAX_EXAM_VARIANTS = 20;
+    static final int MAX_EXAM_PARTS = 20;
+    static final int MAX_EXAM_PART_QUESTIONS = 40;
+    /** Consigne d'une partie d'examen : les textes à lire du B2 y figurent en entier. */
+    static final int MAX_EXAM_INSTRUCTIONS = 12000;
+    /** Seuil de chaque épreuve d'un examen de passage, sauf seuil propre (Q11, Q13 : 60 % par épreuve). */
+    static final int EXAM_PASS_PERCENT = 60;
+    /** Mention exigée dans la présentation de chaque sujet (décision Q18 de P2), apostrophe typographique ou droite. */
+    static final String NON_AFFILIATION = "n’est affilié à aucun organisme certificateur";
+    /** Réglages enregistrés pour une banque d'examens qui n'en envoie pas (ils ne servent à aucun calcul). */
+    static final Settings EXAM_SETTINGS = new Settings(List.of("lecture", "ecoute", "expression-ecrite", "expression-orale"),
+            "", EXAM_PASS_PERCENT, 0, 0, 0);
     /** Types d'une banque d'entraînement (un module par type), dans l'ordre de l'espace exercices. */
     static final List<String> PRACTICE_SKILLS = List.of("lecture", "ecoute", "vocabulaire", "grammaire", "prononciation",
             "ecrit", "oral");
@@ -59,7 +90,10 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
     static final Set<String> USAGES = Set.of("illustration", "audio");
     static final Set<String> TRANSCRIPTS = Set.of("on_demand", "after_answer", "hidden");
     static final Set<String> ASSESSMENT_KINDS = Set.of("midterm", "final");
-    static final Set<String> MODES = Set.of("closed", "written", "oral");
+    static final String CLOSED = "closed";
+    static final String WRITTEN = "written";
+    static final String ORAL = "oral";
+    static final Set<String> MODES = Set.of(CLOSED, WRITTEN, ORAL);
     static final Set<String> ARTICLES = Set.of("der", "die", "das");
     static final Set<String> PARTS_OF_SPEECH = Set.of("noun", "verb", "adjective", "adverb", "preposition",
             "conjunction", "pronoun", "number", "expression", "other");
@@ -236,6 +270,24 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
     /** Critère de la grille de correction d'une production, noté sur maxPoints. */
     public record Criterion(String id, String label, int maxPoints) {}
 
+    /**
+     * Sujet d'une banque d'examens de passage (EVO-017) : numéro stable (1 à 99 ; un numéro publié ne change jamais de
+     * contenu, un sujet renouvelé prend un nouveau numéro), titre, présentation (avec la mention de non-affiliation),
+     * épreuves (lesen, hoeren, schreiben, sprechen : libellé, durée, points, seuil, conseils) et parties, corrigés
+     * compris. Jamais servi par une route de bibliothèque, de leçon, de corrigé ou d'entraînement.
+     */
+    public record ExamVariant(int number, String title, String description, List<PracticeSection> sections,
+                              List<ExamPart> parts) {}
+
+    /**
+     * Partie d'un sujet : partie d'évaluation (questions à choix fermées, production écrite ou orale sur grille, supports)
+     * rattachée à son épreuve (section), numérotée dans l'épreuve (teil, 1 à 20) et notée sur maxPoints (partie fermée :
+     * un point par question ; production : sa grille ramenée à maxPoints).
+     */
+    public record ExamPart(String id, String section, Integer teil, Integer maxPoints, String competence, String mode,
+                           String title, String instructions, List<Question> questions, List<Criterion> criteria,
+                           List<Placement> placements) {}
+
     /** Version précise d'un média référencée par la version de parcours. */
     public record MediaRef(String assetId, int version) {}
 
@@ -257,7 +309,8 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
     static String kind(String value) {
         if (value == null) return COURSE;
         if (!VERSION_KINDS.contains(value)) {
-            throw HttpError.badRequest("Genre de version inconnu : course (cours), practice (entraînement) ou certification.");
+            throw HttpError.badRequest("Genre de version inconnu : course (cours), practice (entraînement), certification"
+                    + " ou exam (examens de passage).");
         }
         return value;
     }
@@ -265,8 +318,96 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
     /** Structure selon le genre : seules les banques portent des métadonnées d'entraînement, bornées. */
     static void checkStructure(String kind, Settings settings, Diagnostic diagnostic, List<Module> modules,
                                List<Assessment> assessments) {
+        checkStructure(kind, settings, diagnostic, modules, assessments, List.of());
+    }
+
+    /**
+     * Structure selon le genre, sujets compris : une banque d'examens ne contient que ses sujets (bornés) ; les autres
+     * genres n'en portent aucun.
+     */
+    static void checkStructure(String kind, Settings settings, Diagnostic diagnostic, List<Module> modules,
+                               List<Assessment> assessments, List<ExamVariant> variants) {
+        if (EXAM.equals(kind)) {
+            checkExamStructure(settings, diagnostic, modules, assessments, variants);
+            return;
+        }
+        if (!nonNull(variants).isEmpty()) {
+            throw HttpError.badRequest("Seule une banque d’examens de passage porte des sujets d’examen.");
+        }
         checkStructureCommon(settings, diagnostic, modules, assessments);
         for (Module module : modules) checkPracticeStructure(kind, module);
+    }
+
+    /**
+     * Banque d'examens : ni module, ni diagnostic, ni évaluation ; 20 sujets au plus, numéros distincts de 1 à 99, titre
+     * rédigé ; épreuves connues une fois chacune ; 20 parties au plus, identifiants uniques dans le sujet, compétence et
+     * type connus, consignes de 12 000 caractères, 40 questions et 10 critères au plus ; supports rattachés à leur partie.
+     */
+    private static void checkExamStructure(Settings settings, Diagnostic diagnostic, List<Module> modules,
+                                           List<Assessment> assessments, List<ExamVariant> variants) {
+        if (diagnostic != null || !nonNull(modules).isEmpty() || !nonNull(assessments).isEmpty()) {
+            throw HttpError.badRequest("Une banque d’examens de passage ne contient que ses sujets : ni module, ni activité,"
+                    + " ni diagnostic, ni évaluation.");
+        }
+        if (settings != null) checkSettings(settings);
+        List<ExamVariant> list = nonNull(variants);
+        if (list.size() > MAX_EXAM_VARIANTS) {
+            throw HttpError.badRequest("Une banque d’examens compte " + MAX_EXAM_VARIANTS + " sujets au plus.");
+        }
+        Set<Integer> numbers = new HashSet<>();
+        for (ExamVariant variant : list) {
+            if (variant == null || variant.number() < 1 || variant.number() > 99 || !numbers.add(variant.number())) {
+                throw HttpError.badRequest("Chaque sujet porte un numéro distinct, de 1 à 99.");
+            }
+            String name = "du sujet " + variant.number();
+            if (text(variant.title()).isEmpty() || text(variant.title()).length() > 120
+                    || text(variant.description()).length() > 2000) {
+                throw HttpError.badRequest("Donnez un titre de 120 caractères au plus et une présentation de 2 000 caractères"
+                        + " au plus au sujet " + variant.number() + ".");
+            }
+            Set<String> sections = new HashSet<>();
+            if (nonNull(variant.sections()).size() > SECTIONS.size()) {
+                throw HttpError.badRequest("Le sujet " + variant.number() + " compte quatre épreuves au plus.");
+            }
+            for (PracticeSection section : nonNull(variant.sections())) {
+                if (section == null || !SECTIONS.contains(section.section()) || !sections.add(section.section())
+                        || text(section.label()).length() > 120 || text(section.strategies()).length() > 2000
+                        || section.minutes() != null && (section.minutes() < 1 || section.minutes() > 240)
+                        || section.maxPoints() != null && (section.maxPoints() < 1 || section.maxPoints() > 200)
+                        || section.passPercent() != null && (section.passPercent() < 1 || section.passPercent() > 100)) {
+                    throw HttpError.badRequest("Vérifiez les épreuves " + name + " : lesen, hoeren, schreiben, sprechen, une"
+                            + " fois chacune, libellé de 120 et conseils de 2 000 caractères au plus.");
+                }
+            }
+            List<ExamPart> parts = nonNull(variant.parts());
+            if (parts.size() > MAX_EXAM_PARTS) {
+                throw HttpError.badRequest("Le sujet " + variant.number() + " compte " + MAX_EXAM_PARTS + " parties au plus.");
+            }
+            Set<String> partIds = new HashSet<>();
+            for (ExamPart part : parts) {
+                requireId(part == null ? null : part.id(), "partie");
+                String owner = "la partie " + part.id() + " " + name;
+                if (!partIds.add(part.id()) || part.section() != null && !SECTIONS.contains(part.section())
+                        || part.teil() != null && (part.teil() < 1 || part.teil() > 20)
+                        || part.maxPoints() != null && (part.maxPoints() < 1 || part.maxPoints() > 200)
+                        || !COMPETENCES.contains(part.competence()) || !MODES.contains(part.mode())
+                        || text(part.title()).length() > 120 || text(part.instructions()).length() > MAX_EXAM_INSTRUCTIONS
+                        || nonNull(part.criteria()).size() > 10 || nonNull(part.questions()).size() > MAX_EXAM_PART_QUESTIONS) {
+                    throw HttpError.badRequest("Vérifiez l’identifiant, l’épreuve, le numéro (1 à 20), les points (1 à 200),"
+                            + " la compétence, le type et la consigne de " + owner + ".");
+                }
+                checkQuestions(part.questions(), owner);
+                Set<String> criterionIds = new HashSet<>();
+                for (Criterion criterion : nonNull(part.criteria())) {
+                    requireId(criterion == null ? null : criterion.id(), "critère");
+                    if (!criterionIds.add(criterion.id()) || text(criterion.label()).length() > 200
+                            || criterion.maxPoints() < 1 || criterion.maxPoints() > 100) {
+                        throw HttpError.badRequest("Vérifiez la grille de " + owner + ".");
+                    }
+                }
+                checkPlacements(part.placements(), part.questions(), owner);
+            }
+        }
     }
 
     private static void checkPracticeStructure(String kind, Module module) {
@@ -334,14 +475,7 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
                                              List<Assessment> assessments) {
         if (settings == null || modules == null) throw HttpError.badRequest("Le document de version est incomplet.");
         if (modules.size() > 60) throw HttpError.badRequest("Un parcours compte 60 modules au plus.");
-        if (!COMPETENCES.containsAll(nonNull(settings.expectedCompetences()))) {
-            throw HttpError.badRequest("Compétence inconnue dans les réglages.");
-        }
-        if (text(settings.successCriteria()).length() > 2000 || settings.passPercent() < 1 || settings.passPercent() > 100
-                || settings.reviewMinutes() < 0 || settings.reviewMinutes() > 120 || settings.midtermMinutes() < 0
-                || settings.midtermMinutes() > 240 || settings.finalMinutes() < 0 || settings.finalMinutes() > 300) {
-            throw HttpError.badRequest("Vérifiez les critères, le seuil de réussite et les durées des évaluations.");
-        }
+        checkSettings(settings);
         Set<String> moduleIds = new HashSet<>();
         Set<String> activityIds = new HashSet<>();
         for (Module module : modules) {
@@ -397,6 +531,17 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
                 }
                 checkPlacements(part.placements(), part.questions(), "la partie " + part.id());
             }
+        }
+    }
+
+    private static void checkSettings(Settings settings) {
+        if (!COMPETENCES.containsAll(nonNull(settings.expectedCompetences()))) {
+            throw HttpError.badRequest("Compétence inconnue dans les réglages.");
+        }
+        if (text(settings.successCriteria()).length() > 2000 || settings.passPercent() < 1 || settings.passPercent() > 100
+                || settings.reviewMinutes() < 0 || settings.reviewMinutes() > 120 || settings.midtermMinutes() < 0
+                || settings.midtermMinutes() > 240 || settings.finalMinutes() < 0 || settings.finalMinutes() > 300) {
+            throw HttpError.badRequest("Vérifiez les critères, le seuil de réussite et les durées des évaluations.");
         }
     }
 
@@ -521,6 +666,16 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
      */
     static Checks check(String kind, Settings settings, Diagnostic diagnostic, List<Module> modules,
                         List<Assessment> assessments) {
+        return check(kind, settings, diagnostic, modules, assessments, List.of());
+    }
+
+    /**
+     * Complétude selon le genre, sujets compris : une banque d'examens se contrôle sur ses seuls sujets (voir
+     * {@link #checkExamBank}) ; les autres genres comme avant.
+     */
+    static Checks check(String kind, Settings settings, Diagnostic diagnostic, List<Module> modules,
+                        List<Assessment> assessments, List<ExamVariant> variants) {
+        if (EXAM.equals(kind)) return checkExamBank(variants);
         Checks common = checkCommon(settings, diagnostic, modules, assessments);
         if (COURSE.equals(kind)) return common;
         List<Issue> issues = new ArrayList<>(common.issues());
@@ -668,6 +823,204 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
                 }
             }
         }
+    }
+
+    /**
+     * Banque d'examens de passage publiable : au moins trois sujets complets (quatre épreuves avec durée, points et seuil
+     * de 50 à 80 % ; parties rattachées à leur épreuve, numérotées sans trou, points cohérents ; questions à choix
+     * seulement ; productions avec consigne et grille ; sons sans transcription servie ; mention de non-affiliation) et
+     * de structure identique (formes parallèles : épreuves, durées, points, seuils, parties, nombre de questions,
+     * critères).
+     */
+    static Checks checkExamBank(List<ExamVariant> variants) {
+        List<Issue> issues = new ArrayList<>();
+        List<ExamVariant> list = nonNull(variants);
+        if (list.size() < MIN_EXAM_VARIANTS) {
+            issues.add(new Issue("variants", "Une banque d’examens de passage compte au moins " + MIN_EXAM_VARIANTS
+                    + " sujets pour être publiée (" + list.size() + " à ce jour)."));
+        }
+        for (int v = 0; v < list.size(); v++) checkExamVariant(list.get(v), "variants[" + v + "]", issues);
+        if (!list.isEmpty()) {
+            List<String> reference = examShape(list.get(0));
+            for (int v = 1; v < list.size(); v++) {
+                String difference = firstDifference(reference, examShape(list.get(v)));
+                if (difference != null) {
+                    issues.add(new Issue("variants[" + v + "]", "Le sujet " + list.get(v).number() + " n’a pas la même"
+                            + " structure que le sujet " + list.get(0).number() + " : " + difference + "."));
+                }
+            }
+        }
+        return new Checks(issues.isEmpty(), List.copyOf(issues));
+    }
+
+    /** Seuil effectif d'une épreuve d'examen : le sien, sinon 60 %. */
+    static int passPercent(PracticeSection section) {
+        return section.passPercent() == null ? EXAM_PASS_PERCENT : section.passPercent();
+    }
+
+    /** Nom allemand d'une épreuve, pour les messages. */
+    static String sectionName(String section) {
+        return switch (section == null ? "" : section) {
+            case "lesen" -> "Lesen";
+            case "hoeren" -> "Hören";
+            case "schreiben" -> "Schreiben";
+            case "sprechen" -> "Sprechen";
+            default -> String.valueOf(section);
+        };
+    }
+
+    private static void checkExamVariant(ExamVariant variant, String path, List<Issue> issues) {
+        String name = "du sujet " + variant.number();
+        if (text(variant.title()).isBlank()) issues.add(new Issue(path + ".title", "Donnez un titre au sujet " + variant.number() + "."));
+        if (!text(variant.description()).replace('\'', '’').contains(NON_AFFILIATION)) {
+            issues.add(new Issue(path + ".description", "Ajoutez à la présentation " + name + " la mention « LinguaCap"
+                    + " n’est affilié à aucun organisme certificateur »."));
+        }
+        Map<String, PracticeSection> sections = new java.util.LinkedHashMap<>();
+        nonNull(variant.sections()).forEach(section -> sections.put(section.section(), section));
+        List<String> missing = SECTIONS.stream().filter(section -> !sections.containsKey(section)).toList();
+        if (!missing.isEmpty()) {
+            issues.add(new Issue(path + ".sections", "Le sujet " + variant.number() + " comprend les quatre épreuves :"
+                    + " ajoutez " + String.join(", ", missing.stream().map(VersionDocument::sectionName).toList()) + "."));
+        }
+        List<PracticeSection> declared = nonNull(variant.sections());
+        for (int s = 0; s < declared.size(); s++) {
+            PracticeSection section = declared.get(s);
+            String at = path + ".sections[" + s + "]";
+            String title = sectionName(section.section()) + " " + name;
+            if (text(section.label()).isBlank()) issues.add(new Issue(at + ".label", "Nommez l’épreuve " + title + "."));
+            if (section.minutes() == null || section.minutes() < 5 || section.minutes() > 120) {
+                issues.add(new Issue(at + ".minutes", "L’épreuve " + title + " dure de 5 à 120 minutes."));
+            }
+            if (section.maxPoints() == null) issues.add(new Issue(at + ".maxPoints", "Indiquez les points de l’épreuve " + title + "."));
+            if (section.passPercent() != null && (section.passPercent() < 50 || section.passPercent() > 80)) {
+                issues.add(new Issue(at + ".passPercent", "Le seuil de l’épreuve " + title + " est compris entre 50 et 80 %."));
+            }
+        }
+        List<ExamPart> parts = nonNull(variant.parts());
+        if (parts.isEmpty()) issues.add(new Issue(path + ".parts", "Ajoutez les parties " + name + "."));
+        Map<String, List<Integer>> teile = new java.util.LinkedHashMap<>();
+        Map<String, Integer> points = new HashMap<>();
+        for (int p = 0; p < parts.size(); p++) {
+            ExamPart part = parts.get(p);
+            String at = path + ".parts[" + p + "]";
+            String label = "« " + (text(part.title()).isBlank() ? part.id() : text(part.title())) + " » " + name;
+            if (part.section() == null || !sections.containsKey(part.section())) {
+                issues.add(new Issue(at + ".section", "Rattachez la partie " + label + " à une épreuve du sujet."));
+                continue;
+            }
+            if (part.teil() == null) issues.add(new Issue(at + ".teil", "Numérotez la partie " + label + "."));
+            else teile.computeIfAbsent(part.section(), key -> new ArrayList<>()).add(part.teil());
+            if (part.maxPoints() == null) issues.add(new Issue(at + ".maxPoints", "Indiquez les points de la partie " + label + "."));
+            else points.merge(part.section(), part.maxPoints(), Integer::sum);
+            if (text(part.title()).isBlank()) issues.add(new Issue(at + ".title", "Donnez un titre à la partie " + part.id() + " " + name + "."));
+            boolean production = WRITTEN.equals(part.mode()) || ORAL.equals(part.mode());
+            String expected = WRITTEN.equals(part.mode()) ? "expression-ecrite" : "expression-orale";
+            if (production && !expected.equals(part.competence())) {
+                issues.add(new Issue(at + ".competence", "La partie " + label + " doit évaluer la compétence de sa production."));
+            }
+            if (!production && part.competence().startsWith("expression-")) {
+                issues.add(new Issue(at + ".mode", "La partie " + label + " évalue une production : choisissez écrit ou oral."));
+            }
+            if (production) {
+                if (text(part.instructions()).isBlank()) issues.add(new Issue(at + ".instructions", "Rédigez la consigne de la partie " + label + "."));
+                if (nonNull(part.criteria()).isEmpty()) issues.add(new Issue(at + ".criteria", "Ajoutez la grille de correction de la partie " + label + "."));
+                if (nonNull(part.criteria()).stream().anyMatch(criterion -> text(criterion.label()).isBlank())) {
+                    issues.add(new Issue(at + ".criteria", "Chaque critère de la partie " + label + " doit avoir un libellé."));
+                }
+                int grid = nonNull(part.criteria()).stream().mapToInt(Criterion::maxPoints).sum();
+                if (part.maxPoints() != null && !nonNull(part.criteria()).isEmpty() && grid != part.maxPoints()) {
+                    issues.add(new Issue(at + ".criteria", "La grille de la partie " + label + " compte " + grid
+                            + " points ; la partie en vaut " + part.maxPoints() + "."));
+                }
+                if (!nonNull(part.questions()).isEmpty()) {
+                    issues.add(new Issue(at + ".questions", "Une production ne comporte pas de questions : retirez-les de la partie " + label + "."));
+                }
+            } else {
+                int questions = nonNull(part.questions()).size();
+                if (questions == 0) issues.add(new Issue(at + ".questions", "Ajoutez les questions de la partie " + label + "."));
+                else if (part.maxPoints() != null && part.maxPoints() != questions) {
+                    issues.add(new Issue(at + ".maxPoints", "Une partie fermée compte un point par question : la partie " + label
+                            + " a " + questions + " questions et " + part.maxPoints() + " points."));
+                }
+                checkAnswers(part.questions(), part.placements(), at, issues, true);
+                boolean audio = nonNull(part.placements()).stream().anyMatch(placement -> "audio".equals(placement.usage()));
+                if ("hoeren".equals(part.section()) && !audio) {
+                    issues.add(new Issue(at + ".placements", "Associez l’enregistrement de la partie " + label + "."));
+                }
+            }
+            List<Placement> placements = nonNull(part.placements());
+            for (int index = 0; index < placements.size(); index++) {
+                if (!"hidden".equals(placements.get(index).transcriptVisibility())) {
+                    issues.add(new Issue(at + ".placements[" + index + "].transcriptVisibility", "Dans un examen, la"
+                            + " transcription du support " + placements.get(index).assetId() + " reste masquée (hidden)."));
+                }
+            }
+            checkAlternatives(part.placements(), at, issues);
+        }
+        for (int s = 0; s < declared.size(); s++) {
+            PracticeSection section = declared.get(s);
+            String at = path + ".sections[" + s + "]";
+            String title = sectionName(section.section()) + " " + name;
+            List<Integer> numbers = teile.getOrDefault(section.section(), List.of());
+            if (numbers.isEmpty()) {
+                issues.add(new Issue(at, "Ajoutez au moins une partie à l’épreuve " + title + "."));
+                continue;
+            }
+            List<Integer> sorted = numbers.stream().sorted().toList();
+            for (int index = 0; index < sorted.size(); index++) {
+                if (sorted.get(index) != index + 1) {
+                    issues.add(new Issue(at, "Les parties de l’épreuve " + title + " sont numérotées de 1 à " + sorted.size()
+                            + " sans trou ni doublon."));
+                    break;
+                }
+            }
+            Integer total = points.get(section.section());
+            if (section.maxPoints() != null && total != null && !total.equals(section.maxPoints())) {
+                issues.add(new Issue(at + ".maxPoints", "L’épreuve " + title + " compte " + section.maxPoints()
+                        + " points, ses parties " + total + "."));
+            }
+        }
+    }
+
+    /**
+     * Structure d'un sujet, ligne par ligne, pour comparer les formes parallèles : épreuves (durée, points, seuil) puis
+     * parties dans l'ordre des épreuves et des numéros (type, compétence, nombre de questions, points, grille).
+     */
+    static List<String> examShape(ExamVariant variant) {
+        List<String> shape = new ArrayList<>();
+        for (String name : SECTIONS) {
+            nonNull(variant.sections()).stream().filter(section -> name.equals(section.section())).findFirst()
+                    .ifPresent(section -> shape.add("épreuve " + sectionName(name) + " de " + section.minutes() + " min sur "
+                            + section.maxPoints() + " points, seuil de " + passPercent(section) + " %"));
+        }
+        nonNull(variant.parts()).stream()
+                .sorted(java.util.Comparator.comparingInt((ExamPart part) -> part.section() == null ? 99 : SECTIONS.indexOf(part.section()))
+                        .thenComparingInt(part -> part.teil() == null ? 99 : part.teil()))
+                .forEach(part -> {
+                    String grid = nonNull(part.criteria()).stream().map(criterion -> criterion.id() + " " + criterion.maxPoints())
+                            .collect(java.util.stream.Collectors.joining(", "));
+                    String kind = switch (String.valueOf(part.mode())) {
+                        case WRITTEN -> "production écrite (grille " + grid + ")";
+                        case ORAL -> "production orale (grille " + grid + ")";
+                        default -> nonNull(part.questions()).size() + " questions (" + part.competence() + ")";
+                    };
+                    shape.add(sectionName(part.section()) + " Teil " + part.teil() + " : " + kind + " sur " + part.maxPoints()
+                            + " points");
+                });
+        return shape;
+    }
+
+    private static String firstDifference(List<String> reference, List<String> shape) {
+        for (int index = 0; index < Math.max(reference.size(), shape.size()); index++) {
+            String expected = index < reference.size() ? reference.get(index) : null;
+            String found = index < shape.size() ? shape.get(index) : null;
+            if (java.util.Objects.equals(expected, found)) continue;
+            if (expected == null) return "partie en trop (« " + found + " »)";
+            if (found == null) return "il manque « " + expected + " »";
+            return "« " + found + " » au lieu de « " + expected + " »";
+        }
+        return null;
     }
 
     /** Production d'une banque : mission corrigée sur une grille de 3 à 5 critères totalisant 20 points. */
@@ -849,7 +1202,10 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
         }
     }
 
-    /** Versions de médias à publier avec le parcours : supports des activités et des évaluations, sons du vocabulaire. */
+    /**
+     * Versions de médias à publier avec le parcours : supports des activités et des évaluations, sons du vocabulaire,
+     * supports des sujets d'une banque d'examens (lisibles ensuite par Évaluations pendant une tentative seulement).
+     */
     List<MediaRef> mediaRefs() {
         Set<MediaRef> refs = new java.util.LinkedHashSet<>();
         for (Module module : nonNull(modules)) {
@@ -862,6 +1218,11 @@ public record VersionDocument(UUID id, String levelId, String levelCode, String 
         }
         for (Assessment assessment : nonNull(assessments)) {
             for (Part part : nonNull(assessment.parts())) {
+                nonNull(part.placements()).forEach(placement -> refs.add(new MediaRef(placement.assetId(), placement.assetVersion())));
+            }
+        }
+        for (ExamVariant variant : nonNull(variants)) {
+            for (ExamPart part : nonNull(variant.parts())) {
                 nonNull(part.placements()).forEach(placement -> refs.add(new MediaRef(placement.assetId(), placement.assetVersion())));
             }
         }

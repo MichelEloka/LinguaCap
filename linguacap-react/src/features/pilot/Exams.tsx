@@ -1,116 +1,42 @@
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
+/**
+ * Évaluations de l'élève : bilan intermédiaire, examen blanc du cours (règle `course`) et examen de passage (EVO-017, règle
+ * `passage` : variante scellée, quatre épreuves au chronomètre tenu par le serveur, seuil par épreuve, nouvel essai après
+ * sept jours), puis la page Corrections de l'équipe.
+ */
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowLeft, Check, CheckCircle2, CircleAlert, ClipboardCheck, CloudCheck, Flag, Headphones, Hourglass,
-  LoaderCircle, PenLine, Send, Target,
+  ArrowLeft, Check, CheckCircle2, CircleAlert, ClipboardCheck, CloudCheck, Flag, Headphones, Hourglass, LoaderCircle, PenLine, Send, Target, Timer,
 } from 'lucide-react';
 import { Badge, Dialog } from '../../components/ui';
 import { AudioPlayer, Callout, Card, Facts, ProgressRing, SkeletonCard, Timeline, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
+import { useLevelCertificates } from '../../integration/languages';
+import type { PathView } from '../../integration/v2';
 import { BilingualText } from './bilingual';
 import { LessonContent } from './LessonContent';
 import type { Enrollment } from './LearnerSession';
 import { OralRecorder } from './exams-recorder';
 import { GradingWorkspace } from './exams-grading';
+import { PassageExam, passageFacts } from './exams-passage';
 import { CorrectionsTabs, ReviewsWorkspace, correctionSection, useCorrectionCounts } from './reviews-grading';
 import {
-  AttemptHistory, ClosedAnswers, CompetenceIcon, ExamMedia, ProductionText, ResultSummary, competenceNames, competenceTone, countWords,
-  dateTime, examNames, fromNow, getError, partState, plural, shortDate, statusBadge, timeOnly,
-  type ExamKind, type ExamPart, type ExamSummary, type ExamView,
+  AttemptHistory, ClosedAnswers, CompetenceIcon, ExamMedia, PASSAGE_NAME, ProductionText, QuestionCard, ResultSummary, SaveIndicator, WritingPad,
+  competenceNames, competenceTone, dateTime, examNames, fromNow, getError, isPassage, partState, plural, shortDate, statusBadge, timeOnly,
+  type ExamKind, type ExamSummary, type ExamView, type SaveState,
 } from './exams-shared';
 import './exams.css';
 
 export { examNames };
 
-type SaveState = { status: 'idle' | 'pending' | 'saving' | 'saved' | 'error'; at: Date | null };
-const UMLAUTS = ['ä', 'ö', 'ü', 'ß', 'Ä', 'Ö', 'Ü'];
-const LETTERS = 'ABCDEFGHIJ';
-
-/** État de l'enregistrement automatique des réponses. */
-function SaveIndicator({ state }: { state: SaveState }) {
-  const busy = state.status === 'pending' || state.status === 'saving';
-  const text = busy ? 'Enregistrement…'
-    : state.status === 'saved' && state.at ? `Enregistré à ${timeOnly.format(state.at)}`
-    : state.status === 'error' ? 'Échec de l’enregistrement'
-    : 'Enregistrement automatique';
-  const Icon = busy ? LoaderCircle : state.status === 'error' ? AlertTriangle : CloudCheck;
-  return (
-    <span className={`ev-save is-${state.status}`}>
-      <Icon size={15} aria-hidden="true" /><span>{text}</span>
-    </span>
-  );
-}
-
-/** Question fermée : carte avec la consigne, ses supports et des choix en tuiles. */
-function QuestionCard({ part, exam, index, onAnswer }: {
-  part: ExamPart; exam: ExamView; index: number; onAnswer: (questionId: string, optionId: string) => void;
-}) {
-  const question = part.questions[index];
-  const chosen = exam.answers[part.id]?.[question.id];
-  return (
-    <div className={`ev-question${chosen ? ' is-answered' : ''}`}>
-      <fieldset>
-        <legend><span className="ev-q-head"><span className="ev-q-num">{index + 1}</span><span className="ev-q-prompt"><BilingualText text={question.prompt} /></span></span></legend>
-        <ExamMedia part={part} exam={exam} questionId={question.id} />
-        <div className="ev-choices">
-          {question.options.map((option, position) => {
-            const picture = part.placements.find((placement) => placement.questionId === question.id && placement.optionId === option.id && placement.usage === 'illustration');
-            const url = picture ? exam.media[`${picture.assetId}@${picture.assetVersion}`] : undefined;
-            return (
-              <label key={option.id} className={`ev-choice${url ? ' has-picture' : ''}`}>
-                <input type="radio" name={`${part.id}-${question.id}`} checked={chosen === option.id} onChange={() => onAnswer(question.id, option.id)} />
-                {url && <img src={url} alt={picture?.decorative ? '' : picture?.alt ?? ''} />}
-                <span className="ev-choice-key" aria-hidden="true">{LETTERS[position] ?? position + 1}</span>
-                <span className="ev-choice-text">{option.label}</span>
-                <span className="ev-choice-check" aria-hidden="true"><Check size={14} strokeWidth={3} /></span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
-    </div>
-  );
-}
-
-/** Zone d'écriture : grand champ, caractères allemands, compteur de mots et enregistrement automatique visible. */
-function WritingPad({ value, onChange, save }: { value: string; onChange: (text: string) => void; save: SaveState }) {
-  const id = useId();
-  const area = useRef<HTMLTextAreaElement>(null);
-  const words = countWords(value);
-  function insert(character: string) {
-    const field = area.current;
-    if (!field) return;
-    const start = field.selectionStart ?? value.length;
-    const end = field.selectionEnd ?? value.length;
-    onChange(`${value.slice(0, start)}${character}${value.slice(end)}`.slice(0, 8000));
-    requestAnimationFrame(() => { field.focus(); field.setSelectionRange(start + 1, start + 1); });
-  }
-  return (
-    <div className="ev-writer">
-      <div className="ev-writer-head">
-        <label htmlFor={id}>Votre texte</label>
-        <div className="ev-umlauts" role="group" aria-label="Caractères allemands">
-          {UMLAUTS.map((character) => (
-            <button key={character} type="button" lang="de" onMouseDown={(event) => event.preventDefault()} onClick={() => insert(character)}
-              aria-label={`Insérer ${character}`}>{character}</button>
-          ))}
-        </div>
-      </div>
-      <textarea ref={area} id={id} rows={10} maxLength={8000} lang="de" value={value} aria-describedby={`${id}-count`}
-        placeholder="Schreiben Sie hier …" onChange={(event) => onChange(event.target.value)} />
-      <div className="ev-writer-foot" id={`${id}-count`}>
-        <span className="ev-words"><b>{words}</b> {words > 1 ? 'mots' : 'mot'}</span>
-        <span className="ev-chars">{value.length} / 8000 caractères</span>
-        <SaveIndicator state={save} />
-      </div>
-    </div>
-  );
-}
+/** Examen de fin de niveau avant l'ouverture : la règle (examen blanc ou examen de passage) n'est connue qu'après. */
+const FINAL_NAME = 'Examen de fin de niveau';
 
 /** En-tête de l'épreuve : titre, état de la tentative, échéance et repères. */
-function ExamHero({ kind, exam }: { kind: ExamKind; exam: ExamView | null }) {
+function ExamHero({ kind, exam, compact = false }: { kind: ExamKind; exam: ExamView | null; compact?: boolean }) {
   const level = exam?.definition.levelCode;
-  const facts = exam ? [
+  const passage = isPassage(exam);
+  const facts = !exam ? [] : passage ? passageFacts(exam) : [
     { label: 'Échéance', value: exam.dueAt
       ? <span className="ev-fact">{shortDate.format(new Date(exam.dueAt))} · {timeOnly.format(new Date(exam.dueAt))}
         {exam.status === 'in_progress' && <small>{fromNow(exam.dueAt)}</small>}</span>
@@ -120,31 +46,59 @@ function ExamHero({ kind, exam }: { kind: ExamKind; exam: ExamView | null }) {
     exam.submittedAt
       ? { label: 'Remise', value: <span className="ev-fact">{shortDate.format(new Date(exam.submittedAt))}<small>{exam.onTime ? 'dans les délais' : 'après l’échéance'}</small></span> }
       : { label: 'Commencée', value: shortDate.format(new Date(exam.startedAt)) },
-  ] : [];
+  ];
+  const name = passage ? PASSAGE_NAME : !exam && kind === 'final' ? FINAL_NAME : examNames[kind];
+  const description = passage
+    ? exam?.definition.description
+    : exam?.definition.description || (kind === 'final'
+      ? !exam ? 'L’examen qui conclut le niveau : lecture, écoute, écrit et oral.' : 'Lecture, écoute, écrit et oral, dans les conditions de l’examen.'
+      : 'Un point d’étape sur les modules déjà travaillés.');
   return (
-    <header className={`ev-hero${exam ? '' : ' is-plain'}`}>
+    <header className={`ev-hero${exam && !compact ? '' : ' is-plain'}${compact ? ' is-compact' : ''}`}>
       <div className="ev-hero-main">
         <span className="ev-hero-icon" aria-hidden="true"><ClipboardCheck size={26} /></span>
         <div className="ev-hero-text">
-          <p className="eyebrow">{examNames[kind]}{level ? ` · niveau ${level}` : ''}</p>
-          <h1 id="exam-title">{exam?.definition.title ?? examNames[kind]}</h1>
-          <p className="ev-hero-desc"><BilingualText text={exam?.definition.description || (kind === 'final'
-            ? 'Lecture, écoute, écrit et oral, dans les conditions de l’examen.' : 'Un point d’étape sur les modules déjà travaillés.')} /></p>
+          <p className="eyebrow">{name}{level ? ` · niveau ${level}` : ''}</p>
+          <h1 id="exam-title">{exam?.definition.title ?? name}</h1>
+          {!compact && description && <p className="ev-hero-desc"><BilingualText text={description} /></p>}
           {exam && (
             <div className="ev-hero-badges">
-              {statusBadge({ status: exam.status, decision: exam.result?.decision ?? null })}
+              {statusBadge({ status: exam.status, decision: exam.result?.decision ?? null, rule: exam.rule })}
+              {passage && exam.variantLabel && <Badge tone="violet">{exam.variantLabel}</Badge>}
               <Badge tone="neutral">Tentative {exam.number}</Badge>
             </div>
           )}
         </div>
       </div>
-      {exam && <div className="ev-hero-facts"><Facts items={facts} /></div>}
+      {exam && !compact && <div className="ev-hero-facts"><Facts items={facts} /></div>}
     </header>
   );
 }
 
 /** Avant la première tentative : ce qu'il faut prévoir, puis le bouton pour commencer. */
 function StartCard({ kind, busy, onStart }: { kind: ExamKind; busy: boolean; onStart: () => void }) {
+  if (kind === 'final') {
+    const steps = [
+      { icon: <ClipboardCheck size={18} />, title: 'D’abord la présentation', text: 'Les épreuves, leur durée, leurs points et les règles s’affichent avant tout chronomètre.' },
+      { icon: <Timer size={18} />, title: 'Rien ne démarre à l’ouverture', text: 'Vous lancez chaque épreuve quand vous êtes prêt, au calme.' },
+      { icon: <Headphones size={18} />, title: 'Un casque et un micro', text: 'Pour écouter les documents et enregistrer l’oral. Un fichier audio peut aussi être déposé.' },
+    ];
+    return (
+      <Card className="ev-start" title="Avant d’ouvrir l’examen" description="Il conclut le niveau : lecture, écoute, écrit et oral.">
+        <ul className="ev-tips lc-stagger">
+          {steps.map((tip) => (
+            <li key={tip.title}><span className="ev-icon-tile is-brand" aria-hidden="true">{tip.icon}</span><div><strong>{tip.title}</strong><small>{tip.text}</small></div></li>
+          ))}
+        </ul>
+        <div className="ev-start-action">
+          <button type="button" className="btn btn-primary btn-lg" disabled={busy} onClick={onStart}>
+            {busy ? <LoaderCircle size={18} className="ev-spin" aria-hidden="true" /> : <ClipboardCheck size={18} aria-hidden="true" />}
+            Ouvrir l’examen
+          </button>
+        </div>
+      </Card>
+    );
+  }
   const tips = [
     { icon: <Target size={18} />, title: 'Partie par partie', text: 'Un sommaire indique ce qui est fait et ce qu’il reste à compléter.' },
     { icon: <Headphones size={18} />, title: 'Un casque et un micro', text: 'Pour écouter les documents et enregistrer l’oral. Un fichier audio peut aussi être déposé.' },
@@ -220,8 +174,11 @@ function ExamPage({ token }: { token: string }) {
   const [save, setSave] = useState<SaveState>({ status: 'idle', at: null });
   const [activePart, setActivePart] = useState('');
   const [sessionOf, setSessionOf] = useState<Record<string, string>>({});
+  const [languageId, setLanguageId] = useState<string | null>(null);
   const submitKey = useRef<string | null>(null);
   const saveTimer = useRef<number | undefined>(undefined);
+  const passage = isPassage(exam);
+  const certificates = useLevelCertificates(token, passage ? languageId : null, exam?.definition.levelCode);
 
   useEffect(() => {
     let active = true;
@@ -247,8 +204,16 @@ function ExamPage({ token }: { token: string }) {
     return () => { active = false; };
   }, [reviewCount, enrollmentId, token]);
 
+  // Examen de passage : langue du parcours, pour les équivalences du niveau (présentation et résultat validé).
+  useEffect(() => {
+    if (!passage || languageId) return;
+    let active = true;
+    requestApi<PathView | null>('/learning/path', token).then((path) => { if (active && path) setLanguageId(path.languageId); }).catch(() => undefined);
+    return () => { active = false; };
+  }, [passage, languageId, token]);
+
   // Partie visible à l'écran : mise en avant dans le sommaire.
-  const partIds = exam?.status === 'in_progress' ? exam.definition.parts.map((part) => part.id).join('|') : '';
+  const partIds = exam?.status === 'in_progress' && !passage ? exam.definition.parts.map((part) => part.id).join('|') : '';
   useEffect(() => {
     if (!partIds || typeof IntersectionObserver === 'undefined') return;
     const ids = partIds.split('|');
@@ -287,6 +252,7 @@ function ExamPage({ token }: { token: string }) {
       setHistory((list) => [{
         id: opened.id, kind: opened.kind, number: opened.number, status: opened.status, title: opened.definition.title, startedAt: opened.startedAt,
         submittedAt: null, dueAt: opened.dueAt, gradedAt: null, onTime: opened.onTime, percent: null, decision: null,
+        rule: opened.rule, variantLabel: opened.variantLabel ?? null, retakeAfter: null,
       }, ...(list ?? []).filter((item) => item.id !== opened.id)]);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (failure) {
@@ -331,11 +297,13 @@ function ExamPage({ token }: { token: string }) {
   const done = states.filter((state) => state.done).length;
   const historyCard = history && history.length > 1 ? <AttemptHistory history={history} currentId={exam?.id} /> : null;
   const errorBox = error && <div role="alert"><Callout tone="warning" title="Une action n’a pas abouti">{error}</Callout></div>;
+  const reviewHref = (activityId: string) => (sessionOf[activityId] ? `/espace/seance/${sessionOf[activityId]}` : '/espace/planning');
+  const running = passage && exam?.status === 'in_progress' && exam.sections?.some((section) => section.status === 'running');
 
   return (
-    <div className="ev-page lc-enter">
-      <Link className="text-link ev-back" to="/espace"><ArrowLeft size={16} aria-hidden="true" /> Retour à mon espace</Link>
-      <ExamHero kind={examKind} exam={exam} />
+    <div className={`ev-page lc-enter${passage ? ' is-passage' : ''}`}>
+      {!running && <Link className="text-link ev-back" to="/espace"><ArrowLeft size={16} aria-hidden="true" /> Retour à mon espace</Link>}
+      <ExamHero kind={examKind} exam={exam} compact={Boolean(running)} />
 
       {loadError && (
         <div role="alert" className="ev-load-error">
@@ -349,11 +317,18 @@ function ExamPage({ token }: { token: string }) {
 
       {history !== null && !exam && (<>{errorBox}<StartCard kind={examKind} busy={busy} onStart={() => void start()} /></>)}
 
-      {exam?.status === 'graded' && (
+      {exam && passage && (
+        <>
+          {exam.status === 'graded' && errorBox}
+          <PassageExam token={token} exam={exam} history={history} certificates={certificates} busy={busy} reviewHref={reviewHref}
+            onExam={setExam} onReload={() => setRefresh((value) => value + 1)} onRetake={() => void start()} />
+        </>
+      )}
+
+      {exam?.status === 'graded' && !passage && (
         <>
           {errorBox}
-          <ResultSummary exam={exam} extra={historyCard}
-            reviewHref={(activityId) => (sessionOf[activityId] ? `/espace/seance/${sessionOf[activityId]}` : '/espace/planning')}
+          <ResultSummary exam={exam} extra={historyCard} reviewHref={reviewHref}
             action={canRetry && latest?.id === exam.id ? (
               <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void start()}>
                 {busy ? <LoaderCircle size={17} className="ev-spin" aria-hidden="true" /> : <PenLine size={17} aria-hidden="true" />} Commencer une nouvelle tentative
@@ -362,9 +337,9 @@ function ExamPage({ token }: { token: string }) {
         </>
       )}
 
-      {exam?.status === 'submitted' && (<>{errorBox}<SubmittedView exam={exam} />{historyCard}</>)}
+      {exam?.status === 'submitted' && !passage && (<>{errorBox}<SubmittedView exam={exam} />{historyCard}</>)}
 
-      {exam?.status === 'in_progress' && (
+      {exam?.status === 'in_progress' && !passage && (
         <div className="ev-sheet">
           <aside className="ev-aside" aria-label="Avancement de l’épreuve">
             <div className="ev-progress">
@@ -445,7 +420,7 @@ function ExamPage({ token }: { token: string }) {
         </div>
       )}
 
-      {confirming && exam?.status === 'in_progress' && (
+      {confirming && exam?.status === 'in_progress' && !passage && (
         <Dialog title="Remettre votre tentative ?" onClose={() => setConfirming(false)}>
           <div className="ev-confirm">
             <ul className="ev-confirm-list">

@@ -1,0 +1,328 @@
+package org.linguacap.tracking;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import io.agroal.api.AgroalDataSource;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.MediaType;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
+import java.time.OffsetDateTime;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+import org.jboss.logging.Logger;
+import org.linguacap.common.Actor;
+import org.linguacap.common.HttpError;
+
+/**
+ * Effacement et export des données personnelles tenues par Suivi (EVO-049), routes internes appelées par Identités
+ * (secret interne, jamais exposées par la passerelle), idempotentes et rejouables.
+ *
+ * <p>Sort de chaque table (inventaire du plan, §5.2) :
+ * <ul>
+ *   <li><b>E</b> (effacé) : les fils de l'élève dans les deux sens ({@code encouragements}) et leurs accusés de lecture
+ *   ({@code message_reads}, aussi ceux que la personne a posés), ses questions et leurs messages
+ *   ({@code course_questions}, {@code course_question_messages}), les avis reçus ou qui la concernent
+ *   ({@code notifications}, titres et corps portent des noms), ses réglages ({@code notification_settings}), son nom
+ *   retenu ({@code people}) et son équipe ({@code learner_contacts}) ;</li>
+ *   <li><b>A</b> (anonymisé) : ses signalements ({@code reports.reporter_id} à null, contexte technique vidé, texte
+ *   gardé : il décrit un contenu), ceux qu'elle avait pris en charge ({@code assignee_id}), ses réponses et notes
+ *   ({@code report_events.author_id}) ; l'extrait d'un signalement qui citait un message effacé est vidé ; un professeur
+ *   ou un correcteur effacé disparaît de l'équipe des élèves ({@code learner_contacts}) ;</li>
+ *   <li><b>G</b> (gardé) : messages et réponses d'un membre du personnel dans les fils et les questions des autres élèves
+ *   (affichés « Ancien membre de l'équipe »), masquage ({@code hidden_by}), indicateurs et journal
+ *   ({@code event_log}, {@code goals}, {@code sessions}, {@code activity}, {@code alerts}), identifiants seulement.</li>
+ * </ul>
+ */
+@Path("/v1/internal/tracking")
+@Produces(MediaType.APPLICATION_JSON)
+public class TrackingErasure {
+    private static final Logger LOG = Logger.getLogger(TrackingErasure.class);
+    /** Lignes exportées au plus par liste (Identités borne le document à 5 Mo). */
+    static final int EXPORT_LIMIT = 5000;
+
+    @Inject Actor actor;
+    @Inject AgroalDataSource dataSource;
+    @Inject ObjectMapper json;
+
+    /** Efface ou anonymise les données de la personne ; { counts } : lignes touchées par table (0 au rejeu). */
+    @POST
+    @Path("/erasure")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public ErasureResult erase(ErasureRequest request) {
+        actor.id();
+        UUID userId = userId(request == null ? null : request.userId());
+        if (request.role() != null && !ExchangeDirectory.ROLES.contains(request.role())) {
+            throw HttpError.badRequest("Rôle inconnu : learner, teacher, staff ou admin.");
+        }
+        try (Connection connection = dataSource.getConnection()) {
+            connection.setAutoCommit(false);
+            try {
+                Map<String, Integer> counts = erase(connection, userId);
+                connection.commit();
+                LOG.infof("Tracking erasure done: %d rows", counts.values().stream().mapToInt(Integer::intValue).sum());
+                return new ErasureResult(counts);
+            } catch (SQLException | RuntimeException error) {
+                connection.rollback();
+                throw error;
+            } finally {
+                connection.setAutoCommit(true);
+            }
+        } catch (SQLException error) {
+            LOG.errorf("Tracking erasure failed (SQLSTATE %s)", error.getSQLState());
+            throw HttpError.unavailable("L’effacement est temporairement indisponible dans le suivi.");
+        }
+    }
+
+    /** Part de Suivi de l'export des données (fils, questions, signalements, avis, réglages), sans nom de tiers. */
+    @GET
+    @Path("/personal-data")
+    public ObjectNode personalData(@QueryParam("userId") String userIdValue) {
+        actor.id();
+        UUID userId = userId(userIdValue);
+        try (Connection connection = dataSource.getConnection()) {
+            return export(connection, json, userId);
+        } catch (SQLException error) {
+            LOG.errorf("Tracking personal data export failed (SQLSTATE %s)", error.getSQLState());
+            throw HttpError.unavailable("L’export est temporairement indisponible dans le suivi.");
+        }
+    }
+
+    private static UUID userId(String value) {
+        return ExchangeRules.uuid(value, "Indiquez le compte concerné (userId).");
+    }
+
+    /**
+     * Effacement dans la transaction de {@code connection}, sous un verrou consultatif propre au compte : chaque étape
+     * est idempotente (un rejeu ne touche aucune ligne). L'ordre respecte les clés étrangères (messages d'une question
+     * avant la question) et vide les extraits avant d'effacer les messages qu'ils citent.
+     */
+    static Map<String, Integer> erase(Connection connection, UUID userId) throws SQLException {
+        ExchangeStore.lock(connection, "tracking.erasure:" + userId);
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        counts.put("tracking.reports.excerpt", update(connection, """
+                update tracking.reports set excerpt = '', updated_at = now()
+                where excerpt <> '' and (
+                    message_id in (select id from tracking.encouragements where learner_id = ?)
+                    or question_message_id in (select m.id from tracking.course_question_messages m
+                        join tracking.course_questions q on q.id = m.question_id where q.learner_id = ?))
+                """, userId, userId));
+        counts.put("tracking.message_reads", update(connection,
+                "delete from tracking.message_reads where learner_id = ? or reader_id = ?", userId, userId));
+        counts.put("tracking.encouragements", update(connection,
+                "delete from tracking.encouragements where learner_id = ?", userId));
+        counts.put("tracking.course_question_messages", update(connection, """
+                delete from tracking.course_question_messages
+                where question_id in (select id from tracking.course_questions where learner_id = ?)
+                """, userId));
+        counts.put("tracking.course_questions", update(connection,
+                "delete from tracking.course_questions where learner_id = ?", userId));
+        counts.put("tracking.notifications", update(connection,
+                "delete from tracking.notifications where recipient_id = ? or learner_id = ?", userId, userId));
+        counts.put("tracking.notification_settings", update(connection,
+                "delete from tracking.notification_settings where user_id = ?", userId));
+        counts.put("tracking.people", update(connection, "delete from tracking.people where id = ?", userId));
+        int contacts = update(connection, "delete from tracking.learner_contacts where learner_id = ?", userId);
+        contacts += update(connection, """
+                update tracking.learner_contacts
+                set teacher_id = case when teacher_id = ? then null else teacher_id end,
+                    reviewer_id = case when reviewer_id = ? then null else reviewer_id end, updated_at = now()
+                where teacher_id = ? or reviewer_id = ?
+                """, userId, userId, userId, userId);
+        counts.put("tracking.learner_contacts", contacts);
+        int reports = update(connection, """
+                update tracking.reports set reporter_id = null, technical = '{}', reporter_seen_at = null, updated_at = now()
+                where reporter_id = ?
+                """, userId);
+        reports += update(connection, "update tracking.reports set assignee_id = null where assignee_id = ?", userId);
+        counts.put("tracking.reports", reports);
+        counts.put("tracking.report_events", update(connection,
+                "update tracking.report_events set author_id = null where author_id = ?", userId));
+        return counts;
+    }
+
+    /**
+     * Données de la personne tenues par Suivi : messages de ses fils (élève) et messages qu'elle a écrits ailleurs
+     * (personnel), ses questions et ses réponses, ses signalements avec les réponses visibles, ses avis et ses
+     * réglages. Les auteurs du personnel sont désignés par leur rôle, jamais par leur nom.
+     */
+    static ObjectNode export(Connection connection, ObjectMapper json, UUID userId) throws SQLException {
+        ObjectNode data = json.createObjectNode();
+        ArrayNode messages = data.putArray("messages");
+        try (var query = connection.prepareStatement("""
+                select id, learner_id = ? as own_thread, channel, author_role, author_id = ? as mine, text, sent_at,
+                       hidden_at is not null as hidden
+                from tracking.encouragements where learner_id = ? or author_id = ?
+                order by sent_at, id limit ?
+                """)) {
+            bind(query, userId, userId, userId, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    messages.addObject().put("id", rows.getObject("id", UUID.class).toString())
+                            .put("thread", rows.getBoolean("own_thread") ? "mine" : "learner")
+                            .put("channel", rows.getString("channel")).put("authorRole", rows.getString("author_role"))
+                            .put("mine", rows.getBoolean("mine")).put("text", rows.getString("text"))
+                            .put("sentAt", instant(rows.getObject("sent_at", OffsetDateTime.class)))
+                            .put("hidden", rows.getBoolean("hidden"));
+                }
+            }
+        }
+        ArrayNode questions = data.putArray("questions");
+        Map<UUID, ArrayNode> questionMessages = new HashMap<>();
+        try (var query = connection.prepareStatement("""
+                select id, level_code, activity_id, activity_title, anchor_kind, excerpt, context, status, created_at
+                from tracking.course_questions where learner_id = ? order by created_at, id limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    UUID id = rows.getObject("id", UUID.class);
+                    ObjectNode question = questions.addObject().put("id", id.toString())
+                            .put("levelCode", rows.getString("level_code")).put("activityId", rows.getString("activity_id"))
+                            .put("activityTitle", rows.getString("activity_title"))
+                            .put("anchorKind", rows.getString("anchor_kind")).put("excerpt", rows.getString("excerpt"))
+                            .put("context", rows.getString("context")).put("status", rows.getString("status"))
+                            .put("createdAt", instant(rows.getObject("created_at", OffsetDateTime.class)));
+                    questionMessages.put(id, question.putArray("messages"));
+                }
+            }
+        }
+        ArrayNode answers = data.putArray("answers");
+        try (var query = connection.prepareStatement("""
+                select m.question_id, m.author_role, m.author_id = ? as mine, m.text, m.created_at, q.learner_id = ? as own
+                from tracking.course_question_messages m join tracking.course_questions q on q.id = m.question_id
+                where q.learner_id = ? or m.author_id = ? order by m.created_at, m.id limit ?
+                """)) {
+            bind(query, userId, userId, userId, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    UUID questionId = rows.getObject("question_id", UUID.class);
+                    ObjectNode message = rows.getBoolean("own") && questionMessages.containsKey(questionId)
+                            ? questionMessages.get(questionId).addObject() : answers.addObject();
+                    message.put("authorRole", rows.getString("author_role")).put("mine", rows.getBoolean("mine"))
+                            .put("text", rows.getString("text"))
+                            .put("createdAt", instant(rows.getObject("created_at", OffsetDateTime.class)));
+                }
+            }
+        }
+        ArrayNode reports = data.putArray("reports");
+        Map<UUID, ArrayNode> replies = new HashMap<>();
+        try (var query = connection.prepareStatement("""
+                select id, number, category, target_kind, activity_title, excerpt, context, screen, technical::text as technical,
+                       text, status, resolution, created_at
+                from tracking.reports where reporter_id = ? order by created_at, id limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    UUID id = rows.getObject("id", UUID.class);
+                    ObjectNode report = reports.addObject().put("number", rows.getLong("number"))
+                            .put("category", rows.getString("category")).put("targetKind", rows.getString("target_kind"))
+                            .put("activityTitle", rows.getString("activity_title")).put("excerpt", rows.getString("excerpt"))
+                            .put("context", rows.getString("context")).put("screen", rows.getString("screen"))
+                            .put("text", rows.getString("text")).put("status", rows.getString("status"))
+                            .put("resolution", rows.getString("resolution"))
+                            .put("createdAt", instant(rows.getObject("created_at", OffsetDateTime.class)));
+                    report.set("technical", readJson(json, rows.getString("technical")));
+                    replies.put(id, report.putArray("events"));
+                }
+            }
+        }
+        if (!replies.isEmpty()) {
+            try (var query = connection.prepareStatement("""
+                    select report_id, kind, status, resolution, text, created_at from tracking.report_events
+                    where report_id = any(?) and visible_to_reporter order by created_at, id
+                    """)) {
+                query.setArray(1, connection.createArrayOf("uuid", replies.keySet().toArray()));
+                try (var rows = query.executeQuery()) {
+                    while (rows.next()) {
+                        replies.get(rows.getObject("report_id", UUID.class)).addObject()
+                                .put("kind", rows.getString("kind")).put("status", rows.getString("status"))
+                                .put("resolution", rows.getString("resolution")).put("text", rows.getString("text"))
+                                .put("createdAt", instant(rows.getObject("created_at", OffsetDateTime.class)));
+                    }
+                }
+            }
+        }
+        ArrayNode written = data.putArray("reportReplies");
+        try (var query = connection.prepareStatement("""
+                select e.kind, e.text, e.created_at, r.number from tracking.report_events e
+                join tracking.reports r on r.id = e.report_id
+                where e.author_id = ? and e.text is not null and r.reporter_id is distinct from ?
+                order by e.created_at, e.id limit ?
+                """)) {
+            bind(query, userId, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    written.addObject().put("reportNumber", rows.getLong("number")).put("kind", rows.getString("kind"))
+                            .put("text", rows.getString("text"))
+                            .put("createdAt", instant(rows.getObject("created_at", OffsetDateTime.class)));
+                }
+            }
+        }
+        ArrayNode notifications = data.putArray("notifications");
+        try (var query = connection.prepareStatement("""
+                select kind, title, body, link, created_at, read_at from tracking.notifications
+                where recipient_id = ? order by created_at desc, id limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    notifications.addObject().put("kind", rows.getString("kind")).put("title", rows.getString("title"))
+                            .put("body", rows.getString("body")).put("link", rows.getString("link"))
+                            .put("createdAt", instant(rows.getObject("created_at", OffsetDateTime.class)))
+                            .put("readAt", instant(rows.getObject("read_at", OffsetDateTime.class)));
+                }
+            }
+        }
+        ArrayNode muted = data.putObject("notificationSettings").putArray("muted");
+        try (var query = connection.prepareStatement("select muted from tracking.notification_settings where user_id = ?")) {
+            query.setObject(1, userId);
+            try (var rows = query.executeQuery()) {
+                if (rows.next()) {
+                    for (Object value : (Object[]) rows.getArray(1).getArray()) muted.add(String.valueOf(value));
+                }
+            }
+        }
+        return data;
+    }
+
+    private static int update(Connection connection, String sql, Object... parameters) throws SQLException {
+        try (var statement = connection.prepareStatement(sql)) {
+            bind(statement, parameters);
+            return statement.executeUpdate();
+        }
+    }
+
+    private static void bind(PreparedStatement statement, Object... parameters) throws SQLException {
+        for (int index = 0; index < parameters.length; index++) statement.setObject(index + 1, parameters[index]);
+    }
+
+    private static String instant(OffsetDateTime value) {
+        return MessageResource.instant(value);
+    }
+
+    private static JsonNode readJson(ObjectMapper json, String value) {
+        try {
+            return value == null ? json.createObjectNode() : json.readTree(value);
+        } catch (java.io.IOException error) {
+            return json.createObjectNode();
+        }
+    }
+
+    /** role : rôle du compte effacé (learner, teacher, staff, admin) ; les étapes valent pour tous les rôles. */
+    public record ErasureRequest(String userId, String role) {}
+
+    public record ErasureResult(Map<String, Integer> counts) {}
+}

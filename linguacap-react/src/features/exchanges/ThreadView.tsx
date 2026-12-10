@@ -3,7 +3,8 @@
  * séparateurs de jour, « Lu » sous le dernier message lu par l'autre partie, messages plus anciens à la demande, et
  * compositeur (texte qui grandit jusqu'à six lignes, compteur à partir de 1 800 caractères, Ctrl + Entrée, envoi
  * optimiste puis confirmé, « Réessayer » en cas d'échec). Le fil est relu toutes les 20 s quand l'onglet est visible et
- * marqué lu à l'ouverture.
+ * marqué lu à l'ouverture. Signalement (EVO-048) : menu « ⋯ » des bulles de l'interlocuteur (« Signaler ce message ») ;
+ * un message masqué par la modération se lit « Message masqué par la modération » (l'administration voit son texte).
  */
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { AlertCircle, ArrowLeft, CheckCheck, Clock3, Loader2, Lock, MessageCircle, RotateCcw, Send } from 'lucide-react';
@@ -13,7 +14,9 @@ import {
   channelLabels, messageLimits, messageProblem, roleNamesOf, threadPath, type MessageChannel, type ReadMessagesResult, type SendMessageRequest,
   type Thread, type ThreadMessage, type ThreadPage,
 } from '../../integration/exchanges';
+import type { Moderated } from '../../integration/reports';
 import { dayHeading, dayKey, formatClock } from '../pilot/learner-calendar';
+import { MessageMenu, ModeratedText } from '../reports/ReportActions';
 import { notifyAttentionChanged } from './attention';
 import { errorText, firstNameOf, fullMoment, newClientId, PersonAvatar, TeamMark } from './common';
 import './exchanges.css';
@@ -293,9 +296,12 @@ export function ThreadView({ token, learnerId, channel, side, onBack, onChange, 
                   const own = ownSide(message);
                   const previous = day.items[index - 1];
                   const grouped = previous && ownSide(previous) === own && previous.authorId === message.authorId;
+                  const hidden = (message as ThreadMessage & Moderated).hidden === true;
+                  // Signaler : messages de l'autre partie, encore visibles (pas les siens ni ceux de son propre côté).
+                  const reportable = !own && !message.mine && !hidden;
                   return (
                     <Fragment key={message.id}>
-                      <article className={`ex-msg ${own ? 'is-own' : 'is-other'}${grouped ? ' is-grouped' : ''}`}>
+                      <article className={`ex-msg ${own ? 'is-own' : 'is-other'}${grouped ? ' is-grouped' : ''}${reportable ? ' rp-has-menu' : ''}${hidden ? ' rp-is-hidden' : ''}`}>
                         {!own && (grouped ? <span className="ex-msg-gap" aria-hidden="true" />
                           : side === 'learner' && message.authorRole === 'admin' ? <TeamMark size={32} />
                           : <PersonAvatar name={message.authorName} size={32} photoUrl={side === 'staff' ? thread.learnerPhotoUrl : thread.counterpart?.photoUrl} />)}
@@ -304,9 +310,11 @@ export function ThreadView({ token, learnerId, channel, side, onBack, onChange, 
                             <span className="ex-msg-author">{own && message.mine ? 'Vous' : message.authorName}
                               {side === 'staff' && message.authorRole !== 'learner' && !message.mine ? <small> · {roleNamesOf[message.authorRole]}</small> : null}</span>
                           )}
-                          <p>{message.text}</p>
+                          <ModeratedText text={message.text} hidden={hidden} />
                           <time dateTime={message.sentAt} title={fullMoment(message.sentAt)}>{formatClock(message.sentAt)}</time>
                         </div>
+                        {reportable && <MessageMenu token={token} messageId={message.id} excerpt={message.text}
+                          authorName={side === 'learner' && message.authorRole === 'admin' ? 'L’équipe LinguaCap' : message.authorName} />}
                       </article>
                       {message === lastOwn && message.readByOther && !pending.length && (
                         <p className="ex-seen"><CheckCheck size={14} aria-hidden="true" /> Lu</p>

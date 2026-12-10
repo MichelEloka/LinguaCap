@@ -21,7 +21,8 @@ test('le proxy contrôle les en-têtes internes et désactive le cache de l’AP
   const requests: { url: string; headers: Headers; redirect?: RequestRedirect }[] = [];
   globalThis.fetch = async (url, init) => {
     requests.push({ url: String(url), headers: new Headers(init?.headers), redirect: init?.redirect });
-    return Response.json({ status: 'ok' }, { headers: { 'set-cookie': 'upstream=private', 'cache-control': 'public' } });
+    return Response.json({ status: 'ok' }, { headers: { 'set-cookie': 'upstream=private', 'cache-control': 'public',
+      'content-disposition': 'attachment; filename="linguacap-mes-donnees-2026-12-09.json"', 'x-internal': 'secret' } });
   };
   try {
     const response = await worker.fetch(new Request(`${site}/api/v1/health?detail=1`, {
@@ -35,6 +36,9 @@ test('le proxy contrôle les en-têtes internes et désactive le cache de l’AP
     expect(requests[0].headers.get('authorization')).toBe('Bearer exemple');
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(response.headers.get('set-cookie')).toBeNull();
+    // L'export des données se télécharge sous son nom ; aucun autre en-tête du service n'est renvoyé.
+    expect(response.headers.get('content-disposition')).toBe('attachment; filename="linguacap-mes-donnees-2026-12-09.json"');
+    expect(response.headers.get('x-internal')).toBeNull();
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -51,10 +55,11 @@ test('le proxy impose HTTPS et ajoute les en-têtes de sécurité au site comme 
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     expect(response.headers.get('x-frame-options')).toBe('DENY');
     expect(response.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
-    // Ciné-club : seul le lecteur YouTube sans cookie peut être intégré ; aucune autre origine de cadre.
+    // Seuls le lecteur YouTube sans cookie (Ciné-club) et le contrôle anti-robot Turnstile (inscription publique) peuvent être
+    // intégrés ; aucune autre origine de cadre.
     const policy = response.headers.get('content-security-policy') ?? '';
     const frames = /frame-src ([^;]+)/.exec(policy)?.[1].trim().split(/\s+/);
-    expect(frames).toEqual(['https://www.youtube-nocookie.com']);
+    expect(frames).toEqual(['https://www.youtube-nocookie.com', 'https://challenges.cloudflare.com']);
     expect(policy).not.toMatch(/youtube\.com(?!-)|default-src|script-src/);
     expect(response.headers.get('permissions-policy')).toContain('microphone=(self)');
   }

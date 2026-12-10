@@ -128,7 +128,7 @@ public class TrackingResource {
         } else {
             throw HttpError.forbidden("Ce compte ne peut pas consulter les messages.");
         }
-        return messagesFor(learnerId);
+        return messagesFor(learnerId, "admin".equals(role));
     }
 
     @POST
@@ -160,7 +160,8 @@ public class TrackingResource {
     @Path("/learners/{id}")
     public ObjectNode learner(@PathParam("id") String requestedLearnerId) {
         UUID callerId = actor.id();
-        if (!isEducator(identities.current(callerId).path("role").asText())) {
+        String role = identities.current(callerId).path("role").asText();
+        if (!isEducator(role)) {
             throw HttpError.forbidden("La fiche élève est réservée au professeur référent et à l’administration.");
         }
         UUID learnerId = readLearnerId(requestedLearnerId);
@@ -176,7 +177,7 @@ public class TrackingResource {
         sheet.set("goal", progress == null ? NullNode.getInstance() : progress.path("goal"));
         sheet.set("results", progress == null ? mapper.createArrayNode() : progress.path("results"));
         sheet.put("completedCount", progress == null ? 0 : progress.path("completedCount").asInt());
-        sheet.set("messages", mapper.valueToTree(messagesFor(learnerId)));
+        sheet.set("messages", mapper.valueToTree(messagesFor(learnerId, "admin".equals(role))));
         sheet.set("tracking", summary(learnerId, true));
         sheet.set("learning", LearningStates.of(live, learnerId.toString()));
         sheet.set("freshness", freshness());
@@ -373,14 +374,20 @@ public class TrackingResource {
 
     /**
      * Encouragements d'un élève (forme inchangée) : messages du personnel du canal « teacher », les plus récents d'abord ;
-     * les messages de l'élève et des autres canaux de la messagerie (EVO-012) n'y figurent pas.
+     * les messages de l'élève et des autres canaux de la messagerie (EVO-012) n'y figurent pas. Un message masqué par
+     * la modération (EVO-048) n'est lu en clair que par l'administration.
      */
-    private List<Message> messagesFor(UUID learnerId) {
-        return exchanges.encouragements(learnerId).stream().map(TrackingResource::message).toList();
+    private List<Message> messagesFor(UUID learnerId, boolean admin) {
+        return exchanges.encouragements(learnerId).stream().map(row -> message(row, admin)).toList();
     }
 
     private static Message message(ExchangeStore.MessageRow row) {
-        return new Message(row.id().toString(), row.learnerId().toString(), row.authorId().toString(), row.text(),
+        return message(row, false);
+    }
+
+    private static Message message(ExchangeStore.MessageRow row, boolean admin) {
+        String text = row.hidden() && !admin ? ExchangeRules.HIDDEN_TEXT : row.text();
+        return new Message(row.id().toString(), row.learnerId().toString(), row.authorId().toString(), text,
                 row.sentAt().toString(), row.alertId() == null ? null : row.alertId().toString(),
                 row.resumedAt() == null ? null : row.resumedAt().toString());
     }

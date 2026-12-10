@@ -1,8 +1,8 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import {
-  Archive, ArrowDown, ArrowLeft, ArrowUp, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, CopyPlus, Eye,
-  GraduationCap, Info, Layers, Library, Pencil, PenLine, Plus, RefreshCw, Save, Send, Settings2, Stethoscope,
+  Archive, ArrowDown, ArrowLeft, ArrowUp, Award, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, ClipboardCheck, CopyPlus, Eye,
+  GraduationCap, Info, Layers, Library, Pencil, PenLine, Plus, RefreshCw, Save, Send, Settings2, Stethoscope, Trash2,
 } from 'lucide-react';
 import { Badge, EmptyState, StatCard } from '../../components/ui';
 import { Callout, Drawer, Segmented, Skeleton, SkeletonCard, TabPanel, Tabs, Timeline, useToast } from '../../design/kit';
@@ -14,19 +14,30 @@ import type { Asset, MediaFile } from './MediaLibrary';
 import {
   ActivityEditor, AssessmentsEditor, DiagnosticEditor, EditorContext, IssueFlag, KindTile, ModuleEditor, SettingsEditor, formatMinutes,
   issueCount, kinds, move, newActivity, replaceAt, uniqueId,
-  type Assessment, type Checks, type Content, type DraftActivity, type Kind, type Status, type VersionDoc,
+  ExamVariantsView, isExamVersion, type Assessment, type Checks, type Content, type DraftActivity, type ExamVersionDoc, type Kind, type Status,
+  type VersionDoc,
 } from './editor-forms';
+import { CERTIFICATE_LIMITS, type LevelCertificate } from '../../integration/languages';
+import { certificateDisclaimer } from '../../components/CertificateEquivalences';
 import { ConfirmDialog, IconAction } from './editor-parts';
 import { CatalogueSections, FilmEditorPage, FilmsView } from '../cine/FilmEditor';
 import { trackKindLabels, trackKinds, type TrackKind } from '../../integration/practice';
 import { defaultActivityPractice, defaultModulePractice, TrackKindBadge } from '../practice/practice-editor';
 import './editor.css';
+import './editor-exams.css';
 
-/** Version d'un niveau ; `kind` absent = cours (EVO-045 : banques d'entraînement et de certification). */
-interface VersionSummary { id: string; number: number; status: Status; publishedAt: string | null; retiredAt: string | null; updatedAt: string | null; kind?: TrackKind }
-const kindOf = (item: { kind?: TrackKind }) => item.kind ?? 'course';
+/**
+ * Genre des versions affichées dans le catalogue : ceux de l'éditeur (cours, banques de l'espace exercices) et `exam`,
+ * la banque des examens de passage (EVO-017), lue seulement : ses sujets changent par les sources et l'import.
+ */
+type EditorKind = TrackKind | 'exam';
+const editorKinds: readonly EditorKind[] = [...trackKinds, 'exam'];
+const editorKindLabels: Record<EditorKind, string> = { ...trackKindLabels, exam: 'Examens de passage' };
+/** Version d'un niveau ; `kind` absent = cours (EVO-045 : banques d'entraînement et de certification ; EVO-017 : examens). */
+interface VersionSummary { id: string; number: number; status: Status; publishedAt: string | null; retiredAt: string | null; updatedAt: string | null; kind?: EditorKind }
+const kindOf = <K extends string>(item: { kind?: K }): K | 'course' => item.kind ?? 'course';
 /** Textes propres à chaque genre de version. */
-const kindCopy: Record<TrackKind, { published: string; create: string; empty: string; hint: string; modules: string; publishNote: string }> = {
+const kindCopy: Record<EditorKind, { published: string; create: string; empty: string; hint: string; modules: string; publishNote: string }> = {
   course: {
     published: 'Parcours publiés', create: 'Créer le parcours', empty: 'Aucune version : créez le parcours de ce niveau.',
     hint: 'Le parcours suivi par les élèves : modules, diagnostic, bilan et examen blanc.',
@@ -42,10 +53,17 @@ const kindCopy: Record<TrackKind, { published: string; create: string; empty: st
     hint: 'Les épreuves au format des certifications (type Goethe-Zertifikat, telc, ÖSD) : un module par modèle, une activité par partie. Aucune affiliation, aucun sujet officiel.',
     modules: 'Ajoutez un module par modèle : Lesen, Hören, Schreiben et Sprechen, partie par partie.', publishNote: 'Elle remplacera les modèles publiés dans l’espace exercices du niveau',
   },
+  exam: {
+    published: 'Examens publiés', create: '', empty: 'Aucune banque d’examens pour ce niveau : l’examen de fin de niveau du cours s’applique.',
+    hint: 'Les sujets de l’examen de passage (trois au moins par niveau, structure identique), tirés au sort à l’ouverture. Lecture seule : les sujets se modifient par les sources du contenu et l’import. Aucun sujet officiel.',
+    modules: '', publishNote: 'Elle remplacera la banque d’examens publiée du niveau',
+  },
 };
 interface CatalogueLevel {
   id: string; code: string; title: string; description: string | null; position: number | null; status: 'draft' | 'published';
   prerequisiteLevelId: string | null; prerequisiteLevelCode: string | null; versions: VersionSummary[];
+  /** EVO-019 : équivalences indicatives (absentes d'un service antérieur). */
+  certificates?: LevelCertificate[];
 }
 
 const statusLabel: Record<Status, { label: string; tone: 'amber' | 'green' | 'neutral' }> = {
@@ -406,6 +424,10 @@ function VersionEditor({ token }: { token: string }) {
     );
   }
   if (!version || !content) return <EditorSkeleton />;
+  // Banque d'examens de passage : lecture des sujets, contrôles, publication et retrait (pas d'édition en ligne).
+  if (isExamVersion(version)) {
+    return <ExamVersionEditor token={token} version={version} checks={checks} onChanged={(next) => setVersion(next as unknown as VersionDoc)} />;
+  }
 
   const readOnly = version.status !== 'draft';
   const locked = readOnly || busy !== '';
@@ -704,11 +726,143 @@ function VersionEditor({ token }: { token: string }) {
   );
 }
 
+/** Version `exam` : identité, contrôles, sujets en lecture, publication et retrait (EVO-017). */
+function ExamVersionEditor({ token, version, checks, onChanged }: {
+  token: string; version: ExamVersionDoc; checks: Checks | null; onChanged: (version: ExamVersionDoc) => void;
+}) {
+  const toast = useToast();
+  const [confirm, setConfirm] = useState<'publish' | 'retire' | null>(null);
+  const [busy, setBusy] = useState(false);
+  const issues = version.status === 'draft' ? checks?.issues ?? [] : [];
+  const publishable = version.status === 'draft' && (checks?.publishable ?? false);
+
+  async function act(action: 'publish' | 'retire') {
+    setBusy(true);
+    try {
+      // Chemins littéraux : la vérification du contrat lit chaque appel.
+      const id = encodeURIComponent(version.id);
+      await requestApi(action === 'publish' ? `/catalogue/versions/${id}/publish` : `/catalogue/versions/${id}/retire`, token, { method: 'POST', body: {} });
+      onChanged(await requestApi<ExamVersionDoc>(`/catalogue/versions/${encodeURIComponent(version.id)}`, token));
+      toast(action === 'publish' ? `Banque d’examens ${version.levelCode} publiée.` : `Banque d’examens ${version.levelCode} retirée.`);
+      setConfirm(null);
+    } catch (failure) {
+      toast(getError(failure), 'warning');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="ed-editor is-readonly lc-enter">
+      <section className="kit-card ed-hero ed-exam-hero" aria-labelledby="version-title">
+        <Link className="ed-back" to="/espace/catalogue"><ArrowLeft size={16} aria-hidden="true" /> Catalogue</Link>
+        <div className="ed-hero-title">
+          <span className="ed-code-tile is-lg" aria-hidden="true">{version.levelCode}</span>
+          <div>
+            <h2 id="version-title">{version.levelCode} · examens de passage · version {version.number}</h2>
+            <p>{version.levelTitle}{version.updatedAt ? ` · importée le ${dateFormat.format(new Date(version.updatedAt))}` : ''}</p>
+          </div>
+          <span className="xs-ed-hero-badges"><Badge tone="violet"><ClipboardCheck size={13} aria-hidden="true" /> Examens</Badge><Badge tone={statusLabel[version.status].tone}>{statusLabel[version.status].label}</Badge></span>
+        </div>
+        <div className="ed-hero-foot">
+          <dl className="ed-stats">
+            <div><dt>Sujets</dt><dd>{version.variants.length}</dd></div>
+            <div><dt>Épreuves</dt><dd>{version.variants[0]?.sections.length ?? 0}</dd></div>
+            <div><dt>Parties par sujet</dt><dd>{version.variants[0]?.parts.length ?? 0}</dd></div>
+            <div><dt>Durée</dt><dd>{formatMinutes(version.variants[0]?.sections.reduce((sum, section) => sum + section.minutes, 0) ?? 0)}</dd></div>
+          </dl>
+          <Callout tone="info" title="Lecture seule">Les sujets se modifient dans les sources du contenu, puis par l’import. Format de type Goethe-Zertifikat, telc, ÖSD ; aucun sujet officiel, aucune affiliation.</Callout>
+          {issues.length > 0 && (
+            <Callout tone="warning" title={`${issues.length} point${issues.length > 1 ? 's' : ''} à corriger avant publication`}>
+              <ul className="ed-exam-issues">{issues.map((issue, index) => <li key={index}>{issue.message}</li>)}</ul>
+            </Callout>
+          )}
+          <div className="ed-exam-actions">
+            {version.status === 'draft' && (
+              <button type="button" className="btn btn-primary" disabled={!publishable || busy} onClick={() => setConfirm('publish')}>
+                <Send size={16} aria-hidden="true" /> Publier la banque</button>
+            )}
+            {version.status === 'published' && (
+              <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => setConfirm('retire')}>
+                <Archive size={16} aria-hidden="true" /> Retirer la banque</button>
+            )}
+          </div>
+        </div>
+      </section>
+      <section className="kit-card ed-exam-card" aria-label="Sujets de la banque">
+        <ExamVariantsView variants={version.variants} />
+      </section>
+      {confirm && (
+        <ConfirmDialog title={confirm === 'publish' ? `Publier la banque d’examens ${version.levelCode} ?` : `Retirer la banque d’examens ${version.levelCode} ?`}
+          confirm={busy ? 'Un instant…' : confirm === 'publish' ? 'Publier' : 'Retirer'} tone={confirm === 'retire' ? 'danger' : 'primary'}
+          onClose={() => setConfirm(null)} onConfirm={() => { if (!busy) void act(confirm); }}>
+          <p>{confirm === 'publish'
+            ? `${kindCopy.exam.publishNote} ${version.levelCode} : les prochaines ouvertures d’examen y tireront leur sujet. Ses sujets seront figés.`
+            : `Les prochaines ouvertures d’examen du niveau ${version.levelCode} reprendront l’examen de fin de niveau du cours. Les tentatives déjà ouvertes gardent leur sujet.`}</p>
+        </ConfirmDialog>
+      )}
+    </div>
+  );
+}
+
+const emptyCertificate = (): LevelCertificate => ({ name: '', issuer: '', coverage: 'level', note: '' });
+
+/**
+ * Équivalences indicatives d'un niveau (EVO-019) : examens reconnus visant ce niveau, dans l'ordre d'affichage. Intitulé
+ * exact de l'organisme, sans logo ni lien ; « Plusieurs niveaux » pour un examen qui couvre une plage (TestDaF, par exemple).
+ */
+function CertificatesField({ value, onChange, code }: { value: LevelCertificate[]; onChange: (value: LevelCertificate[]) => void; code: string }) {
+  const id = useId();
+  const update = (index: number, change: Partial<LevelCertificate>) => onChange(value.map((item, position) => (position === index ? { ...item, ...change } : item)));
+  return (
+    <fieldset className="ed-certificates">
+      <legend><Award size={16} aria-hidden="true" /> Équivalences avec les certificats</legend>
+      <p className="ed-muted" id={`${id}-help`}>Examens de niveau {code} reconnus, affichés à l’élève comme repère indicatif. Intitulé exact publié par l’organisme, sans logo ni lien : vérifiez-le sur le site de l’organisme.</p>
+      {value.length === 0 && <p className="ed-certificates-empty">Aucune équivalence : rien ne s’affiche pour ce niveau.</p>}
+      <ol className="ed-certificates-list">
+        {value.map((item, index) => (
+          <li key={index} className="ed-certificate">
+            <div className="ed-certificate-head">
+              <span className="ed-certificate-num" aria-hidden="true">{index + 1}</span>
+              <strong>{item.name.trim() || 'Nouvel examen'}</strong>
+              <div className="ed-tools">
+                <IconAction icon={ArrowUp} label={`Monter ${item.name || `l’examen ${index + 1}`}`} disabled={index === 0}
+                  onClick={() => onChange(move(value, index, -1))} />
+                <IconAction icon={ArrowDown} label={`Descendre ${item.name || `l’examen ${index + 1}`}`} disabled={index === value.length - 1}
+                  onClick={() => onChange(move(value, index, 1))} />
+                <IconAction icon={Trash2} label={`Retirer ${item.name || `l’examen ${index + 1}`}`} onClick={() => onChange(value.filter((_, position) => position !== index))} />
+              </div>
+            </div>
+            <div className="ed-grid-2">
+              <label>Intitulé exact<input value={item.name} required minLength={CERTIFICATE_LIMITS.min} maxLength={CERTIFICATE_LIMITS.name}
+                placeholder="Goethe-Zertifikat B1" aria-describedby={`${id}-help`} onChange={(event) => update(index, { name: event.target.value })} /></label>
+              <label>Organisme<input value={item.issuer} required minLength={CERTIFICATE_LIMITS.min} maxLength={CERTIFICATE_LIMITS.issuer}
+                placeholder="Goethe-Institut" onChange={(event) => update(index, { issuer: event.target.value })} /></label>
+            </div>
+            <div className="ed-certificate-coverage">
+              <span id={`${id}-coverage-${index}`}>Niveaux couverts</span>
+              <Segmented<LevelCertificate['coverage']> label={`Niveaux couverts par ${item.name || `l’examen ${index + 1}`}`} value={item.coverage}
+                onChange={(coverage) => update(index, { coverage })}
+                options={[{ value: 'level', label: `Ce niveau (${code})` }, { value: 'range', label: 'Plusieurs niveaux' }]} />
+            </div>
+            <label>Note <small>(facultative)</small><input value={item.note} maxLength={CERTIFICATE_LIMITS.note}
+              placeholder="Par exemple : résultat exprimé de B2 à C1." onChange={(event) => update(index, { note: event.target.value })} /></label>
+          </li>
+        ))}
+      </ol>
+      <button type="button" className="btn btn-soft btn-sm" disabled={value.length >= CERTIFICATE_LIMITS.entries} onClick={() => onChange([...value, emptyCertificate()])}>
+        <Plus size={15} aria-hidden="true" /> Ajouter un examen</button>
+      {value.length > 0 && <p className="ed-certificates-note"><Info size={14} aria-hidden="true" /> Toujours affiché avec la mention : « {certificateDisclaimer} »</p>}
+    </fieldset>
+  );
+}
+
 function LevelDrawer({ level, levels, token, onClose, onDone }: {
   level: CatalogueLevel; levels: CatalogueLevel[]; token: string; onClose: () => void; onDone: (levels: CatalogueLevel[]) => void;
 }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [certificates, setCertificates] = useState<LevelCertificate[]>(() => (level.certificates ?? []).map((item) => ({ ...item })));
   const formId = useId();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -721,7 +875,10 @@ function LevelDrawer({ level, levels, token, onClose, onDone }: {
       onDone(await requestApi<CatalogueLevel[]>(`/catalogue/levels/${encodeURIComponent(level.id)}`, token, {
         method: 'PUT',
         body: { title: read('title'), description: read('description'), position: read('position') ? Number(read('position')) : null,
-          prerequisiteLevelId: read('prerequisite') || null },
+          prerequisiteLevelId: read('prerequisite') || null,
+          // Lignes entièrement vides ignorées ; l'ordre de la liste est l'ordre d'affichage.
+          certificates: certificates.filter((item) => item.name.trim() || item.issuer.trim() || item.note.trim())
+            .map((item) => ({ name: item.name.trim(), issuer: item.issuer.trim(), coverage: item.coverage, note: item.note.trim() })) },
       }));
     } catch (failure) {
       setError(getError(failure));
@@ -731,7 +888,7 @@ function LevelDrawer({ level, levels, token, onClose, onDone }: {
   }
 
   return (
-    <Drawer title={`Modifier le niveau ${level.code}`} description="Titre, présentation, ordre dans le catalogue et niveau prérequis." onClose={onClose}
+    <Drawer title={`Modifier le niveau ${level.code}`} description="Titre, présentation, ordre dans le catalogue, niveau prérequis et équivalences." onClose={onClose}
       footer={<div className="ed-drawer-actions">
         <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
         <button type="submit" form={formId} className="btn btn-primary" disabled={busy}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button>
@@ -747,6 +904,7 @@ function LevelDrawer({ level, levels, token, onClose, onDone }: {
             {levels.filter((item) => item.id !== level.id).map((item) => <option key={item.id} value={item.id}>{item.code} · {item.title}</option>)}
           </select></label>
         </div>
+        <CertificatesField value={certificates} onChange={setCertificates} code={level.code} />
         {error && <Callout tone="warning"><p role="alert">{error}</p></Callout>}
       </form>
     </Drawer>
@@ -804,7 +962,7 @@ function versionMeta(item: VersionSummary) {
 
 /** Carte d'un niveau : identité, prérequis, version proposée et chronologie des versions du genre affiché. */
 function LevelCard({ level, kind, index, count, busy, onMove, onEdit, onDraft }: {
-  level: CatalogueLevel; kind: TrackKind; index: number; count: number; busy: boolean; onMove: (offset: number) => void; onEdit: () => void;
+  level: CatalogueLevel; kind: EditorKind; index: number; count: number; busy: boolean; onMove: (offset: number) => void; onEdit: () => void;
   onDraft: (fromVersionId: string | null) => void;
 }) {
   const versions = level.versions.filter((item) => kindOf(item) === kind);
@@ -830,7 +988,7 @@ function LevelCard({ level, kind, index, count, busy, onMove, onEdit, onDraft }:
         <div><dt>Proposée</dt><dd>{published ? `Version ${published.number}` : 'Aucune'}</dd></div>
         <div><dt>Position</dt><dd>{level.position ?? '—'}</dd></div>
       </dl>
-      <section className="ed-level-versions" aria-label={`Versions de ${level.code} · ${trackKindLabels[kind]}`}>
+      <section className="ed-level-versions" aria-label={`Versions de ${level.code} · ${editorKindLabels[kind]}`}>
         {versions.length === 0 ? <p className="ed-muted">{kindCopy[kind].empty}</p> : (
           <Timeline items={versions.map((item) => {
             const Icon = versionIcon[item.status];
@@ -841,7 +999,7 @@ function LevelCard({ level, kind, index, count, busy, onMove, onEdit, onDraft }:
               title: (
                 <span className="ed-version-line">
                   <Link className="ed-version-link" to={`/espace/catalogue/versions/${item.id}`}
-                    aria-label={`Ouvrir ${level.code} ${kind === 'course' ? '' : `${trackKindLabels[kind].toLowerCase()} `}version ${item.number}`}>
+                    aria-label={`Ouvrir ${level.code} ${kind === 'course' ? '' : `${editorKindLabels[kind].toLowerCase()} `}version ${item.number}`}>
                     Version {item.number}<ChevronRight size={15} aria-hidden="true" /></Link>
                   <Badge tone={statusLabel[item.status].tone}>{statusLabel[item.status].label}</Badge>
                 </span>
@@ -852,7 +1010,12 @@ function LevelCard({ level, kind, index, count, busy, onMove, onEdit, onDraft }:
         )}
       </section>
       <footer className="ed-level-foot">
-        {drafted
+        {/* Banque d'examens : pas de création ni d'édition en ligne, les sujets arrivent par l'import. */}
+        {kind === 'exam'
+          ? drafted
+            ? <Link className="btn btn-primary btn-block" to={`/espace/catalogue/versions/${drafted.id}`}><Eye size={16} aria-hidden="true" /> Relire le brouillon</Link>
+            : <p className="ed-muted ed-exam-import">Les sujets s’ajoutent par l’import des sources du contenu.</p>
+          : drafted
           ? <Link className="btn btn-primary btn-block" to={`/espace/catalogue/versions/${drafted.id}`}><PenLine size={16} aria-hidden="true" /> Reprendre le brouillon</Link>
           : <button type="button" className="btn btn-secondary btn-block" disabled={busy} onClick={() => onDraft(published?.id ?? null)}>
               <Plus size={16} aria-hidden="true" /> {published ? 'Nouvelle version' : kindCopy[kind].create}</button>}
@@ -870,7 +1033,7 @@ function LevelsView({ token }: { token: string }) {
   const [refresh, setRefresh] = useState(0);
   const [levelAction, setLevelAction] = useState<'create' | CatalogueLevel | null>(null);
   const [busy, setBusy] = useState(false);
-  const [kind, setKind] = useState<TrackKind>('course');
+  const [kind, setKind] = useState<EditorKind>('course');
 
   useEffect(() => {
     let active = true;
@@ -882,6 +1045,7 @@ function LevelsView({ token }: { token: string }) {
   }, [token, refresh]);
 
   async function draft(level: CatalogueLevel, fromVersionId: string | null) {
+    if (kind === 'exam') return;
     setBusy(true);
     try {
       const created = await requestApi<VersionDoc>(`/catalogue/levels/${encodeURIComponent(level.id)}/versions`, token, {
@@ -917,10 +1081,10 @@ function LevelsView({ token }: { token: string }) {
   }
 
   const all = levels ?? [];
-  const ofKind = (level: CatalogueLevel, value: TrackKind) => level.versions.filter((item) => kindOf(item) === value);
+  const ofKind = (level: CatalogueLevel, value: EditorKind) => level.versions.filter((item) => kindOf(item) === value);
   const publishedCount = all.filter((level) => ofKind(level, kind).some((item) => item.status === 'published')).length;
   const draftCount = all.filter((level) => ofKind(level, kind).some((item) => item.status === 'draft')).length;
-  const kindCount = (value: TrackKind) => all.filter((level) => ofKind(level, value).length > 0).length;
+  const kindCount = (value: EditorKind) => all.filter((level) => ofKind(level, value).length > 0).length;
 
   return (
     <div className="ed-catalogue lc-enter">
@@ -935,8 +1099,8 @@ function LevelsView({ token }: { token: string }) {
       </div>
       {/* Genre des versions affichées : cours, banque d'entraînement de l'espace exercices, modèles d'épreuves (EVO-045). */}
       <div className="xs-ed-kinds">
-        <Segmented<TrackKind> label="Genre de versions" value={kind} onChange={setKind}
-          options={trackKinds.map((value) => ({ value, label: levels && value !== 'course' ? `${trackKindLabels[value]} · ${kindCount(value)}` : trackKindLabels[value] }))} />
+        <Segmented<EditorKind> label="Genre de versions" value={kind} onChange={setKind}
+          options={editorKinds.map((value) => ({ value, label: levels && value !== 'course' ? `${editorKindLabels[value]} · ${kindCount(value)}` : editorKindLabels[value] }))} />
         <p>{kindCopy[kind].hint}</p>
       </div>
       {error && !levels ? (

@@ -58,13 +58,13 @@ Appels entre services privés : chaque appelant reçoit l’adresse du service a
 | Appelant | Services appelés |
 | --- | --- |
 | Passerelle | les six services |
-| Identités | Médias (photo de profil : vérification du fichier finalisé avant de l’associer, retrait) |
+| Identités | Médias (photo de profil : vérification du fichier finalisé avant de l’associer, retrait), puis (vague 3) Apprentissage, Évaluations, Suivi et Médias : effacement (`/v1/internal/<service>/erasure`) et export (`/v1/internal/<service>/personal-data`) d’un compte |
 | Catalogue | Identités, Médias (publication des fichiers d’un parcours) |
 | Médias | Identités |
 | Évaluations | Identités (droits de correction), Catalogue (définition figée des évaluations), Apprentissage (contexte du parcours, remises et résultats), Médias (sons d’écoute et productions orales privées) |
 | Apprentissage | Identités, Catalogue, Évaluations, Médias (adresses temporaires des supports d’une séance) |
-| Suivi | Identités, Apprentissage, Évaluations (événements lus par lots ; comptes « À traiter » de la cloche par `/v1/internal/learning/attention` et `/v1/internal/assessments/attention`), Catalogue (activité citée par une question sur le cours) |
-| Cloud Scheduler (`linguacap-scheduler`) | Suivi : `POST /v1/internal/tracking/jobs/sync`, toutes les 15 minutes |
+| Suivi | Identités (événements lus par lots ; vague 3 : demandes d’inscription et suppressions à traiter par `/v1/internal/identity/attention`), Apprentissage, Évaluations (événements lus par lots ; comptes « À traiter » de la cloche par `/v1/internal/learning/attention` et `/v1/internal/assessments/attention`), Catalogue (activité citée par une question sur le cours ou un signalement) |
+| Cloud Scheduler (`linguacap-scheduler`) | Suivi : `POST /v1/internal/tracking/jobs/sync`, toutes les 15 minutes ; Identités : `POST /v1/internal/identity/jobs/daily`, chaque jour à 3 h (Paris) |
 
 Un nouvel appel se configure avant de publier le code qui l’utilise, par exemple pour Médias :
 
@@ -104,6 +104,69 @@ gcloud scheduler jobs create http linguacap-tracking-sync --location=europe-west
 ```
 
 Import des avis (notifications, P2) : les « À traiter » de la cloche (contrats à décider, remises à corriger, questions sans réponse, messages non lus) sont comptés en direct à chaque lecture de `GET /notifications/summary` et ne dépendent d’aucun traitement. Les avis (planning modifié, mission corrigée, nouveau professeur…) sont tirés des tables de sortie d’Identités, d’Apprentissage et d’Évaluations par l’import des avis, avec ses propres curseurs (`tracking.notification_cursors`, indépendants de `tracking.checkpoints` : les synthèses du suivi ne bougent pas). L’import s’exécute à la lecture (`GET /notifications/summary` et `GET /notifications`, au plus toutes les 10 s, un seul à la fois par verrou consultatif, 200 événements par producteur et par passage), après chaque traitement périodique (`jobs/sync` l’enchaîne : aucune tâche planifiée supplémentaire n’est nécessaire) et à la demande par `POST /v1/internal/tracking/jobs/notifications` (même autorisation que `jobs/sync` ; la recette l’appelle avec le secret interne). Aucun avis n’est créé pour un événement antérieur à la mise en service des curseurs ; un avis vit 90 jours (purge par le traitement périodique). Un producteur injoignable laisse son curseur en place (`failures`, `last_error`) et l’import suivant reprend sans perte ni doublon (un avis par destinataire et par événement).
+
+### Vague 3 (contrat 1.15.0) : inscription, suppression, signalements, ressources, examens de passage
+
+Appels ajoutés : Identités → Apprentissage, Évaluations et Suivi (effacement et export d’un compte ; Médias est déjà appelé), Suivi → Identités pour les comptes « À traiter » de l’administration (déjà autorisé). À configurer avant de publier Identités (`deploy-cloud-run.ps1` le fait pour une installation neuve) :
+
+```powershell
+foreach ($target in @('learning', 'assessment', 'tracking')) {
+  $url = gcloud run services describe "linguacap-$target" --region=europe-west1 --format='value(status.url)'
+  gcloud run services update linguacap-identity --region=europe-west1 --update-env-vars="$($target.ToUpperInvariant())_URL=$url"
+  gcloud run services add-iam-policy-binding "linguacap-$target" --region=europe-west1 `
+    --member=serviceAccount:linguacap-identity@linguacap-prod-dvfjor.iam.gserviceaccount.com --role=roles/run.invoker
+}
+```
+
+Réglages d’Identités (variables d’environnement ; secrets dans Secret Manager, lus par le compte `linguacap-identity`) :
+
+| Réglage | Rôle |
+| --- | --- |
+| `SIGNUP_OPEN` | `false` par défaut : `POST /public/signup` répond 409 « Les inscriptions ouvriront bientôt ». Passer à `true` **seulement après validation des conditions d’utilisation et de la politique de confidentialité** par le responsable produit (décision Q9). |
+| `TERMS_VERSION` | Version courante des textes juridiques (`2026-12` par défaut), identique à la constante de l’interface ; le script de déploiement la transmet si elle est fournie (forme `AAAA-MM`). |
+| `TURNSTILE_SECRET_KEY` (secret `linguacap-turnstile-secret`) | Clé secrète Cloudflare Turnstile. Widget à créer dans le tableau de bord Cloudflare (Turnstile › Add widget, mode « Managed », nom d’hôte `linguacap.emichfer.org`) ; la clé de site va dans `VITE_TURNSTILE_SITE_KEY` (variable publique du build de l’interface). Sur Cloud Run, une clé absente ou de test rend la vérification indisponible (503) : l’inscription ne s’ouvre jamais sans vraie clé. En local, les clés de test publiées par Cloudflare sont évaluées sans réseau (`1x…` : seul le jeton factice `XXXX.DUMMY.TOKEN.XXXX` passe). Le Worker autorise le cadre du widget (`frame-src https://challenges.cloudflare.com`). |
+| `RESEND_API_KEY` (secret `linguacap-resend-key`) | Clé d’API Resend limitée à l’envoi, domaine `notifications.emichfer.org` (déjà vérifié pour le SMTP de Supabase) ; expéditeur `MAIL_FROM` (`LinguaCap <no-reply@notifications.emichfer.org>` par défaut). Quatre courriels en français : inscription validée, inscription refusée, suppression programmée, suppression effectuée. Un message par genre, par compte et par jour au plus ; journal sans contenu (`identity.mail_log`, 90 jours). Sans clé, aucun courriel n’est envoyé (les pages d’état et la cloche suffisent). |
+| `MAIL_FROM` | Expéditeur des courriels d’Identités ; transmis par le script s’il est fourni, sinon valeur par défaut. |
+| `MEDIA_URL`, `LEARNING_URL`, `ASSESSMENT_URL`, `TRACKING_URL` | Services appelés pour l’effacement et l’export ; posés par le script (adresse ajoutée après coup si le service n’est pas encore déployé), avec l’autorisation d’appel correspondante. |
+| `LINGUACAP_SCHEDULER_ACCOUNT` | Compte `linguacap-scheduler` (contrôlé dans le jeton OIDC du traitement quotidien), comme pour Suivi. |
+
+```powershell
+# Secrets (valeurs saisies sans écho, jamais dans l'historique)
+$turnstile = Read-Host 'Clé secrète Turnstile' -AsSecureString
+[Net.NetworkCredential]::new('', $turnstile).Password | gcloud secrets create linguacap-turnstile-secret --data-file=-
+$resend = Read-Host 'Clé Resend' -AsSecureString
+[Net.NetworkCredential]::new('', $resend).Password | gcloud secrets create linguacap-resend-key --data-file=-
+foreach ($secret in @('linguacap-turnstile-secret', 'linguacap-resend-key')) {
+  gcloud secrets add-iam-policy-binding $secret --role=roles/secretmanager.secretAccessor `
+    --member=serviceAccount:linguacap-identity@linguacap-prod-dvfjor.iam.gserviceaccount.com
+}
+gcloud run services update linguacap-identity --region=europe-west1 `
+  --update-secrets="TURNSTILE_SECRET_KEY=linguacap-turnstile-secret:latest,RESEND_API_KEY=linguacap-resend-key:latest" `
+  --update-env-vars="SIGNUP_OPEN=false,LINGUACAP_SCHEDULER_ACCOUNT=$scheduler"
+```
+
+Traitement quotidien d’Identités (`POST /v1/internal/identity/jobs/daily`, même autorisation que `jobs/sync` : jeton OIDC de `linguacap-scheduler`, ou secret interne pour la recette ; un seul passage à la fois, idempotent) : exécute les suppressions échues, reprend celles en échec, fait passer à l’exécution un professeur dont les élèves ont été réaffectés, expire les demandes d’inscription non vérifiées après 7 jours, purge les demandes closes depuis 30 jours et le journal des courriels de plus de 90 jours. Cinquante suppressions au plus par passage, chacune appelant quatre services : le script donne à `linguacap-identity` un délai de requête de 300 s (20 s pour les autres services). Le script ne crée pas la tâche planifiée : elle se crée une fois, à la main :
+
+```powershell
+gcloud run services add-iam-policy-binding linguacap-identity --region=europe-west1 --member="serviceAccount:$scheduler" --role=roles/run.invoker
+$identity = gcloud run services describe linguacap-identity --region=europe-west1 --format='value(status.url)'
+gcloud scheduler jobs create http linguacap-identity-daily --location=europe-west1 --schedule="0 3 * * *" --time-zone="Europe/Paris" `
+  --uri="$identity/v1/internal/identity/jobs/daily" --http-method=POST --oidc-service-account-email=$scheduler --oidc-token-audience=$identity
+```
+
+Recette locale (`run-local.mjs`) : adresses des services posées explicitement, `SIGNUP_OPEN=true` (l’inscription répond 202), aucune clé Turnstile (clé de test : seul le jeton `XXXX.DUMMY.TOKEN.XXXX` passe) et aucune clé Resend (aucun envoi, une ligne de journal sans donnée personnelle). La recette appelle le traitement quotidien avec le secret interne.
+
+Ouverture de l’inscription publique (**à ne faire qu’après validation des conditions d’utilisation et de la politique de confidentialité par le responsable produit**, décision Q9 ; rien n’est activé aujourd’hui) :
+
+1. Passer `LEGAL_TEXTS_VALIDATED` à `true` dans `linguacap-react/src/features/legal/legal-texts.ts` (textes définitifs, version `TERMS_VERSION` inchangée ou relevée des deux côtés), puis publier sur `production`. Tant qu’elle vaut `false`, un build garde l’inscription fermée, même avec `VITE_SIGNUP_OPEN=true`.
+2. Vérifier les secrets `linguacap-turnstile-secret` et `linguacap-resend-key` (ci-dessous), puis redéployer les services avec `$env:SIGNUP_OPEN = 'true'`. Le script réécrit toutes les variables à chaque déploiement : un redéploiement sans `SIGNUP_OPEN=true` referme l’inscription (409).
+3. Construire l’interface avec les variables publiques lues par Vite au build : `$env:VITE_SIGNUP_OPEN = 'true'` et `$env:VITE_TURNSTILE_SITE_KEY = '<clé de site>'`, puis `infra/pilot/deploy-web.ps1`. Sans `VITE_SIGNUP_OPEN`, un build reste fermé ; sans clé de site, le widget ne s’affiche pas (la clé de test n’est utilisée qu’en développement).
+
+Supabase Auth : `enable_signup` reste **fermé** (`supabase/config.toml`) : l’inscription publique passe par Identités, qui vérifie Turnstile et ses débits puis envoie l’invitation Supabase existante. Le gabarit d’invitation du projet hébergé devient commun aux invitations et aux demandes d’inscription : objet « Activez votre compte LinguaCap », texte neutre (« Confirmez votre adresse et choisissez votre mot de passe »), sans mention d’un invitant.
+
+Suppressions de comptes (EVO-049) : une demande (personne : J+14 ; administration : J+14 ou immédiate) passe par `scheduled`, puis `processing` (compte refusé partout), puis `done` ; un professeur qui a encore des élèves reste `waiting` jusqu’à leur réaffectation (compte `deletions` dans la cloche de l’administration). Une étape en échec laisse la demande `failed` avec un message sans donnée personnelle (liste « Suppressions » de Utilisateurs) et le passage quotidien suivant la reprend ; l’exécution est idempotente. Jamais le dernier administrateur actif. L’export (`GET /me/export`, trois par jour) assemble un document JSON des parts de chaque service, sans les fichiers.
+
+Ressources du professeur (EVO-014) : espace Storage privé `linguacap-resources` (migration `20261210000400`), noms aléatoires ; Médias signe les lectures 300 s pour un lecteur autorisé par Apprentissage. Examens de passage (EVO-017) : import des banques `--bank examens` en brouillon, relecture humaine, puis publication niveau par niveau (refusée tant que le niveau n’a pas de cours publié).
 
 ## Exploitation du pilote
 
@@ -148,7 +211,7 @@ La recette arrête puis relance des services (canal de pilotage de `run-local.mj
 
 ### Sauvegarde et restauration
 
-[backup.mjs](backup.mjs) exporte les schémas des six services (`pg_dump`, PostgreSQL 17 en conteneur) et copie les fichiers des trois espaces Storage (cours, productions, photos de profil) ; [restore-check.mjs](restore-check.mjs) restaure l’export dans une base jetable et compare chaque table et chaque fichier au relevé de l’export. La recette exécute les deux à chaque passage.
+[backup.mjs](backup.mjs) exporte les schémas des six services (`pg_dump`, PostgreSQL 17 en conteneur) et copie les fichiers des quatre espaces Storage (cours, productions, photos de profil, ressources du professeur) ; [restore-check.mjs](restore-check.mjs) restaure l’export dans une base jetable et compare chaque table et chaque fichier au relevé de l’export. La recette exécute les deux à chaque passage.
 
 En production (l’URL PostgreSQL et la clé serveur sont demandées sans écho ; le dossier contient des données personnelles, à garder hors du dépôt sur un support chiffré) :
 
@@ -158,6 +221,8 @@ node infra/pilot/restore-check.mjs D:\sauvegardes\linguacap-2026-11-20
 ```
 
 Restaurer réellement : appliquer les migrations sur la base cible (`supabase db push`), puis `pg_restore --data-only --no-owner` de l’export, puis `db-grants.sql` ; redéposer les fichiers dans les espaces Storage de même nom. Les comptes d’authentification (schéma `auth`, géré par Supabase) ne font pas partie de l’export : ils se conservent dans le projet Supabase ou se recréent par invitation.
+
+Conservation (EVO-049) : garder les copies **30 jours au plus** et supprimer les plus anciennes à chaque nouvelle copie (un compte effacé disparaît ainsi des sauvegardes 30 jours après). Avant une restauration, exporter la liste des effacements faits depuis la date de la copie (`select user_id, completed_at from identity.account_deletions where status = 'done' and completed_at >= <date de la copie>`) ; après la restauration, **rejouer ces effacements** (remettre chaque demande à `scheduled` avec une échéance passée, puis lancer le traitement quotidien) : l’exécution est idempotente. Durée de conservation des sauvegardes gérées par Supabase (quotidiennes, PITR) : à confirmer dans les paramètres du projet.
 
 ## Première mise en ligne (manuelle)
 

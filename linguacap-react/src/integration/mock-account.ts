@@ -1,0 +1,502 @@
+/*
+ * Simulateur · comptes et accès (vague 3, lot F5 ; EVO-016 et EVO-049), aux formes du contrat 1.15.0. Branché par
+ * mock-api.ts en premier des modules d'extension : `GET /me` reçoit ici son état d'accès (`access`) avant les autres
+ * compléments ; la garde des comptes restreints (403 `ACCOUNT_RESTRICTED`) est celle de mock-api.ts, qui lit cet état.
+ * Données dans `extensionState('account')`, recopiées avec l'état (`?reset` les efface).
+ *
+ * - Inscription publique : `POST /public/signup` (sans session ; jeton anti-robot du simulateur seulement, sinon 403 ;
+ *   réponse 202 toujours identique ; adresse déjà connue ou demande déjà ouverte : ignorée en silence). La demande reste
+ *   « adresse à confirmer » : le simulateur n'envoie aucun courriel.
+ * - Compte en attente de validation (`?as=inscription-attente`, Camille Martin, élève d'allemand) : `GET /me` →
+ *   `pending_approval` ; `POST /me/signup/withdraw` efface le compte.
+ * - Suppression programmée (`?as=suppression-programmee`, Théo Garnier, à sa demande, dans 9 jours) : `GET /me` →
+ *   `deletion_scheduled` ; `GET|POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export` (3 par jour).
+ * - Administration : `GET /admin/signups[?status=]`, `GET /admin/signups/{id}`, `POST …/approve` `{ teacherId?, note? }`
+ *   → fiche du compte, `POST …/reject` `{ note, message? }` ; `POST /admin/users/{id}/deletion` `{ when, reason }`,
+ *   `POST …/deletion/cancel`, `GET /admin/deletions[?status=]` ; `GET /admin/users` sans les comptes en attente ni
+ *   effacés ; `GET /admin/users/{id}` avec `deletion` ; cloche : comptes `signups` et `deletions`.
+ * - Données initiales : Camille (à valider, adresse confirmée il y a 2 jours), Paul Girard (professeur, à valider depuis
+ *   16 jours), Emma Roux (adresse à confirmer), Lucas Moreau (refusée) ; suppressions : Théo (programmée) et un compte
+ *   effacé il y a 6 jours.
+ * - Textes juridiques (§7.6, Q9) : `GET /me` → `termsPending` (vrai pour un compte qui n'a pas accepté les versions
+ *   courantes : tous les comptes d'exemple, sauf ceux venus d'une inscription) ; `POST /me/terms`
+ *   `{ termsVersion, privacyVersion }` → `{ termsPending: false }`, 400 si une version n'est pas la courante.
+ */
+import { PRIVACY_VERSION, TERMS_VERSION } from '../features/legal/legal-texts';
+import { mockAuthAccounts, mockAuthEmail, saveMockAuthAccount } from './mock-auth';
+import {
+  conflict, extensionState, fixedId, forbidden, HttpError, invalid, mockAccounts, newId, notFound, now, state, userById, UUID,
+  type Context, type Json, type Route, type UserRec,
+} from './mock-api';
+
+/** Jeton anti-robot accepté par le simulateur (celui du widget simulé, `MOCK_CAPTCHA_TOKEN` de Turnstile.tsx). */
+const MOCK_CAPTCHA = 'simulateur-anti-robot';
+const SENT_TEXT = 'Si cette adresse peut être utilisée, vous allez recevoir un e-mail pour confirmer votre adresse et choisir votre mot de passe.';
+const GRACE_DAYS = 14;
+const DAY = 86_400_000;
+const EXPORTS_PER_DAY = 3;
+
+type SignupStatus = 'email_pending' | 'awaiting_approval' | 'approved' | 'rejected' | 'expired' | 'withdrawn';
+type DeletionStatus = 'scheduled' | 'cancelled' | 'waiting' | 'processing' | 'failed' | 'done';
+
+interface SignupRec {
+  id: string; email: string; displayName: string; role: 'learner' | 'teacher'; languageId: string | null; languages: string[];
+  motivation: string; link: string | null; termsVersion: string; privacyVersion: string; acceptedAt: string; status: SignupStatus;
+  userId: string | null; emailVerifiedAt: string | null; decidedBy: { id: string | null; name: string } | null; decidedAt: string | null;
+  decisionNote: string | null; createdAt: string;
+}
+interface DeletionRec {
+  id: string; userId: string; displayName: string; role: UserRec['role']; requestedBy: 'self' | 'admin'; requestedByName: string | null;
+  reason: string; requestedAt: string; scheduledFor: string; status: DeletionStatus; steps: Record<string, { status: string }>;
+  lastError: string | null; cancelledAt: string | null; completedAt: string | null;
+}
+interface AccountData {
+  signups: SignupRec[];
+  deletions: DeletionRec[];
+  /** Comptes créés par une inscription, pas encore validés (le profil reste `active` pour la session simulée). */
+  pending: string[];
+  /** Comptes effacés : désactivés et retirés des listes, nom remplacé par « Compte supprimé ». */
+  erased: string[];
+  exports: Record<string, string[]>;
+  /** Textes acceptés après coup (§7.6), par compte ; absent d'un état enregistré avant cet ajout. */
+  terms?: Record<string, { termsVersion: string; privacyVersion: string; acceptedAt: string }>;
+}
+
+const ACCOUNT_IDS = {
+  camille: fixedId(0xa01), paul: fixedId(0xa02), theo: fixedId(0xa03), erased: fixedId(0xa04),
+  signupCamille: fixedId(0xa11), signupPaul: fixedId(0xa12), signupEmma: fixedId(0xa13), signupLucas: fixedId(0xa14),
+  deletionTheo: fixedId(0xa21), deletionDone: fixedId(0xa22),
+};
+const ago = (days: number, hours = 0) => new Date(Date.now() - days * DAY - hours * 3_600_000).toISOString();
+const ahead = (days: number) => new Date(Date.now() + days * DAY).toISOString();
+/**
+ * Langues ouvertes à l'inscription : celles de la vitrine (`GET /public/languages`, niveau publié), lues par le simulateur
+ * lui-même ; jamais domain/languages.ts, dont la configuration (`import.meta.env`) n'existe pas hors de Vite (aperçus d'écran).
+ */
+const openLanguages = async (request: Context['request']) =>
+  (await request<{ id: string }[]>('/public/languages')).map((language) => language.id);
+const allSteps = (status: string) => Object.fromEntries(['tracking', 'assessments', 'learning', 'media', 'storage', 'identity'].map((key) => [key, { status }]));
+
+function newUser(id: string, displayName: string, role: UserRec['role'], extra: Partial<UserRec> = {}): UserRec {
+  return {
+    id, displayName, role, email: `${displayName.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]+/g, '.')}@exemple.fr`,
+    permissions: [], teacherId: null, reviewerId: null, languageId: null, teacherProfile: null, status: 'active', createdAt: now(), lastSeenAt: null, ...extra,
+  };
+}
+
+function seedAccounts(): AccountData {
+  const admin = state().users.find((user) => user.role === 'admin');
+  const decidedBy = admin ? { id: admin.id, name: admin.displayName } : null;
+  const accepted = { termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION };
+  return {
+    signups: [
+      { id: ACCOUNT_IDS.signupCamille, email: 'camille.martin@exemple.fr', displayName: 'Camille Martin', role: 'learner', languageId: 'de', languages: [],
+        motivation: '', link: null, ...accepted, acceptedAt: ago(3), status: 'awaiting_approval', userId: ACCOUNT_IDS.camille,
+        emailVerifiedAt: ago(2, 3), decidedBy: null, decidedAt: null, decisionNote: null, createdAt: ago(3) },
+      { id: ACCOUNT_IDS.signupPaul, email: 'paul.girard@exemple.fr', displayName: 'Paul Girard', role: 'teacher', languageId: null, languages: ['de'],
+        motivation: 'Professeur d’allemand certifié, j’enseigne depuis douze ans en lycée et en formation pour adultes (préparation au Goethe-Zertifikat B1 et B2). Je cherche un outil pour suivre mes élèves entre les cours et leur proposer des parcours réguliers.',
+        link: 'https://www.exemple.fr/paul-girard', ...accepted, acceptedAt: ago(17), status: 'awaiting_approval', userId: ACCOUNT_IDS.paul,
+        emailVerifiedAt: ago(16, 5), decidedBy: null, decidedAt: null, decisionNote: null, createdAt: ago(17) },
+      { id: ACCOUNT_IDS.signupEmma, email: 'emma.roux@exemple.fr', displayName: 'Emma Roux', role: 'learner', languageId: 'de', languages: [],
+        motivation: '', link: null, ...accepted, acceptedAt: ago(1), status: 'email_pending', userId: null,
+        emailVerifiedAt: null, decidedBy: null, decidedAt: null, decisionNote: null, createdAt: ago(1) },
+      { id: ACCOUNT_IDS.signupLucas, email: 'lucas.moreau@exemple.fr', displayName: 'Lucas Moreau', role: 'learner', languageId: 'de', languages: [],
+        motivation: '', link: null, ...accepted, acceptedAt: ago(8), status: 'rejected', userId: null,
+        emailVerifiedAt: ago(7), decidedBy, decidedAt: ago(5), decisionNote: 'Demande en double : la personne a déjà un compte invité par son professeur.', createdAt: ago(8) },
+    ],
+    deletions: [
+      { id: ACCOUNT_IDS.deletionTheo, userId: ACCOUNT_IDS.theo, displayName: 'Théo Garnier', role: 'learner', requestedBy: 'self', requestedByName: null,
+        reason: '', requestedAt: ago(5), scheduledFor: ahead(9), status: 'scheduled', steps: {}, lastError: null, cancelledAt: null, completedAt: null },
+      { id: ACCOUNT_IDS.deletionDone, userId: ACCOUNT_IDS.erased, displayName: 'Compte supprimé', role: 'learner', requestedBy: 'admin',
+        requestedByName: admin?.displayName ?? null, reason: 'Demande écrite reçue par courriel.', requestedAt: ago(20), scheduledFor: ago(6),
+        status: 'done', steps: allSteps('done'), lastError: null, cancelledAt: null, completedAt: ago(6) },
+    ],
+    pending: [ACCOUNT_IDS.camille, ACCOUNT_IDS.paul],
+    erased: [ACCOUNT_IDS.erased],
+    exports: {},
+  };
+}
+
+const data = () => extensionState<AccountData>('account', seedAccounts);
+
+/** Comptes du simulateur propres à ce module (rôles `?as=` ajoutés dans api.ts) ; créés une fois dans l'état. */
+function ensureAccounts() {
+  const users = state().users;
+  const add = (user: UserRec) => { if (!users.some((item) => item.id === user.id)) users.push(user); };
+  const account = data();
+  if (account.pending.includes(ACCOUNT_IDS.camille)) add(newUser(ACCOUNT_IDS.camille, 'Camille Martin', 'learner', { languageId: 'de', createdAt: ago(2, 3) }));
+  if (account.pending.includes(ACCOUNT_IDS.paul)) {
+    add(newUser(ACCOUNT_IDS.paul, 'Paul Girard', 'teacher', { createdAt: ago(16, 5), teacherProfile: {
+      languages: ['de'], levels: [], maxLearners: null, gradingDelayHours: null, bio: '', onboardedAt: null, acceptingNewStudents: null, courseCreationMode: null,
+    } }));
+  }
+  add(newUser(ACCOUNT_IDS.theo, 'Théo Garnier', 'learner', { languageId: 'de', createdAt: ago(40) }));
+  add(newUser(ACCOUNT_IDS.erased, 'Compte supprimé', 'learner', { status: 'disabled', createdAt: ago(60) }));
+  mockAccounts['inscription-attente'] = ACCOUNT_IDS.camille;
+  mockAccounts['suppression-programmee'] = ACCOUNT_IDS.theo;
+  // Adresse Auth simulée des deux comptes (affichée par GET /me et la page d'état), sauf si elle a été changée.
+  if (typeof window !== 'undefined') {
+    const accounts = mockAuthAccounts();
+    if (!accounts['inscription-attente']?.email) saveMockAuthAccount('inscription-attente', { ...accounts['inscription-attente'], email: 'camille.martin@exemple.fr' });
+    if (!accounts['suppression-programmee']?.email) saveMockAuthAccount('suppression-programmee', { ...mockAuthAccounts()['suppression-programmee'], email: 'theo.garnier@exemple.fr' });
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Aides
+// ---------------------------------------------------------------------------------------------------------------------
+
+const roleOfUser = (userId: string) => Object.entries(mockAccounts).find(([, id]) => id === userId)?.[0] ?? null;
+const emailOf = (user: UserRec) => { const role = roleOfUser(user.id); return (role ? mockAuthEmail(role) : user.email).toLowerCase(); };
+const requireAdmin = (actor: UserRec) => { if (actor.role !== 'admin') throw forbidden('Réservé à l’administration.'); };
+const isOpen = (deletion: DeletionRec) => ['scheduled', 'waiting', 'processing', 'failed'].includes(deletion.status);
+const recent = (iso: string | null) => Boolean(iso) && Date.now() - new Date(iso as string).getTime() <= 30 * DAY;
+const openDeletionOf = (userId: string) => data().deletions.find((deletion) => deletion.userId === userId && isOpen(deletion)) ?? null;
+const activeLearnersOf = (teacherId: string) => state().users.filter((user) => user.teacherId === teacherId && user.status === 'active'
+  && !data().erased.includes(user.id)).length;
+const activeAdmins = () => state().users.filter((user) => user.role === 'admin' && user.status === 'active' && !data().erased.includes(user.id));
+
+function text(value: unknown, field: string, min: number, max: number): string {
+  if (typeof value !== 'string') throw invalid(`Champ ${field} manquant.`);
+  const trimmed = value.trim();
+  if (trimmed.length < min || trimmed.length > max) throw invalid(`Champ ${field} : ${min} à ${max} caractères.`);
+  return trimmed;
+}
+
+/** Efface un compte : désactivé, retiré des listes, nom remplacé (les chiffres d'usage restent). */
+function erase(userId: string) {
+  const user = userById(userId);
+  if (user) {
+    user.status = 'disabled';
+    user.displayName = 'Compte supprimé';
+    user.teacherId = null;
+    user.reviewerId = null;
+  }
+  const account = data();
+  if (!account.erased.includes(userId)) account.erased.push(userId);
+  account.pending = account.pending.filter((id) => id !== userId);
+}
+
+/** Retire un compte jamais ouvert (demande refusée ou retirée) : rien d'autre ne le référence. */
+function dropPendingUser(userId: string | null) {
+  if (!userId) return;
+  const users = state().users;
+  const index = users.findIndex((user) => user.id === userId);
+  if (index >= 0) users.splice(index, 1);
+  data().pending = data().pending.filter((id) => id !== userId);
+}
+
+/** Passage d'exécution (quotidien côté serveur) : une suppression échue s'exécute, ou attend les élèves à confier. */
+function runDue() {
+  for (const deletion of data().deletions) {
+    if ((deletion.status !== 'scheduled' && deletion.status !== 'waiting') || new Date(deletion.scheduledFor).getTime() > Date.now()) continue;
+    if (deletion.role === 'teacher' && activeLearnersOf(deletion.userId) > 0) { deletion.status = 'waiting'; continue; }
+    erase(deletion.userId);
+    deletion.status = 'done';
+    deletion.steps = allSteps('done');
+    deletion.completedAt = now();
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Vues
+// ---------------------------------------------------------------------------------------------------------------------
+
+function accessOf(user: UserRec) {
+  const signup = data().pending.includes(user.id)
+    ? data().signups.find((item) => item.userId === user.id && item.status === 'awaiting_approval') ?? null : null;
+  if (signup) return { state: 'pending_approval', signup: { role: signup.role, submittedAt: signup.createdAt }, deletion: null };
+  const deletion = openDeletionOf(user.id);
+  if (deletion) {
+    return { state: 'deletion_scheduled', signup: null,
+      deletion: { scheduledFor: deletion.scheduledFor, requestedBy: deletion.requestedBy, cancellable: cancellableBySelf(deletion) } };
+  }
+  return { state: 'open', signup: null, deletion: null };
+}
+/** La personne annule sa propre demande ; une suppression programmée par l'administration s'annule par l'administration. */
+const cancellableBySelf = (deletion: DeletionRec) => deletion.requestedBy === 'self' && (deletion.status === 'scheduled' || deletion.status === 'waiting');
+
+function signupSummary(signup: SignupRec) {
+  return { id: signup.id, email: signup.email, displayName: signup.displayName, role: signup.role, languageId: signup.languageId,
+    languages: signup.languages, status: signup.status, emailVerified: Boolean(signup.emailVerifiedAt), createdAt: signup.createdAt,
+    emailVerifiedAt: signup.emailVerifiedAt, decidedAt: signup.decidedAt };
+}
+function signupDetail(signup: SignupRec) {
+  return { ...signupSummary(signup), motivation: signup.motivation, link: signup.link, termsVersion: signup.termsVersion,
+    privacyVersion: signup.privacyVersion, acceptedAt: signup.acceptedAt, userId: signup.userId, decidedBy: signup.decidedBy,
+    decisionNote: signup.decisionNote };
+}
+function myDeletion(deletion: DeletionRec) {
+  return { id: deletion.id, status: deletion.status, requestedBy: deletion.requestedBy, requestedAt: deletion.requestedAt,
+    scheduledFor: deletion.scheduledFor, cancellable: cancellableBySelf(deletion), cancelledAt: deletion.cancelledAt, completedAt: deletion.completedAt };
+}
+function adminDeletion(deletion: DeletionRec) {
+  const done = deletion.status === 'done';
+  return { id: deletion.id, userId: deletion.userId, displayName: done ? 'Compte supprimé' : userById(deletion.userId)?.displayName ?? deletion.displayName,
+    role: deletion.role, status: deletion.status, requestedBy: deletion.requestedBy, requestedByName: deletion.requestedByName,
+    requestedAt: deletion.requestedAt, scheduledFor: deletion.scheduledFor, reason: done ? '' : deletion.reason, steps: deletion.steps,
+    lastError: deletion.lastError, waitingLearners: deletion.role === 'teacher' && !done ? activeLearnersOf(deletion.userId) : 0,
+    cancelledAt: deletion.cancelledAt, completedAt: deletion.completedAt };
+}
+const latestDeletionOf = (userId: string) => data().deletions.filter((deletion) => deletion.userId === userId)
+  .sort((a, b) => b.requestedAt.localeCompare(a.requestedAt))[0] ?? null;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Inscription publique
+// ---------------------------------------------------------------------------------------------------------------------
+
+async function publicSignup({ body, request }: Context) {
+  const allowed = ['role', 'displayName', 'email', 'languageId', 'languages', 'motivation', 'link', 'termsVersion', 'privacyVersion', 'adult', 'captchaToken'];
+  const unknown = Object.keys(body).find((key) => !allowed.includes(key));
+  if (unknown) throw invalid(`Champ inconnu : ${unknown}.`);
+  if (body.captchaToken !== MOCK_CAPTCHA) throw new HttpError(403, 'CAPTCHA_FAILED', 'La vérification anti-robot a échoué.');
+  const role = body.role;
+  if (role !== 'learner' && role !== 'teacher') throw invalid('Profil inconnu.');
+  const displayName = text(body.displayName, 'displayName', 2, 80);
+  const email = text(body.email, 'email', 3, 254).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw invalid('Adresse e-mail invalide.');
+  for (const key of ['termsVersion', 'privacyVersion']) {
+    if (typeof body[key] !== 'string' || !/^\d{4}-\d{2}$/.test(body[key] as string)) throw invalid(`Champ ${key} invalide.`);
+  }
+  if (body.adult !== true) throw invalid('L’inscription est réservée aux personnes de 15 ans ou plus.');
+  const open = await openLanguages(request);
+  let languageId: string | null = null;
+  let languages: string[] = [];
+  let motivation = '';
+  let link: string | null = null;
+  if (role === 'learner') {
+    if (typeof body.languageId !== 'string' || !open.includes(body.languageId)) throw invalid('Choisissez une langue ouverte.');
+    languageId = body.languageId;
+  } else {
+    const list = Array.isArray(body.languages) ? body.languages : [];
+    if (!list.length || list.length > 5 || new Set(list).size !== list.length || !list.every((id) => typeof id === 'string' && open.includes(id))) {
+      throw invalid('Choisissez de une à cinq langues ouvertes.');
+    }
+    languages = list as string[];
+    motivation = text(body.motivation, 'motivation', 30, 1000);
+    if (body.link !== undefined) {
+      if (typeof body.link !== 'string' || !/^https:\/\/[^\s]{4,300}$/.test(body.link)) throw invalid('Lien invalide : https:// attendu.');
+      link = body.link;
+    }
+  }
+  // Adresse déjà connue (compte ou demande ouverte) : même réponse, rien n'est créé (aucune énumération).
+  const known = state().users.some((user) => emailOf(user) === email || user.email.toLowerCase() === email)
+    || data().signups.some((signup) => signup.email === email && (signup.status === 'email_pending' || signup.status === 'awaiting_approval'));
+  if (!known) {
+    data().signups.push({ id: newId(), email, displayName, role, languageId, languages, motivation, link,
+      termsVersion: body.termsVersion as string, privacyVersion: body.privacyVersion as string, acceptedAt: now(), status: 'email_pending',
+      userId: null, emailVerifiedAt: null, decidedBy: null, decidedAt: null, decisionNote: null, createdAt: now() });
+  }
+  return { status: 202, body: { message: SENT_TEXT } };
+}
+
+function withdraw({ actor }: Context) {
+  const signup = data().signups.find((item) => item.userId === actor.id && item.status === 'awaiting_approval');
+  if (!signup || !data().pending.includes(actor.id)) throw conflict('Aucune demande d’inscription en attente pour ce compte.');
+  signup.status = 'withdrawn';
+  signup.decidedAt = now();
+  dropPendingUser(actor.id);
+  return { withdrawn: true };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Suppression et export (personne connectée)
+// ---------------------------------------------------------------------------------------------------------------------
+
+function requestMyDeletion({ actor, body }: Context) {
+  if (typeof body.confirmEmail !== 'string' || body.confirmEmail.trim().toLowerCase() !== emailOf(actor)) {
+    throw invalid('L’adresse saisie ne correspond pas à celle de votre compte.');
+  }
+  if (openDeletionOf(actor.id)) throw conflict('Une suppression est déjà programmée pour ce compte.');
+  if (actor.role === 'admin' && activeAdmins().length <= 1) throw conflict('Le dernier compte d’administration ne peut pas être supprimé.');
+  const deletion: DeletionRec = { id: newId(), userId: actor.id, displayName: actor.displayName, role: actor.role, requestedBy: 'self',
+    requestedByName: null, reason: '', requestedAt: now(), scheduledFor: ahead(GRACE_DAYS), status: 'scheduled', steps: {}, lastError: null,
+    cancelledAt: null, completedAt: null };
+  data().deletions.push(deletion);
+  return { status: 201, body: { deletion: myDeletion(deletion) } };
+}
+
+function cancelMyDeletion({ actor }: Context) {
+  const deletion = openDeletionOf(actor.id);
+  if (!deletion || !cancellableBySelf(deletion)) throw conflict('Aucune suppression annulable pour ce compte.');
+  deletion.status = 'cancelled';
+  deletion.cancelledAt = now();
+  return { deletion: myDeletion(deletion) };
+}
+
+function exportMyData({ actor }: Context) {
+  const account = data();
+  const today = new Date().toISOString().slice(0, 10);
+  const done = (account.exports[actor.id] ?? []).filter((at) => at.startsWith(today));
+  if (done.length >= EXPORTS_PER_DAY) throw conflict('Trois exports par jour au plus : réessayez demain.');
+  account.exports[actor.id] = [...done, now()];
+  return {
+    exportedAt: now(), userId: actor.id,
+    profile: { displayName: actor.displayName, email: emailOf(actor), role: actor.role, languageId: actor.languageId, createdAt: actor.createdAt,
+      acceptances: [{ document: 'terms', version: '2026-12' }, { document: 'privacy', version: '2026-12' }] },
+    learning: { paths: state().paths.filter((path) => path.learnerId === actor.id).length },
+    assessments: { exams: state().exams.filter((exam) => exam.learnerId === actor.id).length },
+    tracking: { messages: state().messages.filter((message) => message.learnerId === actor.id || message.authorId === actor.id).length },
+    media: { recordings: state().speech.filter((item) => item.learnerId === actor.id).length },
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Administration
+// ---------------------------------------------------------------------------------------------------------------------
+
+function findSignup(id: string) {
+  const signup = data().signups.find((item) => item.id === id);
+  if (!signup) throw notFound('Demande introuvable.');
+  return signup;
+}
+
+async function approve({ actor, params, body, request }: Context) {
+  requireAdmin(actor);
+  const signup = findSignup(params[0]);
+  if (signup.status !== 'awaiting_approval' || !signup.userId) throw conflict('Cette demande n’attend plus de validation.');
+  const user = userById(signup.userId);
+  if (!user) throw conflict('Le compte de cette demande n’existe plus.');
+  if (body.note !== undefined && (typeof body.note !== 'string' || body.note.length > 500)) throw invalid('Note interne : 500 caractères au plus.');
+  if (body.teacherId !== undefined && body.teacherId !== null) {
+    const teacher = typeof body.teacherId === 'string' ? userById(body.teacherId) : undefined;
+    if (signup.role !== 'learner' || !teacher || teacher.role !== 'teacher' || teacher.status !== 'active') throw invalid('Professeur référent invalide.');
+    user.teacherId = teacher.id;
+  }
+  signup.status = 'approved';
+  signup.decidedBy = { id: actor.id, name: actor.displayName };
+  signup.decidedAt = now();
+  signup.decisionNote = typeof body.note === 'string' && body.note.trim() ? body.note.trim() : null;
+  data().pending = data().pending.filter((id) => id !== user.id);
+  return request(`/admin/users/${user.id}`);
+}
+
+function reject({ actor, params, body }: Context) {
+  requireAdmin(actor);
+  const signup = findSignup(params[0]);
+  if (signup.status !== 'awaiting_approval' && signup.status !== 'email_pending') throw conflict('Cette demande est déjà traitée.');
+  const note = text(body.note, 'note', 1, 500);
+  if (body.message !== undefined && (typeof body.message !== 'string' || body.message.length > 1000)) throw invalid('Message : 1 000 caractères au plus.');
+  signup.status = 'rejected';
+  signup.decidedBy = { id: actor.id, name: actor.displayName };
+  signup.decidedAt = now();
+  signup.decisionNote = note;
+  dropPendingUser(signup.userId);
+  return signupDetail(signup);
+}
+
+function scheduleDeletion({ actor, params, body }: Context) {
+  requireAdmin(actor);
+  const user = userById(params[0]);
+  if (!user || data().erased.includes(user.id)) throw notFound('Compte introuvable.');
+  if (user.id === actor.id) throw conflict('Votre propre compte se supprime depuis Mon profil.');
+  if (body.when !== 'grace' && body.when !== 'now') throw invalid('Moment de la suppression : grace ou now.');
+  if (typeof body.reason !== 'string' || body.reason.length > 500) throw invalid('Motif interne : 500 caractères au plus.');
+  if (openDeletionOf(user.id)) throw conflict('Une suppression est déjà programmée pour ce compte.');
+  if (user.role === 'admin' && user.status === 'active' && activeAdmins().length <= 1) throw conflict('Le dernier compte d’administration ne peut pas être supprimé.');
+  const deletion: DeletionRec = { id: newId(), userId: user.id, displayName: user.displayName, role: user.role, requestedBy: 'admin',
+    requestedByName: actor.displayName, reason: body.reason.trim(), requestedAt: now(), scheduledFor: body.when === 'now' ? now() : ahead(GRACE_DAYS),
+    status: 'scheduled', steps: {}, lastError: null, cancelledAt: null, completedAt: null };
+  data().deletions.push(deletion);
+  if (body.when === 'now') runDue();
+  return { status: 201, body: adminDeletion(deletion) };
+}
+
+function cancelDeletion({ actor, params }: Context) {
+  requireAdmin(actor);
+  const deletion = openDeletionOf(params[0]);
+  if (!deletion || (deletion.status !== 'scheduled' && deletion.status !== 'waiting')) throw conflict('Aucune suppression annulable pour ce compte.');
+  deletion.status = 'cancelled';
+  deletion.cancelledAt = now();
+  return adminDeletion(deletion);
+}
+
+function listDeletions({ actor, query }: Context) {
+  requireAdmin(actor);
+  runDue();
+  const status = query.get('status');
+  return { deletions: data().deletions
+    .filter((deletion) => (status ? deletion.status === status : isOpen(deletion) || recent(deletion.completedAt ?? deletion.cancelledAt)))
+    .map(adminDeletion) };
+}
+
+function listSignups({ actor, query }: Context) {
+  requireAdmin(actor);
+  const status = query.get('status');
+  return { signups: data().signups
+    .filter((signup) => (status ? signup.status === status
+      : signup.status === 'email_pending' || signup.status === 'awaiting_approval' || recent(signup.decidedAt ?? signup.createdAt)))
+    .map(signupSummary) };
+}
+
+/** Cloche de l'administration : demandes à valider (rouge au-delà de 14 jours) et suppressions bloquées. */
+async function decorateSummary({ actor, next }: Context) {
+  const summary = await next() as { total: number; todo: { kind: string; count: number; link: string; detail?: Record<string, number> | null }[] };
+  if (actor.role !== 'admin' || !summary || !Array.isArray(summary.todo)) return summary;
+  runDue();
+  const awaiting = data().signups.filter((signup) => signup.status === 'awaiting_approval');
+  const overdue = awaiting.filter((signup) => Date.now() - new Date(signup.emailVerifiedAt ?? signup.createdAt).getTime() > 14 * DAY).length;
+  const blocked = data().deletions.filter((deletion) => deletion.status === 'waiting' || deletion.status === 'failed').length;
+  const todo = [...summary.todo];
+  if (awaiting.length) todo.push({ kind: 'signups', count: awaiting.length, link: '/espace/utilisateurs?onglet=demandes', detail: overdue ? { overdue } : null });
+  if (blocked) todo.push({ kind: 'deletions', count: blocked, link: '/espace/utilisateurs?onglet=suppressions', detail: null });
+  const added = todo.slice(summary.todo.length).reduce((sum, item) => sum + item.count, 0);
+  return { ...summary, todo, total: summary.total + added };
+}
+
+const hiddenFromList = (id: string) => data().pending.includes(id) || data().erased.includes(id);
+
+/** Versions courantes acceptées : après coup (`POST /me/terms`) ou à l'inscription publique. */
+const current = (accepted: { termsVersion: string; privacyVersion: string } | undefined) =>
+  Boolean(accepted && accepted.termsVersion === TERMS_VERSION && accepted.privacyVersion === PRIVACY_VERSION);
+const termsPendingOf = (actor: UserRec) => !current(data().terms?.[actor.id])
+  && !data().signups.some((signup) => signup.userId === actor.id && current(signup));
+
+function acceptTerms({ actor, body }: Context) {
+  const unknown = Object.keys(body).find((key) => key !== 'termsVersion' && key !== 'privacyVersion');
+  if (unknown) throw invalid(`Champ inconnu : ${unknown}.`);
+  if (body.termsVersion !== TERMS_VERSION || body.privacyVersion !== PRIVACY_VERSION) {
+    throw invalid('Ces textes ne sont plus les versions en vigueur : relisez-les avant de les accepter.');
+  }
+  (data().terms ??= {})[actor.id] = { termsVersion: TERMS_VERSION, privacyVersion: PRIVACY_VERSION, acceptedAt: now() };
+  return { termsPending: false };
+}
+
+export function routes(): Route[] {
+  ensureAccounts();
+  return [
+    ['POST', /^\/public\/signup$/, publicSignup],
+    ['GET', /^\/me$/, async ({ actor, next }) => {
+      runDue();
+      const profile = await next() as Json;
+      return { ...profile, access: accessOf(actor), termsPending: termsPendingOf(actor) };
+    }],
+    ['POST', /^\/me\/signup\/withdraw$/, withdraw],
+    ['POST', /^\/me\/terms$/, acceptTerms],
+    ['GET', /^\/me\/deletion$/, ({ actor }) => {
+      const deletion = openDeletionOf(actor.id);
+      return { deletion: deletion ? myDeletion(deletion) : null };
+    }],
+    ['POST', /^\/me\/deletion$/, requestMyDeletion],
+    ['POST', /^\/me\/deletion\/cancel$/, cancelMyDeletion],
+    ['GET', /^\/me\/export$/, exportMyData],
+    ['GET', /^\/admin\/signups$/, listSignups],
+    ['GET', new RegExp(`^/admin/signups/${UUID}$`), ({ actor, params }) => { requireAdmin(actor); return signupDetail(findSignup(params[0])); }],
+    ['POST', new RegExp(`^/admin/signups/${UUID}/approve$`), approve],
+    ['POST', new RegExp(`^/admin/signups/${UUID}/reject$`), reject],
+    ['POST', new RegExp(`^/admin/users/${UUID}/deletion$`), scheduleDeletion],
+    ['POST', new RegExp(`^/admin/users/${UUID}/deletion/cancel$`), cancelDeletion],
+    ['GET', /^\/admin\/deletions$/, listDeletions],
+    ['GET', /^\/admin\/users$/, async ({ next }) => {
+      runDue();
+      const rows = await next();
+      return Array.isArray(rows) ? rows.filter((row: { id?: string }) => !row.id || !hiddenFromList(row.id)) : rows;
+    }],
+    ['GET', new RegExp(`^/admin/users/${UUID}$`), async ({ params, next }) => {
+      const detail = await next() as Json;
+      const deletion = latestDeletionOf(params[0]);
+      return { ...detail, deletion: deletion && deletion.status !== 'cancelled' ? adminDeletion(deletion) : null };
+    }],
+    ['GET', /^\/notifications\/summary$/, decorateSummary],
+  ];
+}

@@ -1,0 +1,199 @@
+package org.linguacap.identity;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Pattern;
+import org.linguacap.common.HttpError;
+
+/**
+ * Règles de l'inscription publique (EVO-016, Q9), sans accès à la base : testées unitairement. Élève autonome (une
+ * langue apprise, ouverte) ou professeur (une à cinq langues enseignées, présentation de 30 à 1 000 caractères, lien
+ * professionnel facultatif en https) ; conditions et confidentialité acceptées dans leur version courante ; 15 ans au
+ * moins ; jeton anti-robot.
+ */
+final class SignupRules {
+    /** Corps d'une demande publique : 4 Ko au plus. */
+    static final int MAX_BODY_BYTES = 4096;
+    static final int MIN_MOTIVATION = 30;
+    static final int MAX_MOTIVATION = 1000;
+    static final int MAX_LANGUAGES = 5;
+    static final int MAX_LINK = 300;
+    static final int MAX_CAPTCHA_TOKEN = 2048;
+    /** Plafond global de demandes enregistrées par heure (409 au-delà). */
+    static final int GLOBAL_PER_HOUR = 60;
+    /** Demandes par adresse sur 30 jours : au-delà, ignorées en silence. */
+    static final int PER_ADDRESS_30_DAYS = 3;
+    /** Demande vérifiée qui attend l'administration depuis plus longtemps : rappel dans la cloche. */
+    static final int OVERDUE_DAYS = 14;
+    static final Set<String> STATUSES = Set.of("email_pending", "awaiting_approval", "approved", "rejected", "expired",
+            "withdrawn");
+    /** Réponse unique de la demande publique, que l'adresse soit connue ou non (aucune énumération des comptes). */
+    static final String ACCEPTED_MESSAGE = "Si cette adresse peut être utilisée, vous allez recevoir un e-mail pour "
+            + "confirmer votre adresse et choisir votre mot de passe.";
+    private static final Set<String> FIELDS = Set.of("role", "displayName", "email", "languageId", "languages",
+            "motivation", "link", "termsVersion", "privacyVersion", "adult", "captchaToken");
+    private static final Pattern VERSION = Pattern.compile("[0-9]{4}-[0-9]{2}");
+    private static final Pattern LINK = Pattern.compile("https://[^\\s]{4," + MAX_LINK + "}");
+
+    private SignupRules() {}
+
+    /** Demande validée et normalisée. learner : languageId ; teacher : languages, motivation et link (ou null). */
+    record SignupForm(String role, String displayName, String email, String languageId, List<String> languages,
+                      String motivation, String link, String termsVersion, String privacyVersion, String captchaToken) {
+        boolean learner() {
+            return "learner".equals(role);
+        }
+    }
+
+    /**
+     * Valide la demande publique : 400 pour un champ absent, inconnu ou invalide ; 409 pour une langue pas encore
+     * ouverte ou des textes juridiques qui ont changé depuis l'affichage du formulaire.
+     */
+    static SignupForm check(JsonNode body, Set<String> openLanguages, String currentTermsVersion) {
+        if (body == null || !body.isObject()) throw HttpError.badRequest("La demande doit être un objet JSON.");
+        body.fieldNames().forEachRemaining(field -> {
+            if (!FIELDS.contains(field)) throw HttpError.badRequest("Champ inconnu : " + field + ".");
+        });
+        String role = text(body, "role");
+        if (!"learner".equals(role) && !"teacher".equals(role)) {
+            throw HttpError.badRequest("Choisissez « J’apprends une langue » ou « J’enseigne ».");
+        }
+        String displayName = AccountRules.checkDisplayName(text(body, "displayName"));
+        String email = AccountRules.normalizeEmail(text(body, "email"));
+        if (!AccountRules.validEmail(email)) throw HttpError.badRequest("L’adresse e-mail est invalide.");
+        if (!body.path("adult").isBoolean() || !body.path("adult").asBoolean()) {
+            throw HttpError.badRequest("L’inscription est réservée aux personnes de 15 ans ou plus.");
+        }
+        String terms = text(body, "termsVersion");
+        String privacy = text(body, "privacyVersion");
+        if (terms == null || privacy == null || !VERSION.matcher(terms).matches() || !VERSION.matcher(privacy).matches()) {
+            throw HttpError.badRequest("Acceptez les conditions d’utilisation et la politique de confidentialité.");
+        }
+        if (!terms.equals(currentTermsVersion) || !privacy.equals(currentTermsVersion)) {
+            throw HttpError.conflict("Les conditions d’utilisation ou la politique de confidentialité ont changé : "
+                    + "rechargez la page pour lire la version en vigueur.");
+        }
+        String token = text(body, "captchaToken");
+        if (token == null || token.isBlank() || token.length() > MAX_CAPTCHA_TOKEN) {
+            throw HttpError.badRequest("Validez la vérification anti-robot.");
+        }
+        if ("learner".equals(role)) {
+            if (present(body, "languages") || present(body, "motivation") || present(body, "link")) {
+                throw HttpError.badRequest("La présentation et les langues enseignées concernent les professeurs.");
+            }
+            String languageId = AccountRules.checkOpenLanguage(text(body, "languageId"), openLanguages);
+            return new SignupForm(role, displayName, email, languageId, List.of(), "", null, terms, privacy, token);
+        }
+        if (present(body, "languageId")) {
+            throw HttpError.badRequest("Un professeur indique les langues qu’il enseigne.");
+        }
+        List<String> languages = checkLanguages(body.get("languages"), openLanguages);
+        String motivation = checkMotivation(text(body, "motivation"));
+        String link = checkLink(text(body, "link"));
+        return new SignupForm(role, displayName, email, null, languages, motivation, link, terms, privacy, token);
+    }
+
+    /** Langues enseignées : une à cinq, connues et ouvertes, sans doublon (ordre conservé). */
+    static List<String> checkLanguages(JsonNode value, Set<String> openLanguages) {
+        if (value == null || !value.isArray() || value.isEmpty()) {
+            throw HttpError.badRequest("Indiquez au moins une langue enseignée.");
+        }
+        Set<String> languages = new LinkedHashSet<>();
+        for (JsonNode item : value) {
+            if (!item.isTextual()) throw HttpError.badRequest("Langue enseignée invalide.");
+            languages.add(AccountRules.checkOpenLanguage(item.asText(), openLanguages));
+        }
+        if (languages.size() > MAX_LANGUAGES) {
+            throw HttpError.badRequest("Indiquez " + MAX_LANGUAGES + " langues enseignées au plus.");
+        }
+        return List.copyOf(new ArrayList<>(languages));
+    }
+
+    /** Présentation du professeur : 30 à 1 000 caractères, fins de ligne unifiées, sans caractère de contrôle. */
+    static String checkMotivation(String motivation) {
+        String text = motivation == null ? "" : motivation.replace("\r\n", "\n").replace('\r', '\n')
+                .replaceAll("[ \\t\\u00A0]+\\n", "\n").replaceAll("\\n{3,}", "\n\n").strip();
+        if (text.codePoints().anyMatch(point -> point != '\n' && point != '\t' && AccountRules.forbiddenCharacter(point))) {
+            throw HttpError.badRequest("La présentation contient des caractères non autorisés.");
+        }
+        int length = text.codePointCount(0, text.length());
+        if (length < MIN_MOTIVATION || length > MAX_MOTIVATION) {
+            throw HttpError.badRequest("Présentez-vous en " + MIN_MOTIVATION + " à " + MAX_MOTIVATION + " caractères.");
+        }
+        return text;
+    }
+
+    /** Lien professionnel facultatif : adresse https complète (hôte présent), 300 caractères au plus ; vide : aucun. */
+    static String checkLink(String link) {
+        if (link == null || link.isBlank()) return null;
+        String value = link.strip();
+        if (!LINK.matcher(value).matches()) {
+            throw HttpError.badRequest("Le lien doit être une adresse complète commençant par https://.");
+        }
+        try {
+            URI uri = new URI(value);
+            if (uri.getHost() == null || !uri.getHost().contains(".") || uri.getUserInfo() != null) {
+                throw HttpError.badRequest("Le lien doit être une adresse complète commençant par https://.");
+            }
+        } catch (URISyntaxException error) {
+            throw HttpError.badRequest("Le lien doit être une adresse complète commençant par https://.");
+        }
+        return value;
+    }
+
+    /** Motif interne d'une décision (500 caractères) ; requis pour un refus. */
+    static String checkDecisionNote(String note, boolean required) {
+        String text = AccountRules.checkReason(note);
+        if (required && text.isEmpty()) throw HttpError.badRequest("Indiquez le motif du refus (interne).");
+        return text.isEmpty() ? null : text;
+    }
+
+    /** Message facultatif à la personne refusée, repris dans le courriel : 1 000 caractères au plus. */
+    static String checkApplicantMessage(String message) {
+        if (message == null || message.isBlank()) return null;
+        String text = message.replace("\r\n", "\n").replace('\r', '\n').strip();
+        if (text.codePoints().anyMatch(point -> point != '\n' && point != '\t' && AccountRules.forbiddenCharacter(point))) {
+            throw HttpError.badRequest("Le message contient des caractères non autorisés.");
+        }
+        if (text.codePointCount(0, text.length()) > MAX_MOTIVATION) {
+            throw HttpError.badRequest("Le message doit tenir en " + MAX_MOTIVATION + " caractères.");
+        }
+        return text;
+    }
+
+    /**
+     * Sort d'une nouvelle demande pour une adresse : null si elle peut être enregistrée, sinon la raison pour laquelle
+     * elle est ignorée en silence (même réponse 202, aucun envoi). knownAccount : profil existant pour cette adresse ;
+     * openRequest : demande ouverte ; recentRequests : demandes des 30 derniers jours ; invitationStatus : statut de
+     * l'invitation de l'adresse (null si aucune) ; signupInvitation : invitation née d'une inscription.
+     */
+    static String silentReason(boolean knownAccount, boolean openRequest, int recentRequests, String invitationStatus,
+                               boolean signupInvitation) {
+        if (knownAccount) return "account";
+        if (openRequest) return "open_request";
+        if (recentRequests >= PER_ADDRESS_30_DAYS) return "address_limit";
+        if ("accepted".equals(invitationStatus)) return "account";
+        // Invitation d'un professeur ou de l'administration en cours : elle reste la voie d'accès.
+        if ("pending".equals(invitationStatus) && !signupInvitation) return "invitation";
+        return null;
+    }
+
+    private static boolean present(JsonNode body, String field) {
+        JsonNode value = body.get(field);
+        if (value == null || value.isNull()) return false;
+        if (value.isTextual()) return !value.asText().isBlank();
+        return !(value.isArray() && value.isEmpty());
+    }
+
+    private static String text(JsonNode body, String field) {
+        JsonNode value = body.get(field);
+        if (value == null || value.isNull()) return null;
+        if (!value.isTextual()) throw HttpError.badRequest("Champ invalide : " + field + ".");
+        return value.asText();
+    }
+}

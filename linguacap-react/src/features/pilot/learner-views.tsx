@@ -2,10 +2,10 @@
  * Écrans « Mes résultats » et liste des séances du planning de l'élève. « Mes messages » est devenu la messagerie dans
  * les deux sens (features/exchanges/MessagesPage, EVO-012), qui reprend le style des bulles de ce fil.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
-  ArrowRight, CalendarCheck2, ChartNoAxesCombined, ChevronDown, ChevronRight, ChevronUp, Eye, Gauge, ListChecks, Lock,
-  Sparkles, Target, TrendingDown, TrendingUp, Trophy,
+  AlertTriangle, ArrowRight, CalendarCheck2, ChartNoAxesCombined, Check, ChevronDown, ChevronRight, ChevronUp, Eye, Gauge, ListChecks, Lock,
+  Play, Sparkles, Target, TrendingDown, TrendingUp, Trophy,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../../components/ui';
@@ -15,10 +15,10 @@ import type { PathSession } from '../../integration/v2';
 import type { MissionSummary } from '../../integration/v4';
 import { MissionBadge, MissionCriteriaAverages, MissionDetailDrawer, MissionScoreTag, useMissions, useScoredMissions } from './study-mission';
 import { ExerciseReviewDrawer } from './study-review';
-import type { Grade, SessionSummary } from './LearnerSession';
+import { sessionStatus, type Grade, type SessionSummary } from './LearnerSession';
 import { addDays, dayKey, daysFromToday, formatClock, formatDayLong, formatMonthDay, relativeMoment, startOfWeek } from './learner-calendar';
 import {
-  byDate, EmptyScene, flaggedOf, gradeTitle, LockedTile, passed, pendingOf, plural, scoreColor, scoreOf, SessionRow,
+  byDate, DayTile, doneActivities, EmptyScene, flaggedOf, gradeTitle, LockedTile, passed, pendingOf, plural, scoreColor, scoreOf, SessionRow,
   useLessonTitles,
 } from './learner-common';
 
@@ -63,7 +63,7 @@ export function SessionsByWeek({ sessions }: { sessions: SessionSummary[] }) {
             return (
               <section key={dayKey(week.start)} className={`ld-week-group${isCurrentWeek(week.start) ? ' is-current' : ''}`} aria-label={`Semaine du ${formatDayLong(week.start)}`}>
                 <WeekHeader start={week.start} finished={finished} open={week.items.length} />
-                <ul className="kit-list ld-list">{week.items.map((session) => <li key={session.id}><SessionRow session={session} /></li>)}</ul>
+                <ul className="kit-list ld-list">{week.items.map((session) => <li key={session.id}><PlanningSessionRow session={session} /></li>)}</ul>
               </section>
             );
           })}
@@ -78,9 +78,40 @@ export function pathSessionSummary(session: PathSession): SessionSummary | null 
   if (!session.id || session.locked || session.status === 'locked') return null;
   return {
     id: session.id, position: session.position, title: session.title, dueAt: session.dueAt, status: session.status,
-    completedAt: session.completedAt, estimatedMinutes: session.estimatedMinutes,
-    activities: session.activities.map(({ id, kind, title, estimatedMinutes, status }) => ({ id, kind, title, estimatedMinutes, status })),
+    completedAt: session.completedAt, estimatedMinutes: session.estimatedMinutes, modified: session.modified ?? false,
+    activities: session.activities.map(({ id, kind, title, estimatedMinutes, status, added }) => ({ id, kind, title, estimatedMinutes, status, added })),
   };
+}
+
+const rowMarks: Partial<Record<SessionSummary['status'], ReactNode>> = {
+  completed: <Check size={11} strokeWidth={3.2} />, in_progress: <Play size={9} fill="currentColor" />, late: <AlertTriangle size={10} strokeWidth={2.6} />,
+};
+
+/**
+ * Ligne d'une séance du planning : celle de `SessionRow`, avec le badge « Modifiée » quand le professeur a touché la
+ * séance (EVO-014 : jour, ordre, retrait, note ou ajout).
+ */
+export function PlanningSessionRow({ session }: { session: SessionSummary }) {
+  if (!session.modified) return <SessionRow session={session} />;
+  const done = doneActivities(session);
+  const status = sessionStatus[session.status];
+  const total = session.activities.length;
+  return (
+    <Link className="kit-list-item ld-session-row is-modified" to={`/espace/seance/${session.id}`}>
+      <DayTile date={new Date(session.dueAt)} tone={session.status} mark={rowMarks[session.status]} />
+      <span className="kit-list-main">
+        <strong>{session.title}</strong>
+        <small>Séance {session.position} · {formatClock(session.dueAt)} · {session.estimatedMinutes} min<span className="ld-row-extra"> · {done}/{plural(total, 'activité')}</span></small>
+        {total > 0 && done > 0 && done < total && (
+          <span className="ld-row-meter" aria-hidden="true"><span style={{ width: `${(done / total) * 100}%` }} /></span>
+        )}
+      </span>
+      <span className="kit-list-end">
+        <span className="ls-row-badges"><Badge tone="violet">Modifiée</Badge><Badge tone={status.tone}>{status.label}</Badge></span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </span>
+    </Link>
+  );
 }
 
 /** Séance d'un niveau futur : grisée, sans lien, elle s'ouvrira avec son niveau. */
@@ -143,7 +174,7 @@ export function PathSessionsByWeek({ sessions, emptyText = 'Vos séances seront 
               <ul className="kit-list ld-list">
                 {week.items.map((session, index) => {
                   const summary = pathSessionSummary(session);
-                  return <li key={session.id ?? `${session.date}-${session.slot}-${index}`}>{summary ? <SessionRow session={summary} /> : <LockedSessionRow session={session} />}</li>;
+                  return <li key={session.id ?? `${session.date}-${session.slot}-${index}`}>{summary ? <PlanningSessionRow session={summary} /> : <LockedSessionRow session={session} />}</li>;
                 })}
               </ul>
             </section>

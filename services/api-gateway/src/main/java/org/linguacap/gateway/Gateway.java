@@ -9,9 +9,13 @@ import org.linguacap.common.HttpError;
 import org.linguacap.common.RequestLog;
 import org.linguacap.common.Secrets;
 import org.linguacap.common.ServiceClient;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -31,7 +35,9 @@ public class Gateway {
             "tracking/messages", "assessments/exams", "learning/path", "learning/library", "assessments/placements",
             "assessments/missions", "learning/words", "learning/film-recommendations",
             // P2 : fils d'un élève (boîte du personnel), séries proposées, bilan des cartes.
-            "messages/threads", "learning/practice-recommendations", "learning/cards/summary");
+            "messages/threads", "learning/practice-recommendations", "learning/cards/summary",
+            // Vague 3 : cours proposés hors planning (EVO-014).
+            "learning/course-recommendations");
     /** Lexique d'un module de la bibliothèque (V4) : lu aussi avec ?learnerId= par le référent ou l'administration. */
     private static final String LEXICON = "learning/library/" + UUID_PATH + "/modules/" + SLUG + "/lexicon";
     /** Fil de messages d'un élève et d'un canal (P2, EVO-012). */
@@ -42,6 +48,22 @@ public class Gateway {
     private static final String ADMIN_PHOTO = "admin/users/" + UUID_PATH + "/photo";
     /** Note, mise de côté et rétablissement d'une carte de révision. */
     private static final String CARD_ACTION = "learning/cards/" + UUID_PATH + "/(review|suspend|unsuspend)";
+    /** Dépôt d'un fichier de ressource du professeur (Médias, vague 3) ; jamais une ressource `media/{slug}` du catalogue. */
+    private static final String RESOURCE_FILES = "media/resource-files";
+    /** Ressource du professeur (Apprentissage, vague 3) : lue avec l'adresse signée de son fichier. */
+    private static final String RESOURCE = "learning/resources/" + UUID_PATH;
+    /** Épreuve d'un examen de passage (EVO-017) : début, remise, réouverture sur incident. */
+    private static final String EXAM_SECTION = "assessments/exams/" + UUID_PATH + "/sections/(lesen|hoeren|schreiben|sprechen)";
+    /**
+     * Routes permises à un compte dont l'accès est restreint (`access.state` autre que `open` : inscription en attente,
+     * suppression programmée) ; toute autre route répond 403 ACCOUNT_RESTRICTED sans être relayée. Liste fermée, appelée à
+     * s'étendre avec de nouveaux états (EVO-050) sans changer la garde.
+     */
+    static final Set<String> RESTRICTED_ROUTES = Set.of("GET me", "GET me/deletion", "POST me/deletion", "POST me/deletion/cancel",
+            "GET me/export", "POST me/signup/withdraw");
+    /** Corps d'une demande d'inscription publique : 4 Ko au plus. */
+    private static final int SIGNUP_MAX_BYTES = 4096;
+    private static final ZoneId PILOT_ZONE = ZoneId.of("Europe/Paris");
     /** Instant UTC d'une page plus ancienne (forme toISOString) : relayé tel quel, sans caractère à encoder. */
     private static final String INSTANT = "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,9})?Z";
     /** Taille d'une page, de 1 à 50. */
@@ -56,17 +78,25 @@ public class Gateway {
      * Lectures à filtres nommés : chaque paramètre est facultatif, présent une fois au plus et de forme stricte. Ciné-club :
      * films d'une langue et d'un niveau, agrégation de l'élève (niveau, élève consulté). P2 : questions sur le cours (activité
      * de toutes versions, ou boîte de réception par état), avis, espace exercices d'un niveau, cartes du jour (révision de
-     * module : séance), genre des versions publiées (cours par défaut, banques de l'espace exercices).
+     * module : séance), genre des versions publiées (cours par défaut, banques de l'espace exercices ; jamais `exam`).
+     * Vague 3 : ressources d'un professeur (administration), signalements (portée, état, catégorie), demandes d'inscription
+     * et suppressions par état, comptes de l’administration par statut (inscriptions en attente et comptes effacés compris).
      */
-    private static final Map<String, Map<String, String>> FILTERS = Map.of("tracking/kpis", KPI_FILTERS,
-            "tracks", Map.of("kind", "course|practice|certification"),
-            "films", Map.of("languageId", "[a-z]{2}", "level", "[ABC][12]"),
-            "learning/cine", Map.of("level", "[ABC][12]", "learnerId", UUID_PATH),
-            "questions", Map.of("trackVersionId", UUID_PATH, "activityId", "(?=.{1,80}$)[a-z0-9]+(-[a-z0-9]+)*",
-                    "status", "open|answered|closed", "learnerId", UUID_PATH),
-            "notifications", PAGE_FILTERS,
-            "learning/practice", Map.of("level", "[ABC][12]", "learnerId", UUID_PATH),
-            "learning/cards", Map.of("context", "deck|session", "sessionId", UUID_PATH, "limit", PAGE_LIMIT));
+    private static final Map<String, Map<String, String>> FILTERS = Map.ofEntries(Map.entry("tracking/kpis", KPI_FILTERS),
+            Map.entry("tracks", Map.of("kind", "course|practice|certification")),
+            Map.entry("films", Map.of("languageId", "[a-z]{2}", "level", "[ABC][12]")),
+            Map.entry("learning/cine", Map.of("level", "[ABC][12]", "learnerId", UUID_PATH)),
+            Map.entry("questions", Map.of("trackVersionId", UUID_PATH, "activityId", "(?=.{1,80}$)[a-z0-9]+(-[a-z0-9]+)*",
+                    "status", "open|answered|closed", "learnerId", UUID_PATH)),
+            Map.entry("notifications", PAGE_FILTERS),
+            Map.entry("learning/practice", Map.of("level", "[ABC][12]", "learnerId", UUID_PATH)),
+            Map.entry("learning/cards", Map.of("context", "deck|session", "sessionId", UUID_PATH, "limit", PAGE_LIMIT)),
+            Map.entry("learning/resources", Map.of("ownerId", UUID_PATH)),
+            Map.entry("reports", Map.of("scope", "mine|queue", "status", "new|in_progress|resolved|rejected",
+                    "category", "bug|content|media|inappropriate|other")),
+            Map.entry("admin/signups", Map.of("status", "email_pending|awaiting_approval|approved|rejected|expired|withdrawn")),
+            Map.entry("admin/deletions", Map.of("status", "scheduled|cancelled|waiting|processing|failed|done")),
+            Map.entry("admin/users", Map.of("status", "active|disabled|pending|erased")));
     private static final UUID HEALTH_ACTOR = new UUID(0, 0);
     /** Acteur anonyme des lectures publiques (aucune session) : le service appelé ne lit jamais d'identité. */
     private static final UUID PUBLIC_ACTOR = new UUID(0, 0);
@@ -116,6 +146,27 @@ public class Gateway {
                 .header("X-Request-Id", requestId).entity(result.body()).build();
     }
 
+    /**
+     * Demande d'inscription publique (EVO-016) : seconde route métier sans session, traitée comme {@code public/languages}.
+     * Le secret de liaison du proxy reste exigé ; aucun paramètre n'est relayé ; le corps (un objet JSON de 4 Ko au plus)
+     * part tel quel vers Identités, qui vérifie l'anti-robot (Turnstile) et les débits. Ni jeton d'utilisateur, ni adresse
+     * de session, ni adresse IP ne sont transmis ; acteur anonyme. Réponse jamais mise en cache.
+     */
+    @POST
+    @Path("public/signup")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response publicSignup(JsonNode body) {
+        verifyOrigin();
+        if (!uri.getQueryParameters().isEmpty()) throw HttpError.badRequest("Paramètre de recherche invalide.");
+        if (body == null || !body.isObject()) throw HttpError.badRequest("Un objet JSON est attendu.");
+        if (body.toString().getBytes(StandardCharsets.UTF_8).length > SIGNUP_MAX_BYTES) {
+            throw HttpError.badRequest("La demande d’inscription est trop volumineuse.");
+        }
+        String requestId = RequestLog.current();
+        var result = services.exchange(identity, "/v1/public/signup", "POST", PUBLIC_ACTOR, body, "", "", false, requestId);
+        return response(result.status(), result.body(), requestId);
+    }
+
     @GET
     @Path("{path:.+}")
     public Response read(@PathParam("path") String path) { return forward("GET", path, null); }
@@ -149,6 +200,11 @@ public class Gateway {
         if (!path.equals("me")) {
             var profile = call(identity, "/v1/me", "GET", user, null, requestId);
             if (profile.status() != 200) return response(profile.status(), profile.body(), requestId);
+            // Garde centrale des comptes restreints (vague 3) : avant tout relais, et même pour une requête mal formée.
+            String state = restrictedState(profile.body());
+            if (state != null && !RESTRICTED_ROUTES.contains(method + " " + path)) {
+                return response(403, HttpError.restricted(state, restrictedMessage(state)).getResponse().getEntity(), requestId);
+            }
         }
         String learnerQuery = "";
         var params = uri.getQueryParameters();
@@ -180,7 +236,35 @@ public class Gateway {
             throw HttpError.badRequest("Un objet JSON est attendu.");
         }
         var result = call(base, "/v1/" + path + learnerQuery, method, user, body, requestId);
+        if (result.status() == 200 && method.equals("GET") && path.equals("me/export")) {
+            // Export des données (EVO-049) : téléchargé comme un fichier, nommé d'après le jour du pilote.
+            return Response.status(200).type(MediaType.APPLICATION_JSON_TYPE)
+                    .header("Cache-Control", "no-store").header("X-Request-Id", requestId)
+                    .header("Content-Disposition", "attachment; filename=\"linguacap-mes-donnees-" + LocalDate.now(PILOT_ZONE) + ".json\"")
+                    .entity(result.body()).build();
+        }
         return response(result.status(), result.body(), requestId);
+    }
+
+    /**
+     * État d'accès restreint lu dans la réponse de {@code /v1/me}, ou null si l'accès est ouvert. Sans {@code access}
+     * (Identités antérieure à la vague 3) ou avec {@code access: null}, l'accès reste ouvert comme avant. Sinon, seul
+     * l'état {@code open} ouvre l'accès : tout autre état, un état absent ou illisible restreint le compte (« unknown »).
+     */
+    static String restrictedState(JsonNode profile) {
+        JsonNode access = profile == null ? null : profile.get("access");
+        if (access == null || access.isNull()) return null;
+        JsonNode state = access.isObject() ? access.get("state") : null;
+        if (state == null || !state.isTextual()) return "unknown";
+        return state.asText().equals("open") ? null : state.asText();
+    }
+
+    private static String restrictedMessage(String state) {
+        return switch (state) {
+            case "pending_approval" -> "Votre demande d’inscription attend la validation de l’équipe LinguaCap.";
+            case "deletion_scheduled" -> "La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.";
+            default -> "L’accès à ce compte est restreint pour le moment.";
+        };
     }
 
     /** Filtres nommés d'une lecture : route exacte, ou fil de messages (pagination) ; null si la route n'en a pas. */
@@ -198,7 +282,7 @@ public class Gateway {
             if (path.equals("levels") || path.equals("tracks") || path.matches("lessons/" + SLUG)) return catalogue;
             if (path.equals("catalogue/levels") || path.matches("catalogue/versions/" + UUID_PATH + "(/checks)?")) return catalogue;
             if (path.equals("media/uploads")) return media;
-            if (path.equals("media") || path.matches("media/" + SLUG) && !path.equals(PROFILE_PHOTO)
+            if (path.equals("media") || path.matches("media/" + SLUG) && !path.equals(PROFILE_PHOTO) && !path.equals(RESOURCE_FILES)
                     || path.matches("media/" + SLUG + "/versions/[1-9][0-9]{0,3}")) {
                 return media;
             }
@@ -236,6 +320,13 @@ public class Gateway {
             if (path.equals("learning/practice") || path.equals("learning/practice-recommendations")
                     || path.equals("learning/cards") || path.equals("learning/cards/summary")
                     || path.equals("learning/cards/settings")) return learning;
+            // Vague 3 : suppression et export (permis en état restreint), demandes d'inscription et suppressions (administration),
+            // modifications de séance, ressources et cours proposés (EVO-014), signalements (EVO-048).
+            if (path.equals("me/deletion") || path.equals("me/export") || path.equals("admin/signups")
+                    || path.matches("admin/signups/" + UUID_PATH) || path.equals("admin/deletions")) return identity;
+            if (path.matches("learning/paths/" + UUID_PATH + "/adjustments") || path.equals("learning/resources")
+                    || path.matches(RESOURCE) || path.equals("learning/course-recommendations")) return learning;
+            if (path.equals("reports") || path.matches("reports/" + UUID_PATH)) return tracking;
         }
         if (method.equals("POST")) {
             if (path.equals("invitations") || path.matches("invitations/" + UUID_PATH + "/(resend|cancel)")) return identity;
@@ -282,12 +373,33 @@ public class Gateway {
             if (path.equals("learning/practice-recommendations")
                     || path.matches("learning/practice-recommendations/" + UUID_PATH + "/dismiss")
                     || path.matches(CARD_ACTION)) return learning;
+            // Vague 3 : inscription retirée, suppression demandée ou annulée (permises en état restreint) ; textes juridiques
+            // acceptés par un compte existant (compte ouvert, §7.6) ; décisions de l'administration sur les demandes
+            // d'inscription et les suppressions.
+            if (path.equals("me/signup/withdraw") || path.equals("me/deletion") || path.equals("me/deletion/cancel")
+                    || path.equals("me/terms") || path.matches("admin/signups/" + UUID_PATH + "/(approve|reject)")
+                    || path.matches("admin/users/" + UUID_PATH + "/deletion(/cancel)?")) return identity;
+            // EVO-014 : modifications de séance, ressources du professeur, cours proposés et fichiers des ressources.
+            if (path.matches("learning/paths/" + UUID_PATH + "/adjustments")
+                    || path.matches("learning/paths/" + UUID_PATH + "/adjustments/" + UUID_PATH + "/cancel")
+                    || path.equals("learning/resources") || path.matches(RESOURCE + "/archive")
+                    || path.equals("learning/course-recommendations")
+                    || path.matches("learning/course-recommendations/" + UUID_PATH + "/(dismiss|done)")) return learning;
+            if (path.equals(RESOURCE_FILES) || path.matches(RESOURCE_FILES + "/" + UUID_PATH + "/finalize")) return media;
+            // EVO-048 : signalements et leur traitement.
+            if (path.equals("reports")
+                    || path.matches("reports/" + UUID_PATH + "/(take|reply|note|resolve|reject|reopen|hide-message|read)")) {
+                return tracking;
+            }
+            // EVO-017 : épreuves d'un examen de passage.
+            if (path.matches(EXAM_SECTION + "/(start|submit|reopen)")) return assessment;
         }
         if (method.equals("PUT")) {
             if (path.equals("learning/goal")) return learning;
             if (path.matches("assessments/exams/" + UUID_PATH + "/answers")) return assessment;
             if (path.matches("catalogue/levels/" + LEVEL) || path.matches("catalogue/versions/" + UUID_PATH)) return catalogue;
-            if (path.matches("media/" + SLUG) && !path.equals("media/uploads") && !path.equals(PROFILE_PHOTO)) return media;
+            if (path.matches("media/" + SLUG) && !path.equals("media/uploads") && !path.equals(PROFILE_PHOTO)
+                    && !path.equals(RESOURCE_FILES)) return media;
             if (path.matches("learning/sessions/" + UUID_PATH + "/activities/" + SLUG + "/progress")
                     || path.matches("learning/enrollments/" + UUID_PATH + "/(availability|starting-point)")) return learning;
             if (path.matches("admin/users/" + UUID_PATH + "/(status|role|permissions|teacher|reviewer)")) return identity;
@@ -301,6 +413,8 @@ public class Gateway {
             if (path.equals("me/profile")) return identity;
             if (path.equals("notifications/settings")) return tracking;
             if (path.equals("learning/cards/settings")) return learning;
+            // Vague 3 : ressource du professeur modifiée (EVO-014).
+            if (path.matches(RESOURCE)) return learning;
         }
         if ((method.equals("PATCH") || method.equals("DELETE")) && path.matches("learning/words/" + UUID_PATH)) return learning;
         // P2 : retrait d'une photo de profil par l'administration (modération).
@@ -318,7 +432,12 @@ public class Gateway {
         // P2 : cartes du jour et carte renvoyée après une note, une suspension ou une réactivation (sons segmentés du
         // lexique) ; profil (Identités vérifie et associe la photo chez Médias pour le compte de l'utilisateur) et retrait
         // d'une photo par l'administration.
+        // Vague 3 : ressource du professeur et cours proposés (adresses signées de leurs fichiers, demandées à Médias avec le
+        // jeton du lecteur) ; les épreuves d'un examen de passage suivent le préfixe des examens. Jamais pour les
+        // signalements, l'inscription, la suppression ni l'export.
         String token = target.equals(media) || method.equals("GET") && path.matches("/v1/learning/sessions/" + UUID_PATH)
+                || method.equals("GET") && path.matches("/v1/" + RESOURCE)
+                || method.equals("GET") && path.matches("/v1/learning/course-recommendations([?]learnerId=" + UUID_PATH + ")?")
                 || path.startsWith("/v1/assessments/exams") || path.startsWith("/v1/assessments/placements")
                 || path.startsWith("/v1/assessments/practice")
                 || path.startsWith("/v1/assessments/missions") || path.startsWith("/v1/assessments/speech")
@@ -333,6 +452,7 @@ public class Gateway {
         String key = path.equals("/v1/assessments/quiz") || path.equals("/v1/assessments/diagnostics")
                 || path.equals("/v1/assessments/exercises")
                 || path.matches("/v1/assessments/(exams|placements|practice|missions)/" + UUID_PATH + "/submit")
+                || path.matches("/v1/" + EXAM_SECTION + "/submit")
                 ? headers.getHeaderString("Idempotency-Key") : null;
         if (key != null && !key.matches("[A-Za-z0-9._-]{1,128}")) {
             throw HttpError.badRequest("Clé de remise invalide.");

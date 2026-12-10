@@ -52,7 +52,7 @@ public class PublicCatalogueResource {
         for (Language language : languages) {
             List<PublicLevel> levels = language.levels().stream().filter(LanguageLevel::published)
                     .map(level -> new PublicLevel(level.code(), level.title(), level.position(), level.moduleCount(),
-                            level.plannedMinutes()))
+                            level.plannedMinutes(), level.certificates()))
                     .toList();
             if (!levels.isEmpty()) {
                 result.add(new PublicLanguage(language.id(), language.name(), language.nativeName(), language.position(),
@@ -62,8 +62,16 @@ public class PublicCatalogueResource {
         return List.copyOf(result);
     }
 
-    /** Niveau publié : position au catalogue (null si non renseignée), nombre de modules et durée prévue. */
-    public record PublicLevel(String code, String title, Integer position, int moduleCount, Integer plannedMinutes) {}
+    /**
+     * Niveau publié : position au catalogue (null si non renseignée), nombre de modules, durée prévue et équivalences
+     * indicatives avec les certificats connus (EVO-019, [] si aucune ; ni lien ni logo).
+     */
+    public record PublicLevel(String code, String title, Integer position, int moduleCount, Integer plannedMinutes,
+                              List<LevelCertificates.Certificate> certificates) {
+        public PublicLevel {
+            certificates = certificates == null ? List.of() : List.copyOf(certificates);
+        }
+    }
 
     public record PublicLanguage(String id, String name, String nativeName, int position, List<PublicLevel> levels) {}
 }

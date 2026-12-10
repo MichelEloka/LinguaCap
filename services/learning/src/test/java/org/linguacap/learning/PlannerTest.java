@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
@@ -150,5 +151,54 @@ class PlannerTest {
         List<Item> items = activities(700, 30);
         assertFalse(Planner.plan(MONDAY, target, List.of(new Day(1, 1, 30), new Day(4, 1, 30)), items).fits());
         assertTrue(Planner.plan(MONDAY, target, everyDay(1, 30), items, 900).fits());
+    }
+
+    // --- Exceptions de jour (EVO-014) ------------------------------------------------------------------------------
+
+    @Test
+    void uneExceptionRemplaceLeJourDeLaSemaineSansChangerLOrdre() {
+        List<Day> weekdays = IntStream.rangeClosed(1, 5).mapToObj(day -> new Day(day, 1, 30)).toList();
+        List<Item> items = activities(4, 30);
+        // Mardi sans séance, samedi avec une séance de 30 minutes.
+        Map<LocalDate, Day> exceptions = Map.of(MONDAY.plusDays(1), new Day(2, 0, 30), MONDAY.plusDays(5), new Day(6, 1, 30));
+        Plan plan = Planner.plan(MONDAY, MONDAY.plusDays(6), weekdays, items, Planner.MAX_DAYS, exceptions);
+        List<LocalDate> dates = plan.sessions().stream().map(Planner.Session::date).toList();
+        assertEquals(List.of(MONDAY, MONDAY.plusDays(2), MONDAY.plusDays(3), MONDAY.plusDays(4)), dates);
+        assertEquals(items.stream().map(Item::id).toList(), order(plan));
+        // Capacité : 4 jours de semaine (mardi retiré) + le samedi.
+        assertEquals(5 * 30, plan.capacityMinutes());
+    }
+
+    @Test
+    void uneExceptionPeutDonnerPlusieursCreneauxDUneAutreDuree() {
+        List<Day> mondays = List.of(new Day(1, 1, 30));
+        Map<LocalDate, Day> exceptions = Map.of(MONDAY.plusDays(2), new Day(3, 2, 45));
+        Plan plan = Planner.plan(MONDAY, MONDAY.plusDays(6), mondays, activities(3, 30), Planner.MAX_DAYS, exceptions);
+        assertTrue(plan.fits());
+        assertEquals(MONDAY, plan.sessions().get(0).date());
+        assertEquals(MONDAY.plusDays(2), plan.sessions().get(1).date());
+        assertEquals(45, plan.sessions().get(1).capacity());
+        assertEquals(2, plan.sessions().get(2).slot());
+        assertEquals(30 + 90, plan.capacityMinutes());
+    }
+
+    @Test
+    void sansExceptionLeCalculEstInchange() {
+        List<Item> items = activities(5, 20);
+        Plan before = Planner.plan(MONDAY, MONDAY.plusDays(13), everyDay(1, 45), items);
+        Plan after = Planner.plan(MONDAY, MONDAY.plusDays(13), everyDay(1, 45), items, Planner.MAX_DAYS, Map.of());
+        assertEquals(before.sessions(), after.sessions());
+        assertEquals(before.capacityMinutes(), after.capacityMinutes());
+    }
+
+    @Test
+    void lesAjustementsProposesTiennentCompteDesExceptions() {
+        List<Day> mondays = List.of(new Day(1, 1, 30));
+        // Le seul lundi de la période est retiré : tout déborde, la proposition de cadence garde l'exception.
+        Map<LocalDate, Day> exceptions = Map.of(MONDAY, new Day(1, 0, 30));
+        Plan plan = Planner.plan(MONDAY, MONDAY.plusDays(6), mondays, activities(2, 30), Planner.MAX_DAYS, exceptions);
+        assertFalse(plan.fits());
+        assertEquals(2, plan.overflow().size());
+        assertFalse(plan.suggestions().isEmpty());
     }
 }

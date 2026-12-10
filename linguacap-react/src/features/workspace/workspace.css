@@ -88,6 +88,7 @@
   font-weight: 600; color: var(--ink-2); }
 .ws-menu-panel :is(button, a):hover { background: var(--canvas); color: var(--brand-700); }
 .ws-menu-panel button.is-danger:hover { color: var(--danger); }
+.ws-menu-separator { display: block; height: 1px; margin: .3rem .35rem; background: var(--line); }
 .ws-content { flex: 1; width: 100%; max-width: 1920px; margin: 0 auto; padding: clamp(1rem, 2.5vw, 1.75rem) clamp(1rem, 2.6vw, 2.5rem) 3rem;
   animation: lc-fade-up var(--t-slow) var(--ease) both; }
 .ws-tabbar, .ws-scrim { display: none; }

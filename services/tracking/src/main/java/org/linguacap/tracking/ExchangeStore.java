@@ -28,7 +28,7 @@ import org.linguacap.common.HttpError;
 class ExchangeStore {
     private static final Logger LOG = Logger.getLogger(ExchangeStore.class);
     private static final String MESSAGE_COLUMNS =
-            "id, learner_id, channel, author_id, author_role, text, sent_at, alert_id, resumed_at";
+            "id, learner_id, channel, author_id, author_role, text, sent_at, alert_id, resumed_at, hidden_at";
     private static final String QUESTION_COLUMNS = """
             id, learner_id, language_id, level_code, track_version_id, activity_id, activity_title, anchor_kind, anchor_ref,
             anchor_index, excerpt, context, session_id, status, created_at, updated_at, learner_seen_at, staff_seen_at
@@ -132,8 +132,13 @@ class ExchangeStore {
 
     // --- Messages -----------------------------------------------------------------------------------------------
 
+    /** hiddenAt : masqué par la modération (EVO-048), texte servi à l'administration seule. */
     record MessageRow(UUID id, UUID learnerId, String channel, UUID authorId, String authorRole, String text,
-                      OffsetDateTime sentAt, UUID alertId, OffsetDateTime resumedAt) {}
+                      OffsetDateTime sentAt, UUID alertId, OffsetDateTime resumedAt, OffsetDateTime hiddenAt) {
+        boolean hidden() {
+            return hiddenAt != null;
+        }
+    }
 
     /** Dernier message d'un fil, nombre de messages et non-lus du lecteur (messages de l'autre côté après sa lecture). */
     record ThreadRow(UUID learnerId, String channel, MessageRow last, int count, int unread) {}
@@ -163,7 +168,7 @@ class ExchangeStore {
                         group by s.learner_id, s.channel
                     )
                     select l.id, l.learner_id, l.channel, l.author_id, l.author_role, l.text, l.sent_at, l.alert_id,
-                           l.resumed_at, c.total, c.unread
+                           l.resumed_at, l.hidden_at, c.total, c.unread
                     from last l join counts c on c.learner_id = l.learner_id and c.channel = l.channel
                     """)) {
                 Array ids = learnerIds == null ? null : connection.createArrayOf("uuid", learnerIds.toArray());
@@ -381,12 +386,19 @@ class ExchangeStore {
         return new MessageRow(rows.getObject("id", UUID.class), rows.getObject("learner_id", UUID.class),
                 rows.getString("channel"), rows.getObject("author_id", UUID.class), rows.getString("author_role"),
                 rows.getString("text"), rows.getObject("sent_at", OffsetDateTime.class),
-                rows.getObject("alert_id", UUID.class), rows.getObject("resumed_at", OffsetDateTime.class));
+                rows.getObject("alert_id", UUID.class), rows.getObject("resumed_at", OffsetDateTime.class),
+                rows.getObject("hidden_at", OffsetDateTime.class));
     }
 
     // --- Questions sur le cours ---------------------------------------------------------------------------------
 
-    record QuestionMessageRow(UUID id, UUID authorId, String authorRole, String text, OffsetDateTime createdAt) {}
+    /** hiddenAt : masqué par la modération (EVO-048), texte servi à l'administration seule. */
+    record QuestionMessageRow(UUID id, UUID authorId, String authorRole, String text, OffsetDateTime createdAt,
+                              OffsetDateTime hiddenAt) {
+        boolean hidden() {
+            return hiddenAt != null;
+        }
+    }
 
     record QuestionRow(UUID id, UUID learnerId, String languageId, String levelCode, UUID trackVersionId,
                        String activityId, String activityTitle, ExchangeRules.Anchor anchor, String context,
@@ -555,7 +567,7 @@ class ExchangeStore {
         }
         if (found.isEmpty()) return List.of();
         try (var query = connection.prepareStatement("""
-                select question_id, id, author_id, author_role, text, created_at from tracking.course_question_messages
+                select question_id, id, author_id, author_role, text, created_at, hidden_at from tracking.course_question_messages
                 where question_id = any(?) order by created_at, id
                 """)) {
             query.setArray(1, connection.createArrayOf("uuid", found.keySet().toArray()));
@@ -564,7 +576,8 @@ class ExchangeStore {
                     messages.get(rows.getObject("question_id", UUID.class)).add(new QuestionMessageRow(
                             rows.getObject("id", UUID.class), rows.getObject("author_id", UUID.class),
                             rows.getString("author_role"), rows.getString("text"),
-                            rows.getObject("created_at", OffsetDateTime.class)));
+                            rows.getObject("created_at", OffsetDateTime.class),
+                            rows.getObject("hidden_at", OffsetDateTime.class)));
                 }
             }
         }

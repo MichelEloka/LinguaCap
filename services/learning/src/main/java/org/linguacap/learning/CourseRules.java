@@ -89,6 +89,14 @@ final class CourseRules {
     }
 
     /**
+     * Ressource du professeur placée dans une séance (EVO-014) : aucun contenu au catalogue, l'élève la termine
+     * lui-même (« C'est fait »), sans tentative.
+     */
+    static boolean isResource(String kind) {
+        return PathPlanner.RESOURCE.equals(kind);
+    }
+
+    /**
      * La mission lue dans Évaluations termine l'activité si elle est remise (submitted, sent ou reviewed), par cet
      * élève, depuis cette séance et pour cette activité de la séance : rien n'est cru sur parole.
      */

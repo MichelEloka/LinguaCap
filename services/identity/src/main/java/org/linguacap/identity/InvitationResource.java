@@ -86,7 +86,8 @@ public class InvitationResource {
 
     private void authorize(Account caller, UUID id) {
         InvitationStore.Row invitation = invitations.find(id);
-        boolean visible = invitation != null && (caller.is("admin") || caller.is("teacher")
+        // Le lien d'une inscription publique se gère depuis les demandes d'inscription, jamais par ces routes.
+        boolean visible = invitation != null && !invitation.signup() && (caller.is("admin") || caller.is("teacher")
                 && (caller.id().equals(invitation.teacherId()) || caller.id().equals(invitation.invitedBy())));
         if (!visible) throw HttpError.notFound("Invitation introuvable.");
     }

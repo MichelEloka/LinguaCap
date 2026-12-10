@@ -19,7 +19,19 @@ import org.linguacap.identity.IdentityResource.TeacherProfileRequest;
 final class AccountRules {
     static final Set<String> STAFF_ROLES = Set.of("admin", "teacher", "staff");
     static final Set<String> PERMISSIONS = Set.of("catalogue", "correction");
+    /** États qu'un administrateur peut donner par la route de statut (les autres suivent l'inscription et l'effacement). */
     static final Set<String> STATUSES = Set.of("active", "disabled");
+    /** Tous les statuts d'un profil : pending (inscription en attente de validation), erased (pierre tombale). */
+    static final Set<String> ACCOUNT_STATUSES = Set.of("active", "disabled", "pending", "erased");
+    /** États d'accès renvoyés par /v1/me ; la passerelle n'ouvre l'espace qu'à « open ». */
+    static final String ACCESS_OPEN = "open";
+    static final String ACCESS_PENDING = "pending_approval";
+    static final String ACCESS_DELETION = "deletion_scheduled";
+    /** Délai de grâce d'une suppression demandée (Q2) : annulable jusque-là. */
+    static final Duration DELETION_GRACE = Duration.ofDays(14);
+    static final int MAX_REASON_LENGTH = 500;
+    /** Nom affiché d'une pierre tombale après l'effacement (EVO-049). */
+    static final String ERASED_NAME = "Compte supprimé";
     static final Duration INVITATION_VALIDITY = Duration.ofDays(7);
     static final Duration LAST_SEEN_PRECISION = Duration.ofMinutes(5);
     /** Langues connues du catalogue (codes ISO 639-1). Seules les langues ouvertes peuvent être choisies. */
@@ -84,7 +96,52 @@ final class AccountRules {
         return lastSeenAt == null || lastSeenAt.plus(LAST_SEEN_PRECISION).isBefore(now);
     }
 
+    /**
+     * État d'accès d'un compte connu et non refusé : une suppression ouverte l'emporte (deletion_scheduled), puis
+     * l'inscription en attente (pending_approval) ; sinon « open ».
+     */
+    static String accessState(Account account) {
+        if (account.deletion() != null) return ACCESS_DELETION;
+        if (account.pending()) return ACCESS_PENDING;
+        return ACCESS_OPEN;
+    }
+
+    /**
+     * Textes juridiques à accepter (§7.6, Q9) : compte ouvert qui n'a pas accepté la version courante des conditions
+     * et de la confidentialité (fenêtre à la prochaine connexion, sans blocage). Un compte inscrit avec la version
+     * courante l'a déjà acceptée.
+     */
+    static boolean termsPending(Account account, String currentVersion) {
+        return ACCESS_OPEN.equals(accessState(account)) && !account.accepted(currentVersion);
+    }
+
+    /** Acceptation des textes : les deux versions doivent être la version courante (400 sinon). */
+    static String checkTermsAcceptance(String termsVersion, String privacyVersion, String currentVersion) {
+        if (termsVersion == null || privacyVersion == null) {
+            throw HttpError.badRequest("Indiquez les versions des conditions d’utilisation et de la politique de confidentialité.");
+        }
+        if (!termsVersion.equals(currentVersion) || !privacyVersion.equals(currentVersion)) {
+            throw HttpError.badRequest("Les conditions d’utilisation ou la politique de confidentialité ont changé : "
+                    + "rechargez la page pour lire la version en vigueur.");
+        }
+        return currentVersion;
+    }
+
+    /**
+     * Compte géré par l'administration (statut, rôle, permissions, rattachements) : ni une inscription en attente,
+     * qui se valide ou se refuse depuis les demandes, ni une pierre tombale.
+     */
+    static void checkManageable(Account target) {
+        if (target.pending()) {
+            throw HttpError.conflict("Ce compte attend la validation de son inscription : validez ou refusez d’abord la demande.");
+        }
+        if (target.erased()) {
+            throw HttpError.conflict("Ce compte a été supprimé.");
+        }
+    }
+
     static void checkStatusChange(UUID callerId, Account target, String status, long otherActiveAdmins) {
+        if (status != null && STATUSES.contains(status)) checkManageable(target);
         if (!STATUSES.contains(status)) {
             throw HttpError.badRequest("L’état du compte doit être active ou disabled.");
         }
@@ -100,6 +157,7 @@ final class AccountRules {
         if (role == null || !STAFF_ROLES.contains(role)) {
             throw HttpError.badRequest("Le rôle doit être admin, teacher ou staff.");
         }
+        checkManageable(target);
         if (target.is("learner")) {
             throw HttpError.conflict("Le rôle d’un élève ne peut pas être modifié : son parcours lui appartient.");
         }
@@ -125,6 +183,7 @@ final class AccountRules {
             }
             permissions.add(permission);
         }
+        checkManageable(target);
         if (target.is("learner") && !permissions.isEmpty()) {
             throw HttpError.conflict("Un élève ne reçoit pas de permission.");
         }
@@ -132,18 +191,20 @@ final class AccountRules {
     }
 
     static void checkTeacherAssignment(Account learner, Account teacher) {
-        if (learner == null || !learner.is("learner")) {
+        if (learner == null || !learner.is("learner") || learner.erased()) {
             throw HttpError.notFound("Élève introuvable.");
         }
+        checkManageable(learner);
         if (teacher != null && (!teacher.is("teacher") || !teacher.active())) {
             throw HttpError.badRequest("Le professeur sélectionné est introuvable ou désactivé.");
         }
     }
 
     static void checkReviewerAssignment(Account learner, Account reviewer) {
-        if (learner == null || !learner.is("learner")) {
+        if (learner == null || !learner.is("learner") || learner.erased()) {
             throw HttpError.notFound("Élève introuvable.");
         }
+        checkManageable(learner);
         if (reviewer == null) return;
         if (learner.teacherId() != null) {
             throw HttpError.conflict("Un élève accompagné est corrigé par son professeur référent.");
@@ -157,6 +218,59 @@ final class AccountRules {
         if (!reviewer.has("correction")) {
             throw HttpError.conflict("Ce compte n’a pas la permission Correction.");
         }
+    }
+
+    /**
+     * Demande de suppression par le titulaire (EVO-049) : l'adresse saisie doit être celle du compte (400). Une
+     * inscription en attente se retire (« Retirer ma demande ») au lieu de se supprimer.
+     */
+    static void checkSelfDeletion(Account caller, String confirmEmail) {
+        if (caller.pending()) {
+            throw HttpError.conflict("Votre inscription est en attente : retirez plutôt votre demande.");
+        }
+        String typed = normalizeEmail(confirmEmail);
+        if (typed.isEmpty() || caller.email() == null || !typed.equals(normalizeEmail(caller.email()))) {
+            throw HttpError.badRequest("L’adresse saisie ne correspond pas à celle de votre compte.");
+        }
+    }
+
+    /**
+     * Suppression demandée par l'administration : when vaut grace (14 jours) ou now ; jamais son propre compte par cette
+     * route, ni un compte déjà supprimé, ni une inscription en attente (qui se refuse). Renvoie le motif normalisé.
+     */
+    static String checkAdminDeletion(UUID callerId, Account target, String when, String reason) {
+        if (target == null) throw HttpError.notFound("Compte introuvable.");
+        if (!"grace".equals(when) && !"now".equals(when)) {
+            throw HttpError.badRequest("Choisissez « dans 14 jours » (grace) ou « immédiatement » (now).");
+        }
+        if (callerId.equals(target.id())) {
+            throw HttpError.conflict("Pour supprimer votre propre compte, passez par « Mon profil ».");
+        }
+        if (target.erased()) throw HttpError.conflict("Ce compte a déjà été supprimé.");
+        if (target.pending()) {
+            throw HttpError.conflict("Ce compte attend la validation de son inscription : refusez plutôt la demande.");
+        }
+        return checkReason(reason);
+    }
+
+    /** LinguaCap garde toujours un administrateur actif qui n'a pas lui-même demandé sa suppression (409). */
+    static void checkLastAdmin(Account target, long otherAdminsStaying) {
+        if (target.is("admin") && target.active() && otherAdminsStaying == 0) {
+            throw HttpError.conflict("LinguaCap doit garder au moins un administrateur actif.");
+        }
+    }
+
+    /** Motif interne (suppression, décision d'inscription) : facultatif, 500 caractères au plus, sans caractère de contrôle. */
+    static String checkReason(String reason) {
+        if (reason == null) return "";
+        String text = reason.replace("\r\n", "\n").replace('\r', '\n').strip();
+        if (text.codePoints().anyMatch(point -> point != '\n' && point != '\t' && forbiddenCharacter(point))) {
+            throw HttpError.badRequest("Le motif contient des caractères non autorisés.");
+        }
+        if (text.codePointCount(0, text.length()) > MAX_REASON_LENGTH) {
+            throw HttpError.badRequest("Le motif doit tenir en " + MAX_REASON_LENGTH + " caractères.");
+        }
+        return text;
     }
 
     /** Langues ouvertes, lues dans la configuration (lingua.languages.open, codes séparés par des virgules). */
@@ -308,7 +422,7 @@ final class AccountRules {
     }
 
     /** Caractère de contrôle, de format invisible ou de commande bidirectionnelle (usurpation d'affichage). */
-    private static boolean forbiddenCharacter(int point) {
+    static boolean forbiddenCharacter(int point) {
         return Character.isISOControl(point) || point >= 0x202A && point <= 0x202E || point >= 0x2066 && point <= 0x2069
                 || point == 0x200E || point == 0x200F || point == 0x061C || point == 0xFEFF;
     }

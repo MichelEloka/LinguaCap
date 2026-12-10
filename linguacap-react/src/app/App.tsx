@@ -17,6 +17,9 @@ const SignInPage = lazy(() => import('../features/access/AccessPages').then((pag
 const SetPasswordPage = lazy(() => import('../features/access/AccessPages').then((pages) => ({ default: pages.SetPasswordPage })));
 const IntegrationPage = lazy(() => import('../features/access/AccessPages').then((pages) => ({ default: pages.IntegrationPage })));
 const ConnectedPage = lazy(() => import('../features/access/AccessPages').then((pages) => ({ default: pages.ConnectedPage })));
+const SignupPage = lazy(() => import('../features/account/SignupPage').then((pages) => ({ default: pages.SignupPage })));
+const TermsPage = lazy(() => import('../features/legal/LegalPage').then((pages) => ({ default: pages.TermsPage })));
+const PrivacyPage = lazy(() => import('../features/legal/LegalPage').then((pages) => ({ default: pages.PrivacyPage })));
 
 function NavigationEffects() {
   const { pathname, hash } = useLocation();
@@ -31,7 +34,10 @@ function NavigationEffects() {
     const title = pathname.startsWith('/eleve') ? 'Espace élève'
       : pathname.startsWith('/professeur') ? 'Espace professeur'
         : pathname.startsWith('/administration') ? 'Administration'
-          : pathname === '/integration' ? 'Intégration' : 'Apprendre l’allemand';
+          : pathname === '/inscription' ? 'Créer un compte'
+            : pathname === '/conditions' ? 'Conditions d’utilisation'
+              : pathname === '/confidentialite' ? 'Politique de confidentialité'
+                : pathname === '/integration' ? 'Intégration' : 'Apprendre l’allemand';
     document.title = `${title} · LinguaCap`;
   }, [pathname, hash, navigate]);
   return null;
@@ -67,8 +73,9 @@ function NotFound() {
 function AppLayout() {
   const { pathname } = useLocation();
   const workspace = /^\/(espace|eleve|professeur|administration)(\/|$)/.test(pathname);
-  // Les écrans d'accès sont des écrans d'application : sans l'en-tête ni le pied de page de la vitrine.
-  const bare = workspace || /^\/(connexion|activer-compte|reinitialiser)(\/|$)/.test(pathname);
+  // Les écrans d'accès sont des écrans d'application : sans l'en-tête ni le pied de page de la vitrine. Les textes
+  // juridiques gardent le cadre de la vitrine.
+  const bare = workspace || /^\/(connexion|inscription|activer-compte|reinitialiser)(\/|$)/.test(pathname);
   return (
     <div className="app-shell">
       <NavigationEffects />
@@ -79,6 +86,9 @@ function AppLayout() {
           <Routes>
           <Route path="/" element={<PublicHome />} />
           <Route path="/connexion" element={<SignInPage />} />
+          <Route path="/inscription" element={<SignupPage />} />
+          <Route path="/conditions" element={<TermsPage />} />
+          <Route path="/confidentialite" element={<PrivacyPage />} />
           <Route path="/activer-compte" element={<SetPasswordPage invitation />} />
           <Route path="/reinitialiser" element={<SetPasswordPage />} />
           <Route path="/integration" element={<IntegrationPage />} />

@@ -1,0 +1,64 @@
+/* Pages juridiques (conditions d'utilisation, confidentialité) : en-tête, sommaire collant, sections numérotées. */
+.lg-page { padding-bottom: 4rem; background: var(--surface); }
+.lg-hero { position: relative; overflow: hidden; padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(2rem, 4vw, 3rem);
+  background: radial-gradient(70% 120% at 100% 0%, var(--brand-50), transparent 70%), var(--surface-2); border-bottom: 1px solid var(--line); }
+.lg-hero-inner { display: grid; gap: .65rem; max-width: 820px; }
+.lg-hero-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: .35rem; border-radius: 16px;
+  background: var(--surface); color: var(--brand); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--brand-100); }
+.lg-hero h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.7rem); letter-spacing: -.035em; line-height: 1.1; }
+.lg-summary { margin: 0; max-width: 62ch; color: var(--muted); font-size: var(--text-lg); }
+.lg-version { margin: .25rem 0 0; color: var(--subtle); font-size: var(--text-sm); font-weight: 700; }
+.lg-version span:last-child { font-variant-numeric: tabular-nums; }
+
+.lg-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); padding-top: 2.25rem; align-items: start; }
+.lg-aside { position: sticky; top: 1.5rem; display: grid; gap: .75rem; }
+.lg-aside-title, .lg-toc-mobile summary { display: flex; align-items: center; gap: .5rem; margin: 0; color: var(--subtle); font-size: var(--text-xs);
+  font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.lg-aside ol, .lg-toc-mobile ol { display: grid; gap: .1rem; margin: 0; padding: 0; list-style: none; }
+.lg-aside a, .lg-toc-mobile a { display: flex; gap: .5rem; padding: .4rem .6rem; border-radius: var(--r-sm); color: var(--ink-2); font-size: var(--text-sm);
+  font-weight: 600; transition: background var(--t-fast) ease, color var(--t-fast) ease; }
+.lg-aside a span, .lg-toc-mobile a span { min-width: 1.4rem; color: var(--subtle); font-variant-numeric: tabular-nums; }
+.lg-aside a:hover, .lg-toc-mobile a:hover { background: var(--canvas); color: var(--brand-700); }
+.lg-other { display: inline-flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .5rem; padding: .7rem .8rem !important;
+  border: 1px solid var(--line); border-radius: var(--r-md) !important; color: var(--brand-700) !important; }
+.lg-other svg { transition: transform var(--t-fast) var(--ease); }
+.lg-other:hover svg { transform: translateX(3px); }
+
+.lg-article { display: grid; gap: 1.6rem; max-width: 760px; min-width: 0; }
+.lg-provisional { display: flex; gap: .8rem; align-items: flex-start; padding: 1rem 1.1rem; border-radius: var(--r-lg); background: var(--warning-50);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warning) 35%, transparent); color: var(--ink-2); animation: lc-scale-in var(--t-base) var(--ease) both; }
+.lg-provisional svg { flex-shrink: 0; margin-top: 2px; color: var(--warning); }
+.lg-provisional p { margin: 0; font-size: var(--text-sm); }
+.lg-provisional strong { display: block; margin-bottom: .2rem; color: var(--ink); font-size: var(--text-md); }
+.lg-toc-mobile { display: none; }
+.lg-section { scroll-margin-top: 1.5rem; display: grid; gap: .7rem; }
+.lg-section h2 { display: flex; align-items: center; gap: .7rem; margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
+.lg-number { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 10px; background: var(--brand-50);
+  color: var(--brand-700); font-size: var(--text-sm); font-weight: 800; }
+.lg-section p, .lg-section li { margin: 0; color: var(--ink-2); line-height: 1.65; }
+.lg-section ul { display: grid; gap: .45rem; margin: 0; padding-left: 1.2rem; }
+.lg-section li::marker { color: var(--brand); }
+.lg-todo { padding: .05rem .3rem; border-radius: 6px; background: var(--accent-50); color: color-mix(in srgb, var(--accent) 55%, var(--ink)); font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
+.lg-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .5rem; padding-top: 1.4rem;
+  border-top: 1px solid var(--line); }
+.lg-foot p { margin: 0; max-width: 46ch; color: var(--muted); font-size: var(--text-sm); }
+
+/* Vitrine : liens vers les textes juridiques (inscriptions ouvertes) et rappel des invitations dans l'appel final */
+.lg-home-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1.25rem; padding-bottom: 2rem; }
+.lg-home-links a { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; color: var(--muted); font-size: var(--text-sm); font-weight: 600;
+  transition: color var(--t-fast) ease; }
+.lg-home-links a:hover { color: var(--brand-600); }
+.home-cta p.lg-home-invite { margin-top: .6rem; font-size: var(--text-sm); color: color-mix(in srgb, var(--surface) 72%, transparent); }
+.lg-home-invite a { color: var(--surface); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.home-lang-certificates { margin-top: .4rem; }
+
+@media (max-width: 900px) {
+  .lg-layout { grid-template-columns: minmax(0, 1fr); padding-top: 1.5rem; }
+  .lg-aside { display: none; }
+  .lg-toc-mobile { display: block; padding: .75rem .9rem; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface-2); }
+  .lg-toc-mobile summary { min-height: 28px; cursor: pointer; list-style: none; }
+  .lg-toc-mobile summary::-webkit-details-marker { display: none; }
+  .lg-toc-mobile[open] summary { margin-bottom: .5rem; }
+  .lg-foot .btn { width: 100%; justify-content: center; }
+}

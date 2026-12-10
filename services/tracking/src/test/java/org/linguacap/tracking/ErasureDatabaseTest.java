@@ -1,0 +1,250 @@
+package org.linguacap.tracking;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.time.OffsetDateTime;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.linguacap.tracking.ReportRules.Viewer;
+import org.linguacap.tracking.ReportStore.NewReport;
+import org.linguacap.tracking.ReportStore.ReportRow;
+
+/**
+ * Effacement et export des données de Suivi (EVO-049) contre une vraie base PostgreSQL, migrations appliquées (activé
+ * par LINGUACAP_TEST_DATABASE_URL) : sort de chaque table (§5.2 du plan), rejeu sans effet, données des autres comptes
+ * intactes. Chaque essai s'exécute dans une transaction annulée.
+ */
+@EnabledIfEnvironmentVariable(named = "LINGUACAP_TEST_DATABASE_URL", matches = "jdbc:postgresql:.+")
+class ErasureDatabaseTest {
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    private static Connection open() throws SQLException {
+        return DriverManager.getConnection(System.getenv("LINGUACAP_TEST_DATABASE_URL"));
+    }
+
+    @FunctionalInterface
+    private interface Work {
+        void run(Connection connection) throws Exception;
+    }
+
+    private static void rolledBack(Work work) throws Exception {
+        try (Connection connection = open()) {
+            connection.setAutoCommit(false);
+            try {
+                work.run(connection);
+            } finally {
+                connection.rollback();
+            }
+        }
+    }
+
+    private static int count(Connection connection, String sql, Object... parameters) throws SQLException {
+        try (var query = connection.prepareStatement(sql)) {
+            for (int index = 0; index < parameters.length; index++) query.setObject(index + 1, parameters[index]);
+            try (var rows = query.executeQuery()) {
+                rows.next();
+                return rows.getInt(1);
+            }
+        }
+    }
+
+    private static String text(Connection connection, String sql, Object... parameters) throws SQLException {
+        try (var query = connection.prepareStatement(sql)) {
+            for (int index = 0; index < parameters.length; index++) query.setObject(index + 1, parameters[index]);
+            try (var rows = query.executeQuery()) {
+                return rows.next() ? rows.getString(1) : null;
+            }
+        }
+    }
+
+    private static void execute(Connection connection, String sql, Object... parameters) throws SQLException {
+        try (var statement = connection.prepareStatement(sql)) {
+            for (int index = 0; index < parameters.length; index++) statement.setObject(index + 1, parameters[index]);
+            statement.executeUpdate();
+        }
+    }
+
+    /** Un élève, son professeur et un autre élève du même professeur, avec fils, question, avis et signalements. */
+    private record World(UUID learner, UUID teacher, UUID otherLearner, UUID learnerMessage, UUID teacherMessage,
+                         UUID otherThreadMessage, UUID question, ReportRow learnerReport, ReportRow teacherReport,
+                         ReportRow otherReport, Viewer admin) {}
+
+    private static World world(Connection connection) throws Exception {
+        UUID learner = UUID.randomUUID();
+        UUID teacher = UUID.randomUUID();
+        UUID other = UUID.randomUUID();
+        Viewer admin = new Viewer(UUID.randomUUID(), "admin", false);
+        UUID learnerMessage = ExchangeStore.send(connection, learner, "teacher", learner, "learner",
+                "Bonjour, je m’appelle Léa.", UUID.randomUUID(), null).message().id();
+        UUID teacherMessage = ExchangeStore.send(connection, learner, "teacher", teacher, "teacher", "Bonjour Léa !",
+                UUID.randomUUID(), null).message().id();
+        UUID otherThreadMessage = ExchangeStore.send(connection, other, "teacher", teacher, "teacher", "Bravo Marc.",
+                UUID.randomUUID(), null).message().id();
+        ExchangeStore.markRead(connection, learner, "teacher", learner, teacherMessage, true);
+        ExchangeStore.markRead(connection, learner, "teacher", teacher, learnerMessage, false);
+        ExchangeStore.markRead(connection, other, "teacher", teacher, otherThreadMessage, false);
+        ExchangeRules.Anchor anchor = new ExchangeRules.Anchor("activity", null, null, "Hallo !");
+        UUID question = ExchangeStore.ask(connection, new ExchangeStore.NewQuestion(learner, "de", "A1", UUID.randomUUID(),
+                "hallo", "Hallo !", anchor, "library", null, "Pourquoi « heißt » ?", UUID.randomUUID()),
+                OffsetDateTime.now()).question().id();
+        ExchangeStore.post(connection, question, teacher, "teacher", "C’est le verbe heißen, Léa.", UUID.randomUUID());
+        execute(connection, """
+                insert into tracking.notifications (recipient_id, kind, title, body, link, learner_id, source_event_id)
+                values (?, 'planning_updated', 'Votre planning a changé', '', '/espace', ?, ?),
+                       (?, 'grading_done', 'Léa a rendu sa mission', '', '/espace', ?, ?),
+                       (?, 'grading_done', 'Marc a rendu sa mission', '', '/espace', ?, ?)
+                """, learner, learner, UUID.randomUUID(), teacher, learner, UUID.randomUUID(), teacher, other,
+                UUID.randomUUID());
+        execute(connection, "insert into tracking.notification_settings (user_id, muted) values (?, '{planning}')", learner);
+        execute(connection, "insert into tracking.notification_settings (user_id, muted) values (?, '{path}')", teacher);
+        execute(connection, """
+                insert into tracking.people (id, display_name, role) values (?, 'Léa Martin', 'learner'),
+                    (?, 'Paul Prof', 'teacher'), (?, 'Marc Durand', 'learner')
+                """, learner, teacher, other);
+        execute(connection, """
+                insert into tracking.learner_contacts (learner_id, teacher_id, reviewer_id) values (?, ?, null), (?, ?, ?)
+                """, learner, teacher, other, teacher, teacher);
+        ReportRow learnerReport = ReportStore.create(connection, new NewReport(learner, "learner", "content", "activity",
+                "de", "A1", UUID.randomUUID(), "hallo", "Hallo !", new ExchangeRules.Anchor("activity", null, null, "Hallo !"),
+                "Hallo !", "library", null, null, null, null, "{\"app\":\"1.15.0\",\"browser\":\"Firefox 133\"}",
+                "Il manque la traduction du mot « Stadt ».", UUID.randomUUID()), OffsetDateTime.now()).report();
+        ReportStore.reply(connection, learnerReport.id(), admin, "Merci, c’est corrigé.", UUID.randomUUID());
+        ReportStore.note(connection, learnerReport.id(), admin, "Note interne : version 3.");
+        ReportRow teacherReport = ReportStore.create(connection, new NewReport(teacher, "teacher", "inappropriate",
+                "message", null, null, null, null, null, null, "Bonjour, je m’appelle Léa.", null, null, learnerMessage, null,
+                null, "{}", "Message hors sujet.", UUID.randomUUID()), OffsetDateTime.now()).report();
+        ReportStore.take(connection, teacherReport.id(), admin);
+        ReportRow otherReport = ReportStore.create(connection, new NewReport(other, "learner", "bug", "screen", "de", null,
+                null, null, null, null, "", "screen", null, null, null, "/espace", "{}", "Page blanche.", UUID.randomUUID()),
+                OffsetDateTime.now()).report();
+        ReportStore.reply(connection, otherReport.id(), new Viewer(teacher, "teacher", false), "Je transmets.",
+                UUID.randomUUID());
+        return new World(learner, teacher, other, learnerMessage, teacherMessage, otherThreadMessage, question,
+                learnerReport, teacherReport, otherReport, admin);
+    }
+
+    @Test
+    void lEffacementDUnÉlèveEffaceSesFilsEtQuestionsEtAnonymiseSesSignalements() throws Exception {
+        rolledBack(connection -> {
+            World world = world(connection);
+            UUID learner = world.learner();
+            Map<String, Integer> counts = TrackingErasure.erase(connection, learner);
+            assertEquals(1, counts.get("tracking.reports.excerpt"), "Extrait du message cité vidé");
+            assertEquals(2, counts.get("tracking.message_reads"));
+            assertEquals(2, counts.get("tracking.encouragements"), "Le fil dans les deux sens");
+            assertEquals(2, counts.get("tracking.course_question_messages"));
+            assertEquals(1, counts.get("tracking.course_questions"));
+            assertTrue(counts.get("tracking.notifications") >= 2, "Reçus et qui la concernent (avis de réponse compris)");
+            assertEquals(1, counts.get("tracking.notification_settings"));
+            assertEquals(1, counts.get("tracking.people"));
+            assertEquals(1, counts.get("tracking.learner_contacts"));
+            assertEquals(1, counts.get("tracking.reports"));
+
+            assertEquals(0, count(connection, "select count(*) from tracking.encouragements where learner_id = ?", learner));
+            assertEquals(0, count(connection, "select count(*) from tracking.message_reads where learner_id = ? or reader_id = ?",
+                    learner, learner));
+            assertEquals(0, count(connection, "select count(*) from tracking.course_questions where learner_id = ?", learner));
+            assertEquals(0, count(connection, "select count(*) from tracking.notifications where recipient_id = ? or learner_id = ?",
+                    learner, learner));
+            assertEquals(0, count(connection, "select count(*) from tracking.people where id = ?", learner));
+            assertEquals(0, count(connection, "select count(*) from tracking.learner_contacts where learner_id = ?", learner));
+            assertEquals(0, count(connection, "select count(*) from tracking.reports where reporter_id = ?", learner));
+            ReportRow anonymised = ReportStore.report(connection, world.learnerReport().id());
+            assertNull(anonymised.reporterId());
+            assertEquals("{}", anonymised.technical(), "Contexte technique vidé");
+            assertEquals("Il manque la traduction du mot « Stadt ».", anonymised.text(), "Texte gardé : il décrit un contenu");
+            ReportRow cited = ReportStore.report(connection, world.teacherReport().id());
+            assertEquals("", cited.excerpt(), "Plus de trace du message effacé");
+            assertFalse(cited.messageExists());
+            assertEquals(world.teacher(), cited.reporterId());
+
+            // Les autres comptes sont intacts.
+            assertEquals(1, count(connection, "select count(*) from tracking.encouragements where id = ?",
+                    world.otherThreadMessage()));
+            assertEquals(1, count(connection, "select count(*) from tracking.message_reads where learner_id = ?",
+                    world.otherLearner()));
+            assertEquals(1, count(connection, "select count(*) from tracking.notifications where learner_id = ?",
+                    world.otherLearner()));
+            assertEquals(1, count(connection, "select count(*) from tracking.notification_settings where user_id = ?",
+                    world.teacher()));
+            assertEquals(2, count(connection, "select count(*) from tracking.people where id in (?, ?)", world.teacher(),
+                    world.otherLearner()));
+            assertEquals(world.otherLearner(), ReportStore.report(connection, world.otherReport().id()).reporterId());
+
+            Map<String, Integer> again = TrackingErasure.erase(connection, learner);
+            assertTrue(again.values().stream().allMatch(value -> value == 0), "Rejeu sans effet : " + again);
+            JsonNode export = TrackingErasure.export(connection, JSON, learner);
+            for (String list : new String[] {"messages", "questions", "answers", "reports", "reportReplies", "notifications"}) {
+                assertTrue(export.path(list).isEmpty(), "Plus rien à exporter : " + list);
+            }
+        });
+    }
+
+    @Test
+    void lEffacementDUnProfesseurGardeSesMessagesAuxAutresÉlèvesEtLeRetireDesÉquipes() throws Exception {
+        rolledBack(connection -> {
+            World world = world(connection);
+            UUID teacher = world.teacher();
+            Map<String, Integer> counts = TrackingErasure.erase(connection, teacher);
+            assertEquals(0, counts.get("tracking.encouragements"), "Ses messages dans les fils des élèves sont gardés");
+            assertEquals(2, counts.get("tracking.message_reads"), "Ses accusés de lecture");
+            assertEquals(2, counts.get("tracking.learner_contacts"), "Retiré de l’équipe de deux élèves");
+            assertEquals(1, counts.get("tracking.report_events"), "Sa réponse au signalement de Marc");
+            assertEquals(1, count(connection, "select count(*) from tracking.encouragements where id = ? and author_id = ?",
+                    world.otherThreadMessage(), teacher), "Affiché « Ancien membre de l’équipe »");
+            assertEquals(1, count(connection, "select count(*) from tracking.course_question_messages where author_id = ?",
+                    teacher), "Sa réponse à la question de l’élève est gardée");
+            assertEquals(0, count(connection, """
+                    select count(*) from tracking.learner_contacts where teacher_id = ? or reviewer_id = ?
+                    """, teacher, teacher));
+            assertEquals(2, count(connection, "select count(*) from tracking.learner_contacts where learner_id in (?, ?)",
+                    world.learner(), world.otherLearner()));
+            assertEquals(0, count(connection, "select count(*) from tracking.notifications where recipient_id = ?", teacher));
+            assertNull(ReportStore.report(connection, world.teacherReport().id()).reporterId());
+            assertEquals("Je transmets.", text(connection,
+                    "select text from tracking.report_events where report_id = ? and kind = 'reply' and author_id is null",
+                    world.otherReport().id()));
+            assertTrue(TrackingErasure.erase(connection, teacher).values().stream().allMatch(value -> value == 0));
+        });
+    }
+
+    @Test
+    void lExportServiraLesFilsQuestionsSignalementsAvisEtRéglagesSansNoteInterne() throws Exception {
+        rolledBack(connection -> {
+            World world = world(connection);
+            ObjectNode export = TrackingErasure.export(connection, JSON, world.learner());
+            assertEquals(2, export.path("messages").size());
+            assertEquals("mine", export.path("messages").get(0).path("thread").asText());
+            assertEquals(1, export.path("questions").size());
+            assertEquals(2, export.path("questions").get(0).path("messages").size(), "Question et réponse");
+            assertEquals(0, export.path("answers").size());
+            assertEquals(1, export.path("reports").size());
+            JsonNode report = export.path("reports").get(0);
+            assertEquals("Il manque la traduction du mot « Stadt ».", report.path("text").asText());
+            assertEquals("Firefox 133", report.path("technical").path("browser").asText());
+            assertEquals(1, report.path("events").size(), "Réponse visible, jamais la note interne");
+            assertEquals("Merci, c’est corrigé.", report.path("events").get(0).path("text").asText());
+            assertFalse(report.toString().contains(world.admin().id().toString()), "Aucun identifiant de l’équipe");
+            assertTrue(export.path("notifications").size() >= 2, "Avis reçus (planning et réponse au signalement)");
+            assertEquals("planning", export.path("notificationSettings").path("muted").get(0).asText());
+
+            ObjectNode teacher = TrackingErasure.export(connection, JSON, world.teacher());
+            assertEquals(2, teacher.path("messages").size(), "Messages écrits dans les fils de deux élèves");
+            assertEquals("learner", teacher.path("messages").get(0).path("thread").asText());
+            assertEquals(1, teacher.path("answers").size(), "Sa réponse à une question");
+            assertEquals(1, teacher.path("reports").size());
+            assertEquals(1, teacher.path("reportReplies").size(), "Sa réponse au signalement d’un autre");
+        });
+    }
+}

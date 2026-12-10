@@ -14,7 +14,8 @@ import org.linguacap.common.HttpError;
 /**
  * Droits de correction (DEV-065, DEV-068), en route interne pour Évaluations : l'administration, le professeur
  * référent de l'élève et le correcteur désigné disposant de la permission Correction peuvent corriger ses
- * productions et les écouter. Les autres comptes reçoivent canGrade à false.
+ * productions et les écouter. Les autres comptes reçoivent canGrade à false. Une inscription en attente et un compte
+ * supprimé (pierre tombale) sont absents de la réponse, comme un élève inconnu (EVO-016, EVO-049).
  */
 @Path("/v1/internal/identity/graders")
 @Produces(MediaType.APPLICATION_JSON)
@@ -36,7 +37,7 @@ public class GraderResource {
                     select p.id, p.display_name, p.teacher_id, r.reviewer_id, p.photo_url
                     from identity.profiles p
                     left join identity.reviewer_assignments r on r.learner_id = p.id and r.ended_at is null
-                    where p.id = any(?) and p.role = 'learner'
+                    where p.id = any(?) and p.role = 'learner' and p.status in ('active', 'disabled')
                     """)) {
                 query.setArray(1, connection.createArrayOf("uuid", request.learnerIds().toArray()));
                 try (var rows = query.executeQuery()) {

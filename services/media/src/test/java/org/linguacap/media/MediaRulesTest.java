@@ -63,11 +63,25 @@ class MediaRulesTest {
     }
 
     @Test
+    void unPdfEstReconnuSansEtreAccepteDansLaMediathequeNiCommeEnregistrement() {
+        byte[] pdf = "%PDF-1.7\n%âãÏÓ\n".getBytes(StandardCharsets.ISO_8859_1);
+        assertEquals("application/pdf", MediaRules.detect(pdf));
+        assertNull(MediaRules.detect("%PDF".getBytes(StandardCharsets.US_ASCII)));
+        assertTrue(MediaRules.refusal("application/pdf", 100, 100, pdf).contains("pas accepté"));
+        assertTrue(MediaRules.refusal("image/png", 100, 100, pdf).contains("image PNG"));
+        assertTrue(MediaRules.productionRefusal("audio/mpeg", 100, 100, pdf).contains("audio"));
+        assertEquals("document PDF", MediaRules.resourceLabel("application/pdf"));
+        assertEquals("son M4A", MediaRules.resourceLabel("audio/mp4"));
+        assertEquals("image WebP", MediaRules.resourceLabel("image/webp"));
+    }
+
+    @Test
     void lIdentifiantEstTireDuTitre() {
         assertEquals("tasse-de-cafe-a-berlin", MediaRules.slug("Tasse de café à Berlin !"));
         assertEquals("media", MediaRules.slug("  ¿¿  "));
         assertEquals("media-uploads", MediaRules.slug("Uploads"));
         assertEquals("media-profile-photo", MediaRules.slug("Profile photo"));
+        assertEquals("media-resource-files", MediaRules.slug("Resource files"));
         assertTrue(MediaRules.slug("x".repeat(80)).length() <= 48);
     }
 

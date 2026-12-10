@@ -25,12 +25,19 @@ function createAuthClient(): AuthClient | null {
 
 /** Rôles du simulateur, choisis par ?as=… ou d'après l'adresse saisie à la connexion. */
 /** `eleve-parcours` : élève suivie avec un parcours A1 → A2 en cours (séances V4 : exercices typés, mission, lexique). */
-export const mockRoles = ['eleve-autonome', 'eleve-suivi', 'eleve-parcours', 'professeur', 'professeur-nouveau', 'admin', 'equipe'] as const;
+/**
+ * Vague 3 (mock-account.ts) : `inscription-attente` (Camille Martin, inscription publique d'élève en attente de validation)
+ * et `suppression-programmee` (Théo Garnier, élève dont la suppression est programmée).
+ */
+export const mockRoles = ['eleve-autonome', 'eleve-suivi', 'eleve-parcours', 'professeur', 'professeur-nouveau', 'admin', 'equipe',
+  'inscription-attente', 'suppression-programmee'] as const;
 const mockRoleKey = 'linguacap-mock-role';
 const mockSignedOutKey = 'linguacap-mock-sortie';
 
 function mockRoleFromEmail(email: string): (typeof mockRoles)[number] {
   const value = email.toLowerCase();
+  if (value.includes('inscription') || value.includes('camille')) return 'inscription-attente';
+  if (value.includes('suppression') || value.includes('theo')) return 'suppression-programmee';
   if (value.includes('nouveau')) return 'professeur-nouveau';
   if (value.includes('prof')) return 'professeur';
   if (value.includes('admin')) return 'admin';
@@ -203,7 +210,46 @@ export interface Profile {
   bio?: string;
   photoId?: string | null;
   photoUrl?: string | null;
+  /**
+   * État d'accès du compte (vague 3, §2.1, contrat 1.15.0) : `open` hors restriction. Toujours rempli par `parseProfile`
+   * (`{ state: 'open' }` pour une passerelle antérieure) ; absent seulement d'un profil construit à la main.
+   */
+  access?: AccountAccess;
+  /**
+   * Textes juridiques en vigueur pas encore acceptés par ce compte (§7.6, Q9) : l'espace propose de les accepter, sans
+   * bloquer le compte. Absent d'une passerelle antérieure : false.
+   */
+  termsPending?: boolean;
 }
+
+/**
+ * États d'accès (vague 3, §2.1) : `open` (espace complet), `pending_approval` (inscription publique vérifiée, en attente de
+ * l'administration, EVO-016), `deletion_scheduled` (suppression programmée, EVO-049). Liste prévue pour s'étendre : un
+ * état inconnu de cette version de l'interface est lu comme restreint (`restricted`), jamais comme ouvert.
+ */
+export type AccessState = 'open' | 'pending_approval' | 'deletion_scheduled';
+
+/** Demande d'inscription en attente (`pending_approval`). */
+export interface AccessSignup {
+  role: 'learner' | 'teacher';
+  submittedAt: string;
+}
+
+/** Suppression programmée (`deletion_scheduled`) : date d'exécution, auteur de la demande, annulation encore possible. */
+export interface AccessDeletion {
+  scheduledFor: string;
+  requestedBy: 'self' | 'admin';
+  cancellable: boolean;
+}
+
+export interface AccountAccess {
+  state: AccessState | 'restricted';
+  signup: AccessSignup | null;
+  deletion: AccessDeletion | null;
+}
+
+/** Compte restreint : l'interface n'ouvre pas l'espace (`AccessGate`) et la passerelle refuse tout hors des routes permises. */
+export const isRestricted = (profile: Pick<Profile, 'access'>) => Boolean(profile.access && profile.access.state !== 'open');
 
 /** Profil v2 (GET /me, PUT /me/language, PUT /me/teacher-profile) : les champs de l'incrément valent null s'ils manquent. */
 export type ProfileV2 = Profile & Pick<CurrentProfileV2, 'languageId' | 'teacherId' | 'teacherProfile'>;
@@ -217,6 +263,11 @@ const permissions = new Set<string>(['catalogue', 'correction']);
 
 /** Émis quand l'API refuse une session expirée : l'espace connecté renvoie alors vers la connexion. */
 export const sessionExpiredEvent = 'linguacap:session-expired';
+/**
+ * Émis quand la passerelle refuse une route à un compte restreint (403 `ACCOUNT_RESTRICTED`, vague 3 §2.1) : l'espace
+ * relit le profil et la garde d'accès affiche la page d'état du compte.
+ */
+export const accessRestrictedEvent = 'linguacap:access-restricted';
 
 export function canEditCatalogue(profile: Profile) {
   return profile.role === 'admin' || profile.permissions.includes('catalogue');
@@ -229,7 +280,14 @@ export async function requestApi<T = unknown>(
 ): Promise<T> {
   if (isMockMode) {
     const { mockRequest } = await import('./mock-api');
-    return rememberPeople(await mockRequest<T>(path, token, options));
+    try {
+      return rememberPeople(await mockRequest<T>(path, token, options));
+    } catch (error) {
+      // Comme la passerelle : un compte devenu restreint relit son profil (garde d'accès de l'espace).
+      const failure = error as { status?: unknown; code?: unknown };
+      if (token && failure.status === 403 && failure.code === 'ACCOUNT_RESTRICTED') window.dispatchEvent(new Event(accessRestrictedEvent));
+      throw error;
+    }
   }
   // Une suppression part sans corps (sauf corps fourni) ; les autres écritures envoient toujours un objet JSON.
   const hasBody = Boolean(options) && (options?.method !== 'DELETE' || options.body !== undefined);
@@ -254,8 +312,10 @@ export async function requestApi<T = unknown>(
     const details: unknown = isJson ? await response.json().catch(() => null) : null;
     const message = typeof details === 'object' && details !== null &&
       'message' in details && typeof details.message === 'string' ? details.message : '';
-    // Le statut accompagne le message : un écran peut nuancer son texte (409, 422…) sans analyser la phrase.
-    throw Object.assign(new Error(message || `La passerelle API a répondu avec le statut HTTP ${response.status}.`), { status: response.status });
+    const code = typeof details === 'object' && details !== null && 'code' in details && typeof details.code === 'string' ? details.code : undefined;
+    if (response.status === 403 && code === 'ACCOUNT_RESTRICTED' && token) window.dispatchEvent(new Event(accessRestrictedEvent));
+    // Le statut (et le code d'erreur) accompagnent le message : un écran peut nuancer son texte (409, 422…) sans analyser la phrase.
+    throw Object.assign(new Error(message || `La passerelle API a répondu avec le statut HTTP ${response.status}.`), { status: response.status, code });
   }
   // Suppression sans contenu (204) : rien à lire.
   if (response.status === 204) return undefined as T;
@@ -384,6 +444,31 @@ function parseTeacherProfile(value: unknown): TeacherProfile | null {
   };
 }
 
+const isoOrNull = (value: unknown) => (typeof value === 'string' && !Number.isNaN(Date.parse(value)) ? value : null);
+
+/**
+ * Lit `access` (§2.1). Absent (passerelle antérieure) : `open`. Un état inconnu devient `restricted` (prudence : l'espace
+ * resterait fermé côté serveur, l'interface n'y conduit pas) ; les détails mal formés sont ignorés.
+ */
+export function parseAccess(value: unknown): AccountAccess {
+  if (typeof value !== 'object' || value === null) return { state: 'open', signup: null, deletion: null };
+  const data = value as Record<string, unknown>;
+  const known = data.state === 'open' || data.state === 'pending_approval' || data.state === 'deletion_scheduled';
+  const state: AccountAccess['state'] = known ? data.state as AccessState : data.state === undefined ? 'open' : 'restricted';
+  const rawSignup = typeof data.signup === 'object' && data.signup !== null ? data.signup as Record<string, unknown> : null;
+  const rawDeletion = typeof data.deletion === 'object' && data.deletion !== null ? data.deletion as Record<string, unknown> : null;
+  const submittedAt = isoOrNull(rawSignup?.submittedAt);
+  const scheduledFor = isoOrNull(rawDeletion?.scheduledFor);
+  return {
+    state,
+    signup: rawSignup && submittedAt && (rawSignup.role === 'learner' || rawSignup.role === 'teacher')
+      ? { role: rawSignup.role, submittedAt } : null,
+    deletion: rawDeletion && scheduledFor ? {
+      scheduledFor, requestedBy: rawDeletion.requestedBy === 'admin' ? 'admin' : 'self', cancellable: rawDeletion.cancellable !== false,
+    } : null,
+  };
+}
+
 /** Lit un profil renvoyé par Identités (GET /me, PUT /me/language, PUT /me/teacher-profile). */
 export function parseProfile(result: unknown): ProfileV2 {
   if (typeof result === 'object' && result !== null && 'id' in result &&
@@ -398,6 +483,7 @@ export function parseProfile(result: unknown): ProfileV2 {
       teacherProfile: parseTeacherProfile(data.teacherProfile),
       email: nullableString(data.email), bio: typeof data.bio === 'string' ? data.bio : '',
       photoId: nullableString(data.photoId), photoUrl: safePhotoUrl(data.photoUrl),
+      access: parseAccess(data.access), termsPending: data.termsPending === true,
     };
   }
   throw new Error('Le profil renvoyé par Identités ne correspond pas au contrat attendu.');

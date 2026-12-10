@@ -1,18 +1,21 @@
-import { lazy, Suspense, useEffect, useId, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { FormEvent, ReactNode } from 'react';
+import type { FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarCheck2, CalendarDays, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, Headphones, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { Activity, ArrowLeft, ArrowRight, BookOpen, CalendarDays, ChartNoAxesCombined, Dumbbell, Eye, EyeOff, Handshake, KeyRound, Layers, LayoutGrid, LibraryBig, LockKeyhole, MailCheck, MessageSquare, NotebookPen, ShieldCheck, UserPlus, Users } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import { Badge, PageHeading } from '../../components/ui';
 import { apiBase, authLinkParams, isApiMode } from '../../app/config';
-import { checkHealth, fetchProfile, roleNames, sessionExpiredEvent, supabase } from '../../integration/api';
+import { accessRestrictedEvent, checkHealth, fetchProfile, roleNames, sessionExpiredEvent, supabase } from '../../integration/api';
 import type { Profile } from '../../integration/api';
-import { levelSeries, usePublicOffer } from '../../integration/languages';
+import { forgetPostponedTerms, screenPattern, signupOpen } from '../../integration/account';
 import { staffWorkspaceLinks } from '../pilot/staff-navigation';
 import { WorkspaceFrame } from '../workspace/WorkspaceFrame';
 import { NotificationBell } from '../exchanges/NotificationBell';
+import { AccessGate } from '../account/AccessGate';
+import { TermsPrompt } from '../account/TermsPrompt';
 import { authErrorText, isStrongPassword, PASSWORD_MIN, PASSWORD_RULE_TEXT, passwordRules } from '../profile/profile-model';
+import { AccessHead, AccessLayout } from './access-layout';
 import './access.css';
 
 // Les quatre premiers liens forment la barre du bas sur mobile (les suivants passent dans « Plus ») : « Mes messages »
@@ -38,54 +41,8 @@ function linkError(): string {
 
 const LearnerPilot = lazy(() => import('../pilot/LearnerPilot').then((module) => ({ default: module.LearnerPilot })));
 const StaffPilot = lazy(() => import('../pilot/StaffPilot').then((module) => ({ default: module.StaffPilot })));
-
-/**
- * Écran d'accès en deux panneaux : présentation de l'application et formulaire (empilés sur mobile). Les niveaux annoncés
- * sont ceux du catalogue (« Allemand · niveaux A1, A2 et B1 ») ; sans la liste, « Parcours d’allemand ».
- */
-function AccessLayout({ children }: { children: ReactNode }) {
-  const offer = usePublicOffer();
-  const kicker = offer.codes.length
-    ? `${offer.languages} · ${offer.codes.length > 1 ? 'niveaux' : 'niveau'} ${levelSeries(offer.codes)}` : `Parcours ${offer.of}`;
-  return (
-    <div className="acc">
-      <aside className="acc-brand">
-        <Link to="/" className="acc-logo" aria-label="LinguaCap, page d’accueil"><img src="/favicon.svg" alt="" /><span>Lingua<b>Cap</b></span></Link>
-        <div className="acc-pitch">
-          {offer.pending
-            ? <p className="acc-kicker" aria-hidden="true" style={{ visibility: 'hidden' }}>{kicker}</p>
-            : <p className="acc-kicker lc-enter">{kicker}</p>}
-          <h2>Votre parcours d’allemand, séance après séance.</h2>
-          <ul>
-            <li><CalendarCheck2 size={18} aria-hidden="true" />Un planning adapté à votre rythme</li>
-            <li><Headphones size={18} aria-hidden="true" />Des leçons avec des voix natives et des exercices corrigés</li>
-            <li><MessageSquare size={18} aria-hidden="true" />Le suivi et les encouragements de votre professeur</li>
-          </ul>
-        </div>
-        <div className="acc-preview" aria-hidden="true">
-          <div className="acc-card acc-card-session">
-            <span className="acc-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" /><circle cx="18" cy="18" r="15" /></svg></span>
-            <div><small>Ma prochaine séance</small><strong>Au café</strong><em>45 min · aujourd’hui</em></div>
-          </div>
-          <div className="acc-card acc-card-word"><span className="acc-article">der</span><strong>Kaffee</strong><em>le café</em></div>
-          <div className="acc-card acc-card-score"><Sparkles size={16} /><strong>6 / 6</strong><em>Exercice réussi</em></div>
-        </div>
-      </aside>
-      <div className="acc-panel">{children}</div>
-    </div>
-  );
-}
-
-/** En-tête du formulaire d'accès : pictogramme, titre (h1) et phrase d'accompagnement. */
-function AccessHead({ icon, title, children }: { icon: ReactNode; title: string; children?: ReactNode }) {
-  return (
-    <header className="acc-head">
-      <span className="acc-head-icon">{icon}</span>
-      <h1>{title}</h1>
-      {children && <p>{children}</p>}
-    </header>
-  );
-}
+// Signalement d'un écran (EVO-048, lot F7) : « Signaler un problème » du menu du compte.
+const ReportDialog = lazy(() => import('../reports/ReportDialog').then((module) => ({ default: module.ReportDialog })));
 
 /** Champ de mot de passe avec bouton d'affichage (placé hors du libellé pour garder un nom accessible exact). */
 function PasswordField({ label, value, onChange, autoComplete, minLength }: {
@@ -149,7 +106,11 @@ export function SignInPage() {
     try {
       const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (authError) setError('Connexion impossible. Vérifiez votre adresse, votre mot de passe et l’activation de votre compte.');
-      else navigate('/espace');
+      else {
+        // Nouvelle connexion : les textes juridiques reportés (« Plus tard ») sont proposés de nouveau.
+        forgetPostponedTerms();
+        navigate('/espace');
+      }
     } catch {
       setError('Le service de connexion est momentanément inaccessible.');
     } finally {
@@ -182,7 +143,7 @@ export function SignInPage() {
           </>
         ) : (
           <>
-            <AccessHead icon={<LockKeyhole size={22} />} title="Se connecter à LinguaCap">Connectez-vous avec l’adresse associée à votre invitation.</AccessHead>
+            <AccessHead icon={<LockKeyhole size={22} />} title="Se connecter à LinguaCap">{signupOpen ? 'Connectez-vous avec l’adresse de votre compte.' : 'Connectez-vous avec l’adresse associée à votre invitation.'}</AccessHead>
             <form className="acc-fields" onSubmit={submit}>
               {expired && <p className="inline-message warning" role="status">Votre session a expiré. Reconnectez-vous pour continuer.</p>}
               <label className="field">Adresse e-mail<input required type="email" autoComplete="email" placeholder="prenom.nom@exemple.fr" value={email} onChange={(event) => setEmail(event.target.value)} /></label>
@@ -191,6 +152,10 @@ export function SignInPage() {
               {error && <p className="inline-message warning" role="alert">{error}</p>}
               <button className="btn btn-primary btn-lg btn-block" type="submit" disabled={busy}>{busy ? 'Connexion en cours…' : 'Se connecter'}</button>
             </form>
+            {signupOpen && (
+              <p className="acc-switch">Pas encore de compte ?
+                <Link className="text-link" to="/inscription"><UserPlus size={16} aria-hidden="true" />Créer un compte</Link></p>
+            )}
           </>
         )}
       </section>
@@ -298,7 +263,7 @@ export function SetPasswordPage({ invitation = false }: { invitation?: boolean }
           <div className="acc-fields">
             <p className="inline-message warning" role="alert">{invalidLink}</p>
             {invitation
-              ? <p className="muted">Demandez à la personne qui vous a invité de renvoyer l’invitation. Si vous aviez déjà choisi un mot de passe, connectez-vous directement.</p>
+              ? <p className="muted">Demandez à la personne qui vous a invité de renvoyer l’invitation{signupOpen ? ', ou refaites une demande d’inscription' : ''}. Si vous aviez déjà choisi un mot de passe, connectez-vous directement.</p>
               : <Link className="btn btn-primary btn-lg btn-block" to="/connexion?recuperation=1">Demander un nouveau lien</Link>}
           </div>
         ) : loading ? (
@@ -372,6 +337,8 @@ export function ConnectedPage() {
   const [retry, setRetry] = useState(0);
   const [signOutBusy, setSignOutBusy] = useState(false);
   const [signOutError, setSignOutError] = useState('');
+  /** Écran signalé (modèle de route, sans identifiant) pendant que le formulaire de signalement est ouvert. */
+  const [reporting, setReporting] = useState<string | null>(null);
   const token = session?.access_token;
 
   useEffect(() => {
@@ -393,6 +360,20 @@ export function ConnectedPage() {
     return () => window.removeEventListener(sessionExpiredEvent, expire);
   }, [navigate]);
 
+  // Compte devenu restreint pendant la session (suppression programmée par l'administration, autre onglet…) : la passerelle
+  // répond 403 ACCOUNT_RESTRICTED ; le profil est relu et la garde d'accès remplace l'espace par la page d'état.
+  const rereading = useRef(false);
+  useEffect(() => {
+    if (!token) return;
+    function reread() {
+      if (rereading.current || !token) return;
+      rereading.current = true;
+      fetchProfile(token).then(setProfile, () => undefined).finally(() => { rereading.current = false; });
+    }
+    window.addEventListener(accessRestrictedEvent, reread);
+    return () => window.removeEventListener(accessRestrictedEvent, reread);
+  }, [token]);
+
   async function signOut() {
     if (!supabase || signOutBusy) return;
     setSignOutBusy(true);
@@ -400,7 +381,10 @@ export function ConnectedPage() {
     try {
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) setSignOutError('La déconnexion a échoué. Réessayez.');
-      else navigate('/', { replace: true });
+      else {
+        forgetPostponedTerms();
+        navigate('/', { replace: true });
+      }
     } catch {
       setSignOutError('La déconnexion a échoué. Réessayez.');
     } finally {
@@ -412,20 +396,32 @@ export function ConnectedPage() {
     const links = profile.role === 'learner'
       ? learnerLinks
       : staffWorkspaceLinks(profile).map((link) => ({ ...link, end: link.path === '/espace' }));
+    // « Signalements » est une entrée de la navigation pour qui traite la file ; les autres retrouvent les leurs par le menu.
+    const reportsInNavigation = links.some((link) => link.path === '/espace/signalements');
     return (
-      <WorkspaceFrame links={links} title={roleNames[profile.role]} name={profile.displayName}
-        onSignOut={signOut} signingOut={signOutBusy} photoUrl={profile.photoUrl} profileHref="/espace/profil"
-        bell={<NotificationBell key={profile.id} token={token} learner={profile.role === 'learner'} />}>
-        {signOutError && <p className="inline-message warning" role="alert">{signOutError}</p>}
-        {/* Un professeur pas encore accueilli ne voit pas l'espace avant l'accueil : la toile nuit le recouvre pendant le chargement. */}
-        <Suspense fallback={profile.role === 'teacher' && profile.teacherProfile && !profile.teacherProfile.onboardedAt
-          ? createPortal(<div className="acc-journey-boot" role="status" aria-label="Préparation de votre accueil…" />, document.body)
-          : <p className="panel" role="status">Chargement de votre espace…</p>}>
-          {profile.role === 'learner'
-            ? <LearnerPilot key={profile.id} token={token} name={profile.displayName} profile={profile} onProfileChange={setProfile} />
-            : <StaffPilot key={profile.id} profile={profile} token={token} onProfileChange={setProfile} />}
-        </Suspense>
-      </WorkspaceFrame>
+      <AccessGate profile={profile} token={token} onSignOut={signOut} signingOut={signOutBusy} onProfileChange={setProfile}>
+        <WorkspaceFrame links={links} title={roleNames[profile.role]} name={profile.displayName}
+          onSignOut={signOut} signingOut={signOutBusy} photoUrl={profile.photoUrl} profileHref="/espace/profil"
+          onReportProblem={() => setReporting(screenPattern(window.location.pathname))}
+          reportsHref={reportsInNavigation ? undefined : '/espace/signalements'}
+          bell={<NotificationBell key={profile.id} token={token} learner={profile.role === 'learner'} />}>
+          {signOutError && <p className="inline-message warning" role="alert">{signOutError}</p>}
+          {/* Un professeur pas encore accueilli ne voit pas l'espace avant l'accueil : la toile nuit le recouvre pendant le chargement. */}
+          <Suspense fallback={profile.role === 'teacher' && profile.teacherProfile && !profile.teacherProfile.onboardedAt
+            ? createPortal(<div className="acc-journey-boot" role="status" aria-label="Préparation de votre accueil…" />, document.body)
+            : <p className="panel" role="status">Chargement de votre espace…</p>}>
+            {profile.role === 'learner'
+              ? <LearnerPilot key={profile.id} token={token} name={profile.displayName} profile={profile} onProfileChange={setProfile} />
+              : <StaffPilot key={profile.id} profile={profile} token={token} onProfileChange={setProfile} />}
+          </Suspense>
+        </WorkspaceFrame>
+        <TermsPrompt key={profile.id} profile={profile} token={token} onAccepted={() => setProfile({ ...profile, termsPending: false })} />
+        {reporting && (
+          <Suspense fallback={null}>
+            <ReportDialog token={token} target={{ kind: 'screen', screen: reporting }} onClose={() => setReporting(null)} />
+          </Suspense>
+        )}
+      </AccessGate>
     );
   }
 

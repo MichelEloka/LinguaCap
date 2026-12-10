@@ -1,5 +1,6 @@
 package org.linguacap.identity;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -7,12 +8,16 @@ import com.fasterxml.jackson.databind.node.NullNode;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -26,14 +31,73 @@ public class IdentityResource {
     @Inject IdentityStore store;
     @Inject ProfilePhotos photos;
     @Inject ObjectMapper json;
+    @Inject PersonalExport exports;
+    @Inject SignupStore signups;
+    @Inject Erasure erasure;
 
     @ConfigProperty(name = "lingua.languages.open", defaultValue = "de")
     String openLanguages;
 
+    /** Version courante des conditions d'utilisation et de la politique de confidentialité (§7.6). */
+    @ConfigProperty(name = "lingua.terms.version", defaultValue = "2026-12")
+    String termsVersion;
+
+    /**
+     * Profil de l'appelant et son état d'accès (access) : open, pending_approval (inscription en attente) ou
+     * deletion_scheduled (suppression programmée). Répond 200 dans les trois cas ; la passerelle restreint ensuite
+     * les autres routes. Un compte désactivé ou supprimé reste refusé (403).
+     */
     @GET
     @Path("/me")
     public CurrentProfile me() {
-        return current(accounts.current());
+        return current(accounts.currentAnyAccess());
+    }
+
+    /**
+     * Acceptation des textes juridiques dans leur version courante par un compte existant (§7.6, Q9) : fenêtre à la
+     * connexion, sans blocage. 400 si une version n'est pas la version courante ; rejouée, aucun doublon.
+     */
+    @POST
+    @Path("/me/terms")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Map<String, Boolean> acceptTerms(TermsAcceptance body) {
+        Account caller = accounts.current();
+        if (body == null) throw HttpError.badRequest("Indiquez les versions des textes acceptés.");
+        String version = AccountRules.checkTermsAcceptance(body.termsVersion(), body.privacyVersion(), termsVersion);
+        store.acceptTerms(caller.id(), version);
+        accounts.forget();
+        return Map.of("termsPending", false);
+    }
+
+    /**
+     * Export des données personnelles (EVO-049, Q3) : document JSON assemblé par Identités avec la part de chaque
+     * service, sans les fichiers audio ni les images. Permis en état restreint ; 3 par jour (409).
+     */
+    @GET
+    @Path("/me/export")
+    public Response export() {
+        Account caller = accounts.currentAnyAccess();
+        PersonalExport.Document document = exports.build(caller, accounts.requestId());
+        return Response.ok(document.body(), MediaType.APPLICATION_JSON_TYPE)
+                .header("Content-Disposition", "attachment; filename=\"" + document.fileName() + "\"")
+                .header("Cache-Control", "no-store")
+                .build();
+    }
+
+    /**
+     * Retrait de sa demande par une personne inscrite en attente de validation (EVO-016) : la demande est close et le
+     * compte effacé aussitôt (profil, compte Supabase, acceptations), sans courriel.
+     */
+    @POST
+    @Path("/me/signup/withdraw")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Map<String, Boolean> withdrawSignup(JsonNode body) {
+        DeletionResource.requireObject(body);
+        Account caller = accounts.currentAnyAccess();
+        UUID deletionId = signups.withdraw(caller, accounts.requestId());
+        erasure.run(deletionId);
+        accounts.forget();
+        return Map.of("withdrawn", true);
     }
 
     /** Langue apprise par l'élève autonome (l'élève accompagné reçoit celle de son professeur). */
@@ -167,7 +231,8 @@ public class IdentityResource {
     public Profile learner(@PathParam("id") UUID id) {
         Account caller = accounts.current();
         Account learner = store.findAccount(id);
-        if (learner == null || !learner.is("learner")) {
+        // Une inscription en attente et un compte supprimé ne sont plus des élèves consultables (EVO-016, EVO-049).
+        if (learner == null || !learner.is("learner") || learner.pending() || learner.erased()) {
             throw HttpError.notFound("Élève introuvable.");
         }
         if (caller.is("admin")
@@ -188,7 +253,23 @@ public class IdentityResource {
         return new CurrentProfile(account.id(), account.displayName(), account.role(),
                 account.permissions().stream().sorted().toList(), account.languageId(),
                 account.is("learner") ? account.teacherId() : null, teacherProfile,
-                account.email(), account.bio(), account.photoId(), account.photoUrl());
+                account.email(), account.bio(), account.photoId(), account.photoUrl(), access(account),
+                AccountRules.termsPending(account, termsVersion));
+    }
+
+    /** État d'accès calculé à chaque lecture (§2.1) ; aucun traitement périodique ne le fait basculer. */
+    private Access access(Account account) {
+        String state = AccountRules.accessState(account);
+        if (AccountRules.ACCESS_DELETION.equals(state)) {
+            Account.OpenDeletion deletion = account.deletion();
+            return new Access(state, null, new DeletionAccess(IdentityStore.text(deletion.scheduledFor()),
+                    deletion.requestedBy(), deletion.cancellableBySelf()));
+        }
+        if (AccountRules.ACCESS_PENDING.equals(state)) {
+            OffsetDateTime submittedAt = store.signupSubmittedAt(account.id());
+            return new Access(state, new SignupAccess(account.role(), IdentityStore.text(submittedAt)), null);
+        }
+        return new Access(state, null, null);
     }
 
     private Set<String> open() {
@@ -197,11 +278,29 @@ public class IdentityResource {
 
     /**
      * email : adresse vérifiée (copie de Supabase Auth) ; bio : présentation ; photoId et photoUrl : photo associée,
-     * ou null.
+     * ou null ; termsPending : compte ouvert qui n'a pas encore accepté la version courante des conditions et de la
+     * confidentialité (fenêtre d'acceptation, sans blocage).
      */
     public record CurrentProfile(UUID id, String displayName, String role, List<String> permissions,
                                  String languageId, UUID teacherId, TeacherProfile teacherProfile,
-                                 String email, String bio, UUID photoId, String photoUrl) {}
+                                 String email, String bio, UUID photoId, String photoUrl, Access access,
+                                 boolean termsPending) {}
+
+    /** Versions des conditions d'utilisation et de la politique de confidentialité acceptées (version courante). */
+    public record TermsAcceptance(String termsVersion, String privacyVersion) {}
+
+    /**
+     * État d'accès : state vaut open, pending_approval ou deletion_scheduled ; signup (inscription en attente) et
+     * deletion (suppression programmée) ne sont présents que dans l'état correspondant.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Access(String state, SignupAccess signup, DeletionAccess deletion) {}
+
+    /** role : rôle demandé (learner ou teacher) ; submittedAt : date de la demande. */
+    public record SignupAccess(String role, String submittedAt) {}
+
+    /** requestedBy : self ou admin ; cancellable : le titulaire peut encore l'annuler. */
+    public record DeletionAccess(String scheduledFor, String requestedBy, boolean cancellable) {}
 
     /** Profil d'un élève vu par son professeur, l'administration ou lui-même : présentation et photo comprises. */
     public record Profile(UUID id, String displayName, String role, UUID teacherId, String languageId, String bio,

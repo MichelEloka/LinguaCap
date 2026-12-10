@@ -51,13 +51,15 @@ public class QuestionResource {
     /**
      * Question de l'élève : 201 et la question, ou 200 et la question déjà enregistrée si clientId est rejoué ; 400 ancre
      * invalide (élément absent, extrait hors du texte) ; 404 activité inconnue, d'une autre langue ou non publiée ; 409
-     * au-delà des débits.
+     * au-delà des débits ou pendant un examen (contexte « exam »).
      */
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     public Response ask(AskRequest request) {
         Caller caller = directory.caller();
         if (!caller.learner()) throw HttpError.forbidden("Seuls les élèves posent une question sur le cours.");
+        // Pendant un examen (vague 3) : 409 avant tout autre contrôle ; le signalement reste permis (POST /reports).
+        if (request != null && ExchangeRules.EXAM.equals(request.context())) ExchangeRules.context(request.context());
         if (request == null || request.anchor() == null) throw HttpError.badRequest("Indiquez l’élément du cours concerné.");
         UUID versionId = ExchangeRules.uuid(request.trackVersionId(), "Version de parcours invalide.");
         String activityId = ExchangeRules.activityId(request.activityId());
@@ -245,16 +247,15 @@ public class QuestionResource {
             if (learnerSide) name = learnerName;
             else if (learnerView && ExchangeRules.ADMIN.equals(message.authorRole())) name = ExchangeRules.TEAM_NAME;
             else {
+                // Auteur inconnu de Suivi : compte du personnel effacé (EVO-049), sa réponse reste sous la question.
                 Person person = people.get(message.authorId());
-                name = person != null ? person.name() : switch (message.authorRole()) {
-                    case ExchangeRules.TEACHER -> "Votre professeur";
-                    case ExchangeRules.REVIEWER -> "Votre correcteur";
-                    default -> ExchangeRules.TEAM_NAME;
-                };
+                name = person != null ? person.name() : ExchangeRules.FORMER_STAFF;
             }
             if (learnerSide != learnerView && (seen == null || message.createdAt().isAfter(seen))) unseen = true;
-            messages.add(new QuestionMessage(message.id(), message.authorId(), message.authorRole(), name, message.text(),
-                    MessageResource.instant(message.createdAt()), message.authorId().equals(caller.id())));
+            // Message masqué par la modération (EVO-048) : texte servi à l'administration seule.
+            String text = message.hidden() && !caller.admin() ? ExchangeRules.HIDDEN_TEXT : message.text();
+            messages.add(new QuestionMessage(message.id(), message.authorId(), message.authorRole(), name, text,
+                    MessageResource.instant(message.createdAt()), message.authorId().equals(caller.id()), message.hidden()));
         }
         // Le personnel qui ne répond pas (administration en lecture) n'a rien de « nouveau » à traiter.
         if (!learnerView && !canReply) unseen = false;
@@ -272,8 +273,19 @@ public class QuestionResource {
         return caller.admin();
     }
 
-    /** Structure d'une version publiée ou retirée, lue au catalogue ; null si elle n'existe pas (ou est un brouillon). */
     private JsonNode track(UUID callerId, UUID versionId) {
+        return track(services, catalogueUrl, callerId, versionId);
+    }
+
+    private JsonNode content(UUID callerId, UUID versionId, String activityId) {
+        return content(services, catalogueUrl, callerId, versionId, activityId);
+    }
+
+    /**
+     * Structure d'une version publiée ou retirée, lue au catalogue ; null si elle n'existe pas (ou est un brouillon).
+     * Partagée avec les signalements (EVO-048), qui vérifient l'élément cité de la même façon.
+     */
+    static JsonNode track(ServiceClient services, String catalogueUrl, UUID callerId, UUID versionId) {
         var result = services.exchange(catalogueUrl, "/v1/internal/tracks/" + versionId, "GET", callerId, null, "", "", false, "");
         if (result.status() == 404) return null;
         if (result.status() != 200 || !result.body().isObject()) {
@@ -283,7 +295,7 @@ public class QuestionResource {
     }
 
     /** Contenu de l'activité sans corrigé : texte de la leçon, questions (vues élève) et supports placés. */
-    private JsonNode content(UUID callerId, UUID versionId, String activityId) {
+    static JsonNode content(ServiceClient services, String catalogueUrl, UUID callerId, UUID versionId, String activityId) {
         var result = services.exchange(catalogueUrl, "/v1/internal/tracks/" + versionId + "/activities/" + activityId, "GET",
                 callerId, null, "", "", false, "");
         if (result.status() == 404) throw HttpError.notFound("Cette activité ne fait pas partie de vos cours.");
@@ -329,8 +341,9 @@ public class QuestionResource {
 
     public record AnchorView(String kind, String ref, Integer index, String excerpt) {}
 
+    /** hidden (vague 3, ajout compatible) : masqué par la modération ; text vaut alors HIDDEN_TEXT hors administration. */
     public record QuestionMessage(UUID id, UUID authorId, String authorRole, String authorName, String text, String sentAt,
-                                  boolean mine) {}
+                                  boolean mine, boolean hidden) {}
 
     /** canReply (ajout compatible) : l'appelant peut répondre, relancer ou clore (faux pour l'administration en lecture). */
     public record CourseQuestion(UUID id, UUID learnerId, String learnerName, String levelCode, UUID trackVersionId,

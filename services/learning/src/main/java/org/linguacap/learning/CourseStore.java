@@ -7,11 +7,14 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.jboss.logging.Logger;
 import org.linguacap.common.HttpError;
@@ -33,9 +36,28 @@ class CourseStore {
         T run(Connection connection) throws SQLException;
     }
 
+    /** resources : ressource du professeur présentée par une activité de genre « resource » (EVO-014). */
     record SessionRow(UUID id, UUID enrollmentId, UUID learnerId, String enrollmentStatus, String goalStatus,
                       UUID trackVersionId, String levelCode, boolean superseded, SessionSummary summary,
-                      Map<String, Source> sources) {}
+                      Map<String, Source> sources, Map<String, UUID> resources) {}
+
+    /**
+     * Modifications actives du professeur qui touchent les séances d'une inscription : dates d'une exception de jour,
+     * activités portant une note ou un nouvel ordre, modules déplacés et ajouts « dans cette séance ».
+     */
+    private record Touches(Set<LocalDate> days, Set<String> activities, Set<String> modules, Set<UUID> additions) {
+        boolean touch(LocalDate date, String moduleId, List<ActivityRef> items) {
+            if (days.contains(date) || moduleId != null && modules.contains(moduleId)) return true;
+            for (ActivityRef item : items) {
+                if (activities.contains(item.id()) || item.additionId() != null && additions.contains(item.additionId())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    private record ActivityRef(String id, UUID additionId) {}
 
     /** Version et activité d'origine d'une activité ajoutée par le professeur (contenu lu dans cette version). */
     record Source(UUID versionId, String activityId) {}
@@ -153,7 +175,8 @@ class CourseStore {
                 return new SessionRow(sessionId, enrollmentId, rows.getObject("learner_id", UUID.class),
                         rows.getString("status"), rows.getString("goal_status"),
                         rows.getObject("track_version_id", UUID.class), rows.getString("level_code"),
-                        rows.getObject("superseded_at") != null, summary, sources(connection, sessionId));
+                        rows.getObject("superseded_at") != null, summary, sources(connection, sessionId),
+                        resources(connection, sessionId));
             }
         }
     }
@@ -175,11 +198,58 @@ class CourseStore {
         return sources;
     }
 
+    private static Map<String, UUID> resources(Connection connection, UUID sessionId) throws SQLException {
+        Map<String, UUID> resources = new LinkedHashMap<>();
+        try (var query = connection.prepareStatement("""
+                select activity_id, resource_id from learning.session_activities
+                where session_id = ? and resource_id is not null
+                """)) {
+            query.setObject(1, sessionId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) resources.put(rows.getString("activity_id"), rows.getObject("resource_id", UUID.class));
+            }
+        }
+        return resources;
+    }
+
+    private static Touches touches(Connection connection, UUID enrollmentId) throws SQLException {
+        Set<LocalDate> days = new HashSet<>();
+        Set<String> activities = new HashSet<>();
+        Set<String> modules = new HashSet<>();
+        Set<UUID> additions = new HashSet<>();
+        try (var query = connection.prepareStatement("""
+                select a.kind, a.day, a.activity_id, a.module_id
+                from learning.path_steps s join learning.path_adjustments a on a.path_id = s.path_id
+                where s.enrollment_id = ? and a.cancelled_at is null and a.kind <> 'skip'
+                  and (a.kind = 'day' or a.step_id = s.id)
+                """)) {
+            query.setObject(1, enrollmentId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    if ("day".equals(rows.getString("kind"))) days.add(rows.getObject("day", LocalDate.class));
+                    else if (rows.getString("activity_id") != null) activities.add(rows.getString("activity_id"));
+                    else if (rows.getString("module_id") != null) modules.add(rows.getString("module_id"));
+                }
+            }
+        }
+        try (var query = connection.prepareStatement("""
+                select a.id from learning.path_additions a join learning.path_steps s on s.id = a.step_id
+                where s.enrollment_id = ? and a.placement = 'before' and a.removed_at is null
+                """)) {
+            query.setObject(1, enrollmentId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) additions.add(rows.getObject(1, UUID.class));
+            }
+        }
+        return new Touches(days, activities, modules, additions);
+    }
+
     private List<SessionSummary> sessions(Connection connection, UUID enrollmentId) throws SQLException {
         Map<UUID, List<ActivitySummary>> activities = new LinkedHashMap<>();
+        Map<UUID, List<ActivityRef>> refs = new LinkedHashMap<>();
         try (var query = connection.prepareStatement("""
                 select sa.session_id, sa.activity_id, sa.position, sa.kind, sa.title, sa.estimated_minutes,
-                       p.started_at, p.completed_at
+                       sa.addition_id, p.started_at, p.completed_at
                 from learning.session_activities sa
                 join learning.sessions s on s.id = sa.session_id
                 left join learning.activity_progress p on p.enrollment_id = s.enrollment_id and p.activity_id = sa.activity_id
@@ -192,13 +262,18 @@ class CourseStore {
                     OffsetDateTime completedAt = rows.getObject("completed_at", OffsetDateTime.class);
                     String status = completedAt != null ? "completed"
                             : rows.getObject("started_at") != null ? "started" : "todo";
-                    activities.computeIfAbsent(rows.getObject("session_id", UUID.class), key -> new ArrayList<>())
+                    UUID sessionId = rows.getObject("session_id", UUID.class);
+                    UUID additionId = rows.getObject("addition_id", UUID.class);
+                    activities.computeIfAbsent(sessionId, key -> new ArrayList<>())
                             .add(new ActivitySummary(rows.getString("activity_id"), rows.getInt("position"),
                                     rows.getString("kind"), rows.getString("title"), rows.getInt("estimated_minutes"),
-                                    status, text(completedAt)));
+                                    status, text(completedAt), additionId != null));
+                    refs.computeIfAbsent(sessionId, key -> new ArrayList<>())
+                            .add(new ActivityRef(rows.getString("activity_id"), additionId));
                 }
             }
         }
+        Touches touches = touches(connection, enrollmentId);
         List<SessionSummary> sessions = new ArrayList<>();
         OffsetDateTime now = OffsetDateTime.now();
         try (var query = connection.prepareStatement("""
@@ -216,10 +291,12 @@ class CourseStore {
                     List<ActivitySummary> items = activities.getOrDefault(id, List.of());
                     String status = superseded && completedAt == null ? "superseded"
                             : CourseRules.sessionStatus(startedAt, completedAt, dueAt, now);
+                    LocalDate date = dueAt.atZoneSameInstant(CourseRules.PILOT_ZONE).toLocalDate();
+                    boolean modified = touches.touch(date, rows.getString("module_id"), refs.getOrDefault(id, List.of()));
                     sessions.add(new SessionSummary(id, rows.getInt("position"), rows.getString("module_id"),
                             rows.getString("title"), dueAt.toString(), status, text(startedAt), text(completedAt),
                             items.stream().mapToInt(ActivitySummary::estimatedMinutes).sum(), rows.getInt("slot"),
-                            List.copyOf(items)));
+                            List.copyOf(items), modified));
                 }
             }
         }

@@ -9,12 +9,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.linguacap.learning.PathPlanner.Addition;
 import org.linguacap.learning.PathPlanner.Level;
+import org.linguacap.learning.PathPlanner.Order;
 import org.linguacap.learning.PathPlanner.PathSession;
 import org.linguacap.learning.PathPlanner.PlannedSession;
 import org.linguacap.learning.PathPlanner.Result;
@@ -195,5 +197,165 @@ class PathPlannerTest {
         assertNull(item.sourceVersionId());
         assertNull(item.additionId());
         assertEquals(1, PathPlanner.spans(sessions, java.util.Map.of("A1", 1)).get(0).sessionCount());
+    }
+    // --- Modifications du professeur (EVO-014) --------------------------------------------------------------------
+
+    private static Level adjusted(Set<String> skipped, List<Order> orders, List<Addition> additions) {
+        Level base = level(1, "A1", "active", Set.of(), additions);
+        return new Level(base.position(), base.levelCode(), base.status(), base.modules(), base.acquired(),
+                base.completed(), base.reviewMinutes(), base.midtermMinutes(), base.finalMinutes(), base.additions(),
+                skipped, orders);
+    }
+
+    private static List<String> ids(Level level) {
+        return PathPlanner.levelItems(level).stream().map(Item::id).toList();
+    }
+
+    private static final List<String> BASE = List.of("a1-saluer-lecon", "a1-saluer-quiz", "revision-a1-saluer",
+            Planner.MIDTERM, "a1-cafe-lecon", "a1-cafe-quiz", "revision-a1-cafe", Planner.FINAL);
+
+    @Test
+    void sansModificationLaListeDuNiveauEstInchangee() {
+        assertEquals(BASE, ids(adjusted(Set.of(), List.of(), List.of())));
+        assertEquals(ids(level(1, "A1", "active", Set.of(), List.of())), BASE);
+    }
+
+    @Test
+    void uneActiviteRetireeSortDuNiveauCommeUneActiviteTerminee() {
+        Level level = adjusted(Set.of("a1-saluer-quiz"), List.of(), List.of());
+        assertFalse(ids(level).contains("a1-saluer-quiz"));
+        assertEquals(PathPlanner.levelMinutes(adjusted(Set.of(), List.of(), List.of())) - 20, PathPlanner.levelMinutes(level));
+        // Un module dont toutes les activités sont retirées n'a plus de révision.
+        Level empty = adjusted(Set.of("a1-cafe-lecon", "a1-cafe-quiz"), List.of(), List.of());
+        assertFalse(ids(empty).contains("revision-a1-cafe"));
+        assertEquals(Planner.FINAL, ids(empty).get(ids(empty).size() - 1));
+    }
+
+    @Test
+    void unNouvelOrdrePlaceLActiviteJusteAvantLaReferenceOuEnTete() {
+        List<String> before = ids(adjusted(Set.of(), List.of(new Order("a1-cafe-quiz", null, "a1-saluer-quiz")), List.of()));
+        assertEquals(List.of("a1-saluer-lecon", "a1-cafe-quiz", "a1-saluer-quiz", "revision-a1-saluer", Planner.MIDTERM,
+                "a1-cafe-lecon", "revision-a1-cafe", Planner.FINAL), before);
+        List<String> head = ids(adjusted(Set.of(), List.of(new Order("a1-cafe-lecon", null, null)), List.of()));
+        assertEquals("a1-cafe-lecon", head.get(0));
+        assertEquals(BASE.size(), head.size());
+        // Référence terminée ou retirée : en tête des éléments restants.
+        List<String> gone = ids(adjusted(Set.of("a1-saluer-lecon"),
+                List.of(new Order("a1-cafe-quiz", null, "a1-saluer-lecon")), List.of()));
+        assertEquals("a1-cafe-quiz", gone.get(0));
+        // Les ordres s'appliquent dans l'ordre où ils ont été décidés.
+        List<String> twice = ids(adjusted(Set.of(), List.of(new Order("a1-cafe-quiz", null, null),
+                new Order("a1-cafe-lecon", null, null)), List.of()));
+        assertEquals(List.of("a1-cafe-lecon", "a1-cafe-quiz"), twice.subList(0, 2));
+    }
+
+    @Test
+    void unModuleEntierSeDeplaceAvecSaRevisionMaisJamaisLeBilanNiLExamen() {
+        List<String> moved = ids(adjusted(Set.of(), List.of(new Order(null, "a1-cafe", "a1-saluer-lecon")), List.of()));
+        assertEquals(List.of("a1-cafe-lecon", "a1-cafe-quiz", "revision-a1-cafe", "a1-saluer-lecon", "a1-saluer-quiz",
+                "revision-a1-saluer", Planner.MIDTERM, Planner.FINAL), moved);
+        assertEquals(BASE, ids(adjusted(Set.of(), List.of(new Order(Planner.FINAL, null, null),
+                new Order(Planner.MIDTERM, null, "a1-saluer-lecon")), List.of())));
+        // Un ordre dont l'élément n'est plus à planifier ne change rien.
+        assertEquals(BASE.subList(1, BASE.size()), ids(adjusted(Set.of("a1-saluer-lecon"),
+                List.of(new Order("a1-saluer-lecon", null, "a1-cafe-quiz")), List.of())));
+    }
+
+    @Test
+    void unAjoutDansUneSeancePasseJusteAvantSonActiviteSinonEnTete() {
+        Addition before = new Addition(ADDITION, "before", "11111111-1111-4111-8111-111111111111", "au-cafe",
+                "Au café (A2)", List.of(new SourceActivity("a2-cafe-dialog", "lesson", "Dialogue", 15)), "a1-cafe-lecon",
+                null);
+        String dialog = PathPlanner.additionItemId(ADDITION, "a2-cafe-dialog");
+        List<String> placed = ids(adjusted(Set.of(), List.of(), List.of(before)));
+        assertEquals(placed.indexOf("a1-cafe-lecon") - 1, placed.indexOf(dialog));
+        assertEquals(BASE.size() + 1, placed.size());
+        // Activité de référence terminée : l'ajout passe en tête, après les ajouts « next ».
+        Level done = new Level(1, "A1", "active", adjusted(Set.of(), List.of(), List.of()).modules(), Set.of(),
+                Set.of("a1-cafe-lecon"), 10, 30, 60, List.of(module("next"), before));
+        List<String> fallback = ids(done);
+        assertEquals(PathPlanner.additionItemId(ADDITION, "a2-cafe-quiz"), fallback.get(1));
+        assertEquals(dialog, fallback.get(0));
+        // Un nouvel ordre peut ensuite déplacer l'activité ajoutée.
+        List<String> reordered = ids(adjusted(Set.of(), List.of(new Order(dialog, null, null)), List.of(before)));
+        assertEquals(dialog, reordered.get(0));
+    }
+
+    @Test
+    void uneRessourceDuProfesseurEstUneActiviteDeGenreRessource() {
+        String resourceId = "22222222-2222-4222-8222-222222222222";
+        Addition resource = new Addition(ADDITION, "before", null, null, "Fiche de vocabulaire",
+                List.of(new SourceActivity(PathPlanner.RESOURCE_ACTIVITY, PathPlanner.RESOURCE, "Fiche de vocabulaire", 15)),
+                "a1-saluer-lecon", resourceId);
+        Level level = adjusted(Set.of(), List.of(), List.of(resource));
+        Item item = PathPlanner.levelItems(level).get(0);
+        assertEquals("ajout-3f9a2c-ressource", item.id());
+        assertEquals(PathPlanner.RESOURCE, item.kind());
+        assertEquals(resourceId, item.resourceId());
+        assertNull(item.sourceVersionId());
+        assertNull(item.moduleId());
+        assertEquals("Fiche de vocabulaire", PathPlanner.activityTitles(level).get("ajout-3f9a2c-ressource"));
+        // La ressource ne donne ni son titre ni son module à la séance ; seule, la séance prend le module « ressource ».
+        Result result = PathPlanner.plan(MONDAY, MONDAY.plusWeeks(10), weekdays(1, 40), List.of(level), true);
+        assertEquals("Saluer A1", result.sessions().get(0).title());
+        assertEquals("a1-saluer", result.sessions().get(0).moduleId());
+        Result alone = PathPlanner.plan(MONDAY, MONDAY.plusWeeks(10), weekdays(1, 15), List.of(level), true);
+        assertEquals(PathPlanner.RESOURCE_ACTIVITY, alone.sessions().get(0).moduleId());
+        assertEquals("Fiche de vocabulaire", alone.sessions().get(0).title());
+        // La ressource survit à la sauvegarde du planning (éléments relus depuis le plan JSON).
+        JsonNode stored = new ObjectMapper().valueToTree(alone.sessions().get(0).items());
+        assertEquals(resourceId, PathPlanner.parseItems(stored, "A1").get(0).resourceId());
+    }
+
+    @Test
+    void unOrdreQuiPasseAvantUnPrerequisNonAcquisEstDetecte() {
+        List<ModuleContent> modules = List.of(
+                new ModuleContent("a1-saluer", 1, "Saluer", List.of(), List.of(
+                        new Item("a1-saluer-lecon", "lesson", "Leçon", 20, "a1-saluer"))),
+                new ModuleContent("a1-cafe", 2, "Au café", List.of("a1-saluer"), List.of(
+                        new Item("a1-cafe-lecon", "lesson", "Leçon", 20, "a1-cafe"))));
+        Level level = new Level(1, "A1", "active", modules, Set.of(), Set.of(), 10, 30, 60, List.of());
+        List<Item> items = PathPlanner.levelItems(level);
+        assertTrue(PathPlanner.prerequisiteBreaks(level, items).isEmpty());
+        Level changed = new Level(1, "A1", "active", modules, Set.of(), Set.of(), 10, 30, 60, List.of(), Set.of(),
+                List.of(new Order("a1-cafe-lecon", null, null)));
+        Set<String> breaks = PathPlanner.prerequisiteBreaks(changed, PathPlanner.levelItems(changed));
+        assertEquals(Set.of("a1-cafe<a1-saluer"), breaks);
+        String refusal = AdjustmentRules.orderRefusal(Set.of(), breaks, Map.of("a1-cafe", "Au café", "a1-saluer", "Saluer"));
+        assertTrue(refusal.contains("« Au café » s’appuie sur « Saluer »"));
+        // Prérequis acquis : l'ordre est libre.
+        Level acquired = new Level(1, "A1", "active", modules, Set.of("a1-saluer"), Set.of(), 10, 30, 60, List.of(),
+                Set.of(), List.of(new Order("a1-cafe-lecon", null, null)));
+        assertTrue(PathPlanner.prerequisiteBreaks(acquired, PathPlanner.levelItems(acquired)).isEmpty());
+    }
+
+    @Test
+    void lePlanningDuParcoursSuitLesExceptionsDeJour() {
+        List<Level> levels = List.of(level(1, "A1", "active", Set.of(), List.of()));
+        List<Day> mondayTuesday = List.of(new Day(1, 1, 60), new Day(2, 1, 60));
+        Result plain = PathPlanner.plan(MONDAY, MONDAY.plusWeeks(10), mondayTuesday, levels, true);
+        assertEquals(MONDAY, plain.sessions().get(0).date());
+        // La séance du lundi passe au samedi (déplacement : lundi sans séance, samedi avec une séance de 60 minutes).
+        Map<LocalDate, Day> moved = Map.of(MONDAY, new Day(1, 0, 60), MONDAY.plusDays(5), new Day(6, 1, 60));
+        Result result = PathPlanner.plan(MONDAY, MONDAY.plusWeeks(10), mondayTuesday, levels, true, moved);
+        assertEquals(MONDAY.plusDays(1), result.sessions().get(0).date());
+        assertEquals(MONDAY.plusDays(5), result.sessions().get(1).date());
+        assertEquals(plain.sessions().size(), result.sessions().size());
+        // L'ordre des contenus est conservé (Q5).
+        assertEquals(plain.sessions().stream().flatMap(session -> session.items().stream()).map(Item::id).toList(),
+                result.sessions().stream().flatMap(session -> session.items().stream()).map(Item::id).toList());
+    }
+
+    @Test
+    void uneSeanceReelleModifieeLeReste() {
+        var summary = new CourseResource.SessionSummary(UUID.randomUUID(), 1, "a1-cafe", "Au café", "2026-11-23T20:00+01:00",
+                "planned", null, null, 20, 1, List.of(new CourseResource.ActivitySummary("a1-cafe-lecon", 1, "lesson",
+                "Leçon", 20, "todo", null, false)), true);
+        PathSession session = PathPlanner.actual(summary, UUID.randomUUID(), 1, "A1");
+        assertTrue(session.modified());
+        assertFalse(session.withModified(false).modified());
+        List<PathSession> locked = PathPlanner.locked(PathPlanner.plan(MONDAY, MONDAY.plusWeeks(10), weekdays(1, 60),
+                List.of(level(1, "A1", "planned", Set.of(), List.of())), true).sessions(), "A1", 1);
+        assertFalse(locked.get(0).modified());
     }
 }

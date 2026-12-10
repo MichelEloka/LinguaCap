@@ -24,12 +24,15 @@ import org.linguacap.catalogue.VersionDocument.Assessment;
 import org.linguacap.catalogue.VersionDocument.MediaRef;
 import org.linguacap.catalogue.VersionDocument.Part;
 import org.linguacap.catalogue.VersionDocument.Diagnostic;
+import org.linguacap.catalogue.VersionDocument.ExamPart;
+import org.linguacap.catalogue.VersionDocument.ExamVariant;
 import org.linguacap.catalogue.VersionDocument.Lesson;
 import org.linguacap.catalogue.VersionDocument.Mission;
 import org.linguacap.catalogue.VersionDocument.Module;
 import org.linguacap.catalogue.VersionDocument.ModulePractice;
 import org.linguacap.catalogue.VersionDocument.Option;
 import org.linguacap.catalogue.VersionDocument.Placement;
+import org.linguacap.catalogue.VersionDocument.PracticeSection;
 import org.linguacap.catalogue.VersionDocument.Question;
 import org.linguacap.catalogue.VersionDocument.Settings;
 import org.linguacap.catalogue.VersionDocument.VocabularyEntry;
@@ -37,14 +40,15 @@ import org.linguacap.common.HttpError;
 
 /**
  * Édition des versions de parcours : un brouillon s'enregistre d'un bloc, une version publiée est figée. Chaque genre
- * (cours, banque d'entraînement, modèles de certification) a sa numérotation, son brouillon et sa version publiée ; seul
- * un cours rend un niveau « publié » (EVO-045 : une banque n'est jamais proposée comme un cours).
+ * (cours, banque d'entraînement, modèles de certification, banque d'examens de passage) a sa numérotation, son brouillon
+ * et sa version publiée ; seul un cours rend un niveau « publié » (EVO-045 : une banque n'est jamais proposée comme un
+ * cours). Les sujets d'une banque d'examens (EVO-017) vivent dans catalogue.exam_variants, hors des activités.
  */
 @ApplicationScoped
 class AuthoringStore {
     private static final Logger LOG = Logger.getLogger(AuthoringStore.class);
     /** Ordre des genres dans les listes : le cours d'abord (clients antérieurs aux genres : premier brouillon, première publiée). */
-    static final String KIND_ORDER = "case kind when 'course' then 1 when 'practice' then 2 else 3 end";
+    static final String KIND_ORDER = "case kind when 'course' then 1 when 'practice' then 2 when 'certification' then 3 else 4 end";
 
     @Inject AgroalDataSource dataSource;
     @Inject ObjectMapper json;
@@ -54,20 +58,26 @@ class AuthoringStore {
         T run(Connection connection) throws SQLException;
     }
 
-    /** kind : genre de la version (course, practice, certification). */
+    /** kind : genre de la version (course, practice, certification, exam). */
     public record VersionSummary(UUID id, int number, String status, String publishedAt, String retiredAt, String updatedAt,
                                  String kind) {}
 
+    /** certificates : équivalences indicatives avec les certificats connus (EVO-019), [] si aucune. */
     public record LevelView(String id, String code, String title, String description, Integer position, String status,
-                     String prerequisiteLevelId, String prerequisiteLevelCode, List<VersionSummary> versions) {}
+                     String prerequisiteLevelId, String prerequisiteLevelCode, List<VersionSummary> versions,
+                     List<LevelCertificates.Certificate> certificates) {}
 
     public record Published(VersionSummary version, List<MediaRef> media) {}
 
-    /** Préfixe des leçons d'une version : <niveau>-v<n>- (cours), <niveau>-x<n>- (entraînement), <niveau>-c<n>- (certification). */
+    /**
+     * Préfixe des leçons d'une version : <niveau>-v<n>- (cours), <niveau>-x<n>- (entraînement), <niveau>-c<n>-
+     * (certification), <niveau>-e<n>- (banque d'examens, qui n'a jamais de leçon).
+     */
     static String lessonPrefix(String levelId, String kind, int number) {
         String letter = switch (kind) {
             case VersionDocument.PRACTICE -> "x";
             case VersionDocument.CERTIFICATION -> "c";
+            case VersionDocument.EXAM -> "e";
             default -> "v";
         };
         return levelId + "-" + letter + number + "-";
@@ -82,7 +92,7 @@ class AuthoringStore {
         Map<String, LevelView> levels = new LinkedHashMap<>();
         try (var query = connection.prepareStatement("""
                 select l.id, l.code, l.title, l.description, l.position, l.status, l.prerequisite_level_id,
-                       p.code as prerequisite_code
+                       p.code as prerequisite_code, l.certificates::text as certificates
                 from catalogue.levels l left join catalogue.levels p on p.id = l.prerequisite_level_id
                 order by l.position nulls last, l.code
                 """); var rows = query.executeQuery()) {
@@ -90,7 +100,8 @@ class AuthoringStore {
                 levels.put(rows.getString("id"), new LevelView(rows.getString("id"), rows.getString("code"),
                         rows.getString("title"), rows.getString("description"), (Integer) rows.getObject("position"),
                         rows.getString("status"), rows.getString("prerequisite_level_id"),
-                        rows.getString("prerequisite_code"), new ArrayList<>()));
+                        rows.getString("prerequisite_code"), new ArrayList<>(),
+                        LevelCertificates.read(rows.getString("certificates"))));
             }
         }
         try (var query = connection.prepareStatement("""
@@ -120,23 +131,39 @@ class AuthoringStore {
 
     /** Ordre, titre et prérequis d'un niveau (DEV-047). */
     void updateLevel(String levelId, String title, String description, Integer position, String prerequisiteLevelId) {
+        updateLevel(levelId, title, description, position, prerequisiteLevelId, null);
+    }
+
+    /**
+     * Ordre, titre, prérequis et équivalences d'un niveau (DEV-047, EVO-019). certificates null : liste inchangée (import,
+     * déplacement d'un niveau) ; [] la vide. La liste reçue est déjà contrôlée (LevelCertificates.normalize).
+     */
+    void updateLevel(String levelId, String title, String description, Integer position, String prerequisiteLevelId,
+                     List<LevelCertificates.Certificate> certificates) {
         transaction("update level", connection -> {
-            if (prerequisiteLevelId != null && wouldLoop(connection, levelId, prerequisiteLevelId)) {
-                throw HttpError.badRequest("Ce prérequis créerait une boucle entre niveaux.");
-            }
-            try (var update = connection.prepareStatement("""
-                    update catalogue.levels set title = ?, description = ?, position = ?, prerequisite_level_id = ?
-                    where id = ?
-                    """)) {
-                update.setString(1, title);
-                update.setString(2, description);
-                update.setObject(3, position);
-                update.setString(4, prerequisiteLevelId);
-                update.setString(5, levelId);
-                if (update.executeUpdate() == 0) throw HttpError.notFound("Niveau introuvable.");
-            }
+            updateLevel(connection, levelId, title, description, position, prerequisiteLevelId, certificates);
             return null;
         });
+    }
+
+    void updateLevel(Connection connection, String levelId, String title, String description, Integer position,
+                     String prerequisiteLevelId, List<LevelCertificates.Certificate> certificates) throws SQLException {
+        if (prerequisiteLevelId != null && wouldLoop(connection, levelId, prerequisiteLevelId)) {
+            throw HttpError.badRequest("Ce prérequis créerait une boucle entre niveaux.");
+        }
+        try (var update = connection.prepareStatement("""
+                update catalogue.levels set title = ?, description = ?, position = ?, prerequisite_level_id = ?,
+                    certificates = coalesce(?::jsonb, certificates)
+                where id = ?
+                """)) {
+            update.setString(1, title);
+            update.setString(2, description);
+            update.setObject(3, position);
+            update.setString(4, prerequisiteLevelId);
+            update.setString(5, certificates == null ? null : LevelCertificates.write(certificates));
+            update.setString(6, levelId);
+            if (update.executeUpdate() == 0) throw HttpError.notFound("Niveau introuvable.");
+        }
     }
 
     /**
@@ -156,8 +183,8 @@ class AuthoringStore {
         }
         String target = kind != null ? VersionDocument.kind(kind) : source != null ? source.kind() : VersionDocument.COURSE;
         if (source != null && !source.kind().equals(target)) {
-            throw HttpError.badRequest("La version copiée est d’un autre genre : un cours, une banque d’entraînement et des"
-                    + " modèles de certification ne se copient pas l’un dans l’autre.");
+            throw HttpError.badRequest("La version copiée est d’un autre genre : un cours, une banque d’entraînement, des"
+                    + " modèles de certification et une banque d’examens ne se copient pas l’un dans l’autre.");
         }
         try (var lock = connection.prepareStatement("select id from catalogue.levels where id = ? for update")) {
             lock.setString(1, levelId);
@@ -193,7 +220,10 @@ class AuthoringStore {
                 id = rows.getObject(1, UUID.class);
             }
         }
-        if (source != null) save(connection, id, source.settings(), source.diagnostic(), source.modules(), source.assessments());
+        if (source != null) {
+            save(connection, id, source.settings(), source.diagnostic(), source.modules(), source.assessments(),
+                    source.variants());
+        }
         return id;
     }
 
@@ -306,19 +336,56 @@ class AuthoringStore {
             }
         }
         return new VersionDocument(versionId, levelId, levelCode, levelTitle, number, status, kind, publishedAt,
-                updatedAt, settings, diagnostic, modules, List.copyOf(assessments));
+                updatedAt, settings, diagnostic, modules, List.copyOf(assessments), variants(connection, versionId));
+    }
+
+    /** Sujets d'une banque d'examens, par numéro (vide pour les autres genres). */
+    List<ExamVariant> variants(Connection connection, UUID versionId) throws SQLException {
+        List<ExamVariant> variants = new ArrayList<>();
+        try (var query = connection.prepareStatement("""
+                select number, title, description, sections::text as sections, parts::text as parts
+                from catalogue.exam_variants where version_id = ? order by number
+                """)) {
+            query.setObject(1, versionId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    try {
+                        variants.add(new ExamVariant(rows.getInt("number"), rows.getString("title"),
+                                rows.getString("description"),
+                                json.readValue(rows.getString("sections"), new TypeReference<List<PracticeSection>>() {}),
+                                json.readValue(rows.getString("parts"), new TypeReference<List<ExamPart>>() {})));
+                    } catch (JsonProcessingException error) {
+                        throw new SQLException("Sujet d’examen illisible", "XX000", error);
+                    }
+                }
+            }
+        }
+        return List.copyOf(variants);
     }
 
     /** Remplace le contenu d'un brouillon : rien n'est enregistré si une écriture échoue. */
     void save(UUID versionId, Settings settings, Diagnostic diagnostic, List<Module> modules, List<Assessment> assessments) {
+        save(versionId, settings, diagnostic, modules, assessments, List.of());
+    }
+
+    /** Remplace le contenu d'un brouillon, sujets d'examen compris (banque d'examens) ; tout ou rien. */
+    void save(UUID versionId, Settings settings, Diagnostic diagnostic, List<Module> modules, List<Assessment> assessments,
+              List<ExamVariant> variants) {
         transaction("save draft", connection -> {
-            save(connection, versionId, settings, diagnostic, modules, assessments);
+            save(connection, versionId, settings, diagnostic, modules, assessments, variants);
             return null;
         });
     }
 
     void save(Connection connection, UUID versionId, Settings settings, Diagnostic diagnostic, List<Module> modules,
               List<Assessment> assessments) throws SQLException {
+        save(connection, versionId, settings, diagnostic, modules, assessments, List.of());
+    }
+
+    void save(Connection connection, UUID versionId, Settings settings, Diagnostic diagnostic, List<Module> modules,
+              List<Assessment> assessments, List<ExamVariant> variants) throws SQLException {
+        // Une banque d'examens n'envoie pas forcément de réglages : ils ne servent à aucun calcul.
+        if (settings == null) settings = VersionDocument.EXAM_SETTINGS;
         String levelId;
         int number;
         String kind;
@@ -336,6 +403,7 @@ class AuthoringStore {
             }
         }
         for (String sql : List.of(
+                "delete from catalogue.exam_variants where version_id = ?",
                 "delete from catalogue.version_assessments where version_id = ?",
                 "delete from catalogue.media_placements where version_id = ?",
                 "delete from catalogue.activities where version_id = ?",
@@ -383,6 +451,10 @@ class AuthoringStore {
              var assessmentRows = connection.prepareStatement("""
                      insert into catalogue.version_assessments (version_id, kind, title, description, parts)
                      values (?, ?, ?, ?, ?::jsonb)
+                     """);
+             var variantRows = connection.prepareStatement("""
+                     insert into catalogue.exam_variants (version_id, number, title, description, sections, parts)
+                     values (?, ?, ?, ?, ?::jsonb, ?::jsonb)
                      """)) {
             if (diagnostic != null) {
                 addLesson(lessons, diagnosticLesson, levelId, versionId, diagnostic.title(), diagnostic.description(), "");
@@ -454,7 +526,26 @@ class AuthoringStore {
                 assessmentRows.setString(5, write(VersionDocument.nonNull(assessment.parts())));
                 assessmentRows.addBatch();
             }
-            for (var batch : List.of(lessons, questions, options, moduleRows, activityRows, placementRows, assessmentRows)) {
+            for (ExamVariant variant : VersionDocument.nonNull(variants)) {
+                variantRows.setObject(1, versionId);
+                variantRows.setInt(2, variant.number());
+                variantRows.setString(3, VersionDocument.text(variant.title()));
+                variantRows.setString(4, VersionDocument.text(variant.description()));
+                variantRows.setString(5, writeJson(VersionDocument.nonNull(variant.sections()).stream()
+                        .map(section -> new PracticeSection(section.section(), VersionDocument.text(section.label()),
+                                section.minutes(), section.maxPoints(), section.passPercent(),
+                                VersionDocument.text(section.strategies())))
+                        .toList()));
+                variantRows.setString(6, writeJson(VersionDocument.nonNull(variant.parts()).stream()
+                        .map(part -> new ExamPart(part.id(), part.section(), part.teil(), part.maxPoints(), part.competence(),
+                                part.mode(), VersionDocument.text(part.title()), VersionDocument.text(part.instructions()),
+                                VersionDocument.nonNull(part.questions()), VersionDocument.nonNull(part.criteria()),
+                                VersionDocument.nonNull(part.placements())))
+                        .toList()));
+                variantRows.addBatch();
+            }
+            for (var batch : List.of(lessons, questions, options, moduleRows, activityRows, placementRows, assessmentRows,
+                    variantRows)) {
                 batch.executeBatch();
             }
         }
@@ -512,11 +603,17 @@ class AuthoringStore {
                 query.setString(1, levelId);
                 try (var rows = query.executeQuery()) {
                     if (!rows.next()) {
-                        throw HttpError.conflict("Publiez d’abord le cours de ce niveau : une banque d’exercices accompagne"
-                                + " un cours publié.");
+                        throw HttpError.conflict(VersionDocument.EXAM.equals(kind)
+                                ? "Publiez d’abord le cours de ce niveau : une banque d’examens de passage accompagne un"
+                                        + " cours publié."
+                                : "Publiez d’abord le cours de ce niveau : une banque d’exercices accompagne un cours publié.");
                     }
                 }
             }
+        }
+        if (VersionDocument.EXAM.equals(kind)) {
+            List<Integer> changed = changedVariants(connection, versionId);
+            if (!changed.isEmpty()) throw HttpError.conflict(changedVariantsMessage(changed));
         }
         try (var retire = connection.prepareStatement("""
                 update catalogue.track_versions set status = 'retired', retired_at = now()
@@ -540,6 +637,42 @@ class AuthoringStore {
             }
         }
         return new Published(summary(connection, versionId), media);
+    }
+
+    /**
+     * Sujets d'un brouillon de banque d'examens dont le numéro a déjà été publié (version publiée ou retirée du même
+     * niveau) avec d'autres épreuves ou d'autres parties : un numéro publié ne change jamais de contenu, un sujet
+     * renouvelé prend un nouveau numéro (le tirage d'Évaluations repose sur cette clé).
+     */
+    List<Integer> changedVariants(UUID versionId) {
+        return read("check exam variants", connection -> changedVariants(connection, versionId));
+    }
+
+    List<Integer> changedVariants(Connection connection, UUID versionId) throws SQLException {
+        List<Integer> numbers = new ArrayList<>();
+        try (var query = connection.prepareStatement("""
+                select d.number from catalogue.exam_variants d
+                join catalogue.track_versions dv on dv.id = d.version_id
+                where d.version_id = ? and exists (
+                    select 1 from catalogue.exam_variants p
+                    join catalogue.track_versions pv on pv.id = p.version_id
+                    where pv.level_id = dv.level_id and pv.kind = 'exam' and pv.status in ('published', 'retired')
+                      and pv.id <> dv.id and p.number = d.number and (p.parts <> d.parts or p.sections <> d.sections))
+                order by d.number
+                """)) {
+            query.setObject(1, versionId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) numbers.add(rows.getInt(1));
+            }
+        }
+        return List.copyOf(numbers);
+    }
+
+    static String changedVariantsMessage(List<Integer> numbers) {
+        String list = String.join(", ", numbers.stream().map(String::valueOf).toList());
+        return (numbers.size() == 1 ? "Le sujet " + list + " a déjà été publié avec un autre contenu"
+                : "Les sujets " + list + " ont déjà été publiés avec un autre contenu")
+                + " : un sujet renouvelé prend un nouveau numéro.";
     }
 
     /**

@@ -110,6 +110,31 @@ Get-Secret 'linguacap-internal-secret' | Out-Null
 foreach ($module in $modules) { Grant-Secret 'linguacap-internal-secret' $roles[$module] }
 Grant-Secret 'linguacap-edge-secret' $roles['api-gateway']
 Grant-Secret 'linguacap-supabase-key' $roles['identity']
+# Vague 3 (EVO-016, Q1) : clé secrète Turnstile et clé d'envoi Resend d'Identités, lues dans le processus quand elles
+# sont fournies (TURNSTILE_SECRET_KEY, RESEND_API_KEY), sinon reprises du gestionnaire de secrets si elles y sont déjà.
+# Sans clé Turnstile, l'inscription publique répond 503 sur Cloud Run ; sans clé Resend, aucun courriel n'est envoyé.
+$identitySecrets = @()
+foreach ($pair in @(@('TURNSTILE_SECRET_KEY', 'linguacap-turnstile-secret'), @('RESEND_API_KEY', 'linguacap-resend-key'))) {
+    $variable, $secretName = $pair
+    $provided = [Environment]::GetEnvironmentVariable($variable)
+    if (![string]::IsNullOrWhiteSpace($provided)) { Write-Secret $secretName $provided.Trim() }
+    if ($secretName -in $script:secretNames) {
+        Grant-Secret $secretName $roles['identity']
+        $identitySecrets += "$variable=$($secretName):latest"
+    }
+}
+# Inscription publique fermée tant que les textes juridiques ne sont pas validés (SIGNUP_OPEN=true pour l'ouvrir).
+$signupOpen = if ($env:SIGNUP_OPEN -eq 'true') { 'true' } else { 'false' }
+# Version des textes juridiques et expéditeur des courriels : valeurs par défaut d'Identités (2026-12, no-reply@…) sauf
+# si TERMS_VERSION ou MAIL_FROM sont fournis.
+$identitySettings = @()
+if (![string]::IsNullOrWhiteSpace($env:TERMS_VERSION)) {
+    if ($env:TERMS_VERSION -notmatch '^\d{4}-\d{2}$') { throw 'TERMS_VERSION attendu sous la forme AAAA-MM.' }
+    $identitySettings += "TERMS_VERSION=$env:TERMS_VERSION"
+}
+if (![string]::IsNullOrWhiteSpace($env:MAIL_FROM)) { $identitySettings += "MAIL_FROM=$($env:MAIL_FROM.Trim())" }
+# Compte de Cloud Scheduler : traitement du suivi (jobs/sync) et traitement quotidien d'Identités (jobs/daily).
+$schedulerAccount = "linguacap-scheduler@$Project.iam.gserviceaccount.com"
 
 $sql = foreach ($module in $databaseModules) {
     $password = Get-Secret "linguacap-db-$module"
@@ -138,17 +163,18 @@ if ($LASTEXITCODE -ne 0) { throw 'Connexion au registre Docker refusee.' }
 $tag = (git -C $repositoryRoot rev-parse --short HEAD).Trim() + '-' + (Get-Date -Format 'yyyyMMddHHmmss')
 $dependsOn = @{
     # Catalogue publie les fichiers d'un parcours ; Apprentissage obtient les adresses temporaires des supports.
-    # Identités vérifie chez Médias la photo de profil qu'elle associe (P2) : adresse ajoutée après coup.
-    identity = @('media'); media = @('identity'); catalogue = @('identity', 'media');
+    # Identités vérifie chez Médias la photo de profil qu'elle associe (P2) : adresse ajoutée après coup. Vague 3 (EVO-049) :
+    # elle appelle aussi Apprentissage, Évaluations, Suivi et Médias pour l'effacement et l'export d'un compte.
+    identity = @('media', 'learning', 'assessment', 'tracking'); media = @('identity'); catalogue = @('identity', 'media');
     learning = @('identity', 'catalogue', 'assessment', 'media');
     # Évaluations lit le parcours chez Apprentissage, lui signale remises et résultats et dépose l'oral par Médias.
     assessment = @('identity', 'catalogue', 'learning', 'media');
-    # Suivi lit par lots les événements d'Identités, d'Apprentissage et d'Évaluations, leurs comptes « À traiter » et,
-    # au Catalogue, l'activité citée par une question sur le cours (P2).
+    # Suivi lit par lots les événements d'Identités, d'Apprentissage et d'Évaluations, leurs comptes « À traiter » (vague 3 :
+    # demandes d'inscription et suppressions chez Identités) et, au Catalogue, l'activité citée par une question (P2).
     tracking = @('identity', 'learning', 'assessment', 'catalogue'); 'api-gateway' = $databaseModules
 }
 
-# Apprentissage et Évaluations, Identités et Médias s'appellent l'un l'autre : l'adresse d'un service pas encore déployé est
+# Apprentissage et Évaluations, Identités et Médias (et, depuis la vague 3, Identités et Suivi) s'appellent l'un l'autre : l'adresse d'un service pas encore déployé est
 # ajoutée après coup, une fois tous les services en ligne.
 $deferred = @()
 foreach ($module in $modules) {
@@ -174,9 +200,16 @@ foreach ($module in $modules) {
     if ($module -in @('media', 'api-gateway')) { $variables += "SUPABASE_PUBLISHABLE_KEY=$env:SUPABASE_PUBLISHABLE_KEY" }
     if ($module -eq 'identity') {
         $variables += "SITE_URL=$appHost/activer-compte"
+        $variables += "SIGNUP_OPEN=$signupOpen"
+        $variables += $identitySettings
         $secrets += 'SUPABASE_SECRET_KEY=linguacap-supabase-key:latest'
+        $secrets += $identitySecrets
     }
+    if ($module -in @('identity', 'tracking')) { $variables += "LINGUACAP_SCHEDULER_ACCOUNT=$schedulerAccount" }
     $invocation = '--no-allow-unauthenticated'
+    # Traitement quotidien d'Identités : jusqu'à 50 suppressions par passage, chacune appelant quatre services (démarrage à
+    # froid compris) ; les autres services gardent 20 s.
+    $timeout = if ($module -eq 'identity') { '300s' } else { '20s' }
     if ($module -eq 'api-gateway') {
         $secrets += 'API_ORIGIN_SECRET=linguacap-edge-secret:latest'
         $invocation = '--allow-unauthenticated'
@@ -194,7 +227,7 @@ foreach ($module in $modules) {
         }
         [IO.File]::WriteAllText($envFile, ($variableMap | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
         $deploy = @('run','deploy',$service,"--region=$Region","--image=$image","--service-account=$($roles[$module])",
-            '--min-instances=0','--max-instances=1','--cpu=1','--memory=512Mi','--concurrency=20','--timeout=20s',
+            '--min-instances=0','--max-instances=1','--cpu=1','--memory=512Mi','--concurrency=20',"--timeout=$timeout",
             "--env-vars-file=$envFile","--set-secrets=$($secrets -join ',')",$invocation,'--format=none')
         Cloud @deploy | Out-Null
     } finally {
@@ -214,3 +247,6 @@ foreach ($link in $deferred) {
 }
 
 Write-Host "Passerelle : $($origins['api-gateway'])"
+# Le script ne crée aucune tâche planifiée : le traitement quotidien d'Identités (linguacap-identity-daily, 3 h à Paris)
+# se crée une fois, à la main (infra/pilot/README.md, « Vague 3 »).
+Write-Host "Traitement quotidien d'Identites : tache Cloud Scheduler linguacap-identity-daily a creer une fois (infra/pilot/README.md)."

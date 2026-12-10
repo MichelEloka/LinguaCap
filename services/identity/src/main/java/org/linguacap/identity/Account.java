@@ -7,16 +7,43 @@ import org.linguacap.identity.IdentityResource.Profile;
 
 /**
  * Compte LinguaCap complet, utilisé par le service. Le profil public n'en expose qu'une partie.
+ * status : active, disabled, pending (inscription publique en attente de validation) ou erased (pierre tombale).
  * languageId : langue apprise par un élève (null tant qu'un élève autonome ne l'a pas choisie, et pour l'équipe).
  * email : copie de l'adresse vérifiée dans Supabase Auth (null avant la première connexion qui la recopie).
  * bio : présentation (vide par défaut) ; photoId et photoUrl : photo réencodée par Médias, ou null.
+ * deletion : demande de suppression ouverte (programmée, en attente, en cours ou en échec), ou null.
+ * acceptances : textes juridiques acceptés, sous la forme « document:version » (terms:2026-12, privacy:2026-12).
  */
 record Account(UUID id, String displayName, String role, UUID teacherId, String status,
                OffsetDateTime lastSeenAt, Set<String> permissions, String languageId,
-               String email, String bio, UUID photoId, String photoUrl) {
+               String email, String bio, UUID photoId, String photoUrl, OpenDeletion deletion,
+               Set<String> acceptances) {
+
+    /** Demande de suppression ouverte : statut, date d'exécution et origine (self ou admin). */
+    record OpenDeletion(UUID id, String status, OffsetDateTime scheduledFor, String requestedBy) {
+        /** Le titulaire peut l'annuler : demandée par lui-même et pas encore commencée. */
+        boolean cancellableBySelf() {
+            return "self".equals(requestedBy) && ("scheduled".equals(status) || "waiting".equals(status));
+        }
+    }
 
     Account {
         bio = bio == null ? "" : bio;
+        acceptances = acceptances == null ? Set.of() : Set.copyOf(acceptances);
+    }
+
+    Account(UUID id, String displayName, String role, UUID teacherId, String status,
+            OffsetDateTime lastSeenAt, Set<String> permissions, String languageId,
+            String email, String bio, UUID photoId, String photoUrl, OpenDeletion deletion) {
+        this(id, displayName, role, teacherId, status, lastSeenAt, permissions, languageId, email, bio, photoId, photoUrl,
+                deletion, Set.of());
+    }
+
+    Account(UUID id, String displayName, String role, UUID teacherId, String status,
+            OffsetDateTime lastSeenAt, Set<String> permissions, String languageId,
+            String email, String bio, UUID photoId, String photoUrl) {
+        this(id, displayName, role, teacherId, status, lastSeenAt, permissions, languageId, email, bio, photoId, photoUrl,
+                null);
     }
 
     /** Compte sans langue d'apprentissage (équipe, ou élève qui ne l'a pas encore choisie). */
@@ -34,6 +61,14 @@ record Account(UUID id, String displayName, String role, UUID teacherId, String 
         return "active".equals(status);
     }
 
+    boolean pending() {
+        return "pending".equals(status);
+    }
+
+    boolean erased() {
+        return "erased".equals(status);
+    }
+
     boolean is(String expectedRole) {
         return expectedRole.equals(role);
     }
@@ -49,7 +84,12 @@ record Account(UUID id, String displayName, String role, UUID teacherId, String 
 
     Account withEmail(String verifiedEmail) {
         return new Account(id, displayName, role, teacherId, status, lastSeenAt, permissions, languageId, verifiedEmail,
-                bio, photoId, photoUrl);
+                bio, photoId, photoUrl, deletion, acceptances);
+    }
+
+    /** Conditions d'utilisation et politique de confidentialité acceptées dans cette version. */
+    boolean accepted(String version) {
+        return acceptances.contains("terms:" + version) && acceptances.contains("privacy:" + version);
     }
 
     /** Profil vu par ceux qui voient déjà le compte (son professeur, l'administration, lui-même). */

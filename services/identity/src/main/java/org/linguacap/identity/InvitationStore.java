@@ -16,14 +16,20 @@ import java.util.UUID;
 import org.linguacap.common.HttpError;
 import org.linguacap.identity.InvitationResource.Invitation;
 
-/** Invitations : une seule par adresse, réémise en place plutôt que dupliquée. */
+/**
+ * Invitations : une seule par adresse, réémise en place plutôt que dupliquée. Une invitation née d'une inscription
+ * publique (signup_request_id, EVO-016) n'a pas d'auteur : elle n'apparaît pas dans les listes d'invitations et se
+ * gère depuis les demandes d'inscription.
+ */
 @ApplicationScoped
 class InvitationStore {
     private static final String SELECT = """
             select i.id, i.email, i.display_name, i.role, i.teacher_id, t.display_name as teacher_name, i.language_id,
                    i.invited_by, ib.display_name as invited_by_name, i.invited_user_id, i.created_at, i.sent_at,
-                   i.last_sent_at, i.send_count, i.expires_at, i.cancelled_at, i.accepted_at, now() as checked_at
+                   i.last_sent_at, i.send_count, i.expires_at, i.cancelled_at, i.accepted_at, i.signup_request_id,
+                   s.status as signup_status, now() as checked_at
             from identity.invitations i
+            left join identity.signup_requests s on s.id = i.signup_request_id
             left join identity.profiles t on t.id = i.teacher_id
             left join identity.profiles ib on ib.id = i.invited_by
             """;
@@ -34,7 +40,13 @@ class InvitationStore {
     record Row(UUID id, String email, String displayName, String role, UUID teacherId, String teacherName,
                String languageId, UUID invitedBy, String invitedByName, UUID invitedUserId, OffsetDateTime createdAt,
                OffsetDateTime sentAt, OffsetDateTime lastSentAt, int sendCount, OffsetDateTime expiresAt,
-               OffsetDateTime cancelledAt, OffsetDateTime acceptedAt, String status) {
+               OffsetDateTime cancelledAt, OffsetDateTime acceptedAt, String status, UUID signupRequestId,
+               String signupStatus) {
+
+        /** Invitation née d'une inscription publique. */
+        boolean signup() {
+            return signupRequestId != null;
+        }
 
         Invitation view() {
             return new Invitation(id, email, displayName, role, teacherId, teacherName, languageId, invitedBy, invitedByName,
@@ -44,8 +56,12 @@ class InvitationStore {
         }
     }
 
+    /** Statut de l'invitation d'une adresse et son origine (inscription publique ou invitation). */
+    record Status(String status, boolean signup) {}
+
     List<Invitation> list(UUID teacherScope) {
-        String sql = SELECT + (teacherScope == null ? "" : " where i.teacher_id = ? or i.invited_by = ?")
+        String sql = SELECT + " where i.signup_request_id is null"
+                + (teacherScope == null ? "" : " and (i.teacher_id = ? or i.invited_by = ?)")
                 + " order by i.created_at desc, i.id limit 500";
         return db.read("list invitations", connection -> {
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -67,10 +83,14 @@ class InvitationStore {
     }
 
     /** Statut de l'invitation liée à une adresse, pour expliquer un refus d'activation. */
-    String statusFor(String email) {
+    Status statusFor(String email) {
         return db.read("read invitation status", connection -> {
             Row row = find(connection, "i.email = ?", email, false);
-            return row == null ? null : row.status();
+            if (row == null) return null;
+            // Une inscription close (demande expirée, retirée ou refusée) ne s'active plus, même avant l'échéance.
+            String status = row.signup() && "pending".equals(row.status()) && !"email_pending".equals(row.signupStatus())
+                    ? "cancelled" : row.status();
+            return new Status(status, row.signup());
         });
     }
 
@@ -98,6 +118,12 @@ class InvitationStore {
                 }
                 return find(connection, "i.email = ?", email, false);
             }
+            if ("accepted".equals(existing.status()) && existing.signup()
+                    && "awaiting_approval".equals(existing.signupStatus())) {
+                throw HttpError.conflict(caller.is("admin")
+                        ? "Cette adresse a une demande d’inscription en attente : validez-la depuis « Demandes d’inscription »."
+                        : "Cette adresse a déjà une demande d’inscription en cours d’examen par l’administration.");
+            }
             if ("accepted".equals(existing.status())) {
                 throw HttpError.conflict(caller.is("admin")
                         ? "Cette adresse correspond déjà à un compte LinguaCap. Gérez-le depuis la liste des utilisateurs."
@@ -107,17 +133,29 @@ class InvitationStore {
                     && !Objects.equals(existing.teacherId(), caller.id())) {
                 throw HttpError.conflict("Une invitation est déjà en cours pour cette adresse.");
             }
+            // Une inscription publique non vérifiée cède la place à l'invitation (qui n'exige aucune validation) :
+            // sa demande est close et l'invitation passe à son nouvel auteur.
+            if (existing.signup()) {
+                try (PreparedStatement close = connection.prepareStatement("""
+                        update identity.signup_requests set status = 'expired', invitation_id = null, updated_at = now()
+                        where id = ? and status = 'email_pending'
+                        """)) {
+                    close.setObject(1, existing.signupRequestId());
+                    close.executeUpdate();
+                }
+            }
             try (PreparedStatement update = connection.prepareStatement("""
                     update identity.invitations
                     set display_name = ?, role = ?, teacher_id = ?, language_id = ?, cancelled_at = null,
-                        expires_at = now() + interval '7 days'
+                        expires_at = now() + interval '7 days', invited_by = ?, signup_request_id = null
                     where id = ?
                     """)) {
                 update.setString(1, displayName);
                 update.setString(2, role);
                 update.setObject(3, teacherId);
                 update.setString(4, languageId);
-                update.setObject(5, existing.id());
+                update.setObject(5, existing.signup() ? caller.id() : existing.invitedBy(), java.sql.Types.OTHER);
+                update.setObject(6, existing.id());
                 update.executeUpdate();
             }
             return find(connection, "i.id = ?", existing.id(), false);
@@ -143,6 +181,11 @@ class InvitationStore {
     }
 
     Row markSent(UUID id, UUID userId, UUID actorId, boolean reissued, String requestId) {
+        return markSent(id, userId, actorId, reissued, requestId, false);
+    }
+
+    /** Enregistre l'envoi du lien d'activation ; signup : lien d'une inscription publique (sans auteur). */
+    Row markSent(UUID id, UUID userId, UUID actorId, boolean reissued, String requestId, boolean signup) {
         return db.transaction("record invitation delivery", connection -> {
             Row row;
             try (PreparedStatement update = connection.prepareStatement("""
@@ -167,6 +210,7 @@ class InvitationStore {
             data.put("reissued", reissued);
             data.put("by", actorId == null ? null : actorId.toString());
             data.put("expiresAt", IdentityStore.text(row.expiresAt()));
+            data.put("source", signup ? "signup" : "invitation");
             db.record(connection, "identity.invitation_sent", "invitation", id, null, requestId, data);
             return row;
         });
@@ -216,6 +260,7 @@ class InvitationStore {
                 rows.getObject("invited_user_id", UUID.class), rows.getObject("created_at", OffsetDateTime.class),
                 rows.getObject("sent_at", OffsetDateTime.class), rows.getObject("last_sent_at", OffsetDateTime.class),
                 rows.getInt("send_count"), expiresAt, cancelledAt, acceptedAt,
-                AccountRules.invitationStatus(acceptedAt, cancelledAt, expiresAt, now));
+                AccountRules.invitationStatus(acceptedAt, cancelledAt, expiresAt, now),
+                rows.getObject("signup_request_id", UUID.class), rows.getString("signup_status"));
     }
 }

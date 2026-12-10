@@ -1,5 +1,6 @@
 import {
-  Bell, BookOpen, ClipboardCheck, FileSignature, FolderOpen, HelpCircle, LayoutGrid, Mail, MessagesSquare, TrendingUp, UserRoundCog, Users, type LucideIcon,
+  Bell, BookOpen, ClipboardCheck, FileSignature, Flag, FolderOpen, HelpCircle, LayoutGrid, LibraryBig, Mail, MessagesSquare, TrendingUp, UserRoundCog, Users,
+  type LucideIcon,
 } from 'lucide-react';
 import { canEditCatalogue, type Profile } from '../../integration/api';
 
@@ -11,6 +12,17 @@ interface StaffWorkspaceLink {
   short?: string;
 }
 
+/**
+ * Navigation du personnel. Les quatre premiers liens forment la barre du bas sur mobile (les suivants passent sous
+ * « Plus ») : ils ne changent pas avec la vague 3 (professeur et administration : Accueil, élèves, Messages, Questions ;
+ * équipe : Accueil puis ses sections). Les entrées nouvelles se placent donc après eux :
+ * - « Mes ressources » (« Ressources » pour l'administration, EVO-014) après « Corrections » ;
+ * - « Signalements » (EVO-048) pour qui traite la file : l'administration et les comptes avec la permission Catalogue
+ *   (signalements de contenu, Q7), après la médiathèque. Les autres comptes retrouvent leurs signalements par le menu
+ *   du compte (« Mes signalements ») ;
+ * - les demandes d'inscription (EVO-016) et les suppressions (EVO-049) vivent dans « Utilisateurs » (onglets), dont la
+ *   pastille additionne les comptes de la cloche (`signups`, `deletions`).
+ */
 export function staffWorkspaceLinks(profile: Profile): StaffWorkspaceLink[] {
   const admin = profile.role === 'admin';
   const educator = admin || profile.role === 'teacher';
@@ -36,12 +48,17 @@ export function staffWorkspaceLinks(profile: Profile): StaffWorkspaceLink[] {
   if (corrector) {
     items.push({ path: '/espace/corrections', label: 'Corrections', icon: ClipboardCheck });
   }
+  // Bibliothèque personnelle du professeur (documents, images, sons, liens, consignes), réutilisable pour ses élèves.
+  if (educator) {
+    items.push({ path: '/espace/ressources', label: admin ? 'Ressources' : 'Mes ressources', short: 'Ressources', icon: LibraryBig });
+  }
   if (canEditCatalogue(profile)) {
     items.push(
       { path: '/espace/catalogue', label: 'Catalogue', icon: BookOpen },
       { path: '/espace/mediatheque', label: 'Médiathèque', icon: FolderOpen },
     );
   }
+  if (handlesReports(profile)) items.push({ path: '/espace/signalements', label: 'Signalements', icon: Flag });
   if (admin) {
     items.push(
       { path: '/espace/utilisateurs', label: 'Utilisateurs', icon: UserRoundCog },
@@ -49,4 +66,9 @@ export function staffWorkspaceLinks(profile: Profile): StaffWorkspaceLink[] {
     );
   }
   return items;
+}
+
+/** Traite la file des signalements (Q7) : l'administration pour tout, la permission Catalogue pour les contenus. */
+export function handlesReports(profile: Profile) {
+  return canEditCatalogue(profile);
 }

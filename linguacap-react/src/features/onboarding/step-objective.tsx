@@ -6,6 +6,7 @@
  */
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { ArrowRight, CalendarRange, ChevronDown, Clock, Flag, Gauge, LoaderCircle, Target, TriangleAlert } from 'lucide-react';
+import { CertificateEquivalences } from '../../components/CertificateEquivalences';
 import { Callout, Segmented } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import { catalogueOrder, levelsAbove, nextPublishedLevel, publishedLevels } from '../../integration/languages';
@@ -82,11 +83,13 @@ export function StepObjective({ token, attempt, language, path, onBack, onSaved 
     const kept = levelsAbove(levels, startLevel).filter((level) => level.published || level.code === targetLevel);
     const known = kept.some((level) => level.code === targetLevel);
     const orphan: LanguageLevel[] = targetLevel && !known && levelRank(targetLevel) > levelRank(startLevel)
-      ? [{ code: targetLevel, title: targetLevel, published: false, trackVersionId: null, plannedMinutes: null, moduleCount: 0, position: null, prerequisiteCode: null }]
+      ? [{ code: targetLevel, title: targetLevel, published: false, trackVersionId: null, plannedMinutes: null, moduleCount: 0, position: null, prerequisiteCode: null, certificates: [] }]
       : [];
     return catalogueOrder([...kept, ...orphan]).map((level) => ({ code: level.code, level }));
   }, [levels, startLevel, targetLevel]);
   const openLevels = publishedLevels(language);
+  // Équivalences du niveau visé (EVO-019) : examens connus de même niveau, à titre indicatif.
+  const targetCertificates = targets.find((item) => item.code === targetLevel)?.level.certificates ?? [];
 
   const targetOptions: ChoiceOption<LevelCode>[] = targets.map(({ code, level }) => {
     const published = level.published;
@@ -136,6 +139,7 @@ export function StepObjective({ token, attempt, language, path, onBack, onSaved 
           {targetOptions.length > 0
             ? <ChoiceGrid legend="Niveau visé" options={targetOptions} value={targetLevel} onChange={setTargetLevel} columns={3} layout="tile" />
             : <Callout tone="info" title="Aucun parcours publié au-dessus de ce point de départ">Choisissez un point de départ plus bas, ou revenez dès la publication du niveau suivant.</Callout>}
+          {targetLevel && <CertificateEquivalences key={targetLevel} certificates={targetCertificates} levelCode={targetLevel} variant="inline" className="lo-certificates" />}
         </div>
 
         <fieldset className="lo-field">

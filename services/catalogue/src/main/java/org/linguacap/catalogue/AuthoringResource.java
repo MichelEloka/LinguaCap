@@ -22,15 +22,18 @@ import org.linguacap.common.Permissions;
 import org.linguacap.common.ServiceClient;
 
 /**
- * Édition du catalogue (DEV-047 à DEV-058) : niveaux, brouillons de parcours, contrôle de complétude,
- * publication et retrait. Réservé à l'administration et à la permission Catalogue.
+ * Édition du catalogue (DEV-047 à DEV-058) : niveaux (et leurs équivalences avec les certificats connus, EVO-019),
+ * brouillons de parcours, contrôle de complétude, publication et retrait. Réservé à l'administration et à la permission
+ * Catalogue. Une banque d'examens de passage (EVO-017) se lit, se contrôle et se publie ici comme les autres genres ; ses
+ * sujets ne sont servis ailleurs qu'à Évaluations (routes internes de TrackResource).
  */
 @Path("/v1/catalogue")
 @Produces(MediaType.APPLICATION_JSON)
 public class AuthoringResource {
     private static final String LEVEL_ID = "[abc][12]";
     private static final Map<String, String> KIND_NAMES = Map.of(VersionDocument.COURSE, "un cours",
-            VersionDocument.PRACTICE, "une banque d’entraînement", VersionDocument.CERTIFICATION, "un modèle de certification");
+            VersionDocument.PRACTICE, "une banque d’entraînement", VersionDocument.CERTIFICATION, "un modèle de certification",
+            VersionDocument.EXAM, "une banque d’examens de passage");
 
     @Inject Actor actor;
     @Inject IdentityClient identities;
@@ -61,13 +64,16 @@ public class AuthoringResource {
         if (prerequisite != null && (!prerequisite.matches(LEVEL_ID) || prerequisite.equals(levelId))) {
             throw HttpError.badRequest("Le prérequis doit être un autre niveau.");
         }
-        store.updateLevel(levelId, title, description, change.position(), prerequisite);
+        // Équivalences (EVO-019) : champ absent = liste inchangée (import, déplacement d'un niveau) ; [] la vide.
+        store.updateLevel(levelId, title, description, change.position(), prerequisite,
+                LevelCertificates.normalize(change.certificates()));
         return store.levels();
     }
 
     /**
      * Nouveau brouillon, vide ou copié d'une version publiée (DEV-058), du genre demandé (EVO-045) : cours (par défaut),
-     * banque d'entraînement (practice) ou modèles de certification ; une copie garde le genre de sa source.
+     * banque d'entraînement (practice), modèles de certification ou banque d'examens de passage (exam, EVO-017) ; une
+     * copie garde le genre de sa source.
      */
     @POST
     @Path("/levels/{levelId}/versions")
@@ -101,8 +107,12 @@ public class AuthoringResource {
             throw HttpError.conflict("Ce document est " + KIND_NAMES.get(content.kind()) + " ; cette version est "
                     + KIND_NAMES.get(kind) + ".");
         }
-        VersionDocument.checkStructure(kind, content.settings(), content.diagnostic(), content.modules(), content.assessments());
-        store.save(versionId, content.settings(), content.diagnostic(), content.modules(), content.assessments());
+        // Une banque d'examens ne contient que ses sujets ; ses réglages sont facultatifs. Les autres genres n'en ont pas.
+        boolean exam = VersionDocument.EXAM.equals(kind);
+        List<VersionDocument.Module> modules = exam && content.modules() == null ? List.of() : content.modules();
+        VersionDocument.checkStructure(kind, content.settings(), content.diagnostic(), modules, content.assessments(),
+                content.variants());
+        store.save(versionId, content.settings(), content.diagnostic(), modules, content.assessments(), content.variants());
         VersionDocument saved = store.document(versionId);
         return new SavedVersion(saved, checks(saved));
     }
@@ -155,9 +165,19 @@ public class AuthoringResource {
         return store.retire(versionId);
     }
 
-    private static VersionDocument.Checks checks(VersionDocument document) {
-        return VersionDocument.check(document.kind(), document.settings(), document.diagnostic(), document.modules(),
-                document.assessments());
+    /**
+     * Contrôles du genre ; pour une banque d'examens, aussi les numéros de sujets déjà publiés avec un autre contenu
+     * (un sujet renouvelé prend un nouveau numéro).
+     */
+    private VersionDocument.Checks checks(VersionDocument document) {
+        VersionDocument.Checks checks = VersionDocument.check(document.kind(), document.settings(), document.diagnostic(),
+                document.modules(), document.assessments(), document.variants());
+        if (!VersionDocument.EXAM.equals(document.kind()) || !"draft".equals(document.status())) return checks;
+        List<Integer> changed = store.changedVariants(document.id());
+        if (changed.isEmpty()) return checks;
+        List<VersionDocument.Issue> issues = new java.util.ArrayList<>(checks.issues());
+        issues.add(new VersionDocument.Issue("variants", AuthoringStore.changedVariantsMessage(changed)));
+        return new VersionDocument.Checks(false, List.copyOf(issues));
     }
 
     private UUID requireEditor() {
@@ -168,22 +188,44 @@ public class AuthoringResource {
         return id;
     }
 
-    public record LevelChange(String title, String description, Integer position, String prerequisiteLevelId) {}
+    /**
+     * Réglages d'un niveau. certificates (EVO-019) : équivalences avec les certificats connus, 12 au plus ; absent (null),
+     * la liste reste inchangée ; [] la vide.
+     */
+    public record LevelChange(String title, String description, Integer position, String prerequisiteLevelId,
+                              List<LevelCertificates.Certificate> certificates) {
+        public LevelChange(String title, String description, Integer position, String prerequisiteLevelId) {
+            this(title, description, position, prerequisiteLevelId, null);
+        }
+    }
 
-    /** kind : course (par défaut), practice ou certification ; une copie (fromVersionId) garde le genre de sa source. */
+    /**
+     * kind : course (par défaut), practice, certification ou exam ; une copie (fromVersionId) garde le genre de sa
+     * source.
+     */
     public record DraftRequest(UUID fromVersionId, String kind) {
         public DraftRequest(UUID fromVersionId) {
             this(fromVersionId, null);
         }
     }
 
-    /** kind : facultatif ; s'il est présent, il doit être celui de la version enregistrée (409 sinon). */
+    /**
+     * kind : facultatif ; s'il est présent, il doit être celui de la version enregistrée (409 sinon). variants : sujets
+     * d'une banque d'examens de passage (EVO-017), seulement pour le genre exam (400 sinon) ; une banque d'examens n'a ni
+     * module, ni diagnostic, ni évaluation, et ses réglages sont facultatifs.
+     */
     public record DraftContent(VersionDocument.Settings settings, VersionDocument.Diagnostic diagnostic,
                                List<VersionDocument.Module> modules, List<VersionDocument.Assessment> assessments,
-                               String kind) {
+                               String kind, List<VersionDocument.ExamVariant> variants) {
         public DraftContent(VersionDocument.Settings settings, VersionDocument.Diagnostic diagnostic,
                             List<VersionDocument.Module> modules, List<VersionDocument.Assessment> assessments) {
-            this(settings, diagnostic, modules, assessments, null);
+            this(settings, diagnostic, modules, assessments, null, null);
+        }
+
+        public DraftContent(VersionDocument.Settings settings, VersionDocument.Diagnostic diagnostic,
+                            List<VersionDocument.Module> modules, List<VersionDocument.Assessment> assessments,
+                            String kind) {
+            this(settings, diagnostic, modules, assessments, kind, null);
         }
     }
 

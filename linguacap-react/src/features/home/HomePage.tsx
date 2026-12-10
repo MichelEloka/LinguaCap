@@ -1,11 +1,17 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ClipboardCheck, Clock3, Flame, GraduationCap, Headphones, LayoutDashboard, MessageSquare, Play, Sparkles, Target, Users } from 'lucide-react';
+import {
+  ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ClipboardCheck, Clock3, FileText, Flame, GraduationCap, Headphones, LayoutDashboard, LogIn,
+  MessageSquare, Play, ShieldCheck, Sparkles, Target, UserPlus, Users,
+} from 'lucide-react';
 import { isApiMode } from '../../app/config';
+import { CertificateCorrespondence } from '../../components/CertificateEquivalences';
 import { availableLanguages, languages, languageStatusLabels } from '../../domain/languages';
+import { signupOpen } from '../../integration/account';
 import { countWord, levelRange, levelSeries, usePublicLanguages, usePublicOffer } from '../../integration/languages';
-import { levelLabel } from '../../integration/v2';
+import { levelLabel, type PublicLanguageLevel } from '../../integration/v2';
 import './home.css';
+import '../legal/legal.css';
 
 const roles = [
   { title: 'Apprendre', name: 'Espace élève', path: '/eleve', icon: BookOpen, tone: 'is-brand',
@@ -25,14 +31,15 @@ const steps = [
 const week = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
 /**
- * Langues de LinguaCap : les langues ouvertes en avant avec leurs niveaux publiés (catalogue, GET /public/languages), les
- * suivantes annoncées. Sans la liste publique, les langues ouvertes s'affichent sans niveau.
+ * Langues de LinguaCap : les langues ouvertes en avant avec leurs niveaux publiés (catalogue, GET /public/languages) et la
+ * correspondance de ces niveaux avec les certificats connus (EVO-019, bloc repliable, fermé), les suivantes annoncées. Sans
+ * la liste publique, les langues ouvertes s'affichent sans niveau.
  */
 function LanguagesSection() {
   const { languages: published } = usePublicLanguages();
   const openLanguages = published?.length
-    ? published.map((language) => ({ ...language, levels: language.levels.map((level) => level.code) }))
-    : availableLanguages.map((language) => ({ ...language, levels: [] as string[] }));
+    ? published.map((language) => ({ ...language, levels: language.levels }))
+    : availableLanguages.map((language) => ({ ...language, levels: [] as PublicLanguageLevel[] }));
   const open = new Set(openLanguages.map((language) => language.id));
   const soonLanguages = languages.filter((language) => !open.has(language.id) && language.status !== 'available');
   return (
@@ -54,10 +61,11 @@ function LanguagesSection() {
               <p className="home-lang-native" lang={language.id}>{language.nativeName}</p>
               {language.levels.length > 0 && (
                 <ul className="home-lang-levels lc-stagger" aria-label="Niveaux proposés">
-                  {language.levels.map((level) => <li key={level}><GraduationCap size={15} aria-hidden="true" />{levelLabel(level)}</li>)}
+                  {language.levels.map((level) => <li key={level.code}><GraduationCap size={15} aria-hidden="true" />{levelLabel(level.code)}</li>)}
                 </ul>
               )}
               <p className="home-lang-text">Test de niveau, parcours sur mesure jusqu’à votre objectif et professeur qui vous accompagne.</p>
+              <CertificateCorrespondence levels={language.levels} dark className="home-lang-certificates" />
             </article>
           ))}
           <div className="home-lang-soon">
@@ -129,20 +137,38 @@ function HeroProof() {
   );
 }
 
-/** Pastille du héros : « Pilote d’allemand A1, A2 et B1 sur invitation » (démonstration : « Parcours d’allemand A1 et A2 »). */
+/**
+ * Pastille du héros : « Pilote d’allemand A1, A2 et B1 sur invitation », sans « sur invitation » quand les inscriptions sont
+ * ouvertes (démonstration : « Parcours d’allemand A1 et A2 »).
+ */
 function HeroPill() {
   const offer = usePublicOffer();
   const levels = offer.codes.length ? ` ${levelSeries(offer.codes)}` : '';
-  const label = isApiMode ? `Pilote ${offer.of}${levels} sur invitation` : `Parcours ${offer.of}${levels}`;
+  const label = isApiMode ? `Pilote ${offer.of}${levels}${signupOpen ? '' : ' sur invitation'}` : `Parcours ${offer.of}${levels}`;
   return offer.pending
     ? <p className="home-pill" aria-hidden="true" style={{ visibility: 'hidden' }}><Sparkles size={14} /> {label}</p>
     : <p className="home-pill lc-enter"><Sparkles size={14} /> {label}</p>;
 }
 
+/** Liens vers les textes juridiques (inscriptions ouvertes) : conditions d'utilisation et politique de confidentialité. */
+function LegalLinks() {
+  return (
+    <nav className="container lg-home-links" aria-label="Textes juridiques">
+      <Link to="/conditions"><FileText size={15} aria-hidden="true" />Conditions d’utilisation</Link>
+      <Link to="/confidentialite"><ShieldCheck size={15} aria-hidden="true" />Politique de confidentialité</Link>
+    </nav>
+  );
+}
+
 export default function HomePage() {
-  const primary = isApiMode
-    ? <Link className="btn btn-primary btn-lg" to="/connexion">Se connecter <ArrowRight size={18} /></Link>
-    : <Link className="btn btn-primary btn-lg" to="/eleve">Essayer l’espace élève <ArrowRight size={18} /></Link>;
+  const signup = isApiMode && signupOpen;
+  const primary = !isApiMode
+    ? <Link className="btn btn-primary btn-lg" to="/eleve">Essayer l’espace élève <ArrowRight size={18} /></Link>
+    : signup ? <Link className="btn btn-primary btn-lg" to="/inscription">Créer un compte <ArrowRight size={18} /></Link>
+      : <Link className="btn btn-primary btn-lg" to="/connexion">Se connecter <ArrowRight size={18} /></Link>;
+  const secondary = signup
+    ? <Link className="btn btn-secondary btn-lg" to="/connexion"><LogIn size={18} aria-hidden="true" /> Se connecter</Link>
+    : <a className="btn btn-secondary btn-lg" href="#parcours">Découvrir le parcours</a>;
 
   return (
     <div className="home">
@@ -154,7 +180,7 @@ export default function HomePage() {
             <p className="home-intro">Apprenez l’allemand à votre rythme : votre planning organise leçons, exercices et évaluations, et votre professeur vous accompagne séance après séance.</p>
             <div className="home-actions">
               {primary}
-              <a className="btn btn-secondary btn-lg" href="#parcours">Découvrir le parcours</a>
+              {secondary}
             </div>
             <HeroProof />
           </div>
@@ -254,15 +280,29 @@ export default function HomePage() {
 
       <section className="home-cta">
         <div className="container home-cta-inner">
-          <div>
-            <h2>{isApiMode ? 'Vous avez reçu une invitation ?' : 'Prêt à commencer ?'}</h2>
-            <p>{isApiMode ? 'Ouvrez le lien reçu par e-mail pour activer votre compte, puis connectez-vous.' : 'Ouvrez l’espace élève et suivez votre première séance.'}</p>
-          </div>
-          {isApiMode
-            ? <Link className="btn btn-lg home-cta-button" to="/connexion">Se connecter <ArrowRight size={18} /></Link>
-            : <Link className="btn btn-lg home-cta-button" to="/eleve/seances/premiere-seance">Essayer une séance <ArrowRight size={18} /></Link>}
+          {signup ? (
+            <>
+              <div>
+                <h2>Prêt à commencer ?</h2>
+                <p>Créez votre compte en quelques minutes : l’équipe valide chaque demande avant d’ouvrir l’espace.</p>
+                <p className="lg-home-invite">Vous avez reçu une invitation ? Ouvrez le lien reçu par e-mail, puis <Link to="/connexion">connectez-vous</Link>.</p>
+              </div>
+              <Link className="btn btn-lg home-cta-button" to="/inscription"><UserPlus size={18} aria-hidden="true" /> Créer un compte</Link>
+            </>
+          ) : (
+            <>
+              <div>
+                <h2>{isApiMode ? 'Vous avez reçu une invitation ?' : 'Prêt à commencer ?'}</h2>
+                <p>{isApiMode ? 'Ouvrez le lien reçu par e-mail pour activer votre compte, puis connectez-vous.' : 'Ouvrez l’espace élève et suivez votre première séance.'}</p>
+              </div>
+              {isApiMode
+                ? <Link className="btn btn-lg home-cta-button" to="/connexion">Se connecter <ArrowRight size={18} /></Link>
+                : <Link className="btn btn-lg home-cta-button" to="/eleve/seances/premiere-seance">Essayer une séance <ArrowRight size={18} /></Link>}
+            </>
+          )}
         </div>
       </section>
+      {isApiMode && <LegalLinks />}
     </div>
   );
 }

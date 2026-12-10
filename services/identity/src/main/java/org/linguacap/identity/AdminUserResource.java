@@ -3,13 +3,18 @@ package org.linguacap.identity;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
+import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.linguacap.common.HttpError;
 
@@ -20,11 +25,20 @@ public class AdminUserResource {
     @Inject Accounts accounts;
     @Inject IdentityStore store;
     @Inject ProfilePhotos photos;
+    @Inject Erasure erasure;
+    @Inject DeletionStore deletions;
 
+    /**
+     * Comptes actifs et désactivés ; ?status= (active, disabled, pending, erased) montre un seul statut, dont les
+     * inscriptions en attente et les pierres tombales, exclues par défaut (EVO-016, EVO-049).
+     */
     @GET
-    public List<AdminUser> list() {
+    public List<AdminUser> list(@QueryParam("status") String status) {
         accounts.requireAdmin();
-        return store.users();
+        if (status != null && !AccountRules.ACCOUNT_STATUSES.contains(status)) {
+            throw HttpError.badRequest("Statut inconnu : active, disabled, pending ou erased.");
+        }
+        return store.users(status);
     }
 
     @GET
@@ -98,6 +112,31 @@ public class AdminUserResource {
         return store.user(id);
     }
 
+    /**
+     * Programme la suppression d'un compte (EVO-049) : « grace » dans 14 jours (annulable par l'administration
+     * jusque-là, courriel au titulaire) ou « now », exécutée aussitôt (demande écrite déjà vérifiée). Un compte qui a
+     * déjà une suppression ouverte : « now » l'exécute sans attendre (reprise d'un échec, élèves réaffectés).
+     */
+    @POST
+    @Path("/{id}/deletion")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response scheduleDeletion(@PathParam("id") UUID id, DeletionOrder order) {
+        Account caller = accounts.requireAdmin();
+        DeletionOrder checked = required(order);
+        AdminDeletion deletion = erasure.scheduleByAdmin(caller, id, checked.when(), checked.reason(), accounts.requestId());
+        return Response.status(Response.Status.CREATED).entity(deletion).build();
+    }
+
+    /** Annule une suppression programmée ou en attente, tant que son exécution n'a pas commencé. */
+    @POST
+    @Path("/{id}/deletion/cancel")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public AdminDeletion cancelDeletion(@PathParam("id") UUID id, JsonNode body) {
+        Account caller = accounts.requireAdmin();
+        DeletionResource.requireObject(body);
+        return deletions.cancel(id, caller.id(), false, accounts.requestId());
+    }
+
     private static <T> T required(T change) {
         if (change == null) throw HttpError.badRequest("Un objet JSON est attendu.");
         return change;
@@ -122,6 +161,20 @@ public class AdminUserResource {
     public record Assignment(UUID personId, String personName, UUID assignedBy, String assignedByName,
                              String startedAt, String endedAt) {}
 
+    /** deletion : dernière demande de suppression du compte (ouverte, faite ou annulée), ou null. */
     public record AdminUserDetail(AdminUser user, List<Assignment> teacherHistory, List<Assignment> reviewerHistory,
-                                  IdentityResource.TeacherProfile teacherProfile) {}
+                                  IdentityResource.TeacherProfile teacherProfile, AdminDeletion deletion) {}
+
+    /** when : grace (14 jours) ou now ; reason : motif interne facultatif (500 caractères). */
+    public record DeletionOrder(String when, String reason) {}
+
+    /**
+     * Demande de suppression vue par l'administration. status : scheduled, waiting (bloquée : élèves à confier ou
+     * dernier administrateur), processing, failed, done ou cancelled ; steps : compte rendu par étape (nombres
+     * seulement) ; waitingLearners : élèves encore rattachés à un professeur ; lastError : sans donnée personnelle.
+     */
+    public record AdminDeletion(UUID id, UUID userId, String displayName, String role, String status,
+                                String requestedBy, String requestedByName, String requestedAt, String scheduledFor,
+                                String reason, Map<String, Object> steps, String lastError, String cancelledAt,
+                                String completedAt, int waitingLearners) {}
 }

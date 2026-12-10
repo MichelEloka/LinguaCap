@@ -1,7 +1,9 @@
 /**
  * Questions sur le cours (EVO-013), côté listes : boîte « Questions » du personnel (/espace/questions : Ouvertes,
  * Répondues, Closes, filtre par élève, « Voir dans l'activité », « Répondre »), « Mes questions » de l'élève (même adresse),
- * carte « Questions des élèves » de l'accueil professeur et onglet « Questions » de la fiche élève.
+ * carte « Questions des élèves » de l'accueil professeur et onglet « Questions » de la fiche élève. Chaque message de
+ * l'autre partie peut être signalé (EVO-048) ; un message masqué par la modération se lit comme tel. `ActivityPreviewDrawer`
+ * (activité lue sans corrigé, élément marqué) sert aussi à la file des signalements.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -10,15 +12,17 @@ import { Badge, EmptyState, PageHeading } from '../../components/ui';
 import { Callout, Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import {
-  anchorKindLabels, contextLabels, questionLimits, questionStatusLabels, type CourseQuestion, type QuestionList, type QuestionStatus,
+  anchorKindLabels, contextLabels, questionLimits, questionStatusLabels, type CourseQuestion, type QuestionList, type QuestionMessage, type QuestionStatus,
 } from '../../integration/exchanges';
+import type { Moderated } from '../../integration/reports';
 import type { LibraryActivity } from '../../integration/v2';
 import { LessonContent } from '../pilot/LessonContent';
 import { MediaSequence } from '../pilot/study-media';
 import { BilingualText } from '../pilot/bilingual';
 import { notifyAttentionChanged, useAttention } from './attention';
 import { errorText, firstNameOf, fullMoment, newClientId, PersonAvatar, plural, shortMoment } from './common';
-import { AnchorSlot, QuestionAnchorsProvider } from './QuestionAnchors';
+import { AnchorSlot, QuestionAnchorsProvider, type AnchorMark } from './QuestionAnchors';
+import { ModeratedText, ReportLink } from '../reports/ReportActions';
 import './exchanges.css';
 
 type Side = 'learner' | 'staff';
@@ -54,22 +58,34 @@ function Excerpt({ question }: { question: CourseQuestion }) {
   );
 }
 
-function Conversation({ question, side }: { question: CourseQuestion; side: Side }) {
+const isHidden = (message: QuestionMessage) => (message as QuestionMessage & Moderated).hidden === true;
+
+function Conversation({ question, side, token }: { question: CourseQuestion; side: Side; token?: string }) {
   return (
     <ol className="ex-aq-thread">
-      {question.messages.map((message) => (
-        <li key={message.id} className={message.authorRole === 'learner' ? 'is-learner' : 'is-staff'}>
-          <span className="ex-aq-author">{message.authorRole === 'learner' ? side === 'learner' ? 'Vous' : message.authorName : message.mine ? 'Vous' : message.authorName}
-            <time dateTime={message.sentAt} title={fullMoment(message.sentAt)}> · {shortMoment(message.sentAt)}</time></span>
-          <p>{message.text}</p>
-        </li>
-      ))}
+      {question.messages.map((message) => {
+        // Signaler : un message de l'autre partie (réponse pour l'élève, question pour le personnel), encore visible.
+        const other = side === 'learner' ? message.authorRole !== 'learner' : message.authorRole === 'learner';
+        return (
+          <li key={message.id} className={message.authorRole === 'learner' ? 'is-learner' : 'is-staff'}>
+            <span className="ex-aq-author rp-author-line">
+              <span>{message.authorRole === 'learner' ? side === 'learner' ? 'Vous' : message.authorName : message.mine ? 'Vous' : message.authorName}
+                <time dateTime={message.sentAt} title={fullMoment(message.sentAt)}> · {shortMoment(message.sentAt)}</time></span>
+              {token && other && !message.mine && !isHidden(message) && (
+                <ReportLink token={token} description={`Signaler ${side === 'learner' ? 'la réponse' : 'le message'} de ${message.authorName}`}
+                  target={{ kind: 'question_message', questionMessageId: message.id, excerpt: message.text, authorName: message.authorName }} />
+              )}
+            </span>
+            <ModeratedText text={message.text} hidden={isHidden(message)} />
+          </li>
+        );
+      })}
     </ol>
   );
 }
 
-function QuestionCard({ question, side, onReply, onView }: {
-  question: CourseQuestion; side: Side; onReply?: () => void; onView?: () => void;
+function QuestionCard({ question, side, token, onReply, onView }: {
+  question: CourseQuestion; side: Side; token: string; onReply?: () => void; onView?: () => void;
 }) {
   const status = questionStatusLabels[question.status];
   return (
@@ -86,7 +102,7 @@ function QuestionCard({ question, side, onReply, onView }: {
         </span>
       </header>
       <Excerpt question={question} />
-      <Conversation question={question} side={side} />
+      <Conversation question={question} side={side} token={token} />
       <footer className="ex-qcard-actions">
         {side === 'staff' && onView && <button type="button" className="btn btn-ghost btn-sm" onClick={onView}><Eye size={15} aria-hidden="true" /> Voir dans l’activité</button>}
         {side === 'learner' && question.link && <Link className="btn btn-ghost btn-sm" to={question.link}><BookOpen size={15} aria-hidden="true" /> Voir dans l’activité</Link>}
@@ -101,22 +117,28 @@ function QuestionCard({ question, side, onReply, onView }: {
   );
 }
 
-/** « Voir dans l'activité » : l'activité lue sans corrigé, l'élément de la question marqué. */
-function ActivityDrawer({ question, token, onClose }: { question: CourseQuestion; token: string; onClose: () => void }) {
+/**
+ * « Voir dans l'activité » : l'activité lue sans corrigé (bibliothèque), l'élément d'une question (`focus`) ou d'un
+ * signalement (`mark`) marqué.
+ */
+export function ActivityPreviewDrawer({ token, trackVersionId, activityId, title, description, focus = null, mark = null, onClose }: {
+  token: string; trackVersionId: string; activityId: string; title: string; description: string; focus?: CourseQuestion | null;
+  mark?: AnchorMark | null; onClose: () => void;
+}) {
   const [activity, setActivity] = useState<LibraryActivity | null>(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
   useEffect(() => {
     let active = true;
-    requestApi<LibraryActivity>(`/learning/library/${encodeURIComponent(question.trackVersionId)}/activities/${encodeURIComponent(question.activityId)}`, token)
+    requestApi<LibraryActivity>(`/learning/library/${encodeURIComponent(trackVersionId)}/activities/${encodeURIComponent(activityId)}`, token)
       .then((view) => { if (active) setActivity(view); }, (failure: unknown) => { if (active) setError(errorText(failure)); });
     return () => { active = false; };
-  }, [question, token, reload]);
+  }, [trackVersionId, activityId, token, reload]);
   const renew = () => setReload((value) => value + 1);
   return (
-    <Drawer wide title={question.activityTitle} description={`${question.levelCode} · ${contextLabels[question.context]} · question de ${question.learnerName}`} onClose={onClose}>
+    <Drawer wide title={title} description={description} onClose={onClose}>
       {error ? <p className="inline-message warning" role="alert">{error}</p> : !activity ? <SkeletonCard lines={6} label="Chargement de l’activité…" /> : (
-        <QuestionAnchorsProvider token={token} mode="highlight" focus={question}
+        <QuestionAnchorsProvider token={token} mode="highlight" focus={focus} mark={mark}
           activity={{ trackVersionId: activity.trackVersionId, activityId: activity.id, title: activity.title }}>
           <div className="ex-preview">
             <MediaSequence placements={activity.placements.filter((placement) => !placement.questionId)} onRenew={renew} />
@@ -176,7 +198,7 @@ function ReplyDrawer({ question, token, onClose, onDone }: { question: CourseQue
         <button type="button" className="btn btn-primary" onClick={() => void send('messages')} disabled={busy || !text.trim()}><Send size={16} aria-hidden="true" /> {busy ? 'Envoi…' : 'Envoyer'}</button>
       </>}>
       <Excerpt question={question} />
-      <Conversation question={question} side="staff" />
+      <Conversation question={question} side="staff" token={token} />
       <div className="field">
         <label htmlFor="ex-reply-text">Votre réponse</label>
         <textarea id="ex-reply-text" rows={7} maxLength={questionLimits.answer} value={text} autoFocus
@@ -247,12 +269,15 @@ function StaffQuestionList({ token, learnerId, showLearnerFilter }: { token: str
       ) : (
         <div className="ex-qlist lc-stagger">
           {shown.map((question) => (
-            <QuestionCard key={question.id} question={question} side="staff" onReply={() => openReply(question)} onView={() => setViewing(question)} />
+            <QuestionCard key={question.id} question={question} side="staff" token={token} onReply={() => openReply(question)} onView={() => setViewing(question)} />
           ))}
         </div>
       )}
       {replying && <ReplyDrawer key={replying.id} question={replying} token={token} onClose={() => openReply(null)} onDone={replace} />}
-      {viewing && <ActivityDrawer question={viewing} token={token} onClose={() => setViewing(null)} />}
+      {viewing && (
+        <ActivityPreviewDrawer token={token} trackVersionId={viewing.trackVersionId} activityId={viewing.activityId} title={viewing.activityTitle}
+          description={`${viewing.levelCode} · ${contextLabels[viewing.context]} · question de ${viewing.learnerName}`} focus={viewing} onClose={() => setViewing(null)} />
+      )}
     </div>
   );
 }
@@ -291,7 +316,7 @@ function LearnerQuestions({ token }: { token: string }) {
             description="Dans une leçon ou un exercice, touchez « Poser une question » puis le « ? » à côté du passage qui vous pose problème."
             action={<Link className="btn btn-outline btn-sm" to="/espace/bibliotheque">Ouvrir la bibliothèque <ArrowRight size={15} aria-hidden="true" /></Link>} />
         </Card>
-      ) : <div className="ex-qlist lc-stagger">{shown.map((question) => <QuestionCard key={question.id} question={question} side="learner" />)}</div>}
+      ) : <div className="ex-qlist lc-stagger">{shown.map((question) => <QuestionCard key={question.id} question={question} side="learner" token={token} />)}</div>}
     </div>
   );
 }

@@ -122,4 +122,309 @@ class ExamRulesTest {
         assertEquals("oral", review.get(0).path("activityId").asText());
         assertEquals(0, ExamRules.review(JSON, track, List.of()).size());
     }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Examen de passage (EVO-017) : épreuves chronométrées, réouverture, décision par épreuve
+
+    private static final java.time.OffsetDateTime T0 = java.time.OffsetDateTime.parse("2026-12-10T09:00:00Z");
+
+    private static final JsonNode PASSAGE = json("""
+            {'kind':'final','number':2,'key':'b1-2','label':'Sujet B','title':'Examen de passage B1','passPercent':60,
+             'sections':[{'section':'lesen','label':'Lesen','minutes':25,'maxPoints':2,'passPercent':60},
+                         {'section':'hoeren','label':'Hören','minutes':20,'maxPoints':2,'passPercent':60},
+                         {'section':'schreiben','label':'Schreiben','minutes':20,'maxPoints':20,'passPercent':60},
+                         {'section':'sprechen','label':'Sprechen','minutes':15,'maxPoints':20,'passPercent':60}],
+             'parts':[
+              {'id':'lesen-1','section':'lesen','teil':1,'maxPoints':2,'competence':'lecture','mode':'closed','title':'Lesen Teil 1',
+               'questions':[{'id':'q1','options':[{'id':'a','correct':true},{'id':'b','correct':false}]},
+                            {'id':'q2','options':[{'id':'a','correct':false},{'id':'b','correct':true}]}]},
+              {'id':'hoeren-1','section':'hoeren','teil':1,'maxPoints':2,'competence':'ecoute','mode':'closed','title':'Hören Teil 1',
+               'questions':[{'id':'q1','options':[{'id':'a','correct':true},{'id':'b','correct':false}]},
+                            {'id':'q2','options':[{'id':'a','correct':true},{'id':'b','correct':false}]}],
+               'placements':[{'assetId':'son-1','assetVersion':1,'usage':'audio','transcriptVisibility':'hidden'},
+                             {'assetId':'son-1','assetVersion':1,'usage':'audio','transcriptVisibility':'hidden'}]},
+              {'id':'schreiben-1','section':'schreiben','teil':1,'maxPoints':20,'competence':'expression-ecrite','mode':'written',
+               'title':'Schreiben','criteria':[{'id':'aufgabe','label':'Tâche','maxPoints':10},{'id':'sprache','label':'Langue','maxPoints':10}]},
+              {'id':'sprechen-1','section':'sprechen','teil':1,'maxPoints':20,'competence':'expression-orale','mode':'oral',
+               'title':'Sprechen','criteria':[{'id':'aisance','label':'Aisance','maxPoints':20}]}]}
+            """);
+
+    private static com.fasterxml.jackson.databind.node.ArrayNode sections() {
+        return ExamRules.initialSections(JSON, PASSAGE, T0);
+    }
+
+    private static String status(JsonNode sections, String section) {
+        for (JsonNode state : sections) {
+            if (section.equals(state.path("section").asText())) return state.path("status").asText();
+        }
+        throw new AssertionError(section);
+    }
+
+    private static JsonNode state(JsonNode sections, String section) {
+        for (JsonNode state : sections) {
+            if (section.equals(state.path("section").asText())) return state;
+        }
+        throw new AssertionError(section);
+    }
+
+    private static int conflict(Runnable action) {
+        return assertThrows(WebApplicationException.class, action::run).getResponse().getStatus();
+    }
+
+    private static String message(Runnable action) {
+        return String.valueOf(assertThrows(WebApplicationException.class, action::run).getResponse().getEntity());
+    }
+
+    @Test
+    void lesEpreuvesEcritesSEnchainentEtSprechenSePasseDansLesSeptJours() {
+        var sections = sections();
+        assertEquals(List.of("ready", "locked", "locked", "locked"),
+                List.of(status(sections, "lesen"), status(sections, "hoeren"), status(sections, "schreiben"), status(sections, "sprechen")));
+        assertEquals(T0.plusDays(7).toString(), state(sections, "lesen").path("startBy").asText(), "Lesen à commencer dans les 7 jours");
+        assertEquals(409, conflict(() -> ExamRules.start(sections, "hoeren", T0)), "épreuve verrouillée");
+
+        ExamRules.start(sections, "lesen", T0);
+        assertEquals("running", status(sections, "lesen"));
+        assertEquals(T0.plusMinutes(25).toString(), state(sections, "lesen").path("deadline").asText(), "échéance stricte");
+        assertEquals(409, conflict(() -> ExamRules.start(sections, "lesen", T0.plusMinutes(1))), "déjà commencée");
+        assertTrue(ExamRules.submit(sections, "lesen", T0.plusMinutes(20)));
+        assertFalse(ExamRules.submit(sections, "lesen", T0.plusMinutes(21)), "remettre deux fois ne change rien");
+        assertTrue(ExamRules.refresh(sections, T0.plusMinutes(20)));
+        assertEquals("ready", status(sections, "hoeren"));
+        assertEquals(T0.plusMinutes(30).toString(), state(sections, "hoeren").path("startBy").asText(), "10 minutes de pause");
+
+        // Hören n'est pas commencée à la fin de la pause : son chronomètre part seul (d'une traite), puis elle se ferme.
+        assertTrue(ExamRules.refresh(sections, T0.plusMinutes(31)));
+        assertEquals("running", status(sections, "hoeren"));
+        assertEquals(T0.plusMinutes(50).toString(), state(sections, "hoeren").path("deadline").asText());
+        assertFalse(ExamRules.refresh(sections, T0.plusMinutes(50).plusSeconds(30)), "60 s de grâce après l'échéance");
+        assertTrue(ExamRules.refresh(sections, T0.plusMinutes(52)));
+        assertEquals("done", status(sections, "hoeren"));
+        assertEquals(T0.plusMinutes(50).toString(), state(sections, "hoeren").path("submittedAt").asText());
+        assertEquals(T0.plusMinutes(60).toString(), state(sections, "schreiben").path("startBy").asText());
+
+        ExamRules.start(sections, "schreiben", T0.plusMinutes(55));
+        ExamRules.submit(sections, "schreiben", T0.plusMinutes(70));
+        ExamRules.refresh(sections, T0.plusMinutes(70));
+        assertEquals("ready", status(sections, "sprechen"));
+        assertEquals(T0.plusMinutes(70).plusDays(7).toString(), state(sections, "sprechen").path("startBy").asText(),
+                "Sprechen dans les 7 jours (Q13)");
+        assertFalse(ExamRules.complete(sections));
+
+        java.time.OffsetDateTime oral = T0.plusDays(2);
+        ExamRules.start(sections, "sprechen", oral);
+        assertEquals(oral.plusMinutes(15).toString(), state(sections, "sprechen").path("deadline").asText());
+        ExamRules.submit(sections, "sprechen", oral.plusMinutes(12));
+        assertTrue(ExamRules.complete(sections), "la tentative se remet à la fermeture de Sprechen");
+        assertEquals(oral.plusMinutes(12), ExamRules.lastClose(sections));
+        assertEquals(T0, ExamRules.firstStart(sections));
+    }
+
+    @Test
+    void sprechenNonCommenceeDansLesSeptJoursSeFermeSansReponse() {
+        var sections = sections();
+        ExamRules.start(sections, "lesen", T0);
+        ExamRules.submit(sections, "lesen", T0.plusMinutes(10));
+        ExamRules.refresh(sections, T0.plusMinutes(10));
+        ExamRules.start(sections, "hoeren", T0.plusMinutes(12));
+        ExamRules.submit(sections, "hoeren", T0.plusMinutes(30));
+        ExamRules.refresh(sections, T0.plusMinutes(30));
+        ExamRules.start(sections, "schreiben", T0.plusMinutes(31));
+        ExamRules.submit(sections, "schreiben", T0.plusMinutes(50));
+        ExamRules.refresh(sections, T0.plusMinutes(50));
+        assertFalse(ExamRules.refresh(sections, T0.plusMinutes(50).plusDays(7)));
+        assertTrue(ExamRules.refresh(sections, T0.plusMinutes(51).plusDays(7)));
+        assertEquals("done", status(sections, "sprechen"));
+        assertTrue(state(sections, "sprechen").path("startedAt").isNull(), "jamais commencée : 0 point");
+        assertTrue(ExamRules.complete(sections), "la tentative se remet seule à l'échéance de Sprechen");
+    }
+
+    @Test
+    void unSujetOuvertSansEpreuveCommenceeExpireApresSeptJours() {
+        var sections = sections();
+        assertFalse(ExamRules.expiredUnstarted(sections, T0.plusDays(6)));
+        assertTrue(ExamRules.expiredUnstarted(sections, T0.plusDays(8)), "nouveau tirage à la prochaine ouverture");
+        assertFalse(ExamRules.refresh(sections, T0.plusDays(8)), "Lesen ne commence jamais seule");
+        assertTrue(message(() -> ExamRules.start(sections, "lesen", T0.plusDays(8))).contains("rouvrez l’examen"));
+        assertEquals(null, ExamRules.firstStart(sections), "le sujet n'est pas passé");
+        ExamRules.start(sections, "lesen", T0.plusDays(1));
+        assertFalse(ExamRules.expiredUnstarted(sections, T0.plusDays(8)), "une épreuve commencée use le sujet");
+    }
+
+    @Test
+    void uneReponseApresLEcheanceEstRefusee() {
+        var sections = sections();
+        ExamRules.start(sections, "lesen", T0);
+        JsonNode answer = json("{'lesen-1':{'q1':'a'}}");
+        ExamRules.checkPassageProgress(PASSAGE, sections, json("{}"), json("{}"), answer, null, T0.plusMinutes(24));
+        ExamRules.checkPassageProgress(PASSAGE, sections, json("{}"), json("{}"), answer, null,
+                T0.plusMinutes(25).plusSeconds(50));
+        assertTrue(message(() -> ExamRules.checkPassageProgress(PASSAGE, sections, json("{}"), json("{}"), answer, null,
+                T0.plusMinutes(26).plusSeconds(10))).contains(ExamRules.TIME_OVER));
+        ExamRules.refresh(sections, T0.plusMinutes(27));
+        assertEquals("done", status(sections, "lesen"));
+        assertEquals(409, conflict(() -> ExamRules.checkPassageProgress(PASSAGE, sections, json("{}"), json("{}"), answer,
+                null, T0.plusMinutes(27))), "épreuve fermée : 409");
+    }
+
+    @Test
+    void unePartieDUneAutreEpreuveEstRefusee() {
+        var sections = sections();
+        ExamRules.start(sections, "lesen", T0);
+        assertTrue(message(() -> ExamRules.checkPassageProgress(PASSAGE, sections, json("{}"), json("{}"),
+                json("{'hoeren-1':{'q1':'a'}}"), null, T0.plusMinutes(1))).contains(ExamRules.OTHER_SECTION));
+        assertEquals(409, conflict(() -> ExamRules.checkPassageProgress(PASSAGE, sections, json("{}"), json("{}"), null,
+                json("{'schreiben-1':'Hallo'}"), T0.plusMinutes(1))), "texte d'une épreuve pas encore ouverte");
+
+        ExamRules.submit(sections, "lesen", T0.plusMinutes(10));
+        ExamRules.refresh(sections, T0.plusMinutes(10));
+        ExamRules.start(sections, "hoeren", T0.plusMinutes(11));
+        JsonNode stored = json("{'lesen-1':{'q1':'a'}}");
+        ExamRules.checkPassageProgress(PASSAGE, sections, stored, json("{}"),
+                json("{'lesen-1':{'q1':'a'},'hoeren-1':{'q1':'b'}}"), null, T0.plusMinutes(12));
+        assertTrue(message(() -> ExamRules.checkPassageProgress(PASSAGE, sections, stored, json("{}"),
+                json("{'lesen-1':{'q1':'b'}}"), null, T0.plusMinutes(12))).contains(ExamRules.TIME_OVER),
+                "une partie d'une épreuve remise ne change plus");
+        assertEquals(400, conflict(() -> ExamRules.checkPassageProgress(PASSAGE, sections, stored, json("{}"),
+                json("{'hoeren-1':{'q1':'z'}}"), null, T0.plusMinutes(12))), "choix inconnu");
+
+        assertEquals(409, conflict(() -> ExamRules.checkRecording(PASSAGE, sections, "sprechen-1", T0.plusMinutes(12))),
+                "pas d'enregistrement hors de Sprechen");
+    }
+
+    @Test
+    void lesDepotsOrauxRestentPermisCinqMinutesApresLEcheance() {
+        var sections = sections();
+        for (String section : List.of("lesen", "hoeren", "schreiben")) {
+            ExamRules.refresh(sections, T0);
+            ExamRules.start(sections, section, T0);
+            ExamRules.submit(sections, section, T0);
+        }
+        ExamRules.refresh(sections, T0);
+        ExamRules.start(sections, "sprechen", T0);
+        ExamRules.checkRecording(PASSAGE, sections, "sprechen-1", T0.plusMinutes(19));
+        assertFalse(ExamRules.refresh(sections, T0.plusMinutes(19)), "Sprechen reste ouverte pendant les 5 minutes de dépôt");
+        assertEquals(409, conflict(() -> ExamRules.checkRecording(PASSAGE, sections, "sprechen-1", T0.plusMinutes(21))));
+    }
+
+    @Test
+    void uneEpreuveSeRouvreUneFoisSurIncident() {
+        var sections = sections();
+        ExamRules.start(sections, "lesen", T0);
+        assertEquals(409, conflict(() -> ExamRules.reopen(sections, "lesen", 10, "Coupure", T0.plusMinutes(1))),
+                "seule une épreuve terminée se rouvre");
+        ExamRules.submit(sections, "lesen", T0.plusMinutes(10));
+        ExamRules.refresh(sections, T0.plusMinutes(10));
+        assertEquals(400, conflict(() -> ExamRules.reopen(sections, "lesen", 31, "Coupure", T0.plusMinutes(11))));
+        assertEquals(400, conflict(() -> ExamRules.reopen(sections, "lesen", 0, "Coupure", T0.plusMinutes(11))));
+        assertEquals(400, conflict(() -> ExamRules.reopen(sections, "lesen", 10, "  ", T0.plusMinutes(11))));
+
+        ExamRules.reopen(sections, "lesen", 10, "Coupure de courant", T0.plusMinutes(11));
+        assertEquals("ready", status(sections, "lesen"));
+        assertEquals("locked", status(sections, "hoeren"), "la suite attend la reprise");
+        assertEquals(409, conflict(() -> ExamRules.reopen(sections, "lesen", 5, "Encore", T0.plusMinutes(12))));
+        ExamRules.start(sections, "lesen", T0.plusMinutes(15));
+        assertEquals(T0.plusMinutes(25).toString(), state(sections, "lesen").path("deadline").asText(), "+10 minutes accordées");
+        assertEquals(T0.toString(), state(sections, "lesen").path("startedAt").asText(), "début d'origine gardé");
+        ExamRules.checkPassageProgress(PASSAGE, sections, json("{}"), json("{}"), json("{'lesen-1':{'q2':'b'}}"), null,
+                T0.plusMinutes(20));
+        ExamRules.submit(sections, "lesen", T0.plusMinutes(22));
+        ExamRules.refresh(sections, T0.plusMinutes(22));
+        assertEquals("ready", status(sections, "hoeren"));
+        assertEquals(T0.plusMinutes(32).toString(), state(sections, "hoeren").path("startBy").asText());
+        assertEquals(409, conflict(() -> ExamRules.reopen(sections, "lesen", 5, "Encore", T0.plusMinutes(23))),
+                "une fois par épreuve");
+
+        ExamRules.start(sections, "hoeren", T0.plusMinutes(23));
+        ExamRules.submit(sections, "hoeren", T0.plusMinutes(40));
+        ExamRules.refresh(sections, T0.plusMinutes(40));
+        ExamRules.start(sections, "schreiben", T0.plusMinutes(41));
+        assertEquals(409, conflict(() -> ExamRules.reopen(sections, "hoeren", 5, "Son coupé", T0.plusMinutes(42))),
+                "une épreuve suivante est commencée");
+    }
+
+    @Test
+    void uneReouvertureNonRepriseRendLaMainALaSuite() {
+        var sections = sections();
+        ExamRules.start(sections, "lesen", T0);
+        ExamRules.submit(sections, "lesen", T0.plusMinutes(10));
+        ExamRules.refresh(sections, T0.plusMinutes(10));
+        ExamRules.reopen(sections, "lesen", 10, "Coupure", T0.plusMinutes(11));
+        assertTrue(ExamRules.refresh(sections, T0.plusMinutes(12).plusDays(7)));
+        assertEquals("done", status(sections, "lesen"));
+        assertEquals(T0.plusMinutes(10).toString(), state(sections, "lesen").path("submittedAt").asText(), "remise d'origine");
+        assertEquals("ready", status(sections, "hoeren"), "Hören repart de l'échéance de la réouverture");
+        assertEquals(T0.plusMinutes(21).plusDays(7).toString(), state(sections, "hoeren").path("startBy").asText());
+    }
+
+    @Test
+    void laDecisionDUnExamenDePassageSePrendEpreuveParEpreuve() {
+        Map<String, ExamRules.Score> raw = new LinkedHashMap<>(ExamRules.closedScores(PASSAGE,
+                json("{'lesen-1':{'q1':'a','q2':'b'},'hoeren-1':{'q1':'a','q2':'a'}}")));
+        raw.put("schreiben-1", new ExamRules.Score(18, 20));
+        raw.put("sprechen-1", new ExamRules.Score(10, 20));
+        ExamRules.Passage failed = ExamRules.passageResult(JSON, PASSAGE, sections(), raw);
+        assertEquals(73, failed.result().percent(), "32 points sur 44 au total");
+        assertEquals("to_consolidate", failed.result().decision(), "Sprechen à 50 % : l'examen n'est pas validé");
+        assertEquals(List.of("expression-orale"), failed.result().weakCompetences());
+        JsonNode scores = ExamRules.sectionScores(JSON, failed.sections());
+        assertEquals(4, scores.size());
+        assertTrue(scores.get(0).path("passed").asBoolean());
+        assertEquals(50, scores.get(3).path("percent").asInt());
+        assertFalse(scores.get(3).path("passed").asBoolean());
+        assertEquals("sprechen-1", scores.get(3).path("parts").get(0).path("id").asText());
+
+        raw.put("sprechen-1", new ExamRules.Score(12, 20));
+        ExamRules.Passage passed = ExamRules.passageResult(JSON, PASSAGE, sections(), raw);
+        assertEquals("validated", passed.result().decision(), "chaque épreuve atteint 60 %");
+        assertTrue(passed.result().weakCompetences().isEmpty());
+
+        raw.remove("schreiben-1");
+        ExamRules.Passage missing = ExamRules.passageResult(JSON, PASSAGE, sections(), raw);
+        assertEquals(0, ExamRules.sectionScores(JSON, missing.sections()).get(2).path("points").asInt(), "production absente : 0");
+        assertEquals("to_consolidate", missing.result().decision());
+        assertEquals(null, ExamRules.sectionScores(JSON, sections()), "aucun score avant la correction");
+    }
+
+    @Test
+    void lesPointsDUneProductionSontRamenesAuBaremeDeLaPartie() {
+        JsonNode definition = json("""
+                {'parts':[{'id':'schreiben-1','section':'schreiben','teil':1,'maxPoints':10,'competence':'expression-ecrite',
+                  'mode':'written','criteria':[{'id':'a','maxPoints':10},{'id':'b','maxPoints':10}]}],
+                 'sections':[{'section':'schreiben','minutes':20,'maxPoints':10}]}
+                """);
+        ExamRules.Passage result = ExamRules.passageResult(JSON, definition, ExamRules.initialSections(JSON, definition, T0),
+                Map.of("schreiben-1", new ExamRules.Score(15, 20)));
+        assertEquals(8, ExamRules.sectionScores(JSON, result.sections()).get(0).path("points").asInt(), "15/20 → 7,5 → 8 sur 10");
+        assertEquals("validated", result.result().decision());
+    }
+
+    @Test
+    void lElevePasseUneEpreuveALaFoisSansCorrige() {
+        var sections = sections();
+        assertEquals(0, ExamRules.passageView(PASSAGE, sections).path("parts").size(), "aucune partie avant de commencer");
+        ExamRules.start(sections, "lesen", T0);
+        JsonNode lesen = ExamRules.passageView(PASSAGE, sections);
+        assertEquals(1, lesen.path("parts").size());
+        assertEquals("lesen-1", lesen.path("parts").get(0).path("id").asText());
+        assertFalse(lesen.toString().contains("correct"), "jamais le corrigé");
+        assertTrue(lesen.path("parts").get(0).path("maxPlays").isMissingNode());
+        ExamRules.submit(sections, "lesen", T0.plusMinutes(5));
+        ExamRules.refresh(sections, T0.plusMinutes(5));
+        ExamRules.start(sections, "hoeren", T0.plusMinutes(6));
+        JsonNode hoeren = ExamRules.passageView(PASSAGE, sections);
+        assertEquals("hoeren-1", hoeren.path("parts").get(0).path("id").asText());
+        assertEquals(2, hoeren.path("parts").get(0).path("maxPlays").asInt(), "deux écoutes par son");
+        assertEquals(4, ExamRules.passageView(PASSAGE, sections).path("sections").size(), "les épreuves restent décrites");
+
+        var incident = sections();
+        ExamRules.start(incident, "lesen", T0);
+        ExamRules.submit(incident, "lesen", T0.plusMinutes(5));
+        ExamRules.reopen(incident, "lesen", 5, "Coupure", T0.plusMinutes(7));
+        JsonNode owner = ExamRules.sectionStates(incident, true, false);
+        assertTrue(owner.get(0).path("reopenReason").isMissingNode(), "le motif reste à l'équipe");
+        assertEquals("Coupure", ExamRules.sectionStates(incident, false, false).get(0).path("reopenReason").asText());
+        assertTrue(ExamRules.missingProduction(PASSAGE.path("parts").get(2), json("{'schreiben-1':'  '}"), json("{}")));
+        assertFalse(ExamRules.missingProduction(PASSAGE.path("parts").get(3), json("{}"), json("{'sprechen-1':'p'}")));
+    }
 }

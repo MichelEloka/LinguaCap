@@ -1,6 +1,12 @@
 /* Écrans d'accès (connexion, activation, réinitialisation) : panneau de marque + formulaire. */
 .acc { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; background: var(--surface); }
 
+/* Inscription : panneau du formulaire plus large (étapes, choix de langue) */
+.acc.is-wide { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); }
+.acc.is-wide .acc-panel { place-items: start center; }
+/* Colonne de présentation plus étroite : la carte du score s'aligne à droite sans se replier. */
+.acc.is-wide .acc-card-score { left: auto; right: 0; white-space: nowrap; }
+
 /* Panneau de marque */
 .acc-brand { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 2rem;
   padding: clamp(1.5rem, 4vw, 3rem); color: #fff;
@@ -50,6 +56,11 @@
   background: var(--brand-50); color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand-100); }
 .acc-head h1 { margin: 0; font-size: clamp(1.5rem, 2.4vw, 1.85rem); letter-spacing: -.03em; line-height: 1.15; }
 .acc-head p { margin: 0; color: var(--muted); }
+.acc-head-icon.is-success { background: var(--success-50); color: var(--success); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--success) 22%, transparent); }
+.acc-head-icon.is-warning { background: var(--warning-50); color: var(--warning); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warning) 25%, transparent); }
+.acc-head-icon.is-danger { background: var(--danger-50); color: var(--danger); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 20%, transparent); }
+.acc-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem .6rem; margin: 0; color: var(--muted); font-size: var(--text-sm); }
+.acc-switch .text-link { min-height: 40px; }
 .acc-fields { display: grid; gap: 1rem; }
 .acc-fields input { min-height: 46px; }
 .acc-password-box { position: relative; }
@@ -92,7 +103,7 @@
 
 /* Mobile : bandeau de marque compact au-dessus du formulaire */
 @media (max-width: 860px) {
-  .acc { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .acc, .acc.is-wide { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .acc-brand { gap: 1.1rem; padding: 1.25rem 1.25rem 1.6rem; }
   .acc-pitch { margin-top: 0; }
   .acc-kicker { margin-bottom: .6rem; }

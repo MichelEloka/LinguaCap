@@ -18,12 +18,16 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.linguacap.catalogue.QuestionViews.View;
+import org.linguacap.catalogue.VersionDocument.ExamPart;
 import org.linguacap.catalogue.VersionDocument.Mission;
+import org.linguacap.catalogue.VersionDocument.PracticeSection;
 import org.linguacap.catalogue.VersionDocument.VocabularyEntry;
 import org.linguacap.common.Actor;
 import org.linguacap.common.HttpError;
@@ -32,7 +36,10 @@ import org.linguacap.common.HttpError;
  * Parcours versionnés : langue → niveau → version → modules → activités (DEV-025).
  * Les versions publiées sont attribuables. Une version retirée reste lisible pour les élèves déjà inscrits.
  * Genres (EVO-045) : GET /tracks ne liste que les cours, sauf demande explicite d'Apprentissage (?kind=practice ou
- * certification, espace exercices) ; les routes internes servent tout genre publié ou retiré et indiquent le genre.
+ * certification, espace exercices) ; les routes internes de parcours servent ces genres publiés ou retirés et indiquent le
+ * genre. Une banque d'examens de passage (exam, EVO-017) n'est jamais un parcours : /tracks la refuse, les routes de
+ * parcours, d'activité, de vocabulaire, de diagnostic et d'évaluation répondent 404, et ses sujets ne sortent que par les
+ * deux routes internes /internal/exams, lues par Évaluations (et la structure sans contenu par Apprentissage).
  */
 @Path("/v1")
 @Produces(MediaType.APPLICATION_JSON)
@@ -53,6 +60,9 @@ public class TrackResource {
     public List<TrackSummary> tracks(@QueryParam("kind") String kind) {
         actor.id();
         String requested = VersionDocument.kind(kind);
+        if (VersionDocument.EXAM.equals(requested)) {
+            throw HttpError.badRequest("Une banque d’examens de passage n’est pas un parcours.");
+        }
         try (var connection = dataSource.getConnection()) {
             return tracks(connection, requested);
         } catch (SQLException error) {
@@ -60,7 +70,7 @@ public class TrackResource {
         }
     }
 
-    /** Versions publiées d'un genre, par langue puis position du niveau. */
+    /** Versions publiées d'un genre, par langue puis position du niveau (jamais une banque d'examens). */
     static List<TrackSummary> tracks(Connection connection, String kind) throws SQLException {
         String sql = """
                 select v.id, v.number, v.published_at, v.kind, l.id as level_id, l.code, l.title, lang.name as language,
@@ -72,7 +82,7 @@ public class TrackResource {
                 join catalogue.levels l on l.id = v.level_id
                 join catalogue.languages lang on lang.id = l.language_id
                 left join catalogue.levels prereq on prereq.id = l.prerequisite_level_id
-                where v.status = 'published' and v.kind = ?
+                where v.status = 'published' and v.kind = ? and v.kind <> 'exam'
                 order by lang.name, l.position nulls last, l.code
                 """;
         try (var query = connection.prepareStatement(sql)) {
@@ -315,6 +325,147 @@ public class TrackResource {
         }
     }
 
+    /**
+     * Banque d'examens de passage publiée d'un niveau (EVO-017, route interne, non exposée par la passerelle) : structure
+     * sans contenu, pour le tirage d'Évaluations et la taille du créneau d'Apprentissage. level : code ou identifiant du
+     * niveau (A1, b2) ; languageId : facultatif, restreint à la langue. 404 quand le niveau n'a pas de banque publiée
+     * (repli sur l'examen de fin de niveau du cours).
+     */
+    @GET
+    @Path("/internal/exams")
+    public ExamBank exams(@QueryParam("languageId") String languageId, @QueryParam("level") String level) {
+        actor.id();
+        String levelId = level == null ? "" : level.strip().toLowerCase(Locale.ROOT);
+        if (!levelId.matches("[abc][12]")) throw HttpError.badRequest("Niveau invalide.");
+        if (languageId != null && !languageId.matches("[a-z]{2}")) throw HttpError.badRequest("Langue invalide.");
+        try (var connection = dataSource.getConnection()) {
+            return exams(connection, json, languageId, levelId);
+        } catch (JsonProcessingException | SQLException error) {
+            throw HttpError.unavailable("Les examens de passage sont temporairement indisponibles.");
+        }
+    }
+
+    static ExamBank exams(Connection connection, ObjectMapper json, String languageId, String levelId)
+            throws SQLException, JsonProcessingException {
+        levelId = levelId.toLowerCase(Locale.ROOT);
+        UUID versionId;
+        String code;
+        String language;
+        try (var query = connection.prepareStatement("""
+                select v.id, l.id as level_id, l.code, l.language_id from catalogue.track_versions v
+                join catalogue.levels l on l.id = v.level_id
+                where v.kind = 'exam' and v.status = 'published' and (l.id = ? or lower(l.code) = ?)
+                  and (?::text is null or l.language_id = ?)
+                order by v.published_at desc nulls last limit 1
+                """)) {
+            query.setString(1, levelId);
+            query.setString(2, levelId);
+            query.setString(3, languageId);
+            query.setString(4, languageId);
+            try (var rows = query.executeQuery()) {
+                if (!rows.next()) throw HttpError.notFound("Ce niveau n’a pas de banque d’examens de passage publiée.");
+                versionId = rows.getObject("id", UUID.class);
+                levelId = rows.getString("level_id");
+                code = rows.getString("code");
+                language = rows.getString("language_id");
+            }
+        }
+        List<ExamVariantSummary> variants = new ArrayList<>();
+        try (var query = connection.prepareStatement(
+                "select number, sections::text from catalogue.exam_variants where version_id = ? order by number")) {
+            query.setObject(1, versionId);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    int number = rows.getInt("number");
+                    int written = 0;
+                    int oral = 0;
+                    for (PracticeSection section : sections(json, rows.getString(2))) {
+                        int minutes = section.minutes() == null ? 0 : section.minutes();
+                        if ("sprechen".equals(section.section())) oral += minutes;
+                        else written += minutes;
+                    }
+                    variants.add(new ExamVariantSummary(number, variantKey(levelId, number), variantLabel(number),
+                            written, oral));
+                }
+            }
+        }
+        return new ExamBank(versionId, language, levelId, code, List.copyOf(variants));
+    }
+
+    /**
+     * Définition complète d'un sujet d'une banque publiée ou retirée (route interne pour Évaluations, qui la fige dans la
+     * tentative et retire les corrigés pour l'élève) : forme des évaluations (kind final, parties avec section, teil et
+     * maxPoints, dans l'ordre des épreuves) plus les épreuves (seuil de 60 % par défaut).
+     */
+    @GET
+    @Path("/internal/exams/{versionId}/variants/{number}")
+    public ExamVariantDefinition examVariant(@PathParam("versionId") UUID versionId, @PathParam("number") int number) {
+        actor.id();
+        if (number < 1 || number > 99) throw HttpError.badRequest("Numéro de sujet invalide.");
+        try (var connection = dataSource.getConnection()) {
+            return examVariant(connection, json, versionId, number);
+        } catch (JsonProcessingException | SQLException error) {
+            throw HttpError.unavailable("L’examen de passage est temporairement indisponible.");
+        }
+    }
+
+    static ExamVariantDefinition examVariant(Connection connection, ObjectMapper json, UUID versionId, int number)
+            throws SQLException, JsonProcessingException {
+        try (var query = connection.prepareStatement("""
+                select l.id as level_id, l.code, l.language_id, x.title, x.description, x.sections::text as sections,
+                       x.parts::text as parts
+                from catalogue.exam_variants x join catalogue.track_versions v on v.id = x.version_id
+                join catalogue.levels l on l.id = v.level_id
+                where x.version_id = ? and x.number = ? and v.kind = 'exam' and v.status in ('published', 'retired')
+                """)) {
+            query.setObject(1, versionId);
+            query.setInt(2, number);
+            try (var rows = query.executeQuery()) {
+                if (!rows.next()) throw HttpError.notFound("Sujet d’examen introuvable.");
+                String levelId = rows.getString("level_id");
+                List<PracticeSection> sections = new ArrayList<>();
+                for (PracticeSection section : sections(json, rows.getString("sections"))) {
+                    sections.add(new PracticeSection(section.section(), section.label(), section.minutes(),
+                            section.maxPoints(), VersionDocument.passPercent(section), section.strategies()));
+                }
+                List<String> order = VersionDocument.EXAM_SETTINGS.expectedCompetences();
+                List<ExamPart> parts = new ArrayList<>(json.readValue(rows.getString("parts"),
+                        new TypeReference<List<ExamPart>>() {}));
+                parts.sort(Comparator.comparingInt((ExamPart part) -> order.indexOf(examCompetence(part.section())))
+                        .thenComparing(part -> part.teil() == null ? 0 : part.teil()));
+                return new ExamVariantDefinition(versionId, rows.getString("language_id"), levelId,
+                        rows.getString("code"), number, variantKey(levelId, number), variantLabel(number), "final",
+                        rows.getString("title"), rows.getString("description"), VersionDocument.EXAM_PASS_PERCENT,
+                        List.copyOf(sections), json.valueToTree(parts));
+            }
+        }
+    }
+
+    private static List<PracticeSection> sections(ObjectMapper json, String value) throws JsonProcessingException {
+        return value == null ? List.of() : json.readValue(value, new TypeReference<List<PracticeSection>>() {});
+    }
+
+    /** Compétence d'une épreuve, pour l'ordre Lesen, Hören, Schreiben, Sprechen. */
+    private static String examCompetence(String section) {
+        return switch (section == null ? "" : section) {
+            case "lesen" -> "lecture";
+            case "hoeren" -> "ecoute";
+            case "schreiben" -> "expression-ecrite";
+            default -> "expression-orale";
+        };
+    }
+
+    /** Clé d'un sujet, unique pour un niveau : « b1-2 » (gardée dans les tentatives pour ne pas le redonner). */
+    static String variantKey(String levelId, int number) {
+        return levelId + "-" + number;
+    }
+
+    /** Libellé d'un sujet pour l'élève et l'équipe : « Sujet A » … « Sujet Z », puis « Sujet 27 ». */
+    static String variantLabel(int number) {
+        return number >= 1 && number <= 26 ? "Sujet " + (char) ('A' + number - 1) : "Sujet " + number;
+    }
+
+    /** En-tête d'une version publiée ou retirée de parcours ; une banque d'examens n'en est pas un (404). */
     private static Track header(Connection connection, UUID versionId) throws SQLException {
         try (var query = connection.prepareStatement("""
                 select v.id, v.number, v.status, v.kind, l.id as level_id, l.code, l.title, prereq.code as prerequisite,
@@ -324,7 +475,7 @@ public class TrackResource {
                              order by case x.kind when 'midterm' then 1 else 2 end) as assessment_kinds
                 from catalogue.track_versions v join catalogue.levels l on l.id = v.level_id
                 left join catalogue.levels prereq on prereq.id = l.prerequisite_level_id
-                where v.id = ? and v.status in ('published', 'retired')
+                where v.id = ? and v.status in ('published', 'retired') and v.kind <> 'exam'
                 """)) {
             query.setObject(1, versionId);
             try (var rows = query.executeQuery()) {
@@ -422,6 +573,24 @@ public class TrackResource {
     public record ActivityContent(String moduleId, TrackActivity activity, LessonContent lesson,
                                   List<View> questions, List<Placement> placements, String levelCode, Mission mission,
                                   String versionKind) {}
+
+    /**
+     * Banque d'examens de passage publiée d'un niveau (EVO-017) : sujets sans contenu. key : clé du sujet gardée dans
+     * les tentatives (« b1-2 ») ; label : « Sujet B » ; writtenMinutes : Lesen, Hören et Schreiben, passés d'une traite ;
+     * oralMinutes : Sprechen.
+     */
+    public record ExamBank(UUID versionId, String languageId, String levelId, String levelCode,
+                           List<ExamVariantSummary> variants) {}
+
+    public record ExamVariantSummary(int number, String key, String label, int writtenMinutes, int oralMinutes) {}
+
+    /**
+     * Sujet complet, corrigés compris, pour Évaluations seulement : kind final, passPercent global (60), épreuves avec
+     * leur seuil, parties d'évaluation (section, teil, maxPoints) dans l'ordre des épreuves.
+     */
+    public record ExamVariantDefinition(UUID versionId, String languageId, String levelId, String levelCode, int number,
+                                        String key, String label, String kind, String title, String description,
+                                        int passPercent, List<PracticeSection> sections, JsonNode parts) {}
 
     /** Vocabulaire d'un module : son de chaque entrée en segment {assetId, assetVersion, start, end} ou null. */
     public record ModuleVocabulary(UUID versionId, String levelCode, String moduleId, String moduleTitle,

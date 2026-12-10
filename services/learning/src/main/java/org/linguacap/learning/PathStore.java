@@ -42,7 +42,7 @@ class PathStore {
     private static final String ADDITION_COLUMNS = """
             a.id, a.path_id, a.step_id, a.source_version_id, a.source_level_code, a.module_id, a.activity_id, a.title,
             a.minutes, a.placement, a.note, a.added_by, a.added_at, a.removed_at, a.removed_by, s.level_code as step_level,
-            s.enrollment_id as step_enrollment_id
+            s.enrollment_id as step_enrollment_id, a.resource_id, a.before_activity_id
             """;
 
     @Inject AgroalDataSource dataSource;
@@ -66,20 +66,35 @@ class PathStore {
         }
     }
 
-    /** Niveau du parcours, avec l'état de son inscription quand il est ouvert. */
+    /**
+     * Niveau du parcours, avec l'état de son inscription quand il est ouvert. finalRule : règle de la dernière tentative
+     * d'examen de fin de niveau annoncée par Évaluations (« passage » ou « course »), null avant toute annonce.
+     */
     record StepRow(UUID id, UUID pathId, int rank, String levelCode, UUID trackVersionId, int trackVersionNumber,
                    String status, UUID enrollmentId, OffsetDateTime activatedAt, OffsetDateTime completedAt,
-                   String goalStatus, List<String> acquiredModules, boolean prerequisiteMet) {}
+                   String goalStatus, List<String> acquiredModules, boolean prerequisiteMet, String finalRule) {
+        StepRow(UUID id, UUID pathId, int rank, String levelCode, UUID trackVersionId, int trackVersionNumber,
+                String status, UUID enrollmentId, OffsetDateTime activatedAt, OffsetDateTime completedAt,
+                String goalStatus, List<String> acquiredModules, boolean prerequisiteMet) {
+            this(id, pathId, rank, levelCode, trackVersionId, trackVersionNumber, status, enrollmentId, activatedAt,
+                    completedAt, goalStatus, acquiredModules, prerequisiteMet, null);
+        }
+    }
 
     record RevisionRow(UUID pathId, int number, int baseRevision, String status, LocalDate startDate, LocalDate targetDate,
                        JsonNode availability, JsonNode plan, int capacityMinutes, int requiredMinutes, int overflowCount,
                        String difficulty, UUID createdBy, OffsetDateTime createdAt, UUID validatedBy,
                        OffsetDateTime validatedAt) {}
 
+    /** Ajout de cours ; une ressource du professeur (resourceId) n'a ni version source ni module. */
     record AdditionRow(UUID id, UUID pathId, UUID stepId, UUID sourceVersionId, String sourceLevelCode, String moduleId,
                        String activityId, String title, int minutes, String placement, String note, UUID addedBy,
                        OffsetDateTime addedAt, OffsetDateTime removedAt, UUID removedBy, String stepLevel,
-                       UUID stepEnrollmentId) {}
+                       UUID stepEnrollmentId, UUID resourceId, String beforeActivityId) {
+        boolean resource() {
+            return resourceId != null;
+        }
+    }
 
     /** Niveau retenu pour un parcours : rang, code et version publiée. */
     record LevelChoice(int rank, String levelCode, UUID trackVersionId, int trackVersionNumber) {}
@@ -573,14 +588,26 @@ class PathStore {
 
     UUID insertAddition(UUID pathId, UUID stepId, UUID sourceVersionId, String sourceLevelCode, String moduleId,
                         String activityId, String title, int minutes, String placement, String note, UUID addedBy) {
+        return insertAddition(pathId, stepId, sourceVersionId, sourceLevelCode, moduleId, activityId, title, minutes,
+                placement, note, addedBy, null, null);
+    }
+
+    /**
+     * Ajout d'un module, d'une activité ou d'une ressource du professeur (resourceId, sans version source) ; placement
+     * « before » : juste avant beforeActivityId. Un parcours en pause refuse l'ajout « before », qui vise une séance.
+     */
+    UUID insertAddition(UUID pathId, UUID stepId, UUID sourceVersionId, String sourceLevelCode, String moduleId,
+                        String activityId, String title, int minutes, String placement, String note, UUID addedBy,
+                        UUID resourceId, String beforeActivityId) {
         return transaction("add course", connection -> {
             PathRow path = lock(connection, pathId);
             if (!"active".equals(path.status())) throw HttpError.conflict("Des cours s’ajoutent à un parcours en cours.");
+            if ("before".equals(placement) && path.pausedAt() != null) throw HttpError.conflict("Reprenez d’abord le parcours.");
             UUID id;
             try (var insert = connection.prepareStatement("""
                     insert into learning.path_additions (path_id, step_id, source_version_id, source_level_code, module_id,
-                        activity_id, title, minutes, placement, note, added_by)
-                    values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) returning id
+                        activity_id, title, minutes, placement, note, added_by, resource_id, before_activity_id)
+                    values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) returning id
                     """)) {
                 insert.setObject(1, pathId);
                 insert.setObject(2, stepId);
@@ -593,6 +620,8 @@ class PathStore {
                 insert.setString(9, placement);
                 insert.setString(10, note);
                 insert.setObject(11, addedBy);
+                insert.setObject(12, resourceId);
+                insert.setString(13, beforeActivityId);
                 try (var rows = insert.executeQuery()) {
                     rows.next();
                     id = rows.getObject(1, UUID.class);
@@ -820,7 +849,7 @@ class PathStore {
         try (var query = connection.prepareStatement("""
                 select s.id, s.path_id, s.rank, s.level_code, s.track_version_id, s.track_version_number, s.status,
                        s.enrollment_id, s.activated_at, s.completed_at, e.goal_status, e.acquired_modules,
-                       coalesce(e.prerequisite_met, true) as prerequisite_met
+                       coalesce(e.prerequisite_met, true) as prerequisite_met, e.final_exam_rule
                 from learning.path_steps s left join learning.enrollments e on e.id = s.enrollment_id
                 where s.path_id = ? and s.status <> 'withdrawn'
                 order by s.rank
@@ -833,7 +862,8 @@ class PathStore {
                             rows.getInt("track_version_number"), rows.getString("status"),
                             rows.getObject("enrollment_id", UUID.class), rows.getObject("activated_at", OffsetDateTime.class),
                             rows.getObject("completed_at", OffsetDateTime.class), rows.getString("goal_status"),
-                            texts(rows.getArray("acquired_modules")), rows.getBoolean("prerequisite_met")));
+                            texts(rows.getArray("acquired_modules")), rows.getBoolean("prerequisite_met"),
+                            rows.getString("final_exam_rule")));
                 }
             }
         }
@@ -884,7 +914,8 @@ class PathStore {
                 rows.getString("title"), rows.getInt("minutes"), rows.getString("placement"), rows.getString("note"),
                 rows.getObject("added_by", UUID.class), rows.getObject("added_at", OffsetDateTime.class),
                 rows.getObject("removed_at", OffsetDateTime.class), rows.getObject("removed_by", UUID.class),
-                rows.getString("step_level"), rows.getObject("step_enrollment_id", UUID.class));
+                rows.getString("step_level"), rows.getObject("step_enrollment_id", UUID.class),
+                rows.getObject("resource_id", UUID.class), rows.getString("before_activity_id"));
     }
 
     private static void execute(Connection connection, String sql, Object... parameters) throws SQLException {

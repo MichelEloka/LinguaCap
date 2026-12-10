@@ -224,7 +224,7 @@ public class MessageResource {
                          Counterpart counterpart) {
         boolean learnerView = caller.id().equals(learner.id());
         LastMessage last = row == null ? null : new LastMessage(row.last().id(), row.last().authorRole(),
-                ExchangeRules.preview(row.last().text()), instant(row.last().sentAt()));
+                ExchangeRules.preview(visibleText(caller, row.last())), instant(row.last().sentAt()));
         return new Thread(learner.id(), learner.name(), learner.photoUrl(), channel,
                 ExchangeRules.title(channel, learnerView), counterpart, last,
                 row == null || !access.participant() ? 0 : row.unread(), access.write(), access.readOnlyReason());
@@ -273,15 +273,18 @@ public class MessageResource {
         } else if (learnerView && ExchangeRules.ADMIN.equals(row.authorRole())) {
             authorName = ExchangeRules.TEAM_NAME;
         } else {
+            // Auteur inconnu de Suivi : compte du personnel effacé (EVO-049), ses messages restent dans le fil.
             Person person = names.people().get(row.authorId());
-            authorName = person != null ? person.name() : switch (row.authorRole()) {
-                case ExchangeRules.TEACHER -> "Professeur";
-                case ExchangeRules.REVIEWER -> "Correcteur";
-                default -> ExchangeRules.TEAM_NAME;
-            };
+            authorName = person != null ? person.name() : ExchangeRules.FORMER_STAFF;
         }
-        return new ThreadMessage(row.id(), row.authorId(), row.authorRole(), authorName, row.text(), instant(row.sentAt()),
-                row.alertId(), row.authorId().equals(caller.id()), readByOther(learner, row, reads));
+        return new ThreadMessage(row.id(), row.authorId(), row.authorRole(), authorName, visibleText(caller, row),
+                instant(row.sentAt()), row.alertId(), row.authorId().equals(caller.id()), readByOther(learner, row, reads),
+                row.hidden());
+    }
+
+    /** Texte servi : un message masqué par la modération (EVO-048) n'est lu en clair que par l'administration. */
+    static String visibleText(Caller caller, MessageRow row) {
+        return row.hidden() && !caller.admin() ? ExchangeRules.HIDDEN_TEXT : row.text();
     }
 
     /**
@@ -344,6 +347,7 @@ public class MessageResource {
                          Counterpart counterpart, LastMessage lastMessage, int unread, boolean canWrite,
                          String readOnlyReason) {}
 
+    /** hidden (vague 3, ajout compatible) : masqué par la modération ; text vaut alors HIDDEN_TEXT hors administration. */
     public record ThreadMessage(UUID id, UUID authorId, String authorRole, String authorName, String text, String sentAt,
-                                UUID alertId, boolean mine, boolean readByOther) {}
+                                UUID alertId, boolean mine, boolean readByOther, boolean hidden) {}
 }

@@ -26,7 +26,8 @@ import org.linguacap.common.ServiceClient;
 /**
  * Séances et progression (DEV-028 à DEV-031, DEV-043) ; une activité ajoutée se lit dans sa version source.
  * Les questions sont servies en vues élève typées, sans corrigé ; une mission se termine avec sa remise, vérifiée
- * auprès d'Évaluations ; la séance porte le lexique de son module.
+ * auprès d'Évaluations ; la séance porte le lexique de son module. EVO-014 : note du professeur au-dessus d'une
+ * activité, activité ajoutée signalée, ressource du professeur servie avec l'adresse signée de son fichier.
  */
 @Path("/v1/learning")
 @Produces(MediaType.APPLICATION_JSON)
@@ -41,6 +42,9 @@ public class CourseResource {
     @Inject CourseStore store;
     @Inject LexiconContent lexicons;
     @Inject ObjectMapper mapper;
+    @Inject AdjustmentStore adjustments;
+    @Inject StaffNames names;
+    @Inject ResourceResource resources;
 
     @ConfigProperty(name = "lingua.services.catalogue")
     String catalogueUrl;
@@ -55,6 +59,8 @@ public class CourseResource {
         CourseStore.SessionRow session = readable(callerId, sessionId);
         boolean staff = !callerId.equals(session.learnerId());
         Map<String, CourseStore.ProgressRow> progress = store.progress(session.enrollmentId());
+        Map<String, TeacherNote> notes = teacherNotes(callerId, session);
+        Map<UUID, ResourceResource.TeacherResourceView> placed = resources.views(callerId, session.resources().values(), true);
 
         List<ActivityDetail> activities = new ArrayList<>();
         for (ActivitySummary summary : session.summary().activities()) {
@@ -62,13 +68,23 @@ public class CourseResource {
             boolean completed = row != null && row.completedAt() != null;
             JsonNode state = row == null ? mapper.createObjectNode() : row.state();
             String attemptId = row == null || row.attemptId() == null ? null : row.attemptId().toString();
+            TeacherNote note = notes.get(summary.id());
+            if (CourseRules.isResource(summary.kind())) {
+                // Ressource du professeur : aucun contenu au catalogue ; « Ressource retirée » si elle a été effacée.
+                ResourceResource.TeacherResourceView resource = placed.get(session.resources().get(summary.id()));
+                activities.add(new ActivityDetail(summary.id(), summary.position(), summary.kind(), summary.title(),
+                        summary.estimatedMinutes(), List.of(), summary.status(), state, summary.completedAt(), attemptId,
+                        new LessonView(null, summary.title(), resource == null ? "" : resource.instructions()), null,
+                        mapper.createArrayNode(), List.of(), null, null, null, null, true, note, resource));
+                continue;
+            }
             if (isPlanned(summary)) {
                 List<ReviewItem> reviewItems = summary.id().startsWith(REVISION)
                         ? reviewItems(callerId, session, summary.id().substring(REVISION.length()), staff) : null;
                 activities.add(new ActivityDetail(summary.id(), summary.position(), summary.kind(), summary.title(),
                         summary.estimatedMinutes(), List.of(), summary.status(), state, summary.completedAt(), attemptId,
                         new LessonView(null, summary.title(), plannedDescription(summary)), null,
-                        mapper.createArrayNode(), List.of(), null, null, null, reviewItems));
+                        mapper.createArrayNode(), List.of(), null, null, null, reviewItems, summary.added(), note, null));
                 continue;
             }
             // Une activité ajoutée par le professeur se lit dans sa version source, sous son identifiant d'origine.
@@ -97,7 +113,8 @@ public class CourseResource {
                             lesson.path("description").asText()) : null,
                     transcriptAllowed && lesson.isObject() ? nullable(lesson.path("transcript")) : null,
                     CourseRules.publicQuestions(content.path("questions")), placements,
-                    CourseRules.missionDefinition(content), contentVersion, contentActivity, null));
+                    CourseRules.missionDefinition(content), contentVersion, contentActivity, null, summary.added(), note,
+                    null));
         }
         JsonNode vocabulary = vocabulary(callerId, session);
         Map<String, Map<String, Object>> wanted = new LinkedHashMap<>();
@@ -116,6 +133,25 @@ public class CourseResource {
         LexiconContent.Lexicon lexicon = vocabulary == null ? null : LexiconContent.lexicon(vocabulary, files);
         return new SessionDetail(session.summary(), session.enrollmentId(), session.trackVersionId(), session.levelCode(),
                 withFiles, lexicon == null || lexicon.entries().isEmpty() ? null : lexicon);
+    }
+
+    /**
+     * Notes actives du professeur sur les activités du niveau de la séance, avec le nom de leur auteur tel que
+     * l'appelant peut le lire. Une note suit son activité où qu'elle soit replanifiée.
+     */
+    private Map<String, TeacherNote> teacherNotes(UUID callerId, CourseStore.SessionRow session) {
+        Map<String, AdjustmentStore.NoteRow> rows = adjustments.notes(session.enrollmentId());
+        Map<String, TeacherNote> notes = new LinkedHashMap<>();
+        if (rows.isEmpty()) return notes;
+        boolean concerned = session.summary().activities().stream().anyMatch(activity -> rows.containsKey(activity.id()));
+        if (!concerned) return notes;
+        StaffNames.Resolver resolver = names.resolver(access.viewer(callerId, session.learnerId()));
+        for (ActivitySummary activity : session.summary().activities()) {
+            AdjustmentStore.NoteRow row = rows.get(activity.id());
+            if (row == null) continue;
+            notes.put(activity.id(), new TeacherNote(row.text(), resolver.name(row.createdBy()), row.createdAt().toString()));
+        }
+        return notes;
     }
 
     /**
@@ -278,12 +314,29 @@ public class CourseResource {
     /** attemptId : tentative qui corrige un exercice, ou identifiant de la mission remise. */
     public record ProgressRequest(JsonNode state, Boolean completed, String attemptId) {}
 
+    /** added : activité ajoutée par le professeur (cours du catalogue ou ressource). */
     public record ActivitySummary(String id, int position, String kind, String title, int estimatedMinutes,
-                                  String status, String completedAt) {}
+                                  String status, String completedAt, boolean added) {
+        public ActivitySummary(String id, int position, String kind, String title, int estimatedMinutes, String status,
+                               String completedAt) {
+            this(id, position, kind, title, estimatedMinutes, status, completedAt, PathPlanner.isAddition(id));
+        }
+    }
 
+    /** modified : une modification active du professeur touche la séance (jour, note, ordre, ajout dans la séance). */
     public record SessionSummary(UUID id, int position, String moduleId, String title, String dueAt, String status,
                                  String startedAt, String completedAt, int estimatedMinutes, int slot,
-                                 List<ActivitySummary> activities) {}
+                                 List<ActivitySummary> activities, boolean modified) {
+        public SessionSummary(UUID id, int position, String moduleId, String title, String dueAt, String status,
+                              String startedAt, String completedAt, int estimatedMinutes, int slot,
+                              List<ActivitySummary> activities) {
+            this(id, position, moduleId, title, dueAt, status, startedAt, completedAt, estimatedMinutes, slot, activities,
+                    false);
+        }
+    }
+
+    /** Note du professeur affichée à l'élève au-dessus d'une activité. */
+    public record TeacherNote(String text, String authorName, String createdAt) {}
 
     public record EnrollmentSessions(List<SessionSummary> current, int superseded) {}
 
@@ -327,17 +380,31 @@ public class CourseResource {
      * Activité d'une séance. questions : vues élève typées, sans corrigé ; mission : définition d'une activité
      * « mission » (null sinon) ; contentVersionId et contentActivityId : version et activité où le contenu est lu
      * (version source d'un cours ajouté par le professeur ; null pour une révision ou un créneau d'évaluation) ;
-     * reviewItems : exercices à reprendre, pour une révision de module seulement (null sinon).
+     * reviewItems : exercices à reprendre, pour une révision de module seulement (null sinon). EVO-014 : added
+     * (ajoutée par le professeur), teacherNote (note du professeur, ou null), resource (ressource du professeur pour
+     * une activité de genre « resource », null sinon ou si elle a été effacée).
      */
     public record ActivityDetail(String id, int position, String kind, String title, int estimatedMinutes,
                                  List<?> competences, String status, JsonNode state, String completedAt,
                                  String attemptId, LessonView lesson, String transcript, JsonNode questions,
                                  List<PlacementView> placements, MissionDefinition mission, UUID contentVersionId,
-                                 String contentActivityId, List<ReviewItem> reviewItems) {
+                                 String contentActivityId, List<ReviewItem> reviewItems, boolean added,
+                                 TeacherNote teacherNote, ResourceResource.TeacherResourceView resource) {
+        /** Activité sans ajout, note ni ressource (forme d'avant EVO-014). */
+        public ActivityDetail(String id, int position, String kind, String title, int estimatedMinutes,
+                              List<?> competences, String status, JsonNode state, String completedAt, String attemptId,
+                              LessonView lesson, String transcript, JsonNode questions, List<PlacementView> placements,
+                              MissionDefinition mission, UUID contentVersionId, String contentActivityId,
+                              List<ReviewItem> reviewItems) {
+            this(id, position, kind, title, estimatedMinutes, competences, status, state, completedAt, attemptId, lesson,
+                    transcript, questions, placements, mission, contentVersionId, contentActivityId, reviewItems,
+                    false, null, null);
+        }
+
         ActivityDetail withPlacements(List<PlacementView> files) {
             return new ActivityDetail(id, position, kind, title, estimatedMinutes, competences, status, state,
                     completedAt, attemptId, lesson, transcript, questions, files, mission, contentVersionId,
-                    contentActivityId, reviewItems);
+                    contentActivityId, reviewItems, added, teacherNote, resource);
         }
     }
 

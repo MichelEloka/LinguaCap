@@ -2,7 +2,8 @@
 // à chaque niveau, lues par build-v4.mjs, build-b.mjs, build-common.mjs et check-content.mjs. Les valeurs A1 et A2 sont
 // celles de la V4 (format 4), déplacées sans changement ; B1 et B2 décrivent le format 5. Un niveau sans profil (C1, C2)
 // reçoit le profil B2, avec un avertissement. Règles du B2 : content/b/README.md, section « Profil B2 ». Le bloc bank de
-// chaque profil règle les banques de l'espace exercices (format 6, build-exercices.mjs, content/exercices/README.md).
+// chaque profil règle les banques de l'espace exercices (format 6, build-exercices.mjs, content/exercices/README.md) ;
+// son bloc bank.exam, les examens de passage (EVO-017, build-exercices.mjs --kind examen, content/examens/README.md).
 
 /** Identifiant de niveau de parcours : a1 … c2 (échelle CECRL, minuscules). */
 export const LEVEL_ID = /^[abc][12]$/;
@@ -119,6 +120,54 @@ const exam = (lesen, hoeren, schreiben, sprechen) => ({
   schreiben: { parts: schreiben[0], minutes: schreiben[1] }, sprechen: { parts: sprechen[0], minutes: sprechen[1] },
 });
 
+/**
+ * Examens de passage (EVO-017, plan vague 3 §8.9, genre de version exam) : règles communes. Une variante reprend la
+ * structure des modèles P2 du même niveau (formes parallèles) ; la structure détaillée de chaque partie (items, choix,
+ * points, minutes, consigne, bornes des productions) est imposée par content/examens/source/<niveau>/_level.mjs et doit
+ * correspondre au profil ci-dessous ; les variantes d'un niveau sont identiques en structure.
+ */
+const EXAM = {
+  /** Variantes publiées par niveau (le catalogue en exige 3 pour publier) ; parties par variante au plus. */
+  variants: 3,
+  maxParts: 20,
+  /** Items d'une partie fermée ; durée d'une partie et d'une épreuve (minutes) ; seuil de chaque épreuve. */
+  partQuestions: [3, 15],
+  partMinutes: [2, 75],
+  sectionMinutes: [5, 90],
+  passPercent: [50, 80],
+  /** Grille d'une production : 3 à 5 critères, 20 points, ramenés aux points de la partie. */
+  criteria: [3, 5],
+  criteriaPoints: 20,
+  /**
+   * Parité entre variantes d'un niveau : longueur du document d'une même partie à ±20 % de la moyenne, durée des sons
+   * d'une même partie à ±25 % (mesurée après synthèse ; estimée d'après le script avant).
+   */
+  parity: { text: 0.2, audio: 0.25 },
+  /** Fuite : aucune suite de 8 mots commune avec les cours, les banques P2 ou une autre variante (formules exclues). */
+  sharedWords: 8,
+  /** Une suite présente dans 3 activités des racines de référence au moins est une formule (consigne), pas un contenu. */
+  formulaOwners: 3,
+  /**
+   * Consigne servie d'une partie (instructions : consigne, document, bornes) : conseillée sous 4 000 caractères, 12 000 au
+   * plus (borne du catalogue, MAX_EXAM_INSTRUCTIONS : les textes à lire du B2 y figurent en entier).
+   */
+  instructionsChars: [4000, 12000],
+  /** Place de la bonne réponse sur une variante (hors vrai ou faux) et longueur relative, comme les banques. */
+  choiceBalance: { rankShare: 0.4, lengthRatio: 1.35, longestShare: 0.45 },
+};
+/**
+ * Profil d'examen d'un niveau : par épreuve [parties, items, minutes, points] (items 0 pour une production), puis
+ * nombres attendus d'une variante (questions, productions, sons et images approchés).
+ */
+const examen = (lesen, hoeren, schreiben, sprechen, { questions, productions, sounds, images }) => ({
+  ...EXAM,
+  sections: Object.fromEntries(Object.entries({ lesen, hoeren, schreiben, sprechen })
+    .map(([section, [parts, items, minutes, points]]) => [section, { parts, items, minutes, points }])),
+  minutes: lesen[2] + hoeren[2] + schreiben[2] + sprechen[2],
+  writtenMinutes: lesen[2] + hoeren[2] + schreiben[2],
+  questions, productions, sounds, images,
+});
+
 const B = {
   ...V4,
   format: 5,
@@ -147,7 +196,9 @@ export const PROFILES = {
     // Banque A1 : textes de 40 à 90 mots, écoutes de 20 à 60 s, productions courtes (message de 30 mots environ).
     bank: { ...BANK, audioProfile: 'a1-suite', volumes: volumes(14, 14, 10, 10, 8, 6), reading: [40, 90], listening: [20, 60],
       missions: { oralSeconds: [30, 120], maxChars: [200, 800], minWords: [5, 40] },
-      certification: exam([3, 15, 25], [3, 15, 20], [2, 20], [3, 15]) },
+      certification: exam([3, 15, 25], [3, 15, 20], [2, 20], [3, 15]),
+      // Examen de passage A1 : 11 parties (3/3/2/3), 30 questions, 5 productions, 80 min (25/20/20/15), 15 points par épreuve.
+      exam: examen([3, 15, 25, 15], [3, 15, 20, 15], [2, 0, 20, 15], [3, 0, 15, 15], { questions: 30, productions: 5, sounds: 18, images: 8 }) },
   },
   a2: {
     ...V4,
@@ -157,7 +208,9 @@ export const PROFILES = {
     prerequisiteLevelId: 'a1',
     bank: { ...BANK, audioProfile: 'a2-suite', volumes: volumes(16, 16, 12, 12, 8, 8), reading: [80, 160], listening: [30, 90],
       missions: { oralSeconds: [45, 180], maxChars: [300, 1200], minWords: [20, 70] },
-      certification: exam([4, 20, 30], [4, 20, 30], [2, 30], [3, 15]) },
+      certification: exam([4, 20, 30], [4, 20, 30], [2, 30], [3, 15]),
+      // Examen de passage A2 : 13 parties (4/4/2/3), 40 questions, 5 productions, 105 min (30/30/30/15), 20 points par épreuve.
+      exam: examen([4, 20, 30, 20], [4, 20, 30, 20], [2, 0, 30, 20], [3, 0, 15, 20], { questions: 40, productions: 5, sounds: 15, images: 5 }) },
   },
   b1: {
     ...B,
@@ -180,7 +233,9 @@ export const PROFILES = {
     reading: { suffixes: ['-lesen'], words: [250, 400] },
     bank: { ...BANK, audioProfile: 'b1-suite', volumes: volumes(16, 18, 12, 12, 6, 8), reading: [200, 400], listening: [60, 120],
       missions: { oralSeconds: [60, 240], maxChars: [600, 2000], minWords: [50, 150] },
-      certification: exam([5, 30, 65], [4, 30, 40], [3, 60], [3, 15]) },
+      certification: exam([5, 30, 65], [4, 30, 40], [3, 60], [3, 15]),
+      // Examen de passage B1 : 15 parties (5/4/3/3), 60 questions, 6 productions, 180 min (65/40/60/15), 30/30/100/100 points.
+      exam: examen([5, 30, 65, 30], [4, 30, 40, 30], [3, 0, 60, 100], [3, 0, 15, 100], { questions: 60, productions: 6, sounds: 13, images: 0 }) },
   },
   // B2 (phase 2, lot S5), réglé d'après le B1 livré (thème 128–130 min en 10 activités, atelier 116–118 min en 8,
   // explications de 57 à 317 caractères, écoutes de 94 à 137 s, 16 à 18 caractères prononcés par seconde) et le gabarit
@@ -224,7 +279,9 @@ export const PROFILES = {
     choiceBalance: { rankShare: 0.43, lengthRatio: 1.35, longestShare: 0.45 },
     bank: { ...BANK, audioProfile: 'b2-suite', volumes: volumes(16, 18, 12, 12, 6, 8), reading: [350, 600], listening: [120, 180],
       missions: { oralSeconds: [90, 300], maxChars: [1200, 3000], minWords: [100, 250] },
-      certification: exam([5, 30, 65], [4, 30, 40], [2, 75], [2, 15]) },
+      certification: exam([5, 30, 65], [4, 30, 40], [2, 75], [2, 15]),
+      // Examen de passage B2 : 13 parties (5/4/2/2), 60 questions, 4 productions, 195 min (65/40/75/15), 30/30/100/100 points.
+      exam: examen([5, 30, 65, 30], [4, 30, 40, 30], [2, 0, 75, 100], [2, 0, 15, 100], { questions: 60, productions: 4, sounds: 12, images: 0 }) },
   },
 };
 

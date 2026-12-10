@@ -7,12 +7,27 @@ import java.util.Set;
 
 /**
  * Règles des fichiers : types acceptés, tailles maximales et signature du contenu des médias pédagogiques (DEV-051),
- * des productions orales et des photos de profil (EVO-015, métadonnées EXIF lues pour l'orientation).
+ * des productions orales, des photos de profil (EVO-015, métadonnées EXIF lues pour l'orientation) et des fichiers
+ * des ressources du professeur (EVO-014 : PDF, images, sons ; quotas par professeur).
  */
 final class MediaRules {
     static final long IMAGE_MAX_BYTES = 5L * 1024 * 1024;
     static final long AUDIO_MAX_BYTES = 15L * 1024 * 1024;
     static final int HEAD_BYTES = 16;
+    /** Ressources du professeur : un document PDF pèse 10 Mo au plus (images 5 Mo, sons 15 Mo comme la médiathèque). */
+    static final long DOCUMENT_MAX_BYTES = 10L * 1024 * 1024;
+    /** Fin d'un PDF relue pour y trouver le marqueur %%EOF (la norme le place dans les 1 024 derniers octets). */
+    static final int PDF_TAIL_BYTES = 1024;
+    /** Espace d'un professeur : 500 Mo et 300 fichiers disponibles ou en cours de dépôt. */
+    static final long RESOURCE_QUOTA_BYTES = 500L * 1024 * 1024;
+    static final int RESOURCE_QUOTA_FILES = 300;
+    /** Débits (précédent MediaStore : 20 dépôts en attente, 409) et dépôts sur 24 heures glissantes. */
+    static final int RESOURCE_MAX_PENDING = 20;
+    static final int RESOURCE_DAILY_UPLOADS = 100;
+    /** Image d'une ressource : réencodée à 2 000 pixels de côté au plus ; l'original est borné contre les bombes. */
+    static final int RESOURCE_IMAGE_SIDE = 2000;
+    static final int RESOURCE_IMAGE_MAX_SIDE = 12_000;
+    static final long RESOURCE_IMAGE_MAX_PIXELS = 64_000_000L;
     /** Productions orales des élèves : enregistrement du navigateur (WebM, Ogg, MP4) ou fichier MP3 ou WAV. */
     static final long PRODUCTION_MAX_BYTES = 25L * 1024 * 1024;
     /**
@@ -33,7 +48,30 @@ final class MediaRules {
     private static final Map<String, String> EXTENSIONS = Map.of(
             "image/jpeg", "jpg", "image/png", "png", "image/webp", "webp", "audio/mpeg", "mp3", "audio/wav", "wav");
     /** Segments de chemin réservés par les routes de la médiathèque. */
-    private static final Set<String> RESERVED = Set.of("uploads", "publish", "internal", "versions", "profile-photo");
+    private static final Set<String> RESERVED = Set.of("uploads", "publish", "internal", "versions", "profile-photo",
+            "resource-files");
+
+    /** Ressources du professeur : genre de la ressource (Apprentissage) selon le type de fichier. */
+    private static final Map<String, String> RESOURCE_KINDS = Map.of(
+            "application/pdf", "document", "image/jpeg", "image", "image/png", "image", "image/webp", "image",
+            "audio/mpeg", "audio", "audio/wav", "audio", "audio/mp4", "audio");
+    private static final Map<String, String> RESOURCE_EXTENSIONS = Map.of(
+            "application/pdf", "pdf", "image/jpeg", "jpg", "image/png", "png", "image/webp", "webp",
+            "audio/mpeg", "mp3", "audio/wav", "wav", "audio/mp4", "m4a");
+    /** Noms usuels donnés par les navigateurs et les systèmes aux mêmes formats. */
+    private static final Map<String, String> RESOURCE_ALIASES = Map.of(
+            "application/x-pdf", "application/pdf", "image/jpg", "image/jpeg", "image/pjpeg", "image/jpeg",
+            "audio/mp3", "audio/mpeg", "audio/x-wav", "audio/wav", "audio/wave", "audio/wav",
+            "audio/vnd.wave", "audio/wav", "audio/x-m4a", "audio/mp4", "audio/m4a", "audio/mp4");
+    /**
+     * Marques d'un fichier MP4 audio (M4A d'iTunes ou d'un dictaphone, MP4 générique) ; HEIC, AVIF, 3GP ou QuickTime
+     * partagent l'en-tête « ftyp » mais ne sont pas des sons acceptés.
+     */
+    private static final Set<String> AUDIO_MP4_BRANDS = Set.of(
+            "M4A ", "M4B ", "mp41", "mp42", "isom", "iso2", "iso4", "iso5", "iso6");
+
+    /** Occupation de l'espace d'un professeur, lue avant chaque réservation. */
+    record ResourceUsage(int files, long bytes, int pending, long pendingBytes, int recent) {}
 
     private MediaRules() {}
 
@@ -64,6 +102,7 @@ final class MediaRules {
         if (starts(head, 0x1A, 0x45, 0xDF, 0xA3)) return "audio/webm";
         if (starts(head, 'O', 'g', 'g', 'S')) return "audio/ogg";
         if (head.length >= 8 && head[4] == 'f' && head[5] == 't' && head[6] == 'y' && head[7] == 'p') return "audio/mp4";
+        if (starts(head, '%', 'P', 'D', 'F', '-')) return "application/pdf";
         if (starts(head, 'I', 'D', '3')) return "audio/mpeg";
         // Trame MPEG audio sans étiquette ID3 : 11 bits de synchronisation à 1.
         if ((head[0] & 0xFF) == 0xFF && (head[1] & 0xE0) == 0xE0) return "audio/mpeg";
@@ -126,6 +165,132 @@ final class MediaRules {
         if (file.length != declaredSize) return "La photo reçue ne correspond pas à celle annoncée : relancez l’envoi.";
         if (!declaredMime.equals(detect(file))) return "Ce fichier n’est pas une " + label(declaredMime) + ".";
         return null;
+    }
+
+    /**
+     * Type canonique d'un fichier de ressource du professeur (alias des navigateurs ramenés au nom usuel, paramètres
+     * retirés), ou null si le format n'est pas accepté.
+     */
+    static String resourceMime(String declared) {
+        if (declared == null) return null;
+        String type = declared.split(";", 2)[0].strip().toLowerCase(Locale.ROOT);
+        type = RESOURCE_ALIASES.getOrDefault(type, type);
+        return RESOURCE_KINDS.containsKey(type) ? type : null;
+    }
+
+    /** « document », « image » ou « audio » pour un type canonique, ou null. */
+    static String resourceKind(String mimeType) {
+        return mimeType == null ? null : RESOURCE_KINDS.get(mimeType);
+    }
+
+    static String resourceExtension(String mimeType) {
+        return mimeType == null ? null : RESOURCE_EXTENSIONS.get(mimeType);
+    }
+
+    /** Taille maximale d'un fichier de ressource selon son genre. */
+    static long resourceMaxBytes(String kind) {
+        return switch (kind) {
+            case "document" -> DOCUMENT_MAX_BYTES;
+            case "image" -> IMAGE_MAX_BYTES;
+            default -> AUDIO_MAX_BYTES;
+        };
+    }
+
+    /** Raison du refus de la réservation d'un fichier de ressource (type et taille annoncés), ou null. */
+    static String resourceReservationRefusal(String declaredMime, long size) {
+        String mimeType = resourceMime(declaredMime);
+        if (mimeType == null) {
+            return "Formats acceptés : document PDF, image JPEG, PNG ou WebP, son MP3, WAV ou M4A.";
+        }
+        if (size <= 0) return "Le fichier annoncé est vide.";
+        return size > resourceMaxBytes(resourceKind(mimeType)) ? tooLarge(resourceKind(mimeType)) : null;
+    }
+
+    /**
+     * Type réel d'un fichier de ressource lu dans ses premiers octets : celui de detect, sauf pour un MP4 dont la
+     * marque n'est pas celle d'un son (image HEIC, vidéo 3GP ou QuickTime).
+     */
+    static String resourceDetect(byte[] head) {
+        String detected = detect(head);
+        if (!"audio/mp4".equals(detected)) return detected;
+        if (head.length < 12) return null;
+        String brand = new String(head, 8, 4, java.nio.charset.StandardCharsets.US_ASCII);
+        return AUDIO_MP4_BRANDS.contains(brand) ? detected : null;
+    }
+
+    /**
+     * Raison du refus d'un document PDF ou d'un son reçu, servis tels quels aux élèves, ou null : taille reçue, type
+     * réel lu dans les premiers octets et type enregistré par Storage (celui que recevra le navigateur du lecteur).
+     */
+    static String resourceRefusal(String mimeType, long declaredSize, long size, byte[] head, String storedType) {
+        String kind = resourceKind(mimeType);
+        if (kind == null) return "Ce type de fichier n’est pas accepté.";
+        if (size <= 0) return "Le fichier reçu est vide.";
+        if (size > resourceMaxBytes(kind)) return tooLarge(kind);
+        if (size != declaredSize) return "Le fichier reçu ne correspond pas au fichier annoncé : relancez l’envoi.";
+        if (!mimeType.equals(resourceDetect(head))) {
+            return "Le contenu du fichier ne correspond pas à son type (" + resourceLabel(mimeType) + " attendu).";
+        }
+        if (storedType != null && !storedType.isBlank() && !mimeType.equals(resourceMime(storedType))) {
+            return "Le fichier a été envoyé avec un autre type que celui annoncé : relancez l’envoi.";
+        }
+        return null;
+    }
+
+    /** Vrai si la fin d'un PDF porte le marqueur %%EOF : un fichier qui commence seulement par « %PDF- » est refusé. */
+    static boolean pdfComplete(byte[] tail) {
+        if (tail == null) return false;
+        byte[] marker = {'%', '%', 'E', 'O', 'F'};
+        outer:
+        for (int index = tail.length - marker.length; index >= 0; index--) {
+            for (int k = 0; k < marker.length; k++) if (tail[index + k] != marker[k]) continue outer;
+            return true;
+        }
+        return false;
+    }
+
+    /** Raison du refus de l'original d'une image de ressource (fichier complet), ou null : taille, type réel. */
+    static String resourceImageRefusal(String mimeType, long declaredSize, byte[] file) {
+        if (!"image".equals(resourceKind(mimeType))) return "Choisissez une image JPEG, PNG ou WebP.";
+        if (file == null || file.length == 0) return "L’image reçue est vide.";
+        if (file.length > IMAGE_MAX_BYTES) return tooLarge("image");
+        if (file.length != declaredSize) return "L’image reçue ne correspond pas à celle annoncée : relancez l’envoi.";
+        if (!mimeType.equals(detect(file))) return "Ce fichier n’est pas une " + resourceLabel(mimeType) + ".";
+        return null;
+    }
+
+    /** Raison du refus d'une nouvelle réservation au regard de l'espace du professeur (409), ou null. */
+    static String resourceQuotaRefusal(ResourceUsage usage, long size) {
+        if (usage.pending() >= RESOURCE_MAX_PENDING) {
+            return "Trop de dépôts en attente : finalisez ou attendez l’expiration des précédents.";
+        }
+        if (usage.recent() >= RESOURCE_DAILY_UPLOADS) {
+            return "Vous avez déposé " + RESOURCE_DAILY_UPLOADS + " fichiers en 24 heures : réessayez demain.";
+        }
+        if (usage.files() + usage.pending() >= RESOURCE_QUOTA_FILES) {
+            return "Votre espace de ressources contient déjà " + RESOURCE_QUOTA_FILES + " fichiers.";
+        }
+        if (usage.bytes() + usage.pendingBytes() + size > RESOURCE_QUOTA_BYTES) {
+            return "Votre espace de ressources est plein (" + RESOURCE_QUOTA_BYTES / (1024 * 1024)
+                    + " Mo) : ce fichier ne tient plus.";
+        }
+        return null;
+    }
+
+    static String resourceLabel(String mimeType) {
+        return switch (mimeType) {
+            case "application/pdf" -> "document PDF";
+            case "audio/mp4" -> "son M4A";
+            default -> label(mimeType);
+        };
+    }
+
+    private static String tooLarge(String kind) {
+        return switch (kind) {
+            case "document" -> "Un document PDF pèse " + DOCUMENT_MAX_BYTES / (1024 * 1024) + " Mo au plus.";
+            case "image" -> "Une image pèse " + IMAGE_MAX_BYTES / (1024 * 1024) + " Mo au plus.";
+            default -> "Un son pèse " + AUDIO_MAX_BYTES / (1024 * 1024) + " Mo au plus.";
+        };
     }
 
     /** Vrai si le fichier JPEG ou PNG porte des métadonnées EXIF (segment APP1 Exif, bloc eXIf ou profil brut). */

@@ -81,6 +81,108 @@ export interface VersionDoc extends Content {
 }
 export interface Checks { publishable: boolean; issues: { path: string; message: string }[] }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Banque d'examens de passage (EVO-017) : genre `exam`, sans modules ni activités, lue seulement (le contenu change par
+// les sources et l'import). Les sujets (« variantes ») ont une structure identique au sein d'un niveau.
+// ---------------------------------------------------------------------------------------------------------------------
+
+export type ExamSectionKey = 'lesen' | 'hoeren' | 'schreiben' | 'sprechen';
+export interface ExamVariantSection { section: ExamSectionKey; label: string; minutes: number; maxPoints: number; passPercent: number; strategies?: string }
+export interface ExamVariantPart {
+  id: string; section: ExamSectionKey; teil?: number | null; competence?: string; mode: 'closed' | 'written' | 'oral'; title: string; instructions: string;
+  maxPoints?: number | null;
+  questions?: { id: string; prompt: string; options: { id: string; label: string; correct?: boolean }[]; answer?: string }[];
+  criteria?: { id: string; label: string; maxPoints: number }[];
+  placements?: { usage: string; caption?: string | null; questionId?: string | null }[];
+}
+export interface ExamVariant { number: number; label?: string | null; title: string; description: string; sections: ExamVariantSection[]; parts: ExamVariantPart[] }
+/** Version de genre `exam` : identité de la version et sujets, sans modules. */
+export interface ExamVersionDoc {
+  id: string; levelId: string; levelCode: string; levelTitle: string; number: number; status: Status;
+  publishedAt: string | null; updatedAt: string | null; kind: 'exam'; variants: ExamVariant[];
+}
+export const isExamVersion = (doc: { kind?: string } | null | undefined): doc is ExamVersionDoc & { kind: 'exam' } => doc?.kind === 'exam';
+const examSectionNames: Record<ExamSectionKey, string> = { lesen: 'Lesen', hoeren: 'Hören', schreiben: 'Schreiben', sprechen: 'Sprechen' };
+export const variantLabel = (variant: { number: number; label?: string | null }) => variant.label || `Sujet ${'ABCDEFGHIJ'[variant.number - 1] ?? variant.number}`;
+
+/** Empreinte de structure d'un sujet : épreuves (minutes, points, seuil), parties par épreuve, questions et critères. */
+function structureOf(variant: ExamVariant) {
+  return JSON.stringify(variant.sections.map((section) => [section.section, section.minutes, section.maxPoints, section.passPercent,
+    variant.parts.filter((part) => part.section === section.section).map((part) => [part.mode, part.questions?.length ?? 0, (part.criteria ?? []).map((item) => item.maxPoints)])]));
+}
+
+/** Lecture des sujets d'une banque d'examens : structure commune, puis un onglet par sujet (corrigé visible aux éditeurs). */
+export function ExamVariantsView({ variants }: { variants: ExamVariant[] }) {
+  const [current, setCurrent] = useState(variants[0]?.number ?? 1);
+  const variant = variants.find((item) => item.number === current) ?? variants[0];
+  if (!variant) return <EmptyState title="Aucun sujet" description="Cette banque ne contient pas encore de sujet : importez-les depuis les sources du contenu." />;
+  const same = new Set(variants.map(structureOf)).size === 1;
+  const minutes = variant.sections.reduce((sum, section) => sum + section.minutes, 0);
+  return (
+    <div className="ed-exam">
+      <div className="ed-exam-summary">
+        {variants.length < 3
+          ? <Callout tone="warning" title={`${variants.length} sujet${variants.length > 1 ? 's' : ''} sur 3 au moins`}>Trois sujets au moins sont nécessaires pour publier la banque.</Callout>
+          : same
+            ? <Callout tone="success" title={`${variants.length} sujets à la structure identique`}>Mêmes épreuves, durées, points, seuils, parties, questions et critères d’un sujet à l’autre.</Callout>
+            : <Callout tone="warning" title="Structures différentes">Les sujets n’ont pas la même structure : corrigez les sources avant l’import.</Callout>}
+        <table className="ed-exam-table">
+          <caption className="sr-only">Épreuves communes aux sujets</caption>
+          <thead><tr><th scope="col">Épreuve</th><th scope="col">Durée</th><th scope="col">Points</th><th scope="col">Seuil</th><th scope="col">Parties</th></tr></thead>
+          <tbody>
+            {variant.sections.map((section) => (
+              <tr key={section.section}>
+                <th scope="row" lang="de">{examSectionNames[section.section] ?? section.label}</th>
+                <td>{section.minutes} min</td><td>{section.maxPoints}</td><td>{section.passPercent} %</td>
+                <td>{variant.parts.filter((part) => part.section === section.section).length}</td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot><tr><th scope="row">Total</th><td>{minutes} min</td><td>{variant.sections.reduce((sum, section) => sum + section.maxPoints, 0)}</td><td /><td>{variant.parts.length}</td></tr></tfoot>
+        </table>
+      </div>
+      <Segmented<string> label="Sujet affiché" value={String(variant.number)} onChange={(value) => setCurrent(Number(value))}
+        options={variants.map((item) => ({ value: String(item.number), label: variantLabel(item) }))} />
+      <article className="ed-exam-variant" aria-labelledby="exam-variant-title">
+        <header>
+          <h3 id="exam-variant-title">{variantLabel(variant)} · {variant.title}</h3>
+          {variant.description && <p>{variant.description}</p>}
+        </header>
+        {variant.sections.map((section) => (
+          <section key={section.section} className="ed-exam-section" aria-label={examSectionNames[section.section]}>
+            <h4 lang="de">{examSectionNames[section.section]} <small>{section.minutes} min · {section.maxPoints} points</small></h4>
+            {variant.parts.filter((part) => part.section === section.section).map((part) => (
+              <details key={part.id} className="ed-exam-part">
+                <summary><span lang="de">{part.teil ? `Teil ${part.teil} · ` : ''}{part.title}</span>
+                  <small>{part.mode === 'closed' ? `${part.questions?.length ?? 0} questions` : part.mode === 'written' ? 'Production écrite' : 'Production orale'}{part.maxPoints ? ` · ${part.maxPoints} pts` : ''}</small></summary>
+                <p className="ed-exam-instructions">{part.instructions}</p>
+                {(part.placements ?? []).filter((placement) => placement.usage === 'audio').length > 0 && (
+                  <p className="ed-muted">Document sonore : {(part.placements ?? []).filter((placement) => placement.usage === 'audio').map((placement) => placement.caption ?? 'sans titre').join(', ')}</p>
+                )}
+                {part.questions && part.questions.length > 0 && (
+                  <ol className="ed-exam-questions">
+                    {part.questions.map((question) => (
+                      <li key={question.id}><span>{question.prompt}</span>
+                        <ul>{question.options.map((option) => {
+                          const correct = option.correct ?? question.answer === option.id;
+                          return <li key={option.id} className={correct ? 'is-correct' : ''}>{option.label}{correct && <span className="sr-only"> (bonne réponse)</span>}</li>;
+                        })}</ul>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {part.criteria && part.criteria.length > 0 && (
+                  <ul className="ed-exam-criteria">{part.criteria.map((criterion) => <li key={criterion.id}>{criterion.label}<b>{criterion.maxPoints} pts</b></li>)}</ul>
+                )}
+              </details>
+            ))}
+          </section>
+        ))}
+      </article>
+    </div>
+  );
+}
+
 export const competences: { id: Competence; label: string; icon: LucideIcon }[] = [
   { id: 'lecture', label: 'Lecture', icon: BookOpenText }, { id: 'ecoute', label: 'Écoute', icon: Ear },
   { id: 'expression-ecrite', label: 'Expression écrite', icon: PencilLine }, { id: 'expression-orale', label: 'Expression orale', icon: Mic },

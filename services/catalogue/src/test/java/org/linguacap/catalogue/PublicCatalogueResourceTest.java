@@ -50,7 +50,9 @@ class PublicCatalogueResourceTest {
     void laRéponsePubliqueNePorteNiVersionNiDisponibilité() {
         JsonNode body = JSON.valueToTree(PublicCatalogueResource.published(CATALOGUE));
         assertEquals(List.of("id", "name", "nativeName", "position", "levels"), names(body.get(0)));
-        assertEquals(List.of("code", "title", "position", "moduleCount", "plannedMinutes"), names(body.get(0).path("levels").get(0)));
+        assertEquals(List.of("code", "title", "position", "moduleCount", "plannedMinutes", "certificates"),
+                names(body.get(0).path("levels").get(0)));
+        assertEquals("[]", body.get(0).path("levels").get(0).path("certificates").toString(), "liste vide par défaut");
         assertFalse(body.toString().contains("trackVersionId"), "aucun identifiant de version sans compte");
     }
 

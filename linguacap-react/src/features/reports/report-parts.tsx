@@ -1,0 +1,88 @@
+/** Briques communes des listes et du détail des signalements : titre de l'élément, tuile de catégorie, extrait, état. */
+import { useEffect, useState } from 'react';
+import { MonitorSmartphone } from 'lucide-react';
+import { Badge } from '../../components/ui';
+import { anchorKindLabels } from '../../integration/exchanges';
+import {
+  reportContextLabels, reportResolutionLabels, reportStatusLabels, type Report, type ReportEvent,
+} from '../../integration/reports';
+import { BilingualText } from '../pilot/bilingual';
+import { categoryIcons } from './ReportDialog';
+
+/** Titre de l'élément signalé : activité (partie d'examen, séquence du Ciné-club), message, réponse, écran. */
+export function targetTitle(report: Report) {
+  const { target } = report;
+  if (target.kind === 'activity') {
+    return target.activityTitle ?? (target.context === 'exam' ? 'Examen de passage' : target.context === 'cine' ? 'Séquence du Ciné-club' : 'Activité');
+  }
+  if (target.kind === 'screen') return report.screen ?? 'Écran';
+  return target.kind === 'message' ? 'Message d’un fil' : 'Réponse à une question';
+}
+
+/** Ligne de contexte : « Bibliothèque · A2 · Passage de la leçon », « Écran », « Fil de messages ». */
+export function targetMeta(report: Report) {
+  const { target } = report;
+  if (target.kind === 'activity') {
+    return [target.context ? reportContextLabels[target.context] : null, target.levelCode,
+      target.anchor ? target.anchor.kind === 'activity' ? 'Toute l’activité' : anchorKindLabels[target.anchor.kind] : null].filter(Boolean).join(' · ');
+  }
+  if (target.kind === 'screen') return target.context === 'exam' ? 'Écran d’examen' : 'Écran de l’application';
+  if (target.kind === 'message') return 'Fil de messages';
+  return ['Question sur le cours', target.levelCode, target.activityTitle].filter(Boolean).join(' · ');
+}
+
+export function CategoryTile({ report, size = 40 }: { report: Pick<Report, 'category'>; size?: number }) {
+  const Icon = categoryIcons[report.category];
+  return <span className={`rp-tile is-${report.category}`} style={{ width: size, height: size }} aria-hidden="true"><Icon size={Math.round(size * .48)} /></span>;
+}
+
+export function StatusBadge({ report, side }: { report: Pick<Report, 'status' | 'resolution'>; side: 'reporter' | 'staff' }) {
+  const status = reportStatusLabels[report.status];
+  const label = side === 'staff' && report.status === 'resolved' && report.resolution ? `Résolu · ${reportResolutionLabels[report.resolution]}` : status[side];
+  return <Badge tone={status.tone}>{label}</Badge>;
+}
+
+/** Un extrait à citer sur les cartes du signaleur (ni vide, ni simple titre de l'activité entière). */
+export const hasQuote = (report: Report) => Boolean(report.target.excerpt)
+  && !(report.target.anchor?.kind === 'activity' && report.target.excerpt === report.target.activityTitle);
+
+/** Élément cité : extrait, titre de l'activité entière, ou chemin de l'écran. */
+export function ReportQuote({ report, compact = false }: { report: Report; compact?: boolean }) {
+  const { target } = report;
+  const className = `ex-quote rp-quote${compact ? ' is-compact' : ''}${target.messageHidden ? ' is-hidden' : ''}`;
+  if (target.kind === 'screen') {
+    return (
+      <figure className={className}>
+        <figcaption>Écran</figcaption>
+        <p className="rp-screen"><MonitorSmartphone size={15} aria-hidden="true" /> <code className="rp-path">{report.screen}</code></p>
+        {target.excerpt && <blockquote><BilingualText text={target.excerpt} /></blockquote>}
+      </figure>
+    );
+  }
+  const caption = target.kind === 'activity'
+    ? target.anchor && target.anchor.kind !== 'activity' ? anchorKindLabels[target.anchor.kind] : 'Toute l’activité'
+    : target.kind === 'message' ? 'Message cité' : 'Réponse citée';
+  return (
+    <figure className={className}>
+      <figcaption>{caption}{target.messageHidden && <span className="rp-hidden-chip"> · masqué</span>}</figcaption>
+      {target.excerpt ? <blockquote><BilingualText text={target.excerpt} /></blockquote>
+        : target.messageHidden ? <p className="rp-hidden-text">Message masqué par la modération</p> : <p>{targetTitle(report)}</p>}
+    </figure>
+  );
+}
+
+/** Dernière parole de l'équipe visible du signaleur (réponse, ou message joint à la clôture). */
+export const lastAnswer = (events: ReportEvent[]) => [...events].reverse().find((event) => event.visibleToReporter && event.text
+  && (event.kind === 'reply' || event.kind === 'status'));
+
+const compactQuery = '(max-width: 980px)';
+export function useCompact() {
+  const [compact, setCompact] = useState(() => window.matchMedia(compactQuery).matches);
+  useEffect(() => {
+    const media = window.matchMedia(compactQuery);
+    const change = () => setCompact(media.matches);
+    media.addEventListener('change', change);
+    return () => media.removeEventListener('change', change);
+  }, []);
+  return compact;
+}

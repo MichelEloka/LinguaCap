@@ -18,11 +18,18 @@ import java.util.Optional;
 
 /**
  * Accès à Supabase Storage avec le jeton de l'utilisateur : les politiques RLS décident de chaque lecture, dépôt
- * ou suppression. Médias ne détient aucune clé capable de contourner ces politiques.
+ * ou suppression. Médias ne détient aucune clé capable de contourner ces politiques. Espaces : linguacap-course
+ * (médiathèque), linguacap-productions (productions orales), linguacap-avatars (photos de profil, public) et
+ * linguacap-resources (fichiers des ressources du professeur, EVO-014). L'effacement d'un compte (EVO-049) est fait
+ * par Identités, seule à détenir la clé d'administration, aux seuls chemins listés par Médias (MediaErasure).
  */
 @ApplicationScoped
 class StorageSigner {
     private static final Logger LOG = Logger.getLogger(StorageSigner.class);
+    /** Espace privé des fichiers des ressources du professeur. */
+    static final String RESOURCES_BUCKET = "linguacap-resources";
+    /** Durée de validité d'une adresse signée, en secondes. */
+    static final int SIGNED_SECONDS = 300;
 
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
@@ -49,7 +56,7 @@ class StorageSigner {
         try {
             var request = base(locator, userToken)
                     .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString("{\"expiresIn\":300}"))
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"expiresIn\":" + SIGNED_SECONDS + "}"))
                     .build();
             var response = http.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
@@ -100,6 +107,37 @@ class StorageSigner {
                                 ? response.headers().firstValueAsLong("Content-Length").orElse(-1) : -1);
                 String type = response.headers().firstValue("Content-Type").orElse("").split(";")[0].trim();
                 return new Probe(size, type, head);
+            }
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+            throw unavailable();
+        } catch (IOException | IllegalArgumentException error) {
+            throw unavailable();
+        }
+    }
+
+    /**
+     * Octets from à to (inclus) d'un objet déposé, lus avec le jeton de l'utilisateur, ou null s'il n'existe pas :
+     * fin d'un document PDF (marqueur %%EOF) sans télécharger le reste.
+     */
+    byte[] range(String bucket, String objectPath, String userToken, long from, long to) {
+        if (from < 0 || to < from || to - from >= 64 * 1024) throw new IllegalArgumentException("range");
+        try {
+            var request = base("/object/authenticated/" + bucket + "/" + objectPath, userToken)
+                    .header("Range", "bytes=" + from + "-" + to)
+                    .GET().build();
+            var response = http.send(request, HttpResponse.BodyHandlers.ofInputStream());
+            try (InputStream body = response.body()) {
+                int status = response.statusCode();
+                if (status == 400 || status == 404) return null;
+                if (status == 206) return body.readNBytes((int) (to - from + 1));
+                if (status == 200) {
+                    // Plage ignorée par le serveur : le fichier entier arrive, seuls les octets demandés sont gardés.
+                    body.skipNBytes(from);
+                    return body.readNBytes((int) (to - from + 1));
+                }
+                LOG.warnf("Storage range read returned HTTP %d", status);
+                throw unavailable();
             }
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();

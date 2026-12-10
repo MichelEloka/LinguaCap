@@ -221,6 +221,60 @@ class PathRulesTest {
     }
 
     @Test
+    void examenDePassageLeNiveauSuivantAttendLaReussite() {
+        String passage = PathRules.RULE_PASSAGE;
+        // La remise n'ouvre plus rien (Q11), quel que soit le niveau.
+        assertEquals(PathRules.ExamFollowUp.NONE, PathRules.examFollowUp("active", true, "final", "submitted", null, passage));
+        assertEquals(PathRules.ExamFollowUp.NONE, PathRules.examFollowUp("active", false, "final", "submitted", null, passage));
+        // La réussite ouvre le niveau suivant, ou termine le parcours au dernier niveau.
+        assertEquals(PathRules.ExamFollowUp.ACTIVATE_NEXT,
+                PathRules.examFollowUp("active", true, "final", "graded", "validated", passage));
+        assertEquals(PathRules.ExamFollowUp.COMPLETE_PATH,
+                PathRules.examFollowUp("active", false, "final", "graded", "validated", passage));
+        // Un échec laisse le niveau en cours.
+        assertEquals(PathRules.ExamFollowUp.NONE,
+                PathRules.examFollowUp("active", true, "final", "graded", "to_consolidate", passage));
+        assertEquals(PathRules.ExamFollowUp.NONE,
+                PathRules.examFollowUp("active", false, "final", "graded", "to_consolidate", passage));
+        // Bilan intermédiaire et niveau déjà terminé : rien.
+        assertEquals(PathRules.ExamFollowUp.NONE,
+                PathRules.examFollowUp("active", true, "midterm", "graded", "validated", passage));
+        assertEquals(PathRules.ExamFollowUp.NONE,
+                PathRules.examFollowUp("completed", true, "final", "graded", "validated", passage));
+        // Règle absente ou inconnue : examen du cours, comportement inchangé.
+        assertEquals(PathRules.ExamFollowUp.ACTIVATE_NEXT,
+                PathRules.examFollowUp("active", true, "final", "submitted", null, null));
+        assertEquals(PathRules.ExamFollowUp.ACTIVATE_NEXT,
+                PathRules.examFollowUp("active", true, "final", "submitted", null, "autre"));
+        assertEquals("course", PathRules.examRule(null));
+        assertEquals("passage", PathRules.examRule("passage"));
+    }
+
+    @Test
+    void examenDePassageLEleveNAvanceSeulQuApresLaReussiteLeProfesseurForce() {
+        assertFalse(PathRules.learnerMayAdvance("awaiting_grading", PathRules.RULE_PASSAGE));
+        assertFalse(PathRules.learnerMayAdvance("to_consolidate", PathRules.RULE_PASSAGE));
+        assertTrue(PathRules.learnerMayAdvance("validated", PathRules.RULE_PASSAGE));
+        assertTrue(PathRules.learnerMayAdvance("awaiting_grading", PathRules.RULE_COURSE));
+        assertTrue(PathRules.learnerMayAdvance("to_consolidate", null));
+        assertFalse(PathRules.learnerMayAdvance("active", null));
+        assertFalse(PathRules.learnerMayAdvance(null, PathRules.RULE_PASSAGE));
+
+        PathState failed = new PathState("active", false, true, "to_consolidate", null, true, PathRules.RULE_PASSAGE);
+        assertFalse(PathRules.permissions(ACCOMPANIED, failed, null, false).canAdvance());
+        assertFalse(PathRules.permissions(AUTONOMOUS, failed, null, false).canAdvance());
+        assertTrue(PathRules.permissions(TEACHER, failed, null, false).canAdvance());
+        assertTrue(PathRules.permissions(ADMIN, failed, null, false).canAdvance());
+        PathState waiting = new PathState("active", false, true, "awaiting_grading", null, true, PathRules.RULE_PASSAGE);
+        assertFalse(PathRules.permissions(AUTONOMOUS, waiting, null, false).canAdvance());
+        PathState passed = new PathState("active", false, true, "validated", null, true, PathRules.RULE_PASSAGE);
+        assertTrue(PathRules.permissions(AUTONOMOUS, passed, null, false).canAdvance());
+        // Examen du cours (repli) : la remise suffit, comme avant.
+        PathState course = new PathState("active", false, true, "awaiting_grading", null, true, PathRules.RULE_COURSE);
+        assertTrue(PathRules.permissions(AUTONOMOUS, course, null, false).canAdvance());
+    }
+
+    @Test
     void unPrerequisNonConfirmeEmpecheLaValidationAvantMemeLeDebordement() {
         List<Day> days = List.of(new Day(1, 1, 60), new Day(2, 1, 60));
         LocalDate target = MONDAY.plusMonths(3);

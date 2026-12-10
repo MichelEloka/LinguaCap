@@ -18,22 +18,45 @@ export function mediaDirectories(base = contentDir) {
  * build-exercices.mjs dans deux racines, une par genre de version du catalogue. Les cours (content/de) ont le genre course.
  */
 export const exercicesDir = join(root, 'content', 'exercices');
+/**
+ * Examens de passage (EVO-017, plan vague 3 §8.9) : sources content/examens/source, construites par
+ * « build-exercices.mjs --kind examen » dans content/de-examens (genre de version exam : variantes, ni modules ni activités).
+ */
+export const examensDir = join(root, 'content', 'examens');
 export const BANKS = Object.freeze({
-  entrainement: Object.freeze({ name: 'entrainement', kind: 'practice', folder: 'de-entrainement', directory: join(root, 'content', 'de-entrainement') }),
-  certification: Object.freeze({ name: 'certification', kind: 'certification', folder: 'de-certification', directory: join(root, 'content', 'de-certification') }),
+  entrainement: Object.freeze({ name: 'entrainement', kind: 'practice', folder: 'de-entrainement', label: 'entraînement',
+    directory: join(root, 'content', 'de-entrainement') }),
+  certification: Object.freeze({ name: 'certification', kind: 'certification', folder: 'de-certification', label: 'certification',
+    directory: join(root, 'content', 'de-certification') }),
+  examens: Object.freeze({ name: 'examens', kind: 'exam', folder: 'de-examens', label: 'examen de passage',
+    directory: join(root, 'content', 'de-examens') }),
 });
 /**
- * Banque d'essai de la recette (build-exercices.mjs --essai) : mêmes racines sous content/exercices/essai, sons et images
- * versionnés ; importée seulement sur une pile locale (importContent({ bank, base: ESSAI_DIRS.entrainement })).
+ * Banques d'essai de la recette (build-exercices.mjs --essai, --kind examen --essai) : mêmes racines sous
+ * content/exercices/essai et content/examens/essai ; importées seulement sur une pile locale
+ * (importContent({ bank, base: ESSAI_DIRS.entrainement })). Sons et images des banques P2 versionnés ; ceux des
+ * examens d'essai produits par le lot de génération (synthesize-v3.py, render-images.mjs --bank essai-examens).
  */
 export const ESSAI_DIRS = Object.freeze({
   entrainement: join(exercicesDir, 'essai', 'de-entrainement'),
   certification: join(exercicesDir, 'essai', 'de-certification'),
+  examens: join(examensDir, 'essai', 'de-examens'),
 });
-/** Banque désignée par son nom (entrainement, certification) ou par son genre (practice, certification), sinon null. */
+/** Banque désignée par son nom (entrainement, certification, examens) ou par son genre (practice, certification, exam), sinon null. */
 export const bankOf = (value) => Object.values(BANKS).find((bank) => bank.name === value || bank.kind === value) ?? null;
-/** Genre d'un niveau construit : course (formats 3 à 5), practice ou certification (format 6). */
+/** Genre d'un niveau construit : course (formats 3 à 5), practice, certification ou exam (format 6). */
 export const levelKind = (level) => level?.kind ?? 'course';
+/** Libellé d'une variante d'examen : « Sujet A », « Sujet B »… (numéro 1 à 26). */
+export const variantLabel = (number) => `Sujet ${String.fromCharCode(64 + Number(number))}`;
+/** Clé d'une variante (tentatives d'Évaluations, variant_key) : <niveau>-<numéro>, « b1-2 ». */
+export const variantKey = (levelId, number) => `${levelId}-${number}`;
+/** Compétence et mode (forme des évaluations) d'une épreuve d'examen. */
+export const EXAM_SECTIONS = Object.freeze({
+  lesen: Object.freeze({ competence: 'lecture', mode: 'closed' }),
+  hoeren: Object.freeze({ competence: 'ecoute', mode: 'closed' }),
+  schreiben: Object.freeze({ competence: 'expression-ecrite', mode: 'written' }),
+  sprechen: Object.freeze({ competence: 'expression-orale', mode: 'oral' }),
+});
 /** Registre des ressources libres des banques (lot M1), lu avec celui des niveaux B. */
 export const exercicesRegistryFile = join(exercicesDir, 'libre', 'registre.json');
 /**
@@ -118,16 +141,23 @@ export function creditOf(media) {
   return media.photo ? CREDITS.dib : CREDITS.lucide;
 }
 
-/** Niveau complet : réglages, évaluations et modules dans l'ordre de level.json (content/de, ou base indiquée). */
+/**
+ * Niveau complet : réglages, évaluations et modules dans l'ordre de level.json (content/de, ou base indiquée). Un niveau
+ * d'examens (kind « exam ») liste ses variantes ({ number, key, file }) : elles sont lues de même (variantFiles garde la
+ * liste d'origine) ; ses médias sont ceux du niveau (level.media), modules vides.
+ */
 export function loadLevel(levelId, base = contentDir) {
   const directory = join(base, levelId);
   const level = JSON.parse(readFileSync(join(directory, 'level.json'), 'utf8'));
-  const modules = (level.modules ?? []).map((entry) => {
+  const read = (entry, what) => {
     const file = join(directory, entry.file);
-    if (!existsSync(file)) throw new Error(`Module ${entry.file} introuvable pour ${levelId}.`);
+    if (!existsSync(file)) throw new Error(`${what} ${entry.file} introuvable pour ${levelId}.`);
     return JSON.parse(readFileSync(file, 'utf8'));
-  });
-  return { ...level, moduleFiles: level.modules, modules };
+  };
+  const modules = (level.modules ?? []).map((entry) => read(entry, 'Module'));
+  if (!Array.isArray(level.variants)) return { ...level, moduleFiles: level.modules, modules };
+  const variants = level.variants.map((entry) => (entry?.file ? read(entry, 'Variante') : entry));
+  return { ...level, moduleFiles: level.modules, modules, variantFiles: level.variants, variants };
 }
 
 /**
@@ -141,7 +171,7 @@ export function availableLevels(base = contentDir) {
     .map((entry) => entry.name).sort();
 }
 
-/** Tous les médias d'un niveau, modules et évaluations, avec leur niveau. */
+/** Tous les médias d'un niveau, modules et évaluations (examens : ceux de toutes les variantes, portés par le niveau). */
 export function allMedia(level) {
   return [...level.modules.flatMap((module) => module.media ?? []), ...(level.media ?? [])];
 }

@@ -23,6 +23,11 @@
 // catalogue n'est pas modifié. --content <racine> lit une autre racine du même genre (banque d'essai de la recette).
 //   node infra/content/import-content.mjs --dry-run --bank entrainement [--level a1] [--content content/exercices/essai/de-entrainement]
 //   node infra/content/import-content.mjs --api … --supabase … --publishable-key … --email … --bank certification [--publish]
+// Avec --bank examens, ce sont les examens de passage (EVO-017, genre exam, build-exercices.mjs --kind examen) :
+// content/de-examens, un brouillon par niveau qui ne contient que ses variantes (ni module, ni activité), publié si
+// --publish (trois variantes au moins, niveau doté d'un cours publié) ; examens d'essai : --content content/examens/essai/de-examens.
+//   node infra/content/import-content.mjs --dry-run --bank examens [--level b1] [--content content/examens/essai/de-examens]
+//   node infra/content/import-content.mjs --api … --supabase … --publishable-key … --email … --bank examens [--publish]
 // Le mot de passe est demandé sans écho (ou LINGUACAP_PASSWORD) ; LINGUACAP_TOKEN permet de fournir un jeton de session.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -97,6 +102,10 @@ function vocabularyAudio(entry, assets, manifest) {
  * { skill } ou { skill: 'certification', model, passPercent, sections }, activité { tags, difficulty, section?, teil?,
  * maxPoints? } ; ni diagnostic ni évaluations ; le document porte le genre (kind) de la version visée. Les documents des
  * formats antérieurs sont inchangés.
+ * Une banque d'examens (genre exam, EVO-017) n'envoie que ses variantes (VersionDocument.ExamVariant et ExamPart) :
+ * { number, title, description, sections, parts: [{ id, section, teil, maxPoints, competence, mode, title, instructions,
+ * questions, criteria, placements }] } ; ni module, ni diagnostic, ni évaluation. estimatedMinutes, production (bornes),
+ * key et label des variantes restent locaux (rappelés dans instructions pour les bornes).
  */
 export function buildDocument(level, assets, { manifest = {} } = {}) {
   const v4 = levelFormat(level) >= 4;
@@ -135,6 +144,22 @@ export function buildDocument(level, assets, { manifest = {} } = {}) {
       .filter((item) => item.usage === 'audio' && !(item.questionId && hidden.has(item.questionId))).map((item) => item.media))];
     return keys.length ? keys.map((key) => transcriptOf(media.get(key))).join('\n\n') : null;
   };
+  if (levelKind(level) === 'exam') {
+    return {
+      kind: 'exam', settings: level.settings, diagnostic: null, modules: [], assessments: [],
+      variants: (level.variants ?? []).map((variant) => ({
+        number: variant.number, title: variant.title, description: variant.description ?? '',
+        sections: (variant.sections ?? []).map(({ section, label, minutes, maxPoints, passPercent, strategies }) =>
+          ({ section, label, minutes, maxPoints, passPercent, strategies })),
+        parts: (variant.parts ?? []).map((part) => ({
+          id: part.id, section: part.section, teil: part.teil, maxPoints: part.maxPoints, competence: part.competence, mode: part.mode,
+          title: part.title, instructions: part.instructions, questions: questions(part.questions),
+          criteria: (part.criteria ?? []).map(({ id, label, maxPoints }) => ({ id, label, maxPoints })),
+          placements: (part.placements ?? []).map(placement),
+        })),
+      })),
+    };
+  }
   return {
     // Banque : genre de la version visée, vérifié par le catalogue (409 si le brouillon est d'un autre genre).
     ...(bank ? { kind: levelKind(level) } : {}),
@@ -359,7 +384,7 @@ const isLocalApi = (api) => ['127.0.0.1', 'localhost', '[::1]'].includes(new URL
 export async function importContent({ api, token, publishable, levels, publish = false, statePath, log = console.log, bank = null,
   base = null }) {
   const target = bank ? bankOf(bank) : null;
-  if (bank && !target) throw new Error(`Banque « ${bank} » inconnue (entrainement ou certification).`);
+  if (bank && !target) throw new Error(`Banque « ${bank} » inconnue (${Object.keys(BANKS).join(', ')}).`);
   const kind = target?.kind ?? 'course';
   const directory = base ?? target?.directory ?? contentDir;
   const { state, save } = importState(statePath);
@@ -370,7 +395,7 @@ export async function importContent({ api, token, publishable, levels, publish =
 
   for (const levelId of levels ?? available) {
     const level = loadLevel(levelId, directory);
-    const label = target ? `${levelId.toUpperCase()} · ${target.name === 'entrainement' ? 'entraînement' : 'certification'}` : levelId.toUpperCase();
+    const label = target ? `${levelId.toUpperCase()} · ${target.label}` : levelId.toUpperCase();
     if (level.partial) throw new Error(`${label} : construction partielle (--only), à reconstruire en entier avant l’import.`);
     if (levelKind(level) !== kind) throw new Error(`${label} : niveau de genre ${levelKind(level)} dans ${directory}, ${kind} attendu.`);
     if (level.essai && !isLocalApi(api)) throw new Error(`${label} : la banque d’essai ne s’importe que sur une pile locale (recette).`);
@@ -620,7 +645,8 @@ async function main() {
     const index = args.indexOf(`--${name}`);
     return index >= 0 ? args[index + 1] : undefined;
   };
-  // --bank entrainement|certification : banques de l'espace exercices (racine BANKS[…].directory ou --content <racine>).
+  // --bank entrainement|certification|examens : banques de l'espace exercices et examens de passage (racine
+  // BANKS[…].directory ou --content <racine>).
   const bank = option('bank') ? bankOf(option('bank')) : null;
   if (option('bank') && !bank) throw new Error(`--bank « ${option('bank')} » : ${Object.keys(BANKS).join(' ou ')}.`);
   const bankRoot = bank ? (option('content') ? resolve(option('content')) : bank.directory) : null;
@@ -637,7 +663,7 @@ async function main() {
     const manifest = audioManifest(mediaDirectories(bankRoot).audio);
     for (const levelId of levels) {
       const level = loadLevel(levelId, bankRoot);
-      const label = `${levelId.toUpperCase()} · ${bank.name === 'entrainement' ? 'entraînement' : 'certification'}${level.essai ? ' (essai)' : ''}`;
+      const label = `${levelId.toUpperCase()} · ${bank.label}${level.essai ? ' (essai)' : ''}${level.variants ? ` · ${level.variants.length} variante(s)` : ''}`;
       if (level.partial || levelKind(level) !== bank.kind) {
         console.error(`${label} · ${level.partial ? 'construction partielle (--only) : à reconstruire en entier avant l’import' : `genre ${levelKind(level)}, ${bank.kind} attendu`}.`);
         process.exitCode = 1;

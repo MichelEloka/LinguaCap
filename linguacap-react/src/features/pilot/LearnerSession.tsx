@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BookOpen, CalendarClock, Check, ClipboardCheck, Flag, PencilLine, RotateCcw, Target, Trophy,
+  ArrowLeft, ArrowRight, BookOpen, CalendarClock, Check, ClipboardCheck, Flag, MessageSquareText, Paperclip, PencilLine, RotateCcw, Target, Trophy,
 } from 'lucide-react';
 import { Badge, ProgressBar } from '../../components/ui';
 import { Facts, ListItem, ProgressRing, SkeletonCard } from '../../design/kit';
@@ -16,6 +16,8 @@ import { LexiconButton } from './study-lexicon';
 import { MissionActivity } from './study-mission';
 import { QuestionAnchorsProvider, QuestionModeButton } from '../exchanges/QuestionAnchors';
 import { ReviewCardsStep } from '../cards/ReviewCardsStep';
+import { ResourceView } from '../sessions/ResourceView';
+import type { TeacherNote, TeacherResourceView } from '../../integration/sessions';
 import './learner-session.css';
 
 export { MediaPlacement } from './study-media';
@@ -25,7 +27,8 @@ export { MissionActivity } from './study-mission';
 export type SessionStatus = 'planned' | 'in_progress' | 'completed' | 'late';
 type ActivityStatus = 'todo' | 'started' | 'completed';
 
-export interface ActivitySummary { id: string; kind: string; title: string; estimatedMinutes: number; status: ActivityStatus }
+/** EVO-014 : `added` quand l'activité a été ajoutée par le professeur (absent d'un service antérieur). */
+export interface ActivitySummary { id: string; kind: string; title: string; estimatedMinutes: number; status: ActivityStatus; added?: boolean }
 export interface SessionSummary {
   id: string;
   position: number;
@@ -37,6 +40,8 @@ export interface SessionSummary {
   completedAt: string | null;
   estimatedMinutes: number;
   activities: ActivitySummary[];
+  /** EVO-014 : une modification active du professeur touche la séance (jour, ordre, retrait, note ou ajout). */
+  modified?: boolean;
 }
 export interface Enrollment {
   id: string;
@@ -69,9 +74,11 @@ export interface Placement {
 }
 /** Question vue par l'élève : forme typée de la V4, ou ancien choix sans `type` (aperçu de l'éditeur, anciens services). */
 export type Question = QuestionView | { id: string; prompt: string; options: QuestionItem[]; type?: undefined | null };
+/** Activité d'une séance ; `resource` (EVO-014) : ressource du professeur ajoutée au parcours. */
+export type SessionActivityKind = ActivityKind | 'resource';
 export interface ActivityDetail {
   id: string;
-  kind: ActivityKind;
+  kind: SessionActivityKind;
   title: string;
   estimatedMinutes: number;
   status: ActivityStatus;
@@ -87,6 +94,10 @@ export interface ActivityDetail {
   contentVersionId?: string | null;
   contentActivityId?: string | null;
   reviewItems?: ReviewItem[] | null;
+  /** EVO-014 : ajoutée par le professeur, note du professeur (au-dessus de l'activité) et ressource (genre `resource`). */
+  added?: boolean;
+  teacherNote?: TeacherNote | null;
+  resource?: TeacherResourceView | null;
 }
 interface SessionDetail { session: SessionSummary; enrollmentId: string; levelCode: string; activities: ActivityDetail[]; lexicon?: Lexicon | null }
 
@@ -108,15 +119,16 @@ function errorText(error: unknown) {
     ? error.message : 'Le service est momentanément indisponible. Réessayez.';
 }
 
-const activityKinds: Record<ActivityKind, { label: string; icon: typeof BookOpen }> = {
+const activityKinds: Record<SessionActivityKind, { label: string; icon: typeof BookOpen }> = {
   lesson: { label: 'Leçon', icon: BookOpen },
   exercise: { label: 'Exercice', icon: PencilLine },
   review: { label: 'Révision', icon: RotateCcw },
   assessment: { label: 'Évaluation', icon: ClipboardCheck },
   mission: { label: 'Mission', icon: Target },
+  resource: { label: 'Ressource du professeur', icon: Paperclip },
 };
 /** Libellé et icône d'un type d'activité (un type inconnu d'un service plus récent s'affiche comme une leçon). */
-const activityKind = (kind: string) => activityKinds[kind as ActivityKind] ?? activityKinds.lesson;
+const activityKind = (kind: string) => activityKinds[kind as SessionActivityKind] ?? activityKinds.lesson;
 
 /** Révision du module : exercices dont des questions sont « à revoir », à reprendre dans la bibliothèque. */
 function ReviewItems({ items }: { items: ReviewItem[] }) {
@@ -182,6 +194,43 @@ function AssessmentLink({ activity, enrollmentId }: { activity: ActivityDetail; 
     : <Link className="btn btn-primary btn-lg" to={to}>{activity.id === 'examen-blanc' ? 'Passer l’examen blanc' : 'Passer le bilan intermédiaire'}</Link>;
 }
 
+/** Ressource du professeur (EVO-014) : affichée telle quelle, puis « C'est fait » (route de progression habituelle). */
+function ResourceActivity({ activity, token, busy, onComplete }: { activity: ActivityDetail; token: string; busy: boolean; onComplete: () => void }) {
+  return (
+    <div className="study-body">
+      <ResourceView resource={activity.resource} token={token} />
+      <div className={`study-finish${activity.status === 'completed' ? ' is-done' : ''}`}>
+        {activity.status === 'completed' ? (
+          <p className="study-finish-done" role="status">
+            <span className="study-finish-icon" aria-hidden="true"><Check size={18} strokeWidth={3} /></span>
+            <span>Ressource terminée</span>
+          </p>
+        ) : (
+          <>
+            <p className="study-finish-hint">Vous avez lu, écouté ou fait ce que demande votre professeur ? Validez pour avancer.</p>
+            <button className="btn btn-primary btn-lg" type="button" onClick={onComplete} disabled={busy}>
+              <Check size={18} strokeWidth={2.6} aria-hidden="true" />C’est fait
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Note du professeur au-dessus de l'activité (EVO-014), où que l'activité soit replanifiée. */
+function TeacherNoteBox({ note }: { note: TeacherNote }) {
+  return (
+    <aside className="ls-teacher-note" aria-label={`Note de ${note.authorName}`}>
+      <span className="ls-teacher-note-icon" aria-hidden="true"><MessageSquareText size={17} /></span>
+      <div>
+        <strong>Note de {note.authorName}</strong>
+        <p>{note.text}</p>
+      </div>
+    </aside>
+  );
+}
+
 type StepState = 'done' | 'started' | 'todo';
 const stepState = (activity: ActivityDetail): StepState => activity.status === 'completed' ? 'done' : activity.status === 'started' ? 'started' : 'todo';
 const stepLabel: Record<StepState, string> = { done: 'terminée', started: 'en cours', todo: 'à faire' };
@@ -212,7 +261,7 @@ function StudyRail({ activities, view, finished, onGo }: {
                 <span className="study-step-mark" aria-hidden="true">{state === 'done' ? <Check size={15} strokeWidth={3} /> : index + 1}</span>
                 <span className="study-step-text">
                   <strong>{activity.title}</strong>
-                  <small><Icon size={13} aria-hidden="true" /> {label} · {activity.estimatedMinutes} min</small>
+                  <small><Icon size={13} aria-hidden="true" /> {label} · {activity.estimatedMinutes} min{activity.added ? ' · ajoutée' : ''}</small>
                 </span>
                 <span className="sr-only">, {stepLabel[state]}</span>
               </button>
@@ -421,7 +470,7 @@ function SessionReader({ sessionId, token }: { sessionId: string; token: string 
       const next = [...statuses.slice(index + 1), ...statuses.slice(0, index)].find((item) => item.status !== 'completed');
       if (next) {
         go(next.id, 'next');
-        setFlash(activity.kind === 'review' ? 'Révision terminée.' : 'Leçon terminée.');
+        setFlash(activity.kind === 'review' ? 'Révision terminée.' : activity.kind === 'resource' ? 'Ressource terminée.' : 'Leçon terminée.');
       }
     } catch (failure) {
       setActionError(errorText(failure));
@@ -506,6 +555,7 @@ function SessionReader({ sessionId, token }: { sessionId: string; token: string 
             <div className="study-head-tags">
               <Badge tone="blue">Allemand {detail.levelCode}</Badge>
               <Badge tone={status.tone}>{status.label}</Badge>
+              {session.modified && <Badge tone="violet">Modifiée par votre professeur</Badge>}
             </div>
             <h1 id="pilot-session-title">Séance {session.position} · {session.title}</h1>
             <p className="study-head-due"><CalendarClock size={15} aria-hidden="true" /> Avant le {formatDue(session.dueAt)} · environ {session.estimatedMinutes} min</p>
@@ -596,11 +646,15 @@ function ActivityView({ activity, index, total, detail, grades, token, busy, onR
         <div className="study-activity-titles">
           <p>{label} · {activity.estimatedMinutes} min<span className="study-activity-rank"> · Activité {index + 1} sur {total}</span></p>
           <h2 id={`activity-${activity.id}`} tabIndex={-1} data-study-focus>{activity.title}</h2>
+          {activity.added && <span className="ls-added"><Badge tone="violet">Ajoutée par votre professeur</Badge></span>}
         </div>
         {activity.status === 'completed' && <span className="study-activity-done"><Badge tone="green"><Check size={13} strokeWidth={3} aria-hidden="true" /> Terminée</Badge></span>}
         {anchored && <span className="study-activity-ask"><QuestionModeButton /></span>}
       </header>
-      {activity.kind === 'mission'
+      {activity.teacherNote && <TeacherNoteBox note={activity.teacherNote} />}
+      {activity.kind === 'resource'
+        ? <ResourceActivity activity={activity} token={token} busy={busy} onComplete={onComplete} />
+        : activity.kind === 'mission'
         ? <MissionActivity activity={activity} token={token} sessionId={detail.session.id} onSubmitted={onMissionSubmitted} onRenew={onRenew} />
         : activity.kind === 'lesson' || activity.kind === 'review' || !(activity.kind in activityKinds)
         ? <LessonActivity activity={activity} onRenew={onRenew} busy={busy} onComplete={onComplete} intro={cards} />

@@ -1,0 +1,283 @@
+package org.linguacap.identity;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.WebApplicationException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.jboss.logging.Logger;
+import org.linguacap.common.HttpError;
+import org.linguacap.common.ServiceClient;
+
+/**
+ * Export des données personnelles d'un compte (EVO-049, Q3) : document JSON assemblé par Identités, avec sa propre
+ * part (profil, profil enseignant, acceptations des textes, invitation, demande d'inscription, rattachements,
+ * suppression, courriels envoyés) et celle de chaque service lue par
+ * {@code GET /v1/internal/<service>/personal-data?userId=} (Apprentissage, Évaluations, Suivi, Médias). Aucun fichier
+ * n'est joint (sons, images, documents : seulement leur liste). 5 Mo au plus, 3 exports par jour (409). Une part
+ * manquante rend l'export indisponible (503) plutôt qu'incomplet. Les notes internes de l'équipe ne sont pas jointes.
+ */
+@ApplicationScoped
+class PersonalExport {
+    private static final Logger LOG = Logger.getLogger(PersonalExport.class);
+    static final int MAX_BYTES = 5 * 1024 * 1024;
+    static final int PER_DAY = 3;
+
+    /** Document prêt à télécharger et son nom de fichier. */
+    record Document(JsonNode body, String fileName) {}
+
+    @Inject Database db;
+    @Inject ObjectMapper json;
+    @Inject ServiceClient services;
+    @ConfigProperty(name = "lingua.services.learning") String learningUrl;
+    @ConfigProperty(name = "lingua.services.assessment") String assessmentUrl;
+    @ConfigProperty(name = "lingua.services.tracking") String trackingUrl;
+    @ConfigProperty(name = "lingua.services.media") String mediaUrl;
+
+    Document build(Account account, String requestId) {
+        if (exportsToday(account.id()) >= PER_DAY) {
+            throw HttpError.conflict("Vous avez déjà téléchargé vos données " + PER_DAY
+                    + " fois aujourd’hui : réessayez demain.");
+        }
+        ObjectNode document = json.createObjectNode();
+        document.put("format", "linguacap-personal-data");
+        document.put("version", 1);
+        document.put("exportedAt", OffsetDateTime.now().toString());
+        document.put("userId", account.id().toString());
+        document.put("notice", "Données personnelles de votre compte LinguaCap. Les fichiers (enregistrements, photos, "
+                + "documents) sont listés sans être joints.");
+        // Part d'Identités sous « profile », puis celle de chaque service sous son nom (contrat PersonalDataExport).
+        ObjectNode identity = document.putObject("profile");
+        db.read("export identity data", connection -> {
+            identityPart(connection, account, identity);
+            return null;
+        });
+        Map<String, String> bases = new LinkedHashMap<>();
+        bases.put("learning", learningUrl);
+        bases.put("assessments", assessmentUrl);
+        bases.put("tracking", trackingUrl);
+        bases.put("media", mediaUrl);
+        for (var entry : bases.entrySet()) {
+            document.set(entry.getKey(), servicePart(entry.getKey(), entry.getValue(), account.id(), requestId));
+        }
+        byte[] bytes;
+        try {
+            bytes = json.writeValueAsBytes(document);
+        } catch (JsonProcessingException error) {
+            throw HttpError.unavailable("L’export de vos données n’a pas pu être préparé.");
+        }
+        if (bytes.length > MAX_BYTES) {
+            LOG.warnf("Personal data export over %d bytes refused", MAX_BYTES);
+            throw HttpError.conflict("Vos données dépassent la taille d’un export (5 Mo) : contactez l’administration "
+                    + "de LinguaCap, qui vous les transmettra.");
+        }
+        db.transaction("record export", connection -> {
+            db.record(connection, "identity.data_exported", "account", account.id(),
+                    account.is("learner") ? account.id() : null, requestId, Map.of("bytes", bytes.length));
+            return null;
+        });
+        return new Document(document, "linguacap-mes-donnees-" + LocalDate.now(ZoneId.of("Europe/Paris")) + ".json");
+    }
+
+    private JsonNode servicePart(String service, String base, UUID userId, String requestId) {
+        try {
+            ServiceClient.Result result = services.exchange(base, "/v1/internal/" + service + "/personal-data?userId="
+                    + userId, "GET", userId, null, "", "", false, requestId);
+            if (result.status() == 200 && result.body() != null && !result.body().isNull()) return result.body();
+            LOG.warnf("Personal data of %s unavailable (HTTP %d)", service, result.status());
+        } catch (WebApplicationException error) {
+            LOG.warnf("Personal data of %s unavailable (HTTP %d)", service, error.getResponse().getStatus());
+        }
+        throw HttpError.unavailable("Une partie de vos données est momentanément indisponible : réessayez dans "
+                + "quelques minutes.");
+    }
+
+    private int exportsToday(UUID userId) {
+        return db.read("count exports", connection -> {
+            try (PreparedStatement count = connection.prepareStatement("""
+                    select count(*) from identity.outbox_events
+                    where type = 'identity.data_exported' and subject_id = ? and occurred_at > now() - interval '1 day'
+                    """)) {
+                count.setString(1, userId.toString());
+                try (ResultSet rows = count.executeQuery()) {
+                    rows.next();
+                    return rows.getInt(1);
+                }
+            }
+        });
+    }
+
+    private void identityPart(Connection connection, Account account, ObjectNode document) throws SQLException {
+        UUID id = account.id();
+        ObjectNode profile = document.putObject("account");
+        try (PreparedStatement query = connection.prepareStatement("""
+                select p.id, p.display_name, p.role, p.status, p.email, p.language_id, p.bio, p.photo_url, p.created_at,
+                       p.last_seen_at, p.teacher_id, t.display_name as teacher_name
+                from identity.profiles p left join identity.profiles t on t.id = p.teacher_id
+                where p.id = ?
+                """)) {
+            query.setObject(1, id);
+            try (ResultSet rows = query.executeQuery()) {
+                if (rows.next()) {
+                    profile.put("id", id.toString());
+                    profile.put("displayName", rows.getString("display_name"));
+                    profile.put("role", rows.getString("role"));
+                    profile.put("status", rows.getString("status"));
+                    profile.put("email", rows.getString("email"));
+                    profile.put("languageId", rows.getString("language_id"));
+                    profile.put("bio", rows.getString("bio"));
+                    // Les fichiers sont listés sans lien : la photo est signalée, son adresse reste hors de l'export.
+                    profile.put("photo", rows.getString("photo_url") != null);
+                    profile.put("createdAt", text(rows, "created_at"));
+                    profile.put("lastSeenAt", text(rows, "last_seen_at"));
+                    profile.put("teacherName", rows.getString("teacher_name"));
+                }
+            }
+        }
+        profile.putPOJO("permissions", account.permissions().stream().sorted().toList());
+        if (account.is("teacher")) {
+            try (PreparedStatement query = connection.prepareStatement("""
+                    select languages, levels, max_learners, grading_delay_hours, bio, accepting_new_students,
+                           course_creation_mode, onboarded_at
+                    from identity.teacher_profiles where profile_id = ?
+                    """)) {
+                query.setObject(1, id);
+                try (ResultSet rows = query.executeQuery()) {
+                    if (rows.next()) {
+                        ObjectNode teaching = document.putObject("teacherProfile");
+                        teaching.putPOJO("languages", IdentityStore.texts(rows.getArray("languages")));
+                        teaching.putPOJO("levels", IdentityStore.texts(rows.getArray("levels")));
+                        teaching.putPOJO("maxLearners", rows.getObject("max_learners"));
+                        teaching.putPOJO("gradingDelayHours", rows.getObject("grading_delay_hours"));
+                        teaching.put("bio", rows.getString("bio"));
+                        teaching.putPOJO("acceptingNewStudents", rows.getObject("accepting_new_students"));
+                        teaching.put("courseCreationMode", rows.getString("course_creation_mode"));
+                        teaching.put("onboardedAt", text(rows, "onboarded_at"));
+                    }
+                }
+            }
+        }
+        ArrayNode terms = document.putArray("termsAcceptances");
+        try (PreparedStatement query = connection.prepareStatement("""
+                select document, version, accepted_at from identity.terms_acceptances where user_id = ?
+                order by accepted_at, document
+                """)) {
+            query.setObject(1, id);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    terms.addObject().put("document", rows.getString("document")).put("version", rows.getString("version"))
+                            .put("acceptedAt", text(rows, "accepted_at"));
+                }
+            }
+        }
+        ArrayNode invitations = document.putArray("invitations");
+        try (PreparedStatement query = connection.prepareStatement("""
+                select role, created_at, accepted_at, signup_request_id is not null as signup
+                from identity.invitations where invited_user_id = ?
+                """)) {
+            query.setObject(1, id);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    invitations.addObject().put("role", rows.getString("role"))
+                            .put("source", rows.getBoolean("signup") ? "signup" : "invitation")
+                            .put("createdAt", text(rows, "created_at")).put("acceptedAt", text(rows, "accepted_at"));
+                }
+            }
+        }
+        ArrayNode signups = document.putArray("signupRequests");
+        try (PreparedStatement query = connection.prepareStatement("""
+                select display_name, email, role, language_id, languages, motivation, link, terms_version,
+                       privacy_version, accepted_at, status, created_at, email_verified_at, decided_at
+                from identity.signup_requests where user_id = ? order by created_at
+                """)) {
+            query.setObject(1, id);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    ObjectNode request = signups.addObject();
+                    request.put("displayName", rows.getString("display_name"));
+                    request.put("email", rows.getString("email"));
+                    request.put("role", rows.getString("role"));
+                    request.put("languageId", rows.getString("language_id"));
+                    request.putPOJO("languages", IdentityStore.texts(rows.getArray("languages")));
+                    request.put("motivation", rows.getString("motivation"));
+                    request.put("link", rows.getString("link"));
+                    request.put("termsVersion", rows.getString("terms_version"));
+                    request.put("privacyVersion", rows.getString("privacy_version"));
+                    request.put("acceptedAt", text(rows, "accepted_at"));
+                    request.put("status", rows.getString("status"));
+                    request.put("createdAt", text(rows, "created_at"));
+                    request.put("emailVerifiedAt", text(rows, "email_verified_at"));
+                    request.put("decidedAt", text(rows, "decided_at"));
+                }
+            }
+        }
+        ArrayNode teachers = document.putArray("teacherHistory");
+        try (PreparedStatement query = connection.prepareStatement("""
+                select t.display_name, a.started_at, a.ended_at from identity.teacher_assignments a
+                join identity.profiles t on t.id = a.teacher_id where a.learner_id = ? order by a.started_at
+                """)) {
+            query.setObject(1, id);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    teachers.addObject().put("teacherName", rows.getString(1)).put("startedAt", text(rows, "started_at"))
+                            .put("endedAt", text(rows, "ended_at"));
+                }
+            }
+        }
+        ArrayNode reviewers = document.putArray("reviewerHistory");
+        try (PreparedStatement query = connection.prepareStatement("""
+                select r.display_name, a.started_at, a.ended_at from identity.reviewer_assignments a
+                join identity.profiles r on r.id = a.reviewer_id where a.learner_id = ? order by a.started_at
+                """)) {
+            query.setObject(1, id);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    reviewers.addObject().put("reviewerName", rows.getString(1)).put("startedAt", text(rows, "started_at"))
+                            .put("endedAt", text(rows, "ended_at"));
+                }
+            }
+        }
+        ArrayNode deletions = document.putArray("deletions");
+        try (PreparedStatement query = connection.prepareStatement("""
+                select requested_by_role, requested_at, scheduled_for, status, cancelled_at
+                from identity.account_deletions where user_id = ? order by requested_at
+                """)) {
+            query.setObject(1, id);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    deletions.addObject().put("requestedBy", rows.getString("requested_by_role"))
+                            .put("requestedAt", text(rows, "requested_at")).put("scheduledFor", text(rows, "scheduled_for"))
+                            .put("status", rows.getString("status")).put("cancelledAt", text(rows, "cancelled_at"));
+                }
+            }
+        }
+        ArrayNode mails = document.putArray("emails");
+        try (PreparedStatement query = connection.prepareStatement(
+                "select kind, sent_at from identity.mail_log where user_id = ? order by sent_at")) {
+            query.setObject(1, id);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    mails.addObject().put("kind", rows.getString("kind")).put("sentAt", text(rows, "sent_at"));
+                }
+            }
+        }
+    }
+
+    private static String text(ResultSet rows, String column) throws SQLException {
+        return IdentityStore.text(rows.getObject(column, OffsetDateTime.class));
+    }
+}

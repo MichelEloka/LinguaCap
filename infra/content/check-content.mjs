@@ -23,6 +23,13 @@
 //   volumes de l'annexe (avertis sous 90 %), longueurs des textes et des écoutes, place et longueur des bonnes réponses,
 //   questions en double, sons, images, crédits et taille du document (2 Mo, alerte à 85 %). Les règles des cours ne
 //   changent pas.
+// Examens de passage (genre exam, build-exercices.mjs --kind examen, content/examens/README.md) :
+//   node infra/content/check-content.mjs --strict --content content/de-examens [b1 …]
+//   structure imposée comparée au profil d'examen du niveau (level-profiles.mjs, bank.exam), variantes de structure
+//   identique (épreuves, parties, questions, formats, grilles, bornes), consignes, marqueurs, supports masqués, voix
+//   Kerstin et Thorsten seulement, parité des formes parallèles (texte ±20 %, sons ±25 %), fuites (aucune suite de 8 mots
+//   commune avec content/de, content/de-entrainement, content/de-certification ou une autre variante, formules
+//   exceptées), place des bonnes réponses, mention de non-affiliation, sons, images, crédits et taille du document.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -34,6 +41,7 @@ import {
 import { MAX_BODY, buildDocument } from './import-content.mjs';
 import { PROFILES, isAtelier, profileOf } from './level-profiles.mjs';
 import { SECTION_ORDER, TYPES } from '../../content/exercices/lib.mjs';
+import { EXAM_LIMITS, examFormatAt, examFormatOf, formatAccepts, productionBounds } from './build-exercices.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const icons = new Set(readFileSync(join(root, 'infra/content/icons.txt'), 'utf8').split(/\r?\n/).filter(Boolean));
@@ -201,7 +209,10 @@ const GLOSS_FIELDS = {
     'practice.sections.strategies']),
   level: new Set(['diagnostic.description', 'diagnostic.questions.prompt', 'assessments.description', 'assessments.parts.instructions',
     'assessments.parts.questions.prompt', 'assessments.parts.criteria.label']),
-  explanation: new Set(['activities.questions.explanation', 'diagnostic.questions.explanation', 'assessments.parts.questions.explanation']),
+  explanation: new Set(['activities.questions.explanation', 'diagnostic.questions.explanation', 'assessments.parts.questions.explanation',
+    'parts.questions.explanation']),
+  // Variante d'examen de passage (genre exam) : présentation, conseils des épreuves, consignes servies, énoncés, grilles.
+  exam: new Set(['description', 'sections.strategies', 'parts.instructions', 'parts.questions.prompt', 'parts.criteria.label']),
 };
 /** Champs d'une seule ligne : la glose y suit toujours l'allemand sur la même ligne. */
 const SINGLE_LINE = /(?:prompt|checklist|label)$/;
@@ -1280,7 +1291,8 @@ function checkLevel(directory) {
   const where = `${basename(directory)}/level.json`;
   const format = levelFormat(level);
   if (format >= 6) {
-    checkBankLevel(directory, level);
+    if (level.kind === 'exam') checkExamLevel(directory, level);
+    else checkBankLevel(directory, level);
     return;
   }
   mediaRoot = join(directory, '..', 'media');
@@ -1500,6 +1512,8 @@ function checkLevelV4(where, level, modules, context) {
 // Une racine par genre de version du catalogue (content/de-entrainement : practice ; content/de-certification :
 // certification), un niveau par dossier, un module par type ou par modèle. Règles du profil du niveau, bloc bank.
 const BANK_KINDS = { practice: 'de-entrainement', certification: 'de-certification' };
+/** Mention de non-affiliation exigée par le catalogue dans la présentation d'un examen de passage. */
+const NON_AFFILIATION = 'n’est affilié à aucun organisme certificateur';
 const SKILL_OF_TYPE = Object.fromEntries(Object.entries(TYPES).map(([type, meta]) => [type, meta.skill]));
 const PRODUCTION_TYPES = new Set(['ecrit', 'oral']);
 /** Clé de comparaison d'une question (doublons) et réponse attendue (mots en double dans une série). */
@@ -1899,6 +1913,431 @@ function checkBankLevel(directory, level) {
   console.log(`${code} · ${kind === 'practice' ? 'entraînement' : 'certification'}${partial ? ' (aperçu partiel)' : ''}${essai ? ' (essai)' : ''} · ${unit} · `
     + `${context.questions} questions · ${missions} production(s) · ${context.minutes} min · ${sounds.length} sons · ${images.length} images · `
     + `compétences ${COMPETENCES.map((competence) => `${competence} ${context.coverage[competence] ?? 0}`).join(', ')}`);
+}
+
+// --- Examens de passage (EVO-017, genre exam, build-exercices.mjs --kind examen) ---------------------------------------
+// Racine content/de-examens : un niveau par dossier, level.json (structure imposée, médias de toutes les variantes) et un
+// document par variante. Profil d'examen du niveau (level-profiles.mjs, bank.exam).
+const EXAM_ROOT = 'de-examens';
+/** Voix admises : Kerstin, Thorsten et leurs variantes de hauteur (jamais une voix MLS). */
+const EXAM_VOICE_MODEL = /kerstin|thorsten/i;
+/** Racines de référence du contrôle de fuite : cours, banques d'entraînement, modèles P2 (et examens publiés). */
+const LEAK_ROOTS = [['cours', 'content/de'], ['entraînement', 'content/de-entrainement'], ['certification', 'content/de-certification']];
+
+/** Segments d'un texte pour la recherche de fuites : lignes, partie allemande des lignes glosées, sans marqueur. */
+function leakSegments(value) {
+  return String(value ?? '').split('\n').filter((line) => !/^\s*\[fr\??\]/.test(line)).map((line) => germanPart(line));
+}
+const leakTokens = (segment) => segment.toLowerCase().normalize('NFC').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+/** Suites de n mots d'un segment (clés de l'index). */
+function shingles(segment, size) {
+  const tokens = leakTokens(segment);
+  const found = [];
+  for (let index = 0; index + size <= tokens.length; index++) found.push(tokens.slice(index, index + size).join(' '));
+  return found;
+}
+/** Index des suites de n mots : suite → { owner (premier propriétaire), owners (nombre de propriétaires distincts) }. */
+function addToIndex(index, owner, segments, size) {
+  for (const segment of segments) {
+    for (const key of shingles(segment, size)) {
+      const entry = index.get(key);
+      if (!entry) index.set(key, { owner, last: owner, owners: 1 });
+      else if (entry.last !== owner) Object.assign(entry, { last: owner, owners: entry.owners + 1 });
+    }
+  }
+}
+const scriptText = (media) => (Array.isArray(media?.script) ? media.script.map((line) => line.text ?? '').filter(Boolean) : []);
+/** Textes d'une activité (cours, banque) ou d'une partie d'évaluation : leçon, questions, choix, missions. */
+function activityTexts(activity) {
+  return [activity.lesson?.description, activity.instructions, activity.mission?.oral?.prompt, activity.mission?.written?.prompt,
+    ...(activity.questions ?? []).flatMap((question) => [question.prompt, question.text, ...(question.options ?? []).map((option) => option.label)])]
+    .flatMap(leakSegments);
+}
+/** Racine construite → propriétaires (activité, son, partie) et leurs textes. */
+function* rootOwners(label, directory, { skipVariant = null } = {}) {
+  for (const levelId of availableLevels(directory)) {
+    let level;
+    try {
+      level = JSON.parse(readFileSync(join(directory, levelId, 'level.json'), 'utf8'));
+    } catch {
+      continue;
+    }
+    for (const entry of level.modules ?? []) {
+      const file = join(directory, levelId, entry.file ?? '');
+      if (!existsSync(file)) continue;
+      const module = JSON.parse(readFileSync(file, 'utf8'));
+      for (const activity of module.activities ?? []) yield [`${label} ${activity.id}`, activityTexts(activity)];
+      for (const media of module.media ?? []) yield [`${label} ${media.key}`, scriptText(media).flatMap(leakSegments)];
+    }
+    for (const assessment of level.assessments ?? []) {
+      for (const part of assessment.parts ?? []) yield [`${label} ${levelId}-${assessment.kind}-${part.id}`, activityTexts(part)];
+    }
+    if (level.diagnostic) yield [`${label} ${levelId}-diagnostic`, activityTexts({ questions: level.diagnostic.questions })];
+    const examMedia = new Map((level.media ?? []).map((media) => [media.key, media]));
+    if (level.kind !== 'exam') {
+      for (const media of level.media ?? []) yield [`${label} ${media.key}`, scriptText(media).flatMap(leakSegments)];
+      continue;
+    }
+    for (const entry of level.variants ?? []) {
+      const key = `${levelId}-${entry.number}`;
+      const file = join(directory, levelId, entry.file ?? '');
+      if (key === skipVariant || !existsSync(file)) continue;
+      const variant = JSON.parse(readFileSync(file, 'utf8'));
+      yield [`${label} ${key}`, examVariantTexts(variant, level, examMedia)];
+    }
+  }
+}
+/**
+ * Textes propres d'une variante : documents (consigne imposée et bornes retirées), questions, choix et sons placés. Un
+ * même propriétaire par variante (ses explications et ses images reprennent ses textes sans fuite).
+ */
+function examVariantTexts(variant, level, mediaByKey) {
+  const structure = new Map((level.exam?.parts ?? []).map((part) => [`${part.section}-${part.teil}`, part]));
+  const segments = [];
+  for (const part of variant.parts ?? []) {
+    segments.push(...leakSegments(examOwnText(part, structure.get(`${part.section}-${part.teil}`), level.levelId)));
+    for (const question of part.questions ?? []) segments.push(...leakSegments(question.prompt), ...(question.options ?? []).map((option) => option.label));
+    for (const key of new Set((part.placements ?? []).map((placement) => placement.media))) segments.push(...scriptText(mediaByKey.get(key)).flatMap(leakSegments));
+  }
+  return segments;
+}
+/** Texte propre d'une partie : consigne servie sans la consigne imposée (tête) ni le rappel des bornes (fin). */
+function examOwnText(part, shape, levelId) {
+  let value = String(part.instructions ?? '');
+  if (shape?.consigne && value.startsWith(shape.consigne)) value = value.slice(shape.consigne.length);
+  const bounds = shape?.production ? productionBounds(levelId, shape.production) : null;
+  if (bounds && value.includes(bounds)) value = value.replace(bounds, '');
+  return value.trim();
+}
+
+let leakIndex = null;
+/** Index des racines de référence (cours, banques P2), construit une fois par contrôle. */
+function referenceIndex(size) {
+  if (leakIndex) return leakIndex;
+  leakIndex = new Map();
+  for (const [label, path] of LEAK_ROOTS) {
+    const directory = join(root, path);
+    if (!existsSync(directory)) continue;
+    for (const [owner, segments] of rootOwners(label, directory)) addToIndex(leakIndex, owner, segments, size);
+  }
+  return leakIndex;
+}
+
+/** Réglages d'un niveau d'examens : compétences, critères, seuil, ni diagnostic ni évaluation ni module, présentation. */
+function checkExamSettings(where, level) {
+  const settings = level.settings ?? {};
+  if (COMPETENCES.some((competence) => !(settings.expectedCompetences ?? []).includes(competence))) fail(where, 'les quatre compétences sont attendues');
+  sized(where, settings.successCriteria, 20, 2000, 'les critères de réussite (settings.successCriteria)');
+  if (!(settings.passPercent >= 50 && settings.passPercent <= 80)) fail(where, 'seuil de réussite de 50 à 80 %');
+  for (const field of ['reviewMinutes', 'midtermMinutes', 'finalMinutes']) if (settings[field] !== 0) fail(where, `${field} : 0 pour une banque d’examens`);
+  if (level.diagnostic) fail(where, 'une banque d’examens n’a pas de diagnostic');
+  if ((level.assessments ?? []).length) fail(where, 'une banque d’examens n’a ni bilan ni examen blanc (assessments vide)');
+  if ((level.modules ?? []).length) fail(where, 'une banque d’examens n’a ni module ni activité (variantes seulement)');
+  if (level.catalogue) fail(where, 'une banque d’examens ne modifie pas le niveau du catalogue (pas de bloc catalogue)');
+  sized(`${where} › bank`, level.bank?.title, 3, 120, 'le titre de la banque');
+  if (!text(level.bank?.description).includes(NON_AFFILIATION)) fail(`${where} › bank`, 'description : mention de non-affiliation attendue');
+}
+
+/** Structure imposée (level.exam) comparée au profil d'examen du niveau (écarts résumés pour un examen d'essai). */
+function checkExamStructure(where, level, exam, essai) {
+  const structure = level.exam ?? {};
+  const sections = Array.isArray(structure.sections) ? structure.sections : [];
+  const parts = Array.isArray(structure.parts) ? structure.parts : [];
+  if (sections.map((section) => section?.section).join(',') !== SECTION_ORDER.join(',')) {
+    fail(where, `exam.sections : les quatre épreuves dans l’ordre ${SECTION_ORDER.join(', ')}`);
+  }
+  const deviations = [];
+  const report = essai ? (message) => deviations.push(message) : (message) => fail(where, message);
+  for (const section of sections) {
+    const at = `${where} › ${section?.section}`;
+    const own = parts.filter((part) => part.section === section?.section);
+    const expected = exam.sections?.[section?.section];
+    sized(at, section?.label, 3, 120, 'le libellé');
+    sized(at, section?.strategies, 20, EXAM_LIMITS.strategies, 'les stratégies');
+    if (!(section?.passPercent >= exam.passPercent[0] && section?.passPercent <= exam.passPercent[1])) fail(at, `passPercent : ${exam.passPercent.join(' à ')}`);
+    const [low, high] = exam.sectionMinutes;
+    if (!Number.isInteger(section?.minutes) || section.minutes < low || section.minutes > high) fail(at, `minutes : ${low} à ${high}`);
+    const numbers = own.map((part) => part.teil).sort((left, right) => left - right);
+    if (!own.length || numbers.some((teil, index) => teil !== index + 1)) fail(at, `parties numérotées 1 à ${own.length} sans trou`);
+    const points = own.reduce((total, part) => total + (part.maxPoints ?? 0), 0);
+    const minutes = own.reduce((total, part) => total + (part.estimatedMinutes ?? 0), 0);
+    const items = own.reduce((total, part) => total + (part.items ?? 0), 0);
+    if (section?.maxPoints !== points) fail(at, `maxPoints ${section?.maxPoints} : somme des parties ${points} attendue`);
+    if (section?.minutes !== minutes) fail(at, `durée des parties ${minutes} min pour une épreuve de ${section?.minutes} min`);
+    if (!expected) continue;
+    if (own.length !== expected.parts) report(`${section.section} : ${expected.parts} parties attendues par le profil (${own.length})`);
+    if (section.minutes !== expected.minutes) report(`${section.section} : ${expected.minutes} min attendues par le profil (${section.minutes})`);
+    if (points !== expected.points) report(`${section.section} : ${expected.points} points attendus par le profil (${points})`);
+    if (items !== expected.items) report(`${section.section} : ${expected.items} questions attendues par le profil (${items})`);
+  }
+  for (const part of parts) {
+    const at = `${where} › ${part.section} Teil ${part.teil}`;
+    if (part.mode === 'closed') {
+      if (!(part.items >= exam.partQuestions[0] && part.items <= exam.partQuestions[1]) || part.maxPoints !== part.items) {
+        fail(at, `${exam.partQuestions.join(' à ')} questions, un point chacune`);
+      }
+      if (!Array.isArray(part.formats) || !part.formats.length) fail(at, 'formats des questions attendus');
+    } else {
+      const criteria = part.criteria ?? [];
+      if (criteria.length < exam.criteria[0] || criteria.length > exam.criteria[1]) fail(at, `grille de ${exam.criteria.join(' à ')} critères`);
+      if (criteria.reduce((total, criterion) => total + criterion.maxPoints, 0) !== exam.criteriaPoints) fail(at, `grille sur ${exam.criteriaPoints} points`);
+      if (!part.production) fail(at, 'bornes de la production attendues (production)');
+    }
+    sized(at, part.consigne, 10, 1000, 'la consigne imposée');
+  }
+  const questions = parts.reduce((total, part) => total + (part.items ?? 0), 0);
+  const productions = parts.filter((part) => part.mode !== 'closed').length;
+  if (questions !== exam.questions) report(`${exam.questions} questions par variante attendues par le profil (${questions})`);
+  if (productions !== exam.productions) report(`${exam.productions} productions par variante attendues par le profil (${productions})`);
+  if (parts.length > exam.maxParts) fail(where, `${exam.maxParts} parties au plus par variante (${parts.length})`);
+  const minutes = sections.reduce((total, section) => total + (section.minutes ?? 0), 0);
+  if (structure.minutes !== minutes) fail(where, `exam.minutes ${structure.minutes} : somme des épreuves ${minutes} attendue`);
+  if (structure.writtenMinutes !== minutes - (sections.find((section) => section.section === 'sprechen')?.minutes ?? 0)) {
+    fail(where, 'exam.writtenMinutes : durée de Lesen, Hören et Schreiben attendue');
+  }
+  if (deviations.length) warn(where, `essai : structure réduite, ${deviations.length} écart(s) au profil d’examen (${deviations[0]}…)`);
+}
+
+/** Une variante : présentation, épreuves identiques à la structure, parties, questions, grilles, supports, marqueurs. */
+function checkExamVariant(file, variant, level, context) {
+  const { levelId, profile, exam, keys, used, partial } = context;
+  const where = `${basename(dirname(file))}/${basename(file)}`;
+  const number = variant.number;
+  if (!Number.isInteger(number) || number < 1 || number > 26) fail(where, 'number : 1 à 26');
+  if (variant.key !== `${levelId}-${number}`) fail(where, `key : ${levelId}-${number} attendu`);
+  sized(where, variant.title, 3, EXAM_LIMITS.title, 'le titre');
+  sized(where, variant.description, 20, EXAM_LIMITS.description, 'la présentation');
+  if (!text(variant.description).replace(/'/g, '’').includes(NON_AFFILIATION)) fail(where, 'présentation : mention de non-affiliation attendue');
+  if (!Array.isArray(variant.sources) || !variant.sources.length) fail(where, 'indiquer au moins une source');
+  if (JSON.stringify(variant.sections) !== JSON.stringify(level.exam?.sections)) fail(where, 'épreuves différentes de la structure imposée (level.json, exam.sections)');
+  checkMarkers(where, variant, { format: 6, profile, scope: 'exam' });
+  const structure = level.exam?.parts ?? [];
+  const byPlace = new Map((variant.parts ?? []).map((part) => [`${part.section}-${part.teil}`, part]));
+  for (const shape of structure) if (!byPlace.has(`${shape.section}-${shape.teil}`)) (partial ? warn : fail)(where, `${shape.section} Teil ${shape.teil} manquante`);
+  const ids = new Set();
+  const closedQuestions = [];
+  for (const part of variant.parts ?? []) {
+    const at = `${where} › ${part.id}`;
+    const shape = structure.find((entry) => entry.section === part.section && entry.teil === part.teil);
+    if (!shape) {
+      fail(at, 'partie hors de la structure imposée');
+      continue;
+    }
+    if (part.id !== `${levelId}-e${number}-${part.section}-${part.teil}` || ids.has(part.id) || part.id.length > 64) {
+      fail(at, `identifiant ${levelId}-e${number}-${part.section}-${part.teil} attendu`);
+    }
+    ids.add(part.id);
+    for (const key of ['maxPoints', 'competence', 'mode', 'estimatedMinutes']) if (part[key] !== shape[key]) fail(at, `${key} : ${shape[key]} imposé`);
+    sized(at, part.title, 3, EXAM_LIMITS.title, 'le titre');
+    const instructions = text(part.instructions);
+    if (instructions.length > EXAM_LIMITS.instructions) fail(at, `consigne servie de ${instructions.length} caractères (${EXAM_LIMITS.instructions} au plus)`);
+    else if (instructions.length > exam.instructionsChars[0]) warn(at, `consigne servie de ${instructions.length} caractères (${exam.instructionsChars[0]} conseillés au plus)`);
+    if (!instructions.startsWith(shape.consigne)) fail(at, 'la consigne servie commence par la consigne imposée (build-exercices.mjs)');
+    if (!examOwnText(part, shape, levelId)) fail(at, 'document de la partie vide');
+    const announce = ANNOUNCES_CORRECTION.exec(instructions);
+    if (announce) fail(at, `le texte annonce un corrigé (« ${announce[0].trim()} ») : aucun corrigé à l’examen`);
+    const questions = part.questions ?? [];
+    if (part.mode === 'closed') {
+      checkQuestions(at, questions, { min: shape.items, max: shape.items, typed: true, format: 6, enforced: true, profile,
+        activityId: part.id, trueFalse: true });
+      questions.forEach((question, index) => {
+        if (questionType(question) !== 'choice') return;
+        const expected = examFormatAt(shape.formats ?? [], index);
+        const found = examFormatOf(question);
+        if (expected && !formatAccepts(expected, found)) fail(`${at} › question ${question.id}`, `format ${found} : ${expected} imposé`);
+      });
+      closedQuestions.push(...questions);
+      if ((part.criteria ?? []).length) fail(at, 'une partie fermée n’a pas de grille');
+    } else {
+      if (questions.length) fail(at, 'une production n’a pas de questions');
+      const criteria = part.criteria ?? [];
+      const shapeIds = (shape.criteria ?? []).map((criterion) => criterion.id).join(',');
+      if (criteria.map((criterion) => criterion.id).join(',') !== shapeIds) fail(at, `critères ${shapeIds} imposés`);
+      if (criteria.some((criterion) => !Number.isInteger(criterion.maxPoints) || criterion.maxPoints < 1)) fail(at, 'critères d’un point au moins');
+      if (criteria.reduce((total, criterion) => total + (criterion.maxPoints ?? 0), 0) !== part.maxPoints) {
+        fail(at, `grille sur ${part.maxPoints} points attendue (somme des critères)`);
+      }
+      for (const criterion of criteria) sized(`${at} › critère ${criterion.id}`, criterion.label, 3, EXAM_LIMITS.criterion, 'le libellé');
+      if (JSON.stringify(part.production) !== JSON.stringify(shape.production)) fail(at, 'bornes de la production différentes de la structure imposée');
+    }
+    checkPlacements(at, part.placements, questions, keys, used);
+    for (const placement of part.placements ?? []) {
+      if (placement.transcriptVisibility !== 'hidden') fail(`${at} › support ${placement.media}`, 'transcription masquée (hidden) dans un examen');
+      if (!String(placement.media).startsWith(`${levelId}-e${number}-`)) fail(`${at} › support ${placement.media}`, `média d’une autre variante (préfixe ${levelId}-e${number}-)`);
+    }
+    const distinct = (kind) => new Set((part.placements ?? []).filter((placement) => keys.get(placement.media)?.kind === kind)
+      .map((placement) => placement.media)).size;
+    if (distinct('audio') !== shape.supports?.audio) fail(at, `${shape.supports?.audio} son(s) imposé(s) (${distinct('audio')})`);
+    if (distinct('image') !== shape.supports?.images) warn(at, `${shape.supports?.images} image(s) prévue(s) (${distinct('image')})`);
+    if (part.section === 'hoeren' && !distinct('audio')) fail(at, 'une partie d’écoute a un son');
+  }
+  checkBankChoices(where, closedQuestions, exam.choiceBalance);
+}
+
+/**
+ * Formes parallèles : longueur du texte propre d'une même partie à ±20 % de la moyenne des variantes, durée de ses sons à
+ * ±25 % (mesurée après synthèse, estimée d'après le script avant : avertissement seulement).
+ */
+function checkExamParity(where, level, variants, keys, exam) {
+  for (const shape of level.exam?.parts ?? []) {
+    const place = `${shape.section} Teil ${shape.teil}`;
+    const parts = variants.map((variant) => [variant.number, (variant.parts ?? []).find((part) => part.section === shape.section && part.teil === shape.teil)])
+      .filter(([, part]) => part);
+    if (parts.length < 2) continue;
+    const words = parts.map(([number, part]) => [number, wordCount(examOwnText(part, shape, level.levelId))]);
+    const meanWords = words.reduce((total, [, count]) => total + count, 0) / words.length;
+    const longer = words.filter(([, count]) => Math.abs(count - meanWords) > meanWords * exam.parity.text);
+    if (meanWords >= 30 && longer.length) {
+      need(`${where} › ${place}`, `textes de longueurs trop différentes (${words.map(([number, count]) => `sujet ${number} : ${count} mots`).join(', ')} ; `
+        + `±${Math.round(exam.parity.text * 100)} % de la moyenne)`, false);
+    }
+    const sounds = parts.map(([number, part]) => {
+      const list = [...new Set((part.placements ?? []).map((placement) => placement.media))].map((key) => keys.get(key))
+        .filter((media) => media?.kind === 'audio').map(soundSeconds).filter(Boolean);
+      return [number, list.reduce((total, sound) => total + sound.seconds, 0), list.some((sound) => sound.estimated)];
+    }).filter(([, seconds]) => seconds > 0);
+    if (sounds.length < 2) continue;
+    const meanSeconds = sounds.reduce((total, [, seconds]) => total + seconds, 0) / sounds.length;
+    if (sounds.some(([, seconds]) => Math.abs(seconds - meanSeconds) > meanSeconds * exam.parity.audio)) {
+      const estimated = sounds.some(([, , guess]) => guess);
+      (estimated ? warn : fail)(`${where} › ${place}`, `sons de durées trop différentes (${sounds.map(([number, seconds]) => `sujet ${number} : ${Math.round(seconds)} s`).join(', ')}`
+        + ` ; ±${Math.round(exam.parity.audio * 100)} %${estimated ? ', estimées d’après les scripts' : ''})`);
+    }
+  }
+  // Structure identique entre variantes (le catalogue refuse la publication sinon).
+  const shapeOf = (variant) => JSON.stringify((variant.parts ?? []).map((part) => [part.section, part.teil, part.mode, part.maxPoints,
+    (part.questions ?? []).length, (part.criteria ?? []).map((criterion) => `${criterion.id}:${criterion.maxPoints}`)]));
+  const reference = variants[0] ? shapeOf(variants[0]) : null;
+  for (const variant of variants.slice(1)) if (shapeOf(variant) !== reference) fail(where, `sujet ${variant.number} : structure différente du sujet ${variants[0].number}`);
+}
+
+/** Fuites : aucune suite de huit mots commune avec les cours, les banques P2 ou une autre variante (formules exceptées). */
+function checkExamLeaks(where, level, variants, directory, { essai }) {
+  const exam = profileOf(level.levelId, { warn: () => {} })?.bank?.exam ?? {};
+  const size = exam.sharedWords ?? 8;
+  const formula = exam.formulaOwners ?? 3;
+  const reference = referenceIndex(size);
+  // Variantes de la racine contrôlée (tous niveaux) et, hors essai, celles de content/de-examens (sauf les mêmes sujets).
+  const exams = new Map();
+  const collect = (owner, segments) => {
+    for (const segment of segments) {
+      for (const key of shingles(segment, size)) {
+        if (!exams.has(key)) exams.set(key, new Set());
+        exams.get(key).add(owner);
+      }
+    }
+  };
+  const rootDir = dirname(directory);
+  for (const [owner, segments] of rootOwners('examen', rootDir)) collect(owner, segments);
+  const published = join(root, 'content', EXAM_ROOT);
+  if (!essai && resolve(rootDir) !== resolve(published) && existsSync(published)) {
+    const own = new Set(variants.map((variant) => `${level.levelId}-${variant.number}`));
+    for (const [owner, segments] of rootOwners('examen publié', published)) if (!own.has(owner.split(' ').pop())) collect(owner, segments);
+  }
+  const mediaByKey = new Map((level.media ?? []).map((media) => [media.key, media]));
+  for (const variant of variants) {
+    const self = `examen ${level.levelId}-${variant.number}`;
+    const leaks = new Map();
+    for (const segment of examVariantTexts(variant, level, mediaByKey)) {
+      for (const key of shingles(segment, size)) {
+        const course = reference.get(key);
+        const others = [...(exams.get(key) ?? [])].filter((owner) => owner !== self);
+        const owners = (course?.owners ?? 0) + others.length;
+        // Présente chez trois propriétaires au moins : formule (consigne, salutation), pas un contenu.
+        if (!owners || owners >= formula) continue;
+        const source = course?.owner ?? others[0];
+        if (!leaks.has(source)) leaks.set(source, key);
+      }
+    }
+    for (const [source, key] of leaks) fail(`${where} › sujet ${variant.number}`, `suite de ${size} mots commune avec ${source} (« ${clipText(key, 80)} ») : réécrire`);
+  }
+}
+
+/** Niveau d'examens de passage (genre exam) : réglages, structure, variantes, parité, fuites, médias, crédits, taille. */
+function checkExamLevel(directory, level) {
+  const rootName = basename(dirname(directory));
+  const where = `${rootName}/${basename(directory)}/level.json`;
+  mediaRoot = join(directory, '..', 'media');
+  const profile = profileOf(level.levelId, { warn: (message) => warn(where, message) }) ?? PROFILES.b2;
+  const exam = profile.bank?.exam;
+  const partial = level.partial === true;
+  const essai = level.essai === true;
+  const code = String(level.levelId ?? '').toUpperCase();
+  if (!exam) {
+    fail(where, `aucun profil d’examen pour ${level.levelId} (level-profiles.mjs, bank.exam)`);
+    return;
+  }
+  if (!LEVEL_ID.test(level.levelId ?? '') || level.levelId !== basename(directory)) fail(where, `levelId attendu : nom du dossier (${basename(directory)})`);
+  if (level.format !== 6) fail(where, `format 6 attendu (actuellement ${level.format})`);
+  if (rootName !== EXAM_ROOT) warn(where, `racine « ${rootName} » : ${EXAM_ROOT} attendue`);
+  checkExamSettings(where, level);
+  checkExamStructure(where, level, exam, essai);
+  const keys = new Map();
+  checkMedia(where, level.media ?? [], keys, profile);
+  for (const media of level.media ?? []) {
+    const at = `${where} › média ${media.key}`;
+    if (!/^[abc][12]-e\d{1,2}-/.test(media.key ?? '') || !media.key.startsWith(`${level.levelId}-e`)) fail(at, `clé ${level.levelId}-e<numéro>-… attendue`);
+    if (media.kind === 'audio' && media.native) fail(at, 'un examen n’emploie que des sons de synthèse (Kerstin, Thorsten)');
+    for (const line of media.script ?? []) {
+      if ('pause' in line) continue;
+      const model = knownVoices[line.voice]?.model ?? line.voice;
+      if (!EXAM_VOICE_MODEL.test(String(model)) && !BASE_VOICE_NAMES.has(line.voice)) fail(at, `voix « ${line.voice} » : Kerstin, Thorsten ou leurs variantes seulement (jamais MLS)`);
+    }
+  }
+  const variants = [];
+  const used = new Set();
+  const entries = Array.isArray(level.variants) ? level.variants : [];
+  for (const entry of entries) {
+    const file = join(directory, entry.file ?? '');
+    if (!existsSync(file)) {
+      fail(where, `variante ${entry.file} introuvable`);
+      continue;
+    }
+    const variant = JSON.parse(readFileSync(file, 'utf8'));
+    if (variant.number !== entry.number || variant.key !== entry.key || variant.title !== entry.title) fail(where, `${entry.file} : numéro, clé et titre de level.json attendus`);
+    checkExamVariant(file, variant, level, { levelId: level.levelId, profile, exam, keys, used, partial });
+    variants.push(variant);
+  }
+  const numbers = variants.map((variant) => variant.number);
+  if (new Set(numbers).size !== numbers.length) fail(where, 'numéro de variante en double');
+  if (!partial) {
+    const planned = level.exam?.plannedVariants ?? [];
+    const absent = planned.filter((number) => !numbers.includes(number));
+    if (absent.length) fail(where, `variante(s) prévue(s) absente(s) : ${absent.join(', ')}`);
+    if (variants.length < exam.variants) fail(where, `${exam.variants} variantes au moins (${variants.length}) : le catalogue en exige 3 pour publier`);
+  }
+  for (const media of level.media ?? []) if (!used.has(media.key)) fail(`${where} › média ${media.key}`, 'jamais utilisé');
+  checkExamParity(where, level, variants, keys, exam);
+  checkExamLeaks(where, level, variants, directory, { essai });
+  const sounds = [...keys.values()].filter((item) => item.kind === 'audio');
+  const manifest = checkBankSounds(where, sounds, profile, code);
+  const images = [...keys.values()].filter((item) => item.kind === 'image');
+  const missingImages = images.filter((item) => !existsSync(join(mediaRoot, 'images', `${item.key}.${item.photo ? 'jpg' : 'png'}`))).length;
+  if (missingImages) warn(where, `${missingImages} image(s) pas encore rendues (render-images.mjs --content …)`);
+  const creditsFile = join(mediaRoot, 'credits.json');
+  const libreFiles = [...keys.values()].map((item) => item.photo?.file ?? item.native?.file).filter(isLibre);
+  const textFiles = variants.flatMap((variant) => variant.parts ?? []).flatMap((part) => part.credits ?? []);
+  if (!existsSync(creditsFile)) warn(where, `crédits absents (${creditsFile}) : build-exercices.mjs --kind examen les compose`);
+  else {
+    const credited = new Set((JSON.parse(readFileSync(creditsFile, 'utf8')).sources ?? []).map((source) => source.file).filter(Boolean));
+    const absent = [...new Set([...libreFiles, ...textFiles])].filter((file) => !credited.has(file));
+    if (absent.length) fail(where, `crédits incomplets (${listed(absent)}) : reconstruire avec build-exercices.mjs --kind examen`);
+  }
+  let size = null;
+  if (!partial) {
+    const assets = new Map([...keys.keys()].map((key) => [key, { assetId: `a-${key}`.slice(0, 60), version: 1 }]));
+    try {
+      size = Buffer.byteLength(JSON.stringify(buildDocument({ ...level, modules: [], variants }, assets, { manifest })));
+      if (size > MAX_BODY) fail(where, `document d’import de ${(size / 1024).toFixed(0)} Ko : 2 Mo au plus`);
+      else if (size > MAX_BODY * 0.85) warn(where, `document d’import de ${(size / 1024).toFixed(0)} Ko, proche de la limite de 2 Mo`);
+    } catch (error) {
+      fail(where, `document d’import impossible à construire : ${error.message}`);
+    }
+  }
+  const parts = variants.flatMap((variant) => variant.parts ?? []);
+  console.log(`${code} · examens${partial ? ' (aperçu partiel)' : ''}${essai ? ' (essai)' : ''} · ${variants.length} variante(s) · ${parts.length} partie(s) · `
+    + `${parts.reduce((total, part) => total + (part.questions ?? []).length, 0)} questions · ${parts.filter((part) => part.mode !== 'closed').length} production(s) · `
+    + `${level.exam?.minutes ?? 0} min par variante · ${sounds.length} sons · ${images.length} images${size !== null ? ` · document d’import ${(size / 1024).toFixed(0)} Ko` : ''}`);
 }
 
 const TIER_CODES = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];

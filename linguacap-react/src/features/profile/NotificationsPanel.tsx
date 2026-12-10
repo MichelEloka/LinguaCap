@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, BellOff, CalendarClock, ClipboardCheck, Handshake, Inbox, Route, UserRoundCheck, type LucideIcon } from 'lucide-react';
+import { Bell, BellOff, CalendarClock, ClipboardCheck, Flag, Handshake, Inbox, Route, UserRoundCheck, type LucideIcon } from 'lucide-react';
 import { Callout, Card, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi, type AccountRole } from '../../integration/api';
 import { notificationCategories, type NotificationSettings } from '../../integration/exchanges';
@@ -7,24 +7,33 @@ import { profileErrorText } from './profile-model';
 
 const icons: Record<string, LucideIcon> = {
   planning: CalendarClock, path: Route, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck,
+  report: Flag,
 };
 
 /** Catégories d'avis utiles à chaque rôle, avec une explication à la place du lecteur (le reste vient des échanges). */
 const categoriesByRole: Record<AccountRole, Record<string, string>> = {
   learner: {
     planning: 'Votre professeur met à jour votre planning, une pause ou une reprise.',
-    path: 'Votre professeur ajoute un cours à votre parcours.',
+    path: 'Votre professeur ajoute un cours ou une ressource à votre parcours, ou vous propose un cours.',
     contract: 'Votre professeur accepte, refuse ou retire une proposition de contrat.',
     grading: 'Une mission ou une copie vient d’être corrigée.',
     assignment: 'Un nouveau professeur ou correcteur vous accompagne.',
+    report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
   },
   teacher: {
     planning: 'Un élève modifie son planning, se met en pause ou reprend.',
     contract: 'Un élève accepte, refuse ou retire une proposition de contrat.',
     assignment: 'Un élève vous est confié.',
+    report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
   },
-  staff: { assignment: 'Un élève autonome vous est confié pour la correction.' },
-  admin: { assignment: 'Un élève change de professeur ou de correcteur.' },
+  staff: {
+    assignment: 'Un élève autonome vous est confié pour la correction.',
+    report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
+  },
+  admin: {
+    assignment: 'Un élève change de professeur ou de correcteur.',
+    report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
+  },
 };
 
 /**

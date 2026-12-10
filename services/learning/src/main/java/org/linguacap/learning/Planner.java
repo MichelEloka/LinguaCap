@@ -27,17 +27,25 @@ final class Planner {
 
     /**
      * Élément à placer : activité, révision ou créneau d'évaluation. Dans un parcours multi-niveaux, l'élément porte
-     * son niveau ; une activité ajoutée par le professeur porte aussi sa version source et son ajout d'origine.
+     * son niveau ; une activité ajoutée par le professeur porte aussi sa version source et son ajout d'origine, une
+     * ressource du professeur (genre « resource ») son identifiant de ressource.
      */
     record Item(String id, String kind, String title, int minutes, String moduleId, String levelCode,
-                String sourceVersionId, String sourceActivityId, String additionId) {
+                String sourceVersionId, String sourceActivityId, String additionId, String resourceId) {
         /** Élément d'un parcours d'un seul niveau (forme historique). */
         Item(String id, String kind, String title, int minutes, String moduleId) {
-            this(id, kind, title, minutes, moduleId, null, null, null, null);
+            this(id, kind, title, minutes, moduleId, null, null, null, null, null);
+        }
+
+        /** Élément sans ressource (contenu du catalogue, révision, évaluation, activité ajoutée). */
+        Item(String id, String kind, String title, int minutes, String moduleId, String levelCode,
+             String sourceVersionId, String sourceActivityId, String additionId) {
+            this(id, kind, title, minutes, moduleId, levelCode, sourceVersionId, sourceActivityId, additionId, null);
         }
 
         Item withLevel(String level) {
-            return new Item(id, kind, title, minutes, moduleId, level, sourceVersionId, sourceActivityId, additionId);
+            return new Item(id, kind, title, minutes, moduleId, level, sourceVersionId, sourceActivityId, additionId,
+                    resourceId);
         }
     }
 
@@ -120,21 +128,33 @@ final class Planner {
 
     /** Même calcul sur un horizon plus long (parcours de plusieurs niveaux). */
     static Plan plan(LocalDate from, LocalDate target, List<Day> availability, List<Item> items, int maxDays) {
-        Plan plan = fill(from, target, availability, items, maxDays);
+        return plan(from, target, availability, items, maxDays, Map.of());
+    }
+
+    /**
+     * Calcul avec des exceptions de jour (EVO-014) : pour une date présente dans {@code exceptions}, ses créneaux
+     * (0 à 6 séances, d'une durée chacune) remplacent ceux du jour de la semaine. Les exceptions hors de l'intervalle
+     * sont ignorées ; l'ordre des éléments ne change jamais. Les ajustements proposés gardent les exceptions.
+     */
+    static Plan plan(LocalDate from, LocalDate target, List<Day> availability, List<Item> items, int maxDays,
+                     Map<LocalDate, Day> exceptions) {
+        Map<LocalDate, Day> dated = exceptions == null ? Map.of() : exceptions;
+        Plan plan = fill(from, target, availability, items, maxDays, dated);
         if (plan.fits()) return plan;
         return new Plan(plan.from(), plan.target(), plan.availability(), plan.sessions(), plan.overflow(),
                 plan.capacityMinutes(), plan.requiredMinutes(), plan.weeks(),
-                suggestions(from, target, availability, items, maxDays));
+                suggestions(from, target, availability, items, maxDays, dated));
     }
 
-    private static Plan fill(LocalDate from, LocalDate target, List<Day> availability, List<Item> items, int maxDays) {
+    private static Plan fill(LocalDate from, LocalDate target, List<Day> availability, List<Item> items, int maxDays,
+                             Map<LocalDate, Day> exceptions) {
         Map<Integer, Day> byWeekday = new LinkedHashMap<>();
         for (Day day : availability) byWeekday.put(day.weekday(), day);
         List<Session> slots = new ArrayList<>();
         LocalDate last = target.isAfter(from.plusDays(maxDays)) ? from.plusDays(maxDays) : target;
         for (LocalDate date = from; !date.isAfter(last); date = date.plusDays(1)) {
-            Day day = byWeekday.get(date.getDayOfWeek().getValue());
-            if (day == null) continue;
+            Day day = exceptions.containsKey(date) ? exceptions.get(date) : byWeekday.get(date.getDayOfWeek().getValue());
+            if (day == null || day.sessions() <= 0) continue;
             for (int slot = 1; slot <= day.sessions(); slot++) {
                 slots.add(new Session(date, slot, day.minutes(), new ArrayList<>()));
             }
@@ -195,12 +215,12 @@ final class Planner {
 
     /** Propose d'augmenter la durée ou le nombre de séances, d'ajouter des jours ou de repousser l'échéance. */
     private static List<Suggestion> suggestions(LocalDate from, LocalDate target, List<Day> availability, List<Item> items,
-                                                int maxDays) {
+                                                int maxDays, Map<LocalDate, Day> exceptions) {
         List<Suggestion> suggestions = new ArrayList<>();
         if (availability.isEmpty()) {
             List<Day> weekdays = new ArrayList<>();
             for (int weekday = 1; weekday <= 5; weekday++) weekdays.add(new Day(weekday, 1, 30));
-            if (fill(from, target, weekdays, items, maxDays).fits()) {
+            if (fill(from, target, weekdays, items, maxDays, exceptions).fits()) {
                 suggestions.add(new Suggestion("days", "Ajouter une séance de 30 min du lundi au vendredi", weekdays, target));
             }
             return suggestions;
@@ -208,7 +228,7 @@ final class Planner {
         for (int minutes = step(maxMinutes(availability)); minutes <= 240; minutes += 5) {
             int duration = minutes;
             List<Day> candidate = map(availability, day -> new Day(day.weekday(), day.sessions(), Math.max(day.minutes(), duration)));
-            if (fill(from, target, candidate, items, maxDays).fits()) {
+            if (fill(from, target, candidate, items, maxDays, exceptions).fits()) {
                 suggestions.add(new Suggestion("minutes", "Allonger les séances à " + minutes + " min", candidate, target));
                 break;
             }
@@ -216,7 +236,7 @@ final class Planner {
         for (int extra = 1; extra <= 5; extra++) {
             int added = extra;
             List<Day> candidate = map(availability, day -> new Day(day.weekday(), Math.min(6, day.sessions() + added), day.minutes()));
-            if (fill(from, target, candidate, items, maxDays).fits()) {
+            if (fill(from, target, candidate, items, maxDays, exceptions).fits()) {
                 suggestions.add(new Suggestion("sessions", "Ajouter " + extra + " séance" + (extra > 1 ? "s" : "")
                         + " par jour travaillé", candidate, target));
                 break;
@@ -232,18 +252,20 @@ final class Planner {
                 }
             }
             candidate.sort(Comparator.comparingInt(Day::weekday));
-            if (fill(from, target, candidate, items, maxDays).fits()) {
+            if (fill(from, target, candidate, items, maxDays, exceptions).fits()) {
                 suggestions.add(new Suggestion("days", "Travailler les sept jours de la semaine", List.copyOf(candidate), target));
             }
         }
         // La capacité ne fait que croître avec l'échéance : la première date qui suffit se cherche par dichotomie.
         LocalDate horizon = from.plusDays(maxDays);
-        if (!target.isBefore(horizon) || !fill(from, horizon, availability, items, maxDays).fits()) return suggestions;
+        if (!target.isBefore(horizon) || !fill(from, horizon, availability, items, maxDays, exceptions).fits()) {
+            return suggestions;
+        }
         long low = target.toEpochDay() + 1;
         long high = horizon.toEpochDay();
         while (low < high) {
             long middle = (low + high) / 2;
-            if (fill(from, LocalDate.ofEpochDay(middle), availability, items, maxDays).fits()) high = middle;
+            if (fill(from, LocalDate.ofEpochDay(middle), availability, items, maxDays, exceptions).fits()) high = middle;
             else low = middle + 1;
         }
         LocalDate later = LocalDate.ofEpochDay(low);

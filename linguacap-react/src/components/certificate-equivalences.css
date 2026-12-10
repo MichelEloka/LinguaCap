@@ -1,0 +1,120 @@
+/*
+ * Équivalences avec les certificats (CertificateEquivalences) : ligne courte, liste et bloc repliable.
+ * Fond clair par défaut, `.is-dark` pour la toile bleu nuit. Uniquement des jetons de la charte, sans logo.
+ */
+.ceq {
+  --ceq-ink: var(--ink);
+  --ceq-muted: var(--muted);
+  --ceq-soft: var(--subtle);
+  --ceq-line: var(--line);
+  --ceq-card: var(--surface);
+  --ceq-tint: var(--violet-50);
+  --ceq-accent: var(--violet);
+  --ceq-accent-ink: color-mix(in srgb, var(--violet) 78%, var(--ink));
+  min-width: 0;
+  color: var(--ceq-ink);
+}
+.ceq.is-dark {
+  --ceq-ink: var(--surface);
+  --ceq-muted: color-mix(in srgb, var(--surface) 76%, transparent);
+  --ceq-soft: color-mix(in srgb, var(--surface) 58%, transparent);
+  --ceq-line: color-mix(in srgb, var(--surface) 14%, transparent);
+  --ceq-card: color-mix(in srgb, var(--surface) 6%, transparent);
+  --ceq-tint: color-mix(in srgb, var(--violet) 26%, transparent);
+  --ceq-accent: color-mix(in srgb, var(--violet) 40%, var(--surface));
+  --ceq-accent-ink: var(--surface);
+}
+
+/* Avertissement : toujours après les intitulés. */
+.ceq-disclaimer {
+  display: flex; align-items: flex-start; gap: var(--s-2); margin: 0;
+  font-size: var(--text-xs); line-height: 1.45; color: var(--ceq-muted);
+}
+.ceq-disclaimer svg { flex: none; margin-top: 2px; color: var(--ceq-soft); }
+.ceq-disclaimer.is-compact { color: var(--ceq-soft); }
+.ceq-disclaimer.is-compact svg { display: none; }
+
+/* Ligne courte */
+.ceq.is-inline { display: grid; gap: 2px; }
+.ceq-line {
+  display: flex; align-items: flex-start; gap: var(--s-2); margin: 0;
+  font-size: var(--text-sm); line-height: 1.45; color: var(--ceq-muted);
+}
+.ceq-line-icon { flex: none; margin-top: 2px; color: var(--ceq-accent); }
+.ceq-names { color: var(--ceq-ink); font-weight: 600; }
+.ceq-hint {
+  display: inline-block; padding: 0 var(--s-2); border-radius: var(--r-full);
+  background: var(--ceq-tint); color: var(--ceq-accent-ink); font-size: var(--text-xs); font-weight: 600; line-height: 1.6;
+  vertical-align: 1px;
+}
+.ceq-more {
+  display: inline; min-height: 0; padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; font-weight: 600; color: var(--brand-700); text-decoration: underline; text-underline-offset: 3px;
+}
+.ceq.is-dark .ceq-more { color: var(--brand-100); }
+.ceq-more:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+.ceq.is-inline .ceq-disclaimer { padding-left: calc(15px + var(--s-2)); }
+.ceq-expanded { padding: var(--s-2) 0 var(--s-1) calc(15px + var(--s-2)); animation: lc-fade-up var(--t-base) var(--ease) both; }
+
+/* Lignes d'intitulés */
+.ceq-rows { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+.ceq-row {
+  display: flex; align-items: flex-start; gap: var(--s-3); padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--ceq-line); border-radius: var(--r-md); background: var(--ceq-card);
+}
+.ceq-row-icon {
+  display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: var(--r-sm);
+  background: var(--ceq-tint); color: var(--ceq-accent);
+}
+.ceq-row-main { display: grid; gap: 2px; min-width: 0; }
+.ceq-name { font-weight: 650; color: var(--ceq-ink); overflow-wrap: anywhere; }
+.ceq-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); font-size: var(--text-xs); color: var(--ceq-muted); }
+.ceq-range {
+  display: inline-flex; align-items: center; padding: 1px var(--s-2); border-radius: var(--r-full);
+  background: var(--ceq-tint); color: var(--ceq-accent-ink); font-size: var(--text-xs); font-weight: 600;
+}
+.ceq-note { color: var(--ceq-muted); font-size: var(--text-xs); line-height: 1.45; }
+
+/* Liste */
+.ceq.is-list { display: grid; gap: var(--s-3); }
+.ceq-title { display: flex; align-items: center; gap: var(--s-2); margin: 0; font-weight: 700; font-size: var(--text-sm); color: var(--ceq-ink); }
+.ceq-title svg { color: var(--ceq-accent); }
+@media (min-width: 720px) {
+  .ceq.is-list .ceq-rows { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+}
+
+/* Bloc repliable */
+.ceq.is-details { border: 1px solid var(--ceq-line); border-radius: var(--r-lg); background: var(--ceq-card); overflow: hidden; }
+.ceq.is-details > summary {
+  display: flex; align-items: center; gap: var(--s-3); min-height: 48px; padding: var(--s-3) var(--s-4);
+  cursor: pointer; list-style: none; font-weight: 650; color: var(--ceq-ink);
+  transition: background var(--t-fast) var(--ease);
+}
+.ceq.is-details > summary::-webkit-details-marker { display: none; }
+.ceq.is-details > summary:hover { background: color-mix(in srgb, var(--ceq-tint) 60%, transparent); }
+.ceq.is-details > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.ceq-summary-icon {
+  display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm);
+  background: var(--ceq-tint); color: var(--ceq-accent);
+}
+.ceq-summary-text { display: grid; flex: 1; min-width: 0; }
+.ceq-summary-text small { font-weight: 500; font-size: var(--text-xs); color: var(--ceq-muted); }
+.ceq-chevron { flex: none; color: var(--ceq-soft); transition: transform var(--t-base) var(--ease); }
+.ceq.is-details[open] .ceq-chevron { transform: rotate(180deg); }
+.ceq-body { display: grid; gap: var(--s-3); padding: 0 var(--s-4) var(--s-4); animation: lc-fade-up var(--t-base) var(--ease) both; }
+
+/* Correspondance niveau par niveau */
+.ceq-table { display: grid; gap: var(--s-2); margin: 0; }
+.ceq-table-row {
+  display: grid; grid-template-columns: auto 1fr; gap: var(--s-3); align-items: start;
+  padding: var(--s-2) 0; border-top: 1px solid var(--ceq-line);
+}
+.ceq-table-row:first-child { border-top: 0; }
+.ceq-table dt { margin: 0; }
+.ceq-table dd { margin: 0; min-width: 0; }
+.ceq-table ul { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); }
+.ceq-table li { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.ceq-code {
+  display: grid; place-items: center; min-width: 38px; height: 26px; padding: 0 var(--s-2); border-radius: var(--r-full);
+  background: var(--ceq-tint); color: var(--ceq-accent-ink); font-weight: 700; font-size: var(--text-xs);
+}

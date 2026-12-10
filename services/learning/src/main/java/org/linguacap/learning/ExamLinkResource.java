@@ -1,5 +1,6 @@
 package org.linguacap.learning;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.agroal.api.AgroalDataSource;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
@@ -22,7 +23,8 @@ import org.linguacap.common.HttpError;
  * Lien avec Évaluations (DEV-062, DEV-066, DEV-070), en routes internes : contexte d'un parcours pour ouvrir une
  * tentative, puis remise et résultat qui terminent le créneau du calendrier et mettent à jour l'état de l'objectif.
  * Dans un parcours multi-niveaux, la remise de l'examen blanc ouvre le niveau suivant et sa validation sur le dernier
- * niveau termine le parcours.
+ * niveau termine le parcours ; un examen de passage tiré d'une banque (règle « passage », Q11) n'ouvre le niveau
+ * suivant qu'à sa réussite.
  */
 @Path("/v1/internal/learning/enrollments/{id}")
 @Produces(MediaType.APPLICATION_JSON)
@@ -58,7 +60,9 @@ public class ExamLinkResource {
     public ExamContext event(@PathParam("id") UUID enrollmentId, ExamEvent event) {
         actor.id();
         if (event == null || event.attemptId() == null || !("midterm".equals(event.kind()) || "final".equals(event.kind()))
-                || !("submitted".equals(event.event()) || "graded".equals(event.event()))) {
+                || !("submitted".equals(event.event()) || "graded".equals(event.event()))
+                || event.rule() != null && !PathRules.RULE_PASSAGE.equals(event.rule())
+                && !PathRules.RULE_COURSE.equals(event.rule())) {
             throw HttpError.badRequest("Événement d’évaluation invalide.");
         }
         GoalStore.EnrollmentRow row = goals.byId(enrollmentId);
@@ -76,7 +80,7 @@ public class ExamLinkResource {
                 case "to_consolidate" -> "to_consolidate";
                 default -> "awaiting_grading";
             };
-            updateGoal(enrollmentId, status);
+            updateGoal(enrollmentId, status, PathRules.examRule(event.rule()));
             followPath(enrollmentId, event, status);
         }
         return context(enrollmentId);
@@ -84,14 +88,15 @@ public class ExamLinkResource {
 
     /**
      * Parcours multi-niveaux : la remise de l'examen blanc du niveau actif ouvre le niveau suivant (l'élève n'attend
-     * pas le correcteur) ; sa validation sur le dernier niveau termine le parcours. Un niveau déjà terminé (reprise
-     * d'un examen « à consolider ») ne rouvre rien. Un échec est journalisé sans annuler la remise : le passage reste
-     * possible ensuite par POST /learning/paths/{pathId}/advance.
+     * pas le correcteur) ; sa validation sur le dernier niveau termine le parcours. Examen de passage (Q11) : seule
+     * la réussite ouvre le niveau suivant. Un niveau déjà terminé (reprise d'un examen « à consolider ») ne rouvre
+     * rien. Un échec est journalisé sans annuler la remise : le passage reste possible ensuite par
+     * POST /learning/paths/{pathId}/advance.
      */
     private void followPath(UUID enrollmentId, ExamEvent event, String status) {
         try {
             pathResource.onExamEvent(enrollmentId, event.kind(), event.event(),
-                    "awaiting_grading".equals(status) ? null : status, actor.id());
+                    "awaiting_grading".equals(status) ? null : status, PathRules.examRule(event.rule()), actor.id());
         } catch (WebApplicationException error) {
             LOG.warnf("Path follow-up after exam event failed (HTTP %d)", error.getResponse().getStatus());
         }
@@ -133,17 +138,28 @@ public class ExamLinkResource {
         }
     }
 
-    /** Un objectif en pause garde son état ; un objectif validé ne revient pas en arrière. */
-    private void updateGoal(UUID enrollmentId, String status) {
+    /**
+     * Un objectif en pause garde son état ; un objectif validé ne revient pas en arrière. La règle de la tentative
+     * annoncée est retenue sur l'inscription : elle décide si l'élève peut ouvrir seul le niveau suivant.
+     */
+    private void updateGoal(UUID enrollmentId, String status, String rule) {
         try (Connection connection = dataSource.getConnection()) {
             connection.setAutoCommit(false);
-            try (var update = connection.prepareStatement("""
+            try (var remember = connection.prepareStatement("""
+                     update learning.enrollments set final_exam_rule = ?
+                     where id = ? and final_exam_rule is distinct from ?
+                     """);
+                 var update = connection.prepareStatement("""
                      update learning.enrollments set goal_status = ?
                      where id = ? and goal_status not in ('paused', 'validated') and goal_status <> ?
                      """)) {
                 update.setString(1, status);
                 update.setObject(2, enrollmentId);
                 update.setString(3, status);
+                remember.setString(1, rule);
+                remember.setObject(2, enrollmentId);
+                remember.setString(3, rule);
+                remember.executeUpdate();
                 if (update.executeUpdate() > 0) events.goalStatus(connection, enrollmentId, "learning.goal_status_changed", status);
                 connection.commit();
             } catch (SQLException | RuntimeException error) {
@@ -162,7 +178,9 @@ public class ExamLinkResource {
         return HttpError.unavailable("Le parcours est temporairement indisponible.");
     }
 
-    public record ExamEvent(String kind, UUID attemptId, String event, String decision) {}
+    /** rule : « passage » ou « course » (absente : « course », Évaluations antérieures au contrat 1.15.0). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record ExamEvent(String kind, UUID attemptId, String event, String decision, String rule) {}
 
     public record ExamContext(UUID id, UUID learnerId, UUID trackVersionId, String levelCode, String status,
                               String goalStatus, OffsetDateTime midtermDueAt, OffsetDateTime finalDueAt) {}

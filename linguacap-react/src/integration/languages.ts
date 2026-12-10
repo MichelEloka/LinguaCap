@@ -8,6 +8,8 @@
  * l'écran suivant l'a aussitôt, et un niveau publié apparaît partout au plus tard cinq minutes après sa publication.
  * L'échelle CECRL (v2.ts : `levelCodes`, `levelRank`, `levelLabel`) ne sert qu'à valider, ordonner et nommer un code : elle ne
  * dit jamais qu'un niveau est ouvert.
+ * Équivalences (EVO-019) : chaque niveau porte `certificates`, la liste ordonnée des examens connus de même niveau, saisie dans
+ * l'éditeur du catalogue (`PUT /catalogue/levels/{id}`) ; toujours `[]` si le service ne la donne pas.
  */
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { isApiMode } from '../app/config';
@@ -18,6 +20,32 @@ import {
 } from './v2';
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Équivalences avec les certificats connus (EVO-019)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** `level` : l'examen vise ce niveau ; `range` : il couvre plusieurs niveaux, dont celui-ci (TestDaF au B2). */
+export type CertificateCoverage = 'level' | 'range';
+/** Examen connu de même niveau, cité sans logo ni lien (contrat 1.15.0, `LevelCertificate`). */
+export interface LevelCertificate {
+  /** Intitulé exact publié par l'organisme (2 à 80 caractères). */
+  name: string;
+  /** Organisme (2 à 80 caractères). */
+  issuer: string;
+  coverage: CertificateCoverage;
+  /** Précision courte (160 caractères au plus), « » si aucune. */
+  note: string;
+}
+
+// Les niveaux du catalogue (v2.ts) portent la liste : `[]` par défaut, jamais absente une fois lue.
+declare module './v2' {
+  interface LanguageLevel { certificates: LevelCertificate[] }
+  interface PublicLanguageLevel { certificates: LevelCertificate[] }
+}
+
+/** Limites du contrat (contrôlées aussi par le service) : 12 entrées, intitulés uniques dans un niveau. */
+export const CERTIFICATE_LIMITS = { entries: 12, name: 80, issuer: 80, note: 160, min: 2 } as const;
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Lecture des réponses (valeurs sûres si un service antérieur omet un champ récent)
 // ---------------------------------------------------------------------------------------------------------------------
 
@@ -26,6 +54,18 @@ const isObject = (value: unknown): value is Json => typeof value === 'object' &&
 const isLevelCode = (value: unknown): value is LevelCode => typeof value === 'string' && (levelCodes as readonly string[]).includes(value);
 const numberOrNull = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 const text = (value: unknown, fallback: string) => (typeof value === 'string' && value.trim() ? value : fallback);
+
+/** Liste `certificates` d'un niveau : entrées valides seulement, dans l'ordre servi ; `[]` si absente ou illisible. */
+export function parseCertificates(raw: unknown): LevelCertificate[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.flatMap((item): LevelCertificate[] => {
+    if (!isObject(item) || typeof item.name !== 'string' || !item.name.trim()) return [];
+    return [{
+      name: item.name.trim(), issuer: typeof item.issuer === 'string' ? item.issuer.trim() : '',
+      coverage: item.coverage === 'range' ? 'range' : 'level', note: typeof item.note === 'string' ? item.note.trim() : '',
+    }];
+  }).slice(0, CERTIFICATE_LIMITS.entries);
+}
 
 /** Ordre du catalogue : `position` croissante (absente en dernier), puis rang de l'échelle. */
 export function catalogueOrder<T extends { code: string; position: number | null }>(levels: readonly T[]): T[] {
@@ -39,6 +79,7 @@ function parseLevel(raw: unknown): LanguageLevel | null {
     trackVersionId: typeof raw.trackVersionId === 'string' ? raw.trackVersionId : null,
     plannedMinutes: numberOrNull(raw.plannedMinutes), moduleCount: numberOrNull(raw.moduleCount) ?? 0,
     position: numberOrNull(raw.position), prerequisiteCode: isLevelCode(raw.prerequisiteCode) ? raw.prerequisiteCode : null,
+    certificates: parseCertificates(raw.certificates),
   };
 }
 
@@ -63,6 +104,7 @@ function parsePublicLanguages(raw: unknown): PublicLanguage[] {
     const levels = item.levels.flatMap((level): PublicLanguageLevel[] => (isObject(level) && isLevelCode(level.code) ? [{
       code: level.code, title: text(level.title, level.code), position: numberOrNull(level.position),
       moduleCount: numberOrNull(level.moduleCount) ?? 0, plannedMinutes: numberOrNull(level.plannedMinutes),
+      certificates: parseCertificates(level.certificates),
     }] : []));
     return levels.length ? [{
       id: item.id, name: text(item.name, item.id.toUpperCase()), nativeName: text(item.nativeName, ''),
@@ -140,12 +182,12 @@ const demoLanguages: Language[] = staticLanguages.map((language) => ({
   placementAvailable: false, placementTiers: [],
   levels: language.levels.filter(isLevelCode).map((code, index) => ({
     code, title: `${language.name} ${code}`, published: true, trackVersionId: null, plannedMinutes: null, moduleCount: 0,
-    position: index + 1, prerequisiteCode: null,
+    position: index + 1, prerequisiteCode: null, certificates: [],
   })),
 }));
 const demoPublicLanguages: PublicLanguage[] = demoLanguages.filter((language) => language.levels.length).map((language) => ({
   id: language.id, name: language.name, nativeName: language.nativeName, position: language.position,
-  levels: language.levels.map(({ code, title, position, moduleCount, plannedMinutes }) => ({ code, title, position, moduleCount, plannedMinutes })),
+  levels: language.levels.map(({ code, title, position, moduleCount, plannedMinutes, certificates }) => ({ code, title, position, moduleCount, plannedMinutes, certificates })),
 }));
 const noop = () => undefined;
 
@@ -187,6 +229,20 @@ export function peekLanguages(): Language[] | null {
 
 export function languageById<T extends { id: string }>(list: readonly T[] | null | undefined, id: string | null | undefined): T | null {
   return id ? list?.find((language) => language.id === id) ?? null : null;
+}
+
+/** Équivalences d'un niveau d'une langue (liste connectée ou publique), `[]` si le niveau ou la liste manque. */
+export function levelCertificates(language: { levels: readonly { code: string; certificates?: readonly LevelCertificate[] }[] } | null | undefined,
+  code: string | null | undefined): LevelCertificate[] {
+  const level = code ? language?.levels.find((item) => item.code === code) : undefined;
+  return level?.certificates ? [...level.certificates] : [];
+}
+
+/** Équivalences d'un niveau lues dans GET /languages (gardé pour la session), pour un écran qui connaît la langue et le code. */
+export function useLevelCertificates(token: string | null | undefined, languageId: string | null | undefined,
+  code: string | null | undefined): LevelCertificate[] {
+  const { languages } = useLanguages(token);
+  return useMemo(() => levelCertificates(languageById(languages, languageId), code), [languages, languageId, code]);
 }
 
 /** Niveaux publiés d'une langue (une version attribuable existe), dans l'ordre du catalogue. */

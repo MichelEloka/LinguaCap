@@ -525,7 +525,7 @@ function readNotifications(actor: UserRec, body: Json) {
   return { unreadUpdates: visibleNotifications(actor).filter((item) => !item.readAt).length };
 }
 
-const mutableKinds = ['planning', 'path', 'contract', 'grading', 'assignment'];
+const mutableKinds = ['planning', 'path', 'contract', 'grading', 'assignment', 'report'];
 function saveSettings(actor: UserRec, body: Json) {
   const muted = Array.isArray(body.muted) ? body.muted : null;
   if (!muted || muted.some((kind) => typeof kind !== 'string' || !mutableKinds.includes(kind))) throw invalid('Catégories inconnues.');

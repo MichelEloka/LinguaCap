@@ -3,6 +3,8 @@ package org.linguacap.assessment;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.agroal.api.AgroalDataSource;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -17,7 +19,10 @@ import org.jboss.logging.Logger;
 import org.linguacap.common.HttpError;
 import org.linguacap.common.Outbox;
 
-/** Tentatives d'évaluation : réponses en cours, remise horodatée, correction et résultat (DEV-061 à DEV-071). */
+/**
+ * Tentatives d'évaluation : réponses en cours, remise horodatée, correction et résultat (DEV-061 à DEV-071). Examen de
+ * passage (EVO-017) : sujet tiré (version de la banque, clé du sujet), état des épreuves, date du prochain essai permis.
+ */
 @ApplicationScoped
 class ExamStore {
     private static final Logger LOG = Logger.getLogger(ExamStore.class);
@@ -34,11 +39,29 @@ class ExamStore {
                           String status, JsonNode definition, int passPercent, JsonNode answers, JsonNode texts,
                           JsonNode recordings, OffsetDateTime dueAt, OffsetDateTime startedAt, OffsetDateTime submittedAt,
                           String submitKey, OffsetDateTime gradedAt, UUID graderId, JsonNode grading, JsonNode scores,
-                          Integer percent, String decision, JsonNode review, String feedback, String learningAcked) {
+                          Integer percent, String decision, JsonNode review, String feedback, String learningAcked,
+                          String rule, UUID variantVersionId, String variantKey, JsonNode sections,
+                          OffsetDateTime retakeAfter) {
         /** Une remise au plus tard à l'échéance reste à temps, même corrigée après. */
         boolean onTime() {
             return submittedAt != null && (dueAt == null || !submittedAt.isAfter(dueAt));
         }
+
+        boolean passage() {
+            return ExamRules.PASSAGE.equals(rule);
+        }
+    }
+
+    /**
+     * Changement d'un examen de passage calculé sur la ligne verrouillée : nouvel état des épreuves, remise (première
+     * remise ou nouvelle remise après une réouverture, à la date donnée), retour en cours après une réouverture.
+     */
+    record PassageChange(ArrayNode sections, boolean submit, OffsetDateTime submittedAt, String submitKey, boolean reopen) {}
+
+    @FunctionalInterface
+    interface PassageStep {
+        /** null : rien à changer. */
+        PassageChange apply(Attempt current);
     }
 
     Attempt find(UUID id) {
@@ -63,6 +86,23 @@ class ExamStore {
                 return query.executeUpdate();
             }
         });
+    }
+
+    /** Tentatives de passage de l'élève, tous parcours : sujets déjà commencés (tirage). */
+    List<Attempt> passagesOf(UUID learnerId) {
+        return list("select * from assessment.exam_attempts where learner_id = ? and variant_key is not null", learnerId);
+    }
+
+    /**
+     * Examens de passage en cours sans activité depuis 10 minutes : leurs épreuves échues se ferment et la tentative
+     * complète se remet, même si l'élève ne revient pas (relu par la file des corrections).
+     */
+    List<Attempt> stalePassages() {
+        return list("""
+                select * from assessment.exam_attempts
+                where rule = 'passage' and status = 'in_progress' and updated_at < now() - interval '10 minutes'
+                  and ?::uuid is null order by updated_at limit 100
+                """, null);
     }
 
     /** Remises en attente de correction, les plus anciennes d'abord. */
@@ -111,16 +151,133 @@ class ExamStore {
         });
     }
 
+    /**
+     * Examen de passage ouvert sur un sujet tiré, ou tentative en cours reprise (même verrou que {@link #open}). Les
+     * épreuves partent de l'état donné (Lesen prête).
+     */
+    Attempt openPassage(UUID learnerId, UUID enrollmentId, UUID trackVersionId, JsonNode definition, int passPercent,
+                        OffsetDateTime dueAt, UUID variantVersionId, String variantKey, ArrayNode sections) {
+        return transaction("open passage", connection -> {
+            try (var lock = connection.prepareStatement("select pg_advisory_xact_lock(hashtextextended(?, 0))")) {
+                lock.setString(1, enrollmentId + ":final");
+                lock.executeQuery().close();
+            }
+            try (var query = connection.prepareStatement("""
+                    select id from assessment.exam_attempts where enrollment_id = ? and kind = 'final' and status = 'in_progress'
+                    """)) {
+                query.setObject(1, enrollmentId);
+                try (var rows = query.executeQuery()) {
+                    if (rows.next()) return find(connection, rows.getObject(1, UUID.class), false);
+                }
+            }
+            UUID id = UUID.randomUUID();
+            try (var insert = connection.prepareStatement("""
+                    insert into assessment.exam_attempts (id, learner_id, enrollment_id, track_version_id, kind, number,
+                        definition, pass_percent, due_at, rule, variant_version_id, variant_key, sections)
+                    select ?, ?, ?, ?, 'final', coalesce(max(number), 0) + 1, ?::jsonb, ?, ?, 'passage', ?, ?, ?::jsonb
+                    from assessment.exam_attempts where enrollment_id = ? and kind = 'final'
+                    """)) {
+                insert.setObject(1, id);
+                insert.setObject(2, learnerId);
+                insert.setObject(3, enrollmentId);
+                insert.setObject(4, trackVersionId);
+                insert.setString(5, definition.toString());
+                insert.setInt(6, passPercent);
+                insert.setObject(7, dueAt);
+                insert.setObject(8, variantVersionId);
+                insert.setString(9, variantKey);
+                insert.setString(10, sections.toString());
+                insert.setObject(11, enrollmentId);
+                insert.executeUpdate();
+            }
+            return find(connection, id, false);
+        });
+    }
+
+    /**
+     * Nouveau tirage d'un examen de passage ouvert dont aucune épreuve n'a commencé dans les 7 jours : le sujet n'a pas
+     * été passé, la tentative en reçoit un autre (réponses vides). Une épreuve commencée entre-temps : rien ne change.
+     */
+    Attempt redraw(UUID id, JsonNode definition, UUID variantVersionId, String variantKey, ArrayNode sections) {
+        return transaction("redraw passage", connection -> {
+            Attempt current = find(connection, id, true);
+            if (current == null) throw HttpError.notFound("Tentative introuvable.");
+            if (!"in_progress".equals(current.status()) || !current.passage()
+                    || ExamRules.firstStart(current.sections()) != null) {
+                return current;
+            }
+            try (var update = connection.prepareStatement("""
+                    update assessment.exam_attempts
+                    set definition = ?::jsonb, variant_version_id = ?, variant_key = ?, sections = ?::jsonb,
+                        answers = '{}', texts = '{}', recordings = '{}', started_at = now(), updated_at = now()
+                    where id = ?
+                    """)) {
+                update.setString(1, definition.toString());
+                update.setObject(2, variantVersionId);
+                update.setString(3, variantKey);
+                update.setString(4, sections.toString());
+                update.setObject(5, id);
+                update.executeUpdate();
+            }
+            return find(connection, id, false);
+        });
+    }
+
+    /**
+     * Transition d'un examen de passage sur la ligne verrouillée (épreuve commencée, remise, réouverte, échue). La
+     * première remise émet assessment.attempt_submitted ; une nouvelle remise après une réouverture n'en émet pas
+     * d'autre (la copie est déjà comptée en attente de correction chez Suivi).
+     */
+    Attempt passage(UUID id, PassageStep step) {
+        return transaction("update passage", connection -> {
+            Attempt current = find(connection, id, true);
+            if (current == null) throw HttpError.notFound("Tentative introuvable.");
+            if (!current.passage()) throw HttpError.conflict("Cette tentative n’est pas un examen de passage.");
+            PassageChange change = step.apply(current);
+            if (change == null) return current;
+            boolean firstSubmit = change.submit() && current.submittedAt() == null;
+            String status = change.submit() ? "submitted" : change.reopen() ? "in_progress" : current.status();
+            try (var update = connection.prepareStatement("""
+                    update assessment.exam_attempts
+                    set sections = ?::jsonb, status = ?, submitted_at = coalesce(submitted_at, ?),
+                        submit_key = coalesce(submit_key, ?), updated_at = now()
+                    where id = ?
+                    """)) {
+                update.setString(1, change.sections().toString());
+                update.setString(2, status);
+                update.setObject(3, change.submit() ? change.submittedAt() : null);
+                update.setString(4, change.submit() ? change.submitKey() : null);
+                update.setObject(5, id);
+                update.executeUpdate();
+            }
+            Attempt updated = find(connection, id, false);
+            if (firstSubmit) emit(connection, "assessment.attempt_submitted", updated, true);
+            return updated;
+        });
+    }
+
+    /**
+     * Réponses en cours. Un examen de passage fusionne les parties reçues avec celles déjà enregistrées (l'élève ne voit
+     * que les parties de l'épreuve en cours) ; les autres évaluations remplacent l'ensemble.
+     */
     Attempt saveProgress(UUID id, JsonNode answers, JsonNode texts) {
         return transaction("save attempt", connection -> {
             try (var update = connection.prepareStatement("""
                     update assessment.exam_attempts
-                    set answers = coalesce(?::jsonb, answers), texts = coalesce(?::jsonb, texts), updated_at = now()
+                    set answers = case when rule = 'passage' then answers || coalesce(?::jsonb, '{}')
+                                       else coalesce(?::jsonb, answers) end,
+                        texts = case when rule = 'passage' then texts || coalesce(?::jsonb, '{}')
+                                     else coalesce(?::jsonb, texts) end,
+                        updated_at = now()
                     where id = ? and status = 'in_progress'
                     """)) {
-                update.setString(1, answers == null || answers.isNull() ? null : answers.toString());
-                update.setString(2, texts == null || texts.isNull() ? null : texts.toString());
-                update.setObject(3, id);
+                String answersJson = answers == null || answers.isNull() ? null : answers.toString();
+                String textsJson = texts == null || texts.isNull() ? null : texts.toString();
+                update.setString(1, answersJson);
+                update.setString(2, answersJson);
+                update.setString(3, textsJson);
+                update.setString(4, textsJson);
+                update.setObject(5, id);
                 if (update.executeUpdate() == 0) throw HttpError.conflict("Cette tentative est déjà remise.");
             }
             return find(connection, id, false);
@@ -177,6 +334,15 @@ class ExamStore {
 
     /** Correction humaine : la date de correction est enregistrée à part de la date de remise. */
     Attempt grade(UUID id, UUID graderId, JsonNode grading, ExamRules.Result result, JsonNode review, String feedback) {
+        return grade(id, graderId, grading, result, review, feedback, null);
+    }
+
+    /**
+     * Correction ; pour un examen de passage, les épreuves notées (points, seuil, réussite) et, s'il est à consolider,
+     * la date du prochain essai permis (correction + 7 jours, Q10).
+     */
+    Attempt grade(UUID id, UUID graderId, JsonNode grading, ExamRules.Result result, JsonNode review, String feedback,
+                  ArrayNode sections) {
         return transaction("grade attempt", connection -> {
             Attempt current = find(connection, id, true);
             if (current == null) throw HttpError.notFound("Tentative introuvable.");
@@ -187,7 +353,10 @@ class ExamStore {
             try (var update = connection.prepareStatement("""
                     update assessment.exam_attempts
                     set status = 'graded', graded_at = now(), grader_id = ?, grading = ?::jsonb, scores = ?::jsonb,
-                        percent = ?, decision = ?, review = ?::jsonb, feedback = ?, updated_at = now()
+                        percent = ?, decision = ?, review = ?::jsonb, feedback = ?, updated_at = now(),
+                        sections = coalesce(?::jsonb, sections),
+                        retake_after = case when rule = 'passage' and ? = 'to_consolidate'
+                                            then now() + make_interval(days => ?) end
                     where id = ?
                     """)) {
                 update.setObject(1, graderId);
@@ -197,7 +366,10 @@ class ExamStore {
                 update.setString(5, result.decision());
                 update.setString(6, review.toString());
                 update.setString(7, feedback);
-                update.setObject(8, id);
+                update.setString(8, sections == null ? null : sections.toString());
+                update.setString(9, result.decision());
+                update.setInt(10, (int) ExamVariants.RETAKE_DELAY.toDays());
+                update.setObject(11, id);
                 update.executeUpdate();
             }
             Attempt graded = find(connection, id, false);
@@ -206,13 +378,31 @@ class ExamStore {
         });
     }
 
-    /** Remise ou correction (DEV-073) : états, dates et résultats par compétence, sans les réponses ni les productions. */
+    /**
+     * Remise ou correction (DEV-073) : états, dates et résultats par compétence, sans les réponses ni les productions.
+     * rule (course ou passage) ; examen de passage : clé du sujet et épreuves [{section, percent, passed}] (null avant
+     * la correction).
+     */
     private void emit(Connection connection, String type, Attempt attempt, boolean pending) throws SQLException {
         var data = json.createObjectNode().put("attemptId", attempt.id().toString())
                 .put("enrollmentId", attempt.enrollmentId().toString()).put("kind", attempt.kind())
                 .put("number", attempt.number()).put("status", attempt.status())
                 .put("submittedAt", attempt.submittedAt() == null ? null : attempt.submittedAt().toString())
-                .put("dueAt", attempt.dueAt() == null ? null : attempt.dueAt().toString()).put("onTime", attempt.onTime());
+                .put("dueAt", attempt.dueAt() == null ? null : attempt.dueAt().toString()).put("onTime", attempt.onTime())
+                .put("rule", attempt.rule());
+        if (attempt.passage()) {
+            data.put("variantKey", attempt.variantKey());
+            ArrayNode sections = data.putArray("sections");
+            boolean graded = type.endsWith("_graded");
+            for (JsonNode section : attempt.sections()) {
+                ObjectNode item = sections.addObject().put("section", section.path("section").asText());
+                if (graded && section.has("percent")) {
+                    item.put("percent", section.path("percent").asInt()).put("passed", section.path("passed").asBoolean());
+                } else {
+                    item.putNull("percent").putNull("passed");
+                }
+            }
+        }
         if (type.endsWith("_submitted")) {
             data.put("needsGrading", pending);
         } else {
@@ -257,7 +447,9 @@ class ExamStore {
                 rows.getString("submit_key"), rows.getObject("graded_at", OffsetDateTime.class),
                 rows.getObject("grader_id", UUID.class), node(rows.getString("grading")), node(rows.getString("scores")),
                 (Integer) rows.getObject("percent"), rows.getString("decision"), node(rows.getString("review")),
-                rows.getString("feedback"), rows.getString("learning_acked"));
+                rows.getString("feedback"), rows.getString("learning_acked"), rows.getString("rule"),
+                rows.getObject("variant_version_id", UUID.class), rows.getString("variant_key"),
+                node(rows.getString("sections")), rows.getObject("retake_after", OffsetDateTime.class));
     }
 
     private JsonNode node(String value) throws SQLException {

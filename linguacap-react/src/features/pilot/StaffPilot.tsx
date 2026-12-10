@@ -4,13 +4,13 @@ import { Mail, MailCheck, UserCheck, UserPlus } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
 import { SkeletonCard, useToast } from '../../design/kit';
 import type { Profile, ProfileV2 } from '../../integration/api';
-import { InvitationsPanel, InviteDialog, UsersPanel } from './AccountsPilot';
+import { InvitationsPanel, InviteDialog, UsersWorkspace } from './AccountsPilot';
 import { CataloguePanel } from './CatalogueEditor';
 import { GradingPanel } from './Exams';
 import { KpiPanel } from './KpiPanel';
 import { MediaLibraryPanel } from './MediaLibrary';
 import { LearnerSheetPage } from './LearnerSheet';
-import { staffWorkspaceLinks } from './staff-navigation';
+import { handlesReports, staffWorkspaceLinks } from './staff-navigation';
 import { StaffHome } from './staff-dashboard';
 import { LearnersPage } from './staff-learners';
 import { AlertsPage } from './staff-alerts';
@@ -24,6 +24,9 @@ const MessagesPage = lazy(() => import('../exchanges/MessagesPage').then((module
 const QuestionsPage = lazy(() => import('../exchanges/QuestionsPage').then((module) => ({ default: module.QuestionsPage })));
 const NotificationsPage = lazy(() => import('../exchanges/NotificationBell').then((module) => ({ default: module.NotificationsPage })));
 const ProfilePage = lazy(() => import('../profile/ProfilePage').then((module) => ({ default: module.ProfilePage })));
+// Vague 3 : ressources du professeur (EVO-014, lot F6) et signalements (EVO-048, lot F7).
+const ResourcesPage = lazy(() => import('../sessions/ResourcesPage').then((module) => ({ default: module.ResourcesPage })));
+const ReportsPage = lazy(() => import('../reports/ReportsPage').then((module) => ({ default: module.ReportsPage })));
 
 export type { TrackingAlert, TrackingSummary } from './staff-kit';
 export { goalStatusNames } from './staff-kit';
@@ -114,13 +117,16 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
           <Route path="contrats" element={<ContractsPage admin={admin} token={token} />} />
           <Route path="invitations" element={<StaffInvitations profile={profile} token={token} teacherLanguages={teacher.teacherProfile?.languages} />} />
         </>}
-        {admin && <Route path="utilisateurs" element={<StaffSection title="Utilisateurs" description="Retrouvez chaque compte, son rôle, son rattachement et son accès."><UsersPanel profile={profile} token={token} /></StaffSection>} />}
+        {admin && <Route path="utilisateurs" element={<StaffSection title="Utilisateurs" description="Comptes, demandes d’inscription et suppressions : rôle, rattachement et accès de chacun."><UsersWorkspace profile={profile} token={token} /></StaffSection>} />}
         {admin && <Route path="indicateurs" element={<StaffSection title="Indicateurs" description="Usages du pilote par période, niveau, cadence et type de parcours."><KpiPanel token={token} /></StaffSection>} />}
         {allowed('catalogue') && <Route path="catalogue/*" element={<StaffSection title="Catalogue" description="Niveaux d’allemand, versions des parcours et films du Ciné-club."><CataloguePanel token={token} /></StaffSection>} />}
         {allowed('mediatheque') && <Route path="mediatheque" element={<StaffSection title="Médiathèque" description="Images et sons à associer aux activités ; les parcours conservent les versions publiées."><MediaLibraryPanel token={token} /></StaffSection>} />}
         {allowed('corrections') && <Route path="corrections/*" element={<StaffSection title="Corrections" description="Copies d’évaluation, missions et répétitions orales remises, les plus anciennes d’abord."><GradingPanel token={token} /></StaffSection>} />}
         {allowed('messages') && <Route path="messages" element={lazyPage(<MessagesPage token={token} side="staff" />)} />}
         {allowed('questions') && <Route path="questions" element={lazyPage(<QuestionsPage token={token} side="staff" />)} />}
+        {allowed('ressources') && <Route path="ressources/*" element={lazyPage(<ResourcesPage token={token} profile={profile} />)} />}
+        {/* File des signalements pour l'administration et la permission Catalogue ; « Mes signalements » pour les autres. */}
+        <Route path="signalements/*" element={lazyPage(<ReportsPage token={token} side={handlesReports(profile) ? 'staff' : 'reporter'} />)} />
         <Route path="notifications" element={lazyPage(<NotificationsPage token={token} learner={false} />)} />
         <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />
         <Route path="*" element={<Navigate to="/espace" replace />} />

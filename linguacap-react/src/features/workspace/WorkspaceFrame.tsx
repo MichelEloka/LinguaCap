@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Bell, Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, UserRound, X } from 'lucide-react';
+import { Bell, Ellipsis, Flag, Inbox, LogOut, PanelLeftClose, PanelLeftOpen, UserRound, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Avatar } from '../../design/kit';
@@ -22,15 +22,18 @@ const COLLAPSED_KEY = 'linguacap.sidebar.collapsed';
 const otherScreens: [RegExp, string][] = [
   [/\/seance\//, 'Séance'], [/\/evaluation\//, 'Évaluation'], [/\/diagnostic/, 'Diagnostic'], [/\/cine\//, 'Ciné-club'],
   [/^\/espace\/profil/, 'Mon profil'], [/^\/espace\/notifications/, 'Notifications'], [/^\/espace\/questions/, 'Mes questions'],
+  [/^\/espace\/signalements/, 'Mes signalements'],
 ];
 
 /**
  * Cadre de l'application connectée : barre latérale repliable (bureau), barre supérieure avec la cloche des notifications
- * (`bell`) et le menu du compte (« Mon profil », déconnexion), barre de navigation en bas de l'écran (mobile) et panneau
- * « Plus » pour les sections suivantes. Le logo ramène à la page principale de l'espace ; la page vitrine n'est
- * accessible qu'après déconnexion. `photoUrl` : photo du compte (sinon ses initiales).
+ * (`bell`) et le menu du compte (« Mon profil », notifications, « Signaler un problème », « Mes signalements »,
+ * déconnexion), barre de navigation en bas de l'écran (mobile) et panneau « Plus » pour les sections suivantes. La barre du
+ * bas montre les quatre premiers liens et met les suivants sous « Plus » (cinq liens au plus : tous). Le logo ramène à la
+ * page principale de l'espace ; la page vitrine n'est accessible qu'après déconnexion. `photoUrl` : photo du compte (sinon
+ * ses initiales).
  */
-export function WorkspaceFrame({ links, title, name, children, onSignOut, signingOut, demo, bell, photoUrl, profileHref }: {
+export function WorkspaceFrame({ links, title, name, children, onSignOut, signingOut, demo, bell, photoUrl, profileHref, onReportProblem, reportsHref }: {
   links: WorkspaceLink[];
   title: string;
   name?: string;
@@ -43,6 +46,10 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   photoUrl?: string | null;
   /** Page « Mon profil » (EVO-015), proposée dans le menu du compte. */
   profileHref?: string;
+  /** « Signaler un problème » (EVO-048) : signalement de l'écran affiché, proposé dans le menu du compte. */
+  onReportProblem?: () => void;
+  /** « Mes signalements » dans le menu du compte (quand la navigation n'a pas d'entrée « Signalements »). */
+  reportsHref?: string;
 }) {
   const { pathname } = useLocation();
   const badges = useWorkspaceBadges();
@@ -166,6 +173,11 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
                     <div className="ws-menu-head">{avatar(40)}<div><strong>{name}</strong><small>{title}</small></div></div>
                     {profileHref && <Link role="menuitem" to={profileHref}><UserRound size={17} aria-hidden="true" /> Mon profil</Link>}
                     {bell && <Link role="menuitem" to="/espace/notifications"><Bell size={17} aria-hidden="true" /> Notifications</Link>}
+                    {(onReportProblem || reportsHref) && <span className="ws-menu-separator" role="separator" />}
+                    {onReportProblem && <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onReportProblem(); }}>
+                      <Flag size={17} aria-hidden="true" /> Signaler un problème</button>}
+                    {reportsHref && <Link role="menuitem" to={reportsHref}><Inbox size={17} aria-hidden="true" /> Mes signalements</Link>}
+                    {onSignOut && <span className="ws-menu-separator" role="separator" />}
                     {onSignOut && <button type="button" role="menuitem" className="is-danger" onClick={onSignOut} disabled={signingOut}><LogOut size={17} aria-hidden="true" /> Se déconnecter</button>}
                   </div>
                 )}

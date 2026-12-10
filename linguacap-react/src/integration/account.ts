@@ -1,0 +1,369 @@
+/*
+ * Comptes : inscription publique (EVO-016), suppression d'un compte et export des données (EVO-049), formes du contrat 1.15.0
+ * (plan vague 3, §2, §5 et §7). L'état d'accès du compte connecté (`Profile.access`) est lu par api.ts ; ce module porte
+ * les appels et la lecture prudente des réponses (un champ absent d'un service antérieur prend une valeur sûre).
+ */
+import { apiBase, isApiMode } from '../app/config';
+import { LEGAL_TEXTS_VALIDATED } from '../features/legal/legal-texts';
+import { isMockMode, requestApi, sessionExpiredEvent, type AccountRole } from './api';
+
+type Json = Record<string, unknown>;
+const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
+const text = (value: unknown, fallback = '') => (typeof value === 'string' ? value : fallback);
+const textOrNull = (value: unknown) => (typeof value === 'string' && value.trim() ? value : null);
+const strings = (value: unknown) => (Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []);
+const count = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Règles partagées avec Identités (§7.2, §7.4)
+// ---------------------------------------------------------------------------------------------------------------------
+
+export const SIGNUP_LIMITS = {
+  nameMin: 2, nameMax: 80, emailMax: 254, motivationMin: 30, motivationMax: 1000, linkMax: 300, teacherLanguagesMax: 5,
+  reasonMax: 500, messageMax: 1000, minimumAge: 15,
+} as const;
+/** Délai de grâce d'une suppression demandée par l'utilisateur (Q2) et validité d'un lien d'activation. */
+export const DELETION_GRACE_DAYS = 14;
+export const ACTIVATION_LINK_DAYS = 7;
+export const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const linkPattern = /^https:\/\/[^\s]{4,300}$/;
+
+/**
+ * Inscriptions ouvertes dans l'interface. Le service fait foi (réglage `SIGNUP_OPEN` d'Identités, 409 « Les inscriptions
+ * ouvriront bientôt ») ; l'interface évite seulement de faire remplir un formulaire qui serait refusé. `VITE_SIGNUP_OPEN`
+ * (`true` ou `false`) décide ; sans valeur : ouvert sur un serveur de développement (simulateur, pile locale, recette),
+ * fermé dans un build. Un build reste fermé tant que les textes juridiques ne sont pas validés (`LEGAL_TEXTS_VALIDATED`,
+ * Q9), même avec `VITE_SIGNUP_OPEN=true`.
+ */
+const signupSetting = import.meta.env.VITE_SIGNUP_OPEN?.trim();
+export const signupOpen = isApiMode && (signupSetting ? signupSetting === 'true' : import.meta.env.DEV)
+  && (LEGAL_TEXTS_VALIDATED || import.meta.env.DEV);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Inscription publique (POST /public/signup, sans session)
+// ---------------------------------------------------------------------------------------------------------------------
+
+export type SignupRole = 'learner' | 'teacher';
+
+export interface SignupForm {
+  role: SignupRole;
+  displayName: string;
+  email: string;
+  /** Élève : langue apprise. */
+  languageId?: string;
+  /** Professeur : langues enseignées (1 à 5). */
+  languages?: string[];
+  /** Professeur : présentation courte (30 à 1 000 caractères). */
+  motivation?: string;
+  /** Professeur : lien professionnel facultatif (`https://`). */
+  link?: string;
+  termsVersion: string;
+  privacyVersion: string;
+  /** « J'ai au moins 15 ans » (Q9). */
+  adult: true;
+  captchaToken: string;
+}
+
+/** Réponse toujours identique (202), qu'un compte existe ou non (aucune énumération des adresses). */
+export const SIGNUP_SENT_TEXT = 'Si cette adresse peut être utilisée, vous allez recevoir un e-mail pour confirmer votre adresse et choisir votre mot de passe.';
+
+/** Erreur d'un appel : message du service et statut HTTP (400 champ, 403 anti-robot, 409 fermé ou plafond, 503…). */
+export function failureStatus(error: unknown): number | null {
+  return isObject(error) && typeof error.status === 'number' ? error.status : null;
+}
+
+/** Envoie la demande sans session (route publique, comme `GET /public/languages`) ; renvoie le message du service. */
+export async function submitSignup(form: SignupForm): Promise<string> {
+  const result = await requestApi<unknown>('/public/signup', undefined, { method: 'POST', body: form });
+  return isObject(result) && typeof result.message === 'string' && result.message.trim() ? result.message : SIGNUP_SENT_TEXT;
+}
+
+/** Retire la demande d'un compte en attente : le compte est effacé tout de suite (§7.5). */
+export function withdrawSignup(token: string) {
+  return requestApi('/me/signup/withdraw', token, { method: 'POST', body: {} });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Textes juridiques des comptes existants (§7.6, Q9)
+// ---------------------------------------------------------------------------------------------------------------------
+
+const legalPreviewKey = 'linguacap-textes-valides';
+const termsLaterKey = 'linguacap-textes-plus-tard';
+
+/**
+ * Textes juridiques validés. En production, seul le réglage de legal-texts.ts compte. Sur un serveur de développement
+ * (simulateur, pile locale), `?textes-valides` fait comme s'ils l'étaient pour l'onglet : de quoi essayer la fenêtre
+ * d'acceptation ; ce chemin disparaît d'un build (`import.meta.env.DEV` y vaut false).
+ */
+export function legalTextsValidated(): boolean {
+  if (LEGAL_TEXTS_VALIDATED) return true;
+  if (!import.meta.env.DEV || typeof window === 'undefined') return false;
+  try {
+    if (new URLSearchParams(window.location.search).has('textes-valides')) window.sessionStorage.setItem(legalPreviewKey, '1');
+    return window.sessionStorage.getItem(legalPreviewKey) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** « Plus tard » : la fenêtre ne revient pas avant la prochaine connexion (mémoire de l'onglet seulement). */
+export function termsPostponed(userId: string) {
+  try { return window.sessionStorage.getItem(termsLaterKey) === userId; } catch { return false; }
+}
+export function postponeTerms(userId: string) {
+  try { window.sessionStorage.setItem(termsLaterKey, userId); } catch { /* mémoire indisponible : la fenêtre reviendra */ }
+}
+/** À la déconnexion : la connexion suivante propose de nouveau les textes. */
+export function forgetPostponedTerms() {
+  try { window.sessionStorage.removeItem(termsLaterKey); } catch { /* rien à oublier */ }
+}
+
+/** Accepte les versions en vigueur (`POST /me/terms` ; 400 si l'une n'est plus la courante). */
+export function acceptCurrentTerms(token: string, termsVersion: string, privacyVersion: string) {
+  return requestApi<{ termsPending?: boolean }>('/me/terms', token, { method: 'POST', body: { termsVersion, privacyVersion } });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Demandes d'inscription (administration)
+// ---------------------------------------------------------------------------------------------------------------------
+
+export type SignupStatus = 'email_pending' | 'awaiting_approval' | 'approved' | 'rejected' | 'expired' | 'withdrawn';
+const signupStatuses = new Set<string>(['email_pending', 'awaiting_approval', 'approved', 'rejected', 'expired', 'withdrawn']);
+
+export interface SignupRequest {
+  id: string;
+  email: string;
+  displayName: string;
+  role: SignupRole;
+  languageId: string | null;
+  languages: string[];
+  motivation: string;
+  link: string | null;
+  termsVersion: string;
+  privacyVersion: string;
+  acceptedAt: string | null;
+  status: SignupStatus;
+  /** Adresse confirmée (lien ouvert) ; `emailVerifiedAt` en donne la date quand le service la fournit. */
+  emailVerified: boolean;
+  emailVerifiedAt: string | null;
+  userId: string | null;
+  decidedByName: string | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  createdAt: string;
+  updatedAt: string | null;
+}
+
+export function parseSignup(raw: unknown): SignupRequest | null {
+  if (!isObject(raw) || typeof raw.id !== 'string' || typeof raw.email !== 'string') return null;
+  const role: SignupRole = raw.role === 'teacher' ? 'teacher' : 'learner';
+  return {
+    id: raw.id, email: raw.email, displayName: text(raw.displayName, raw.email), role,
+    languageId: textOrNull(raw.languageId), languages: strings(raw.languages), motivation: text(raw.motivation),
+    link: textOrNull(raw.link), termsVersion: text(raw.termsVersion), privacyVersion: text(raw.privacyVersion),
+    acceptedAt: textOrNull(raw.acceptedAt),
+    status: signupStatuses.has(text(raw.status)) ? raw.status as SignupStatus : 'awaiting_approval',
+    emailVerified: raw.emailVerified === true || Boolean(textOrNull(raw.emailVerifiedAt)),
+    emailVerifiedAt: textOrNull(raw.emailVerifiedAt), userId: textOrNull(raw.userId),
+    decidedByName: textOrNull(raw.decidedByName) ?? (isObject(raw.decidedBy) ? textOrNull(raw.decidedBy.name) : null), decidedAt: textOrNull(raw.decidedAt), decisionNote: textOrNull(raw.decisionNote),
+    createdAt: text(raw.createdAt, new Date(0).toISOString()), updatedAt: textOrNull(raw.updatedAt),
+  };
+}
+
+/** Liste servie seule (`[…]`) ou dans un objet (`{ signups: […] }`). */
+function listOf<T>(raw: unknown, key: string, parse: (item: unknown) => T | null): T[] {
+  const list = Array.isArray(raw) ? raw : isObject(raw) && Array.isArray(raw[key]) ? raw[key] as unknown[] : [];
+  return list.map(parse).filter((item): item is T => item !== null);
+}
+
+export async function fetchSignups(token: string, status?: SignupStatus): Promise<SignupRequest[]> {
+  return listOf(await requestApi(`/admin/signups${status ? `?status=${status}` : ''}`, token), 'signups', parseSignup);
+}
+
+export async function fetchSignup(token: string, id: string): Promise<SignupRequest> {
+  const raw = await requestApi(`/admin/signups/${encodeURIComponent(id)}`, token);
+  const signup = parseSignup(isObject(raw) && isObject(raw.signup) ? raw.signup : raw);
+  if (!signup) throw new Error('La demande d’inscription ne correspond pas au contrat attendu.');
+  return signup;
+}
+
+export function approveSignup(token: string, id: string, body: { teacherId?: string | null; note?: string }) {
+  return requestApi(`/admin/signups/${encodeURIComponent(id)}/approve`, token, { method: 'POST', body });
+}
+
+export function rejectSignup(token: string, id: string, body: { note: string; message?: string }) {
+  return requestApi(`/admin/signups/${encodeURIComponent(id)}/reject`, token, { method: 'POST', body });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Suppression d'un compte (EVO-049)
+// ---------------------------------------------------------------------------------------------------------------------
+
+export type DeletionStatus = 'scheduled' | 'cancelled' | 'waiting' | 'processing' | 'failed' | 'done';
+const deletionStatuses = new Set<string>(['scheduled', 'cancelled', 'waiting', 'processing', 'failed', 'done']);
+
+export interface AccountDeletion {
+  id: string;
+  userId: string;
+  /** Nom affiché tant que le compte existe ; « Compte supprimé » une fois l'effacement fait. */
+  userName: string | null;
+  role: AccountRole | null;
+  requestedBy: 'self' | 'admin';
+  requestedByName: string | null;
+  reason: string;
+  requestedAt: string;
+  scheduledFor: string;
+  status: DeletionStatus;
+  /** Annulable par la personne (ou l'administration) : le service le dit ; sinon déduit de l'état. */
+  cancellable: boolean;
+  /** Étapes de l'exécution, par service : `done`, `pending`, `failed` (comptes rendus sans donnée personnelle). */
+  steps: Record<string, string>;
+  lastError: string | null;
+  cancelledAt: string | null;
+  completedAt: string | null;
+  /** Professeur : élèves encore à confier avant l'exécution (`waiting`). */
+  learnersToReassign: number | null;
+}
+
+export function parseDeletion(raw: unknown): AccountDeletion | null {
+  if (!isObject(raw) || typeof raw.id !== 'string' || typeof raw.scheduledFor !== 'string') return null;
+  const steps: Record<string, string> = {};
+  if (isObject(raw.steps)) {
+    for (const [key, value] of Object.entries(raw.steps)) {
+      const state = typeof value === 'string' ? value : isObject(value) && typeof value.status === 'string' ? value.status : null;
+      if (state) steps[key] = state;
+    }
+  }
+  const requester = raw.requestedBy ?? raw.requestedByRole;
+  const role = text(raw.role);
+  return {
+    id: raw.id, userId: text(raw.userId), userName: textOrNull(raw.userName) ?? textOrNull(raw.displayName),
+    role: role === 'learner' || role === 'teacher' || role === 'admin' || role === 'staff' ? role : null,
+    requestedBy: requester === 'admin' ? 'admin' : 'self', requestedByName: textOrNull(raw.requestedByName),
+    reason: text(raw.reason), requestedAt: text(raw.requestedAt, raw.scheduledFor), scheduledFor: raw.scheduledFor,
+    status: deletionStatuses.has(text(raw.status)) ? raw.status as DeletionStatus : 'scheduled',
+    cancellable: typeof raw.cancellable === 'boolean' ? raw.cancellable : raw.status === 'scheduled' || raw.status === 'waiting',
+    steps, lastError: textOrNull(raw.lastError), cancelledAt: textOrNull(raw.cancelledAt), completedAt: textOrNull(raw.completedAt),
+    learnersToReassign: count(raw.learnersToReassign) ?? count(raw.waitingLearners),
+  };
+}
+
+/** Réponse d'une route de suppression : `{ deletion }`, la suppression seule ou `null`. */
+export function deletionOf(raw: unknown): AccountDeletion | null {
+  return isObject(raw) && 'deletion' in raw ? parseDeletion(raw.deletion) : parseDeletion(raw);
+}
+
+export async function fetchMyDeletion(token: string): Promise<AccountDeletion | null> {
+  return deletionOf(await requestApi('/me/deletion', token));
+}
+
+/** Programme la suppression du compte connecté (J+14) ; `confirmEmail` doit être l'adresse du compte (400 sinon). */
+export async function requestMyDeletion(token: string, confirmEmail: string): Promise<AccountDeletion | null> {
+  return deletionOf(await requestApi('/me/deletion', token, { method: 'POST', body: { confirmEmail } }));
+}
+
+export function cancelMyDeletion(token: string) {
+  return requestApi('/me/deletion/cancel', token, { method: 'POST', body: {} });
+}
+
+export type DeletionWhen = 'grace' | 'now';
+
+export async function scheduleUserDeletion(token: string, userId: string, body: { when: DeletionWhen; reason: string }) {
+  return deletionOf(await requestApi(`/admin/users/${encodeURIComponent(userId)}/deletion`, token, { method: 'POST', body }));
+}
+
+export function cancelUserDeletion(token: string, userId: string) {
+  return requestApi(`/admin/users/${encodeURIComponent(userId)}/deletion/cancel`, token, { method: 'POST', body: {} });
+}
+
+export async function fetchDeletions(token: string, status?: DeletionStatus): Promise<AccountDeletion[]> {
+  return listOf(await requestApi(`/admin/deletions${status ? `?status=${status}` : ''}`, token), 'deletions', parseDeletion);
+}
+
+/** Suppressions encore ouvertes (annulables tant que l'exécution n'a pas commencé). */
+export const openDeletion = (deletion: AccountDeletion) => deletion.status === 'scheduled' || deletion.status === 'waiting' || deletion.status === 'failed';
+export const cancellableDeletion = (deletion: AccountDeletion) => deletion.cancellable && (deletion.status === 'scheduled' || deletion.status === 'waiting');
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Export des données (GET /me/export, Q3)
+// ---------------------------------------------------------------------------------------------------------------------
+
+/** « linguacap-mes-donnees-2026-12-09.json » (nom proposé par le service, sinon celui-ci). */
+export const exportFileName = (date = new Date()) => `linguacap-mes-donnees-${date.toISOString().slice(0, 10)}.json`;
+
+function fileNameOf(disposition: string | null): string | null {
+  const match = disposition ? /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition) : null;
+  const name = match ? decodeURIComponent(match[1]).trim() : '';
+  return /^[\w.-]{1,120}\.json$/.test(name) ? name : null;
+}
+
+/**
+ * Lit le document JSON de ses données (5 Mo au plus, 3 par jour) et le propose au téléchargement. Délai plus long que les
+ * autres appels : le service assemble les parts de chaque service. Renvoie le nom du fichier.
+ */
+export async function downloadMyData(token: string): Promise<string> {
+  let blob: Blob;
+  let name = exportFileName();
+  if (isMockMode) {
+    const document = await requestApi('/me/export', token);
+    blob = new Blob([JSON.stringify(document, null, 2)], { type: 'application/json' });
+  } else {
+    const response = await fetch(`${apiBase}/me/export`, {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(30_000),
+    });
+    if (response.status === 401) window.dispatchEvent(new Event(sessionExpiredEvent));
+    if (!response.ok) {
+      const details: unknown = await response.json().catch(() => null);
+      const message = isObject(details) && typeof details.message === 'string' ? details.message : '';
+      throw Object.assign(new Error(message || 'L’export de vos données a échoué. Réessayez dans quelques minutes.'), { status: response.status });
+    }
+    name = fileNameOf(response.headers.get('content-disposition')) ?? name;
+    blob = await response.blob();
+  }
+  const url = URL.createObjectURL(blob.type ? blob : new Blob([blob], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.rel = 'noopener';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  return name;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Textes
+// ---------------------------------------------------------------------------------------------------------------------
+
+const longDate = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
+const shortDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
+
+/** « mercredi 23 décembre 2026 ». */
+export const formatLongDate = (iso: string) => longDate.format(new Date(iso));
+/** « 23 décembre 2026 ». */
+export const formatShortDate = (iso: string) => shortDate.format(new Date(iso));
+
+/** Jours entiers restants avant une date (0 le jour même, jamais négatif). */
+export function daysUntil(iso: string, now = Date.now()) {
+  return Math.max(0, Math.ceil((new Date(iso).getTime() - now) / 86_400_000));
+}
+
+/** Jours écoulés depuis une date. */
+export function daysSince(iso: string, now = Date.now()) {
+  return Math.max(0, Math.floor((now - new Date(iso).getTime()) / 86_400_000));
+}
+
+/**
+ * Modèle de route d'un écran, sans identifiant ni paramètre (signalement d'un écran, `screen`, §4.3) :
+ * `/espace/eleves/3f2a…` → `/espace/eleves/:id`. Jamais de donnée personnelle dans ce qui est envoyé.
+ */
+export function screenPattern(pathname: string): string {
+  const pattern = pathname.split('/').map((segment) => {
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(segment)) return ':id';
+    if (/^\d+$/.test(segment)) return ':n';
+    return /^[A-Za-z0-9._-]{1,60}$/.test(segment) ? segment : ':x';
+  }).join('/');
+  return (pattern.startsWith('/') ? pattern : `/${pattern}`).slice(0, 120);
+}

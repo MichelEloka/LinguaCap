@@ -344,4 +344,129 @@ class AccountRulesTest {
         assertEquals("nouvelle@example.org", learner.withEmail("nouvelle@example.org").email());
         assertEquals(photo, learner.withEmail("nouvelle@example.org").photoId());
     }
+
+    // ---- Vague 3 : état d'accès (EVO-016, EVO-049) ----
+
+    private static Account withDeletion(Account account, String status, String requestedBy) {
+        return new Account(account.id(), account.displayName(), account.role(), account.teacherId(), account.status(),
+                null, account.permissions(), account.languageId(), "lea@example.org", "", null, null,
+                new Account.OpenDeletion(UUID.randomUUID(), status, NOW.plusDays(14), requestedBy));
+    }
+
+    private static Account withEmail(String role, String status, String email) {
+        return new Account(UUID.randomUUID(), "Léa", role, null, status, null, Set.of(), null, email, "", null, null);
+    }
+
+    @Test
+    void lEtatDAccesSuitLInscriptionEtLaSuppression() {
+        assertEquals("open", AccountRules.accessState(active("learner")));
+        assertEquals("open", AccountRules.accessState(active("admin")));
+        assertEquals("pending_approval", AccountRules.accessState(account("learner", "pending", null)));
+        assertEquals("pending_approval", AccountRules.accessState(account("teacher", "pending", null)));
+        assertEquals("deletion_scheduled", AccountRules.accessState(withDeletion(active("learner"), "scheduled", "self")));
+        assertEquals("deletion_scheduled", AccountRules.accessState(withDeletion(active("teacher"), "waiting", "admin")));
+        assertEquals("deletion_scheduled", AccountRules.accessState(withDeletion(active("learner"), "failed", "self")));
+        // Retrait d'une inscription en cours d'exécution : la suppression l'emporte.
+        assertEquals("deletion_scheduled",
+                AccountRules.accessState(withDeletion(account("learner", "pending", null), "processing", "self")));
+    }
+
+    @Test
+    void seulLeTitulaireAnnuleSaDemandeAvantLExecution() {
+        assertTrue(withDeletion(active("learner"), "scheduled", "self").deletion().cancellableBySelf());
+        assertTrue(withDeletion(active("teacher"), "waiting", "self").deletion().cancellableBySelf());
+        assertFalse(withDeletion(active("learner"), "scheduled", "admin").deletion().cancellableBySelf());
+        assertFalse(withDeletion(active("learner"), "processing", "self").deletion().cancellableBySelf());
+        assertFalse(withDeletion(active("learner"), "failed", "self").deletion().cancellableBySelf());
+    }
+
+    @Test
+    void uneInscriptionEnAttenteEtUnComptesSupprimeNeSeGerentPas() {
+        Account pending = account("learner", "pending", null);
+        Account erased = account("learner", "erased", null);
+        assertRefused(409, () -> AccountRules.checkStatusChange(ADMIN, pending, "disabled", 1));
+        assertRefused(409, () -> AccountRules.checkStatusChange(ADMIN, erased, "active", 1));
+        assertRefused(400, () -> AccountRules.checkStatusChange(ADMIN, pending, "erased", 1));
+        assertRefused(400, () -> AccountRules.checkStatusChange(ADMIN, active("learner"), "pending", 1));
+        assertRefused(409, () -> AccountRules.checkRoleChange(ADMIN, account("teacher", "pending", null), "staff", 1, 0));
+        assertRefused(409, () -> AccountRules.checkPermissions(account("teacher", "erased", null), List.of("catalogue")));
+        assertRefused(409, () -> AccountRules.checkTeacherAssignment(pending, active("teacher")));
+        assertRefused(404, () -> AccountRules.checkTeacherAssignment(erased, active("teacher")));
+        assertRefused(404, () -> AccountRules.checkReviewerAssignment(erased, null));
+        assertRefused(409, () -> AccountRules.checkReviewerAssignment(pending, null));
+        assertRefused(400, () -> AccountRules.checkTeacherAssignment(active("learner"), account("teacher", "pending", null)));
+    }
+
+    @Test
+    void laSuppressionParLeTitulaireExigeLAdresseDuCompte() {
+        Account learner = withEmail("learner", "active", "lea@example.org");
+        assertDoesNotThrow(() -> AccountRules.checkSelfDeletion(learner, "  Lea@Example.ORG "));
+        assertRefused(400, () -> AccountRules.checkSelfDeletion(learner, "autre@example.org"));
+        assertRefused(400, () -> AccountRules.checkSelfDeletion(learner, ""));
+        assertRefused(400, () -> AccountRules.checkSelfDeletion(learner, null));
+        assertRefused(400, () -> AccountRules.checkSelfDeletion(withEmail("learner", "active", null), "lea@example.org"));
+        assertRefused(409, () -> AccountRules.checkSelfDeletion(withEmail("learner", "pending", "lea@example.org"),
+                "lea@example.org"));
+    }
+
+    @Test
+    void laSuppressionParLAdministrationEstEncadree() {
+        Account learner = active("learner");
+        assertEquals("", AccountRules.checkAdminDeletion(ADMIN, learner, "grace", null));
+        assertEquals("Demande écrite du 2 décembre", AccountRules.checkAdminDeletion(ADMIN, learner, "now",
+                "  Demande écrite du 2 décembre \n"));
+        assertRefused(404, () -> AccountRules.checkAdminDeletion(ADMIN, null, "now", ""));
+        assertRefused(400, () -> AccountRules.checkAdminDeletion(ADMIN, learner, "later", ""));
+        assertRefused(400, () -> AccountRules.checkAdminDeletion(ADMIN, learner, null, ""));
+        Account self = new Account(ADMIN, "Admin", "admin", null, "active", null, Set.of());
+        assertRefused(409, () -> AccountRules.checkAdminDeletion(ADMIN, self, "now", ""));
+        assertRefused(409, () -> AccountRules.checkAdminDeletion(ADMIN, account("learner", "erased", null), "now", ""));
+        assertRefused(409, () -> AccountRules.checkAdminDeletion(ADMIN, account("learner", "pending", null), "now", ""));
+        assertRefused(400, () -> AccountRules.checkAdminDeletion(ADMIN, learner, "grace", "x".repeat(501)));
+        assertRefused(400, () -> AccountRules.checkAdminDeletion(ADMIN, learner, "grace", "motif\u0007"));
+        // Un compte désactivé peut être supprimé.
+        assertEquals("", AccountRules.checkAdminDeletion(ADMIN, account("learner", "disabled", null), "grace", ""));
+    }
+
+    @Test
+    void leDernierAdministrateurActifResteToujours() {
+        assertRefused(409, () -> AccountRules.checkLastAdmin(active("admin"), 0));
+        assertDoesNotThrow(() -> AccountRules.checkLastAdmin(active("admin"), 1));
+        assertDoesNotThrow(() -> AccountRules.checkLastAdmin(active("teacher"), 0));
+        assertDoesNotThrow(() -> AccountRules.checkLastAdmin(account("admin", "disabled", null), 0));
+        assertEquals(14, AccountRules.DELETION_GRACE.toDays());
+    }
+
+    private static Account accepting(String status, Account.OpenDeletion deletion, String... acceptances) {
+        return new Account(UUID.randomUUID(), "Léa", "learner", null, status, null, Set.of(), "de", "lea@example.org", "",
+                null, null, deletion, Set.of(acceptances));
+    }
+
+    @Test
+    void lesTextesSontAAccepterParUnCompteOuvertQuiNeLesAPasDansLaVersionCourante() {
+        assertTrue(AccountRules.termsPending(accepting("active", null), "2026-12"));
+        assertTrue(AccountRules.termsPending(accepting("active", null, "terms:2026-12"), "2026-12"));
+        assertTrue(AccountRules.termsPending(accepting("active", null, "terms:2026-06", "privacy:2026-06"), "2026-12"));
+        assertFalse(AccountRules.termsPending(accepting("active", null, "terms:2026-12", "privacy:2026-12"), "2026-12"));
+        // Ancienne version acceptée en plus de la courante : rien à accepter.
+        assertFalse(AccountRules.termsPending(
+                accepting("active", null, "terms:2026-06", "privacy:2026-06", "terms:2026-12", "privacy:2026-12"), "2026-12"));
+        // Seul un compte ouvert est concerné : l'inscription en attente et la suppression programmée ont leur propre écran.
+        assertFalse(AccountRules.termsPending(accepting("pending", null), "2026-12"));
+        assertFalse(AccountRules.termsPending(accepting("active",
+                new Account.OpenDeletion(UUID.randomUUID(), "scheduled", OffsetDateTime.now(), "self")), "2026-12"));
+        // Les comptes construits sans acceptations (anciens constructeurs) n'en portent aucune.
+        assertTrue(AccountRules.termsPending(active("teacher"), "2026-12"));
+    }
+
+    @Test
+    void lAcceptationNeVautQuePourLaVersionCourante() {
+        assertEquals("2026-12", AccountRules.checkTermsAcceptance("2026-12", "2026-12", "2026-12"));
+        for (String[] versions : new String[][] {{"2026-06", "2026-12"}, {"2026-12", "2026-06"}, {null, "2026-12"},
+                {"2026-12", null}, {"", ""}}) {
+            WebApplicationException error = assertThrows(WebApplicationException.class,
+                    () -> AccountRules.checkTermsAcceptance(versions[0], versions[1], "2026-12"));
+            assertEquals(400, error.getResponse().getStatus());
+        }
+    }
 }

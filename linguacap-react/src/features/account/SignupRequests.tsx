@@ -1,0 +1,359 @@
+/*
+ * Demandes d'inscription (EVO-016, §7.2 étape 5) : onglet « Demandes d'inscription » de la page Utilisateurs. Liste par état
+ * (à valider, adresse à confirmer, traitées), fiche de décision dans un panneau latéral : présentation, lien, versions des
+ * textes acceptées ; « Valider » (élève : autonome ou rattaché à un professeur) ou « Refuser » (motif interne, message
+ * facultatif). Un refus efface le compte aussitôt.
+ */
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import {
+  BadgeCheck, CalendarClock, Check, ExternalLink, FileCheck2, GraduationCap, Hourglass, MailQuestion, Quote, RefreshCw, UserCheck,
+  UserPlus, UserX, X,
+} from 'lucide-react';
+import { Badge, Dialog, EmptyState } from '../../components/ui';
+import { LanguageFlag } from '../../components/LanguagePicker';
+import { Avatar, Callout, Drawer, Facts, SearchField, Segmented, SkeletonCard, Toolbar, useToast } from '../../design/kit';
+import { languageName } from '../../domain/languages';
+import { requestApi } from '../../integration/api';
+import {
+  ACTIVATION_LINK_DAYS, approveSignup, daysSince, fetchSignup, rejectSignup, SIGNUP_LIMITS, type SignupRequest, type SignupStatus,
+} from '../../integration/account';
+import type { AdminUser } from '../pilot/AccountsPilot';
+import { formatDate, formatRelative, getError, RoleBadge } from '../pilot/admin-common';
+import { notifyAttentionChanged } from '../exchanges/attention';
+import './account.css';
+
+type SignupFilter = 'awaiting' | 'email' | 'closed';
+const filterOf = (status: SignupStatus): SignupFilter =>
+  status === 'awaiting_approval' ? 'awaiting' : status === 'email_pending' ? 'email' : 'closed';
+/** Demande en attente depuis plus de 14 jours : rappel en rouge (§7.8). */
+export const OVERDUE_DAYS = 14;
+
+const statusLabels: Record<SignupStatus, { label: string; tone: 'blue' | 'green' | 'amber' | 'neutral' | 'red' }> = {
+  awaiting_approval: { label: 'À valider', tone: 'blue' },
+  email_pending: { label: 'Adresse à confirmer', tone: 'amber' },
+  approved: { label: 'Validée', tone: 'green' },
+  rejected: { label: 'Refusée', tone: 'red' },
+  expired: { label: 'Expirée', tone: 'neutral' },
+  withdrawn: { label: 'Retirée', tone: 'neutral' },
+};
+
+const normalize = (value: string) => value.toLocaleLowerCase('fr').normalize('NFD').replace(/[̀-ͯ]/g, '');
+const languagesOf = (signup: SignupRequest) => (signup.role === 'learner' ? (signup.languageId ? [signup.languageId] : []) : signup.languages);
+
+function Languages({ ids }: { ids: string[] }) {
+  if (!ids.length) return <span className="acct-muted">Langue non précisée</span>;
+  return <span className="acct-flags">{ids.map((id) => <span key={id}><LanguageFlag languageId={id} />{languageName(id)}</span>)}</span>;
+}
+
+function VerifiedBadge({ signup }: { signup: SignupRequest }) {
+  return signup.emailVerified
+    ? <Badge tone="green"><BadgeCheck size={13} aria-hidden="true" />Adresse vérifiée</Badge>
+    : <Badge tone="amber"><MailQuestion size={13} aria-hidden="true" />Adresse non confirmée</Badge>;
+}
+
+/** Domaine d'un lien professionnel, affiché à côté du lien (jamais un lien sans son domaine). */
+function domainOf(link: string) {
+  try { return new URL(link).hostname.replace(/^www\./, ''); } catch { return link; }
+}
+
+export function SignupRequestsPanel({ token, signups, error, onReload }: {
+  token: string; signups: SignupRequest[] | null; error: string; onReload: () => void;
+}) {
+  const [filter, setFilter] = useState<SignupFilter>('awaiting');
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState<string | null>(null);
+  const counts = useMemo(() => {
+    const result: Record<SignupFilter, number> = { awaiting: 0, email: 0, closed: 0 };
+    for (const signup of signups ?? []) result[filterOf(signup.status)] += 1;
+    return result;
+  }, [signups]);
+  const search = normalize(query.trim());
+  const visible = (signups ?? [])
+    .filter((signup) => filterOf(signup.status) === filter && (!search || normalize(`${signup.displayName} ${signup.email}`).includes(search)))
+    .sort((a, b) => (filter === 'closed' ? b.createdAt.localeCompare(a.createdAt) : a.createdAt.localeCompare(b.createdAt)));
+  const current = signups?.find((signup) => signup.id === selected) ?? null;
+
+  return (
+    <section className="kit-card is-flush admin-panel lc-enter" aria-labelledby="acct-signups-title">
+      <h2 id="acct-signups-title" className="sr-only">Demandes d’inscription</h2>
+      <div className="admin-panel-head acct-signups-head">
+        <Toolbar>
+          <SearchField value={query} onChange={setQuery} label="Rechercher une demande" placeholder="Nom ou adresse e-mail" />
+          <button className="icon-button admin-refresh" type="button" onClick={onReload} aria-label="Actualiser les demandes" title="Actualiser">
+            <RefreshCw size={18} aria-hidden="true" />
+          </button>
+        </Toolbar>
+        <Segmented<SignupFilter> label="État des demandes" value={filter} onChange={setFilter} options={[
+          { value: 'awaiting', label: `À valider · ${counts.awaiting}` },
+          { value: 'email', label: `Adresse à confirmer · ${counts.email}` },
+          { value: 'closed', label: `Traitées · ${counts.closed}` },
+        ]} />
+      </div>
+      {error ? <div className="admin-panel-message" role="alert"><Callout tone="warning">{error}</Callout></div>
+        : signups === null ? <div className="admin-panel-message"><SkeletonCard lines={4} label="Chargement des demandes…" /></div>
+        : visible.length === 0 ? (
+          <EmptyState icon={<UserPlus size={26} />}
+            title={search ? 'Aucune demande pour cette recherche' : filter === 'awaiting' ? 'Aucune demande à valider' : filter === 'email' ? 'Aucune adresse en attente' : 'Aucune demande traitée'}
+            description={filter === 'awaiting' ? 'Les demandes dont l’adresse est confirmée apparaîtront ici.' : filter === 'email'
+              ? `Une demande attend ici que la personne ouvre le lien reçu (valable ${ACTIVATION_LINK_DAYS} jours).` : 'Les demandes validées, refusées, expirées ou retirées restent visibles 30 jours.'} />
+        ) : (
+          <ul className="acct-rows lc-stagger" aria-label="Demandes d’inscription">
+            {visible.map((signup) => {
+              const waited = daysSince(signup.emailVerifiedAt ?? signup.createdAt);
+              const overdue = signup.status === 'awaiting_approval' && waited > OVERDUE_DAYS;
+              return (
+                <li key={signup.id}>
+                  <button type="button" className={`acct-row${overdue ? ' is-overdue' : ''}`} onClick={() => setSelected(signup.id)}
+                    aria-label={`Examiner la demande de ${signup.displayName}`}>
+                    <Avatar name={signup.displayName} size={40} />
+                    <span className="acct-row-main">
+                      <strong>{signup.displayName}</strong>
+                      <small>{signup.email}</small>
+                      <span className="acct-row-tags">
+                        <RoleBadge role={signup.role} />
+                        <Languages ids={languagesOf(signup)} />
+                      </span>
+                    </span>
+                    <span className="acct-row-side">
+                      {signup.status === 'awaiting_approval' || signup.status === 'email_pending'
+                        ? <VerifiedBadge signup={signup} /> : <Badge tone={statusLabels[signup.status].tone}>{statusLabels[signup.status].label}</Badge>}
+                      <small className={overdue ? 'is-overdue' : undefined}>
+                        {overdue ? <><Hourglass size={13} aria-hidden="true" />En attente depuis {waited} jours</> : `Demande ${formatRelative(signup.createdAt)}`}
+                      </small>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      {signups && signups.length > 0 && (
+        <p className="admin-panel-foot">{visible.length} demande{visible.length > 1 ? 's' : ''} affichée{visible.length > 1 ? 's' : ''} sur {signups.length}</p>
+      )}
+      {current && <SignupSheet token={token} signup={current} onClose={() => setSelected(null)} onDecided={() => { setSelected(null); onReload(); }} />}
+    </section>
+  );
+}
+
+type Mode = 'review' | 'reject';
+
+/** Fiche d'une demande : détails, validation (rattachement d'un élève), refus (motif interne et message). */
+function SignupSheet({ token, signup: initial, onClose, onDecided }: {
+  token: string; signup: SignupRequest; onClose: () => void; onDecided: () => void;
+}) {
+  const toast = useToast();
+  const [signup, setSignup] = useState(initial);
+  const [teachers, setTeachers] = useState<AdminUser[]>([]);
+  const [attachment, setAttachment] = useState<'autonomous' | 'teacher'>('autonomous');
+  const [teacherId, setTeacherId] = useState('');
+  const [note, setNote] = useState('');
+  const [mode, setMode] = useState<Mode>('review');
+  const [reason, setReason] = useState('');
+  const [message, setMessage] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const open = signup.status === 'awaiting_approval' || signup.status === 'email_pending';
+  const learner = signup.role === 'learner';
+
+  // Détail relu (présentation complète, décision) ; la ligne de la liste suffit en attendant.
+  useEffect(() => {
+    let active = true;
+    fetchSignup(token, signup.id).then((value) => { if (active) setSignup(value); }, () => undefined);
+    return () => { active = false; };
+  }, [token, signup.id]);
+
+  // Professeurs actifs qui enseignent la langue de l'élève (sinon tous les professeurs actifs).
+  useEffect(() => {
+    if (!learner || !open) return;
+    let active = true;
+    requestApi<AdminUser[]>('/admin/users', token).then((users) => {
+      if (active) setTeachers(users.filter((user) => user.role === 'teacher' && user.status === 'active'));
+    }, () => undefined);
+    return () => { active = false; };
+  }, [token, learner, open]);
+
+  async function approve(event?: FormEvent) {
+    event?.preventDefault();
+    if (busy) return;
+    if (learner && attachment === 'teacher' && !teacherId) { setError('Choisissez le professeur référent de l’élève.'); return; }
+    setBusy(true);
+    setError('');
+    try {
+      await approveSignup(token, signup.id, { teacherId: learner && attachment === 'teacher' ? teacherId : null, ...(note.trim() ? { note: note.trim() } : {}) });
+      toast(`Inscription de ${signup.displayName} validée : le compte est ouvert.`);
+      notifyAttentionChanged();
+      onDecided();
+    } catch (failure) {
+      setError(getError(failure));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reject() {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await rejectSignup(token, signup.id, { note: reason.trim(), ...(message.trim() ? { message: message.trim() } : {}) });
+      toast(`Demande de ${signup.displayName} refusée.`);
+      notifyAttentionChanged();
+      onDecided();
+    } catch (failure) {
+      setError(getError(failure));
+      setConfirming(false);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const waited = daysSince(signup.emailVerifiedAt ?? signup.createdAt);
+  const footer = !open ? <button type="button" className="btn btn-outline" onClick={onClose}>Fermer</button>
+    : mode === 'reject' ? (
+      <>
+        <button type="button" className="btn btn-ghost" onClick={() => { setMode('review'); setError(''); }}>Retour</button>
+        <button type="button" className="btn btn-danger" disabled={busy || !reason.trim()} onClick={() => setConfirming(true)}>
+          <UserX size={17} aria-hidden="true" /> Refuser la demande
+        </button>
+      </>
+    ) : (
+      <>
+        <button type="button" className="btn btn-outline admin-danger-button" disabled={busy} onClick={() => { setMode('reject'); setError(''); }}>
+          <X size={17} aria-hidden="true" /> Refuser
+        </button>
+        <button type="submit" form="acct-approve-form" className="btn btn-primary" disabled={busy || signup.status !== 'awaiting_approval'}>
+          <UserCheck size={17} aria-hidden="true" /> {busy ? 'Validation…' : 'Valider l’inscription'}
+        </button>
+      </>
+    );
+
+  return (
+    <>
+      <Drawer title={`Demande de ${signup.displayName}`} onClose={onClose} footer={footer}
+        description={learner ? 'Inscription d’un élève' : 'Inscription d’un professeur'}>
+        <div className="admin-sheet acct-sheet">
+          <div className="admin-identity">
+            <Avatar name={signup.displayName} size={56} />
+            <div>
+              <strong>{signup.displayName}</strong>
+              <small>{signup.email}</small>
+              <span className="admin-identity-badges"><RoleBadge role={signup.role} /><Badge tone={statusLabels[signup.status].tone}>{statusLabels[signup.status].label}</Badge></span>
+            </div>
+          </div>
+          {signup.status === 'awaiting_approval' && waited > OVERDUE_DAYS && (
+            <Callout tone="warning" title={`En attente depuis ${waited} jours`}>La personne attend une réponse : validez ou refusez sa demande.</Callout>
+          )}
+          {signup.status === 'email_pending' && (
+            <Callout tone="info" title="Adresse pas encore confirmée">
+              La personne n’a pas encore ouvert le lien reçu par e-mail. Sans confirmation, la demande expire {ACTIVATION_LINK_DAYS} jours après l’envoi.
+              Vous pourrez la valider une fois l’adresse confirmée.
+            </Callout>
+          )}
+          <Facts items={[
+            { label: 'Demande envoyée', value: formatDate(signup.createdAt, true) },
+            { label: 'Adresse', value: signup.emailVerified ? <span className="acct-ok"><BadgeCheck size={14} aria-hidden="true" />{signup.emailVerifiedAt ? `Confirmée le ${formatDate(signup.emailVerifiedAt)}` : 'Confirmée'}</span> : 'Pas encore confirmée' },
+            { label: 'Âge', value: `${SIGNUP_LIMITS.minimumAge} ans ou plus (déclaré)` },
+          ]} />
+          <section className="admin-sheet-section">
+            <header>
+              <span className="admin-sheet-icon" aria-hidden="true"><GraduationCap size={18} /></span>
+              <div><h3>{learner ? 'Langue apprise' : 'Langues enseignées'}</h3></div>
+            </header>
+            <Languages ids={languagesOf(signup)} />
+          </section>
+          {!learner && (
+            <section className="admin-sheet-section">
+              <header>
+                <span className="admin-sheet-icon" aria-hidden="true"><Quote size={18} /></span>
+                <div><h3>Présentation</h3><p>Écrite par la personne pour accompagner sa demande.</p></div>
+              </header>
+              <p className="acct-quote">{signup.motivation || 'Aucune présentation.'}</p>
+              {signup.link && (
+                <a className="acct-link" href={signup.link} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink size={16} aria-hidden="true" /><span><strong>Lien professionnel</strong><small>{domainOf(signup.link)}</small></span>
+                </a>
+              )}
+            </section>
+          )}
+          <section className="admin-sheet-section">
+            <header>
+              <span className="admin-sheet-icon" aria-hidden="true"><FileCheck2 size={18} /></span>
+              <div><h3>Textes acceptés</h3><p>{signup.acceptedAt ? `Le ${formatDate(signup.acceptedAt, true)}` : 'À l’envoi de la demande'}</p></div>
+            </header>
+            <ul className="acct-checks">
+              <li><Check size={15} aria-hidden="true" />Conditions d’utilisation <span>version {signup.termsVersion || '—'}</span></li>
+              <li><Check size={15} aria-hidden="true" />Politique de confidentialité <span>version {signup.privacyVersion || '—'}</span></li>
+            </ul>
+          </section>
+          {!open && (
+            <section className="admin-sheet-section">
+              <header>
+                <span className="admin-sheet-icon" aria-hidden="true"><CalendarClock size={18} /></span>
+                <div><h3>Décision</h3><p>{statusLabels[signup.status].label}{signup.decidedAt ? ` le ${formatDate(signup.decidedAt, true)}` : ''}{signup.decidedByName ? ` par ${signup.decidedByName}` : ''}</p></div>
+              </header>
+              {signup.decisionNote && <p className="acct-quote">{signup.decisionNote}</p>}
+            </section>
+          )}
+          {open && mode === 'review' && (
+            <form id="acct-approve-form" className="admin-sheet-section acct-decision" onSubmit={approve}>
+              <header>
+                <span className="admin-sheet-icon" aria-hidden="true"><UserCheck size={18} /></span>
+                <div><h3>Valider l’inscription</h3><p>{learner
+                  ? 'Le compte s’ouvre et l’accueil de l’élève commence à sa prochaine connexion.'
+                  : 'Le compte s’ouvre et l’accueil du professeur commence, prérempli avec ses langues. Aucune permission Catalogue ni Correction n’est donnée.'}</p></div>
+              </header>
+              {learner && (
+                <div className="admin-form-block">
+                  <span className="admin-field-label">Suivi</span>
+                  <Segmented label="Suivi de l’élève" value={attachment} onChange={setAttachment}
+                    options={[{ value: 'autonomous', label: 'Élève autonome' }, { value: 'teacher', label: 'Avec un professeur' }]} />
+                  {attachment === 'teacher' && (
+                    <label>Professeur référent
+                      <select value={teacherId} onChange={(event) => setTeacherId(event.target.value)} required>
+                        <option value="">Choisir un professeur</option>
+                        {teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{teacher.displayName}</option>)}
+                      </select>
+                    </label>
+                  )}
+                </div>
+              )}
+              <label>Note interne (facultative)
+                <textarea rows={2} maxLength={SIGNUP_LIMITS.reasonMax} value={note} onChange={(event) => setNote(event.target.value)}
+                  placeholder="Visible de l’administration seulement" />
+              </label>
+            </form>
+          )}
+          {open && mode === 'reject' && (
+            <div className="admin-sheet-section is-danger acct-decision">
+              <header>
+                <span className="admin-sheet-icon" aria-hidden="true"><UserX size={18} /></span>
+                <div><h3>Refuser la demande</h3><p>La demande est close et le compte effacé tout de suite. La personne reçoit un courriel de refus.</p></div>
+              </header>
+              <label>Motif interne
+                <textarea rows={3} required maxLength={SIGNUP_LIMITS.reasonMax} value={reason} onChange={(event) => setReason(event.target.value)}
+                  placeholder="Pourquoi la demande est refusée (administration seulement)" />
+              </label>
+              <label>Message à la personne (facultatif)
+                <textarea rows={3} maxLength={SIGNUP_LIMITS.messageMax} value={message} onChange={(event) => setMessage(event.target.value)}
+                  placeholder="Ajouté au courriel de refus" />
+              </label>
+            </div>
+          )}
+          {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
+        </div>
+      </Drawer>
+      {confirming && (
+        <Dialog title="Refuser cette demande ?" onClose={() => setConfirming(false)}>
+          <div className="admin-confirm">
+            <p>La demande de <strong>{signup.displayName}</strong> sera close et son compte effacé. La personne pourra refaire une demande plus tard.</p>
+            <div className="admin-confirm-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setConfirming(false)}>Annuler</button>
+              <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void reject()}><UserX size={17} aria-hidden="true" /> Refuser</button>
+            </div>
+          </div>
+        </Dialog>
+      )}
+    </>
+  );
+}

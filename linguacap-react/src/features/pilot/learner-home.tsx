@@ -1,6 +1,7 @@
 /**
  * Accueil « Aujourd’hui » de l'élève : prochaine séance, objectif, cartes du jour et recommandation d'exercices (P2),
- * semaine, séances à faire, résultats et derniers messages de chaque fil.
+ * semaine, séances à faire, résultats et derniers messages de chaque fil. Vague 3 (EVO-014) : séance « Modifiée par votre
+ * professeur » et carte « Proposé par votre professeur ».
  */
 import { useState } from 'react';
 import {
@@ -20,7 +21,7 @@ import {
   startOfWeek, WeekGrid, WeekPager,
 } from './learner-calendar';
 import {
-  activityIcons, byDate, doneActivities, EmptyArt, EmptyScene, gradeTitle, JourneyRail, NightDecor, pathProgress, plural, scoreColor, scoreOf, SessionRow,
+  activityIcons, byDate, doneActivities, EmptyArt, EmptyScene, gradeTitle, JourneyRail, NightDecor, pathProgress, plural, scoreColor, scoreOf,
   stationState, statusTone, type JourneyStation,
 } from './learner-common';
 import { threadHref, threadKey, type Thread } from '../../integration/exchanges';
@@ -28,6 +29,8 @@ import { ThreadAvatar } from '../exchanges/ThreadView';
 import { shortMoment } from '../exchanges/common';
 import { CardsTodayCard } from '../cards/CardsTodayCard';
 import { PracticeRecoCard } from '../practice/PracticeRecoCard';
+import { CourseRecoCard } from '../sessions/CourseRecoCard';
+import { PlanningSessionRow } from './learner-views';
 import '../exchanges/home.css';
 
 function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment | null; next?: SessionSummary; path: PathView | null }) {
@@ -48,6 +51,7 @@ function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment
           {path && path.steps.length > 1 && <span className="ld-hero-tag">Objectif {path.targetLevel}</span>}
           {next && <span className="ld-hero-tag">Séance {next.position} sur {sessions.length}</span>}
           {next?.status === 'late' && <span className="ld-hero-tag is-late">En retard</span>}
+          {next?.modified && <span className="ld-hero-tag is-modified">Modifiée par votre professeur</span>}
         </div>
         {next ? (
           <>
@@ -223,7 +227,7 @@ function TodoCard({ sessions }: { sessions: SessionSummary[] }) {
           {groups.map((group) => (
             <div key={group.id} className={`ld-group is-${group.id}`}>
               <p className="ld-group-label">{group.label}<span>{group.items.length}</span></p>
-              <ul className="kit-list ld-list lc-stagger">{group.items.map((session) => <li key={session.id}><SessionRow session={session} /></li>)}</ul>
+              <ul className="kit-list ld-list lc-stagger">{group.items.map((session) => <li key={session.id}><PlanningSessionRow session={session} /></li>)}</ul>
             </div>
           ))}
         </div>
@@ -378,6 +382,7 @@ export function HomeView({ token, enrollment, results, threads, path = null }: {
         <div className="ld-area-extras ld-home-extras">
           <div className="ld-home-extra"><CardsTodayCard token={token} /></div>
           <div className="ld-home-extra"><PracticeRecoCard token={token} /></div>
+          <div className="ld-home-extra"><CourseRecoCard token={token} /></div>
         </div>
         <TodoCard sessions={sessions} />
         <WeekCard sessions={sessions} />

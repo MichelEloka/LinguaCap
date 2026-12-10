@@ -7,7 +7,7 @@ import { CheckCircle2, FileAudio, Mic, Send, Square, Trash2, Upload as UploadIco
 import { ProgressBar } from '../../components/ui';
 import { AudioPlayer, useToast } from '../../design/kit';
 import { requestApi, uploadToStorage } from '../../integration/api';
-import { getError, type ExamPart, type ExamView, type Reservation } from './exams-shared';
+import { getError, isPassage, type ExamPart, type ExamView, type Reservation } from './exams-shared';
 
 const RECORDING_TYPES = ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/wav'];
 const FILE_TYPES: Record<string, string> = {
@@ -129,7 +129,8 @@ export function OralRecorder({ part, exam, token, onSaved }: { part: ExamPart; e
         `/assessments/exams/${encodeURIComponent(exam.id)}/recordings/${encodeURIComponent(reservation.id)}/finalize`, token, { method: 'POST' });
       setClip(null);
       onSaved(updated);
-      toast(`Enregistrement envoyé pour « ${part.title} ».`);
+      // Pendant l'examen de passage, la confirmation reste dans la partie : un toast masquerait la navigation.
+      if (!isPassage(exam)) toast(`Enregistrement envoyé pour « ${part.title} ».`);
     } catch (failure) {
       setError(`${getError(failure)} Vous pouvez relancer l’envoi.`);
     } finally {

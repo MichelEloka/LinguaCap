@@ -2,14 +2,19 @@ package org.linguacap.identity;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.WebApplicationException;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.linguacap.common.Actor;
 import org.linguacap.common.HttpError;
 
 /**
- * Compte de l'appelant : activation à la première connexion, refus d'un compte désactivé, dernière activité, copie
- * de l'adresse vérifiée (transmise par la passerelle avec /v1/me seulement).
+ * Compte de l'appelant : activation à la première connexion, refus d'un compte désactivé ou supprimé, dernière
+ * activité, copie de l'adresse vérifiée (transmise par la passerelle avec /v1/me seulement), état d'accès.
+ * <p>
+ * Double garde de l'état d'accès (§2.1) : {@link #current()} n'admet que les comptes à l'état « open » ; les seules
+ * routes permises à un compte restreint (inscription en attente, suppression programmée) passent par
+ * {@link #currentAnyAccess()}. La passerelle applique la même règle à toutes les autres routes.
  */
 @RequestScoped
 class Accounts {
@@ -17,21 +22,37 @@ class Accounts {
     @Inject IdentityStore store;
     @Inject InvitationStore invitations;
 
-    private Account current;
+    private Account resolved;
 
+    /** Compte de l'appelant à l'état « open » ; 403 ACCOUNT_RESTRICTED pour une inscription en attente ou une suppression programmée. */
     Account current() {
-        if (current != null) return current;
+        Account account = currentAnyAccess();
+        String state = AccountRules.accessState(account);
+        if (!AccountRules.ACCESS_OPEN.equals(state)) throw restricted(state);
+        return account;
+    }
+
+    /**
+     * Compte de l'appelant quel que soit son état d'accès (routes permises en état restreint : /me, suppression,
+     * export, retrait de l'inscription). Un compte désactivé ou supprimé reste refusé.
+     */
+    Account currentAnyAccess() {
+        if (resolved != null) return resolved;
         UUID id = actor.id();
         Account account = store.findAccount(id);
         String email = AccountRules.normalizeEmail(actor.email());
         if (account == null && actor.emailVerified() && !email.isEmpty()) {
             account = store.activate(id, email, actor.requestId());
             if (account == null) {
-                String status = invitations.statusFor(email);
-                if ("expired".equals(status)) {
+                InvitationStore.Status invitation = invitations.statusFor(email);
+                if (invitation != null && invitation.signup()) {
+                    if ("expired".equals(invitation.status()) || "cancelled".equals(invitation.status())) {
+                        throw HttpError.forbidden("Votre lien d’inscription n’est plus valable : faites une nouvelle "
+                                + "demande depuis la page d’inscription.");
+                    }
+                } else if (invitation != null && "expired".equals(invitation.status())) {
                     throw HttpError.forbidden("Votre invitation a expiré. Demandez à la personne qui vous a invité de la renvoyer.");
-                }
-                if ("cancelled".equals(status)) {
+                } else if (invitation != null && "cancelled".equals(invitation.status())) {
                     throw HttpError.forbidden("Votre invitation a été annulée. Contactez la personne qui vous a invité.");
                 }
             }
@@ -39,18 +60,21 @@ class Accounts {
         if (account == null) {
             throw HttpError.forbidden("Ce compte ne dispose pas encore d’un accès à LinguaCap.");
         }
+        if (account.erased()) {
+            throw HttpError.forbidden("Ce compte a été supprimé.");
+        }
         // Adresse changée dans Supabase Auth (double confirmation) : la copie d'Identités suit dès la requête suivante.
         if (actor.emailVerified() && AccountRules.validEmail(email) && !email.equals(account.email())) {
             store.recordEmail(id, email);
             account = account.withEmail(email);
         }
-        if (!account.active()) {
+        if ("disabled".equals(account.status())) {
             throw HttpError.forbidden("Ce compte est désactivé. Contactez l’administration de LinguaCap.");
         }
         if (AccountRules.lastSeenIsStale(account.lastSeenAt(), OffsetDateTime.now())) {
             store.touch(id);
         }
-        current = account;
+        resolved = account;
         return account;
     }
 
@@ -69,5 +93,18 @@ class Accounts {
     /** Jeton Supabase de l'utilisateur, s'il a été transmis par la passerelle (sinon vide). */
     String token() {
         return actor.token();
+    }
+
+    /** Oublie le compte lu pendant la requête (après une modification de son état par la requête elle-même). */
+    void forget() {
+        resolved = null;
+    }
+
+    /** 403 d'un compte restreint, de même forme que celle de la passerelle : { code: "ACCOUNT_RESTRICTED", state, message }. */
+    static WebApplicationException restricted(String state) {
+        String message = AccountRules.ACCESS_PENDING.equals(state)
+                ? "Votre demande d’inscription attend la validation de l’équipe LinguaCap."
+                : "La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.";
+        return HttpError.restricted(state, message);
     }
 }

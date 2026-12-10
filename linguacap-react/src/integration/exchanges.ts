@@ -255,10 +255,11 @@ export const unavailableLabels: Record<TodoKind, string> = {
 /** Catégories d'avis que l'élève ou le personnel peut masquer (les « À traiter » ne se masquent pas). */
 export const notificationCategories: { kind: string; label: string; hint: string }[] = [
   { kind: 'planning', label: 'Planning et pauses', hint: 'Planning mis à jour, pause, reprise' },
-  { kind: 'path', label: 'Parcours', hint: 'Cours ajouté par le professeur' },
+  { kind: 'path', label: 'Parcours', hint: 'Cours ou ressource ajoutés, cours proposé par le professeur' },
   { kind: 'contract', label: 'Contrats', hint: 'Proposition acceptée, refusée ou retirée' },
   { kind: 'grading', label: 'Corrections', hint: 'Mission ou copie corrigée' },
   { kind: 'assignment', label: 'Accompagnement', hint: 'Nouveau professeur ou correcteur' },
+  { kind: 'report', label: 'Signalements', hint: 'Réponse de l’équipe à un de vos signalements' },
 ];
 /** Catégorie d'un avis d'après son genre (`planning_updated` → `planning`). */
 export const notificationCategory = (kind: string) => kind.split('_')[0];

@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
@@ -58,6 +59,11 @@ class NotificationFeed {
     static final int JOB_PASSES = 20;
     static final List<String> PRODUCERS = List.of("identity", "learning", "assessment");
     static final String LOCK_KEY = "tracking.notification_feed";
+    /**
+     * Causes d'un planning recalculé qui ne créent pas d'avis de planning : la décision sur un contrat (l'avis du contrat
+     * suffit) et une action de l'équipe sur le parcours (séance modifiée, cours ou ressource ajoutés : leur avis suffit).
+     */
+    static final Set<String> SILENT_PLAN_CAUSES = Set.of("contract", "adjustment");
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH);
 
     @Inject AgroalDataSource dataSource;
@@ -297,7 +303,8 @@ class NotificationFeed {
                     imported++;
                     if ("identity".equals(producer)) updateContacts(connection, event);
                     if (event.occurredAt().isBefore(since)) continue;
-                    created += insert(connection, event, avis(event, contacts(connection, event.learnerId()), lookup));
+                    List<Avis> avis = avis(event, contacts(connection, event.learnerId()), lookup);
+                    created += insert(connection, event, avis);
                 }
                 try (var update = connection.prepareStatement("""
                         update tracking.notification_cursors
@@ -457,16 +464,23 @@ class NotificationFeed {
     /**
      * Avis d'un événement, d'après l'équipe de l'élève. Genre {@code <catégorie>_<précision>} :
      * <ul>
-     *   <li>planning ({@code plan_validated} d'une révision &gt; 1, sauf le recalcul d'une décision sur un contrat,
-     *   {@code cause} « contract » ; {@code goal_paused}, {@code goal_resumed}) : l'auteur
+     *   <li>planning ({@code plan_validated} d'une révision &gt; 1, sauf le recalcul d'une décision sur un contrat ou
+     *   d'une action de l'équipe sur le parcours, {@code cause} « contract » ou « adjustment » ; {@code goal_paused},
+     *   {@code goal_resumed}) : l'auteur
      *   ({@code actorId}) n'est pas l'élève → l'élève ; c'est l'élève accompagné → son professeur référent ; sans
      *   {@code actorId} (avant 1.14.0) → aucun avis ;</li>
-     *   <li>path ({@code path_addition_created}) : l'élève, si l'ajout n'est pas de lui ;</li>
+     *   <li>path ({@code path_addition_created}, y compris une ressource du professeur ou un ajout à une séance ;
+     *   {@code course_recommended}, cours proposé hors planning) : l'élève, si l'ajout ou la proposition n'est pas de
+     *   lui ;</li>
+     *   <li>planning ({@code path_adjusted}, EVO-014 : date, retrait, ordre ou note d'une séance) : l'élève, si la
+     *   modification n'est pas de lui (la note n'est jamais citée) ;</li>
      *   <li>contract ({@code contract_accepted|rejected|withdrawn}) : l'auteur de la proposition, prévenu de la décision de
      *   l'autre partie (aucun avis pour sa propre décision) ;</li>
      *   <li>grading ({@code mission_reviewed}, {@code attempt_graded} corrigé par un humain) : l'élève ;</li>
-     *   <li>assignment ({@code teacher_assigned}, {@code reviewer_assigned}) : l'élève et son nouveau titulaire.</li>
+     *   <li>assignment ({@code teacher_assigned}, {@code reviewer_assigned} ; {@code account_activated} d'une inscription
+     *   validée avec un professeur référent, {@code source} « signup ») : l'élève et son nouveau titulaire.</li>
      * </ul>
+     * Un avis n'est jamais adressé à l'auteur de l'action ({@code actorId}).
      */
     static List<Avis> avis(Event event, Contacts contacts, Lookup lookup) {
         UUID learner = event.learnerId();
@@ -475,25 +489,15 @@ class NotificationFeed {
         List<Avis> avis = new ArrayList<>();
         switch (event.type()) {
             case "learning.plan_validated" -> {
-                // Planning recalculé par la décision sur un contrat (cause « contract ») : l'avis du contrat suffit.
-                if (data.path("revision").asInt(0) > 1 && !"contract".equals(data.path("cause").asText("")))
+                // Planning recalculé par un contrat ou une action de l'équipe sur le parcours : l'avis d'origine suffit.
+                if (data.path("revision").asInt(0) > 1 && !SILENT_PLAN_CAUSES.contains(data.path("cause").asText("")))
                     planning(avis, learner, data, contacts, lookup, "updated");
             }
             case "learning.goal_paused" -> planning(avis, learner, data, contacts, lookup, "paused");
             case "learning.goal_resumed" -> planning(avis, learner, data, contacts, lookup, "resumed");
-            case "learning.path_addition_created" -> {
-                UUID actor = actor(data);
-                if (actor == null || actor.equals(learner)) break;
-                String title = lookup.title(uuid(data.path("sourceVersionId")), data.path("activityId").asText(null));
-                String who = actor.equals(contacts.teacherId()) ? "Votre professeur" : ExchangeRules.TEAM_NAME;
-                String minutes = data.path("minutes").asInt(0) > 0 ? "Ce cours de " + data.path("minutes").asInt() + " min" : "Ce cours";
-                String level = data.path("stepLevel").asText("");
-                avis.add(new Avis(learner, "path_course_added",
-                        title == null ? who + " a ajouté un cours à votre parcours"
-                                : who + " a ajouté « " + ExchangeRules.truncate(title, 60) + " » à votre parcours",
-                        minutes + (level.isEmpty() ? " s’ajoute à votre parcours." : " s’ajoute à votre niveau " + level + "."),
-                        "/espace/planning", learner));
-            }
+            case "learning.path_addition_created" -> addition(avis, learner, data, contacts, lookup);
+            case "learning.path_adjusted" -> session(avis, learner, data, contacts);
+            case "learning.course_recommended" -> recommended(avis, learner, data, contacts, lookup);
             case "learning.contract_accepted", "learning.contract_rejected", "learning.contract_withdrawn" ->
                     contract(avis, event.type().substring("learning.contract_".length()), learner, data, contacts, lookup);
             case "assessment.mission_reviewed" -> {
@@ -519,23 +523,20 @@ class NotificationFeed {
                 UUID enrollmentId = uuid(data.path("enrollmentId"));
                 String body = data.path("percent").isNumber() ? "Résultat : " + data.path("percent").asInt()
                         + " %. Consultez le détail par compétence." : "Consultez le détail par compétence.";
+                boolean passage = "passage".equals(data.path("rule").asText(""));
+                if (passage) body = "Consultez le résultat de chaque épreuve.";
                 avis.add(new Avis(learner, "grading_exam", "midterm".equals(kind) ? "Votre bilan intermédiaire a été corrigé"
-                        : "Votre examen blanc a été corrigé", body,
+                        : passage ? "Votre examen de passage a été corrigé" : "Votre examen blanc a été corrigé", body,
                         enrollmentId != null && ("midterm".equals(kind) || "final".equals(kind))
                                 ? "/espace/evaluation/" + enrollmentId + "/" + kind : "/espace/resultats", learner));
             }
-            case "identity.teacher_assigned" -> {
-                UUID teacher = uuid(data.path("teacherId"));
-                if (teacher == null) break;
-                String teacherName = lookup.name(teacher);
-                String learnerName = lookup.name(learner);
-                avis.add(new Avis(learner, "assignment_teacher", teacherName == null ? "Un professeur vous accompagne désormais"
-                        : teacherName + " vous accompagne désormais",
-                        "Écrivez-lui depuis vos messages : questions, difficultés, bonnes nouvelles.", "/espace/messages", learner));
-                avis.add(new Avis(teacher, "assignment_teacher", learnerName == null ? "Un nouvel élève vous a été confié"
-                        : "Nouvel élève : " + learnerName,
-                        (learnerName == null ? "Cet élève" : learnerName) + " fait désormais partie de vos élèves.",
-                        "/espace/eleves/" + learner, learner));
+            case "identity.teacher_assigned" -> teacherAssigned(avis, learner, uuid(data.path("teacherId")), lookup);
+            // Inscription validée par l'administration avec un professeur référent (EVO-016) : aucun rattachement
+            // n'est émis à l'activation, l'élève et le professeur sont prévenus comme pour un rattachement.
+            case "identity.account_activated" -> {
+                if ("signup".equals(data.path("source").asText("")) && "learner".equals(data.path("role").asText(""))) {
+                    teacherAssigned(avis, learner, uuid(data.path("teacherId")), lookup);
+                }
             }
             case "identity.reviewer_assigned" -> {
                 UUID reviewer = uuid(data.path("reviewerId"));
@@ -552,7 +553,110 @@ class NotificationFeed {
             }
             default -> { }
         }
+        UUID actor = actor(data);
+        if (actor != null) avis.removeIf(item -> actor.equals(item.recipientId()));
         return avis;
+    }
+
+    /** Nouveau professeur référent : l'élève et le professeur sont prévenus. */
+    private static void teacherAssigned(List<Avis> avis, UUID learner, UUID teacher, Lookup lookup) {
+        if (teacher == null) return;
+        String teacherName = lookup.name(teacher);
+        String learnerName = lookup.name(learner);
+        avis.add(new Avis(learner, "assignment_teacher", teacherName == null ? "Un professeur vous accompagne désormais"
+                : teacherName + " vous accompagne désormais",
+                "Écrivez-lui depuis vos messages : questions, difficultés, bonnes nouvelles.", "/espace/messages", learner));
+        avis.add(new Avis(teacher, "assignment_teacher", learnerName == null ? "Un nouvel élève vous a été confié"
+                : "Nouvel élève : " + learnerName,
+                (learnerName == null ? "Cet élève" : learnerName) + " fait désormais partie de vos élèves.",
+                "/espace/eleves/" + learner, learner));
+    }
+
+    /**
+     * Cours ou ressource du professeur ajouté au parcours, à la fin du niveau, ensuite ou dans une séance précise
+     * (placement « before », EVO-014) : l'élève, si l'ajout n'est pas de lui. Le titre d'une ressource (texte du
+     * professeur) n'est pas porté par l'événement.
+     */
+    private static void addition(List<Avis> avis, UUID learner, JsonNode data, Contacts contacts, Lookup lookup) {
+        UUID actor = actor(data);
+        if (actor == null || actor.equals(learner)) return;
+        boolean resource = data.path("resource").asBoolean(false);
+        boolean before = "before".equals(data.path("placement").asText(""));
+        String title = resource ? null : lookup.title(uuid(data.path("sourceVersionId")), data.path("activityId").asText(null));
+        String who = actor.equals(contacts.teacherId()) ? "Votre professeur" : ExchangeRules.TEAM_NAME;
+        String where = before ? "à une de vos séances" : "à votre parcours";
+        int minutes = data.path("minutes").asInt(0);
+        String what = resource ? (minutes > 0 ? "Cette ressource de " + minutes + " min" : "Cette ressource")
+                : (minutes > 0 ? "Ce cours de " + minutes + " min" : "Ce cours");
+        String level = data.path("stepLevel").asText("");
+        String headline = resource ? who + " a ajouté une ressource " + where
+                : title == null ? who + " a ajouté un cours " + where
+                : who + " a ajouté « " + ExchangeRules.truncate(title, 60) + " » " + where;
+        String body = before ? what + (resource ? " est placée" : " est placé") + " au début de cette séance."
+                : what + (level.isEmpty() ? " s’ajoute à votre parcours." : " s’ajoute à votre niveau " + level + ".");
+        avis.add(new Avis(learner, "path_course_added", headline, body, "/espace/planning", learner));
+    }
+
+    /**
+     * Séance modifiée par l'équipe (EVO-014, {@code path_adjusted} : date, retrait, ordre ou note) : l'élève, si la
+     * modification n'est pas de lui. La note elle-même n'est jamais portée par l'événement ni citée.
+     */
+    private static void session(List<Avis> avis, UUID learner, JsonNode data, Contacts contacts) {
+        UUID actor = actor(data);
+        if (actor == null || actor.equals(learner)) return;
+        String who = actor.equals(contacts.teacherId()) ? "Votre professeur" : ExchangeRules.TEAM_NAME;
+        String day = date(data.path("date"));
+        String to = date(data.path("toDate"));
+        String session = day == null ? "une de vos séances" : "votre séance du " + day;
+        String title;
+        String body;
+        switch (data.path("kind").asText("")) {
+            case "note" -> {
+                title = who + " a ajouté une note à " + (day == null ? "une de vos activités" : session);
+                body = "Elle s’affiche au-dessus de l’activité, dans votre séance.";
+            }
+            case "move_session", "day" -> {
+                title = day != null && to != null ? who + " a déplacé votre séance du " + day + " au " + to
+                        : who + " a modifié " + session;
+                body = "L’ordre de vos activités ne change pas : consultez votre planning.";
+            }
+            case "skip" -> {
+                title = who + " a retiré une activité de " + session;
+                body = "Elle reste disponible dans votre bibliothèque.";
+            }
+            case "order" -> {
+                title = who + " a réorganisé " + (day == null ? "vos prochaines séances" : session);
+                body = "Consultez votre planning pour voir le nouvel ordre de vos activités.";
+            }
+            default -> {
+                title = who + " a modifié " + session;
+                body = "Consultez votre planning pour voir la séance.";
+            }
+        }
+        avis.add(new Avis(learner, "planning_session", title, body, "/espace/planning", learner));
+    }
+
+    /**
+     * Cours proposé hors planning (EVO-014, {@code course_recommended}) : l'élève, si la proposition n'est pas de lui ;
+     * titre porté par l'événement (cours, module ou ressource), sinon celui de l'activité s'il est connu ; note jamais
+     * citée.
+     */
+    private static void recommended(List<Avis> avis, UUID learner, JsonNode data, Contacts contacts, Lookup lookup) {
+        UUID actor = actor(data);
+        if (actor == null || actor.equals(learner)) return;
+        String who = actor.equals(contacts.teacherId()) ? "Votre professeur" : ExchangeRules.TEAM_NAME;
+        String given = data.path("title").asText("").replaceAll("\\s+", " ").strip();
+        String title = !given.isEmpty() ? given
+                : lookup.title(uuid(data.path("trackVersionId")), data.path("activityId").asText(null));
+        String headline = title != null ? who + " vous propose « " + ExchangeRules.truncate(title, 60) + " »"
+                : who + " vous propose " + switch (data.path("targetKind").asText("")) {
+                    case "module" -> "un module";
+                    case "resource" -> "une ressource";
+                    default -> "une activité";
+                };
+        avis.add(new Avis(learner, "path_proposed", headline,
+                "Hors planning, sans effet sur vos séances : retrouvez cette proposition sur votre accueil.", "/espace",
+                learner));
     }
 
     /** Planning mis à jour, pause ou reprise : l'élève si l'auteur est l'équipe, le professeur si l'auteur est l'élève. */

@@ -1,13 +1,17 @@
 /**
  * « Mon planning » d'un parcours multi-niveaux : frise des niveaux, jours d'étude, contrat en bref, proposition à valider
  * et séances par semaine (les niveaux futurs restent grisés et verrouillés). Les actions suivent `PathView.permissions`.
+ * Vague 3 : équivalences indicatives du niveau visé (EVO-019) et carte de l'examen de passage du niveau en cours
+ * (EVO-017 : épreuve à passer, correction en cours, examen à repasser à partir du …).
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, CalendarCog, CalendarDays, CalendarRange, CheckCircle2, CirclePause, CirclePlay, Clock, Handshake, Hourglass,
-  ListChecks, LoaderCircle, Lock, Rocket, Target,
+  ClipboardCheck, ListChecks, LoaderCircle, Lock, Rocket, RotateCcw, Target,
 } from 'lucide-react';
+import { CertificateEquivalences } from '../../components/CertificateEquivalences';
+import { useLevelCertificates } from '../../integration/languages';
 import { Badge, Dialog } from '../../components/ui';
 import { Callout, Card, Drawer, Segmented, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
@@ -22,6 +26,7 @@ import {
 import { PathProposalView } from '../onboarding/path-proposal';
 import { JourneyRail, pathProgress, stationState, type JourneyStation } from './learner-common';
 import { PathSessionsByWeek } from './learner-views';
+import { longDay, passageSections, sectionNames, type ExamSummary, type ExamView } from './exams-shared';
 import './learner-path.css';
 
 /** Frise des niveaux du parcours : le chemin du départ au niveau visé, le « L » à la position de l'élève. */
@@ -38,13 +43,65 @@ export function LevelTrack({ path }: { path: PathView }) {
         key: step.id, code: step.levelCode, state, goal: last, title: levelName(step.levelCode),
         caption: step.firstDate ? `${shortDate(step.firstDate)} → ${shortDate(step.lastDate)}` : last ? `Objectif le ${shortDate(path.targetDate)}` : 'Dates à venir',
         extra: state === 'locked'
-          ? <span className="lj-note is-locked"><Lock size={11} aria-hidden="true" /> Après l’examen blanc {previous}</span>
+          ? <span className="lj-note is-locked"><Lock size={11} aria-hidden="true" /> Après l’examen {previous}</span>
           : <span className={`lj-note is-${state}`}>{decision ?? pathStepStatusLabels[step.status]} · {step.sessionsCompleted}/{step.sessionsTotal} séances</span>,
       };
     }),
   ];
   return <JourneyRail size="lg" stations={stations} position={progress.position} marker={`${progress.percent} %`}
     label={`Niveaux du parcours, de ${levelName(path.startLevel)} à ${levelName(path.targetLevel)} : ${progress.percent} % des séances terminées`} />;
+}
+
+/**
+ * Examen de passage du niveau en cours (règle `passage` seulement) : épreuve à reprendre, copie en correction, ou examen à
+ * repasser à partir du … après un échec (le niveau suivant reste fermé). Rien pour un niveau sans examen de passage.
+ */
+function PassageExamCard({ token, enrollmentId, levelCode }: { token: string; enrollmentId: string; levelCode: string }) {
+  const [latest, setLatest] = useState<{ summary: ExamSummary; view: ExamView | null } | null>(null);
+  useEffect(() => {
+    let active = true;
+    requestApi<ExamSummary[]>(`/assessments/exams?enrollmentId=${encodeURIComponent(enrollmentId)}`, token).then(async (list) => {
+      const summary = list.find((item) => item.rule === 'passage');
+      // En cours : l'état des épreuves (Sprechen à passer avant le …) vient de la tentative.
+      const view = summary?.status === 'in_progress' ? await requestApi<ExamView>(`/assessments/exams/${encodeURIComponent(summary.id)}`, token) : null;
+      if (active) setLatest(summary ? { summary, view } : null);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [token, enrollmentId]);
+  if (!latest) return null;
+  const { summary, view } = latest;
+  const href = `/espace/evaluation/${encodeURIComponent(enrollmentId)}/final`;
+  if (summary.status === 'graded' && summary.decision === 'to_consolidate') {
+    const open = !summary.retakeAfter || Date.now() >= Date.parse(summary.retakeAfter);
+    return (
+      <Callout tone="warning" title={open ? `Examen de passage ${levelCode} à repasser` : `Examen de passage ${levelCode} à repasser à partir du ${longDay.format(new Date(summary.retakeAfter ?? ''))}`}>
+        <p>Une épreuve n’a pas atteint son seuil. Reprenez les activités conseillées : le niveau suivant s’ouvre après la réussite, avec un autre sujet.</p>
+        <Link className="btn btn-primary btn-sm" to={href}>{open ? <RotateCcw size={16} aria-hidden="true" /> : <ClipboardCheck size={16} aria-hidden="true" />}
+          {open ? ' Repasser l’examen' : ' Voir mon résultat'}</Link>
+      </Callout>
+    );
+  }
+  if (summary.status === 'submitted') {
+    return (
+      <Callout tone="info" title={`Examen de passage ${levelCode} remis`}>
+        <p>Votre professeur le corrige : le résultat par épreuve s’affichera sur la page de l’examen.</p>
+      </Callout>
+    );
+  }
+  if (summary.status === 'in_progress' && view) {
+    const next = passageSections(view).find((section) => section.status === 'ready' || section.status === 'running');
+    if (!next) return null;
+    const name = sectionNames[next.section].de;
+    return (
+      <Callout tone="tip" title={next.status === 'running' ? `Épreuve ${name} en cours` : `Examen de passage ${levelCode} : épreuve ${name} à passer`}>
+        <p>{next.status === 'ready' && next.reopenedAt ? `Épreuve rouverte par votre professeur : ${next.extraMinutes} min pour la reprendre${next.startBy ? `, avant le ${longDay.format(new Date(next.startBy))}` : ''}.`
+          : next.section === 'sprechen' && next.status === 'ready' && (next.startBy ?? view.dueAt) ? `À passer avant le ${longDay.format(new Date(next.startBy ?? view.dueAt ?? ''))}.`
+            : 'Le chronomètre démarre quand vous lancez l’épreuve.'}</p>
+        <Link className="btn btn-primary btn-sm" to={href}><ClipboardCheck size={16} aria-hidden="true" /> {next.status === 'running' ? 'Reprendre l’épreuve' : 'Ouvrir l’examen'}</Link>
+      </Callout>
+    );
+  }
+  return null;
 }
 
 /** Temps prévu par semaine face au temps nécessaire (et à l'engagement du contrat). */
@@ -120,6 +177,7 @@ export function LearnerPath({ token, path, onChanged }: { token: string; path: P
   );
   const apply = (suggestion: Suggestion) => recompute({ days: suggestion.availability });
   const next = path.steps.find((step) => step.status === 'planned');
+  const targetCertificates = useLevelCertificates(token, path.languageId, path.targetLevel);
 
   return (
     <div className="lpa">
@@ -139,6 +197,7 @@ export function LearnerPath({ token, path, onChanged }: { token: string; path: P
           </div>
         </div>
         <LevelTrack path={path} />
+        <CertificateEquivalences certificates={targetCertificates} levelCode={path.targetLevel} variant="inline" className="lpa-certificates" />
         <ul className="lpa-facts lc-stagger">
           <li className="is-violet"><span className="lpa-fact-icon"><CalendarRange size={17} aria-hidden="true" /></span><span>Date cible</span><strong>{longDate(path.targetDate)}</strong></li>
           <li className="is-brand"><span className="lpa-fact-icon"><Clock size={17} aria-hidden="true" /></span><span>Temps prévu</span><strong>{formatMinutes(capacity)} / sem.</strong></li>
@@ -161,8 +220,11 @@ export function LearnerPath({ token, path, onChanged }: { token: string; path: P
           <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => void openProposal()}>Voir la proposition <ArrowRight size={15} aria-hidden="true" /></button>
         </Callout>
       )}
+      {active?.status === 'active' && active.enrollmentId && !path.paused && (
+        <PassageExamCard token={token} enrollmentId={active.enrollmentId} levelCode={active.levelCode} />
+      )}
       {permissions.canAdvance && next && (
-        <Callout tone="success" title={`Examen blanc ${active?.levelCode ?? ''} remis : le niveau ${next.levelCode} peut s’ouvrir`}>
+        <Callout tone="success" title={`Examen ${active?.levelCode ?? ''} remis : le niveau ${next.levelCode} peut s’ouvrir`}>
           <p>Ses séances seront planifiées à partir d’aujourd’hui, jusqu’à la date de votre contrat.</p>
           <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => void advance()}><Rocket size={16} aria-hidden="true" /> Ouvrir le niveau {next.levelCode}</button>
         </Callout>

@@ -29,9 +29,10 @@ import org.linguacap.tracking.ExchangeStore.AvisRow;
 
 /**
  * Centre de notifications (EVO-011). Le résumé {@code GET /notifications/summary} compte les « À traiter » en direct à
- * chaque lecture, chez leur propriétaire : messages non lus et questions dans Suivi, contrats à décider chez
- * Apprentissage, remises à corriger chez Évaluations (appels parallèles, 2 s) ; une source injoignable est signalée,
- * jamais comptée 0. Aucun compte ne dépend du traitement périodique. Les avis (faits passés) sont importés à la lecture
+ * chaque lecture, chez leur propriétaire : messages non lus, questions et signalements (vague 3) dans Suivi, contrats à
+ * décider chez Apprentissage, remises à corriger chez Évaluations, demandes d'inscription et suppressions en attente
+ * chez Identités (administration) ; appels parallèles, 2 s ; une source injoignable est signalée, jamais comptée 0.
+ * Aucun compte ne dépend du traitement périodique. Les avis (faits passés) sont importés à la lecture
  * (NotificationFeed) puis servis ici, hors catégories masquées.
  */
 @Path("/v1/notifications")
@@ -45,6 +46,7 @@ public class NotificationResource {
     @Inject ExchangeStore store;
     @Inject AttentionClient attention;
     @Inject NotificationFeed feed;
+    @Inject ReportStore reports;
 
     @GET
     @Path("/summary")
@@ -57,6 +59,7 @@ public class NotificationResource {
                 ? attention.contracts(caller.id(), requestId) : null;
         CompletableFuture<JsonNode> corrections = !caller.learner() && staffCorrections
                 ? attention.corrections(caller.id(), requestId) : null;
+        CompletableFuture<JsonNode> accounts = caller.admin() ? attention.accounts(caller.id(), requestId) : null;
 
         List<Todo> todo = new ArrayList<>();
         List<String> unavailable = new ArrayList<>();
@@ -98,6 +101,32 @@ public class NotificationResource {
             add(todo, "questions", local.getOrDefault("questions", 0), "/espace/questions", null);
         }
         add(todo, "messages", local.getOrDefault("messages", 0), "/espace/messages", null);
+        // Signalements (EVO-048) : nouveaux et pris en charge par l'appelant, dans sa portée (administration : tous ;
+        // permission Catalogue : contenus et supports d'activité hors examen).
+        ReportRules.Viewer viewer = ReportResource.viewer(caller, directory.me());
+        if (viewer.handler()) {
+            try {
+                add(todo, "reports", reports.todo(viewer), "/espace/signalements", null);
+            } catch (WebApplicationException error) {
+                unavailable.add("reports");
+            }
+        }
+        if (accounts != null) {
+            JsonNode body = AttentionClient.await(accounts, deadline, "identity");
+            if (body == null) {
+                unavailable.addAll(List.of("signups", "deletions"));
+            } else if (!body.isEmpty()) {
+                int signups = AttentionClient.count(body, "signupsToReview");
+                int overdue = AttentionClient.count(body, "signupsOverdue");
+                int deletions = AttentionClient.count(body, "deletionsWaiting");
+                // Demandes en attente depuis plus de 14 jours : la cloche passe en rouge (detail.overdue).
+                if (signups < 0) unavailable.add("signups");
+                else add(todo, "signups", signups, "/espace/utilisateurs?onglet=demandes",
+                        overdue > 0 ? Map.of("overdue", overdue) : null);
+                if (deletions < 0) unavailable.add("deletions");
+                else add(todo, "deletions", deletions, "/espace/utilisateurs?onglet=suppressions", null);
+            }
+        }
         int total = unreadUpdates + todo.stream().mapToInt(Todo::count).sum();
         return new Summary(total, todo, unreadUpdates, unavailable, Instant.now().toString());
     }

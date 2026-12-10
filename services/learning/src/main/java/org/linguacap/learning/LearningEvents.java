@@ -303,7 +303,7 @@ public class LearningEvents {
     void addition(Connection connection, UUID additionId, String type) throws SQLException {
         try (var query = connection.prepareStatement("""
                 select a.path_id, a.source_version_id, a.source_level_code, a.module_id, a.activity_id, a.placement,
-                       a.minutes, s.level_code, p.learner_id
+                       a.minutes, a.resource_id, a.before_activity_id, s.level_code, p.learner_id
                 from learning.path_additions a
                 join learning.path_steps s on s.id = a.step_id
                 join learning.paths p on p.id = a.path_id
@@ -315,13 +315,59 @@ public class LearningEvents {
                 UUID pathId = rows.getObject("path_id", UUID.class);
                 ObjectNode data = json.createObjectNode().put("pathId", pathId.toString())
                         .put("additionId", additionId.toString()).put("stepLevel", rows.getString("level_code"))
-                        .put("sourceVersionId", rows.getObject("source_version_id", UUID.class).toString())
+                        .put("sourceVersionId", text(rows.getObject("source_version_id", UUID.class)))
                         .put("sourceLevelCode", rows.getString("source_level_code"))
                         .put("moduleId", rows.getString("module_id")).put("activityId", rows.getString("activity_id"))
-                        .put("placement", rows.getString("placement")).put("minutes", rows.getInt("minutes"));
+                        .put("placement", rows.getString("placement")).put("minutes", rows.getInt("minutes"))
+                        .put("resource", rows.getObject("resource_id", UUID.class) != null)
+                        .put("resourceId", text(rows.getObject("resource_id", UUID.class)))
+                        .put("beforeActivityId", rows.getString("before_activity_id"));
                 withActor(data);
                 Outbox.emit(connection, TABLE, type, "path", pathId.toString(), rows.getObject("learner_id", UUID.class),
                         null, data);
+            }
+        }
+    }
+
+    /**
+     * Modification d'une séance par le professeur (EVO-014) : genre (day pour une exception, move_session pour un
+     * déplacement, skip, order ou note), date touchée ou activité, sans le texte de la note.
+     */
+    void adjusted(Connection connection, UUID pathId, java.util.List<UUID> adjustmentIds, AdjustmentStore.Announce announce)
+            throws SQLException {
+        try (var query = connection.prepareStatement("select learner_id from learning.paths where id = ?")) {
+            query.setObject(1, pathId);
+            try (var rows = query.executeQuery()) {
+                if (!rows.next()) return;
+                ObjectNode data = json.createObjectNode().put("pathId", pathId.toString()).put("kind", announce.kind())
+                        .put("date", text(announce.date())).put("toDate", text(announce.toDate()))
+                        .put("activityId", announce.activityId()).put("moduleId", announce.moduleId());
+                ArrayNode ids = data.putArray("adjustmentIds");
+                adjustmentIds.forEach(id -> ids.add(id.toString()));
+                withActor(data);
+                Outbox.emit(connection, TABLE, "learning.path_adjusted", "adjustment", adjustmentIds.get(0).toString(),
+                        rows.getObject("learner_id", UUID.class), null, data);
+            }
+        }
+    }
+
+    /** Cours proposé hors planning (EVO-014) : cible et niveau, sans la note. */
+    void courseRecommended(Connection connection, UUID recommendationId) throws SQLException {
+        try (var query = connection.prepareStatement("""
+                select learner_id, level_code, resource_id, activity_id, track_version_id, module_id, title
+                from learning.course_recommendations where id = ?
+                """)) {
+            query.setObject(1, recommendationId);
+            try (var rows = query.executeQuery()) {
+                if (!rows.next()) return;
+                String targetKind = rows.getObject("resource_id", UUID.class) != null ? "resource"
+                        : rows.getString("activity_id") != null ? "activity" : "module";
+                ObjectNode data = json.createObjectNode().put("recommendationId", recommendationId.toString())
+                        .put("levelCode", rows.getString("level_code")).put("targetKind", targetKind)
+                        .put("title", rows.getString("title"));
+                withActor(data);
+                Outbox.emit(connection, TABLE, "learning.course_recommended", "recommendation",
+                        recommendationId.toString(), rows.getObject("learner_id", UUID.class), null, data);
             }
         }
     }

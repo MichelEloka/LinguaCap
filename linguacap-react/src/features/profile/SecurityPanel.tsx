@@ -1,12 +1,17 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
-import { BadgeCheck, Eye, EyeOff, KeyRound, LaptopMinimal, Lightbulb, LockKeyhole, LogOut, Mail, MailCheck, MailWarning, MonitorSmartphone, PencilLine, Send, ShieldCheck } from 'lucide-react';
+import {
+  BadgeCheck, CalendarX2, Database, Download, Eye, EyeOff, KeyRound, LaptopMinimal, Lightbulb, LockKeyhole, LogOut, Mail, MailCheck, MailWarning,
+  MonitorSmartphone, PencilLine, Send, ShieldCheck, Trash2,
+} from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { Callout, Card, Drawer, SkeletonCard, useToast } from '../../design/kit';
 import { authLinkParams } from '../../app/config';
 import { createReauthClient, supabase, type ProfileV2 } from '../../integration/api';
+import { DELETION_GRACE_DAYS, downloadMyData, formatLongDate, requestMyDeletion } from '../../integration/account';
 import { authErrorText, PASSWORD_RULE_TEXT, passwordRules } from './profile-model';
+import '../account/account.css';
 
 /** Adresse de retour des liens de confirmation, autorisée telle quelle dans la configuration Auth. */
 const confirmationUrl = () => new URL('/espace/profil', window.location.origin).href;
@@ -24,9 +29,15 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 type Notice = { tone: 'success' | 'info' | 'warning'; title: string; text: string } | null;
 
+/** Jeton de la session de l'espace (le panneau n'en reçoit pas : il le lit au moment de l'action). */
+async function sessionToken(): Promise<string | null> {
+  const { data } = await supabase?.auth.getSession() ?? { data: { session: null } };
+  return data.session?.access_token ?? null;
+}
+
 /**
- * Onglet « Sécurité » : adresse e-mail (changement avec double confirmation), mot de passe (actuel vérifié, règle du projet)
- * et déconnexion des autres appareils. Tout passe par Supabase Auth dans le navigateur : aucun service LinguaCap ne voit
+ * Onglet « Sécurité » : adresse e-mail (changement avec double confirmation), mot de passe (actuel vérifié, règle du projet),
+ * déconnexion des autres appareils, export des données et suppression du compte (EVO-049). Tout passe par Supabase Auth dans le navigateur : aucun service LinguaCap ne voit
  * un mot de passe ni n'écrit l'adresse ; Identités recopie seulement l'adresse vérifiée à la lecture de /me.
  */
 export function SecurityPanel({ me, onRefresh }: { me: ProfileV2; onRefresh: () => Promise<void> }) {
@@ -39,6 +50,8 @@ export function SecurityPanel({ me, onRefresh }: { me: ProfileV2; onRefresh: () 
   const [passwordChanged, setPasswordChanged] = useState(false);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const returning = useRef(isEmailLinkReturn(searchParams));
 
   useEffect(() => {
@@ -103,6 +116,21 @@ export function SecurityPanel({ me, onRefresh }: { me: ProfileV2; onRefresh: () 
     }
   }
 
+  async function exportData() {
+    if (exporting) return;
+    setExporting(true);
+    try {
+      const token = await sessionToken();
+      if (!token) throw new Error('Votre session a expiré : reconnectez-vous.');
+      const name = await downloadMyData(token);
+      toast(`Vos données sont téléchargées (${name}).`);
+    } catch (failure) {
+      toast(failure instanceof Error ? failure.message : 'Le téléchargement a échoué. Réessayez.', 'warning');
+    } finally {
+      setExporting(false);
+    }
+  }
+
   if (!supabase) {
     return <div className="pf-security"><Callout tone="warning" title="Sécurité indisponible">La configuration Auth de cet environnement est incomplète.</Callout></div>;
   }
@@ -161,6 +189,25 @@ export function SecurityPanel({ me, onRefresh }: { me: ProfileV2; onRefresh: () 
             </button>
           </div>
         </Card>
+
+        <Card title="Vos données" icon={<Database size={18} />}
+          description="Téléchargez tout ce que LinguaCap garde à votre sujet : profil, parcours, réponses, messages et liste de vos enregistrements, dans un fichier JSON.">
+          <div className="pf-card-actions">
+            <button type="button" className="btn btn-outline" onClick={() => void exportData()} disabled={exporting}>
+              {exporting ? <span className="acct-spinner" aria-hidden="true" /> : <Download size={17} aria-hidden="true" />}
+              {exporting ? 'Préparation du fichier…' : 'Télécharger mes données'}
+            </button>
+          </div>
+        </Card>
+
+        <Card title="Supprimer mon compte" icon={<Trash2 size={18} />}
+          description={`Votre compte et vos données personnelles sont effacés ${DELETION_GRACE_DAYS} jours après la demande ; vous pouvez changer d’avis d’ici là.`}>
+          <div className="pf-card-actions">
+            <button type="button" className="btn btn-outline admin-danger-button acct-danger-outline" onClick={() => setDeleting(true)}>
+              <Trash2 size={17} aria-hidden="true" /> Supprimer mon compte…
+            </button>
+          </div>
+        </Card>
       </div>
       <div className="pf-side lc-enter">
         <Card title="Bons réflexes" icon={<Lightbulb size={18} />}>
@@ -186,6 +233,15 @@ export function SecurityPanel({ me, onRefresh }: { me: ProfileV2; onRefresh: () 
           setPasswordChanged(true);
           toast('Votre mot de passe est changé.');
         }} />
+      )}
+      {deleting && (
+        <DeletionDrawer email={email} teacher={me.role === 'teacher'} exporting={exporting} onExport={() => void exportData()}
+          onClose={() => setDeleting(false)} onScheduled={async () => {
+            setDeleting(false);
+            toast('Suppression programmée. Vous pouvez encore l’annuler.');
+            // Le profil relu porte l'état `deletion_scheduled` : la garde de l'espace affiche la page de suppression.
+            await onRefresh();
+          }} />
       )}
       {confirmSignOut && (
         <Dialog title="Se déconnecter des autres appareils ?" onClose={() => setConfirmSignOut(false)}>
@@ -369,6 +425,96 @@ function PasswordDrawer({ email, onClose, onChanged }: { email: string; onClose:
         )}
         {error && <p className="inline-message warning" role="alert">{error}</p>}
       </form>
+    </Drawer>
+  );
+}
+
+const erasedItems = ['Votre compte, votre adresse et votre mot de passe', 'Vos réponses, productions écrites et enregistrements', 'Vos messages, questions et notifications', 'Votre photo et votre présentation'];
+const keptItems = ['Des chiffres d’usage, sans nom ni adresse', 'Les signalements envoyés, détachés de votre compte'];
+
+/**
+ * Demande de suppression du compte (EVO-049, §5.3) : ce qui est effacé et gardé, export proposé, adresse saisie et mot de
+ * passe vérifié par Supabase dans le navigateur (client sans session persistante, comme le changement de mot de passe),
+ * puis `POST /me/deletion` : suppression programmée à J+14, annulable jusque-là.
+ */
+function DeletionDrawer({ email, teacher, exporting, onExport, onClose, onScheduled }: {
+  email: string; teacher: boolean; exporting: boolean; onExport: () => void; onClose: () => void; onScheduled: () => Promise<void>;
+}) {
+  const [typed, setTyped] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const formId = useId();
+  const matches = normalizeEmail(typed) === normalizeEmail(email) && email !== '';
+  const ready = matches && password.length > 0;
+  const date = formatLongDate(new Date(Date.now() + DELETION_GRACE_DAYS * 86_400_000).toISOString());
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    if (!matches) return setError('L’adresse saisie ne correspond pas à celle de votre compte.');
+    if (!password) return setError('Saisissez votre mot de passe.');
+    setBusy(true);
+    setError('');
+    try {
+      const checker = createReauthClient();
+      if (!checker) return setError('Le service de compte est momentanément inaccessible.');
+      const { error: signInError } = await checker.auth.signInWithPassword({ email, password });
+      await checker.auth.signOut({ scope: 'local' }).catch(() => undefined);
+      if (signInError) return setError(authErrorText(signInError, 'verify'));
+      const token = await sessionToken();
+      if (!token) return setError('Votre session a expiré : reconnectez-vous.');
+      await requestMyDeletion(token, normalizeEmail(typed));
+      await onScheduled();
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'La demande a échoué. Réessayez.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Drawer title="Supprimer mon compte" description={`Suppression le ${date}, annulable jusque‑là.`} onClose={onClose}
+      footer={<>
+        <button type="button" className="btn btn-ghost" onClick={onClose}>Annuler</button>
+        <button type="submit" form={formId} className="btn btn-danger" disabled={busy || !ready}>
+          <Trash2 size={17} aria-hidden="true" /> {busy ? 'Vérification…' : 'Supprimer mon compte'}
+        </button>
+      </>}>
+      <div className="acct-drawer">
+        <div className="acct-erase">
+          <section>
+            <h3><Trash2 size={16} aria-hidden="true" />Ce qui sera effacé</h3>
+            <ul>{erasedItems.map((item) => <li key={item}>{item}</li>)}</ul>
+          </section>
+          <section>
+            <h3><ShieldCheck size={16} aria-hidden="true" />Ce qui est gardé</h3>
+            <ul>{keptItems.map((item) => <li key={item}>{item}</li>)}</ul>
+          </section>
+        </div>
+        <Callout tone="info" title="Gardez une copie">
+          <span className="acct-callout-row">Téléchargez vos données avant la suppression : après, plus rien ne pourra être récupéré.
+            <button type="button" className="btn btn-outline btn-sm" onClick={onExport} disabled={exporting}>
+              <Download size={15} aria-hidden="true" /> {exporting ? 'Préparation…' : 'Télécharger mes données'}
+            </button>
+          </span>
+        </Callout>
+        {teacher && (
+          <Callout tone="warning" title="Vous suivez des élèves ?">
+            La suppression attendra qu’ils soient confiés à un autre professeur par l’administration.
+          </Callout>
+        )}
+        <p className="acct-when"><CalendarX2 size={16} aria-hidden="true" />Votre espace se ferme dès la demande ; tout est effacé le {date}.</p>
+        <form id={formId} className="pf-form" onSubmit={submit} noValidate>
+          <input type="email" autoComplete="username" value={email} readOnly hidden />
+          <label className="field">Tapez votre adresse e-mail pour confirmer
+            <input type="email" autoComplete="off" value={typed} placeholder={email} onChange={(event) => setTyped(event.target.value)}
+              onPaste={(event) => event.preventDefault()} aria-invalid={typed !== '' && !matches} />
+          </label>
+          <PasswordField label="Mot de passe" autoComplete="current-password" value={password} onChange={setPassword} />
+          {error && <p className="inline-message warning" role="alert">{error}</p>}
+        </form>
+      </div>
     </Drawer>
   );
 }

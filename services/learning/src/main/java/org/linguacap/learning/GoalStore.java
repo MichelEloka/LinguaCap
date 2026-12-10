@@ -468,14 +468,16 @@ class GoalStore {
             }
             int index = 0;
             for (JsonNode item : session.path("items")) {
-                // Une activité ajoutée par le professeur porte sa version source : le contenu y est lu.
+                // Une activité ajoutée par le professeur porte sa version source : le contenu y est lu. Une ressource
+                // du professeur (EVO-014) porte sa ressource, lue dans learning.teacher_resources.
                 String sourceVersion = text(item.path("sourceVersionId"));
                 String sourceActivity = text(item.path("sourceActivityId"));
                 boolean sourced = sourceVersion != null && sourceActivity != null;
+                String resource = PathPlanner.RESOURCE.equals(item.path("kind").asText()) ? text(item.path("resourceId")) : null;
                 try (var insert = connection.prepareStatement("""
                         insert into learning.session_activities (session_id, activity_id, position, kind, title,
-                            estimated_minutes, source_version_id, source_activity_id, addition_id)
-                        values (?, ?, ?, ?, ?, ?, ?::uuid, ?, ?::uuid)
+                            estimated_minutes, source_version_id, source_activity_id, addition_id, resource_id)
+                        values (?, ?, ?, ?, ?, ?, ?::uuid, ?, ?::uuid, ?::uuid)
                         """)) {
                     insert.setObject(1, sessionId);
                     insert.setString(2, item.path("id").asText());
@@ -486,6 +488,7 @@ class GoalStore {
                     insert.setString(7, sourced ? sourceVersion : null);
                     insert.setString(8, sourced ? sourceActivity : null);
                     insert.setString(9, text(item.path("additionId")));
+                    insert.setString(10, resource);
                     insert.executeUpdate();
                 }
             }

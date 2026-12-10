@@ -11,6 +11,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
+import { CertificateEquivalences } from '../../components/CertificateEquivalences';
+import { useLevelCertificates } from '../../integration/languages';
 import { Card, ProgressRing, Skeleton } from '../../design/kit';
 import {
   certificationHref, isPracticeSkill, practiceGroupOf, practiceGroups, practiceLevelHref, practiceSkillHints,
@@ -113,6 +115,8 @@ export function PracticeHome({ token }: { token: string }) {
   const { level: param } = useParams();
   const navigate = useNavigate();
   const { overview, error, reload } = usePractice(token, param ?? null);
+  // Équivalences indicatives du niveau affiché (EVO-019), sous les modèles de certification.
+  const certificates = useLevelCertificates(token, overview?.languageId, overview?.level);
   const heading = <PageHeading eyebrow="Entraînement libre" title="Exercices"
     description="Des séries courtes par compétence, corrigées tout de suite, et des épreuves au format des certifications." />;
 
@@ -225,6 +229,7 @@ export function PracticeHome({ token }: { token: string }) {
             <span className="xs-cert-timer"><Timer size={15} aria-hidden="true" />Chronomètre facultatif</span>
           </header>
           <div className="xs-models lc-stagger">{models.map((model) => <ModelCard key={model.model} level={level} model={model} />)}</div>
+          <CertificateEquivalences certificates={certificates} levelCode={level} variant="list" dark title={`Examens de niveau ${level}`} disclaimer="indicative" />
           <CertificationNotice dark>Format de type Goethe-Zertifikat, telc, ÖSD</CertificationNotice>
         </section>
       )}

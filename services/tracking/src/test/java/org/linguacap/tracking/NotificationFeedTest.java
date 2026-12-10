@@ -102,6 +102,15 @@ class NotificationFeedTest {
     }
 
     @Test
+    void unPlanningRecalculéAprèsUneActionDeLÉquipeSurLeParcoursNeCréePasDAvis() {
+        ObjectNode afterAdjustment = plan(3, WEBER).put("cause", "adjustment");
+        assertEquals(List.of(), NotificationFeed.avis(event("learning.plan_validated", afterAdjustment), ACCOMPANIED, LOOKUP),
+                "L’avis de séance modifiée ou d’ajout suffit");
+        assertEquals(1, NotificationFeed.avis(event("learning.plan_validated", plan(4, WEBER).put("cause", "other")),
+                ACCOMPANIED, LOOKUP).size(), "Une autre cause reste signalée");
+    }
+
+    @Test
     void aucunAvisSansAuteurPourLePremierPlanningOuPourLÉlèveAutonome() {
         assertEquals(List.of(), NotificationFeed.avis(event("learning.plan_validated", plan(3, null)), ACCOMPANIED, LOOKUP),
                 "Événement antérieur à 1.14.0 (sans actorId)");
@@ -190,8 +199,13 @@ class NotificationFeedTest {
         assertEquals("/espace/evaluation/" + enrollment + "/final", exam.get(0).link());
         assertEquals(List.of(), NotificationFeed.avis(event("assessment.attempt_graded", graded.deepCopy().put("wasPending", false)),
                 ACCOMPANIED, LOOKUP), "Correction automatique à la remise : l’élève voit déjà son résultat");
+        List<Avis> passage = NotificationFeed.avis(event("assessment.attempt_graded", graded.deepCopy().put("rule", "passage")),
+                ACCOMPANIED, LOOKUP);
+        assertEquals("Votre examen de passage a été corrigé", passage.get(0).title());
+        assertEquals("Consultez le résultat de chaque épreuve.", passage.get(0).body());
         wellFormed(avis);
         wellFormed(exam);
+        wellFormed(passage);
     }
 
     @Test
@@ -211,6 +225,98 @@ class NotificationFeedTest {
                 JSON.createObjectNode().putNull("teacherId")), ACCOMPANIED, LOOKUP), "Professeur retiré : aucun avis");
         wellFormed(avis);
         wellFormed(review);
+    }
+
+    // --- EVO-014 : séance modifiée, ressource ajoutée, cours proposé ; EVO-016 : inscription validée ---------------
+
+    private static ObjectNode adjusted(String kind, UUID actor) {
+        ObjectNode data = JSON.createObjectNode().put("pathId", UUID.randomUUID().toString()).put("kind", kind)
+                .put("date", "2026-12-14").put("activityId", "se-presenter");
+        data.putArray("adjustmentIds").add(UUID.randomUUID().toString());
+        if (actor != null) data.put("actorId", actor.toString());
+        return data;
+    }
+
+    @Test
+    void uneSéanceModifiéeParLÉquipePrévientLÉlèveSansCiterLaNote() {
+        List<Avis> note = NotificationFeed.avis(event("learning.path_adjusted", adjusted("note", WEBER)), ACCOMPANIED, LOOKUP);
+        assertEquals(1, note.size());
+        assertEquals(AWA, note.get(0).recipientId());
+        assertEquals("planning_session", note.get(0).kind());
+        assertEquals("Votre professeur a ajouté une note à votre séance du 14 décembre 2026", note.get(0).title());
+        assertEquals("/espace/planning", note.get(0).link());
+        ObjectNode move = adjusted("move_session", ADMIN).put("toDate", "2026-12-16");
+        List<Avis> moved = NotificationFeed.avis(event("learning.path_adjusted", move), ACCOMPANIED, LOOKUP);
+        assertEquals("L’équipe LinguaCap a déplacé votre séance du 14 décembre 2026 au 16 décembre 2026",
+                moved.get(0).title());
+        assertEquals("Votre professeur a retiré une activité de votre séance du 14 décembre 2026",
+                NotificationFeed.avis(event("learning.path_adjusted", adjusted("skip", WEBER)), ACCOMPANIED, LOOKUP)
+                        .get(0).title());
+        assertEquals(List.of(), NotificationFeed.avis(event("learning.path_adjusted", adjusted("note", AWA)),
+                ACCOMPANIED, LOOKUP), "Jamais d’avis à l’auteur");
+        assertEquals(List.of(), NotificationFeed.avis(event("learning.path_adjusted", adjusted("note", null)),
+                ACCOMPANIED, LOOKUP), "Sans auteur : aucun avis");
+        wellFormed(note);
+        wellFormed(moved);
+    }
+
+    @Test
+    void uneRessourceOuUnCoursPlacéDansUneSéancePrévientLÉlève() {
+        ObjectNode resource = JSON.createObjectNode().put("actorId", WEBER.toString()).put("resource", true)
+                .put("resourceId", UUID.randomUUID().toString()).put("placement", "before").put("minutes", 15)
+                .put("stepLevel", "A1").put("beforeActivityId", "se-presenter");
+        List<Avis> avis = NotificationFeed.avis(event("learning.path_addition_created", resource), ACCOMPANIED, LOOKUP);
+        assertEquals("Votre professeur a ajouté une ressource à une de vos séances", avis.get(0).title());
+        assertEquals("Cette ressource de 15 min est placée au début de cette séance.", avis.get(0).body());
+        assertEquals("path_course_added", avis.get(0).kind());
+        ObjectNode course = JSON.createObjectNode().put("actorId", ADMIN.toString()).put("resource", false)
+                .put("sourceVersionId", VERSION.toString()).put("activityId", "se-presenter").put("placement", "before")
+                .put("minutes", 25);
+        assertEquals("L’équipe LinguaCap a ajouté « Se présenter » à une de vos séances",
+                NotificationFeed.avis(event("learning.path_addition_created", course), ACCOMPANIED, LOOKUP).get(0).title());
+        wellFormed(avis);
+    }
+
+    @Test
+    void unCoursProposéHorsPlanningPrévientLÉlève() {
+        ObjectNode data = JSON.createObjectNode().put("recommendationId", UUID.randomUUID().toString()).put("levelCode", "A1")
+                .put("targetKind", "activity").put("title", "Se  présenter").put("actorId", WEBER.toString());
+        List<Avis> avis = NotificationFeed.avis(event("learning.course_recommended", data), ACCOMPANIED, LOOKUP);
+        assertEquals(1, avis.size());
+        assertEquals("path_proposed", avis.get(0).kind());
+        assertEquals("Votre professeur vous propose « Se présenter »", avis.get(0).title());
+        assertEquals("/espace", avis.get(0).link());
+        ObjectNode untitled = data.deepCopy().put("targetKind", "resource");
+        untitled.remove("title");
+        assertEquals("Votre professeur vous propose une ressource",
+                NotificationFeed.avis(event("learning.course_recommended", untitled), ACCOMPANIED, LOOKUP).get(0).title());
+        assertEquals(List.of(), NotificationFeed.avis(event("learning.course_recommended",
+                data.deepCopy().put("actorId", AWA.toString())), ACCOMPANIED, LOOKUP));
+        wellFormed(avis);
+    }
+
+    @Test
+    void uneInscriptionValidéeAvecUnProfesseurPrévientLÉlèveEtLeProfesseur() {
+        ObjectNode signup = JSON.createObjectNode().put("role", "learner").put("teacherId", WEBER.toString())
+                .put("source", "signup").put("by", ADMIN.toString());
+        List<Avis> avis = NotificationFeed.avis(event("identity.account_activated", signup), Contacts.NONE, LOOKUP);
+        assertEquals(2, avis.size());
+        assertEquals(AWA, avis.get(0).recipientId());
+        assertEquals(WEBER, avis.get(1).recipientId());
+        assertEquals("assignment_teacher", avis.get(0).kind());
+        assertEquals(List.of(), NotificationFeed.avis(event("identity.account_activated",
+                signup.deepCopy().put("source", "invitation")), Contacts.NONE, LOOKUP), "Invitation : rien de nouveau");
+        assertEquals(List.of(), NotificationFeed.avis(event("identity.account_activated",
+                signup.deepCopy().putNull("teacherId")), Contacts.NONE, LOOKUP), "Élève autonome");
+        wellFormed(avis);
+    }
+
+    @Test
+    void unAvisNestJamaisAdresséÀLAuteurDeLAction() {
+        ObjectNode teacher = JSON.createObjectNode().put("teacherId", WEBER.toString()).put("actorId", WEBER.toString());
+        List<Avis> avis = NotificationFeed.avis(event("identity.teacher_assigned", teacher), Contacts.NONE, LOOKUP);
+        assertEquals(1, avis.size());
+        assertEquals(AWA, avis.get(0).recipientId());
     }
 
     @Test

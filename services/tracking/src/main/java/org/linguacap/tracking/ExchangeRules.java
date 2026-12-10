@@ -53,21 +53,28 @@ final class ExchangeRules {
     static final int OPEN_PER_ELEMENT = 5;
 
     static final String TEAM_NAME = "L’équipe LinguaCap";
+    /** Auteur du personnel dont le compte a été effacé (EVO-049) : son nom n'est plus connu de Suivi. */
+    static final String FORMER_STAFF = "Ancien membre de l’équipe";
+    /** Texte servi à la place d'un message masqué par la modération (EVO-048), hors administration. */
+    static final String HIDDEN_TEXT = "Message masqué par la modération.";
     static final ZoneId PILOT_ZONE = ZoneId.of("Europe/Paris");
 
     /**
      * Catégories d'avis, masquables dans les réglages (les « À traiter » ne se masquent pas). Le genre d'un avis est
-     * {@code <catégorie>_<précision>} : planning_updated, path_course_added, contract_accepted, grading_mission…
+     * {@code <catégorie>_<précision>} : planning_updated, path_course_added, contract_accepted, grading_mission,
+     * report_answered…
      */
-    static final List<String> AVIS_KINDS = List.of("planning", "path", "contract", "grading", "assignment");
+    static final List<String> AVIS_KINDS = List.of("planning", "path", "contract", "grading", "assignment", "report");
 
     static final Set<String> CONTEXTS = Set.of("session", "library", "practice");
+    /** Contexte d'examen : les questions sur le cours y sont fermées (409), le signalement reste permis (EVO-048). */
+    static final String EXAM = "exam";
     static final Set<String> ANCHOR_KINDS = Set.of("activity", "block", "question", "media");
     static final Set<String> QUESTION_STATUSES = Set.of("open", "answered", "closed");
 
-    private static final Pattern ACTIVITY_ID = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
-    private static final Pattern QUESTION_REF = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_-]{0,39}");
-    private static final Pattern ASSET_REF = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]{0,79}");
+    static final Pattern ACTIVITY_ID = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
+    static final Pattern QUESTION_REF = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_-]{0,39}");
+    static final Pattern ASSET_REF = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]{0,79}");
     /** Marqueurs de traduction des niveaux B (format 5) : « [fr] » et « [fr?] ». */
     private static final Pattern GLOSS_MARK = Pattern.compile("\\[fr\\??]", Pattern.CASE_INSENSITIVE);
     private static final Pattern NON_WORD = Pattern.compile("[^\\p{L}\\p{N}]+");
@@ -278,7 +285,12 @@ final class ExchangeRules {
         return value;
     }
 
+    /** Contexte d'une question : séance, bibliothèque ou exercices ; pendant un examen, 409 (signaler reste permis). */
     static String context(String value) {
+        if (EXAM.equals(value)) {
+            throw HttpError.conflict("Pendant un examen, les questions sur le cours sont fermées : posez la vôtre après"
+                    + " l’épreuve. En cas de problème, utilisez « Signaler ».");
+        }
         if (value == null || !CONTEXTS.contains(value)) {
             throw HttpError.badRequest("Contexte inconnu : séance (session), bibliothèque (library) ou exercices (practice).");
         }
@@ -394,7 +406,7 @@ final class ExchangeRules {
         if (values == null) throw HttpError.badRequest("Indiquez les catégories masquées (muted).");
         if (values.size() > AVIS_KINDS.size() || values.stream().anyMatch(kind -> !AVIS_KINDS.contains(kind))
                 || values.stream().distinct().count() != values.size()) {
-            throw HttpError.badRequest("Catégories d’avis inconnues : planning, path, contract, grading ou assignment.");
+            throw HttpError.badRequest("Catégories d’avis inconnues : planning, path, contract, grading, assignment ou report.");
         }
         return AVIS_KINDS.stream().filter(values::contains).toList();
     }

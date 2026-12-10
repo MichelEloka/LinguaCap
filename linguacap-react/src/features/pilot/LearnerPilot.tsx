@@ -26,6 +26,8 @@ const NotificationsPage = lazy(() => import('../exchanges/NotificationBell').the
 const PracticePage = lazy(() => import('../practice/PracticePage').then((module) => ({ default: module.PracticePage })));
 const CardsPage = lazy(() => import('../cards/CardsPage').then((module) => ({ default: module.CardsPage })));
 const ProfilePage = lazy(() => import('../profile/ProfilePage').then((module) => ({ default: module.ProfilePage })));
+// Vague 3 : « Mes signalements » (EVO-048, lot F7), ouvert depuis le menu du compte et les avis de réponse.
+const ReportsPage = lazy(() => import('../reports/ReportsPage').then((module) => ({ default: module.ReportsPage })));
 
 /** `unavailable` : la route d'accueil ne répond pas (service antérieur à l'incrément) ; l'espace reste alors ouvert. */
 type Onboarding = OnboardingState | 'unavailable' | null;
@@ -88,7 +90,7 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
 
   // Tant que l'accueil n'est pas terminé, l'accueil du jour, le planning et le contrat mènent à l'accueil en étapes ;
   // la bibliothèque (Ciné-club compris), le carnet de mots, les exercices, les cartes, les résultats, les messages, les
-  // questions, les notifications et le profil restent ouverts.
+  // questions, les signalements, les notifications et le profil restent ouverts.
   const guarded = (element: ReactNode) => {
     if (onboarding === null) return <Waiting label="Chargement de votre espace…" />;
     if (onboarding !== 'unavailable' && !onboarding.completed) return <Navigate to="/espace/accueil" replace />;
@@ -118,6 +120,7 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
       <Route path="messages" element={lazyPage(<MessagesPage token={token} side="learner" />)} />
       <Route path="questions" element={lazyPage(<QuestionsPage token={token} side="learner" />)} />
       <Route path="notifications" element={lazyPage(<NotificationsPage token={token} learner />)} />
+      <Route path="signalements/*" element={lazyPage(<ReportsPage token={token} side="reporter" />)} />
       <Route path="exercices/*" element={lazyPage(<PracticePage token={token} />)} />
       <Route path="cartes" element={lazyPage(<CardsPage token={token} />)} />
       {profile && <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />}

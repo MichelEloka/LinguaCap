@@ -21,9 +21,11 @@ import java.time.temporal.ChronoUnit;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -33,6 +35,7 @@ import org.linguacap.common.Actor;
 import org.linguacap.common.HttpError;
 import org.linguacap.common.IdentityClient;
 import org.linguacap.common.ServiceClient;
+import org.linguacap.learning.AdjustmentStore.AdjustmentRow;
 import org.linguacap.learning.LearnerAccess.Viewer;
 import org.linguacap.learning.PathStore.AdditionRow;
 import org.linguacap.learning.PathStore.LevelChoice;
@@ -44,7 +47,9 @@ import org.linguacap.learning.Planner.Day;
 /**
  * Parcours multi-niveaux : accueil de l'élève, estimation d'un objectif, brouillon, jours, planning global, validation,
  * pause, reprise, passage au niveau suivant et ajouts de cours. Les routes historiques des inscriptions et le lien avec
- * Évaluations délèguent ici quand l'inscription appartient à un parcours.
+ * Évaluations délèguent ici quand l'inscription appartient à un parcours. EVO-014 : modifications d'une séance par le
+ * professeur (exceptions de jour, déplacement, retrait, ordre, note), entrées du planificateur relues à chaque
+ * proposition, et ajouts « dans cette séance » ou d'une ressource du professeur.
  */
 @ApplicationScoped
 @Path("/v1/learning")
@@ -52,6 +57,13 @@ import org.linguacap.learning.Planner.Day;
 public class PathResource {
     private static final Logger LOG = Logger.getLogger(PathResource.class);
     private static final String SLUG = "[a-z0-9]+(-[a-z0-9]+)*";
+    /**
+     * Origine d'une proposition calculée après une action de l'équipe sur le contenu ou les séances (modification,
+     * annulation d'une modification, ajout ou retrait d'un cours ou d'une ressource) : gardée dans le plan proposé et
+     * portée par learning.plan_validated (cause) quand cette proposition est validée, pour que Suivi ne double pas
+     * l'avis de séance modifiée ou de cours ajouté par un avis « planning mis à jour ».
+     */
+    static final String CAUSE_ADJUSTMENT = "adjustment";
 
     @Inject Actor actor;
     @Inject LearnerAccess access;
@@ -62,6 +74,9 @@ public class PathResource {
     @Inject GoalStore goals;
     @Inject CourseStore courses;
     @Inject ObjectMapper mapper;
+    @Inject AdjustmentStore adjustments;
+    @Inject StaffNames names;
+    @Inject ResourceResource resources;
 
     @ConfigProperty(name = "lingua.services.catalogue")
     String catalogueUrl;
@@ -159,7 +174,8 @@ public class PathResource {
         List<String> allowed = PathRules.allowedTargets(startLevel, published.keySet());
         List<Slot> slots = active ? slotsFor(path, paths.steps(path.id()), targetLevel, catalogue)
                 : freshSlots(startLevel, targetLevel, published, allowed);
-        List<PathPlanner.Level> levels = levels(slots, catalogue, active ? paths.additions(path.id()) : List.of());
+        List<PathPlanner.Level> levels = levels(slots, catalogue, active ? paths.additions(path.id()) : List.of(),
+                active ? adjustments.active(path.id()) : List.of());
         int required = PathPlanner.requiredMinutes(levels);
         PathRules.Difficulty difficulty = PathRules.difficulty(required, start, target);
         int weekly = difficulty.requiredWeeklyMinutes();
@@ -338,8 +354,9 @@ public class PathResource {
     }
 
     /**
-     * Passage au niveau suivant : automatique à la remise de l'examen blanc, possible ensuite pour l'élève si
-     * l'ouverture n'a pas eu lieu ; le professeur référent ou l'administration peut le forcer à tout moment.
+     * Passage au niveau suivant : automatique à la remise de l'examen blanc (à la réussite d'un examen de passage,
+     * Q11), possible ensuite pour l'élève si l'ouverture n'a pas eu lieu ; le professeur référent ou l'administration
+     * peut le forcer à tout moment.
      */
     @POST
     @Path("/paths/{pathId}/advance")
@@ -353,8 +370,10 @@ public class PathResource {
         StepRow active = activeStep(steps);
         boolean hasNext = active != null && nextStep(steps, active) != null;
         if (!hasNext) throw HttpError.conflict("Aucun niveau suivant n’est prévu dans ce parcours.");
-        if (!viewer.educator() && !PathRules.SUBMITTED_FINAL.contains(active.goalStatus())) {
-            throw HttpError.conflict("Le niveau suivant s’ouvre à la remise de l’examen blanc du niveau en cours.");
+        if (!viewer.educator() && !PathRules.learnerMayAdvance(active.goalStatus(), active.finalRule())) {
+            throw HttpError.conflict(PathRules.RULE_PASSAGE.equals(active.finalRule())
+                    ? "Le niveau suivant s’ouvre après la réussite de l’examen de passage du niveau en cours."
+                    : "Le niveau suivant s’ouvre à la remise de l’examen blanc du niveau en cours.");
         }
         if (paths.activateNext(pathId, null, callerId, today(), prerequisites(steps, callerId)) != null) {
             afterActivation(pathId, callerId);
@@ -375,7 +394,11 @@ public class PathResource {
         return paths.additions(pathId).stream().map(row -> additionView(row, catalogue, progress)).toList();
     }
 
-    /** Le professeur référent ou l'administration ajoute un module ou une activité d'une version publiée de la langue. */
+    /**
+     * Le professeur référent ou l'administration ajoute un module ou une activité d'une version publiée de la langue, ou
+     * une ressource du professeur (resourceId). placement : next, end_of_level, ou before (« dans cette séance » :
+     * juste avant beforeActivityId, niveau en cours seulement).
+     */
     @POST
     @Path("/paths/{pathId}/additions")
     @Consumes(MediaType.APPLICATION_JSON)
@@ -385,50 +408,84 @@ public class PathResource {
         Viewer viewer = access.viewer(callerId, path.learnerId());
         if (!viewer.educator()) throw HttpError.forbidden("Le professeur référent ou l’administration ajoute des cours.");
         if (!"active".equals(path.status())) throw HttpError.conflict("Des cours s’ajoutent à un parcours en cours.");
-        if (request == null || request.stepLevel() == null || request.trackVersionId() == null || request.moduleId() == null
-                || !request.moduleId().matches(SLUG) || request.activityId() != null && !request.activityId().matches(SLUG)
-                || !("next".equals(request.placement()) || "end_of_level".equals(request.placement()))) {
-            throw HttpError.badRequest("Indiquez le niveau, la version, le module (ou l’activité) et la place de l’ajout.");
+        boolean resource = request != null && request.resourceId() != null;
+        if (request == null || request.stepLevel() == null
+                || !("next".equals(request.placement()) || "end_of_level".equals(request.placement())
+                || "before".equals(request.placement()))
+                || "before".equals(request.placement()) != (request.beforeActivityId() != null)
+                || request.beforeActivityId() != null && !AdjustmentRules.slug(request.beforeActivityId())
+                || (resource ? request.trackVersionId() != null || request.moduleId() != null || request.activityId() != null
+                : request.trackVersionId() == null || request.moduleId() == null || !request.moduleId().matches(SLUG)
+                || request.activityId() != null && !request.activityId().matches(SLUG))) {
+            throw HttpError.badRequest("Indiquez le niveau, la version, le module (ou l’activité) ou la ressource, et la place de l’ajout.");
         }
         String note = request.note() == null || request.note().isBlank() ? null : request.note().strip();
         if (note != null && note.length() > 500) throw HttpError.badRequest("La note de l’ajout tient en 500 caractères au plus.");
-        StepRow step = paths.steps(pathId).stream()
+        List<StepRow> steps = paths.steps(pathId);
+        StepRow step = steps.stream()
                 .filter(row -> row.levelCode().equals(request.stepLevel())
                         && ("planned".equals(row.status()) || "active".equals(row.status())))
                 .findFirst().orElseThrow(() -> HttpError.conflict("Ce niveau n’est pas à venir ou en cours dans le parcours."));
         Catalogue catalogue = catalogue(callerId);
-        UUID versionId = parseId(request.trackVersionId(), "Version introuvable.");
-        JsonNode track = catalogue.track(versionId);
-        if (!"published".equals(track.path("status").asText())) {
-            throw HttpError.conflict("Seule une version publiée peut servir à un ajout de cours.");
-        }
-        if (!"course".equals(track.path("kind").asText("course"))) {
-            throw HttpError.conflict("Une banque d’exercices ne s’attribue pas comme un cours.");
-        }
-        if (track.hasNonNull("languageId") && !path.languageId().equals(track.path("languageId").asText())) {
-            throw HttpError.conflict("Cette version n’est pas dans la langue du parcours.");
-        }
-        JsonNode module = null;
-        for (JsonNode candidate : track.path("modules")) if (request.moduleId().equals(candidate.path("id").asText())) module = candidate;
-        if (module == null) throw HttpError.notFound("Module introuvable dans cette version.");
-        String title = module.path("title").asText();
-        int minutes = 0;
-        boolean found = request.activityId() == null;
-        for (JsonNode activity : module.path("activities")) {
-            if (request.activityId() == null) minutes += activity.path("estimatedMinutes").asInt();
-            else if (request.activityId().equals(activity.path("id").asText())) {
-                found = true;
-                title = activity.path("title").asText();
-                minutes = activity.path("estimatedMinutes").asInt();
+        if ("before".equals(request.placement())) {
+            if (!"active".equals(step.status())) {
+                throw HttpError.conflict("Ce niveau n’a pas encore commencé : seuls les ajouts en fin de niveau sont possibles.");
+            }
+            if (path.pausedAt() != null) throw HttpError.conflict("Reprenez d’abord le parcours.");
+            PathPlanner.Level level = levelOf(steps, step, catalogue, paths.additions(pathId), adjustments.active(pathId));
+            if (PathPlanner.indexOf(PathPlanner.levelItems(level), request.beforeActivityId()) < 0) {
+                throw PathPlanner.activityTitles(level).containsKey(request.beforeActivityId())
+                        ? HttpError.conflict("Cette activité est déjà terminée ou retirée : choisissez une séance à venir.")
+                        : HttpError.notFound("Activité introuvable dans le niveau en cours.");
             }
         }
-        if (!found) throw HttpError.notFound("Activité introuvable dans ce module.");
-        if (title.isBlank()) title = request.moduleId();
-        UUID additionId = paths.insertAddition(pathId, step.id(), versionId, track.path("levelCode").asText(),
-                request.moduleId(), request.activityId(), title.length() > 160 ? title.substring(0, 160) : title,
-                Math.max(1, Math.min(2000, minutes)), request.placement(), note, callerId);
+        UUID additionId;
+        if (resource) {
+            UUID resourceId = parseId(request.resourceId(), "Ressource introuvable.");
+            ResourceStore.ResourceRow row = resources.row(resourceId);
+            if (row == null) throw HttpError.notFound("Ressource introuvable.");
+            if (!row.ownerId().equals(callerId) && !viewer.admin()) {
+                throw HttpError.forbidden("Vous n’ajoutez que vos propres ressources.");
+            }
+            if (row.archived()) throw HttpError.conflict("Cette ressource est archivée.");
+            additionId = paths.insertAddition(pathId, step.id(), null, null, null, null, row.title(),
+                    Math.max(1, Math.min(120, row.estimatedMinutes())), request.placement(), note, callerId, resourceId,
+                    request.beforeActivityId());
+        } else {
+            UUID versionId = parseId(request.trackVersionId(), "Version introuvable.");
+            JsonNode track = catalogue.track(versionId);
+            if (!"published".equals(track.path("status").asText())) {
+                throw HttpError.conflict("Seule une version publiée peut servir à un ajout de cours.");
+            }
+            if (!"course".equals(track.path("kind").asText("course"))) {
+                throw HttpError.conflict("Une banque d’exercices ne s’attribue pas comme un cours.");
+            }
+            if (track.hasNonNull("languageId") && !path.languageId().equals(track.path("languageId").asText())) {
+                throw HttpError.conflict("Cette version n’est pas dans la langue du parcours.");
+            }
+            JsonNode module = null;
+            for (JsonNode candidate : track.path("modules")) if (request.moduleId().equals(candidate.path("id").asText())) module = candidate;
+            if (module == null) throw HttpError.notFound("Module introuvable dans cette version.");
+            String title = module.path("title").asText();
+            int minutes = 0;
+            boolean found = request.activityId() == null;
+            for (JsonNode activity : module.path("activities")) {
+                if (request.activityId() == null) minutes += activity.path("estimatedMinutes").asInt();
+                else if (request.activityId().equals(activity.path("id").asText())) {
+                    found = true;
+                    title = activity.path("title").asText();
+                    minutes = activity.path("estimatedMinutes").asInt();
+                }
+            }
+            if (!found) throw HttpError.notFound("Activité introuvable dans ce module.");
+            if (title.isBlank()) title = request.moduleId();
+            additionId = paths.insertAddition(pathId, step.id(), versionId, track.path("levelCode").asText(),
+                    request.moduleId(), request.activityId(), title.length() > 160 ? title.substring(0, 160) : title,
+                    Math.max(1, Math.min(2000, minutes)), request.placement(), note, callerId, null,
+                    request.beforeActivityId());
+        }
         PathRow current = paths.byId(pathId);
-        PathProposal proposal = reproposal(current, viewer, paths.availability(pathId), catalogue);
+        PathProposal proposal = reproposal(current, viewer, paths.availability(pathId), catalogue, CAUSE_ADJUSTMENT);
         AdditionView addition = additionView(paths.addition(additionId), catalogue, new HashMap<>());
         return Response.status(Response.Status.CREATED).entity(new AdditionCreated(addition, proposal)).build();
     }
@@ -449,7 +506,286 @@ public class PathResource {
             throw HttpError.conflict("Cet ajout est déjà terminé : il reste dans le parcours.");
         }
         paths.removeAddition(pathId, additionId, callerId);
-        return new AdditionRemoved(reproposal(paths.byId(pathId), viewer, paths.availability(pathId), catalogue));
+        return new AdditionRemoved(reproposal(paths.byId(pathId), viewer, paths.availability(pathId), catalogue,
+                CAUSE_ADJUSTMENT));
+    }
+
+    // --- Modifications d'une séance par le professeur (EVO-014) --------------------------------------------
+
+    /** Modifications du parcours, actives et annulées (référent, administration ; l'élève en lecture). */
+    @GET
+    @Path("/paths/{pathId}/adjustments")
+    public AdjustmentList adjustmentList(@PathParam("pathId") UUID pathId) {
+        UUID callerId = actor.id();
+        PathRow path = readable(pathId);
+        Viewer viewer = access.viewer(callerId, path.learnerId());
+        return new AdjustmentList(adjustmentViews(path, viewer, adjustments.recent(pathId), catalogue(callerId)));
+    }
+
+    /**
+     * Modifie une séance à venir : exception d'un jour (day), déplacement d'une séance (move_session : deux exceptions
+     * liées, l'ordre des contenus est conservé, Q5), retrait d'une activité (skip), nouvel ordre (order) ou note pour
+     * l'élève (note). Chaque modification, sauf une note, produit une nouvelle proposition, à valider comme un ajout.
+     * Le retrait et le nouvel ordre ne touchent que le niveau en cours ; une note vaut aussi pour un niveau à venir.
+     */
+    @POST
+    @Path("/paths/{pathId}/adjustments")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public Response adjust(@PathParam("pathId") UUID pathId, AdjustmentRequest request) {
+        UUID callerId = actor.id();
+        PathRow path = readable(pathId);
+        Viewer viewer = access.viewer(callerId, path.learnerId());
+        if (!viewer.educator()) throw HttpError.forbidden("Le professeur référent ou l’administration modifie une séance.");
+        if (!"active".equals(path.status())) throw HttpError.conflict("Ce parcours n’est plus en cours.");
+        if (path.pausedAt() != null) throw HttpError.conflict("Reprenez d’abord le parcours.");
+        if (request == null || request.kind() == null || !AdjustmentRules.REQUEST_KINDS.contains(request.kind())) {
+            throw HttpError.badRequest("Genre de modification inconnu : day, move_session, skip, order ou note.");
+        }
+        LocalDate today = today();
+        Catalogue catalogue = catalogue(callerId);
+        List<StepRow> steps = paths.steps(pathId);
+        List<AdditionRow> additions = paths.additions(pathId);
+        List<AdjustmentRow> active = adjustments.active(pathId);
+        List<Day> days = paths.availability(pathId);
+        AdjustmentPlan plan = switch (request.kind()) {
+            case "day" -> dayAdjustment(path, request, today);
+            case "move_session" -> moveAdjustment(path, request, today, steps, active, days);
+            case "skip" -> skipAdjustment(request, steps, catalogue, additions, active);
+            case "order" -> orderAdjustment(request, steps, catalogue, additions, active);
+            default -> noteAdjustment(request, steps, catalogue, additions, active);
+        };
+        List<AdjustmentRow> created = adjustments.create(pathId, plan.rows(), callerId, plan.announce(), today);
+        PathRow current = paths.byId(pathId);
+        PathProposal proposal = "note".equals(request.kind()) ? currentProposal(current, viewer)
+                : reproposal(current, viewer, days, catalogue, CAUSE_ADJUSTMENT);
+        return Response.status(Response.Status.CREATED)
+                .entity(new AdjustmentCreated(adjustmentViews(current, viewer, created, catalogue), proposal)).build();
+    }
+
+    /** Annule une modification (les deux moitiés d'un déplacement ensemble) et relance une proposition. */
+    @POST
+    @Path("/paths/{pathId}/adjustments/{adjustmentId}/cancel")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public AdjustmentCancelled cancelAdjustment(@PathParam("pathId") UUID pathId,
+                                                @PathParam("adjustmentId") UUID adjustmentId) {
+        UUID callerId = actor.id();
+        PathRow path = readable(pathId);
+        Viewer viewer = access.viewer(callerId, path.learnerId());
+        if (!viewer.educator()) throw HttpError.forbidden("Le professeur référent ou l’administration annule une modification.");
+        List<AdjustmentRow> cancelled = adjustments.cancel(pathId, adjustmentId, callerId);
+        PathRow current = paths.byId(pathId);
+        boolean replan = cancelled.stream().anyMatch(row -> !"note".equals(row.kind()));
+        return new AdjustmentCancelled(replan
+                ? reproposal(current, viewer, paths.availability(pathId), catalogue(callerId), CAUSE_ADJUSTMENT)
+                : currentProposal(current, viewer));
+    }
+
+    /** Lignes à enregistrer et événement à émettre pour une demande de modification. */
+    private record AdjustmentPlan(List<AdjustmentStore.NewAdjustment> rows, AdjustmentStore.Announce announce) {}
+
+    private static AdjustmentPlan dayAdjustment(PathRow path, AdjustmentRequest request, LocalDate today) {
+        LocalDate date = date(request.date());
+        AdjustmentRules.checkDate(date, today, path.targetDate());
+        AdjustmentRules.DayValue value = AdjustmentRules.checkDay(request.sessions(), request.minutes());
+        return new AdjustmentPlan(List.of(new AdjustmentStore.NewAdjustment(null, "day", date, value.sessions(),
+                value.minutes(), null, null, null, null, null)),
+                new AdjustmentStore.Announce("day", date, null, null, null));
+    }
+
+    /** « Changer la date » : le jour de la séance perd un créneau, le jour choisi en gagne un de la même durée. */
+    private AdjustmentPlan moveAdjustment(PathRow path, AdjustmentRequest request, LocalDate today, List<StepRow> steps,
+                                          List<AdjustmentRow> active, List<Day> days) {
+        UUID sessionId = parseId(request.sessionId(), "Séance introuvable.");
+        LocalDate toDate = date(request.toDate());
+        AdjustmentRules.checkDate(toDate, today, path.targetDate());
+        StepRow step = activeStep(steps);
+        CourseStore.SessionRow session = courses.session(sessionId);
+        if (session == null || step == null || !session.enrollmentId().equals(step.enrollmentId()) || session.superseded()) {
+            throw HttpError.notFound("Séance introuvable dans le niveau en cours.");
+        }
+        if (session.summary().startedAt() != null || session.summary().completedAt() != null) {
+            throw HttpError.conflict("Cette séance est commencée : seuls l’ajout et la note sont possibles.");
+        }
+        LocalDate fromDate = java.time.OffsetDateTime.parse(session.summary().dueAt())
+                .atZoneSameInstant(CourseRules.PILOT_ZONE).toLocalDate();
+        if (fromDate.isBefore(today)) throw HttpError.conflict("Cette séance est passée.");
+        List<AdjustmentRules.DayRow> dayRows = dayRows(active);
+        AdjustmentRules.Move move = AdjustmentRules.move(fromDate, toDate,
+                AdjustmentRules.effective(fromDate, dayRows, days), AdjustmentRules.effective(toDate, dayRows, days));
+        return new AdjustmentPlan(List.of(
+                new AdjustmentStore.NewAdjustment(null, "day", fromDate, move.from().sessions(), move.slotMinutes(), -1,
+                        null, null, null, null),
+                new AdjustmentStore.NewAdjustment(null, "day", toDate, move.to().sessions(), move.slotMinutes(), 1,
+                        null, null, null, null)),
+                new AdjustmentStore.Announce("move_session", fromDate, toDate, null, null));
+    }
+
+    /** Retrait d'une activité non commencée du niveau en cours (ni le bilan, ni l'examen ; 20 au plus par niveau). */
+    private AdjustmentPlan skipAdjustment(AdjustmentRequest request, List<StepRow> steps, Catalogue catalogue,
+                                          List<AdditionRow> additions, List<AdjustmentRow> active) {
+        String activityId = request.activityId();
+        if (!AdjustmentRules.slug(activityId)) throw HttpError.badRequest("Indiquez l’activité à retirer.");
+        if (AdjustmentRules.milestone(activityId)) {
+            throw HttpError.conflict("Le bilan intermédiaire et l’examen blanc ne se retirent pas.");
+        }
+        StepRow step = requireActive(steps);
+        PathPlanner.Level level = levelOf(steps, step, catalogue, additions, active);
+        if (PathPlanner.indexOf(PathPlanner.levelItems(level), activityId) < 0) {
+            if (level.skipped().contains(activityId)) throw HttpError.conflict("Cette activité est déjà retirée.");
+            if (level.completed().contains(activityId)) throw HttpError.conflict("Cette activité est déjà terminée.");
+            throw HttpError.notFound("Activité introuvable dans le niveau en cours.");
+        }
+        if (courses.progress(step.enrollmentId()).containsKey(activityId)) {
+            throw HttpError.conflict("Cette activité est déjà commencée : elle ne se retire plus.");
+        }
+        return new AdjustmentPlan(List.of(new AdjustmentStore.NewAdjustment(step.id(), "skip", null, null, null, null,
+                activityId, null, null, null)), new AdjustmentStore.Announce("skip", null, null, activityId, null));
+    }
+
+    /**
+     * Nouvel ordre dans le niveau en cours : l'activité, ou le module entier avec sa révision, placé juste avant
+     * beforeActivityId (en tête si null). Refusé si une activité passerait avant un module prérequis non acquis, si
+     * l'une des deux activités est terminée, ou pour le bilan et l'examen.
+     */
+    private AdjustmentPlan orderAdjustment(AdjustmentRequest request, List<StepRow> steps, Catalogue catalogue,
+                                           List<AdditionRow> additions, List<AdjustmentRow> active) {
+        boolean byActivity = request.activityId() != null;
+        if (byActivity == (request.moduleId() != null)) {
+            throw HttpError.badRequest("Indiquez l’activité ou le module à déplacer.");
+        }
+        String target = byActivity ? request.activityId() : request.moduleId();
+        String before = request.beforeActivityId();
+        if (!AdjustmentRules.slug(target) || before != null && !AdjustmentRules.slug(before) || target.equals(before)) {
+            throw HttpError.badRequest("Indiquez l’activité ou le module à déplacer et l’activité de référence.");
+        }
+        if (byActivity && AdjustmentRules.milestone(target)) {
+            throw HttpError.conflict("Le bilan intermédiaire et l’examen blanc gardent leur place.");
+        }
+        StepRow step = requireActive(steps);
+        // L'ordre précédent du même élément est remplacé : il n'entre pas dans le contrôle.
+        List<AdjustmentRow> others = active.stream().filter(row -> !("order".equals(row.kind())
+                && target.equals(row.activityId() != null ? row.activityId() : row.moduleId()))).toList();
+        PathPlanner.Level level = levelOf(steps, step, catalogue, additions, others);
+        List<Planner.Item> items = PathPlanner.levelItems(level);
+        Map<String, String> titles = PathPlanner.activityTitles(level);
+        boolean present = byActivity ? PathPlanner.indexOf(items, target) >= 0
+                : items.stream().anyMatch(item -> target.equals(item.moduleId()) && item.additionId() == null);
+        if (!present) {
+            boolean known = byActivity ? titles.containsKey(target)
+                    : level.modules().stream().anyMatch(module -> module.id().equals(target));
+            if (known) throw HttpError.conflict(byActivity ? "Cette activité est déjà terminée ou retirée."
+                    : "Ce module est déjà terminé ou acquis.");
+            throw HttpError.notFound(byActivity ? "Activité introuvable dans le niveau en cours."
+                    : "Module introuvable dans le niveau en cours.");
+        }
+        if (before != null) {
+            int index = PathPlanner.indexOf(items, before);
+            if (index < 0) {
+                if (titles.containsKey(before)) throw HttpError.conflict("L’activité de référence est déjà terminée ou retirée.");
+                throw HttpError.notFound("Activité de référence introuvable dans le niveau en cours.");
+            }
+            if (!byActivity && target.equals(items.get(index).moduleId()) && items.get(index).additionId() == null) {
+                throw HttpError.badRequest("Choisissez une activité de référence hors du module déplacé.");
+            }
+        }
+        List<PathPlanner.Order> orders = new ArrayList<>(level.orders());
+        orders.add(new PathPlanner.Order(byActivity ? target : null, byActivity ? null : target, before));
+        PathPlanner.Level changed = new PathPlanner.Level(level.position(), level.levelCode(), level.status(),
+                level.modules(), level.acquired(), level.completed(), level.reviewMinutes(), level.midtermMinutes(),
+                level.finalMinutes(), level.additions(), level.skipped(), List.copyOf(orders));
+        Map<String, String> moduleTitles = new HashMap<>();
+        level.modules().forEach(module -> moduleTitles.put(module.id(), module.title()));
+        String refusal = AdjustmentRules.orderRefusal(PathPlanner.prerequisiteBreaks(level, items),
+                PathPlanner.prerequisiteBreaks(changed, PathPlanner.levelItems(changed)), moduleTitles);
+        if (refusal != null) throw HttpError.conflict(refusal);
+        return new AdjustmentPlan(List.of(new AdjustmentStore.NewAdjustment(step.id(), "order", null, null, null, null,
+                byActivity ? target : null, byActivity ? null : target, before, null)),
+                new AdjustmentStore.Announce("order", null, null, byActivity ? target : null, byActivity ? null : target));
+    }
+
+    /** Note pour l'élève sur une activité du niveau en cours ou d'un niveau à venir (une note active par activité). */
+    private AdjustmentPlan noteAdjustment(AdjustmentRequest request, List<StepRow> steps, Catalogue catalogue,
+                                          List<AdditionRow> additions, List<AdjustmentRow> active) {
+        String activityId = request.activityId();
+        if (!AdjustmentRules.slug(activityId)) throw HttpError.badRequest("Indiquez l’activité qui porte la note.");
+        String note = AdjustmentRules.checkNote(request.note());
+        StepRow found = null;
+        List<StepRow> open = new ArrayList<>(steps.stream().filter(step -> "active".equals(step.status())).toList());
+        open.addAll(steps.stream().filter(step -> "planned".equals(step.status())).toList());
+        for (StepRow step : open) {
+            if (PathPlanner.activityTitles(levelOf(steps, step, catalogue, additions, active)).containsKey(activityId)) {
+                found = step;
+                break;
+            }
+        }
+        if (found == null) throw HttpError.notFound("Activité introuvable dans les niveaux à venir ou en cours.");
+        return new AdjustmentPlan(List.of(new AdjustmentStore.NewAdjustment(found.id(), "note", null, null, null, null,
+                activityId, null, null, note)), new AdjustmentStore.Announce("note", null, null, activityId, null));
+    }
+
+    private static StepRow requireActive(List<StepRow> steps) {
+        StepRow step = activeStep(steps);
+        if (step == null || step.enrollmentId() == null) {
+            throw HttpError.conflict("Aucun niveau n’est en cours : seules les notes et les ajouts en fin de niveau sont possibles.");
+        }
+        return step;
+    }
+
+    /** Contenu d'un niveau du parcours pour le planificateur, avec ses ajouts et ses modifications. */
+    private PathPlanner.Level levelOf(List<StepRow> steps, StepRow step, Catalogue catalogue, List<AdditionRow> additions,
+                                      List<AdjustmentRow> active) {
+        List<Slot> all = slots(steps);
+        int index = steps.indexOf(step);
+        return levels(List.of(all.get(index)), catalogue, additions, active).get(0);
+    }
+
+    static List<AdjustmentRules.DayRow> dayRows(List<AdjustmentRow> rows) {
+        return rows.stream().filter(row -> "day".equals(row.kind()) && row.active()).map(AdjustmentRow::dayRow).toList();
+    }
+
+    /**
+     * Vues des modifications : valeur d'un jour après rejeu (à jour après une annulation), titre de l'activité ou du
+     * module, nom de l'auteur tel que l'appelant peut le lire.
+     */
+    private List<PathAdjustment> adjustmentViews(PathRow path, Viewer viewer, List<AdjustmentRow> rows,
+                                                 Catalogue catalogue) {
+        if (rows.isEmpty()) return List.of();
+        Map<UUID, AdjustmentRules.DayValue> values = AdjustmentRules.resulting(dayRows(adjustments.active(path.id())),
+                paths.availability(path.id()));
+        Map<String, String> titles = new HashMap<>();
+        boolean needTitles = rows.stream().anyMatch(row -> !"day".equals(row.kind()));
+        if (needTitles) {
+            List<StepRow> steps = paths.steps(path.id());
+            List<AdditionRow> additions = paths.additions(path.id());
+            for (StepRow step : steps) {
+                if (!"active".equals(step.status()) && !"planned".equals(step.status())
+                        && rows.stream().noneMatch(row -> step.id().equals(row.stepId()))) {
+                    continue;
+                }
+                PathPlanner.Level level = levelOf(steps, step, catalogue, additions, List.of());
+                PathPlanner.activityTitles(level).forEach(titles::putIfAbsent);
+                level.modules().forEach(module -> titles.putIfAbsent("module:" + module.id(), module.title()));
+            }
+        }
+        StaffNames.Resolver resolver = names.resolver(viewer);
+        List<PathAdjustment> views = new ArrayList<>();
+        for (AdjustmentRow row : rows) {
+            Integer sessions = row.sessions();
+            Integer minutes = row.minutes();
+            AdjustmentRules.DayValue value = row.active() ? values.get(row.id()) : null;
+            if (value != null) {
+                sessions = value.sessions();
+                minutes = value.minutes();
+            }
+            String title = row.activityId() != null ? titles.get(row.activityId())
+                    : row.moduleId() != null ? titles.get("module:" + row.moduleId()) : null;
+            String move = row.delta() == null ? null : row.delta() < 0 ? "from" : "to";
+            views.add(new PathAdjustment(row.id(), row.kind(), row.day() == null ? null : row.day().toString(), sessions,
+                    minutes, row.activityId(), row.moduleId(), row.beforeActivityId(), title, row.note(), row.groupId(),
+                    move, new Author(row.createdBy(), resolver.name(row.createdBy())), row.createdAt().toString(),
+                    row.cancelledAt() == null ? null : row.cancelledAt().toString()));
+        }
+        return views;
     }
 
     // --- Actions partagées avec les routes historiques et les contrats ---------------------------------------
@@ -509,7 +845,9 @@ public class PathResource {
         String reason = PathRules.blockingReason(viewer.caller(), path.status(), path.targetLevel(),
                 proposalState(path, revision, steps), engagement(path.id()));
         if (reason != null) throw blocked(reason);
-        paths.validate(path.id(), number, viewer.callerId());
+        // Proposition née d'une modification de l'équipe (EVO-014) : plan_validated porte cause « adjustment ».
+        String cause = CAUSE_ADJUSTMENT.equals(revision.plan().path("cause").asText("")) ? CAUSE_ADJUSTMENT : null;
+        paths.validate(path.id(), number, viewer.callerId(), cause);
     }
 
     void pausePath(PathRow path, Viewer viewer) {
@@ -562,17 +900,23 @@ public class PathResource {
         autoValidate(pathId, number, by, cause);
     }
 
+    /** Lien avec Évaluations, règle de l'examen du cours (remise : niveau suivant). */
+    void onExamEvent(UUID enrollmentId, String kind, String event, String decision, UUID callerId) {
+        onExamEvent(enrollmentId, kind, event, decision, PathRules.RULE_COURSE, callerId);
+    }
+
     /**
      * Lien avec Évaluations : la remise de l'examen blanc du niveau actif ouvre le niveau suivant ; sa validation sur
-     * le dernier niveau termine le parcours. Un niveau déjà terminé (reprise « à consolider ») ne change rien.
+     * le dernier niveau termine le parcours. Examen de passage (rule « passage », Q11) : seule la réussite ouvre le
+     * niveau suivant ou termine le parcours. Un niveau déjà terminé (reprise « à consolider ») ne change rien.
      */
-    void onExamEvent(UUID enrollmentId, String kind, String event, String decision, UUID callerId) {
+    void onExamEvent(UUID enrollmentId, String kind, String event, String decision, String rule, UUID callerId) {
         PathRow path = paths.ofEnrollment(enrollmentId);
         if (path == null || !"active".equals(path.status())) return;
         List<StepRow> steps = paths.steps(path.id());
         StepRow step = steps.stream().filter(row -> enrollmentId.equals(row.enrollmentId())).findFirst().orElse(null);
         if (step == null) return;
-        switch (PathRules.examFollowUp(step.status(), nextStep(steps, step) != null, kind, event, decision)) {
+        switch (PathRules.examFollowUp(step.status(), nextStep(steps, step) != null, kind, event, decision, rule)) {
             case ACTIVATE_NEXT -> {
                 if (paths.activateNext(path.id(), step.id(), callerId, today(), prerequisites(steps, callerId)) != null) {
                     afterActivation(path.id(), callerId);
@@ -612,18 +956,31 @@ public class PathResource {
 
     /** Proposition calculée à partir du planning en vigueur, depuis aujourd'hui (ou la reprise) jusqu'à la date cible. */
     private PathProposal reproposal(PathRow path, Viewer viewer, List<Day> days, Catalogue catalogue) {
-        propose(path, viewer.callerId(), days, from(path), path.targetDate(), catalogue);
+        return reproposal(path, viewer, days, catalogue, null);
+    }
+
+    /** {@code cause} : origine gardée dans la proposition (« adjustment » après une action de l'équipe), ou null. */
+    private PathProposal reproposal(PathRow path, Viewer viewer, List<Day> days, Catalogue catalogue, String cause) {
+        propose(path, viewer.callerId(), days, from(path), path.targetDate(), catalogue, cause);
         return currentProposal(paths.byId(path.id()), viewer);
     }
 
     /** Calcule et enregistre une proposition du planning global ; renvoie son numéro. */
     int propose(PathRow path, UUID by, List<Day> days, LocalDate from, LocalDate target, Catalogue catalogue) {
+        return propose(path, by, days, from, target, catalogue, null);
+    }
+
+    int propose(PathRow path, UUID by, List<Day> days, LocalDate from, LocalDate target, Catalogue catalogue,
+                String cause) {
         List<StepRow> steps = paths.steps(path.id());
-        List<PathPlanner.Level> levels = levels(slots(steps), catalogue, paths.additions(path.id()));
-        PathPlanner.Result result = PathPlanner.plan(from, target, days, levels, !"draft".equals(path.status()));
+        // Modifications du professeur (EVO-014) : retraits et ordres par niveau, exceptions de jour à partir de « from ».
+        List<AdjustmentRow> adjusted = "active".equals(path.status()) ? adjustments.active(path.id()) : List.of();
+        List<PathPlanner.Level> levels = levels(slots(steps), catalogue, paths.additions(path.id()), adjusted);
+        PathPlanner.Result result = PathPlanner.plan(from, target, days, levels, !"draft".equals(path.status()),
+                AdjustmentRules.exceptions(dayRows(adjusted), days, from));
         Planner.Plan plan = result.plan();
         JsonNode stored = mapper.valueToTree(new PlanJson(result.sessions(), plan.overflow(), plan.weeks(),
-                result.suggestions(), result.levels()));
+                result.suggestions(), result.levels(), cause));
         PathRules.Difficulty difficulty = PathRules.difficulty(plan.requiredMinutes(), from, target);
         return paths.saveProposal(path.id(), from, target, days, stored, plan.capacityMinutes(), plan.requiredMinutes(),
                 plan.overflow().size(), difficulty.code(), by);
@@ -736,6 +1093,16 @@ public class PathResource {
 
     /** Contenu de chaque niveau pour le planificateur : version, acquis, activités terminées et ajouts actifs. */
     List<PathPlanner.Level> levels(List<Slot> slots, Catalogue catalogue, List<AdditionRow> additions) {
+        return levels(slots, catalogue, additions, List.of());
+    }
+
+    /**
+     * Même contenu avec les modifications actives du professeur (activités retirées, nouveaux ordres dans l'ordre de
+     * création). Le créneau de l'examen prend la durée des épreuves écrites de la banque d'examens de passage quand
+     * le niveau en a une (EVO-017), sinon la durée de l'examen du cours.
+     */
+    List<PathPlanner.Level> levels(List<Slot> slots, Catalogue catalogue, List<AdditionRow> additions,
+                                   List<AdjustmentRow> adjusted) {
         List<PathPlanner.Level> levels = new ArrayList<>();
         int position = 0;
         for (Slot slot : slots) {
@@ -749,14 +1116,32 @@ public class PathResource {
                 if (row.removedAt() != null || slot.stepId() == null || !slot.stepId().equals(row.stepId())) continue;
                 added.add(addition(row, catalogue));
             }
+            Set<String> skipped = new HashSet<>();
+            List<PathPlanner.Order> orders = new ArrayList<>();
+            for (AdjustmentRow row : adjusted) {
+                if (!row.active() || slot.stepId() == null || !slot.stepId().equals(row.stepId())) continue;
+                if ("skip".equals(row.kind())) skipped.add(row.activityId());
+                else if ("order".equals(row.kind())) {
+                    orders.add(new PathPlanner.Order(row.activityId(), row.moduleId(), row.beforeActivityId()));
+                }
+            }
+            String language = track.hasNonNull("languageId") ? track.path("languageId").asText() : "de";
+            int finalMinutes = catalogue.examMinutes(language, slot.levelCode(), planning.path("finalMinutes").asInt(60));
             levels.add(new PathPlanner.Level(position, slot.levelCode(), slot.status(), modules(track),
                     open ? Set.copyOf(slot.acquired()) : Set.of(), completed, planning.path("reviewMinutes").asInt(10),
-                    planning.path("midtermMinutes").asInt(30), planning.path("finalMinutes").asInt(60), List.copyOf(added)));
+                    planning.path("midtermMinutes").asInt(30), finalMinutes, List.copyOf(added), Set.copyOf(skipped),
+                    List.copyOf(orders)));
         }
         return levels;
     }
 
     private static PathPlanner.Addition addition(AdditionRow row, Catalogue catalogue) {
+        if (row.resource()) {
+            // Ressource du professeur : une seule activité de genre « resource », sans version source.
+            return new PathPlanner.Addition(row.id().toString(), row.placement(), null, null, row.title(),
+                    List.of(new PathPlanner.SourceActivity(PathPlanner.RESOURCE_ACTIVITY, PathPlanner.RESOURCE,
+                            row.title(), row.minutes())), row.beforeActivityId(), row.resourceId().toString());
+        }
         JsonNode source = catalogue.track(row.sourceVersionId());
         String moduleTitle = row.title();
         List<PathPlanner.SourceActivity> activities = new ArrayList<>();
@@ -770,7 +1155,7 @@ public class PathResource {
             }
         }
         return new PathPlanner.Addition(row.id().toString(), row.placement(), row.sourceVersionId().toString(),
-                row.moduleId(), moduleTitle, List.copyOf(activities));
+                row.moduleId(), moduleTitle, List.copyOf(activities), row.beforeActivityId(), null);
     }
 
     private static List<Planner.ModuleContent> modules(JsonNode track) {
@@ -805,6 +1190,7 @@ public class PathResource {
 
         List<PathStepView> stepViews = new ArrayList<>();
         List<PathPlanner.PathSession> sessions = new ArrayList<>();
+        List<AdjustmentRow> adjusted = draft ? List.of() : adjustments.active(path.id());
         int position = 0;
         for (StepRow step : steps) {
             position++;
@@ -815,7 +1201,9 @@ public class PathResource {
                         .map(session -> PathPlanner.actual(session, step.enrollmentId(), stepPosition, step.levelCode()))
                         .toList();
             } else {
-                own = PathPlanner.locked(projected, step.levelCode(), position);
+                // Niveau à venir : une séance projetée est « modifiée » par une exception de son jour ou une note.
+                own = PathPlanner.locked(projected, step.levelCode(), position).stream()
+                        .map(session -> session.withModified(touchesProjected(session, step, adjusted))).toList();
             }
             if (!draft) sessions.addAll(own);
             int minutes = own.stream().mapToInt(PathPlanner.PathSession::estimatedMinutes).sum();
@@ -848,7 +1236,7 @@ public class PathResource {
         }
         PathRules.PathState state = new PathRules.PathState(path.status(), path.pausedAt() != null,
                 active != null && nextStep(steps, active) != null, active == null ? null : active.goalStatus(),
-                pending == null ? null : pending.status(), current != null);
+                pending == null ? null : pending.status(), current != null, active == null ? null : active.finalRule());
         PathRules.Permissions permissions = PathRules.permissions(viewer.caller(), state, blocking,
                 proposal != null && "proposed".equals(proposal.status()));
         LocalDate liveFrom = draft ? path.startDate() : later(today(), path.startDate());
@@ -867,6 +1255,21 @@ public class PathResource {
                 new ContractBlock(current == null ? null : ContractResource.view(current, viewer.party(), pathActive),
                         pending == null ? null : ContractResource.view(pending, viewer.party(), pathActive), current != null),
                 permissions);
+    }
+
+    /** Séance projetée d'un niveau à venir touchée par une modification active : exception de son jour, note, ordre. */
+    private static boolean touchesProjected(PathPlanner.PathSession session, StepRow step, List<AdjustmentRow> adjusted) {
+        for (AdjustmentRow row : adjusted) {
+            if ("day".equals(row.kind())) {
+                if (row.day() != null && row.day().toString().equals(session.date())) return true;
+                continue;
+            }
+            if (!step.id().equals(row.stepId()) || "skip".equals(row.kind())) continue;
+            for (PathPlanner.SessionActivity activity : session.activities()) {
+                if (activity.id().equals(row.activityId())) return true;
+            }
+        }
+        return false;
     }
 
     PathProposal proposalView(PathRow path, RevisionRow revision, Viewer viewer, List<StepRow> steps,
@@ -916,7 +1319,8 @@ public class PathResource {
                 path.targetLevel(), proposalState(path, proposal, steps), engagement(path.id()));
         return PathRules.permissions(viewer.caller(), new PathRules.PathState(path.status(), path.pausedAt() != null,
                         active != null && nextStep(steps, active) != null, active == null ? null : active.goalStatus(),
-                        pending == null ? null : pending.status(), engaged), blocking,
+                        pending == null ? null : pending.status(), engaged, active == null ? null : active.finalRule()),
+                blocking,
                 proposal != null && "proposed".equals(proposal.status()));
     }
 
@@ -949,7 +1353,8 @@ public class PathResource {
         }
         return new AdditionView(row.id(), row.pathId(), row.stepLevel(), row.sourceVersionId(), row.sourceLevelCode(),
                 row.moduleId(), row.activityId(), row.title(), row.minutes(), row.placement(), row.note(), row.addedBy(),
-                row.addedAt().toString(), row.removedAt() == null ? null : row.removedAt().toString(), status);
+                row.addedAt().toString(), row.removedAt() == null ? null : row.removedAt().toString(), status,
+                row.resourceId(), row.beforeActivityId());
     }
 
     private static WebApplicationException blocked(String reason) {
@@ -992,9 +1397,39 @@ public class PathResource {
         private final UUID callerId;
         final Map<UUID, JsonNode> tracks = new HashMap<>();
         private final Map<String, Map<String, Track>> published = new HashMap<>();
+        private final Map<String, Integer> examMinutes = new HashMap<>();
 
         private Catalogue(UUID callerId) {
             this.callerId = callerId;
+        }
+
+        /**
+         * Durée du créneau de l'examen de fin de niveau : épreuves écrites (writtenMinutes) de la banque d'examens de
+         * passage publiée du niveau (GET /v1/internal/exams, EVO-017), sinon {@code fallback} (examen du cours). Un
+         * catalogue qui ne répond pas laisse la durée du cours.
+         */
+        int examMinutes(String languageId, String levelCode, int fallback) {
+            if (levelCode == null || !levelCode.matches("[ABC][12]") || languageId == null || !languageId.matches("[a-z]{2}")) {
+                return fallback;
+            }
+            int minutes = examMinutes.computeIfAbsent(languageId + "/" + levelCode, key -> bankMinutes(languageId, levelCode));
+            return minutes > 0 ? minutes : fallback;
+        }
+
+        private int bankMinutes(String languageId, String levelCode) {
+            try {
+                var result = services.exchange(catalogueUrl, "/v1/internal/exams?languageId=" + languageId + "&level="
+                        + levelCode, "GET", callerId, null, "", "", false, "");
+                if (result.status() != 200) return 0;
+                int minutes = 0;
+                for (JsonNode variant : result.body().path("variants")) {
+                    minutes = Math.max(minutes, variant.path("writtenMinutes").asInt());
+                }
+                return Math.min(minutes, 600);
+            } catch (WebApplicationException unavailable) {
+                LOG.warn("Exam bank unavailable: course exam slot kept");
+                return 0;
+            }
         }
 
         JsonNode track(UUID versionId) {
@@ -1147,11 +1582,38 @@ public class PathResource {
 
     public record AvailabilityRequest(List<Day> days, String targetDate) {}
 
+    /**
+     * Ajout de cours : module ou activité d'une version (trackVersionId, moduleId, activityId) ou ressource du
+     * professeur (resourceId) ; placement next, end_of_level ou before (avec beforeActivityId).
+     */
     public record AdditionRequest(String stepLevel, String trackVersionId, String moduleId, String activityId,
-                                  String placement, String note) {}
+                                  String placement, String note, String beforeActivityId, String resourceId) {}
 
+    /** Demande de modification d'une séance (EVO-014) ; seuls les champs du genre sont lus. */
+    public record AdjustmentRequest(String kind, String date, Integer sessions, Integer minutes, String sessionId,
+                                    String toDate, String activityId, String moduleId, String beforeActivityId,
+                                    String note) {}
+
+    public record Author(UUID id, String name) {}
+
+    /**
+     * Modification du professeur. Exception de jour : date, nombre et durée des séances de ce jour (après rejeu des
+     * modifications actives) ; move : « from » (jour quitté) ou « to » (jour choisi) pour les deux moitiés d'un
+     * déplacement, null sinon ; title : activité ou module concerné.
+     */
+    public record PathAdjustment(UUID id, String kind, String date, Integer sessions, Integer minutes, String activityId,
+                                 String moduleId, String beforeActivityId, String title, String note, UUID groupId,
+                                 String move, Author createdBy, String createdAt, String cancelledAt) {}
+
+    public record AdjustmentCreated(List<PathAdjustment> adjustments, PathProposal proposal) {}
+
+    public record AdjustmentList(List<PathAdjustment> adjustments) {}
+
+    public record AdjustmentCancelled(PathProposal proposal) {}
+
+    /** cause : origine de la proposition (« adjustment » après une action de l'équipe, EVO-014), ou null. */
     record PlanJson(List<PathPlanner.PlannedSession> sessions, List<Planner.Item> overflow, List<Planner.Week> weeks,
-                    List<PathPlanner.Suggestion> suggestions, List<PathPlanner.Span> levels) {}
+                    List<PathPlanner.Suggestion> suggestions, List<PathPlanner.Span> levels, String cause) {}
 
     /** Sur-ensemble de l'ancienne proposition (GoalResource.ProposalView), mêmes noms de champs. */
     public record PathProposal(int number, int baseRevision, String status, String startDate, String targetDate,
@@ -1177,9 +1639,11 @@ public class PathResource {
                            ProposalBrief proposal, List<PathPlanner.PathSession> sessions, ContractBlock contract,
                            PathRules.Permissions permissions) {}
 
+    /** resourceId : ressource du professeur (sans version source) ; beforeActivityId : placement « before ». */
     public record AdditionView(UUID id, UUID pathId, String stepLevel, UUID sourceTrackVersionId, String sourceLevelCode,
                                String moduleId, String activityId, String title, int minutes, String placement,
-                               String note, UUID addedBy, String addedAt, String removedAt, String status) {}
+                               String note, UUID addedBy, String addedAt, String removedAt, String status,
+                               UUID resourceId, String beforeActivityId) {}
 
     public record AdditionCreated(AdditionView addition, PathProposal proposal) {}
 

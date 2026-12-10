@@ -33,6 +33,12 @@
  *   ils peuvent lire `IDS` ou `state()` dès leur chargement. Leurs routes passent avant celles d'ici : une route peut
  *   compléter une réponse existante par `next()` (par exemple `GET /me` avec la photo) et lire une autre route sous le même
  *   compte par `request(chemin)` (par exemple les files de corrections pour la cloche).
+ * - Vague 3 (contrat 1.15.0) : comptes et accès (mock-account.ts), séances et ressources du professeur (mock-sessions.ts),
+ *   signalements (mock-reports.ts) et examens de passage (mock-exams.ts) suivent la même règle ; chacun est chargé s'il
+ *   existe, dans cet ordre, avant les routes d'ici (donc avant les routes d'examen existantes). Comme la passerelle :
+ *   `POST /public/signup` se lit sans session, et un compte dont `GET /me` donne `access.state` autre que `open` ne passe
+ *   que par ses routes permises (`RESTRICTED_ROUTES`), sinon 403 `ACCOUNT_RESTRICTED`. Équivalences (EVO-019) : chaque
+ *   niveau porte `certificates` (allemand A1 à B2), modifiables par `PUT /catalogue/levels/{id}` (champ absent = inchangé).
  */
 import type {
   Addition, AdditionCreated, AdditionRemoved, CompetenceScore, Contract, ContractProposer, ContractStatus, ContractTerms,
@@ -56,6 +62,7 @@ import type {
   FilmStatus, FilmSummary, LearnerWord, WordSourceKind,
 } from './cine';
 import { cineLessonId, cineLimits, filmCompletenessIssues, filmStructureIssues, moduleWordSource } from './cine';
+import type { LevelCertificate } from './languages';
 import { pilotToday } from './pilot-day';
 
 /**
@@ -187,19 +194,41 @@ export const VERSIONS: Record<string, { id: string; number: number; publishedAt:
  * Niveaux d'allemand du catalogue (`catalogue.levels`) : titre, description, position et prérequis. Publiés ou non : B2 est
  * un brouillon sans version (« Bientôt »). L'échelle `levelCodes` sert seulement à valider et à classer un code.
  */
-interface LevelMeta { code: LevelCode; title: string; description: string; position: number; prerequisite: LevelCode | null }
+interface LevelMeta {
+  code: LevelCode; title: string; description: string; position: number; prerequisite: LevelCode | null;
+  /** Équivalences avec les certificats connus (EVO-019), dans l'ordre de l'éditeur ; `[]` si aucune. */
+  certificates: LevelCertificate[];
+}
+/** Examen visant exactement le niveau (données initiales de la migration 20261210000800, §6.4 du plan). */
+const certificate = (name: string, issuer: string): LevelCertificate => ({ name, issuer, coverage: 'level', note: '' });
 const LEVELS_META: LevelMeta[] = [
-  { code: 'A1', title: 'Allemand A1', description: 'S’exprimer dans des situations simples du quotidien.', position: 1, prerequisite: null },
-  { code: 'A2', title: 'Allemand A2', description: 'Préparer des échanges simples sur sa vie de tous les jours.', position: 2, prerequisite: 'A1' },
-  { code: 'B1', title: 'Allemand B1', description: 'Raconter, expliquer, défendre un avis et agir dans la vie courante et au travail.', position: 3, prerequisite: 'A2' },
-  { code: 'B2', title: 'Allemand B2', description: 'Argumenter, nuancer et comprendre des textes complexes.', position: 4, prerequisite: 'B1' },
+  { code: 'A1', title: 'Allemand A1', description: 'S’exprimer dans des situations simples du quotidien.', position: 1, prerequisite: null,
+    certificates: [certificate('Goethe-Zertifikat A1: Start Deutsch 1', 'Goethe-Institut'), certificate('telc Deutsch A1', 'telc'),
+      certificate('ÖSD Zertifikat A1', 'ÖSD')] },
+  { code: 'A2', title: 'Allemand A2', description: 'Préparer des échanges simples sur sa vie de tous les jours.', position: 2, prerequisite: 'A1',
+    certificates: [certificate('Goethe-Zertifikat A2', 'Goethe-Institut'), certificate('telc Deutsch A2', 'telc'), certificate('ÖSD Zertifikat A2', 'ÖSD')] },
+  { code: 'B1', title: 'Allemand B1', description: 'Raconter, expliquer, défendre un avis et agir dans la vie courante et au travail.', position: 3, prerequisite: 'A2',
+    certificates: [certificate('Goethe-Zertifikat B1', 'Goethe-Institut'), certificate('telc Deutsch B1', 'telc'), certificate('ÖSD Zertifikat B1', 'ÖSD')] },
+  { code: 'B2', title: 'Allemand B2', description: 'Argumenter, nuancer et comprendre des textes complexes.', position: 4, prerequisite: 'B1',
+    certificates: [certificate('Goethe-Zertifikat B2', 'Goethe-Institut'), certificate('telc Deutsch B2', 'telc'), certificate('ÖSD Zertifikat B2', 'ÖSD'),
+      { name: 'TestDaF', issuer: 'TestDaF-Institut', coverage: 'range',
+        note: 'Couvre les niveaux B2 à C1 ; le résultat s’exprime en niveaux TDN 3 à 5' }] },
 ];
 const MIDTERM = 'bilan-intermediaire';
 const FINAL = 'examen-blanc';
-const levelMeta = (code: string) => LEVELS_META.find((level) => level.code === code);
+/**
+ * Réglages d'un niveau modifiés dans l'éditeur (`PUT /catalogue/levels/{id}`), rangés avec l'état (clé `catalogue-levels`) ;
+ * lus seulement une fois l'état créé (les données initiales n'en dépendent pas).
+ */
+let levelEditsReady = false;
+const levelEdits = (): Record<string, Partial<LevelMeta>> => (levelEditsReady ? extensionState('catalogue-levels', () => ({})) : {});
+const levelMeta = (code: string): LevelMeta | undefined => {
+  const base = LEVELS_META.find((level) => level.code === code);
+  return base && { ...base, ...levelEdits()[base.code] };
+};
 export const levelTitle = (code: string) => levelMeta(code)?.title ?? `Allemand ${code}`;
 /** Niveaux du catalogue dans l'ordre de leur position. */
-const catalogueLevels = () => [...LEVELS_META].sort((a, b) => a.position - b.position);
+const catalogueLevels = () => LEVELS_META.map((level) => levelMeta(level.code) as LevelMeta).sort((a, b) => a.position - b.position);
 const prerequisiteOf = (code: string): LevelCode | null => levelMeta(code)?.prerequisite ?? null;
 
 export function levelContent(code: string): MockLevelContent | undefined {
@@ -372,6 +401,7 @@ export function state(): State {
     };
   }
   current ??= seed();
+  levelEditsReady = true;
   return current;
 }
 function save() {
@@ -494,10 +524,10 @@ function languagesView(): Language[] {
   return staticLanguages.map((language) => ({
     id: language.id, name: language.name, nativeName: language.nativeName, status: language.status, position: language.position,
     placementAvailable: Boolean(publishedTest(language.id)),
-    levels: language.id === 'de' ? catalogueLevels().map(({ code, title, position, prerequisite }) => ({
+    levels: language.id === 'de' ? catalogueLevels().map(({ code, title, position, prerequisite, certificates }) => ({
       code, title, published: Boolean(VERSIONS[code]), trackVersionId: VERSIONS[code]?.id ?? null,
       plannedMinutes: VERSIONS[code] ? plannedMinutes(code) : null, moduleCount: VERSIONS[code] ? levelContent(code)?.modules.length ?? 0 : 0,
-      position, prerequisiteCode: prerequisite,
+      position, prerequisiteCode: prerequisite, certificates: structuredClone(certificates),
     })) : [],
     placementTiers: publishedTest(language.id)?.tiers.map((tier) => tier.code) ?? [],
   }));
@@ -506,8 +536,8 @@ function languagesView(): Language[] {
 /** GET /public/languages (sans session) : langues ayant un niveau publié, et leurs seuls niveaux publiés. */
 function publicLanguagesView(): PublicLanguage[] {
   return languagesView().flatMap((language) => {
-    const levels = language.levels.filter((level) => level.published).map(({ code, title, position, moduleCount, plannedMinutes: minutes }) =>
-      ({ code, title, position, moduleCount, plannedMinutes: minutes }));
+    const levels = language.levels.filter((level) => level.published).map(({ code, title, position, moduleCount, plannedMinutes: minutes, certificates }) =>
+      ({ code, title, position, moduleCount, plannedMinutes: minutes, certificates }));
     return levels.length ? [{ id: language.id, name: language.name, nativeName: language.nativeName, position: language.position, levels }] : [];
   });
 }
@@ -3209,6 +3239,73 @@ function cineAnswers(lessonId: string, questions: DraftQuestionV4[], wrong: stri
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Réglages d'un niveau du catalogue et équivalences (EVO-019)
+// ---------------------------------------------------------------------------------------------------------------------
+
+const LEVEL_CHANGE_KEYS = ['title', 'description', 'position', 'prerequisiteLevelId', 'certificates'];
+const CERTIFICATE_KEYS = ['name', 'issuer', 'coverage', 'note'];
+
+/** Liste d'équivalences reçue de l'éditeur, contrôlée comme le catalogue : forme, longueurs, doublons, 12 entrées au plus. */
+function certificatesOf(raw: unknown): LevelCertificate[] {
+  if (!Array.isArray(raw)) throw invalid('Les équivalences forment une liste.');
+  if (raw.length > 12) throw invalid('Un niveau compte 12 équivalences au plus.');
+  const seen = new Set<string>();
+  return raw.map((item, index) => {
+    const rank = `Équivalence n° ${index + 1}`;
+    if (typeof item !== 'object' || item === null || Array.isArray(item)) throw invalid(`${rank} : objet attendu.`);
+    const entry = item as Json;
+    const unknown = Object.keys(entry).find((key) => !CERTIFICATE_KEYS.includes(key));
+    if (unknown) throw invalid(`${rank} : champ inconnu « ${unknown} ».`);
+    const name = typeof entry.name === 'string' ? entry.name.trim() : '';
+    const issuer = typeof entry.issuer === 'string' ? entry.issuer.trim() : '';
+    const note = entry.note === undefined || entry.note === null ? '' : typeof entry.note === 'string' ? entry.note.trim() : null;
+    if (name.length < 2 || name.length > 80) throw invalid(`${rank} : l’intitulé compte de 2 à 80 caractères.`);
+    if (issuer.length < 2 || issuer.length > 80) throw invalid(`${rank} : l’organisme compte de 2 à 80 caractères.`);
+    if (entry.coverage !== 'level' && entry.coverage !== 'range') throw invalid(`${rank} : portée « level » ou « range » attendue.`);
+    if (note === null || note.length > 160) throw invalid(`${rank} : la note compte 160 caractères au plus.`);
+    const key = name.toLocaleLowerCase('fr');
+    if (seen.has(key)) throw invalid(`${rank} : « ${name} » figure déjà dans ce niveau.`);
+    seen.add(key);
+    return { name, issuer, coverage: entry.coverage, note };
+  });
+}
+
+/**
+ * PUT /catalogue/levels/{levelId} : titre, description, position, prérequis et équivalences d'un niveau (éditeurs). Un champ
+ * absent laisse la valeur inchangée — l'import et le déplacement d'un niveau n'envoient pas `certificates` ; `[]` vide la
+ * liste. Renvoie la liste des niveaux de l'éditeur (`GET /catalogue/levels`).
+ */
+async function updateCatalogueLevel({ actor, params, body, request }: Context): Promise<unknown> {
+  requireCatalogue(actor);
+  const code = params[0].toUpperCase();
+  const meta = levelMeta(code);
+  if (!meta) throw notFound('Niveau introuvable au catalogue.');
+  const unknown = Object.keys(body).find((key) => !LEVEL_CHANGE_KEYS.includes(key));
+  if (unknown) throw invalid(`Champ inconnu « ${unknown} ».`);
+  const title = typeof body.title === 'string' ? body.title.trim() : '';
+  if (!title || title.length > 120) throw invalid('Le titre du niveau compte de 1 à 120 caractères.');
+  const change: Partial<LevelMeta> = { title };
+  if (body.description !== undefined) {
+    if (typeof body.description !== 'string' || body.description.length > 2000) throw invalid('La description compte 2 000 caractères au plus.');
+    change.description = body.description.trim();
+  }
+  if (body.position !== undefined && body.position !== null) {
+    if (!Number.isInteger(body.position) || Number(body.position) < 1 || Number(body.position) > 50) throw invalid('La position va de 1 à 50.');
+    change.position = Number(body.position);
+  }
+  if (body.prerequisiteLevelId !== undefined) {
+    const prerequisite = body.prerequisiteLevelId === null ? null : String(body.prerequisiteLevelId);
+    if (prerequisite !== null && (!/^[abc][12]$/.test(prerequisite) || !levelMeta(prerequisite.toUpperCase()))) throw invalid('Niveau prérequis inconnu.');
+    if (prerequisite?.toUpperCase() === code) throw invalid('Un niveau ne peut pas être son propre prérequis.');
+    change.prerequisite = prerequisite ? prerequisite.toUpperCase() as LevelCode : null;
+  }
+  if (body.certificates !== undefined) change.certificates = certificatesOf(body.certificates);
+  const edits = levelEdits();
+  edits[code] = { ...edits[code], ...change };
+  return request('/catalogue/levels');
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Routage
 // ---------------------------------------------------------------------------------------------------------------------
 
@@ -3436,9 +3533,9 @@ const routes: Route[] = [
     const meta = levelMeta(code) as LevelMeta;
     return { id: code.toLowerCase(), code, title: meta.title, description: meta.description, position: meta.position };
   })],
-  ['GET', /^\/catalogue\/levels$/, () => catalogueLevels().map(({ code, title, description, position, prerequisite }) => ({
+  ['GET', /^\/catalogue\/levels$/, () => catalogueLevels().map(({ code, title, description, position, prerequisite, certificates }) => ({
     id: code.toLowerCase(), code, title, description, position, status: VERSIONS[code] ? 'published' : 'draft',
-    prerequisiteLevelId: prerequisite?.toLowerCase() ?? null, prerequisiteLevelCode: prerequisite,
+    prerequisiteLevelId: prerequisite?.toLowerCase() ?? null, prerequisiteLevelCode: prerequisite, certificates: structuredClone(certificates),
     versions: [
       ...(state().catalogueDrafts ?? []).filter((draft) => draft.levelCode === code).map((draft) => ({ id: draft.id, number: draft.number, status: 'draft',
         publishedAt: null, retiredAt: null, updatedAt: draft.updatedAt })),
@@ -3453,6 +3550,7 @@ const routes: Route[] = [
   }],
   ['PUT', new RegExp(`^/catalogue/versions/${UUID}$`), ({ actor, params, body }) => saveCatalogueDraft(actor, params[0], body)],
   ['POST', /^\/catalogue\/levels\/([abc][12])\/versions$/, ({ actor, params }) => createCatalogueDraft(actor, params[0])],
+  ['PUT', /^\/catalogue\/levels\/([abc][12])$/, updateCatalogueLevel],
   ['GET', /^\/media$/, () => []],
   ['GET', /^\/media\/uploads$/, () => []],
 
@@ -3503,8 +3601,12 @@ function routesOf(name: string, module: Record<string, unknown>): Route[] {
 }
 let extensionRoutes: Promise<Route[]> | null = null;
 /**
- * Modules d'extension P2, chargés une fois à la première requête (après ce fichier, qu'ils importent : aucune dépendance
- * circulaire au chargement). Un module en erreur est signalé dans la console et ignoré ; les autres restent servis.
+ * Modules d'extension (P2, puis vague 3), chargés une fois à la première requête (après ce fichier, qu'ils importent : aucune
+ * dépendance circulaire au chargement). Un module en erreur est signalé dans la console et ignoré ; les autres restent servis.
+ * Ordre de passage : les modules de la vague 3 d'abord, comptes et accès (`mock-account`, qui complète `GET /me` avant tout
+ * autre), séances et ressources du professeur (`mock-sessions`), signalements (`mock-reports`, avant `mock-exchanges` dont il
+ * complète des routes par `next()`), examens de passage (`mock-exams`, avant les routes d'examen d'ici) ; puis ceux de P2.
+ * Imports explicites (pas de `import.meta.glob`) : esbuild regroupe aussi ce fichier hors de Vite (aperçus d'écran).
  */
 function loadExtensions(): Promise<Route[]> {
   const load = (name: string, module: Promise<Record<string, unknown>>) => module.then((loaded) => routesOf(name, loaded), (error: unknown) => {
@@ -3512,10 +3614,44 @@ function loadExtensions(): Promise<Route[]> {
     return [] as Route[];
   });
   extensionRoutes ??= Promise.all([
+    load('mock-account', import('./mock-account')), load('mock-sessions', import('./mock-sessions')),
+    load('mock-reports', import('./mock-reports')), load('mock-exams', import('./mock-exams')),
     load('mock-exchanges', import('./mock-exchanges')), load('mock-practice', import('./mock-practice')),
     load('mock-cards', import('./mock-cards')), load('mock-profile', import('./mock-profile')),
   ]).then((lists) => lists.flat());
   return extensionRoutes;
+}
+
+/**
+ * Routes permises à un compte dont l'accès est restreint (inscription en attente, suppression programmée), comme la garde de
+ * la passerelle (`Gateway.RESTRICTED_ROUTES`) : toute autre route répond 403 `ACCOUNT_RESTRICTED`.
+ */
+export const RESTRICTED_ROUTES: readonly string[] = ['GET /me', 'GET /me/deletion', 'POST /me/deletion', 'POST /me/deletion/cancel',
+  'GET /me/export', 'POST /me/signup/withdraw'];
+/** Routes lues sans session, comme à la passerelle : santé, langues publiées (vitrine) et demande d'inscription publique. */
+const PUBLIC_ROUTES: readonly string[] = ['GET /health', 'GET /public/languages', 'POST /public/signup'];
+const restrictedMessages: Record<string, string> = {
+  pending_approval: 'Votre demande d’inscription attend la validation de l’équipe LinguaCap.',
+  deletion_scheduled: 'La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.',
+};
+/** Erreur d'un compte restreint : 403 `{ code: "ACCOUNT_RESTRICTED", state, message }` (`HttpError.restricted`). */
+export class RestrictedError extends HttpError {
+  constructor(readonly state: string, message = restrictedMessages[state] ?? 'L’accès à ce compte est restreint pour le moment.') {
+    super(403, 'ACCOUNT_RESTRICTED', message);
+  }
+}
+/**
+ * Garde des comptes restreints (comme la passerelle après `/v1/me`) : lit `GET /me` sous le même compte ; `access` absent
+ * (module de comptes pas encore chargé) laisse passer, tout état autre que `open` refuse.
+ */
+async function guardAccess(method: Method, path: string, token: string | undefined): Promise<void> {
+  if (RESTRICTED_ROUTES.includes(`${method} ${path}`)) return;
+  const profile = payloadOf(await dispatch('GET', '/me', token, {}, undefined)) as { access?: unknown } | null;
+  const access = profile?.access;
+  if (access === undefined) return;
+  const state = typeof access === 'object' && access !== null && typeof (access as { state?: unknown }).state === 'string'
+    ? (access as { state: string }).state : '';
+  if (state !== 'open') throw new RestrictedError(state);
 }
 
 /** Corps d'une réponse : une route peut renvoyer `{ status, body }` pour un code particulier. */
@@ -3527,8 +3663,10 @@ async function dispatch(method: Method, path: string, token: string | undefined,
   const url = new URL(path, 'http://simulateur.local');
   const matching = [...await loadExtensions(), ...routes].filter(([verb, pattern]) => verb === method && pattern.test(url.pathname));
   if (!matching.length) throw notFound(`Route non simulée : ${method} ${url.pathname}.`);
-  // /health et /public/languages se lisent sans session (comme la passerelle).
-  const actor = url.pathname === '/health' || url.pathname === '/public/languages' ? (undefined as unknown as UserRec) : actorOf(token);
+  // /health, /public/languages et /public/signup se lisent sans session (comme la passerelle).
+  const isPublic = PUBLIC_ROUTES.includes(`${method} ${url.pathname}`);
+  const actor = isPublic ? (undefined as unknown as UserRec) : actorOf(token);
+  if (!isPublic) await guardAccess(method, url.pathname, token);
   if (method !== 'GET' && (typeof body !== 'object' || body === null || Array.isArray(body))) throw invalid('Un objet JSON est attendu.');
   const request = async <T,>(other: string, options?: { method: Method; body?: unknown }) =>
     structuredClone(payloadOf(await dispatch(options?.method ?? 'GET', other, token, (options?.body ?? {}) as Json, undefined)) ?? null) as T;
@@ -3555,7 +3693,8 @@ export async function mockRequest<T>(path: string, token?: string,
     if (error instanceof HttpError) {
       if (error.status === 401 && token) window.dispatchEvent(new Event('linguacap:session-expired'));
       console.info(`[simulateur] ${method} ${url.pathname} → ${error.status} ${error.code} : ${error.message}`);
-      throw new Error(error.message);
+      // Comme requestApi : le statut accompagne le message ; le code (ACCOUNT_RESTRICTED…) aussi, pour les écrans qui le lisent.
+      throw Object.assign(new Error(error.message), { status: error.status, code: error.code });
     }
     throw error;
   }

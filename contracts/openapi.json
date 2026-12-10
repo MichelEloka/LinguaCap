@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.14.0",
-    "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier."
+    "version": "1.15.0",
+    "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`."
   },
   "servers": [
     {
@@ -769,13 +769,21 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
           "401": {
             "$ref": "#/components/responses/Error"
           },
           "403": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AccountStatusQuery"
+          }
+        ]
       }
     },
     "/admin/users/{userId}": {
@@ -1838,7 +1846,7 @@
     "/catalogue/levels/{levelId}": {
       "put": {
         "operationId": "updateCatalogueLevel",
-        "summary": "Titre, ordre et prérequis d’un niveau",
+        "summary": "Titre, ordre, prérequis et équivalences d’un niveau",
         "parameters": [
           {
             "$ref": "#/components/parameters/CatalogueLevelPath"
@@ -2442,7 +2450,8 @@
           "409": {
             "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "Examen de passage : 409 après l’échéance de l’épreuve (+ 60 s) ou pour une partie d’une autre épreuve."
       }
     },
     "/assessments/exams/{attemptId}/recordings": {
@@ -2822,6 +2831,48 @@
             "$ref": "#/components/responses/Error"
           },
           "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/public/signup": {
+      "post": {
+        "operationId": "requestSignup",
+        "summary": "Demande d’inscription publique (élève autonome ou professeur)",
+        "description": "Seconde route sans session : la passerelle exige le secret de liaison du proxy, refuse tout paramètre et tout corps de plus de 4 Ko (400), ne transmet ni jeton ni adresse IP. Réponse toujours identique (202) : si l’adresse est utilisable, Identités envoie le lien d’activation existant (adresse vérifiée, mot de passe choisi) ; le compte reste en attente de validation. 403 : vérification anti-robot échouée ; 409 : inscriptions fermées (SIGNUP_OPEN) ou trop de demandes ; 503 : vérification indisponible.",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicSignupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Demande reçue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupAccepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
             "$ref": "#/components/responses/Error"
           },
           "503": {
@@ -6991,6 +7042,1778 @@
         },
         "description": "409 : carte retirée du cours ou du carnet (source disparue, suspended_reason = removed) ; elle ne se réactive pas."
       }
+    },
+    "/me/terms": {
+      "post": {
+        "operationId": "acceptTerms",
+        "summary": "Accepter les textes juridiques courants (compte existant)",
+        "description": "Compte ouvert seulement (403 ACCOUNT_RESTRICTED sinon, route non permise en état restreint) ; 400 si les versions ne sont pas les versions courantes ou pour un champ inconnu.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TermsAcceptance"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Textes acceptés",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TermsAccepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/signup/withdraw": {
+      "post": {
+        "operationId": "withdrawSignup",
+        "summary": "Retirer sa demande d’inscription (compte en attente) : effacement immédiat",
+        "description": "Permise en état restreint.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Demande retirée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupWithdrawn"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/deletion": {
+      "get": {
+        "operationId": "getOwnDeletion",
+        "summary": "Demande de suppression de son compte",
+        "description": "Permise en état restreint.",
+        "responses": {
+          "200": {
+            "description": "Demande ouverte ou null",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionState"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "requestOwnDeletion",
+        "summary": "Demander la suppression de son compte (dans 14 jours, annulable)",
+        "description": "Mot de passe redemandé par Supabase dans le navigateur ; adresse ressaisie (400 si différente). 409 : demande déjà ouverte, ou dernier administrateur actif. Permise en état restreint.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Suppression programmée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/deletion/cancel": {
+      "post": {
+        "operationId": "cancelOwnDeletion",
+        "summary": "Annuler la suppression programmée de son compte",
+        "description": "409 si l’opération a commencé ou si la demande ne peut pas être annulée par la personne. Permise en état restreint.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Suppression annulée (deletion null)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionState"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/export": {
+      "get": {
+        "operationId": "exportOwnData",
+        "summary": "Télécharger ses données (JSON, sans les fichiers)",
+        "description": "Document JSON assemblé par Identités, 5 Mo au plus, 3 exports par jour (409). Permise en état restreint.",
+        "responses": {
+          "200": {
+            "description": "Données personnelles",
+            "headers": {
+              "Content-Disposition": {
+                "description": "attachment; filename=\"linguacap-mes-donnees-<AAAA-MM-JJ>.json\"",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalDataExport"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/signups": {
+      "get": {
+        "operationId": "listSignups",
+        "summary": "Demandes d’inscription (administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SignupStatusQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Demandes, plus récentes d’abord",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/signups/{signupId}": {
+      "get": {
+        "operationId": "getSignup",
+        "summary": "Détail d’une demande d’inscription",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SignupIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Demande",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupRequestDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/signups/{signupId}/approve": {
+      "post": {
+        "operationId": "approveSignup",
+        "summary": "Valider une demande : le compte s’ouvre",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SignupIdPath"
+          }
+        ],
+        "description": "Élève : autonome par défaut ou rattaché au professeur teacherId. Courriel « inscription validée ». 409 : demande pas en attente de validation (adresse non vérifiée, déjà décidée).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupApproveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Compte ouvert",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/signups/{signupId}/reject": {
+      "post": {
+        "operationId": "rejectSignup",
+        "summary": "Refuser une demande : demande close, compte effacé",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SignupIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupRejectRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Demande refusée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignupRequestDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/users/{userId}/deletion": {
+      "post": {
+        "operationId": "scheduleUserDeletion",
+        "summary": "Programmer la suppression d’un compte (administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserIdPath"
+          }
+        ],
+        "description": "409 : son propre compte (passer par /me/deletion), dernier administrateur actif, demande déjà ouverte. Un professeur qui a encore des élèves passe en waiting jusqu’à leur réaffectation.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminDeletionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Suppression programmée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDeletion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/users/{userId}/deletion/cancel": {
+      "post": {
+        "operationId": "cancelUserDeletion",
+        "summary": "Annuler une suppression qui n’a pas commencé",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Suppression annulée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminDeletion"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/deletions": {
+      "get": {
+        "operationId": "listDeletions",
+        "summary": "Suppressions programmées, en attente, en échec et faites depuis 30 jours",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/DeletionStatusQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Suppressions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/paths/{pathId}/adjustments": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/PathIdPath"
+        }
+      ],
+      "get": {
+        "operationId": "listPathAdjustments",
+        "summary": "Modifications du professeur (référent, administration ; l’élève en lecture)",
+        "responses": {
+          "200": {
+            "description": "Modifications, annulées comprises",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathAdjustmentList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "adjustPath",
+        "summary": "Modifier une séance à venir et proposer un planning (référent ou administration)",
+        "description": "409 : règle du planificateur (bilan ou examen retiré, activité commencée, prérequis non acquis, après l’examen, 20 retraits par niveau), parcours en pause ou terminé, niveau futur (notes et ajouts « fin de niveau » seulement), 50 modifications par parcours et par jour.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PathAdjustmentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Modification enregistrée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathAdjustmentCreated"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/paths/{pathId}/adjustments/{adjustmentId}/cancel": {
+      "post": {
+        "operationId": "cancelPathAdjustment",
+        "summary": "Annuler une modification (le groupe d’un déplacement ensemble) et proposer un planning",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PathIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/AdjustmentIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Modification annulée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PathAdjustmentCancelled"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/resources": {
+      "get": {
+        "operationId": "listTeacherResources",
+        "summary": "Ressources du professeur (propriétaire ; administration avec ownerId)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/OwnerIdQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ressources, archivées comprises",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherResourceList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createTeacherResource",
+        "summary": "Créer une ressource (professeur, administration)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeacherResourceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Ressource créée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/resources/{resourceId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/ResourceIdPath"
+        }
+      ],
+      "get": {
+        "operationId": "getTeacherResource",
+        "summary": "Ressource avec l’adresse signée de son fichier (300 s)",
+        "description": "Propriétaire, administration, élève qui l’a dans son parcours ou dans une proposition ouverte ; 403 sinon.",
+        "responses": {
+          "200": {
+            "description": "Ressource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherResource"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateTeacherResource",
+        "summary": "Modifier une ressource (propriétaire, administration)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeacherResourceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ressource modifiée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/resources/{resourceId}/archive": {
+      "post": {
+        "operationId": "archiveTeacherResource",
+        "summary": "Archiver une ressource (reste visible où elle est placée, plus proposable)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ressource archivée",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherResource"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/course-recommendations": {
+      "get": {
+        "operationId": "listCourseRecommendations",
+        "summary": "Cours proposés hors planning (élève ; référent et administration avec learnerId)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LearnerIdQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Propositions, plus récentes d’abord",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseRecommendationList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "recommendCourse",
+        "summary": "Proposer un cours ou une ressource hors planning (référent, administration)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseRecommendationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Cours proposé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseRecommendation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/course-recommendations/{recommendationId}/dismiss": {
+      "post": {
+        "operationId": "dismissCourseRecommendation",
+        "summary": "Écarter un cours proposé (l’élève)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RecommendationIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proposition mise à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseRecommendation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/learning/course-recommendations/{recommendationId}/done": {
+      "post": {
+        "operationId": "completeCourseRecommendation",
+        "summary": "Marquer un cours proposé « Terminé » (l’élève)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/RecommendationIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proposition mise à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseRecommendation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/resource-files": {
+      "post": {
+        "operationId": "reserveResourceFile",
+        "summary": "Réserver le dépôt d’un fichier de ressource (PDF, image, son)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResourceFileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Dépôt réservé",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceFileReservation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/media/resource-files/{fileId}/finalize": {
+      "post": {
+        "operationId": "finalizeResourceFile",
+        "summary": "Vérifier le fichier déposé (422 : type ou taille non conformes ; 409 : expiré ou absent)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ResourceFileIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fichier vérifié",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceFile"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/reports": {
+      "get": {
+        "operationId": "listReports",
+        "summary": "Mes signalements, ou file de traitement (scope=queue)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportScopeQuery"
+          },
+          {
+            "$ref": "#/components/parameters/ReportStatusQuery"
+          },
+          {
+            "$ref": "#/components/parameters/ReportCategoryQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signalements, plus récents d’abord",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createReport",
+        "summary": "Signaler un contenu, un message ou un écran (tout compte connecté)",
+        "description": "201 à la création, 200 si clientId est rejoué. 400 : ancre ou élément invalide ; 403 : message d’un fil que l’appelant ne lit pas ; 404 : activité introuvable ; 409 : débit.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "clientId rejoué : même signalement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Signalement reçu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/reports/{reportId}": {
+      "get": {
+        "operationId": "getReport",
+        "summary": "Signalement et son historique (signaleur : réponses visibles seulement)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signalement",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/reports/{reportId}/take": {
+      "post": {
+        "operationId": "takeReport",
+        "summary": "Prendre en charge",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signalement à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/reports/{reportId}/reply": {
+      "post": {
+        "operationId": "replyToReport",
+        "summary": "Répondre au signaleur (avis report_answered)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportReplyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signalement à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/reports/{reportId}/note": {
+      "post": {
+        "operationId": "noteReport",
+        "summary": "Ajouter une note interne",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportNoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signalement à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/reports/{reportId}/resolve": {
+      "post": {
+        "operationId": "resolveReport",
+        "summary": "Marquer résolu (avis report_resolved)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportResolveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signalement à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/reports/{reportId}/reject": {
+      "post": {
+        "operationId": "rejectReport",
+        "summary": "Rejeter",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRejectRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signalement à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/reports/{reportId}/reopen": {
+      "post": {
+        "operationId": "reopenReport",
+        "summary": "Rouvrir",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signalement à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/reports/{reportId}/hide-message": {
+      "post": {
+        "operationId": "hideReportedMessage",
+        "summary": "Masquer le message signalé (administration, cible message ou réponse)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signalement à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/reports/{reportId}/read": {
+      "post": {
+        "operationId": "markReportRead",
+        "summary": "Marquer vu (signaleur)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReportIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signalement à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assessments/exams/{attemptId}/sections/{section}/start": {
+      "post": {
+        "operationId": "startExamSection",
+        "summary": "Commencer une épreuve : échéance = maintenant + durée (élève)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AttemptIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/ExamSectionPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "description": "Examen de passage seulement (rule passage) ; 409 : épreuve verrouillée, déjà commencée ou remise, temps écoulé.",
+        "responses": {
+          "200": {
+            "description": "Tentative à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assessments/exams/{attemptId}/sections/{section}/submit": {
+      "post": {
+        "operationId": "submitExamSection",
+        "summary": "Remettre une épreuve (élève, idempotent)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AttemptIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/ExamSectionPath"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "description": "Examen de passage seulement (rule passage) ; 409 : épreuve verrouillée, déjà commencée ou remise, temps écoulé.",
+        "responses": {
+          "200": {
+            "description": "Tentative à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/assessments/exams/{attemptId}/sections/{section}/reopen": {
+      "post": {
+        "operationId": "reopenExamSection",
+        "summary": "Rouvrir une épreuve sur incident (référent, administration ; une fois par épreuve)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/AttemptIdPath"
+          },
+          {
+            "$ref": "#/components/parameters/ExamSectionPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamReopenRequest"
+              }
+            }
+          }
+        },
+        "description": "Examen de passage seulement (rule passage) ; 409 : épreuve verrouillée, déjà commencée ou remise, temps écoulé.",
+        "responses": {
+          "200": {
+            "description": "Tentative à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExamView"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7500,6 +9323,138 @@
           "default": "course"
         },
         "example": "practice"
+      },
+      "AdjustmentIdPath": {
+        "name": "adjustmentId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "6b5a4c3d-2e1f-4a0b-9c8d-7e6f5a4b3c21"
+      },
+      "ResourceIdPath": {
+        "name": "resourceId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "3e2d1c0b-9a8f-4e7d-8c6b-5a4f3e2d1c0b"
+      },
+      "ResourceFileIdPath": {
+        "name": "fileId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "8f7e6d5c-4b3a-4291-8f0e-1d2c3b4a5f6e"
+      },
+      "ReportIdPath": {
+        "name": "reportId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "4c3b2a19-0f8e-4d7c-9b6a-5f4e3d2c1b0a"
+      },
+      "SignupIdPath": {
+        "name": "signupId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+      },
+      "ExamSectionPath": {
+        "name": "section",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/ExamSectionId"
+        },
+        "example": "lesen",
+        "description": "Épreuve d’un examen de passage."
+      },
+      "OwnerIdQuery": {
+        "name": "ownerId",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "9e8d7c6b-5a49-4382-8716-a5b4c3d2e1f0",
+        "description": "Administration : ressources d’un professeur. Absent : celles de l’appelant."
+      },
+      "ReportScopeQuery": {
+        "name": "scope",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "mine",
+            "queue"
+          ],
+          "default": "mine"
+        },
+        "example": "queue",
+        "description": "mine : signalements de l’appelant ; queue : file de traitement (administration ; permission Catalogue pour les contenus)."
+      },
+      "ReportStatusQuery": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/ReportStatus"
+        },
+        "example": "new"
+      },
+      "ReportCategoryQuery": {
+        "name": "category",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/ReportCategory"
+        },
+        "example": "content"
+      },
+      "SignupStatusQuery": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/SignupStatus"
+        },
+        "example": "awaiting_approval"
+      },
+      "DeletionStatusQuery": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/DeletionStatus"
+        },
+        "example": "failed"
+      },
+      "AccountStatusQuery": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "active",
+            "disabled",
+            "pending",
+            "erased"
+          ]
+        },
+        "example": "pending",
+        "description": "Un seul statut ; sans filtre : comptes actifs et désactivés (inscriptions en attente et comptes effacés exclus)."
       }
     },
     "responses": {
@@ -7548,11 +9503,15 @@
           "code": {
             "type": "string",
             "pattern": "^[A-Z][A-Z_]*$",
-            "description": "Code exploitable, par exemple INVALID_INPUT, INVALID_FILE, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT ou UNAVAILABLE."
+            "description": "Code exploitable, par exemple INVALID_INPUT, INVALID_FILE, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, UNAVAILABLE ou ACCOUNT_RESTRICTED (compte restreint, 1.15.0)."
           },
           "message": {
             "type": "string",
             "minLength": 1
+          },
+          "state": {
+            "$ref": "#/components/schemas/AccessState",
+            "description": "ACCOUNT_RESTRICTED seulement : état d’accès du compte qui explique le refus."
           }
         }
       },
@@ -7585,7 +9544,9 @@
           "email",
           "bio",
           "photoId",
-          "photoUrl"
+          "photoUrl",
+          "access",
+          "termsPending"
         ],
         "properties": {
           "id": {
@@ -7665,6 +9626,14 @@
               "null"
             ],
             "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
+          },
+          "access": {
+            "$ref": "#/components/schemas/AccountAccess",
+            "description": "État d’accès (1.15.0)."
+          },
+          "termsPending": {
+            "type": "boolean",
+            "description": "Textes juridiques courants pas encore acceptés par ce compte (§7.6) : l’interface les présente (POST /me/terms) ; le compte reste ouvert (1.15.0)."
           }
         }
       },
@@ -8777,8 +10746,11 @@
             "type": "string",
             "enum": [
               "active",
-              "disabled"
-            ]
+              "disabled",
+              "pending",
+              "erased"
+            ],
+            "description": "pending : inscription publique en attente de validation ; erased : compte supprimé (pierre tombale anonyme, listé seulement sur filtre explicite)."
           },
           "permissions": {
             "type": "array",
@@ -8944,6 +10916,17 @@
               }
             ],
             "description": "Réponses du professeur, ou null pour un autre rôle ou en l’absence de profil."
+          },
+          "deletion": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AdminDeletion"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Demande de suppression ouverte, ou la dernière (1.15.0) ; null sans demande."
           }
         }
       },
@@ -9139,7 +11122,8 @@
               "exercise",
               "review",
               "assessment",
-              "mission"
+              "mission",
+              "resource"
             ]
           },
           "title": {
@@ -9234,6 +11218,10 @@
             "type": "integer",
             "minimum": 1,
             "description": "Rang de la séance dans sa journée."
+          },
+          "modified": {
+            "type": "boolean",
+            "description": "Une modification active du professeur touche la séance (1.15.0)."
           }
         }
       },
@@ -9415,7 +11403,10 @@
           "status",
           "state",
           "questions",
-          "placements"
+          "placements",
+          "added",
+          "teacherNote",
+          "resource"
         ],
         "properties": {
           "id": {
@@ -9558,6 +11549,50 @@
               "$ref": "#/components/schemas/ReviewItem"
             },
             "description": "Révision du module (revision-<module>) : exercices à reprendre."
+          },
+          "added": {
+            "type": "boolean",
+            "description": "Ajoutée par le professeur (badge « Ajoutée par votre professeur »)."
+          },
+          "teacherNote": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "text",
+                  "authorName",
+                  "createdAt"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "authorName": {
+                    "type": "string"
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "description": "Note du professeur sur l’activité (modification note, ou note d’un ajout), où qu’elle soit replanifiée."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TeacherResourceView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Activité de genre resource : ressource du professeur."
           }
         }
       },
@@ -10661,7 +12696,7 @@
           "kind": {
             "oneOf": [
               {
-                "$ref": "#/components/schemas/TrackKind"
+                "$ref": "#/components/schemas/VersionKind"
               },
               {
                 "type": "null"
@@ -10670,7 +12705,7 @@
             "description": "Genre du brouillon (course par défaut)."
           }
         },
-        "description": "kind : course (par défaut), practice ou certification ; une copie (fromVersionId) garde le genre de sa source."
+        "description": "kind : course (par défaut), practice, certification ou exam ; une copie (fromVersionId) garde le genre de sa source."
       },
       "VersionDocument": {
         "type": "object",
@@ -10747,8 +12782,18 @@
             }
           },
           "kind": {
-            "$ref": "#/components/schemas/TrackKind",
+            "$ref": "#/components/schemas/VersionKind",
             "description": "Genre de la version (absent avant 1.14.0 : course)."
+          },
+          "variants": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ExamVariant"
+            },
+            "description": "Version exam : variantes (3 au moins pour publier, structure identique) ; null pour les autres genres."
           }
         }
       },
@@ -10843,7 +12888,7 @@
             ]
           },
           "kind": {
-            "$ref": "#/components/schemas/TrackKind"
+            "$ref": "#/components/schemas/VersionKind"
           }
         }
       },
@@ -10854,7 +12899,8 @@
           "code",
           "title",
           "status",
-          "versions"
+          "versions",
+          "certificates"
         ],
         "properties": {
           "id": {
@@ -10906,6 +12952,14 @@
             "items": {
               "$ref": "#/components/schemas/VersionSummary"
             }
+          },
+          "certificates": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/LevelCertificate"
+            },
+            "description": "Équivalences avec les certificats connus (1.15.0) ; [] si aucune."
           }
         }
       },
@@ -10938,6 +12992,14 @@
               "null"
             ],
             "pattern": "^[abc][12]$"
+          },
+          "certificates": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/LevelCertificate"
+            },
+            "description": "Équivalences du niveau, dans l’ordre ; absent : inchangé (import, déplacement d’un niveau) ; [] : liste vidée. Intitulés uniques (casse ignorée), 12 au plus (400 sinon)."
           }
         }
       },
@@ -11302,6 +13364,31 @@
                 "type": "null"
               }
             ]
+          },
+          "rule": {
+            "$ref": "#/components/schemas/ExamRule"
+          },
+          "variantLabel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "retakeAfter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "sectionScores": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ExamSectionScore"
+            }
           }
         }
       },
@@ -11409,6 +13496,16 @@
               "string",
               "null"
             ]
+          },
+          "sectionScores": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ExamSectionScore"
+            },
+            "description": "passage : points et pourcentage par épreuve, réussite si chaque épreuve atteint son seuil ; null sinon."
           }
         }
       },
@@ -11455,7 +13552,7 @@
           },
           "definition": {
             "type": "object",
-            "description": "Définition figée de la version attribuée (parties, questions, grilles), sans corrigé."
+            "description": "Définition figée de la version attribuée (parties, questions, grilles), sans corrigé. passage : seulement les parties de l’épreuve en cours ; chaque partie de Hören porte maxPlays (2 écoutes par son, comptées par média)."
           },
           "answers": {
             "type": "object",
@@ -11539,6 +13636,32 @@
           "canGrade": {
             "type": "boolean",
             "description": "L’appelant peut corriger cette remise maintenant."
+          },
+          "rule": {
+            "$ref": "#/components/schemas/ExamRule",
+            "description": "Absente avant 1.15.0 : course."
+          },
+          "variantLabel": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "passage : « Sujet B » ; null sinon."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamSectionState"
+            },
+            "description": "passage : épreuves dans l’ordre ; [] sinon."
+          },
+          "retakeAfter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "passage à consolider : nouvel essai possible à partir de cette date."
           }
         }
       },
@@ -11659,6 +13782,13 @@
           },
           "onTime": {
             "type": "boolean"
+          },
+          "variantLabel": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Examen de passage : « Sujet B » (1.15.0)."
           }
         }
       },
@@ -12169,7 +14299,8 @@
           "plannedMinutes",
           "moduleCount",
           "position",
-          "prerequisiteCode"
+          "prerequisiteCode",
+          "certificates"
         ],
         "properties": {
           "code": {
@@ -12220,6 +14351,14 @@
               }
             ],
             "description": "Niveau prérequis au catalogue (A2 pour B1) ; null pour un premier niveau."
+          },
+          "certificates": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/LevelCertificate"
+            },
+            "description": "Équivalences avec les certificats connus (1.15.0) ; [] si aucune."
           }
         },
         "description": "Niveau d’une langue, dans l’ordre de position. published : une version attribuable existe (seule source de la disponibilité d’un niveau)."
@@ -12282,7 +14421,8 @@
           "title",
           "position",
           "moduleCount",
-          "plannedMinutes"
+          "plannedMinutes",
+          "certificates"
         ],
         "additionalProperties": false,
         "properties": {
@@ -12310,6 +14450,14 @@
             ],
             "minimum": 0,
             "description": "Durée prévue de la version publiée : activités, révisions, bilan et examen blanc."
+          },
+          "certificates": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "$ref": "#/components/schemas/LevelCertificate"
+            },
+            "description": "Équivalences avec les certificats connus (1.15.0) ; [] si aucune."
           }
         },
         "description": "Niveau publié (au moins une version publiée)."
@@ -14142,7 +16290,8 @@
               "exercise",
               "review",
               "assessment",
-              "mission"
+              "mission",
+              "resource"
             ]
           },
           "title": {
@@ -14603,7 +16752,8 @@
           "estimatedMinutes",
           "startedAt",
           "completedAt",
-          "activities"
+          "activities",
+          "modified"
         ],
         "properties": {
           "id": {
@@ -14732,6 +16882,10 @@
                 }
               }
             }
+          },
+          "modified": {
+            "type": "boolean",
+            "description": "Une modification active du professeur touche la séance."
           }
         },
         "description": "Séance d’un niveau futur : id null, locked vrai, status locked (projection de la révision validée)."
@@ -15229,8 +17383,6 @@
         "type": "object",
         "required": [
           "stepLevel",
-          "trackVersionId",
-          "moduleId",
           "placement"
         ],
         "additionalProperties": false,
@@ -15251,14 +17403,24 @@
             "type": "string",
             "enum": [
               "next",
-              "end_of_level"
+              "end_of_level",
+              "before"
             ]
           },
           "note": {
             "type": "string",
             "maxLength": 500
+          },
+          "beforeActivityId": {
+            "$ref": "#/components/schemas/Slug",
+            "description": "placement before : première activité de la séance choisie (exigée)."
+          },
+          "resourceId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Ressource du professeur, à la place de trackVersionId, moduleId et activityId."
           }
-        }
+        },
+        "description": "Cours du catalogue (trackVersionId et moduleId, activityId facultative) ou ressource du professeur (resourceId) ; beforeActivityId exigée avec placement before et refusée sinon."
       },
       "Addition": {
         "type": "object",
@@ -15290,13 +17452,34 @@
             "$ref": "#/components/schemas/LevelCode"
           },
           "sourceTrackVersionId": {
-            "$ref": "#/components/schemas/Uuid"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "sourceLevelCode": {
-            "$ref": "#/components/schemas/LevelCode"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "moduleId": {
-            "$ref": "#/components/schemas/Slug"
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Slug"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "activityId": {
             "oneOf": [
@@ -15318,7 +17501,8 @@
             "type": "string",
             "enum": [
               "next",
-              "end_of_level"
+              "end_of_level",
+              "before"
             ]
           },
           "note": {
@@ -15348,6 +17532,28 @@
               "in_progress",
               "completed"
             ]
+          },
+          "beforeActivityId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Slug"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "placement before (1.15.0)."
+          },
+          "resourceId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ressource du professeur (1.15.0) ; null pour un cours du catalogue."
           }
         }
       },
@@ -15609,7 +17815,8 @@
           "exercise",
           "review",
           "assessment",
-          "mission"
+          "mission",
+          "resource"
         ]
       },
       "QuestionType": {
@@ -19284,6 +21491,10 @@
           "readByOther": {
             "type": "boolean",
             "description": "Lu par l’autre partie (accusé de lecture)."
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Masqué par la modération (1.15.0) : texte vide pour tout lecteur autre que l’administration, qui le lit encore ; l’interface affiche « Message masqué par la modération ». Absent avant 1.15.0 : faux."
           }
         }
       },
@@ -19397,8 +21608,10 @@
         "enum": [
           "session",
           "library",
-          "practice"
-        ]
+          "practice",
+          "exam"
+        ],
+        "description": "exam : refusé (409) — aucune question pendant un examen ; le signalement reste permis."
       },
       "CourseQuestionAnchor": {
         "type": "object",
@@ -19518,6 +21731,10 @@
           },
           "mine": {
             "type": "boolean"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Masqué par la modération (1.15.0) : texte vide pour tout lecteur autre que l’administration, qui le lit encore ; l’interface affiche « Message masqué par la modération ». Absent avant 1.15.0 : faux."
           }
         }
       },
@@ -19702,7 +21919,9 @@
           "questions",
           "answers",
           "messages",
-          "reports"
+          "reports",
+          "signups",
+          "deletions"
         ]
       },
       "AttentionItem": {
@@ -19733,7 +21952,7 @@
               "type": "integer",
               "minimum": 0
             },
-            "description": "corrections : { copies, missions, oral } ; null ailleurs."
+            "description": "corrections : { copies, missions, oral } ; signups : { overdue } (demandes vérifiées sans décision depuis plus de 14 jours, facultatif) ; null ailleurs."
           }
         }
       },
@@ -19786,9 +22005,10 @@
           "path",
           "contract",
           "grading",
-          "assignment"
+          "assignment",
+          "report"
         ],
-        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*)."
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0)."
       },
       "Notification": {
         "type": "object",
@@ -19914,7 +22134,7 @@
           "muted": {
             "type": "array",
             "uniqueItems": true,
-            "maxItems": 5,
+            "maxItems": 6,
             "items": {
               "$ref": "#/components/schemas/NotificationCategory"
             },
@@ -21213,6 +23433,2593 @@
             "$ref": "#/components/schemas/CardOutcome"
           }
         }
+      },
+      "AccessState": {
+        "type": "string",
+        "enum": [
+          "open",
+          "pending_approval",
+          "deletion_scheduled"
+        ],
+        "description": "État d’accès calculé par Identités à chaque /me : open (accès normal), pending_approval (inscription publique vérifiée, en attente de l’administration), deletion_scheduled (suppression programmée). Liste appelée à s’étendre : tout état autre que open est restreint par la passerelle."
+      },
+      "AccountAccess": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/AccessState"
+          },
+          "signup": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "role",
+                  "submittedAt"
+                ],
+                "properties": {
+                  "role": {
+                    "$ref": "#/components/schemas/SignupRole"
+                  },
+                  "submittedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "description": "pending_approval : rôle demandé et date de la demande."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deletion": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "scheduledFor",
+                  "requestedBy",
+                  "cancellable"
+                ],
+                "properties": {
+                  "scheduledFor": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "requestedBy": {
+                    "type": "string",
+                    "enum": [
+                      "self",
+                      "admin"
+                    ]
+                  },
+                  "cancellable": {
+                    "type": "boolean",
+                    "description": "La personne peut annuler (demande à elle, opération pas encore commencée)."
+                  }
+                },
+                "description": "deletion_scheduled : date d’exécution prévue, auteur de la demande."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "Accès du compte. Restreint (état autre que open) : seules les routes permises répondent, toute autre route répond 403 ACCOUNT_RESTRICTED."
+      },
+      "TermsAcceptance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "termsVersion",
+          "privacyVersion"
+        ],
+        "properties": {
+          "termsVersion": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Version courante des conditions d’utilisation (400 sinon)."
+          },
+          "privacyVersion": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "Version courante de la politique de confidentialité (400 sinon)."
+          }
+        }
+      },
+      "TermsAccepted": {
+        "type": "object",
+        "required": [
+          "termsPending"
+        ],
+        "properties": {
+          "termsPending": {
+            "type": "boolean",
+            "const": false
+          }
+        }
+      },
+      "SignupRole": {
+        "type": "string",
+        "enum": [
+          "learner",
+          "teacher"
+        ],
+        "description": "Élève autonome ou professeur."
+      },
+      "SignupStatus": {
+        "type": "string",
+        "enum": [
+          "email_pending",
+          "awaiting_approval",
+          "approved",
+          "rejected",
+          "expired",
+          "withdrawn"
+        ]
+      },
+      "PublicSignupRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "displayName",
+          "email",
+          "termsVersion",
+          "privacyVersion",
+          "adult",
+          "captchaToken"
+        ],
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/SignupRole"
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "minLength": 3,
+            "maxLength": 254
+          },
+          "languageId": {
+            "$ref": "#/components/schemas/LanguageId",
+            "description": "Élève : langue apprise, parmi les langues ouvertes (exigée)."
+          },
+          "languages": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/LanguageId"
+            },
+            "description": "Professeur : langues enseignées, ouvertes (une au moins)."
+          },
+          "motivation": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Professeur : présentation de 30 à 1 000 caractères."
+          },
+          "link": {
+            "type": "string",
+            "pattern": "^https://[^\\s]{4,300}$",
+            "description": "Professeur : lien professionnel facultatif."
+          },
+          "termsVersion": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}$",
+            "description": "Version du texte accepté (« 2026-12 »)."
+          },
+          "privacyVersion": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}$",
+            "description": "Version du texte accepté (« 2026-12 »)."
+          },
+          "adult": {
+            "type": "boolean",
+            "const": true,
+            "description": "Au moins 15 ans."
+          },
+          "captchaToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048,
+            "description": "Jeton Turnstile, vérifié par Identités."
+          }
+        },
+        "description": "Corps de 4 Ko au plus (400 au-delà, à la passerelle)."
+      },
+      "SignupAccepted": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "description": "Réponse toujours identique, que l’adresse soit utilisable ou non (aucune énumération des comptes)."
+      },
+      "SignupWithdrawn": {
+        "type": "object",
+        "required": [
+          "withdrawn"
+        ],
+        "properties": {
+          "withdrawn": {
+            "type": "boolean",
+            "const": true
+          }
+        }
+      },
+      "SignupRequestSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "role",
+          "languageId",
+          "languages",
+          "status",
+          "emailVerified",
+          "createdAt",
+          "emailVerifiedAt",
+          "decidedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/SignupRole"
+          },
+          "languageId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LanguageId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LanguageId"
+            }
+          },
+          "status": {
+            "$ref": "#/components/schemas/SignupStatus"
+          },
+          "emailVerified": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "emailVerifiedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "Vérifiée et en attente de décision depuis plus de 14 jours."
+          }
+        }
+      },
+      "SignupRequestDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/SignupRequestSummary"
+          },
+          {
+            "type": "object",
+            "required": [
+              "motivation",
+              "link",
+              "termsVersion",
+              "privacyVersion",
+              "acceptedAt",
+              "userId",
+              "decidedBy",
+              "decisionNote"
+            ],
+            "properties": {
+              "motivation": {
+                "type": "string"
+              },
+              "link": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "termsVersion": {
+                "type": "string"
+              },
+              "privacyVersion": {
+                "type": "string"
+              },
+              "acceptedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "userId": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "decidedBy": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "name"
+                    ],
+                    "description": "Administrateur qui a décidé.",
+                    "properties": {
+                      "id": {
+                        "oneOf": [
+                          {
+                            "$ref": "#/components/schemas/Uuid"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "decisionNote": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Motif interne."
+              }
+            }
+          }
+        ]
+      },
+      "SignupList": {
+        "type": "object",
+        "required": [
+          "signups"
+        ],
+        "properties": {
+          "signups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignupRequestSummary"
+            }
+          }
+        }
+      },
+      "SignupApproveRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "teacherId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Élève : professeur référent ; absent ou null : élève autonome."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Note interne."
+          }
+        }
+      },
+      "SignupRejectRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "note"
+        ],
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Motif interne."
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Message facultatif joint au courriel de refus."
+          }
+        }
+      },
+      "DeletionStatus": {
+        "type": "string",
+        "enum": [
+          "scheduled",
+          "cancelled",
+          "waiting",
+          "processing",
+          "failed",
+          "done"
+        ],
+        "description": "waiting : un professeur a encore des élèves à confier ; failed : reprise au traitement quotidien suivant."
+      },
+      "AccountDeletion": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "requestedBy",
+          "requestedAt",
+          "scheduledFor",
+          "cancellable"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DeletionStatus"
+          },
+          "requestedBy": {
+            "type": "string",
+            "enum": [
+              "self",
+              "admin"
+            ]
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scheduledFor": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cancellable": {
+            "type": "boolean"
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "Demande de suppression vue par la personne concernée."
+      },
+      "DeletionState": {
+        "type": "object",
+        "required": [
+          "deletion"
+        ],
+        "properties": {
+          "deletion": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AccountDeletion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "Demande ouverte (programmée, en attente, en cours ou en échec), ou null."
+      },
+      "DeletionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "confirmEmail"
+        ],
+        "properties": {
+          "confirmEmail": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254,
+            "description": "Adresse du compte, ressaisie (400 si différente)."
+          }
+        }
+      },
+      "AdminDeletionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "when",
+          "reason"
+        ],
+        "properties": {
+          "when": {
+            "type": "string",
+            "enum": [
+              "grace",
+              "now"
+            ],
+            "description": "grace : dans 14 jours ; now : immédiatement (demande écrite déjà vérifiée)."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Motif interne."
+          }
+        }
+      },
+      "AdminDeletion": {
+        "type": "object",
+        "required": [
+          "id",
+          "userId",
+          "displayName",
+          "role",
+          "status",
+          "requestedBy",
+          "requestedAt",
+          "scheduledFor",
+          "reason",
+          "steps",
+          "lastError",
+          "waitingLearners",
+          "cancelledAt",
+          "completedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "userId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "displayName": {
+            "type": "string",
+            "description": "« Compte supprimé » une fois effacé."
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DeletionStatus"
+          },
+          "requestedBy": {
+            "type": "string",
+            "enum": [
+              "self",
+              "admin"
+            ]
+          },
+          "requestedByName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Nom de l’auteur de la demande (la personne elle-même ou l’administrateur), affiché tant que son profil existe ; sinon null."
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scheduledFor": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            },
+            "description": "Étapes par service (tracking, assessments, learning, media, storage, identity, auth) : état et nombre de lignes, sans donnée personnelle."
+          },
+          "lastError": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "waitingLearners": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Élèves encore rattachés (professeur) : l’exécution attend leur réaffectation."
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "DeletionList": {
+        "type": "object",
+        "required": [
+          "deletions"
+        ],
+        "properties": {
+          "deletions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminDeletion"
+            }
+          }
+        }
+      },
+      "PersonalDataExport": {
+        "type": "object",
+        "required": [
+          "exportedAt",
+          "userId",
+          "profile"
+        ],
+        "properties": {
+          "exportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "userId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "profile": {
+            "type": "object",
+            "description": "Profil et acceptations des textes (Identités)."
+          },
+          "learning": {
+            "type": "object",
+            "description": "Parcours, contrats et notes, carnet de mots, cartes, propositions."
+          },
+          "assessments": {
+            "type": "object",
+            "description": "Tentatives avec réponses et textes."
+          },
+          "tracking": {
+            "type": "object",
+            "description": "Fils de messages, questions, signalements, avis."
+          },
+          "media": {
+            "type": "object",
+            "description": "Liste des enregistrements et fichiers (sans les fichiers)."
+          }
+        },
+        "description": "Données personnelles (accès et portabilité) : 5 Mo au plus. Une part indisponible fait échouer l’export (503)."
+      },
+      "TeacherResourceKind": {
+        "type": "string",
+        "enum": [
+          "document",
+          "image",
+          "audio",
+          "link",
+          "instruction"
+        ],
+        "description": "document : PDF ; image : JPEG, PNG, WebP réencodés ; audio : MP3, WAV, M4A ; link : adresse https ; instruction : consigne seule."
+      },
+      "TeacherResourceFile": {
+        "type": "object",
+        "required": [
+          "url",
+          "mimeType",
+          "size",
+          "expiresAt"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Adresse signée de 300 s (espace privé linguacap-resources), servie à un lecteur autorisé."
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "width": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      },
+      "TeacherResourceView": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "instructions",
+          "url",
+          "estimatedMinutes",
+          "levelCode",
+          "archivedAt",
+          "file"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TeacherResourceKind"
+          },
+          "title": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Lien (genre link), ouvert avec rel=\"noopener noreferrer\" ; le domaine est affiché à côté."
+          },
+          "estimatedMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+          },
+          "levelCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Archivée : reste lisible là où elle est déjà placée."
+          },
+          "file": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TeacherResourceFile"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Adresse signée pour un lecteur autorisé ; null pour un lien ou une consigne."
+          }
+        },
+        "description": "Ressource du professeur vue dans une séance ou une proposition, sans propriétaire ni dates ; null une fois effacée (« Ressource retirée »)."
+      },
+      "TeacherResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "ownerId",
+          "kind",
+          "title",
+          "instructions",
+          "url",
+          "fileId",
+          "file",
+          "estimatedMinutes",
+          "languageId",
+          "levelCode",
+          "createdAt",
+          "updatedAt",
+          "archivedAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "ownerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/TeacherResourceKind"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fileId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TeacherResourceFile"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Adresse signée : GET /learning/resources/{id} seulement ; null ailleurs."
+          },
+          "estimatedMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+          },
+          "languageId": {
+            "$ref": "#/components/schemas/LanguageId"
+          },
+          "levelCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "archivedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "TeacherResourceRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "title",
+          "instructions",
+          "estimatedMinutes",
+          "languageId"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/TeacherResourceKind"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 3000,
+            "description": "Exigée (non vide) pour une consigne."
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://[^\\s]{4,2040}$",
+            "description": "Exigée pour un lien, refusée sinon."
+          },
+          "fileId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Fichier finalisé de l’appelant (POST /media/resource-files), exigé pour document, image et audio."
+          },
+          "estimatedMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+          },
+          "languageId": {
+            "$ref": "#/components/schemas/LanguageId"
+          },
+          "levelCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "description": "200 ressources actives et 30 créations par jour au plus (409)."
+      },
+      "TeacherResourceList": {
+        "type": "object",
+        "required": [
+          "resources"
+        ],
+        "properties": {
+          "resources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TeacherResource"
+            }
+          }
+        }
+      },
+      "PathAdjustmentRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "day",
+              "move_session",
+              "skip",
+              "order",
+              "note"
+            ],
+            "description": "day : exception d’un jour ; move_session : déplacer une séance (deux exceptions day liées) ; skip : retirer une activité ; order : placer une activité ou un module avant une autre activité ; note : note pour l’élève."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "day : jour concerné."
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6,
+            "description": "day : séances ce jour-là."
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 240,
+            "description": "day : minutes par séance."
+          },
+          "sessionId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "move_session : séance à venir déplacée."
+          },
+          "toDate": {
+            "type": "string",
+            "format": "date",
+            "description": "move_session : nouveau jour, entre demain et la date cible."
+          },
+          "activityId": {
+            "$ref": "#/components/schemas/Slug",
+            "description": "skip, order, note : activité visée."
+          },
+          "moduleId": {
+            "$ref": "#/components/schemas/Slug",
+            "description": "order : module entier déplacé (avec sa révision)."
+          },
+          "beforeActivityId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Slug"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "order : activité devant laquelle placer ; null : en tête des éléments restants."
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "note : texte affiché à l’élève au-dessus de l’activité."
+          }
+        }
+      },
+      "PathAdjustment": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "date",
+          "sessions",
+          "minutes",
+          "activityId",
+          "moduleId",
+          "beforeActivityId",
+          "title",
+          "note",
+          "groupId",
+          "move",
+          "createdBy",
+          "createdAt",
+          "cancelledAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "day",
+              "skip",
+              "order",
+              "note"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "sessions": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "minutes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "activityId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Slug"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moduleId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Slug"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "beforeActivityId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Slug"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Titre de l’activité ou du module visé."
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "groupId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Les deux exceptions d’un déplacement de séance (annulées ensemble)."
+          },
+          "move": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "from",
+              "to",
+              null
+            ],
+            "description": "Déplacement de séance : jour quitté (from) ou jour choisi (to) ; null sinon."
+          },
+          "createdBy": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "description": "Auteur (professeur référent ou administration).",
+            "properties": {
+              "id": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Uuid"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "Modification du professeur : entrée du planificateur, gardée à chaque nouvelle validation du planning."
+      },
+      "PathAdjustmentList": {
+        "type": "object",
+        "required": [
+          "adjustments"
+        ],
+        "properties": {
+          "adjustments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PathAdjustment"
+            }
+          }
+        }
+      },
+      "PathAdjustmentCreated": {
+        "type": "object",
+        "required": [
+          "adjustments",
+          "proposal"
+        ],
+        "properties": {
+          "adjustments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PathAdjustment"
+            }
+          },
+          "proposal": {
+            "$ref": "#/components/schemas/PathProposal"
+          }
+        },
+        "description": "Modification enregistrée et nouvelle proposition à valider (POST /learning/paths/{pathId}/proposal/validate)."
+      },
+      "PathAdjustmentCancelled": {
+        "type": "object",
+        "required": [
+          "proposal"
+        ],
+        "properties": {
+          "proposal": {
+            "$ref": "#/components/schemas/PathProposal"
+          }
+        }
+      },
+      "CourseRecommendationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "learnerId",
+          "note"
+        ],
+        "properties": {
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "trackVersionId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "moduleId": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "activityId": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "resourceId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "description": "Cible : activité ou module d’une version de cours publiée de la langue de l’élève (trackVersionId, moduleId, activityId facultative) ou ressource du professeur (resourceId). Une proposition ouverte par cible, 20 ouvertes par élève (409)."
+      },
+      "CourseRecommendation": {
+        "type": "object",
+        "required": [
+          "id",
+          "learnerId",
+          "levelCode",
+          "trackVersionId",
+          "moduleId",
+          "activityId",
+          "resourceId",
+          "title",
+          "recommendedBy",
+          "recommendedByRole",
+          "note",
+          "createdAt",
+          "doneAt",
+          "dismissedAt",
+          "resource"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "learnerId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "levelCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trackVersionId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "moduleId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Slug"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "activityId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Slug"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resourceId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cible : ressource si resourceId, sinon activité si activityId, sinon module."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "recommendedBy": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Auteur de la proposition."
+          },
+          "recommendedByRole": {
+            "type": "string",
+            "enum": [
+              "teacher",
+              "admin"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "resource": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/TeacherResourceView"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ressource proposée (adresse signée pour l’élève) ; null pour un cours."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "doneAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "dismissedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "Cours proposé hors planning : sans effet sur le planning, le contrat ni les durées."
+      },
+      "CourseRecommendationList": {
+        "type": "object",
+        "required": [
+          "recommendations"
+        ],
+        "properties": {
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CourseRecommendation"
+            }
+          }
+        }
+      },
+      "ResourceFileRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mimeType",
+          "size"
+        ],
+        "properties": {
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "audio/mpeg",
+              "audio/wav",
+              "audio/mp4"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 15728640,
+            "description": "PDF : 10 Mo ; image : 5 Mo ; son : 15 Mo."
+          }
+        },
+        "description": "Quota : 500 Mo et 300 fichiers par professeur ; 20 dépôts en attente (409)."
+      },
+      "ResourceFileReservation": {
+        "type": "object",
+        "required": [
+          "id",
+          "uploadUrl",
+          "maxBytes",
+          "expiresAt",
+          "mimeType",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "uploadUrl": {
+            "type": "string",
+            "description": "Adresse de dépôt signée (Storage), valable quelques minutes."
+          },
+          "maxBytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "Type canonique à donner en Content-Type du dépôt (audio/mp4 pour un fichier .m4a)."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "document",
+              "image",
+              "audio"
+            ],
+            "description": "Genre du fichier, déduit du type : PDF, image ou son."
+          }
+        }
+      },
+      "ResourceFile": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "kind",
+          "mimeType",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "document",
+              "image",
+              "audio"
+            ],
+            "description": "Genre du fichier, déduit du type : PDF, image ou son."
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "width": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Image seulement (absent sinon)."
+          },
+          "height": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "description": "Fichier contrôlé (type réel) ; image réencodée sans métadonnées, 2 000 pixels au plus."
+      },
+      "ReportCategory": {
+        "type": "string",
+        "enum": [
+          "bug",
+          "content",
+          "media",
+          "inappropriate",
+          "other"
+        ],
+        "description": "Bogue, erreur dans le contenu, son ou image défectueux, contenu inapproprié, autre."
+      },
+      "ReportStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "in_progress",
+          "resolved",
+          "rejected"
+        ]
+      },
+      "ReportResolution": {
+        "type": "string",
+        "enum": [
+          "fixed",
+          "duplicate",
+          "not_reproducible",
+          "not_an_issue",
+          "moderated",
+          "other"
+        ]
+      },
+      "ReportTargetKind": {
+        "type": "string",
+        "enum": [
+          "activity",
+          "message",
+          "question_message",
+          "screen"
+        ]
+      },
+      "ReportContext": {
+        "type": "string",
+        "enum": [
+          "session",
+          "library",
+          "practice",
+          "cine",
+          "exam",
+          "screen"
+        ]
+      },
+      "ReportTechnical": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "app",
+          "viewport",
+          "browser",
+          "os",
+          "online"
+        ],
+        "properties": {
+          "app": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Version de l’application."
+          },
+          "viewport": {
+            "type": "string",
+            "pattern": "^[0-9]{2,5}x[0-9]{2,5}$",
+            "description": "« 390x844 »."
+          },
+          "browser": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "« Chrome 131 » (jamais la chaîne User-Agent complète)."
+          },
+          "os": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "lastError": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Message de la dernière erreur affichée."
+          }
+        },
+        "description": "Contexte technique, 2 Ko au plus : ni adresse IP, ni contenu de page."
+      },
+      "ReportTargetInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ReportTargetKind"
+          },
+          "trackVersionId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "activityId": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "anchor": {
+            "$ref": "#/components/schemas/CourseQuestionAnchorInput",
+            "description": "activity : élément cité, vérifié comme pour les questions sur le cours."
+          },
+          "context": {
+            "$ref": "#/components/schemas/ReportContext"
+          },
+          "sessionId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "messageId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "message : message d’un fil que l’appelant lit (403 sinon)."
+          },
+          "questionMessageId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "question_message : réponse à une question sur le cours."
+          },
+          "screen": {
+            "type": "string",
+            "pattern": "^/[A-Za-z0-9/:._-]{0,119}$",
+            "description": "screen : modèle de route, accepté ici ou à la racine de la requête."
+          }
+        }
+      },
+      "ReportRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "target",
+          "text",
+          "clientId"
+        ],
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/ReportCategory"
+          },
+          "target": {
+            "$ref": "#/components/schemas/ReportTargetInput"
+          },
+          "screen": {
+            "type": "string",
+            "pattern": "^/[A-Za-z0-9/:._-]{0,119}$",
+            "description": "Modèle de route de l’écran, sans identifiant (« /espace/seances/:id »)."
+          },
+          "technical": {
+            "$ref": "#/components/schemas/ReportTechnical"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Rend l’envoi idempotent : rejoué, 200 et le même signalement."
+          }
+        },
+        "description": "10 signalements par compte et par jour du pilote, 3 ouverts au plus sur un même élément (409)."
+      },
+      "ReportTarget": {
+        "type": "object",
+        "required": [
+          "kind",
+          "languageId",
+          "levelCode",
+          "trackVersionId",
+          "activityId",
+          "activityTitle",
+          "anchor",
+          "excerpt",
+          "context",
+          "sessionId",
+          "messageId",
+          "questionMessageId",
+          "messageHidden",
+          "link"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ReportTargetKind"
+          },
+          "languageId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LanguageId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "levelCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trackVersionId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "activityId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 120
+          },
+          "activityTitle": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 160
+          },
+          "anchor": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CourseQuestionAnchor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Élément cité, extrait figé calculé par le serveur (300 caractères)."
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Extrait cité (élément, message) ; vide pour un message masqué, sauf pour l’administration."
+          },
+          "context": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sessionId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "messageId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "questionMessageId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "messageHidden": {
+            "type": "boolean",
+            "description": "Message cité masqué par la modération."
+          },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Écran utile au lecteur (« Voir dans l’activité » pour son auteur, messages, questions), ou null."
+          }
+        }
+      },
+      "ReportPerson": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role"
+        ],
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "« Compte supprimé » ou « Ancien membre de l’équipe » après effacement."
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "learner",
+              "teacher",
+              "staff",
+              "admin",
+              null
+            ]
+          }
+        },
+        "description": "Personne citée dans un signalement (équipe seulement) ; id null pour un compte supprimé."
+      },
+      "ReportEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "status",
+          "resolution",
+          "text",
+          "authorName",
+          "authorRole",
+          "mine",
+          "visibleToReporter",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "reply",
+              "note",
+              "status"
+            ]
+          },
+          "status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolution": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportResolution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "authorName": {
+            "type": "string",
+            "description": "Pour le signaleur qui ne traite pas, une réponse est signée « L’équipe LinguaCap »."
+          },
+          "authorRole": {
+            "type": "string",
+            "enum": [
+              "learner",
+              "teacher",
+              "staff",
+              "admin",
+              "team"
+            ],
+            "description": "team : vue du signaleur."
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "visibleToReporter": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "category",
+          "status",
+          "resolution",
+          "duplicateOf",
+          "duplicateOfNumber",
+          "target",
+          "screen",
+          "technical",
+          "text",
+          "reporter",
+          "assignee",
+          "mine",
+          "unseen",
+          "canHandle",
+          "canHide",
+          "createdAt",
+          "updatedAt",
+          "events"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Numéro lisible (« n° 42 »)."
+          },
+          "category": {
+            "$ref": "#/components/schemas/ReportCategory"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReportStatus"
+          },
+          "resolution": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportResolution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duplicateOf": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duplicateOfNumber": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "target": {
+            "$ref": "#/components/schemas/ReportTarget"
+          },
+          "screen": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Modèle de route de l’écran signalé."
+          },
+          "technical": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Contexte technique contrôlé (forme ReportTechnical, champs facultatifs) : signaleur et équipe ; null pour un autre lecteur."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "reporter": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportPerson"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Équipe seulement ; null pour le signaleur."
+          },
+          "assignee": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportPerson"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Équipe seulement : membre qui a pris en charge."
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "L’appelant est l’auteur."
+          },
+          "unseen": {
+            "type": "boolean",
+            "description": "Signaleur : réponse ou changement d’état pas encore vu."
+          },
+          "canHandle": {
+            "type": "boolean",
+            "description": "L’appelant traite ce signalement."
+          },
+          "canHide": {
+            "type": "boolean",
+            "description": "Administration : message cité encore présent et non masqué."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportEvent"
+            },
+            "description": "Historique (GET /reports/{id} et actions) ; [] dans les listes. Signaleur : réponses visibles seulement."
+          }
+        }
+      },
+      "ReportList": {
+        "type": "object",
+        "required": [
+          "reports",
+          "counts"
+        ],
+        "properties": {
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Report"
+            }
+          },
+          "counts": {
+            "type": "object",
+            "required": [
+              "new",
+              "inProgress"
+            ],
+            "properties": {
+              "new": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "inProgress": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "description": "queue : nouveaux et en cours visibles de l’appelant ; mine : les siens."
+          }
+        }
+      },
+      "ReportReplyRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "clientId"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        },
+        "description": "Réponse visible du signaleur (avis report_answered)."
+      },
+      "ReportNoteRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "description": "Note interne, jamais visible du signaleur."
+      },
+      "ReportResolveRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resolution"
+        ],
+        "properties": {
+          "resolution": {
+            "$ref": "#/components/schemas/ReportResolution"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "duplicateOf": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "resolution duplicate : signalement d’origine (exigé)."
+          }
+        }
+      },
+      "ReportRejectRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        }
+      },
+      "VersionKind": {
+        "type": "string",
+        "enum": [
+          "course",
+          "practice",
+          "certification",
+          "exam"
+        ],
+        "description": "Genre d’une version : cours, banque d’entraînement, modèles de type certification, banque d’examens de passage (1.15.0 : variantes scellées, sans modules ni activités ; jamais servie par /tracks, /languages ni la bibliothèque)."
+      },
+      "ExamSectionId": {
+        "type": "string",
+        "enum": [
+          "lesen",
+          "hoeren",
+          "schreiben",
+          "sprechen"
+        ]
+      },
+      "ExamRule": {
+        "type": "string",
+        "enum": [
+          "course",
+          "passage"
+        ],
+        "description": "course : examen de fin de niveau du cours (règle d’avant 1.15.0) ; passage : variante d’une banque d’examens, seuil par épreuve."
+      },
+      "ExamVariantSection": {
+        "type": "object",
+        "required": [
+          "section",
+          "label",
+          "minutes",
+          "maxPoints",
+          "passPercent"
+        ],
+        "properties": {
+          "section": {
+            "$ref": "#/components/schemas/ExamSectionId"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 240
+          },
+          "maxPoints": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "passPercent": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "strategies": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          }
+        }
+      },
+      "ExamVariant": {
+        "type": "object",
+        "required": [
+          "number",
+          "title",
+          "description",
+          "sections",
+          "parts"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99,
+            "description": "Numéro stable : un numéro publié ne change jamais de contenu."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Présentation du sujet : doit contenir « LinguaCap n’est affilié à aucun organisme certificateur » (contrôle de publication)."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamVariantSection"
+            }
+          },
+          "parts": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object"
+            },
+            "description": "Parties d’évaluation (forme AssessmentPart) avec section, teil et maxPoints ; questions à choix seulement."
+          }
+        },
+        "description": "Variante d’une banque d’examens, lue par l’éditeur (permission Catalogue) ; jamais servie à un élève."
+      },
+      "ExamPartScore": {
+        "type": "object",
+        "required": [
+          "id",
+          "teil",
+          "title",
+          "points",
+          "max",
+          "percent"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "teil": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "title": {
+            "type": "string"
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "percent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "description": "Points d’une partie (Teil) d’une épreuve corrigée ; une partie sans réponse vaut 0."
+      },
+      "ExamSectionState": {
+        "type": "object",
+        "required": [
+          "section",
+          "label",
+          "minutes",
+          "status",
+          "startBy",
+          "startedAt",
+          "deadline",
+          "submittedAt",
+          "extraMinutes",
+          "reopenedAt"
+        ],
+        "properties": {
+          "section": {
+            "$ref": "#/components/schemas/ExamSectionId"
+          },
+          "label": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "locked",
+              "ready",
+              "running",
+              "done"
+            ]
+          },
+          "startBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Épreuve prête : heure limite pour la commencer ; null sinon. Lesen, Sprechen ou épreuve rouverte : 7 jours, puis l’épreuve se ferme ; épreuve écrite suivante : fin de la pause de 10 min, puis son chronomètre part seul."
+          },
+          "startedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Échéance stricte (heure du serveur), prolongée par une réouverture."
+          },
+          "submittedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "extraMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30,
+            "description": "Minutes ajoutées par une réouverture sur incident."
+          },
+          "reopenedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Réouverture sur incident (une fois par épreuve)."
+          },
+          "reopenReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "Motif de la réouverture : servi au référent et à l’administration, jamais à l’élève."
+          },
+          "closedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Épreuve rouverte jamais recommencée : close à la fin de son délai."
+          },
+          "maxPoints": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "passPercent": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "points": {
+            "type": "integer",
+            "description": "Après correction seulement (comme max, percent, passed et parts)."
+          },
+          "max": {
+            "type": "integer"
+          },
+          "percent": {
+            "type": "integer"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamPartScore"
+            }
+          }
+        }
+      },
+      "ExamSectionScore": {
+        "type": "object",
+        "required": [
+          "section",
+          "points",
+          "max",
+          "percent",
+          "passed"
+        ],
+        "properties": {
+          "section": {
+            "$ref": "#/components/schemas/ExamSectionId"
+          },
+          "points": {
+            "type": "integer"
+          },
+          "max": {
+            "type": "integer"
+          },
+          "percent": {
+            "type": "integer"
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamPartScore"
+            },
+            "description": "Détail par partie (Teil)."
+          }
+        }
+      },
+      "ExamReopenRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "extraMinutes",
+          "reason"
+        ],
+        "properties": {
+          "extraMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "description": "Référent ou administration, une fois par épreuve, en cas d’incident."
+      },
+      "LevelCertificate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "issuer",
+          "coverage",
+          "note"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "Intitulé exact publié par l’organisme."
+          },
+          "issuer": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80,
+            "description": "Organisme."
+          },
+          "coverage": {
+            "type": "string",
+            "enum": [
+              "level",
+              "range"
+            ],
+            "description": "level : l’examen vise ce niveau ; range : il couvre plusieurs niveaux, dont celui-ci."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Précision courte, « » si aucune."
+          }
+        },
+        "description": "Équivalence indicative avec un examen connu, sans lien ni logo. LinguaCap n’est affilié à aucun organisme certificateur."
       }
     }
   }

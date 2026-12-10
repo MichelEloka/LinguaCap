@@ -1920,8 +1920,11 @@ assert.deepEqual(codesOf(publicGerman), publishedCodes,
   `${listedCodes} publiés, dans l’ordre ; ${hasB2 ? 'ni le C1 retiré' : 'ni B2 (brouillon) ni le C1 retiré'}`);
 assert.deepEqual(publicGerman.map((level) => level.position), publishedCodes.map((_, index) => index + 1));
 assert.ok(publicGerman.every((level) => level.moduleCount > 0 && level.plannedMinutes > 0), 'Modules et durée prévue de chaque niveau');
-assert.deepEqual(Object.keys(publicGerman[2]).sort(), ['code', 'moduleCount', 'plannedMinutes', 'position', 'title'],
-  'La route publique ne donne que des données publiques');
+assert.deepEqual(Object.keys(publicGerman[2]).sort(), ['certificates', 'code', 'moduleCount', 'plannedMinutes', 'position', 'title'],
+  'La route publique ne donne que des données publiques (équivalences des certificats comprises, EVO-019)');
+assert.ok(publicGerman.every((level) => Array.isArray(level.certificates) && level.certificates.length <= 12
+  && level.certificates.every((item) => !JSON.stringify(item).match(/https?:|logo/i))),
+  'Équivalences : 12 au plus par niveau, sans lien ni logo');
 await api('/public/languages?level=B1', null, { status: 400 });
 
 // 2. GET /languages : tous les niveaux du catalogue, leur position, leur prérequis et les paliers du test publié.
@@ -2833,6 +2836,8 @@ const todoCount = (summary, kind) => summary.todo.find((item) => item.kind === k
 }
 
 // Profil modifiable (EVO-015) : nom et présentation, photo réencodée, retrait par l'administration, adresse, mot de passe.
+// Photo JPEG de recette : profil (EVO-015) et image d’une ressource du professeur (vague 3).
+const photo = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCACgAKADASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAQIABf/EABUQAQEAAAAAAAAAAAAAAAAAAAEA/8QAFwEBAQEBAAAAAAAAAAAAAAAAAgMFBv/EABYRAQEBAAAAAAAAAAAAAAAAAAEAAv/aAAwDAQACEQMRAD8A5ASEhIXRLZo2CQkJCC1RsEhISEVqjYJCQkILWy2CQkKggtUYCoLBUEVqjAVBYKggtUYCoLBUEVrDAVBYKggtUYCoJCQgtUbiBISEhaq3GjYJCQkILVGwSEhIRWsNgqCwVBBaowFQWCoILVGAqCwVBFaowFQWCoILWywFQWCoIrVywFQSEhBao2CQkJCC1huIEhISFqrcYNgkJCQgtbLYKgsFQQWrlgKgsFQRWqMBUFgqCC1RgKgsFQRWtlgKgsFQQWrlgKgkJCC1RsEhISEVrDYJCQkILVy3ECQkKgtRbjcsBUFgqCK1csBUFgqCC1RgKgsFQRWqMBUFgqCC1ssBUFgqCC1RsEhISEVqjYJCQkILWGwSEhIRWqNgkJCQgtXLcQKgsFQWotxowFQWCoIrVGAqCwVBBaowFQWCoIrWGAqCQkILVy2CQkJCC1RsEhISEVrDYJCQkILVGwSEhIRWrlsEhIVBBao3DCoLBUFqLcaMBUFgqCK1RgKgsFQQWsMBUEhIQWrlsEhISEVqjYJCQkILWGwSEhIRWqNgkJCQgtXLYKgsFQQWqMBUFgqCK1huGFQWCoLUW4wYCoLBUEFrDAVBISEVq5bBISEhBao2CQkJCK1RsEhISEFrDYJCQqCK1csBUFgqCC1RgKgsFQQWsMBUFgqCK1RuGFQWCoLUW40bBISEhBauWwSEhIRWqNgkJCQgtUbBISEhFaw2CQkKggtXLAVBYKggtUYCoLBUEVrDAVBYKggtUYCoLBUEVq5biBISEhai3G5bBISEhBao2CQkJCK1RsEhISEFrDYKgsFQQWrlgKgsFQRWqMBUFgqCC1hgKgsFQRWqMBUFgqCC1RgKgkJCC1RuIEhISFqrcaNgkJCQgtUbBISEhBaw2CoLBUEVqjAVBYKggtUYCoLBUEVrDAVBYKggtUYCoLBUEVq5YCoJCQgtXLYJCQkILWG//9k=', 'base64');
 {
   // 10. Nom et présentation visibles du professeur ; bornes.
   const renamed = await put('/me/profile', p2Learner.token, { displayName: '  Léa   Recette ', bio: 'J’apprends l’allemand pour mon travail.' });
@@ -2849,7 +2854,6 @@ const todoCount = (summary, kind) => summary.todo.find((item) => item.kind === k
   assert.equal((await put('/me/profile', p2Reviewer.token, { bio: 'x'.repeat(450) })).bio.length, 450, 'Présentation de 500 caractères hors élève');
 
   // 11. Photo : réservation, dépôt direct, finalisation, association, adresse publique, refus, retrait par l'administration.
-  const photo = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCACgAKADASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAQIABf/EABUQAQEAAAAAAAAAAAAAAAAAAAEA/8QAFwEBAQEBAAAAAAAAAAAAAAAAAgMFBv/EABYRAQEBAAAAAAAAAAAAAAAAAAEAAv/aAAwDAQACEQMRAD8A5ASEhIXRLZo2CQkJCC1RsEhISEVqjYJCQkILWy2CQkKggtUYCoLBUEVqjAVBYKggtUYCoLBUEVrDAVBYKggtUYCoJCQgtUbiBISEhaq3GjYJCQkILVGwSEhIRWsNgqCwVBBaowFQWCoILVGAqCwVBFaowFQWCoILWywFQWCoIrVywFQSEhBao2CQkJCC1huIEhISFqrcYNgkJCQgtbLYKgsFQQWrlgKgsFQRWqMBUFgqCC1RgKgsFQRWtlgKgsFQQWrlgKgkJCC1RsEhISEVrDYJCQkILVy3ECQkKgtRbjcsBUFgqCK1csBUFgqCC1RgKgsFQRWqMBUFgqCC1ssBUFgqCC1RsEhISEVqjYJCQkILWGwSEhIRWqNgkJCQgtXLcQKgsFQWotxowFQWCoIrVGAqCwVBBaowFQWCoIrWGAqCQkILVy2CQkJCC1RsEhISEVrDYJCQkILVGwSEhIRWrlsEhIVBBao3DCoLBUFqLcaMBUFgqCK1RgKgsFQQWsMBUEhIQWrlsEhISEVqjYJCQkILWGwSEhIRWqNgkJCQgtXLYKgsFQQWqMBUFgqCK1huGFQWCoLUW4wYCoLBUEFrDAVBISEVq5bBISEhBao2CQkJCK1RsEhISEFrDYJCQqCK1csBUFgqCC1RgKgsFQQWsMBUFgqCK1RuGFQWCoLUW40bBISEhBauWwSEhIRWqNgkJCQgtUbBISEhFaw2CQkKggtXLAVBYKggtUYCoLBUEVrDAVBYKggtUYCoLBUEVq5biBISEhai3G5bBISEhBao2CQkJCK1RsEhISEFrDYKgsFQQWrlgKgsFQRWqMBUFgqCC1hgKgsFQRWqMBUFgqCC1RgKgkJCC1RuIEhISFqrcaNgkJCQgtUbBISEhBaw2CoLBUEVqjAVBYKggtUYCoLBUEVrDAVBYKggtUYCoLBUEVq5YCoJCQgtXLYJCQkILWG//9k=', 'base64');
   const tiny = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCABAAEADASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAwECBf/EABUQAQEAAAAAAAAAAAAAAAAAAAIA/8QAFwEBAQEBAAAAAAAAAAAAAAAABAMGBf/EABYRAQEBAAAAAAAAAAAAAAAAAAIAA//aAAwDAQACEQMRAD8A5RMhNSZCbvJXPzVCbZNomQmglNzVkmQm0TbJopTc1QmQmpMhNBKbmrkkyE1JkJmJWRzVCZCakyE0UpuaoTITUmQmglNzVkmQm0TbJopTc1ckmQm0TITLSsjmrJMhNSZCaKU3NUJkJqTITQSm5qhMhNSZCaKU3NXJJkJqTITLSsjmqE2ybRMhNFKbmrJMhNSZCaCU3NUJkJqTITRSnZq//9k=', 'base64');
   // Même photo avec un segment EXIF (APP1, en-tête TIFF vide) : acceptée, réencodée sans aucune métadonnée.
   const withExif = Buffer.concat([photo.subarray(0, 2), Buffer.from([0xff, 0xe1, 0x00, 0x16]), Buffer.from('Exif\0\0MM\0*\0\0\0\x08\0\0\0\0\0\0', 'latin1'),
@@ -3164,6 +3168,589 @@ const todoCount = (summary, kind) => summary.todo.find((item) => item.kind === k
     + 'retrait et réimport avec continuité des résultats.');
 }
 
+// --- Vague 3 (contrat 1.15.0) : séances du professeur, signalements, inscription, examens de passage, équivalences, suppression ---
+// Plan vague 3 §11. Comptes créés en SQL : aucun événement d'Identités, le rattachement passe donc par l'administration
+// (PUT /admin/users/{id}/teacher, événement teacher_assigned). Les comptes de P2 utilisés par le navigateur restent intacts :
+// la suppression (EVO-049) porte sur l'élève autonome de P2 et sur des comptes propres à cette section.
+const identityJobs = process.env.LINGUACAP_SMOKE_IDENTITY ?? 'http://127.0.0.1:8081';
+const runDaily = () => json(`${identityJobs}/v1/internal/identity/jobs/daily`, {
+  method: 'POST', headers: { 'X-Linguacap-Internal': internalSecret } });
+await json(`${identityJobs}/v1/internal/identity/jobs/daily`, { method: 'POST', status: 403 });
+const v3Technical = { app: 'recette', viewport: '390x844', browser: 'Node', os: process.platform, online: true };
+const v3Notices = async (token) => (await api('/notifications?limit=50', token)).items;
+/** Compte en état restreint : la passerelle refuse toute route hors de la liste permise, avec l'état d'accès. */
+const assertRestricted = async (token, state) => {
+  for (const path of ['/learning/path', '/notifications/summary', '/messages/threads']) {
+    const refused = await api(path, token, { status: 403 });
+    assert.deepEqual([refused.code, refused.state], ['ACCOUNT_RESTRICTED', state], `${path} refusé en état ${state}`);
+  }
+  assert.ok('deletion' in await api('/me/deletion', token), 'GET /me/deletion reste permis en état restreint');
+};
+/** Compte effacé (refus, retrait, suppression) : la connexion Supabase échoue. */
+const v3LoginFails = (email) => auth('/token?grant_type=password', { method: 'POST', body: { email, password }, status: 400 });
+const v3 = {};
+// Élève sans lien avec les comptes de la section (p2Solo a changé de mot de passe à la recette du profil : session close).
+const v3Stranger = await createAccount('v3-tiers', 'learner', null);
+
+// Séances du professeur (EVO-014) : déplacer, retirer, réordonner, annoter, ressources, cours proposé hors planning.
+{
+  const learner = await createAccount('v3-seances', 'learner', null);
+  localSql(local.container, `update identity.profiles set language_id = 'de' where id = '${learner.id}';`);
+  await put(`/admin/users/${learner.id}/teacher`, admin.token, { teacherId: teacher.id });
+  const placement = await post('/assessments/placements', learner.token, { declaredBeginner: true }, 201);
+  let path = await post('/learning/paths', learner.token,
+    { placementAttemptId: placement.id, targetLevel: 'A2', startDate: inDays(1), targetDate: inDays(300) }, 201);
+  const firstProposal = await put(`/learning/paths/${path.id}/availability`, learner.token, { days: fiveDays(60) });
+  path = await post(`/learning/paths/${path.id}/proposal/validate`, learner.token, { number: firstProposal.number });
+  if (path.contract?.pending?.status === 'pending_teacher') {
+    path = await post(`/learning/paths/${path.id}/contracts/${path.contract.pending.number}/accept`, teacher.token, { note: 'Validé.' });
+  }
+  const adjust = (body, token = teacher.token, status = 201) => post(`/learning/paths/${path.id}/adjustments`, token, body, status);
+  const validate = (proposal, token = teacher.token) => {
+    assert.equal(proposal.validatable, true, proposal.blockingReason);
+    return post(`/learning/paths/${path.id}/proposal/validate`, token, { number: proposal.number });
+  };
+  const upcoming = () => path.sessions.filter((session) => session.levelCode === 'A1' && session.id && !session.locked
+    && session.status !== 'completed').sort((a, b) => a.date.localeCompare(b.date) || a.slot - b.slot);
+  const order = () => path.sessions.filter((session) => session.levelCode === 'A1').flatMap((session) => session.activities.map((item) => item.id));
+  const datesOf = () => new Set(path.sessions.filter((session) => session.levelCode === 'A1').map((session) => session.date));
+
+  // 1. Changer la date de la prochaine séance : deux exceptions liées, ordre des contenus conservé ; annulation.
+  const next = upcoming()[0];
+  const orderBefore = order();
+  const saturday = (() => {
+    const date = new Date(`${next.date}T12:00:00Z`);
+    do date.setUTCDate(date.getUTCDate() + 1); while (date.getUTCDay() !== 6);
+    return date.toISOString().slice(0, 10);
+  })();
+  const move = { kind: 'move_session', sessionId: next.id, toDate: saturday };
+  await adjust(move, otherTeacher.token, 403);
+  await adjust(move, learner.token, 403);
+  const moved = await adjust(move);
+  assert.deepEqual(moved.adjustments.map((item) => [item.kind, item.date]).sort(), [['day', next.date], ['day', saturday]].sort(),
+    'Changer la date : le jour quitté et le jour choisi');
+  assert.ok(moved.adjustments[0].groupId && moved.adjustments[0].groupId === moved.adjustments[1].groupId, 'Exceptions liées');
+  assert.equal(moved.adjustments[0].createdBy.id, teacher.id);
+  path = await validate(moved.proposal);
+  assert.deepEqual(order(), orderBefore, 'L’ordre des contenus est conservé');
+  assert.ok(!datesOf().has(next.date) && datesOf().has(saturday), 'Le créneau passe du jour quitté au jour choisi');
+  assert.ok(path.sessions.some((session) => session.date === saturday && session.modified), 'Séance marquée « modifiée »');
+  const listed = (await api(`/learning/paths/${path.id}/adjustments`, learner.token)).adjustments;
+  assert.ok(moved.adjustments.every((item) => listed.some((row) => row.id === item.id && row.cancelledAt === null)),
+    'L’élève lit les modifications de son parcours');
+  await api(`/learning/paths/${path.id}/adjustments`, otherTeacher.token, { status: 403 });
+  await post(`/learning/paths/${path.id}/adjustments/${moved.adjustments[0].id}/cancel`, learner.token, {}, 403);
+  const undone = await post(`/learning/paths/${path.id}/adjustments/${moved.adjustments[0].id}/cancel`, teacher.token, {});
+  path = await validate(undone.proposal);
+  assert.ok(datesOf().has(next.date) && !datesOf().has(saturday), 'Annulation : retour au planning précédent');
+  assert.ok((await api(`/learning/paths/${path.id}/adjustments`, teacher.token)).adjustments
+    .filter((item) => item.groupId === moved.adjustments[0].groupId).every((item) => item.cancelledAt), 'Le groupe s’annule ensemble');
+
+  // 2. Retirer une activité non commencée ; jamais l'examen ; réordonner avant un prérequis non acquis : 409 ; note.
+  const skippable = upcoming()[1].activities.find((item) => item.status === 'todo' && item.kind !== 'review'
+    && !['bilan-intermediaire', 'examen-blanc'].includes(item.id));
+  assert.ok(skippable, 'Une activité à retirer');
+  path = await validate((await adjust({ kind: 'skip', activityId: skippable.id })).proposal);
+  assert.ok(!order().includes(skippable.id), 'L’activité retirée sort du planning');
+  await adjust({ kind: 'skip', activityId: 'examen-blanc' }, teacher.token, 409);
+  const lastModule = contentA1.modules.at(-1);
+  await adjust({ kind: 'order', activityId: lastModule.activities[0].id, beforeActivityId: null }, teacher.token, 409);
+  const noted = upcoming()[0].activities.find((item) => item.status === 'todo');
+  const noteText = 'Relisez le dialogue à voix haute avant l’exercice.';
+  await adjust({ kind: 'note', activityId: noted.id, note: 'x'.repeat(501) }, teacher.token, 400);
+  // Une note ne recalcule pas le planning : elle s'applique aussitôt, sans proposition à valider.
+  const noteAdded = await adjust({ kind: 'note', activityId: noted.id, note: noteText });
+  assert.notEqual(noteAdded.proposal?.validatable, true, 'Une note ne crée pas de planning à valider');
+  path = await api('/learning/path', learner.token);
+  const noteOf = async () => {
+    const session = path.sessions.find((item) => item.id && item.activities.some((activity) => activity.id === noted.id));
+    return (await api(`/learning/sessions/${session.id}`, learner.token)).activities.find((item) => item.id === noted.id).teacherNote;
+  };
+  assert.equal((await noteOf())?.text, noteText, 'La note du professeur est servie dans la séance de l’élève');
+  const replanned = await put(`/learning/paths/${path.id}/availability`, teacher.token, { days: fiveDays(60) });
+  path = await validate(replanned);
+  assert.equal((await noteOf())?.text, noteText, 'La note suit l’activité après une nouvelle validation (séances recréées)');
+
+  // 3. Ressource PDF : réservation, dépôt direct, finalisation (sonde du type réel) ; ajout « avant » ; lecture signée.
+  const pdf = Buffer.concat([Buffer.from('%PDF-1.4\n%recette\n'), Buffer.alloc(2_048, 0x20), Buffer.from('\n%%EOF\n')]);
+  const reserveFile = (bytes, mimeType, status = 201) => post('/media/resource-files', teacher.token, { mimeType, size: bytes.length }, status);
+  const finalizeFile = (slot, status = 200) => post(`/media/resource-files/${slot.id}/finalize`, teacher.token, {}, status);
+  await post('/media/resource-files', teacher.token, { mimeType: 'text/html', size: 100 }, 400);
+  await post('/media/resource-files', learner.token, { mimeType: 'application/pdf', size: pdf.length }, 403);
+  const pdfSlot = await reserveFile(pdf, 'application/pdf');
+  assert.ok(pdfSlot.uploadUrl && pdfSlot.expiresAt && !pdfSlot.uploadUrl.includes(teacher.id), 'Chemin aléatoire, sans identifiant de compte');
+  assert.ok((await sendFile(pdfSlot, pdf, 'application/pdf', teacher.token)).ok, 'Dépôt direct du professeur');
+  const pdfFile = await finalizeFile(pdfSlot);
+  assert.deepEqual([pdfFile.status, pdfFile.mimeType, pdfFile.size, pdfFile.kind], ['available', 'application/pdf', pdf.length, 'document']);
+  const fakePdf = Buffer.from('<html><body>Pas un PDF.</body></html>');
+  const fakeSlot = await reserveFile(fakePdf, 'application/pdf');
+  await sendFile(fakeSlot, fakePdf, 'application/pdf', teacher.token);
+  await finalizeFile(fakeSlot, 422);
+  const resourceBody = { kind: 'document', title: 'Fiche : le Perfekt', instructions: 'Lisez la fiche, puis notez trois verbes.',
+    fileId: pdfFile.id, estimatedMinutes: 10, languageId: 'de', levelCode: 'A1' };
+  await post('/learning/resources', learner.token, resourceBody, 403);
+  await post('/learning/resources', teacher.token, { ...resourceBody, estimatedMinutes: 0 }, 400);
+  await post('/learning/resources', teacher.token, { ...resourceBody, kind: 'link', fileId: undefined, url: 'http://exemple.org' }, 400);
+  const pdfResource = await post('/learning/resources', teacher.token, resourceBody, 201);
+  assert.deepEqual([pdfResource.ownerId, pdfResource.fileId, pdfResource.archivedAt], [teacher.id, pdfFile.id, null]);
+  assert.ok((await api('/learning/resources', teacher.token)).resources.some((item) => item.id === pdfResource.id));
+  assert.ok(!(await api('/learning/resources', otherTeacher.token)).resources.some((item) => item.id === pdfResource.id),
+    'Une ressource n’est jamais listée hors de son propriétaire');
+  assert.ok((await api(`/learning/resources?ownerId=${teacher.id}`, admin.token)).resources.some((item) => item.id === pdfResource.id));
+  const target = upcoming()[0];
+  const before = target.activities[0];
+  const addition = await post(`/learning/paths/${path.id}/additions`, teacher.token,
+    { stepLevel: 'A1', resourceId: pdfResource.id, placement: 'before', beforeActivityId: before.id, note: 'À lire avant la séance.' }, 201);
+  path = await validate(addition.proposal);
+  const host = path.sessions.find((session) => session.id && session.activities.some((item) => item.id === before.id));
+  const hostIndex = host.activities.findIndex((item) => item.id === before.id);
+  assert.ok(hostIndex > 0 && host.activities[hostIndex - 1].added, 'La ressource est placée juste avant l’activité choisie');
+  const placed = (await api(`/learning/sessions/${host.id}`, learner.token)).activities.find((item) => item.kind === 'resource');
+  assert.deepEqual([placed?.added, placed?.resource?.id, placed?.resource?.kind], [true, pdfResource.id, 'document']);
+  const signed = await fetch(placed.resource.file.url, { signal: AbortSignal.timeout(8_000) });
+  assert.equal(signed.status, 200, 'L’élève lit l’adresse signée du document');
+  assert.ok(Buffer.from(await signed.arrayBuffer()).subarray(0, 5).equals(Buffer.from('%PDF-')));
+  assert.equal((await api(`/learning/resources/${pdfResource.id}`, learner.token)).id, pdfResource.id);
+  await api(`/learning/resources/${pdfResource.id}`, v3Stranger.token, { status: 403 });
+  await api(`/learning/resources/${pdfResource.id}`, otherTeacher.token, { status: 403 });
+  // Image avec un segment EXIF : acceptée, réencodée sans métadonnées.
+  const exifImage = Buffer.concat([photo.subarray(0, 2), Buffer.from([0xff, 0xe1, 0x00, 0x16]),
+    Buffer.from('Exif\0\0MM\0*\0\0\0\x08\0\0\0\0\0\0', 'latin1'), photo.subarray(2)]);
+  const imageSlot = await reserveFile(exifImage, 'image/jpeg');
+  assert.ok((await sendFile(imageSlot, exifImage, 'image/jpeg', teacher.token)).ok);
+  const imageFile = await finalizeFile(imageSlot);
+  assert.ok(imageFile.width > 0 && imageFile.height > 0, 'Dimensions de l’image réencodée');
+  const imageResource = await post('/learning/resources', teacher.token, { kind: 'image', title: 'Plan du quartier',
+    instructions: 'Décrivez le chemin jusqu’à la gare.', fileId: imageFile.id, estimatedMinutes: 5, languageId: 'de', levelCode: null }, 201);
+  const imageUrl = (await api(`/learning/resources/${imageResource.id}`, teacher.token)).file.url;
+  assert.ok(!Buffer.from(await (await fetch(imageUrl, { signal: AbortSignal.timeout(8_000) })).arrayBuffer()).includes(Buffer.from('Exif')),
+    'Image réencodée sans métadonnées');
+  assert.ok((await post(`/learning/resources/${imageResource.id}/archive`, teacher.token, {})).archivedAt);
+
+  // 4. Cours proposé hors planning : visible de l'élève avec la note ; tiers refusé ; avis path_proposed ; écarté.
+  const orderBeforeProposal = order();
+  const proposal = { learnerId: learner.id, resourceId: pdfResource.id, note: 'À lire quand vous voulez, avant jeudi.' };
+  await post('/learning/course-recommendations', otherTeacher.token, proposal, 403);
+  await post('/learning/course-recommendations', learner.token, proposal, 403);
+  const proposed = await post('/learning/course-recommendations', teacher.token, proposal, 201);
+  assert.deepEqual([proposed.resourceId, proposed.recommendedByRole, proposed.note, proposed.dismissedAt],
+    [pdfResource.id, 'teacher', proposal.note, null]);
+  await post('/learning/course-recommendations', teacher.token, proposal, 409);
+  const seen = (await api('/learning/course-recommendations', learner.token)).recommendations.find((item) => item.id === proposed.id);
+  assert.equal(seen?.note, proposal.note, 'L’élève voit la proposition avec la note');
+  await api(`/learning/course-recommendations?learnerId=${learner.id}`, otherTeacher.token, { status: 403 });
+  assert.deepEqual(order(), orderBeforeProposal, 'Une proposition ne touche pas le planning');
+  await runJob();
+  await runJob('notifications');
+  assert.ok((await v3Notices(learner.token)).some((item) => item.kind === 'path_proposed'), 'Avis « votre professeur vous propose »');
+  await post(`/learning/course-recommendations/${proposed.id}/dismiss`, teacher.token, {}, 403);
+  assert.ok((await post(`/learning/course-recommendations/${proposed.id}/dismiss`, learner.token, {})).dismissedAt);
+  Object.assign(v3, { learner, path, resourceId: pdfResource.id });
+  console.log('Recette des séances du professeur réussie · date changée (deux exceptions liées, ordre conservé) puis annulée, '
+    + 'activité retirée, examen et prérequis protégés, note gardée après replanification, ressource PDF (type réel sondé, '
+    + 'faux PDF refusé) placée avant une activité et lue par adresse signée, image réencodée sans EXIF, cours proposé avec avis.');
+}
+
+// Signalements (EVO-048) : question d'exercice, refus, débit, rejeu ; file de l'administration, réponse, résolution, masquage.
+{
+  const reporter = await createAccount('v3-signaleur', 'learner', null);
+  localSql(local.container, `update identity.profiles set language_id = 'de' where id = '${reporter.id}';`);
+  const report = (token, body, status = 201) => post('/reports', token, { technical: v3Technical, clientId: randomUUID(), ...body }, status);
+  const exercise = activitiesOf(contentA1).find((activity) => activity.kind === 'exercise' && activity.questions?.length >= 3);
+  const cited = (await api(`/learning/library/${trackA1.versionId}/activities/${exercise.id}`, p2Learner.token)).questions[1];
+  const onActivity = (anchor) => ({ kind: 'activity', trackVersionId: trackA1.versionId, activityId: exercise.id, context: 'library', anchor });
+
+  // 5. Question d'exercice (extrait calculé par le serveur) ; bloc absent (400) ; message d'un fil non lu (403) ; débit ; rejeu.
+  const first = { category: 'content', target: onActivity({ kind: 'question', ref: cited.id, index: 1, excerpt: null }),
+    text: 'La bonne réponse proposée me semble fausse.', clientId: randomUUID() };
+  const created = await report(reporter.token, first);
+  assert.deepEqual([created.status, created.target.kind, created.target.levelCode, created.target.anchor?.ref], ['new', 'activity', 'A1', cited.id]);
+  assert.ok(created.target.anchor.excerpt && cited.prompt.startsWith(created.target.anchor.excerpt.slice(0, 30)), 'Extrait calculé par le serveur');
+  assert.equal((await report(reporter.token, first, 200)).id, created.id, 'Un envoi rejoué renvoie le même signalement');
+  await report(reporter.token, { category: 'content', text: 'Ce passage est faux.',
+    target: onActivity({ kind: 'block', ref: null, index: 2, excerpt: 'Cette phrase ne figure pas dans l’activité.' }) }, 400);
+  const foreign = (await api(`/messages/threads/${p2Learner.id}/teacher`, p2Learner.token)).messages[0];
+  await report(reporter.token, { category: 'inappropriate', text: 'Message choquant.', target: { kind: 'message', messageId: foreign.id } }, 403);
+  await report(reporter.token, { category: 'bug', text: 'x'.repeat(1_001), target: { kind: 'screen' }, screen: '/espace' }, 400);
+  await report(reporter.token, { category: 'bug', text: 'Écran avec un identifiant.', target: { kind: 'screen' },
+    screen: `/espace/seance/${randomUUID()}` }, 400);
+  const screens = ['/espace', '/espace/planning', '/espace/bibliotheque', '/espace/exercices', '/espace/cartes', '/espace/messages',
+    '/espace/profil', '/espace/cine', '/espace/questions'];
+  for (const screen of screens) await report(reporter.token, { category: 'bug', text: `Affichage incorrect sur ${screen}.`, target: { kind: 'screen' }, screen });
+  await report(reporter.token, { category: 'bug', text: 'Un signalement de trop.', target: { kind: 'screen' }, screen: '/espace/notifications' }, 409);
+  const mine = await api('/reports?scope=mine', reporter.token);
+  assert.equal(mine.reports.length, 10, 'Dix signalements du jour dans « Mes signalements »');
+  // Un tiers n'apprend même pas que le signalement existe (404, comme pour un compte Catalogue hors de son périmètre).
+  await api(`/reports/${created.id}`, v3Stranger.token, { status: 404 });
+  await api('/reports?scope=queue', reporter.token, { status: 403 });
+
+  // 6. File de l'administration, prise en charge, réponse (avis report_answered), résolution ; cloche ; masquage d'un message.
+  const queue = await api('/reports?scope=queue&status=new', admin.token);
+  assert.ok(queue.counts.new >= 10 && queue.reports.some((item) => item.id === created.id), 'La file compte les nouveaux');
+  assert.ok(todoCount(await bell(admin.token), 'reports') >= 1, 'Compte « reports » dans la cloche de l’administration');
+  assert.ok((await api('/reports?scope=queue&category=content', staffToken)).reports.some((item) => item.id === created.id),
+    'Permission Catalogue : les signalements de contenu');
+  const taken = await post(`/reports/${created.id}/take`, admin.token, {});
+  assert.deepEqual([taken.status, taken.assignee?.id], ['in_progress', admin.id]);
+  await post(`/reports/${created.id}/note`, admin.token, { text: 'Vérifier la clé de la question 2.' });
+  const replied = await post(`/reports/${created.id}/reply`, admin.token, { text: 'Merci, nous corrigeons la question.', clientId: randomUUID() });
+  assert.ok(replied.events.some((event) => event.kind === 'reply'));
+  const asReporter = await api(`/reports/${created.id}`, reporter.token);
+  assert.ok(asReporter.events.some((event) => event.kind === 'reply') && !asReporter.events.some((event) => event.kind === 'note'),
+    'Le signaleur lit la réponse, jamais la note interne');
+  await runJob('notifications');
+  assert.ok((await v3Notices(reporter.token)).some((item) => item.kind === 'report_answered'), 'Avis « réponse de l’équipe »');
+  const resolved = await post(`/reports/${created.id}/resolve`, admin.token, { resolution: 'fixed', text: 'Question corrigée.' });
+  assert.deepEqual([resolved.status, resolved.resolution], ['resolved', 'fixed']);
+  await post(`/reports/${created.id}/resolve`, reporter.token, { resolution: 'fixed' }, 403);
+  const hidden = await post(`/messages/threads/${p2Learner.id}/teacher`, teacher.token, { text: 'Message à masquer (recette).', clientId: randomUUID() }, 201);
+  const onMessage = await report(p2Learner.token, { category: 'inappropriate', text: 'Ce message n’a rien à faire ici.',
+    target: { kind: 'message', messageId: hidden.id } });
+  // La permission Catalogue ne lit pas un signalement de message : 404, sans en révéler l'existence (readable()).
+  await post(`/reports/${onMessage.id}/hide-message`, staffToken, {}, 404);
+  // Le masquage résout lui-même le signalement « moderated » (hors des résolutions de /resolve, qui répondrait 400).
+  const moderated = await post(`/reports/${onMessage.id}/hide-message`, admin.token, {});
+  assert.deepEqual([moderated.status, moderated.resolution], ['resolved', 'moderated'], 'Masquage : signalement résolu « moderated »');
+  const masked = (await api(`/messages/threads/${p2Learner.id}/teacher`, p2Learner.token)).messages.find((item) => item.id === hidden.id);
+  assert.ok(masked?.hidden && masked.text !== hidden.text, 'Le fil de l’élève montre « Message masqué »');
+  assert.ok((await api(`/messages/threads/${p2Learner.id}/teacher`, admin.token)).messages.some((item) => item.id === hidden.id),
+    'L’administration garde la lecture du message masqué');
+  console.log('Recette des signalements réussie · question citée (extrait du serveur), bloc absent et fil non lu refusés, dix par jour, '
+    + 'rejeu idempotent, file et compte de la cloche, prise en charge, note interne cachée, réponse avec avis, résolution, message masqué.');
+}
+
+// Inscription publique (EVO-016) : demande, courriel, attente, refus des autres routes, validation, refus, retrait.
+{
+  const signup = (body, status = 202) => json(gateway + '/api/v1/public/signup', { method: 'POST', body, status });
+  const request = (label, extra = {}) => ({ role: 'learner', displayName: `Inscription ${label}`, email: `v3-${label}-${suffix}@example.org`,
+    languageId: 'de', termsVersion: '2026-12', privacyVersion: '2026-12', adult: true, captchaToken: 'XXXX.DUMMY.TOKEN.XXXX', ...extra });
+  const signupOf = async (email, status = 'awaiting_approval') => (await api(`/admin/signups?status=${status}`, admin.token)).signups
+    .find((item) => item.email === email);
+  const loginFails = v3LoginFails;
+
+  // 7. Demande (202) ; courriel d'invitation ; activation : en attente, toute autre route refusée (403 ACCOUNT_RESTRICTED).
+  const learnerRequest = request('eleve');
+  assert.match((await signup(learnerRequest)).message, /adresse/, 'Réponse unique, sans énumération des comptes');
+  assert.equal((await signupOf(learnerRequest.email, 'email_pending'))?.status, 'email_pending', 'Demande en attente du clic');
+  const pendingToken = await followInvitation(learnerRequest.email);
+  const pendingMe = await api('/me', pendingToken);
+  assert.deepEqual([pendingMe.access.state, pendingMe.access.signup?.role], ['pending_approval', 'learner']);
+  await assertRestricted(pendingToken, 'pending_approval');
+  const termsRefused = await post('/me/terms', pendingToken, { termsVersion: '2026-12', privacyVersion: '2026-12' }, 403);
+  assert.equal(termsRefused.code, 'ACCOUNT_RESTRICTED', 'Textes juridiques : route non permise en état restreint');
+  const awaiting = await signupOf(learnerRequest.email);
+  assert.deepEqual([awaiting.status, awaiting.emailVerified], ['awaiting_approval', true]);
+  const detail = await api(`/admin/signups/${awaiting.id}`, admin.token);
+  assert.deepEqual([detail.termsVersion, detail.privacyVersion, detail.userId], ['2026-12', '2026-12', pendingMe.id]);
+  await api('/admin/signups', teacher.token, { status: 403 });
+  const userIds = async (status) => (await api(`/admin/users${status ? `?status=${status}` : ''}`, admin.token)).map((user) => user.id);
+  assert.ok((await userIds('pending')).includes(pendingMe.id) && !(await userIds()).includes(pendingMe.id),
+    'Compte en attente listé sur filtre seulement (GET /admin/users?status=pending)');
+  assert.ok(todoCount(await bell(admin.token), 'signups') >= 1, 'Compte « signups » dans la cloche de l’administration');
+
+  // 8. Adresse déjà utilisée : 202 sans courriel ; jeton anti-robot faux : 403 ; corps invalides : 400.
+  const mailsBefore = (await inbox(teacher.email)).length;
+  await signup(request('existant', { email: teacher.email }));
+  await new Promise((resolve) => setTimeout(resolve, 1_500));
+  assert.equal((await inbox(teacher.email)).length, mailsBefore, 'Aucun courriel vers une adresse déjà utilisée');
+  await signup(request('robot', { captchaToken: 'jeton-faux' }), 403);
+  await signup(request('mineur', { adult: false }), 400);
+  await signup(request('inconnu', { surnom: 'x' }), 400);
+  await signup(request('prof-sans-langue', { role: 'teacher', languageId: undefined, motivation: 'x'.repeat(40) }), 400);
+  await json(gateway + '/api/v1/public/signup?source=x', { method: 'POST', body: request('requete'), status: 400 });
+  // SIGNUP_OPEN=false (409 « Les inscriptions ouvriront bientôt ») demande de relancer Identités : couvert par ses tests.
+
+  // 9. Validation (élève autonome) : compte ouvert, account_activated (source signup) ; refus : compte supprimé ; retrait.
+  await post(`/admin/signups/${awaiting.id}/approve`, teacher.token, {}, 403);
+  const approved = await post(`/admin/signups/${awaiting.id}/approve`, admin.token, { note: 'Bienvenue.' });
+  assert.deepEqual([approved.user.id, approved.user.status], [pendingMe.id, 'active']);
+  assert.equal((await api('/me', pendingToken)).access.state, 'open', 'Le compte validé s’ouvre');
+  // Le compte est le sujet de l'événement (subject_id) : ses données ne portent pas son identifiant.
+  assert.equal(localQuery(local.container, `select data->>'source' from identity.outbox_events where type = 'identity.account_activated'
+    and subject_id = '${pendingMe.id}' order by sequence desc limit 1;`), 'signup', 'account_activated porte source: signup');
+  await post(`/admin/signups/${awaiting.id}/approve`, admin.token, {}, 409);
+  const refusedRequest = request('refusee');
+  await signup(refusedRequest);
+  // L'activation se fait au premier /me : sans lui, la demande resterait en email_pending.
+  await api('/me', await followInvitation(refusedRequest.email));
+  const toRefuse = await signupOf(refusedRequest.email);
+  await post(`/admin/signups/${toRefuse.id}/reject`, admin.token, {}, 400);
+  assert.equal((await post(`/admin/signups/${toRefuse.id}/reject`, admin.token, { note: 'Hors du périmètre du pilote.' })).status, 'rejected');
+  await loginFails(refusedRequest.email);
+  const withdrawnRequest = request('retiree');
+  await signup(withdrawnRequest);
+  const withdrawnToken = await followInvitation(withdrawnRequest.email);
+  assert.deepEqual(await post('/me/signup/withdraw', withdrawnToken, {}), { withdrawn: true });
+  await loginFails(withdrawnRequest.email);
+  const teacherRequest = request('professeur', { role: 'teacher', languageId: undefined, languages: ['de'],
+    motivation: 'Professeure d’allemand depuis dix ans, je prépare aux examens de niveau B1.' });
+  await signup(teacherRequest);
+  const teacherToken = await followInvitation(teacherRequest.email);
+  await api('/me', teacherToken); // Activation au premier /me : la demande passe en awaiting_approval.
+  await post(`/admin/signups/${(await signupOf(teacherRequest.email)).id}/approve`, admin.token, {});
+  const newTeacher = await api('/me', teacherToken);
+  assert.deepEqual([newTeacher.role, newTeacher.access.state, newTeacher.permissions], ['teacher', 'open', []],
+    'Professeur validé : aucune permission par défaut');
+  // §7.6 : textes juridiques acceptés par un compte existant (versions courantes seulement), compte resté ouvert.
+  await post('/me/terms', teacher.token, { termsVersion: '2020-01', privacyVersion: '2026-12' }, 400);
+  await post('/me/terms', teacher.token, { termsVersion: '2026-12', privacyVersion: '2026-12', accepted: true }, 400);
+  assert.equal((await post('/me/terms', teacher.token, { termsVersion: '2026-12', privacyVersion: '2026-12' })).termsPending, false);
+  const accepted = await api('/me', teacher.token);
+  assert.deepEqual([accepted.access.state, accepted.termsPending], ['open', false], 'Textes acceptés, compte ouvert');
+  v3.pendingSignup = request('navigateur');
+  console.log('Recette de l’inscription réussie · demande publique (202) et invitation, attente avec routes refusées, adresse déjà '
+    + 'utilisée sans courriel, anti-robot et corps refusés, validation (account_activated source signup), refus et retrait effaçant le compte.');
+}
+
+// Examens de passage (EVO-017) : banque d'essai (trois mini-variantes A1), tirage, épreuves chronométrées, décision par épreuve.
+{
+  const { ESSAI_DIRS, loadLevel: loadBank } = await import('../content/content-lib.mjs');
+  const essaiExam = loadBank('a1', ESSAI_DIRS.examens);
+  const { learner, path: examPath } = v3;
+  const views = async () => [await api('/tracks', teacher.token), await api('/languages', learner.token), await api('/public/languages'),
+    (await api('/learning/library', learner.token)).levels, (await api('/learning/practice?level=A1', p2Learner.token)).levels];
+
+  // 12. Import et publication : cours, bibliothèque et espace exercices inchangés ; parties illisibles ailleurs ; refus sans cours.
+  const viewsBefore = await views();
+  const [examImport] = await importContent({ api: gateway + '/api/v1', token: staffToken, publishable: local.publishable, publish: true,
+    statePath: importState, log: () => {}, bank: 'examens', base: ESSAI_DIRS.examens });
+  assert.deepEqual([examImport.levelId, examImport.kind, examImport.published], ['a1', 'exam', true], 'Banque d’examens A1 publiée');
+  assert.deepEqual(await views(), viewsBefore, 'Une banque d’examens n’est vue ni comme un cours ni comme un entraînement');
+  const somePart = essaiExam.variants[0].parts[0];
+  await api(`/learning/library/${examImport.versionId}/activities/${somePart.id}`, learner.token, { status: 404 });
+  await api(`/lessons/${somePart.id}`, learner.token, { status: 404 });
+  const demo = (await api('/catalogue/levels', staffToken)).find((level) => level.id === demoLevel);
+  if (demo && !demo.versions.some((version) => version.kind === 'course' && version.status === 'published')) {
+    const draft = demo.versions.find((version) => version.kind === 'exam' && version.status === 'draft')
+      ?? await post(`/catalogue/levels/${demoLevel}/versions`, staffToken, { kind: 'exam' }, 201);
+    await post(`/catalogue/versions/${draft.id}/publish`, staffToken, {}, 409);
+  }
+
+  // 13. Ouverture : variante tirée, épreuves verrouillées sauf Lesen, aucun corrigé ; Hören avant son début (409) ;
+  // échéance dépassée (409, fermeture) ; remise ; correction des productions ; décision par épreuve.
+  const enrollmentId = examPath.steps[0].enrollmentId;
+  let attempt = await post('/assessments/exams', learner.token, { enrollmentId, kind: 'final' }, 201);
+  assert.equal(attempt.rule, 'passage');
+  assert.match(attempt.variantLabel, /^Sujet [A-C]$/);
+  assert.deepEqual(attempt.sections.map((item) => [item.section, item.status]),
+    [['lesen', 'ready'], ['hoeren', 'locked'], ['schreiben', 'locked'], ['sprechen', 'locked']]);
+  assert.deepEqual(leaks(attempt.definition), [], 'Aucun corrigé dans la tentative');
+  const firstLabel = attempt.variantLabel;
+  const variant = essaiExam.variants.find((item) => item.number === firstLabel.charCodeAt(firstLabel.length - 1) - 64);
+  const partsOf = (section) => variant.parts.filter((part) => part.section === section);
+  const closedAnswers = (section) => Object.fromEntries(partsOf(section).filter((part) => part.mode === 'closed')
+    .map((part) => [part.id, keyOf(part.questions)]));
+  const sectionCall = (section, action, status = 200, headers = {}) => api(`/assessments/exams/${attempt.id}/sections/${section}/${action}`,
+    learner.token, { method: 'POST', body: {}, status, headers });
+  const answer = (body, status = 200) => put(`/assessments/exams/${attempt.id}/answers`, learner.token, body, status);
+  await answer({ answers: closedAnswers('hoeren') }, 409);
+  await sectionCall('hoeren', 'start', 409);
+  attempt = await sectionCall('lesen', 'start');
+  assert.equal(attempt.sections[0].status, 'running');
+  assert.ok(attempt.sections[0].deadline, 'Échéance fixée par le serveur');
+  assert.ok(attempt.definition.parts.length && attempt.definition.parts.every((part) => part.section === 'lesen'),
+    'Seules les parties de l’épreuve en cours sont servies');
+  assert.deepEqual(leaks(attempt.definition), [], 'Parties servies sans corrigé');
+  // Pendant l'examen : question sur le cours refusée (409), signalement permis et servi à l'administration seule.
+  await post('/questions', learner.token, { trackVersionId: trackA1.versionId, activityId: partsOf('lesen')[0].id, context: 'exam',
+    sessionId: null, anchor: { kind: 'activity', ref: null, index: null, excerpt: null }, text: 'Je ne comprends pas.', clientId: randomUUID() }, 409);
+  const examReport = await post('/reports', learner.token, { category: 'content', technical: v3Technical, clientId: randomUUID(),
+    text: 'Le texte de cette partie est coupé.', target: { kind: 'activity', activityId: partsOf('lesen')[0].id, context: 'exam' } }, 201);
+  assert.ok((await api('/reports?scope=queue', admin.token)).reports.some((item) => item.id === examReport.id));
+  assert.ok(!(await api('/reports?scope=queue', staffToken)).reports.some((item) => item.id === examReport.id),
+    'Un signalement d’examen n’est jamais servi à la permission Catalogue');
+  await answer({ answers: closedAnswers('lesen') });
+  const lesenKey = randomUUID();
+  attempt = await sectionCall('lesen', 'submit', 200, { 'Idempotency-Key': lesenKey });
+  assert.deepEqual(attempt.sections.slice(0, 2).map((item) => item.status), ['done', 'ready']);
+  assert.equal((await sectionCall('lesen', 'submit', 200, { 'Idempotency-Key': lesenKey })).sections[0].submittedAt,
+    attempt.sections[0].submittedAt, 'Remise d’épreuve rejouée sans effet');
+  // Une partie renvoyée inchangée est acceptée (l'interface enregistre tout l'état) : seule une réponse modifiée est refusée.
+  await answer({ answers: { [Object.keys(closedAnswers('lesen'))[0]]: {} } }, 409);
+  attempt = await sectionCall('hoeren', 'start');
+  const elapsed = new Date(Date.now() - 5 * 60_000).toISOString();
+  localSql(local.container, `update assessment.exam_attempts set sections = (select jsonb_agg(case when item->>'section' = 'hoeren'
+    then item || jsonb_build_object('deadline', '${elapsed}') else item end order by position)
+    from jsonb_array_elements(sections) with ordinality as entry(item, position)) where id = '${attempt.id}';`);
+  assert.match((await answer({ answers: closedAnswers('hoeren') }, 409)).message ?? '', /temps/i, 'Échéance dépassée : réponse refusée');
+  attempt = await api(`/assessments/exams/${attempt.id}`, learner.token);
+  assert.equal(attempt.sections[1].status, 'done', 'L’épreuve échue se ferme à la lecture suivante');
+  attempt = await sectionCall('schreiben', 'start');
+  const written = partsOf('schreiben').filter((part) => part.mode === 'written');
+  await answer({ answers: closedAnswers('schreiben'), texts: Object.fromEntries(written.map((part) => [part.id,
+    'Liebe Anna, am Samstag habe ich Zeit. Wir treffen uns um zehn Uhr am Bahnhof. Bis bald, Lea.'])) });
+  attempt = await sectionCall('schreiben', 'submit', 200, { 'Idempotency-Key': randomUUID() });
+  attempt = await sectionCall('sprechen', 'start');
+  for (const part of partsOf('sprechen').filter((item) => item.mode === 'oral')) {
+    const reservation = await post(`/assessments/exams/${attempt.id}/recordings`, learner.token, { partId: part.id, mimeType: 'audio/webm', size: webm.length });
+    assert.ok((await sendFile(reservation, webm, 'audio/webm', learner.token)).ok);
+    await post(`/assessments/exams/${attempt.id}/recordings/${reservation.id}/finalize`, learner.token);
+  }
+  attempt = await sectionCall('sprechen', 'submit', 200, { 'Idempotency-Key': randomUUID() });
+  assert.equal(attempt.status, 'submitted', 'La fermeture de Sprechen remet la tentative');
+  const queued = (await api('/assessments/grading', teacher.token)).find((item) => item.id === attempt.id);
+  assert.equal(queued?.variantLabel, firstLabel, 'La file des corrections montre le sujet');
+  const productions = variant.parts.filter((part) => part.mode !== 'closed');
+  const graded = await post(`/assessments/exams/${attempt.id}/grading`, teacher.token, {
+    parts: Object.fromEntries(productions.map((part) => [part.id, { points: Object.fromEntries(part.criteria.map((criterion) =>
+      [criterion.id, criterion.maxPoints])) }])), feedback: 'Reprenez les écoutes du niveau avant un nouvel essai.' });
+  const scores = Object.fromEntries(graded.result.sectionScores.map((item) => [item.section, item]));
+  assert.deepEqual([scores.lesen.passed, scores.lesen.percent, scores.hoeren.passed, scores.schreiben.passed, scores.sprechen.passed],
+    [true, 100, false, true, true], 'Décision par épreuve : Hören sous le seuil');
+  assert.deepEqual([graded.status, graded.result.decision], ['graded', 'to_consolidate']);
+  assert.ok(graded.retakeAfter, 'Nouvel essai daté');
+  const resultView = await api(`/assessments/exams/${attempt.id}`, learner.token);
+  assert.deepEqual([leaks(resultView.definition), resultView.result.sectionScores.length], [[], 4], 'Résultat par épreuve, sans corrigé');
+
+  // 14. Échec : niveau suivant fermé ; nouvel essai avant 7 jours (409), après : autre variante ; passage forcé ; repli.
+  assert.equal((await api('/learning/path', learner.token)).steps[1].status, 'planned', 'Le niveau suivant attend la réussite');
+  await post('/assessments/exams', learner.token, { enrollmentId, kind: 'final' }, 409);
+  localSql(local.container, `update assessment.exam_attempts set retake_after = now() - interval '1 minute' where id = '${attempt.id}';`);
+  const retake = await post('/assessments/exams', learner.token, { enrollmentId, kind: 'final' }, 201);
+  assert.notEqual(retake.variantLabel, firstLabel, 'Le nouvel essai tire une variante pas encore passée');
+  await post(`/assessments/exams/${retake.id}/sections/lesen/reopen`, learner.token, { extraMinutes: 5, reason: 'Coupure.' }, 403);
+  await post(`/learning/paths/${examPath.id}/advance`, learner.token, {}, 409);
+  const forced = await post(`/learning/paths/${examPath.id}/advance`, teacher.token, {});
+  assert.deepEqual(forced.steps.map((step) => step.status), ['completed', 'active'], 'Passage forcé par le professeur');
+  const fallback = await api(`/assessments/exams?enrollmentId=${a2Course.id}`, admin.token);
+  assert.ok(fallback.length && fallback.every((item) => (item.rule ?? 'course') === 'course'), 'Niveau sans banque : règle du cours');
+  // Trois variantes passées (règle Q10) : couvert par les tests d'Évaluations (tirage sur les tentatives commencées).
+  v3.examEnrollmentId = enrollmentId;
+  console.log('Recette des examens de passage réussie · banque A1 importée sans toucher aux cours ni à l’entraînement, parties '
+    + 'illisibles ailleurs, publication refusée sans cours, variante tirée, épreuves verrouillées puis chronométrées, échéance '
+    + 'côté serveur, question refusée et signalement permis pendant l’examen, décision par épreuve, nouvel essai sur une autre '
+    + 'variante après 7 jours, passage forcé, repli sur la règle du cours.');
+}
+
+// Équivalences avec les certificats (EVO-019) : données initiales A1 à B2, modification par l'éditeur, contrôles, droits.
+{
+  const levelsOf = async (token) => (await api('/languages', token)).find((language) => language.id === 'de').levels;
+  const publicLevels = async () => (await api('/public/languages')).find((language) => language.id === 'de').levels;
+  // 15. Listes non vides de A1 à B2 ; TestDaF au B2 seulement, en « range » ; aucun autre niveau ne porte de liste inventée.
+  for (const levels of [await levelsOf(p2Learner.token), await publicLevels()]) {
+    for (const level of levels) {
+      assert.ok(Array.isArray(level.certificates), `Équivalences servies avec le niveau ${level.code}`);
+      if (['A1', 'A2', 'B1', 'B2'].includes(level.code)) assert.ok(level.certificates.length >= 3, `Équivalences du ${level.code}`);
+      else assert.deepEqual(level.certificates, [], `Aucune équivalence inventée pour ${level.code}`);
+      const testDaF = level.certificates.find((item) => item.name.startsWith('TestDaF'));
+      assert.equal(Boolean(testDaF), level.code === 'B2', `TestDaF seulement au B2 (${level.code})`);
+      if (testDaF) assert.equal(testDaF.coverage, 'range');
+    }
+  }
+  // 16. L'éditeur modifie la liste du B1 ; un PUT sans certificates la garde ; contrôles (400) ; droits (403) ; remise en état.
+  const editable = (await api('/catalogue/levels', staffToken)).find((level) => level.id === 'b1');
+  const settings = { title: editable.title, description: editable.description ?? '', position: editable.position,
+    prerequisiteLevelId: editable.prerequisiteLevelId ?? null };
+  const original = editable.certificates;
+  const edited = [...original, { name: 'Zertifikat Deutsch (recette)', issuer: 'Organisme de recette', coverage: 'level', note: 'Entrée de recette.' }];
+  await put('/catalogue/levels/b1', staffToken, { ...settings, certificates: edited });
+  assert.deepEqual((await levelsOf(p2Learner.token)).find((level) => level.code === 'B1').certificates, edited, 'Visible dans GET /languages');
+  await put('/catalogue/levels/b1', staffToken, settings);
+  assert.deepEqual((await api('/catalogue/levels', staffToken)).find((level) => level.id === 'b1').certificates, edited,
+    'Un PUT sans certificates garde la liste (import, déplacement d’un niveau)');
+  const entry = { name: 'Examen de recette', issuer: 'Organisme', coverage: 'level', note: '' };
+  for (const certificates of [[{ ...entry, name: '' }], [entry, { ...entry, name: 'EXAMEN DE RECETTE' }],
+    Array.from({ length: 13 }, (_, index) => ({ ...entry, name: `Examen ${index + 1}` })), [{ ...entry, coverage: 'partial' }],
+    [{ ...entry, url: 'https://exemple.org' }]]) {
+    await put('/catalogue/levels/b1', staffToken, { ...settings, certificates }, 400);
+  }
+  await put('/catalogue/levels/b1', p2Learner.token, { ...settings, certificates: [] }, 403);
+  await put('/catalogue/levels/b1', teacher.token, { ...settings, certificates: [] }, 403);
+  await put('/catalogue/levels/b1', staffToken, { ...settings, certificates: original });
+  assert.deepEqual((await api('/catalogue/levels', staffToken)).find((level) => level.id === 'b1').certificates, original, 'Liste d’origine remise');
+  console.log('Recette des équivalences réussie · listes A1 à B2 servies avec les niveaux (élève et vitrine), TestDaF au B2 en « range », '
+    + 'aucune liste inventée, modification par l’éditeur gardée par un PUT sans liste, entrées invalides et comptes sans droit refusés.');
+}
+
+// Suppression d'un compte (EVO-049) : demande, état restreint, annulation, exécution, effacements, professeur, export.
+{
+  const learner = p2Auto;
+  const productions = () => Number(localQuery(local.container, `select count(*) from storage.objects
+    where bucket_id = 'linguacap-productions' and name like '${learner.id}/%';`));
+  const kpis = async () => {
+    await runJob();
+    const dashboard = await api('/tracking/kpis', admin.token);
+    return JSON.stringify([dashboard.activation, dashboard.goalsValidated, dashboard.goalsAwaitingGrading]);
+  };
+  // Données de l'élève : messages, question (P2), carnet, photo de profil, signalement.
+  await post('/learning/words', learner.token, { word: 'Bahnhof', note: 'la gare', sourceKind: 'manual', sourceId: null }, 201);
+  const slot = await post('/media/profile-photo', learner.token, { mimeType: 'image/jpeg', size: photo.length }, 201);
+  assert.ok((await sendFile(slot, photo, 'image/jpeg', learner.token)).ok);
+  await post(`/media/profile-photo/${slot.id}/finalize`, learner.token, {});
+  await put('/me/profile', learner.token, { photoId: slot.id });
+  const sentByLearner = await post(`/messages/threads/${learner.id}/reviewer`, learner.token,
+    { text: 'Message de l’élève avant sa suppression.', clientId: randomUUID() }, 201);
+
+  // 10. Demande (adresse confirmée) : état restreint ; export ; annulation ; demande « immédiatement » par l'administration.
+  assert.deepEqual(await api('/me/deletion', learner.token), { deletion: null });
+  await post('/me/deletion', learner.token, { confirmEmail: `autre-${suffix}@example.org` }, 400);
+  const scheduled = (await post('/me/deletion', learner.token, { confirmEmail: learner.email }, 201)).deletion;
+  assert.deepEqual([scheduled.status, scheduled.requestedBy, scheduled.cancellable], ['scheduled', 'self', true]);
+  assert.ok(new Date(scheduled.scheduledFor) - Date.now() > 13 * 86_400_000, 'Suppression programmée à 14 jours');
+  assert.equal((await api('/me', learner.token)).access.state, 'deletion_scheduled');
+  await assertRestricted(learner.token, 'deletion_scheduled');
+  const download = await fetch(gateway + '/api/v1/me/export', { headers: { Authorization: `Bearer ${learner.token}` },
+    signal: AbortSignal.timeout(20_000) });
+  assert.equal(download.status, 200, 'Export permis en état restreint');
+  assert.match(download.headers.get('content-disposition') ?? '', /^attachment; filename="linguacap-mes-donnees-\d{4}-\d{2}-\d{2}\.json"$/);
+  const personalData = await download.json();
+  const personalText = JSON.stringify(personalData);
+  assert.equal(personalData.userId, learner.id);
+  assert.ok(personalText.includes(sentByLearner.text), 'L’export contient les messages de l’élève');
+  assert.ok(!personalText.includes('/storage/v1/object/'), 'L’export liste les fichiers sans les joindre ni les signer');
+  assert.deepEqual(await post('/me/deletion/cancel', learner.token, {}), { deletion: null });
+  assert.equal((await api('/me', learner.token)).access.state, 'open', 'Annulation : le compte rouvre');
+  const kpisBefore = await kpis();
+  const productionsBefore = productions();
+  await post(`/admin/users/${learner.id}/deletion`, teacher.token, { when: 'now', reason: 'Refus.' }, 403);
+  const byAdmin = await post(`/admin/users/${learner.id}/deletion`, admin.token, { when: 'now', reason: 'Demande écrite reçue (recette).' }, 201);
+  assert.deepEqual([byAdmin.requestedBy, typeof byAdmin.requestedByName], ['admin', 'string']);
+  await runDaily();
+  const done = (await api('/admin/deletions?status=done', admin.token)).deletions.find((item) => item.userId === learner.id);
+  assert.ok(done?.completedAt, `Suppression exécutée (${done?.status ?? 'absente'}${done?.lastError ? ` : ${done.lastError}` : ''})`);
+  assert.ok((await api('/admin/users?status=erased', admin.token)).some((user) => user.id === learner.id && user.status === 'erased'),
+    'Pierre tombale listée sur filtre explicite');
+  assert.equal(localQuery(local.container, `select count(*) from auth.users where id = '${learner.id}';`), '0', 'Utilisateur Supabase supprimé');
+  assert.equal(productions(), 0, `Aucun objet sous ${learner.id}/ dans linguacap-productions (${productionsBefore} avant)`);
+  for (const [table, column] of [['media.profile_photos', 'owner_id'], ['tracking.encouragements', 'learner_id'],
+    ['learning.learner_words', 'learner_id']]) {
+    assert.equal(localQuery(local.container, `select count(*) from ${table} where ${column} = '${learner.id}';`), '0', `${table} effacée`);
+  }
+  assert.equal(localQuery(local.container, `select count(*) from assessment.exam_attempts where learner_id = '${learner.id}'
+    and (answers::text <> '{}' or texts::text <> '{}');`), '0', 'Tentatives gardées sans réponses ni textes');
+  assert.equal(await kpis(), kpisBefore, 'Indicateurs inchangés en nombre');
+  await v3LoginFails(learner.email);
+  await runDaily();
+  assert.equal((await api('/admin/deletions?status=done', admin.token)).deletions.filter((item) => item.userId === learner.id).length, 1,
+    'Exécution rejouée sans erreur ni doublon');
+
+  // 11. Professeur avec élèves : demande puis attente ; réaffectation ; exécution ; messages gardés. Dernier administrateur.
+  const leaving = await createStaff('v3-prof-depart', 'teacher');
+  const pupil = await createAccount('v3-eleve-depart', 'learner', null);
+  localSql(local.container, `update identity.profiles set language_id = 'de' where id = '${pupil.id}';`);
+  await put(`/admin/users/${pupil.id}/teacher`, admin.token, { teacherId: leaving.id });
+  const farewell = await post(`/messages/threads/${pupil.id}/teacher`, leaving.token, { text: 'Bon courage pour la suite !', clientId: randomUUID() }, 201);
+  await post('/me/deletion', leaving.token, { confirmEmail: leaving.email }, 201);
+  localSql(local.container, `update identity.account_deletions set scheduled_for = now() - interval '1 minute'
+    where user_id = '${leaving.id}' and status = 'scheduled';`);
+  await runDaily();
+  const waiting = (await api('/admin/deletions', admin.token)).deletions.find((item) => item.userId === leaving.id);
+  assert.deepEqual([waiting?.status, waiting?.waitingLearners], ['waiting', 1], 'En attente : un élève à confier');
+  assert.ok(todoCount(await bell(admin.token), 'deletions') >= 1, 'Compte « deletions » dans la cloche de l’administration');
+  await put(`/admin/users/${pupil.id}/teacher`, admin.token, { teacherId: teacher.id });
+  await runDaily();
+  assert.equal((await api('/admin/deletions?status=done', admin.token)).deletions.find((item) => item.userId === leaving.id)?.status, 'done');
+  const kept = (await api(`/messages/threads/${pupil.id}/teacher`, pupil.token)).messages.find((item) => item.id === farewell.id);
+  assert.equal(kept?.authorName, 'Ancien membre de l’équipe', 'Les messages du professeur restent dans le fil de l’élève');
+  const activeAdmins = Number(localQuery(local.container, "select count(*) from identity.profiles where role = 'admin' and status = 'active';"));
+  if (activeAdmins === 1) await post('/me/deletion', admin.token, { confirmEmail: admin.email }, 409);
+  else console.log(`Dernier administrateur non éprouvé : ${activeAdmins} administrateurs actifs dans cette base.`);
+  await post(`/admin/users/${admin.id}/deletion`, admin.token, { when: 'now', reason: 'Soi-même.' }, 409);
+  console.log('Recette de la suppression réussie · demande confirmée par l’adresse, état restreint, export JSON sans fichier, '
+    + 'annulation, exécution immédiate (Supabase, productions, photo, messages, carnet effacés ; tentatives anonymes), indicateurs '
+    + 'inchangés, exécution rejouée, professeur en attente puis effacé après réaffectation, messages gardés sous « Ancien membre ».');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {
@@ -3256,6 +3843,7 @@ assert.ok(Object.keys(exported.tables).length >= 20, 'Les tables des six service
 assert.ok(exported.tables['learning.sessions'] > 0 && exported.tables['tracking.event_log'] > 0);
 assert.ok(exported.storage['linguacap-course'].files >= 400, 'Les médias des parcours sont copiés');
 assert.ok(exported.storage['linguacap-productions'].files >= 1, 'Les productions orales sont copiées');
+assert.ok(exported.storage['linguacap-resources']?.files >= 2, 'Les fichiers des ressources du professeur sont copiés (vague 3)');
 const restoration = restoreCheck(backupFolder);
 assert.deepEqual(restoration.problems, [], 'La restauration retrouve chaque table et chaque fichier');
 console.log(`Recette de sauvegarde réussie · ${restoration.tables} tables et ${restoration.rows} lignes restaurées à l’identique, `
@@ -3457,6 +4045,8 @@ if (process.argv.includes('--browser')) {
     await expect(welcome.getByRole('heading', { name: 'A1 · Découverte', level: 2 })).toBeVisible();
     await welcome.getByRole('button', { name: 'Choisir mon objectif' }).click();
     await expect(welcome).toHaveURL(/\/espace\/accueil\/objectif$/);
+    // Vague 3 (EVO-019) : équivalences du niveau visé, avec la mention de non-affiliation.
+    await expect(welcome.getByText(/^Équivalence indicative/).first()).toBeVisible({ timeout: 15_000 });
     await welcome.getByRole('button', { name: /^3 mois, jusqu’au/ }).click();
     const objective = welcome.getByRole('button', { name: 'Valider mon objectif' });
     await expect(objective).toBeEnabled({ timeout: 15_000 });
@@ -3652,6 +4242,49 @@ if (process.argv.includes('--browser')) {
     await noSideScroll(cardsPage, 'Séance de cartes');
     console.log('Recette navigateur réussie · P2 sur mobile sans défilement horizontal : espace exercices, cloche et compteur, '
       + 'message envoyé, question sous un bloc, profil enregistré et carte révisée.');
+
+    // Vague 3 (1.15.0) à 390 px, sans défilement horizontal : vitrine avec équivalences, inscription jusqu'à la page
+    // d'attente, panneau de séance du professeur, signalement depuis une activité, épreuve chronométrée.
+    const visitor = await browser.newPage({ viewport: phone });
+    await visitor.goto(app('/'));
+    await expect(visitor.getByText('Correspondance avec les certificats').first()).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(visitor, 'Vitrine, équivalences');
+    await visitor.goto(app('/inscription'));
+    await expect(visitor.getByRole('heading', { name: 'Rejoignez LinguaCap.' })).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(visitor, 'Inscription');
+    // La demande part par l'API (le widget Turnstile charge le script de Cloudflare) ; la page d'attente suit l'activation.
+    await json(gateway + '/api/v1/public/signup', { method: 'POST', body: v3.pendingSignup, status: 202 });
+    await followInvitation(v3.pendingSignup.email);
+    const pendingPage = await signIn(phone, v3.pendingSignup.email);
+    await expect(pendingPage.getByText('Votre demande est entre les mains de l’équipe')).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(pendingPage, 'Attente de validation');
+    const referentPage = await signIn(phone, teacher.email);
+    await expect(referentPage).toHaveURL(/\/espace/, { timeout: 15_000 });
+    await referentPage.goto(app(`/espace/eleves/${v3.learner.id}?onglet=seances`));
+    await referentPage.getByRole('button', { name: /^Ouvrir la séance / }).first().click({ timeout: 15_000 });
+    await expect(referentPage.getByRole('dialog', { name: /^Séance du / })).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(referentPage, 'Panneau de séance du professeur');
+    // Élève avec une langue (la bibliothèque ne sert que la langue de l'élève ; les comptes créés sans langue en sont exclus).
+    const reporterPage = await signIn(phone, p2Learner.email);
+    await expect(reporterPage).toHaveURL(/\/espace/, { timeout: 15_000 });
+    await reporterPage.goto(app(`/espace/bibliotheque/${trackA1.versionId}/a1-hallo-dialog`));
+    await expect(reporterPage.locator('#library-activity-title')).toBeVisible({ timeout: 15_000 });
+    await reporterPage.getByRole('button', { name: 'Signaler', exact: true }).first().click({ timeout: 15_000 });
+    // Mode signalement : bandeau « Signaler un problème » ; « Toute l'activité » ouvre le formulaire.
+    await reporterPage.getByRole('status').getByRole('button', { name: 'Toute l’activité' }).click({ timeout: 15_000 });
+    await expect(reporterPage.getByRole('dialog', { name: 'Signaler un problème' })).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(reporterPage, 'Signalement depuis une activité');
+    const examinee = await signIn(phone, v3.learner.email);
+    await expect(examinee).toHaveURL(/\/espace/, { timeout: 15_000 });
+    await examinee.goto(app(`/espace/evaluation/${v3.examEnrollmentId}/final`));
+    await examinee.getByRole('button', { name: /^Commencer l’épreuve Lesen/ }).click({ timeout: 15_000 });
+    const confirm = examinee.getByRole('dialog', { name: /^Commencer l’épreuve/ });
+    // Le bouton de la confirmation lance le chronomètre (StartSectionDialog, exams-passage.tsx).
+    await confirm.getByRole('button', { name: 'Démarrer le chronomètre' }).click();
+    await expect(examinee.getByRole('timer')).toBeVisible({ timeout: 15_000 });
+    await noSideScroll(examinee, 'Épreuve chronométrée');
+    console.log('Recette navigateur réussie · vague 3 sur mobile sans défilement horizontal : vitrine et équivalences, inscription, '
+      + 'page d’attente, panneau de séance du professeur, signalement depuis une activité, épreuve chronométrée.');
   } finally {
     await browser.close();
   }

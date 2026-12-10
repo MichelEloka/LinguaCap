@@ -505,7 +505,8 @@ class VersionDocumentTest {
         assertEquals("practice", VersionDocument.kind("practice"));
         assertEquals("certification", VersionDocument.kind("certification"));
         assertEquals(400, assertThrows(WebApplicationException.class, () -> VersionDocument.kind("Practice")).getResponse().getStatus());
-        assertEquals(400, assertThrows(WebApplicationException.class, () -> VersionDocument.kind("exam")).getResponse().getStatus());
+        assertEquals("exam", VersionDocument.kind("exam"), "banque d’examens de passage (EVO-017)");
+        assertEquals(400, assertThrows(WebApplicationException.class, () -> VersionDocument.kind("Exam")).getResponse().getStatus());
         VersionDocument old = new VersionDocument(null, "a1", "A1", "A1", 4, "draft", null, null, SETTINGS, null,
                 List.of(complete()), List.of());
         assertEquals("course", old.kind(), "un document sans genre est un cours");
@@ -684,5 +685,118 @@ class VersionDocumentTest {
         List<String> list = new java.util.ArrayList<>();
         names.forEachRemaining(list::add);
         return list;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Banque d'examens de passage (EVO-017)
+
+    private static final List<VersionDocument.ExamVariant> EXAMS = ExamBanks.bank(1, 2, 3);
+
+    private static VersionDocument.Checks examChecks(List<VersionDocument.ExamVariant> variants) {
+        return VersionDocument.check(VersionDocument.EXAM, VersionDocument.EXAM_SETTINGS, null, List.of(), List.of(), variants);
+    }
+
+    /** Sujet 2 de la banque d'essai dont la partie d'index donné est remplacée. */
+    private static List<VersionDocument.ExamVariant> withPart(int index, VersionDocument.ExamPart part) {
+        VersionDocument.ExamVariant two = EXAMS.get(1);
+        List<VersionDocument.ExamPart> parts = new java.util.ArrayList<>(two.parts());
+        parts.set(index, part);
+        return List.of(EXAMS.get(0), new VersionDocument.ExamVariant(two.number(), two.title(), two.description(),
+                two.sections(), parts), EXAMS.get(2));
+    }
+
+    private static String issues(VersionDocument.Checks checks) {
+        return checks.issues().stream().map(VersionDocument.Issue::message).toList().toString();
+    }
+
+    @Test
+    void uneBanqueDExamensCompleteSePublieSansModuleNiActivite() {
+        assertDoesNotThrow(() -> VersionDocument.checkStructure(VersionDocument.EXAM, null, null, List.of(), List.of(), EXAMS));
+        VersionDocument.Checks checks = examChecks(EXAMS);
+        assertTrue(checks.publishable(), issues(checks));
+        int structure = assertThrows(WebApplicationException.class, () -> VersionDocument.checkStructure(VersionDocument.EXAM,
+                null, null, List.of(complete()), List.of(), EXAMS)).getResponse().getStatus();
+        assertEquals(400, structure, "ni module ni activité dans une banque d’examens");
+        assertEquals(400, assertThrows(WebApplicationException.class, () -> VersionDocument.checkStructure(VersionDocument.EXAM,
+                null, new Diagnostic("D", "", List.of()), List.of(), List.of(), EXAMS)).getResponse().getStatus());
+        assertEquals(400, assertThrows(WebApplicationException.class, () -> VersionDocument.checkStructure(VersionDocument.COURSE,
+                SETTINGS, null, List.of(complete()), List.of(), EXAMS)).getResponse().getStatus(),
+                "un cours ne porte pas de sujets d’examen");
+        assertEquals(400, assertThrows(WebApplicationException.class, () -> VersionDocument.checkStructure(VersionDocument.EXAM,
+                null, null, List.of(), List.of(), ExamBanks.bank(1, 1, 2))).getResponse().getStatus(), "numéros distincts");
+    }
+
+    @Test
+    void uneBanqueDExamensCompteTroisSujetsDeStructureIdentique() {
+        VersionDocument.Checks two = examChecks(ExamBanks.bank(1, 2));
+        assertFalse(two.publishable());
+        assertTrue(issues(two).contains("au moins 3 sujets"), issues(two));
+
+        VersionDocument.ExamPart lesen = EXAMS.get(1).parts().get(0);
+        VersionDocument.Checks shorter = examChecks(withPart(0, new VersionDocument.ExamPart(lesen.id(), "lesen", 1, 2,
+                "lecture", "closed", lesen.title(), lesen.instructions(), PracticeBanks.questions(2), List.of(), List.of())));
+        assertFalse(shorter.publishable());
+        assertTrue(issues(shorter).contains("n’a pas la même structure que le sujet 1"), issues(shorter));
+    }
+
+    @Test
+    void unSujetDExamenSeControleCommeUneEpreuveDeCertification() {
+        VersionDocument.ExamVariant one = EXAMS.get(0);
+        VersionDocument.Checks notice = examChecks(List.of(new VersionDocument.ExamVariant(1, one.title(), "Quatre épreuves.",
+                one.sections(), one.parts()), EXAMS.get(1), EXAMS.get(2)));
+        assertTrue(issues(notice).contains("n’est affilié à aucun organisme certificateur"), issues(notice));
+
+        VersionDocument.ExamPart hoeren = EXAMS.get(1).parts().get(2);
+        Placement shown = new Placement(hoeren.placements().get(0).assetId(), 1, "audio", null, null, "on_demand", false,
+                null, null);
+        VersionDocument.Checks transcript = examChecks(withPart(2, new VersionDocument.ExamPart(hoeren.id(), "hoeren", 1, 3,
+                "ecoute", "closed", hoeren.title(), hoeren.instructions(), hoeren.questions(), List.of(), List.of(shown))));
+        assertTrue(issues(transcript).contains("reste masquée"), issues(transcript));
+        VersionDocument.Checks silent = examChecks(withPart(2, new VersionDocument.ExamPart(hoeren.id(), "hoeren", 1, 3,
+                "ecoute", "closed", hoeren.title(), hoeren.instructions(), hoeren.questions(), List.of(), List.of())));
+        assertTrue(issues(silent).contains("Associez l’enregistrement"), issues(silent));
+
+        VersionDocument.ExamPart schreiben = EXAMS.get(1).parts().get(3);
+        VersionDocument.Checks grid = examChecks(withPart(3, new VersionDocument.ExamPart(schreiben.id(), "schreiben", 1, 20,
+                "expression-ecrite", "written", schreiben.title(), schreiben.instructions(), List.of(),
+                List.of(new Criterion("aufgabe", "Tâche", 5), new Criterion("sprache", "Langue", 10)), List.of())));
+        assertTrue(issues(grid).contains("La grille de la partie"), issues(grid));
+
+        VersionDocument.ExamPart lesen = EXAMS.get(1).parts().get(1);
+        VersionDocument.Checks teil = examChecks(withPart(1, new VersionDocument.ExamPart(lesen.id(), "lesen", 3, 2,
+                "lecture", "closed", lesen.title(), lesen.instructions(), lesen.questions(), List.of(), List.of())));
+        assertTrue(issues(teil).contains("sans trou ni doublon"), issues(teil));
+
+        VersionDocument.Checks points = examChecks(withPart(1, new VersionDocument.ExamPart(lesen.id(), "lesen", 2, 3,
+                "lecture", "closed", lesen.title(), lesen.instructions(), lesen.questions(), List.of(), List.of())));
+        assertTrue(issues(points).contains("un point par question"), issues(points));
+        assertTrue(issues(points).contains("compte 5 points, ses parties 6"), issues(points));
+
+        Question typed = new Question("q1", "order", "Ordnen Sie.", null, null, List.of(), null);
+        VersionDocument.Checks choice = examChecks(withPart(1, new VersionDocument.ExamPart(lesen.id(), "lesen", 2, 2,
+                "lecture", "closed", lesen.title(), lesen.instructions(), List.of(typed, PracticeBanks.choice("q2")), List.of(),
+                List.of())));
+        assertTrue(issues(choice).contains("que des questions à choix"), issues(choice));
+    }
+
+    @Test
+    void lImportDUneBanqueDExamensSeLitEnLectureStricte() throws Exception {
+        String body = STRICT.writeValueAsString(java.util.Map.of("kind", "exam", "settings", VersionDocument.EXAM_SETTINGS,
+                "modules", List.of(), "assessments", List.of(), "variants", EXAMS));
+        JsonNode tree = STRICT.readTree(body);
+        ((com.fasterxml.jackson.databind.node.ObjectNode) tree).putNull("diagnostic");
+        AuthoringResource.DraftContent content = STRICT.treeToValue(tree, AuthoringResource.DraftContent.class);
+        assertEquals("exam", content.kind());
+        assertEquals(3, content.variants().size());
+        assertEquals(EXAMS, content.variants(), "aller-retour JSON sans perte");
+        assertEquals("hoeren", content.variants().get(0).parts().get(2).section());
+
+        VersionDocument document = new VersionDocument(null, "a1", "A1", "A1", 1, "draft", VersionDocument.EXAM, null, null,
+                VersionDocument.EXAM_SETTINGS, null, List.of(), List.of(), EXAMS);
+        assertEquals(List.of(new MediaRef("exam-s1-hoeren", 1), new MediaRef("exam-s2-hoeren", 1),
+                new MediaRef("exam-s3-hoeren", 1)), document.mediaRefs(), "les sons des sujets sont publiés avec la banque");
+        assertEquals(3, STRICT.valueToTree(document).path("variants").size());
+        assertEquals(0, STRICT.valueToTree(new VersionDocument(null, "a1", "A1", "A1", 4, "draft", null, null, SETTINGS,
+                null, List.of(complete()), List.of())).path("variants").size(), "un cours n’a aucun sujet");
     }
 }
