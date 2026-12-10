@@ -292,9 +292,10 @@ Correctif livré ensuite : publication des médias d’un parcours en deux requ�
   planificateur sur Identités ; tâche Cloud Scheduler `linguacap-identity-daily` (3 h, Paris). Synchronisation du Suivi
   suspendue pendant la migration du curseur puis relancée.
 - **Restent à faire** : réglages Supabase Auth du projet hébergé (redirection `/espace/profil`, changement de mot de passe
-  sécurisé, règle de 10 caractères, gabarit d’invitation commun) ; clés Turnstile et Resend (la publication du site lit
-  les variables GitHub `TURNSTILE_SITE_KEY` et `SIGNUP_OPEN`) ; textes juridiques à compléter avant l’ouverture de
-  l’inscription (fermée).
+  sécurisé, règle de 10 caractères, gabarit d’invitation commun) ; textes juridiques à compléter avant l’ouverture de
+  l’inscription (fermée ; ouverture : `SIGNUP_OPEN` d’Identités et variable GitHub `SIGNUP_OPEN`).
+- **Clés posées le 11 décembre 2026** : Turnstile et Resend dans Secret Manager, lues par Identités (courriels actifs),
+  clé de site dans la variable GitHub `TURNSTILE_SITE_KEY` de l’environnement production.
 
 **Contenus V4 et pédagogie** (EVO-040, 041, 043, 044, 046), sur `develop` depuis le 23 novembre 2026 :
 - V4 officielle A1 et A2 : 43 modules, 358 activités, 590 questions typées, 43 missions, 862 mots de lexique,
