@@ -1,0 +1,1464 @@
+{
+  "number": 3,
+  "key": "a2-3",
+  "label": "Sujet C",
+  "title": "Familie, Schule und Feste",
+  "description": "Examen de fin du niveau A2 : quatre épreuves chronométrées (Lesen 30 min, Hören 30 min, Schreiben 30 min, Sprechen 15 min), 20 points chacune ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "sources": [
+    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a2-suite",
+  "layer": "content/examens/source/a2/variante-3.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen · Compréhension écrite",
+      "minutes": 30,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "• Comptez environ 7 à 8 minutes par partie ; le chronomètre tourne pour toute l’épreuve, même si vous fermez la page.\n• Lisez d’abord les questions : elles suivent en général l’ordre du texte.\n• Dans un article ou un courriel, la bonne réponse redit l’information avec d’autres mots ; méfiez-vous d’un choix qui reprend les mots exacts du texte.\n• Partie 4 : une annonce ne convient que si toutes les attentes de la personne sont remplies (jour, prix, lieu). Une personne ne trouve aucune annonce.\n• Ne laissez aucune question sans réponse : une réponse vide compte comme fausse."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören · Compréhension orale",
+      "minutes": 30,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "• Chaque document passe deux fois : à la première écoute, trouvez la réponse ; à la seconde, vérifiez-la.\n• Lisez les questions avant l’écoute et imaginez ce que vous allez entendre (un jour, une heure, une raison).\n• Partie 2 : notez mentalement qui fait quoi ; une personne peut d’abord refuser une tâche, puis en accepter une autre.\n• Partie 4 : une affirmation n’est vraie que si la personne interrogée le dit clairement.\n• Répondez juste après chaque document, puis concentrez-vous sur le suivant."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben · Production écrite",
+      "minutes": 30,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "• Lisez la situation deux fois et soulignez mentalement les trois points à traiter : chacun compte dans la note.\n• Partie 1 (message à un proche) : du, phrases courtes, une phrase ou deux par point.\n• Partie 2 (courriel poli) : Sehr geehrte Frau … / Sehr geehrter Herr …, Sie, et Mit freundlichen Grüßen à la fin.\n• Reliez vos idées : und, aber, denn, deshalb, dann ; au passé, le Perfekt (ich habe … gemacht, ich bin … gefahren).\n• Gardez trois minutes pour relire : verbe à la bonne place, majuscule des noms, tous les points traités."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen · Production orale",
+      "minutes": 15,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "• Écoutez toute la consigne enregistrée avant d’enregistrer votre réponse.\n• Partie 1 : répondez par des phrases complètes, puis posez vos quatre questions avec les cartes.\n• Partie 2 : parlez une à deux minutes ; suivez les mots-clés de la carte et donnez un exemple pour chacun.\n• Partie 3 : réagissez à chaque proposition (« Das passt mir gut », « Da kann ich leider nicht »), proposez une autre solution, puis mettez-vous d’accord.\n• Parlez sans lire un texte préparé : quelques mots-clés suffisent."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a2-e3-lesen-1",
+      "section": "lesen",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Ein Zeitungsartikel",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez l’article, puis répondez aux questions 1 à 5 : choisissez a, b ou c.\n\nEIN FEST ZUM 25. GEBURTSTAG\nKirchberg.\n\nAm Samstag hat die Kita „Pusteblume“ ihren 25. Geburtstag gefeiert. Fast 300 Gäste sind gekommen: Kinder, Eltern, Großeltern und auch viele junge Erwachsene, die früher selbst hier im Kindergarten waren. Die Kinder haben auf einer kleinen Bühne Lieder gesungen und einen Tanz gezeigt. Danach gab es ein großes Kuchenbuffet: Die Eltern haben über vierzig Kuchen gebacken. Bei schönem Wetter haben alle bis zum Abend im Garten gefeiert.\n\nMit dem Verkauf der Kuchen hat die Kita 1.200 Euro verdient. „Davon kaufen wir ein Spielhaus für den Garten“, sagt die Leiterin, Sabine Krämer (61). Für sie war es das letzte große Fest: Im Herbst geht sie in Rente. Thomas Engler (31) war mit seiner Tochter da. „Ich war als Kind selbst drei Jahre hier“, erzählt er. „Und meine alte Erzieherin hat mich sofort erkannt!“",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum gab es am Samstag ein Fest?",
+          "explanation": "« … hat die Kita „Pusteblume“ ihren 25. Geburtstag gefeiert » : la crèche a 25 ans. La directrice part à la retraite, ce n’est pas son anniversaire.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Kita hat einen neuen Garten bekommen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Kita ist 25 Jahre alt geworden.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Leiterin hatte Geburtstag.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was haben die Kinder beim Fest gemacht?",
+          "explanation": "Les enfants ont chanté sur une petite scène et montré une danse. Les gâteaux ont été faits par les parents.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie haben Kuchen gebacken.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie haben ein Theaterstück gespielt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie haben gesungen und getanzt.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was kauft die Kita mit dem Geld?",
+          "explanation": "« Davon kaufen wir ein Spielhaus für den Garten. » La scène existait déjà.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Etwas zum Spielen im Garten",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Neue Bücher für die Kinder",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Eine Bühne für die Feste",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was passiert im Herbst?",
+          "explanation": "« Im Herbst geht sie in Rente » : Sabine Krämer arrête de travailler. C’était sa dernière grande fête.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Kita feiert wieder ein Fest.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Leiterin hört auf zu arbeiten.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Thomas Engler wird Erzieher.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was erzählt Thomas Engler?",
+          "explanation": "Il est allé à cette crèche enfant, et « meine alte Erzieherin hat mich sofort erkannt ». Il ne parle pas du chant de sa fille.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Seine alte Erzieherin kennt ihn noch.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er arbeitet jetzt selbst in der Kita.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Seine Tochter hat dort heute gesungen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e3-lesen-1-fest",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e3-lesen-2",
+      "section": "lesen",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 2 · In der Stadtbibliothek",
+      "estimatedMinutes": 7,
+      "instructions": "Lisez le panneau d’orientation et les situations 1 à 5. Où allez-vous ? Choisissez a, b ou c.\n\nSTADTBIBLIOTHEK AM MARKT · WEGWEISER\n3. Stock: Lernräume für Gruppen · Computerplätze · Drucker und Kopierer\n2. Stock: Romane · Krimis · Sachbücher · Bücher in anderen Sprachen\n1. Stock: Kinder- und Jugendbibliothek: Bilderbücher, Comics, Spiele · Hausaufgabenhilfe\nErdgeschoss: Information und Anmeldung · Ausleihe und Rückgabe · Zeitungen und Zeitschriften · Café\nUntergeschoss: Musik und Filme · Veranstaltungssaal · Garderobe",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Ihre Tochter ist neun Jahre alt und braucht Hilfe bei den Hausaufgaben.",
+          "explanation": "L’aide aux devoirs (« Hausaufgabenhilfe ») est au 1er étage, avec la bibliothèque des enfants. Les salles du 3e servent au travail en groupe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "1. Stock",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "3. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Erdgeschoss",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Sie möchten zum ersten Mal Bücher ausleihen und brauchen einen Bibliotheksausweis.",
+          "explanation": "On s’inscrit au rez-de-chaussée (« Information und Anmeldung »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "2. Stock",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Erdgeschoss",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "3. Stock",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Sie suchen einen Film für einen Familienabend.",
+          "explanation": "Musique et films sont au sous-sol (« Musik und Filme »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "1. Stock",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Erdgeschoss",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Untergeschoss",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Ihr Sohn muss für die Schule ein paar Seiten drucken.",
+          "explanation": "Les imprimantes et photocopieuses (« Drucker und Kopierer ») sont au 3e étage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "3. Stock",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "1. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Untergeschoss",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Ihre Mutter möchte einen spannenden Kriminalroman lesen.",
+          "explanation": "Les romans policiers (« Krimis ») sont au 2e étage. Au rez-de-chaussée, il y a des journaux et des magazines.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Erdgeschoss",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "2. Stock",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "1. Stock",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e3-lesen-2-wegweiser",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e3-lesen-3",
+      "section": "lesen",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 3 · Eine E-Mail",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez le courriel, puis répondez aux questions 1 à 5 : choisissez a, b ou c.\n\nLiebe Mareike,\ndu hast nach der Hochzeit von meinem Bruder gefragt. Es war ein wunderschöner Tag! Am Vormittag waren wir nur mit der Familie im Standesamt. Danach haben wir mit achtzig Gästen auf einem Bauernhof gefeiert. Zuerst hat es stark geregnet, aber am Nachmittag ist die Sonne gekommen. Meine Tochter Lotta durfte die Ringe tragen. Sie war so stolz! Am Abend haben wir in einer alten Scheune gegessen und bis drei Uhr nachts getanzt. Am nächsten Tag bin ich erst um elf aufgewacht!\nIn den Sommerferien möchten wir euch endlich besuchen, vom 3. bis zum 6. August. Passt euch das? Wir schlafen im Hotel, das ist kein Problem. Wir möchten auch gern den Hafen sehen. Und die Kinder freuen sich schon sehr auf euren Hund!\nLiebe Grüße\nTanja",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer war am Vormittag im Standesamt?",
+          "explanation": "« Am Vormittag waren wir nur mit der Familie im Standesamt. » Les quatre-vingts invités sont venus après, à la ferme.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Alle achtzig Gäste",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nur die Familie",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Nur das Brautpaar",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie war das Wetter?",
+          "explanation": "« Zuerst hat es stark geregnet, aber am Nachmittag ist die Sonne gekommen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Den ganzen Tag schön",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Am Abend ein Gewitter",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Zuerst Regen, dann Sonne",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was hat Lotta auf der Hochzeit gemacht?",
+          "explanation": "« Meine Tochter Lotta durfte die Ringe tragen. » Ce sont les adultes qui ont dansé jusqu’à trois heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hat die Ringe getragen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie hat ein Lied gesungen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie hat lange getanzt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was möchte Tanja im August machen?",
+          "explanation": "« In den Sommerferien möchten wir euch endlich besuchen, vom 3. bis zum 6. August. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Auf eine Hochzeit gehen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mareike besuchen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Einen Hund kaufen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wo möchte Tanjas Familie schlafen?",
+          "explanation": "« Wir schlafen im Hotel, das ist kein Problem. » La ferme, c’était le lieu du mariage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bei Mareike",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Auf einem Bauernhof",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "In einem Hotel",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a2-e3-lesen-4",
+      "section": "lesen",
+      "teil": 4,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 4 · Anzeigen",
+      "estimatedMinutes": 7,
+      "instructions": "Lisez les six annonces A à F et les besoins des personnes 1 à 5. Quelle annonce convient ? Si aucune ne convient, choisissez « Keine Anzeige ».\n\nANZEIGE A\nErfahrene Babysitterin (19), Studentin, mit Erste-Hilfe-Kurs. Abends und am Wochenende, 12 Euro pro Stunde. Bitte nach 18 Uhr anrufen.\n\nANZEIGE B\nKinderflohmarkt in der Turnhalle der Grundschule: Kleidung, Spielsachen, Kinderwagen. Sonntag, 10 bis 13 Uhr. Mit Kaffee und Kuchen.\n\nANZEIGE C\nHausaufgabenhilfe für Kinder der Klassen 1 bis 4: montags bis donnerstags von 14 bis 16 Uhr in der Stadtbibliothek. Kostenlos!\n\nANZEIGE D\nPartyraum zu vermieten: 60 Quadratmeter, mit Küche und Garten, für Geburtstage und Familienfeste bis 40 Personen. 150 Euro pro Tag.\n\nANZEIGE E\nFerien auf dem Bauernhof: Tiere füttern, Traktor fahren, im Heu spielen. Für Familien mit Kindern, im Juli und August. Zimmer ab 70 Euro.\n\nANZEIGE F\nLeih-Oma gesucht! Unsere Zwillinge (4) freuen sich auf eine liebe Oma, die einmal pro Woche mit ihnen spielt und ihnen vorliest.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Familie Neumann möchte den 70. Geburtstag von Opa feiern. Es kommen 35 Gäste.",
+          "explanation": "Annonce D : salle à louer pour les fêtes de famille, jusqu’à quarante personnes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige B",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige D",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige E",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Frau Baumann ist Rentnerin. Ihre Enkel wohnen weit weg, und sie möchte gern Zeit mit kleinen Kindern verbringen.",
+          "explanation": "Annonce F : une famille cherche une « Leih-Oma » qui joue avec ses jumeaux une fois par semaine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige A",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige C",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Aylin geht in die dritte Klasse. Ihre Eltern arbeiten nachmittags und können ihr bei den Hausaufgaben nicht helfen.",
+          "explanation": "Annonce C : aide aux devoirs gratuite pour les classes 1 à 4, l’après-midi, à la bibliothèque.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige C",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige A",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Herr Weiß sucht für Freitagabend einen Babysitter. Er möchte höchstens 10 Euro pro Stunde bezahlen.",
+          "explanation": "La baby-sitter de l’annonce A demande 12 euros de l’heure, plus que les 10 euros de Herr Weiß : aucune annonce ne convient.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige A",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige C",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Familie Friedrich möchte in den Sommerferien Urlaub mit Tieren machen.",
+          "explanation": "Annonce E : vacances à la ferme en juillet et en août, on y nourrit les animaux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige B",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige D",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige E",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a2-e3-hoeren-1",
+      "section": "hoeren",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Ansagen und Nachrichten",
+      "estimatedMinutes": 8,
+      "instructions": "Vous entendez cinq textes courts, chacun deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nNachrichten auf dem Anrufbeantworter, Durchsagen und ein Tipp im Radio.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wann soll Frau Kaminski Leon abholen?",
+          "explanation": "« Aber holen Sie ihn bitte heute schon um vierzehn Uhr ab. » Leon a un peu de fièvre depuis le déjeuner.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um 12 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um 14 Uhr",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Um 16 Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Bis wann sollen sich die Helfer melden?",
+          "explanation": "« Bitte tragen Sie sich bis Mittwoch in die Liste … ein. » La fête a lieu vendredi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bis Freitag",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Bis heute Abend",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bis Mittwoch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was passiert um 15.30 Uhr?",
+          "explanation": "« um fünfzehn Uhr dreißig füttern wir die Pinguine » ; les visiteurs ne doivent rien donner aux animaux, et le zoo ferme à dix-huit heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Pinguine bekommen Futter.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Der Zoo schließt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Kinder dürfen die Tiere füttern.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was soll Kathrin zum Geburtstag mitbringen?",
+          "explanation": "Pas de cadeaux, mais « könnt ihr ein paar Stühle mitbringen? Ich habe nur sechs. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Geschenk",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein paar Stühle",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Einen Kuchen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer liest am Samstag vor?",
+          "explanation": "« … lesen Großeltern aus dem Stadtteil Geschichten für Kinder ab vier Jahren vor. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kinder ab vier Jahren",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Eine Bibliothekarin",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Großeltern aus dem Stadtteil",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e3-hoeren-1-kita",
+          "questionId": "q1",
+          "caption": "Text 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e3-hoeren-1-schulfest",
+          "questionId": "q2",
+          "caption": "Text 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e3-hoeren-1-zoo",
+          "questionId": "q3",
+          "caption": "Text 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e3-hoeren-1-oma",
+          "questionId": "q4",
+          "caption": "Text 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e3-hoeren-1-vorlesetag",
+          "questionId": "q5",
+          "caption": "Text 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e3-hoeren-2",
+      "section": "hoeren",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Opas Geburtstag",
+      "estimatedMinutes": 7,
+      "instructions": "Vous entendez une conversation, deux fois. Lisez d’abord les questions 1 à 5, puis écoutez et choisissez a, b, c ou d.\n\nLisa und Matthias planen ein Familienfest. Wer macht was?",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was macht Tante Gabi?",
+          "explanation": "Elle aime faire des gâteaux, mais elle s’est blessée à la main : « Gabi schreibt lieber die Einladungen am Computer. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kuchen backen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einladungen schreiben",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Tische und Stühle holen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Fotos machen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was macht Onkel Peter?",
+          "explanation": "« Er holt die Tische und Stühle vom Sportverein. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Getränke kaufen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Musik machen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Tische und Stühle holen",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Kuchen backen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was macht Hanna?",
+          "explanation": "La cousine joue de la guitare : « Hanna macht die Musik. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Musik machen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Fotos machen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Einladungen schreiben",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Getränke kaufen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was macht Matthias?",
+          "explanation": "« Und ich mache die Fotos. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Den Raum schmücken",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tische und Stühle holen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Getränke kaufen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Fotos machen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was macht Lisa?",
+          "explanation": "Elle propose d’acheter les boissons, mais c’est papa qui s’en charge : « Du schmückst mit den Kindern den Raum. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Getränke kaufen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Den Raum schmücken",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Einladungen schreiben",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Musik machen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e3-hoeren-2-geburtstag",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e3-hoeren-3",
+      "section": "hoeren",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Kurze Gespräche",
+      "estimatedMinutes": 8,
+      "instructions": "Vous entendez cinq petites conversations, chacune deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nGespräche am Telefon, in der Schule, im Kino, im Haus und im Geschäft.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was macht der Vater jetzt?",
+          "explanation": "Josefine n’est libre que vendredi, et les billets sont pour samedi : « Dann frage ich meine Schwester. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er tauscht die Theaterkarten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er fragt seine Schwester.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Er bleibt mit den Kindern zu Hause.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "In welchem Fach hat der Sohn Probleme?",
+          "explanation": "« Nur in Englisch hat er im Moment Probleme. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "In Englisch",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "In Mathematik",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "In Deutsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie viel bezahlt die Frau?",
+          "explanation": "Elle prend la carte famille à « zweiundvierzig Euro ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "24 Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "32 Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "42 Euro",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wann kommt Herr Sommer zu der Nachbarin?",
+          "explanation": "Il doit partir au travail : « Heute Abend gern, so gegen sieben. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Jetzt gleich",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Morgen früh",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Abend",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was kauft der Mann?",
+          "explanation": "Sa nièce a déjà beaucoup de livres et n’aime pas les puzzles : « Ein Ball ist eine gute Idee! »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Puzzle",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einen Ball",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ein Buch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e3-hoeren-3-babysitter",
+          "questionId": "q1",
+          "caption": "Gespräch 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e3-hoeren-3-elterngespraech",
+          "questionId": "q2",
+          "caption": "Gespräch 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e3-hoeren-3-kino",
+          "questionId": "q3",
+          "caption": "Gespräch 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e3-hoeren-3-nachbar",
+          "questionId": "q4",
+          "caption": "Gespräch 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e3-hoeren-3-geschenk",
+          "questionId": "q5",
+          "caption": "Gespräch 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e3-hoeren-4",
+      "section": "hoeren",
+      "teil": 4,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 4 · Ein Interview im Radio",
+      "estimatedMinutes": 7,
+      "instructions": "Vous entendez une interview à la radio, deux fois. Lisez d’abord les affirmations 1 à 5, puis choisissez Richtig (vrai) ou Falsch (faux).\n\nDie Sendung „Zusammen leben“ stellt Gerhard Winter vor.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Herr Winter ist der Großvater von Emil und Frida.",
+          "explanation": "Il est leur « Leih-Opa » ; leurs vrais grands-parents habitent à Kiel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Er holt die Kinder jeden Mittwoch vom Kindergarten ab.",
+          "explanation": "« Jeden Mittwoch hole ich sie vom Kindergarten ab. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Herr Winter bekommt für seine Hilfe Geld.",
+          "explanation": "« Nein, Geld möchte ich nicht. » Il est seulement invité à manger.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "An Weihnachten feiert er mit der Familie.",
+          "explanation": "« … und an Weihnachten feiern wir zusammen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Mit den Kindern fühlt sich Herr Winter wieder jung.",
+          "explanation": "« Mit Emil und Frida fühle ich mich wieder jung. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e3-hoeren-4-interview",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e3-schreiben-1",
+      "section": "schreiben",
+      "teil": 1,
+      "maxPoints": 10,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Eine Nachricht an Carina",
+      "estimatedMinutes": 12,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre message (20 à 30 mots) dans le champ ci-dessous.\n\nVous avez promis à votre voisine Carina de garder sa fille Ella, cinq ans, jeudi après-midi. Mais votre chef vous demande de travailler plus longtemps ce jour-là. Vous envoyez un message à Carina.\n\nVotre message (du) doit contenir : 1) vous ne pouvez pas garder Ella jeudi, avec la raison ; 2) une autre solution (un autre jour ou une autre personne) ; 3) une demande de réponse rapide.\n\nLongueur : au moins 20 mots, 500 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : empêchement et raison, autre solution, demande de réponse ; registre du, salutation et fin",
+          "maxPoints": 3
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+          "maxPoints": 3
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+          "maxPoints": 2
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 20,
+        "maxChars": 500
+      }
+    },
+    {
+      "id": "a2-e3-schreiben-2",
+      "section": "schreiben",
+      "teil": 2,
+      "maxPoints": 10,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 2 · Eine E-Mail an einen Bauernhof",
+      "estimatedMinutes": 18,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre courriel (environ 40 mots, registre poli) dans le champ ci-dessous.\n\nPour l’anniversaire de votre fils, qui va avoir huit ans, vous voulez organiser une visite d’une ferme pédagogique avec dix enfants de sa classe. Sur internet, vous avez trouvé l’adresse du « Hof Sonnental », à vingt minutes de chez vous.\n\nVotre courriel au Hof Sonnental (registre Sie, une quarantaine de mots) aborde trois points : 1) qui vous êtes, ce que vous voulez et pour combien d’enfants ; 2) le prix et les activités pour les enfants ; 3) une date (un samedi de mai) : est-ce possible ?\n\nLongueur : au moins 30 mots, 800 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : demande de visite pour dix enfants, prix et activités, date proposée ; registre Sie et formules du courriel",
+          "maxPoints": 3
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+          "maxPoints": 3
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+          "maxPoints": 2
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 30,
+        "maxChars": 800
+      }
+    },
+    {
+      "id": "a2-e3-sprechen-1",
+      "section": "sprechen",
+      "teil": 1,
+      "maxPoints": 4,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Fragen zur Person",
+      "estimatedMinutes": 4,
+      "instructions": "Écoutez votre interlocuteur. Répondez à ses questions, puis posez-lui une question avec chacune de vos cartes.\n\nVotre interlocuteur s’appelle Jannik. Il vous pose quatre questions sur la famille et les fêtes.\n\nVOS CARTES · FAMILIE UND FESTE\nHochzeit? · Schule? · Großeltern? · Feiertage?\n\nDonnez une réponse à chaque question de Jannik. Puis demandez-lui à votre tour quelque chose sur chacune de vos cartes.\n\nEnregistrement : 150 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : quatre questions posées avec les mots des cartes, réponses aux questions entendues",
+          "maxPoints": 1
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : adapté au thème, formules d’usage",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : questions bien formées (verbe en tête ou mot interrogatif), verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : claires, intonation de la question",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-e3-sprechen-1-jannik",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e3-sprechen-1-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 150
+      }
+    },
+    {
+      "id": "a2-e3-sprechen-2",
+      "section": "sprechen",
+      "teil": 2,
+      "maxPoints": 8,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Über sich sprechen",
+      "estimatedMinutes": 5,
+      "instructions": "Écoutez l’examinatrice. Parlez ensuite une à deux minutes à l’aide des quatre mots-clés, puis répondez à sa dernière question.\n\nVOTRE CARTE · FESTE IN IHRER FAMILIE\nWelches Fest? · Mit wem? · Essen und Geschenke? · Ein besonderes Fest?\n\nPrésentez les fêtes de votre famille point par point, avec des exemples ; pour finir, l’examinatrice veut savoir comment vous fêtiez votre anniversaire quand vous étiez enfant.\n\nEnregistrement : 3 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les quatre mots-clés traités avec des détails, réponse à la question finale",
+          "maxPoints": 2
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : phrases reliées, peu d’hésitations",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : adapté au sujet, formules d’usage",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, temps du passé justes",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : claires et compréhensibles",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-e3-sprechen-2-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e3-sprechen-2-karte",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 180
+      }
+    },
+    {
+      "id": "a2-e3-sprechen-3",
+      "section": "sprechen",
+      "teil": 3,
+      "maxPoints": 8,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Einen Ausflug planen",
+      "estimatedMinutes": 6,
+      "instructions": "Écoutez votre interlocutrice. Regardez votre agenda, réagissez à ses propositions et trouvez ensemble un moment qui convient à tous les deux.\n\nVotre voisine Merle et vous voulez emmener vos enfants au zoo samedi, pour environ trois heures sur place. Le zoo est ouvert de 9 h à 18 h, et vous y allez ensemble.\n\nVOTRE AGENDA · SAMSTAG\n8.30–10.30 Uhr: Fußballtraining von Ben\n10.30–12.00 Uhr: Einkaufen\n12.00–13.00 Uhr: Mittagessen\n13.00–16.30 Uhr: frei\n16.30–18.00 Uhr: Kindergeburtstag bei Familie Ostermann\nab 19.00 Uhr: Essen mit Freunden\n\nDites à Merle ce qui est possible pour vous d’après votre agenda, fixez avec elle l’heure du départ, puis choisissez le moyen de transport et ce que vous emportez à manger.\n\nEnregistrement : 3 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : réactions aux propositions, heure de départ commune, accord sur le trajet et le pique-nique",
+          "maxPoints": 2
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : phrases reliées, peu d’hésitations",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : adapté au sujet, formules d’usage",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, temps du passé justes",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : claires et compréhensibles",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-e3-sprechen-3-merle",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e3-sprechen-3-kalender",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 180
+      }
+    }
+  ]
+}

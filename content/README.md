@@ -1,6 +1,6 @@
 # Contenus pédagogiques LinguaCap
 
-Ce dossier contient les parcours d’allemand **A1**, **A2**, **B1** et **B2**, le **test de niveau**, les films du **Ciné-club** et les **banques de l’espace exercices** au format source. L’importeur les publie dans le catalogue par l’API de la plateforme : niveau du catalogue aligné, médias déposés dans la médiathèque, puis brouillon enregistré, contrôlé et publié.
+Ce dossier contient les parcours d’allemand **A1**, **A2**, **B1** et **B2**, le **test de niveau**, les films du **Ciné-club**, les **banques de l’espace exercices** et les **examens de passage** au format source. L’importeur les publie dans le catalogue par l’API de la plateforme : niveau du catalogue aligné, médias déposés dans la médiathèque, puis brouillon enregistré, contrôlé et publié.
 
 La **V4** est le contenu officiel A1/A2 (`content/de/{a1,a2}`, format 4) : questions typées avec explications, missions remises au professeur, lexique structuré par module, voix A1 ralenties. Les **niveaux B** (`content/de/b1`, format 5) ajoutent les consignes bilingues (`[fr]`, `[fr?]`), la grille de critères des missions et le bloc `catalogue` du niveau ; ils sont écrits en format natif dans `content/b` (guide : [`b/README.md`](b/README.md)). Tout `content/de/<niveau>` est **généré** : on ne le modifie pas à la main, mais ses sources. Un niveau est disponible dès que `content/de/<niveau>/level.json` existe (a1 … c2) : construction, sons, images, contrôles et import le prennent sans modification du code ; ses règles viennent de `infra/content/level-profiles.mjs`.
 
@@ -23,8 +23,13 @@ content/
     source/_essai/a1/        banque d’essai de la recette
     essai/                   banque d’essai construite (sons et images versionnés)
     libre/registre.json      registre des fichiers libres des banques
+  examens/                   examens de passage (EVO-017, genre exam) : lib.mjs, README.md (guide de rédaction)
+    source/<niveau>/         _level.mjs (structure imposée), variante-<n>.mjs (une variante par fichier)
+    source/_essai/a1/        examens d’essai de la recette (une partie par épreuve)
+    essai/                   examens d’essai construits
   de-entrainement/           sortie : banques d’entraînement (versions de genre practice), même organisation que de/
   de-certification/          sortie : modèles d’épreuves de type certification (genre certification)
+  de-examens/                sortie : examens de passage (genre exam), level.json et variante-<n>.json par niveau
   de/                        sortie : contenus importés dans le catalogue
     a1/level.json            format 4, réglages, budget de durée, diagnostic, bilan, examen blanc
     a1/NN-<module>.json      un fichier par module : vocabulaire, activités, médias
@@ -315,6 +320,26 @@ node infra/content/import-content.mjs --api … --supabase … --publishable-key
 - **Construction** (`build-exercices.mjs`) : normalisation partagée avec les cours (`build-common.mjs`), sons des dictées et répétitions `<activité>-<question>` (Kerstin et Thorsten), transcription d’une écoute après la réponse, compétences déduites du type ou de l’épreuve, points des épreuves, attribution des textes libres (`credits` d’une série), crédits de chaque racine. Profil audio de la banque : `a1-suite` (A1 ralenti, dictées et répétitions `a1-debut`), `a2-suite`, `b1-suite`, `b2-suite`.
 - **Contrôle** (`check-content.mjs --content <racine>`) : genre cohérent avec la racine, identifiants, métadonnées, étiquettes des listes fermées, séries de 6 à 12 questions et de 4 à 16 minutes, productions sur grille de 3 à 5 critères et 20 points dans les bornes du niveau (`level-profiles.mjs`, bloc `bank`), quatre épreuves par modèle, parties numérotées sans trou, points et durées cohérents, stratégies, volumes de l’annexe (avertis sous 90 %), longueurs des textes et des écoutes, place et longueur des bonnes réponses (vrai ou faux à deux choix admis), questions et mots en double, explications, marqueurs du niveau, sons (débit du profil), images, crédits et taille du document d’import.
 - **Import** (`--bank entrainement|certification`) : le niveau du catalogue doit exister et n’est pas modifié ; médias déposés comme pour les cours ; brouillon du genre repris ou créé (`POST /catalogue/levels/{niveau}/versions` `{ kind }`), document enregistré avec son `kind`, publié si `--publish` (le catalogue refuse tant que le niveau n’a pas de cours publié). L’import des cours ne voit plus que les versions de genre `course`. La banque d’essai (`exercices/essai`, `essai: true`) ne s’importe que sur une pile locale (recette : `importContent({ bank: 'entrainement', base: ESSAI_DIRS.entrainement, … })`).
+
+## Examens de passage (EVO-017)
+
+L’examen de passage clôt un niveau : quatre épreuves chronométrées (Lesen, Hören, Schreiben, Sprechen), 60 % exigés dans chaque épreuve, trois variantes parallèles par niveau (« Sujet A, B, C ») rédigées pour l’examen et jamais servies ailleurs. Elles s’écrivent dans `examens/source/<niveau>` (guide : [`examens/README.md`](examens/README.md), plan vague 3 §8) et se construisent dans `content/de-examens`, avec son dossier `media` :
+
+```bash
+node infra/content/build-exercices.mjs --kind examen [--level b1]                                   # 1. de-examens, crédits
+node infra/content/build-exercices.mjs --kind examen --level b1 --only variante-1 --out target/x-preview-r11   #    aperçu d’une variante (refusé à l’import)
+MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd -W):/repo" -v "$(pwd -W)/target/linguacap-piper-voices-v3:/voices:ro" -w /repo   linguacap-tts-v3 python -B infra/content/tts/synthesize-v3.py --content /repo/content/de-examens   # 2. sons
+PLAYWRIGHT_CHANNEL=msedge node infra/content/render-images.mjs --bank examens                      # 3. images (essai : --bank essai-examens)
+node infra/content/check-content.mjs --strict --content content/de-examens                         # 4. contrôles
+node infra/content/expected-transcripts.mjs target/expected-e.json --bank examens                  # 5. textes attendus, puis reconnaissance vocale
+node infra/content/import-content.mjs --dry-run --bank examens                                     # 6. fichiers présents, document < 2 Mo
+node infra/content/import-content.mjs --api … --supabase … --publishable-key … --email … --bank examens [--level a1] [--publish]
+```
+
+- **Sources** : `_level.mjs` impose la structure (épreuves, parties, formats des questions, minutes, points, consignes, grilles et bornes des productions), les thèmes de chaque variante et les sujets déjà pris par les modèles P2 ; `variante-<n>.mjs` apporte documents, questions, sons et images. Aides : `examens/lib.mjs` (réexport de `exercices/lib.mjs`, `cles()`, `epreuve()`, `fermee()`, `production()`). Consignes : A1 et A2 en français sans marqueur, B1 `bi()`, B2 `aide()`.
+- **Construction** (`build-exercices.mjs --kind examen`) : structure confrontée au profil d’examen du niveau (`level-profiles.mjs`, bloc `bank.exam` : parties, questions, productions, sons, images, minutes) ; identifiants `<niveau>-e<n>-<épreuve>-<teil>`, clé `<niveau>-<n>`, libellé « Sujet A » ; consigne servie = consigne imposée, document, mission et bornes de la production ; grille de 20 points ramenée aux points de la partie (critères entiers, somme `maxPoints`) ; transcriptions masquées ; mention de non-affiliation. Sortie : `level.json` (`format: 6`, `kind: "exam"`, bloc `exam`, médias de toutes les variantes, liste `variants`, `modules: []`) et un `variante-<n>.json` par variante.
+- **Contrôle** (`check-content.mjs --content content/de-examens`) : structure du profil et de `_level.mjs` dans chaque variante, nombre et formats des questions, une bonne réponse à des places variées, grilles (critères imposés, somme des points), bornes des productions, supports (préfixe des clés, transcription masquée, sons et images prévus), marqueurs du niveau, voix Kerstin et Thorsten seulement ; **parité** des variantes d’un niveau (longueur des documents à ±20 %, durée des sons à ±25 % d’après le manifeste) ; **fuites** : aucune suite de 8 mots commune avec `content/de`, `de-entrainement`, `de-certification` ou une autre variante (formules présentes chez trois auteurs ou plus exceptées) ; crédits ; taille du document d’import.
+- **Import** (`--bank examens`) : brouillon de genre `exam` par niveau, document `{ kind: "exam", settings, diagnostic: null, modules: [], assessments: [], variants }` (`ExamVariant`, `ExamPart` du catalogue) ; médias déposés comme pour les banques ; publication refusée tant que le niveau n’a pas de cours publié et sans trois variantes. Les examens d’essai (`examens/essai`, `essai: true`) ne s’importent que sur une pile locale.
 
 ## Vérifier et importer
 

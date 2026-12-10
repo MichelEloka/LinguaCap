@@ -1,0 +1,1464 @@
+{
+  "number": 1,
+  "key": "a2-1",
+  "label": "Sujet A",
+  "title": "Einkaufen und Dienstleistungen",
+  "description": "Examen de fin du niveau A2 : quatre épreuves chronométrées (Lesen 30 min, Hören 30 min, Schreiben 30 min, Sprechen 15 min), 20 points chacune ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "sources": [
+    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a2-suite",
+  "layer": "content/examens/source/a2/variante-1.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen · Compréhension écrite",
+      "minutes": 30,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "• Comptez environ 7 à 8 minutes par partie ; le chronomètre tourne pour toute l’épreuve, même si vous fermez la page.\n• Lisez d’abord les questions : elles suivent en général l’ordre du texte.\n• Dans un article ou un courriel, la bonne réponse redit l’information avec d’autres mots ; méfiez-vous d’un choix qui reprend les mots exacts du texte.\n• Partie 4 : une annonce ne convient que si toutes les attentes de la personne sont remplies (jour, prix, lieu). Une personne ne trouve aucune annonce.\n• Ne laissez aucune question sans réponse : une réponse vide compte comme fausse."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören · Compréhension orale",
+      "minutes": 30,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "• Chaque document passe deux fois : à la première écoute, trouvez la réponse ; à la seconde, vérifiez-la.\n• Lisez les questions avant l’écoute et imaginez ce que vous allez entendre (un jour, une heure, une raison).\n• Partie 2 : notez mentalement qui fait quoi ; une personne peut d’abord refuser une tâche, puis en accepter une autre.\n• Partie 4 : une affirmation n’est vraie que si la personne interrogée le dit clairement.\n• Répondez juste après chaque document, puis concentrez-vous sur le suivant."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben · Production écrite",
+      "minutes": 30,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "• Lisez la situation deux fois et soulignez mentalement les trois points à traiter : chacun compte dans la note.\n• Partie 1 (message à un proche) : du, phrases courtes, une phrase ou deux par point.\n• Partie 2 (courriel poli) : Sehr geehrte Frau … / Sehr geehrter Herr …, Sie, et Mit freundlichen Grüßen à la fin.\n• Reliez vos idées : und, aber, denn, deshalb, dann ; au passé, le Perfekt (ich habe … gemacht, ich bin … gefahren).\n• Gardez trois minutes pour relire : verbe à la bonne place, majuscule des noms, tous les points traités."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen · Production orale",
+      "minutes": 15,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "• Écoutez toute la consigne enregistrée avant d’enregistrer votre réponse.\n• Partie 1 : répondez par des phrases complètes, puis posez vos quatre questions avec les cartes.\n• Partie 2 : parlez une à deux minutes ; suivez les mots-clés de la carte et donnez un exemple pour chacun.\n• Partie 3 : réagissez à chaque proposition (« Das passt mir gut », « Da kann ich leider nicht »), proposez une autre solution, puis mettez-vous d’accord.\n• Parlez sans lire un texte préparé : quelques mots-clés suffisent."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a2-e1-lesen-1",
+      "section": "lesen",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Ein Zeitungsartikel",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez l’article, puis répondez aux questions 1 à 5 : choisissez a, b ou c.\n\nDER DORFLADEN IST ZURÜCK\nBirkenbach.\n\nZwei Jahre lang gab es in Birkenbach kein Geschäft. Wer Brot oder Milch brauchte, musste mit dem Auto in die nächste Stadt fahren. Für viele ältere Menschen im Dorf war das schwer. Seit dem 1. März hat Birkenbach wieder einen Laden. Hier verkaufen zwanzig Frauen und Männer aus dem Dorf Brot, Obst, Gemüse, Käse und Eier von Bauernhöfen aus der Region. Für ihre Arbeit bekommen sie kein Geld.\n\n„Jeder hilft zwei oder drei Stunden pro Woche“, erklärt Monika Seidel (58). Die Idee kam von ihr. Der Laden ist von Montag bis Samstag vormittags geöffnet, am Mittwoch und am Freitag auch nachmittags. In einer Ecke stehen außerdem zwei Tische: Dort gibt es Kaffee und Kuchen. „Ich komme jeden Tag her“, sagt Werner Roth (79). „Nicht nur zum Einkaufen. Hier sehe ich endlich wieder meine Nachbarn.“",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was war in Birkenbach zwei Jahre lang ein Problem?",
+          "explanation": "« Zwei Jahre lang gab es in Birkenbach kein Geschäft » : on ne pouvait rien acheter au village. Le bus n’est pas mentionné ; il fallait prendre la voiture.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es gab keinen Bus in die Stadt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man konnte im Dorf nichts kaufen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Bauernhöfe haben geschlossen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer arbeitet im neuen Laden?",
+          "explanation": "Vingt habitants du village y travaillent et « Für ihre Arbeit bekommen sie kein Geld ». Les fermes de la région fournissent seulement les produits.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Leute aus dem Dorf, ohne Lohn",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Bauern aus der Region",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Monika Seidel und ihre Familie",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wann ist der Laden auch am Nachmittag geöffnet?",
+          "explanation": "Du lundi au samedi, le magasin ouvre le matin ; « am Mittwoch und am Freitag auch nachmittags ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Von Montag bis Samstag",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nur am Samstag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Mittwoch und am Freitag",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was kann man im Laden außerdem machen?",
+          "explanation": "« In einer Ecke stehen außerdem zwei Tische: Dort gibt es Kaffee und Kuchen. » Le pain est vendu, pas cuit sur place.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Pakete abholen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kaffee trinken",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Brot backen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was sagt Werner Roth?",
+          "explanation": "« Nicht nur zum Einkaufen. Hier sehe ich endlich wieder meine Nachbarn. » Il ne dit pas qu’il veut y travailler.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Im Laden trifft er wieder andere Leute.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er kauft lieber in der Stadt ein.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er möchte gern im Laden mithelfen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e1-lesen-1-laden",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e1-lesen-2",
+      "section": "lesen",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 2 · Im Einkaufszentrum",
+      "estimatedMinutes": 7,
+      "instructions": "Lisez le panneau d’orientation et les situations 1 à 5. Où allez-vous ? Choisissez a, b ou c.\n\nEINKAUFSZENTRUM LINDENHOF · WEGWEISER\n3. Stock: Friseur · Bank mit Geldautomat · Fundbüro · Restaurant mit Terrasse\n2. Stock: Elektronik: Handys, Computer, Fernseher · Handy-Reparatur · Spielwaren\n1. Stock: Mode für Damen, Herren und Kinder · Schuhe · Sportartikel\nErdgeschoss: Information · Bäckerei · Apotheke · Blumen · Schlüsseldienst und Schuhreparatur\nUntergeschoss: Supermarkt · Getränkemarkt · Reinigung · Parkplätze",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Ihre Winterstiefel haben ein Loch. Sie möchten sie reparieren lassen.",
+          "explanation": "La réparation de chaussures est au rez-de-chaussée (« Schlüsseldienst und Schuhreparatur »). Au 1er étage, on vend des chaussures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "1. Stock",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Untergeschoss",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Erdgeschoss",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Sie haben gestern im Einkaufszentrum Ihren Schal verloren.",
+          "explanation": "Un objet perdu se réclame au bureau des objets trouvés, au 3e étage (« Fundbüro »). Le rayon mode du 1er étage ne convient pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "3. Stock",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "1. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "2. Stock",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Ihr Sohn hat bald Geburtstag. Sie suchen ein Spiel für ihn.",
+          "explanation": "Les jouets (« Spielwaren ») sont au 2e étage. Au 1er étage, il y a seulement des vêtements pour enfants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "1. Stock",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "2. Stock",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "3. Stock",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Ihr Mantel ist schmutzig. Sie möchten ihn reinigen lassen.",
+          "explanation": "Le pressing (« Reinigung ») est au sous-sol, avec le supermarché.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Erdgeschoss",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "1. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Untergeschoss",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Sie haben kein Bargeld mehr und möchten Geld abheben.",
+          "explanation": "Le distributeur est à la banque, au 3e étage (« Bank mit Geldautomat »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Erdgeschoss",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "3. Stock",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Untergeschoss",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e1-lesen-2-wegweiser",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e1-lesen-3",
+      "section": "lesen",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 3 · Eine E-Mail",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez le courriel, puis répondez aux questions 1 à 5 : choisissez a, b ou c.\n\nLieber Daniel,\nwie geht es dir? Ich muss dir unbedingt etwas erzählen. Letzte Woche habe ich im Internet einen Wintermantel bestellt. Das Paket ist am Donnerstag gekommen, aber ich war nicht zu Hause. Deshalb hat der Paketbote es zum Kiosk an der Ecke gebracht. Am Abend habe ich den Mantel dann anprobiert: Er war viel zu groß! Ich habe ihn sofort zurückgeschickt. Am Samstag bin ich mit meiner Schwester über den Flohmarkt am Fluss gegangen, und dort habe ich einen schönen blauen Mantel gefunden. Er ist fast neu und hat nur fünfzehn Euro gekostet!\nAm 14. Oktober ist wieder Flohmarkt. Dieses Mal möchte ich selbst etwas verkaufen: alte Bücher, Spiele und Geschirr. Kannst du mich morgens mit dem Auto abholen? Die Kisten sind nämlich ziemlich schwer.\nLiebe Grüße\nKatja",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wohin hat der Paketbote das Paket gebracht?",
+          "explanation": "« Deshalb hat der Paketbote es zum Kiosk an der Ecke gebracht. » Ni la poste ni une voisine ne sont mentionnées.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Zur Post",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Zu einem Kiosk",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Zu Katjas Nachbarin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Warum hat Katja den Mantel zurückgeschickt?",
+          "explanation": "« Er war viel zu groß! Ich habe ihn sofort zurückgeschickt. » Le manteau bleu est celui du marché aux puces.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er hatte die falsche Farbe.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er war kaputt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er war ihr zu groß.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was hat Katja am Samstag gemacht?",
+          "explanation": "Au marché aux puces, elle a trouvé un manteau bleu pour quinze euros. Elle y était avec sa sœur, sans lui rendre visite ; vendre ses livres, c’est pour le 14 octobre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hat einen Mantel gekauft.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie hat ihre Schwester besucht.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie hat alte Bücher verkauft.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was möchte Katja am 14. Oktober machen?",
+          "explanation": "« Dieses Mal möchte ich selbst etwas verkaufen: alte Bücher, Spiele und Geschirr. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Einen Mantel umtauschen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Alte Sachen verkaufen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Bücher und Spiele kaufen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was soll Daniel machen?",
+          "explanation": "« Kannst du mich morgens mit dem Auto abholen? Die Kisten sind nämlich ziemlich schwer. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Katja mit dem Auto abholen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Am Stand Bücher verkaufen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Kisten für Katja kaufen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a2-e1-lesen-4",
+      "section": "lesen",
+      "teil": 4,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 4 · Anzeigen",
+      "estimatedMinutes": 7,
+      "instructions": "Lisez les six annonces A à F et les besoins des personnes 1 à 5. Quelle annonce convient ? Si aucune ne convient, choisissez « Keine Anzeige ».\n\nANZEIGE A\nSchuhmacherei Brenner: Wir reparieren Schuhe, Taschen und Gürtel, meistens in zwei Tagen. Montag bis Freitag von 9 bis 18 Uhr.\n\nANZEIGE B\nFlohmarkt in der alten Markthalle: jeden ersten Sonntag im Monat. Sie möchten selbst verkaufen? Ein Tisch kostet 10 Euro.\n\nANZEIGE C\nHandy oder Tablet kaputt? Wir reparieren schnell und günstig, auch ohne Termin. Ein neues Display gibt es ab 49 Euro.\n\nANZEIGE D\nVerkaufe Kinderwagen, ein Jahr alt, sehr guter Zustand, Farbe Grau. Preis: 120 Euro. Abholung in der Gartenstraße.\n\nANZEIGE E\nÄnderungsschneiderei am Markt: Hose zu lang? Rock zu weit? Wir ändern Ihre Kleidung in drei Tagen. Auch samstags geöffnet.\n\nANZEIGE F\nEinkaufsservice für Senioren: Wir kaufen für Sie im Supermarkt ein und bringen alles nach Hause. Bestellung bis 10 Uhr, Lieferung am Nachmittag.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Herr Lindner hat eine neue Hose gekauft. Sie ist ihm zu lang.",
+          "explanation": "Annonce E : la retoucherie raccourcit les pantalons (« Hose zu lang? »). La cordonnerie (A) répare chaussures, sacs et ceintures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige A",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige E",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Frau Schubert ist 84 Jahre alt. Sie kann keine schweren Taschen mehr tragen. Jemand soll ihr die Lebensmittel nach Hause bringen.",
+          "explanation": "Annonce F : le service fait les courses pour les personnes âgées et les livre à domicile.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige B",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige D",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Jonas möchte an einem Sonntag seine alten Comics und CDs verkaufen.",
+          "explanation": "Annonce B : le marché aux puces a lieu le premier dimanche du mois, et on peut y louer une table pour vendre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige B",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige C",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige E",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Frau Okafor sucht einen gebrauchten Kinderwagen. Sie möchte nicht mehr als 80 Euro bezahlen.",
+          "explanation": "La poussette de l’annonce D coûte 120 euros, plus que les 80 euros de Frau Okafor : aucune annonce ne convient.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige A",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige D",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Emres Tablet ist vom Tisch gefallen. Jetzt ist das Display kaputt, und er hat keine Zeit für einen Termin.",
+          "explanation": "Annonce C : réparation de téléphones et de tablettes, « auch ohne Termin ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige A",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige C",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige E",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a2-e1-hoeren-1",
+      "section": "hoeren",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Ansagen und Nachrichten",
+      "estimatedMinutes": 8,
+      "instructions": "Vous entendez cinq textes courts, chacun deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nDurchsagen, Nachrichten auf dem Anrufbeantworter und ein Tipp im Radio.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist heute im ersten Stock billiger?",
+          "explanation": "« Alle Wintermäntel und Jacken im ersten Stock kosten die Hälfte. » Le parapluie est offert à la caisse, il n’est pas en solde.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Schuhe und Stiefel",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Regenschirme",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Mäntel und Jacken",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie viel kostet die Reparatur?",
+          "explanation": "« nur neunundfünfzig Euro, nicht neunundsiebzig » ; dix heures, c’est l’heure à partir de laquelle on peut venir chercher le téléphone.",
+          "options": [
+            {
+              "id": "a",
+              "label": "59 Euro",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "79 Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "10 Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was gibt es in der Bergstraße auch nach dem ersten Juli?",
+          "explanation": "L’agence déménage, mais « Den Geldautomaten in der Bergstraße gibt es aber weiter ». Les horaires ne changent pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Bankfiliale",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einen Geldautomaten",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Neue Öffnungszeiten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wann kann man die Geldbörse abholen?",
+          "explanation": "Du lundi au jeudi, entre huit heures et midi : le lundi matin convient. Le vendredi et le soir ne conviennent pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Montagvormittag",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Am Freitagvormittag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Donnerstagabend",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was bekommen Kinder am Samstag?",
+          "explanation": "« … und jedes Kind bekommt ein Buch geschenkt. » Le café gratuit est pour les adultes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Einen Kakao",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein Eis",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Buch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e1-hoeren-1-kaufhaus",
+          "questionId": "q1",
+          "caption": "Text 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e1-hoeren-1-handyservice",
+          "questionId": "q2",
+          "caption": "Text 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e1-hoeren-1-bank",
+          "questionId": "q3",
+          "caption": "Text 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e1-hoeren-1-fundbuero",
+          "questionId": "q4",
+          "caption": "Text 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e1-hoeren-1-eroeffnung",
+          "questionId": "q5",
+          "caption": "Text 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e1-hoeren-2",
+      "section": "hoeren",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Erledigungen für die Woche",
+      "estimatedMinutes": 7,
+      "instructions": "Vous entendez une conversation, deux fois. Lisez d’abord les questions 1 à 5, puis écoutez et choisissez a, b, c ou d.\n\nUwe und Petra sprechen über die Woche. Was macht Petra wann?",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was macht Petra am Montag?",
+          "explanation": "Le lundi, le cordonnier est fermé ; Petra : « Am Montag gehe ich zum Friseur, da habe ich schon einen Termin. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Schuhe zum Schuster bringen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Zum Friseur gehen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ein Paket zur Post bringen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Das Handy abholen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was macht Petra am Dienstag?",
+          "explanation": "Uwe propose lundi, mais le cordonnier est fermé : « Ich bringe sie am Dienstag hin. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Schuhe zum Schuster bringen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Zum Friseur gehen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Getränke für das Fest kaufen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ihre Mutter besuchen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was macht Petra am Mittwoch?",
+          "explanation": "Elle renvoie la lampe abîmée : « Das mache ich am Mittwoch. Da komme ich sowieso an der Post vorbei. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Handy abholen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ihre Mutter besuchen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Zum Friseur gehen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ein Paket zur Post bringen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was macht Petra am Donnerstag?",
+          "explanation": "Le téléphone est prêt jeudi, mais « Am Donnerstag besuche ich meine Mutter. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Getränke für das Fest kaufen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das Handy abholen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ihre Mutter besuchen",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Schuhe zum Schuster bringen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was macht Petra am Freitag?",
+          "explanation": "« Ich hole es am Freitag ab » : elle va chercher le téléphone vendredi. Les boissons, ils les achètent samedi ensemble.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Handy abholen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Getränke für das Fest kaufen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Paket zur Post bringen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ihre Mutter besuchen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e1-hoeren-2-erledigungen",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e1-hoeren-3",
+      "section": "hoeren",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Kurze Gespräche",
+      "estimatedMinutes": 8,
+      "instructions": "Vous entendez cinq petites conversations, chacune deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nGespräche im Geschäft, in der Bank und am Telefon.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was bekommt die Kundin?",
+          "explanation": "Le modèle n’existe plus en 40 ; entre le bon d’achat et le remboursement, elle choisit : « Dann nehme ich lieber das Geld. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Schuhe in Größe vierzig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einen Gutschein",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ihr Geld zurück",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wann geht der Mann zum Friseur?",
+          "explanation": "Vendredi est complet et il travaille le samedi : il vient jeudi soir, à six heures et demie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Freitag",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Am Donnerstag",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Am Samstag",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was soll die Frau machen?",
+          "explanation": "L’employé va chercher la carte : « Warten Sie bitte einen Moment hier am Schalter. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Schalter warten",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Eine neue Karte bestellen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Morgen wiederkommen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie viel kostet der Schlüssel?",
+          "explanation": "« Sechs Euro fünfzig. » Dix, ce sont les minutes d’attente.",
+          "options": [
+            {
+              "id": "a",
+              "label": "10 Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "16,50 Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "6,50 Euro",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was macht die Frau jetzt?",
+          "explanation": "L’aspirateur n’arrive que mardi : « So lange kann ich nicht warten. Dann kaufe ich ihn lieber im Geschäft. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie wartet bis nächsten Dienstag.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie kauft ihn in einem Geschäft.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie bestellt ein anderes Gerät.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e1-hoeren-3-umtausch",
+          "questionId": "q1",
+          "caption": "Gespräch 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e1-hoeren-3-friseur",
+          "questionId": "q2",
+          "caption": "Gespräch 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e1-hoeren-3-automat",
+          "questionId": "q3",
+          "caption": "Gespräch 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e1-hoeren-3-schluessel",
+          "questionId": "q4",
+          "caption": "Gespräch 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e1-hoeren-3-bestellung",
+          "questionId": "q5",
+          "caption": "Gespräch 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e1-hoeren-4",
+      "section": "hoeren",
+      "teil": 4,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 4 · Ein Interview im Radio",
+      "estimatedMinutes": 7,
+      "instructions": "Vous entendez une interview à la radio, deux fois. Lisez d’abord les affirmations 1 à 5, puis choisissez Richtig (vrai) ou Falsch (faux).\n\nDie Sendung „Unsere Nachbarschaft“ stellt Felix Hartung vor.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Herr Hartung hat früher in einer Bank gearbeitet.",
+          "explanation": "« Vorher habe ich zehn Jahre bei einer Bank gearbeitet. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Er interessiert sich erst seit einem Jahr für Technik.",
+          "explanation": "Il a ouvert son magasin il y a un an, mais il réparait déjà de vieilles radios et des ordinateurs quand il était élève.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Am häufigsten repariert er Laptops.",
+          "explanation": "Ce qu’on lui apporte le plus souvent, ce sont des téléphones à l’écran cassé (« Handys mit einem kaputten Display »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Eine Reparatur dauert oft nur eine Stunde.",
+          "explanation": "« Meistens nur eine Stunde. » Pendant ce temps, les clients peuvent faire leurs courses.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Im Kurs lernen ältere Leute, wie man ein Handy repariert.",
+          "explanation": "Dans le cours, ils apprennent à envoyer des photos ou à acheter un billet avec le téléphone, pas à le réparer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e1-hoeren-4-interview",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e1-schreiben-1",
+      "section": "schreiben",
+      "teil": 1,
+      "maxPoints": 10,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Eine Nachricht an Simon",
+      "estimatedMinutes": 12,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre message (20 à 30 mots) dans le champ ci-dessous.\n\nVotre collègue Simon a cassé l’écran de son téléphone. Il cherche un bon magasin de réparation. Le mois dernier, vous avez fait réparer un appareil dans un magasin de votre quartier et vous avez été très content(e).\n\nÉcrivez un message à Simon (registre du). Traitez les trois points : 1) où se trouve le magasin ; 2) ce que vous y avez fait réparer et pourquoi vous avez été content(e) ; 3) les horaires d’ouverture ou le prix.\n\nLongueur : au moins 20 mots, 500 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : adresse du magasin, réparation et satisfaction, horaires ou prix ; registre du, salutation et fin",
+          "maxPoints": 3
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+          "maxPoints": 3
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+          "maxPoints": 2
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 20,
+        "maxChars": 500
+      }
+    },
+    {
+      "id": "a2-e1-schreiben-2",
+      "section": "schreiben",
+      "teil": 2,
+      "maxPoints": 10,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 2 · Eine E-Mail an einen Online-Shop",
+      "estimatedMinutes": 18,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre courriel (environ 40 mots, registre poli) dans le champ ci-dessous.\n\nIl y a dix jours, vous avez commandé une machine à café sur le site d’une boutique en ligne. Le colis est arrivé hier, mais la machine ne fonctionne pas : elle ne chauffe pas l’eau. Vous écrivez au service clients.\n\nÉcrivez un courriel d’environ 40 mots au service clients (registre poli : Sie). Traitez les trois points : 1) ce que vous avez commandé et quand ; 2) le problème ; 3) ce que vous souhaitez (un échange ou le remboursement), et demandez comment renvoyer l’appareil.\n\nLongueur : au moins 30 mots, 800 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : commande, panne décrite, échange ou remboursement et question sur le renvoi ; registre Sie et formules du courriel",
+          "maxPoints": 3
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+          "maxPoints": 3
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+          "maxPoints": 2
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 30,
+        "maxChars": 800
+      }
+    },
+    {
+      "id": "a2-e1-sprechen-1",
+      "section": "sprechen",
+      "teil": 1,
+      "maxPoints": 4,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Fragen zur Person",
+      "estimatedMinutes": 4,
+      "instructions": "Écoutez votre interlocuteur. Répondez à ses questions, puis posez-lui une question avec chacune de vos cartes.\n\nVotre interlocuteur s’appelle Ole. Il vous pose quatre questions sur vos achats.\n\nVOS CARTES · EINKAUFEN\nLieblingsgeschäft? · Flohmarkt? · Geschenke? · Wochenmarkt?\n\nRépondez aux quatre questions d’Ole, puis interrogez-le à votre tour : une question par carte.\n\nEnregistrement : 150 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : quatre questions posées avec les mots des cartes, réponses aux questions entendues",
+          "maxPoints": 1
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : adapté au thème, formules d’usage",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : questions bien formées (verbe en tête ou mot interrogatif), verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : claires, intonation de la question",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-e1-sprechen-1-ole",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e1-sprechen-1-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 150
+      }
+    },
+    {
+      "id": "a2-e1-sprechen-2",
+      "section": "sprechen",
+      "teil": 2,
+      "maxPoints": 8,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Über sich sprechen",
+      "estimatedMinutes": 5,
+      "instructions": "Écoutez l’examinatrice. Parlez ensuite une à deux minutes à l’aide des quatre mots-clés, puis répondez à sa dernière question.\n\nVOTRE CARTE · EINKAUFEN IM ALLTAG\nWo kaufen Sie ein? · Wie oft? · Im Geschäft oder im Internet? · Ein besonderer Einkauf?\n\nParlez de vos achats en suivant les quatre mots-clés ; répondez ensuite à la question de l’examinatrice : avez-vous déjà échangé ou renvoyé un article, et quel était le problème ?\n\nEnregistrement : 3 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les quatre mots-clés traités avec des détails, réponse à la question finale",
+          "maxPoints": 2
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : phrases reliées, peu d’hésitations",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : adapté au sujet, formules d’usage",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, temps du passé justes",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : claires et compréhensibles",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-e1-sprechen-2-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e1-sprechen-2-karte",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 180
+      }
+    },
+    {
+      "id": "a2-e1-sprechen-3",
+      "section": "sprechen",
+      "teil": 3,
+      "maxPoints": 8,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Ein Geschenk kaufen",
+      "estimatedMinutes": 6,
+      "instructions": "Écoutez votre interlocutrice. Regardez votre agenda, réagissez à ses propositions et trouvez ensemble un moment qui convient à tous les deux.\n\nVotre collègue Ralf part bientôt à la retraite. Avec Greta, vous cherchez samedi en ville un cadeau commun pour son départ : il vous faut environ une heure et demie.\n\nVOTRE AGENDA · SAMSTAG\n9.00–10.30 Uhr: Wohnung putzen\n10.30–12.00 Uhr: frei\n12.00–13.30 Uhr: Mittagessen bei Tante Rosi\n13.30–15.00 Uhr: frei\n15.00–16.30 Uhr: Fahrrad aus der Werkstatt holen\nab 18.00 Uhr: Konzert im Park\n\nRépondez à Greta en consultant votre agenda, trouvez un créneau libre pour vous deux, puis mettez-vous d’accord sur le cadeau et sur la somme à dépenser.\n\nEnregistrement : 3 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : réactions aux propositions, moment commun trouvé, accord sur le cadeau et le prix",
+          "maxPoints": 2
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : phrases reliées, peu d’hésitations",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : adapté au sujet, formules d’usage",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, temps du passé justes",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : claires et compréhensibles",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-e1-sprechen-3-greta",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e1-sprechen-3-kalender",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 180
+      }
+    }
+  ]
+}

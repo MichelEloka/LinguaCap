@@ -1,0 +1,294 @@
+{
+  "number": 3,
+  "key": "a1-3",
+  "label": "Sujet C",
+  "title": "Essai · Ferien am See",
+  "description": "Examen d’essai de la recette : une partie par épreuve (Lesen, Hören, Schreiben et Sprechen, 5 minutes chacune) ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "sources": [
+    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a1-suite",
+  "layer": "content/examens/source/_essai/a1/variante-3.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen · Compréhension écrite",
+      "minutes": 5,
+      "maxPoints": 3,
+      "passPercent": 60,
+      "strategies": "• Lisez d’abord les questions : elles disent quelles informations chercher sur l’affiche.\n• Repérez les jours, les heures et les prix ; un seul détail différent rend une affirmation fausse."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören · Compréhension orale",
+      "minutes": 5,
+      "maxPoints": 3,
+      "passPercent": 60,
+      "strategies": "• Vous pouvez écouter le message deux fois : d’abord pour trouver les réponses, ensuite pour les vérifier.\n• Lisez les trois questions avant d’écouter."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben · Production écrite",
+      "minutes": 5,
+      "maxPoints": 5,
+      "passPercent": 60,
+      "strategies": "• Écrivez au moins une phrase pour chacun des trois points.\n• Commencez par une salutation et terminez par une formule (« Viele Grüße »)."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen · Production orale",
+      "minutes": 5,
+      "maxPoints": 3,
+      "passPercent": 60,
+      "strategies": "• Écoutez les trois questions jusqu’au bout avant d’enregistrer.\n• Répondez à chaque question par une phrase complète."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a1-e3-lesen-1",
+      "section": "lesen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Ein Aushang am See",
+      "estimatedMinutes": 5,
+      "instructions": "Lisez l’affiche. Questions 1 et 2 : vrai (Richtig) ou faux (Falsch) ? Question 3 : choisissez a, b ou c.\n\nAUSHANG\n\nTouristeninformation Seestadt\nMit dem Schiff über den See! Das Schiff fährt jeden Tag um 10, 13 und 16 Uhr, die Fahrt dauert eine Stunde. Erwachsene bezahlen 12 Euro, Kinder 6 Euro. Tickets gibt es hier oder am Schiff.\nBei Regen fährt das Schiff nur um 13 Uhr.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Das Schiff fährt dreimal am Tag.",
+          "explanation": "Il part « um 10, 13 und 16 Uhr » : trois fois par jour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Ein Kind bezahlt 12 Euro.",
+          "explanation": "Un enfant paie 6 euros ; 12 euros, c’est le prix pour un adulte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wann fährt das Schiff bei Regen?",
+          "explanation": "« Bei Regen fährt das Schiff nur um 13 Uhr. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um 10 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um 13 Uhr",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Um 16 Uhr",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e3-lesen-1-aushang",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e3-hoeren-1",
+      "section": "hoeren",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Eine Nachricht vom Hotel",
+      "estimatedMinutes": 5,
+      "instructions": "Vous entendez un message sur un répondeur. Lisez les questions, écoutez, puis choisissez a, b ou c.\n\nHerr Lindqvist hat ein Zimmer im Hotel Möwe reserviert. Das Hotel spricht auf seinen Anrufbeantworter.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wie lange bleibt Herr Lindqvist im Hotel?",
+          "explanation": "« Sie haben ein Zimmer von Freitag bis Sonntag reserviert. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Von Freitag bis Sonntag",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Von Freitag bis Montag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Nur am Samstag",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was ist das Problem?",
+          "explanation": "« Leider ist das Doppelzimmer mit Balkon nicht frei. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Hotel ist am Freitag geschlossen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das Frühstück kostet zehn Euro mehr.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Das Zimmer mit Balkon ist nicht frei.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Das andere Zimmer …",
+          "explanation": "Il coûte « zehn Euro weniger » : il est moins cher. Il donne sur le jardin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "hat auch einen Balkon.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ist billiger.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "ist im Erdgeschoss.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e3-hoeren-1-nachricht",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e3-schreiben-1",
+      "section": "schreiben",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Eine Karte an Konrad",
+      "estimatedMinutes": 5,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre message (environ 20 mots) dans le champ ci-dessous.\n\nVous passez une semaine de vacances au bord d’un lac. Écrivez un court message à votre ami Konrad.\n• Wo sind Sie?\n• Wie ist das Wetter?\n• Was machen Sie heute?\n\nLongueur : au moins 10 mots, 400 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les informations demandées sont toutes données, avec salutation et formule finale",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples et justes pour la situation",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 10,
+        "maxChars": 400
+      }
+    },
+    {
+      "id": "a1-e3-sprechen-1",
+      "section": "sprechen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Fragen zum Thema Reisen",
+      "estimatedMinutes": 5,
+      "instructions": "Écoutez les trois questions de l’examinatrice, puis répondez par des phrases simples et enregistrez-vous.\n\nThema: Reisen\n• Wohin?\n• Mit dem Zug, dem Auto oder dem Flugzeug?\n• Mit wem?\n\nEnregistrement : 60 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : une réponse à chacune des trois questions",
+          "maxPoints": 1
+        },
+        {
+          "id": "sprache",
+          "label": "Langue : mots simples et phrases courtes, verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e3-sprechen-1-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 60
+      }
+    }
+  ]
+}

@@ -1,0 +1,1139 @@
+{
+  "number": 2,
+  "key": "a1-2",
+  "label": "Sujet B",
+  "title": "Gesundheit und Sport",
+  "description": "Examen de fin du niveau A1 : quatre épreuves chronométrées (Lesen 25 min, Hören 20 min, Schreiben 20 min, Sprechen 15 min), 15 points chacune ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "sources": [
+    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a1-suite",
+  "layer": "content/examens/source/a1/variante-2.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen · Compréhension écrite",
+      "minutes": 25,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Le chronomètre tourne pour toute l’épreuve : environ 8 minutes par partie. Gardez une minute pour vérifier vos réponses.\n• Lisez la consigne et les questions avant le texte : vous savez quelles informations chercher.\n• Cherchez les mots importants (jour, heure, prix, lieu). Vous n’avez pas besoin de comprendre chaque mot.\n• Vrai ou faux : un seul détail différent (un autre jour, un autre prix) rend l’affirmation fausse.\n• Une question difficile ? Choisissez une réponse, passez à la suivante et revenez-y s’il reste du temps."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören · Compréhension orale",
+      "minutes": 20,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Chaque document passe deux fois. Avant la première écoute, lisez la question et les réponses : vous savez quoi écouter.\n• Pendant la première écoute, repérez l’information demandée (heure, prix, jour, lieu) ; vérifiez-la pendant la seconde.\n• On entend souvent deux heures ou deux prix : la bonne réponse est celle que les personnes choisissent à la fin.\n• Répondez à chaque question tout de suite après le document, puis passez au suivant."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben · Production écrite",
+      "minutes": 20,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Partie 1 : cherchez chaque information dans le texte et recopiez-la exactement (nombres, code postal, nom de la ville).\n• Partie 2 : écrivez au moins une phrase pour chacun des trois points ; chaque point oublié coûte des points.\n• Phrases courtes : sujet, verbe en deuxième position, complément. Commencez par une salutation et terminez par une formule.\n• Du ou Sie ? Tutoyez un ami, vouvoyez une personne que vous ne connaissez pas bien.\n• Gardez deux minutes pour relire : majuscule des noms, verbe à la bonne place, rien n’oublié."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen · Production orale",
+      "minutes": 15,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Écoutez la consigne enregistrée jusqu’au bout avant d’appuyer sur « Enregistrer ».\n• Parlez lentement et clairement ; une phrase simple et juste vaut mieux qu’une phrase longue.\n• Partie 1 : dites au moins six informations sur vous (nom, âge, pays, ville, langues, métier, loisirs).\n• Parties 2 et 3 : utilisez le mot de chaque carte dans une question ou une demande complète (« Haben Sie … ? », « Kann ich … ? »).\n• Un mot vous manque ? Dites-le autrement et continuez."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a1-e2-lesen-1",
+      "section": "lesen",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Eine E-Mail und eine SMS",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez les deux messages, puis les affirmations 1 à 5. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nTEXT 1 · E-MAIL\nLiebe Selin,\nich laufe jetzt jeden Sonntag mit einer Gruppe im Stadtwald. Wir laufen langsam, nur fünf Kilometer, und danach trinken wir zusammen Tee. Möchtest du auch mitkommen? Wir treffen uns um neun Uhr am Parkplatz vor dem Wald. Du brauchst nur gute Schuhe und eine Flasche Wasser. Die Gruppe kostet nichts.\nBis bald\nLeonie\n\nTEXT 2 · SMS\nHallo Amira,\nich koche heute Abend eine Gemüsesuppe für uns. Kannst du nach der Arbeit auf dem Markt Karotten und Zwiebeln kaufen? Kartoffeln habe ich noch. Der Markt ist nur bis 18 Uhr offen. Brot brauchen wir nicht, das kaufe ich. Ich bin ab 19 Uhr zu Hause.\nDanke!\nJakob",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1 · Leonie läuft am Sonntag mit anderen Leuten.",
+          "explanation": "Leonie court « jeden Sonntag mit einer Gruppe » : avec d’autres personnes, le dimanche.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1 · Die Gruppe läuft zehn Kilometer.",
+          "explanation": "Le groupe court lentement, « nur fünf Kilometer ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 1 · Nach dem Laufen trinkt die Gruppe zusammen Tee.",
+          "explanation": "« … und danach trinken wir zusammen Tee. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2 · Amira soll Kartoffeln kaufen.",
+          "explanation": "Jakob demande des carottes et des oignons ; « Kartoffeln habe ich noch ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 2 · Amira kann auch um 19 Uhr noch auf dem Markt einkaufen.",
+          "explanation": "Le marché n’est ouvert « nur bis 18 Uhr ». 19 h, c’est l’heure où Jakob rentre à la maison.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a1-e2-lesen-2",
+      "section": "lesen",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 2 · Gesund leben in Bergheim",
+      "estimatedMinutes": 9,
+      "instructions": "Lisez chaque situation et les trois annonces a, b et c. Quelle annonce donne l’information qui convient ?\n\nSie möchten gesund leben und mehr Sport machen.\nSie suchen Informationen in Bergheim, Ihrer Stadt.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Es ist Mittwoch, 23 Uhr. Ihr Kind hat Fieber. Sie brauchen schnell ein Medikament.",
+          "explanation": "À 23 h, seule la pharmacie de garde (« Nachtdienst von 20 bis 8 Uhr ») est ouverte. L’autre pharmacie ferme à 20 h ; le cabinet du pédiatre ne reçoit que le matin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Apotheke am Rathaus · Montag bis Samstag 8–20 Uhr · Sonntag geschlossen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Linden-Apotheke · heute Nachtdienst von 20 bis 8 Uhr",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Kinderarztpraxis Sonnenschein · Montag bis Freitag 8–12 Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Sie möchten Sport machen, aber Sie haben nur am Wochenende Zeit. Sie möchten wenig bezahlen.",
+          "explanation": "Le Sportclub Ost est ouvert le week-end et coûte le moins cher. Fitness Mitte tous les jours coûte 39 euros ; la formule à 19 euros ne vaut que du lundi au vendredi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sportclub Ost · nur Samstag und Sonntag · 15 Euro im Monat",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Fitness Mitte · jeden Tag 6–23 Uhr · 39 Euro im Monat",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Fitness Mitte · Montag bis Freitag 6–16 Uhr · 19 Euro im Monat",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Sie möchten Obst und Gemüse direkt vom Bauernhof kaufen.",
+          "explanation": "Au Bauernmarkt, les fruits et légumes viennent « vom Hof », de la ferme. Le supermarché vend des fruits importés ; le cours de cuisine ne vend rien.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Supermarkt am Ring · Obst aus Spanien und Italien · täglich 8–22 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kochkurs · gesund kochen mit Gemüse · Donnerstag 18–21 Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bauernmarkt · Obst und Gemüse vom Hof · Dienstag und Freitag 7–13 Uhr",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Sie sitzen den ganzen Tag im Büro. Sie möchten am Abend einen Kurs für den Rücken machen.",
+          "explanation": "Le cours « Gesunder Rücken » a lieu le soir (19–20 Uhr). Le yoga pour le dos a lieu le matin ; le football n’est pas un cours pour le dos.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Gesunder Rücken · Dienstag 19–20 Uhr · Volkshochschule",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Yoga für den Rücken · Montag 10–11 Uhr · Turnhalle Nord",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Fußball für Männer · Mittwoch 19–21 Uhr · Sportplatz Süd",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Sie möchten am Samstag mit einer Gruppe wandern.",
+          "explanation": "Seule la Wandergruppe propose de la randonnée le samedi. Les autres annonces concernent le vélo et la course.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Radtour am See · Samstag 10 Uhr · Treffpunkt Bahnhof",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wandergruppe Grün · jeden Samstag 9 Uhr · 12 km im Wald",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Laufgruppe Schnell · Samstag 8 Uhr · 15 km in einer Stunde",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a1-e2-lesen-3",
+      "section": "lesen",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 3 · Schilder zu Sport und Gesundheit",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez les cinq panneaux. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nSCHILD 1\nTurnhalle\nBitte nur mit sauberen Sportschuhen!\nStraßenschuhe bleiben hier an der Tür.\n\nSCHILD 2\nRosen-Apotheke\nMittagspause: 13–15 Uhr\nAb 15 Uhr sind wir wieder da.\nSamstag: 9–13 Uhr\n\nSCHILD 3\nSportplatz Süd\nLaufbahn: täglich 7–20 Uhr für alle\nSamstag 10–14 Uhr: nur für Vereine\n\nSCHILD 4\nGemüse vom Hof\nKarotten: 1 kg 1,80 Euro\nSalat: 1 Stück 1,20 Euro\nHeute: Erdbeeren, 500 g nur 2,99 Euro\n\nSCHILD 5\nFitnessstudio Aktiv\nNeu: Probetraining gratis!\nMontag bis Freitag, 10–16 Uhr\nBitte bringen Sie ein Handtuch mit.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Schild 1 · Mit Straßenschuhen dürfen Sie nicht in die Turnhalle.",
+          "explanation": "« Straßenschuhe bleiben hier an der Tür » : on entre seulement avec des chaussures de sport propres.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Schild 2 · Um 14 Uhr können Sie in der Rosen-Apotheke einkaufen.",
+          "explanation": "De 13 h à 15 h, c’est la pause de midi : la pharmacie rouvre à 15 h.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Schild 3 · Am Samstag um 11 Uhr können Vereine auf der Laufbahn trainieren.",
+          "explanation": "Le samedi de 10 h à 14 h, la piste est « nur für Vereine » : les clubs peuvent s’y entraîner.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Schild 4 · Heute kostet ein Kilo Erdbeeren 2,99 Euro.",
+          "explanation": "Le prix de 2,99 euros vaut pour 500 grammes de fraises, pas pour un kilo.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Schild 5 · Für das Probetraining brauchen Sie ein Handtuch.",
+          "explanation": "« Bitte bringen Sie ein Handtuch mit. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e2-lesen-3-turnhalle",
+          "questionId": "q1",
+          "caption": "Schild 1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-lesen-3-apotheke",
+          "questionId": "q2",
+          "caption": "Schild 2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-lesen-3-sportplatz",
+          "questionId": "q3",
+          "caption": "Schild 3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-lesen-3-gemuese",
+          "questionId": "q4",
+          "caption": "Schild 4",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-lesen-3-fitness",
+          "questionId": "q5",
+          "caption": "Schild 5",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e2-hoeren-1",
+      "section": "hoeren",
+      "teil": 1,
+      "maxPoints": 6,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Kurze Gespräche",
+      "estimatedMinutes": 7,
+      "instructions": "Vous entendez six courtes conversations, chacune deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nGESPRÄCH 1 · Ein Anruf im Fitnessstudio\nGESPRÄCH 2 · In der Apotheke\nGESPRÄCH 3 · Am Gemüsestand\nGESPRÄCH 4 · Beim Fußballtraining\nGESPRÄCH 5 · Eine Verabredung zum Joggen\nGESPRÄCH 6 · Eine Radtour am Sonntag",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Welchen Kurs gibt es im Fitnessstudio?",
+          "explanation": "« Yoga haben wir leider nicht. Aber wir haben einen Tanzkurs » ; il n’y a pas de piscine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Einen Tanzkurs",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Einen Yogakurs",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Einen Schwimmkurs",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was kauft der Mann?",
+          "explanation": "Il prend le grand flacon (« Dann nehme ich die große »), à « acht Euro fünfzig ». 5,80 euros, c’est le petit flacon.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die kleine Flasche für 5,80 Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die große Flasche für 8,50 Euro",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die große Flasche für 5,80 Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie viel bezahlt die Frau?",
+          "explanation": "Avec la salade, cela fait 4,80 euros ; elle ne prend que les poires : « drei Euro sechzig ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "1,20 Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "4,80 Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "3,60 Euro",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was tut Nils weh?",
+          "explanation": "« Der Fuß ist wieder gut. Aber jetzt tut mein Knie weh. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Knie",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Der Fuß",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Der Rücken",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wann joggen die beiden?",
+          "explanation": "Sept heures est trop tôt pour elle, à 8 h 30 il est au bureau ; ils choisissent « am Abend, um sechs ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Morgen früh um sieben",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Morgen um halb neun",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Morgen Abend um sechs",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wohin fahren die beiden am Sonntag?",
+          "explanation": "Il y a trop de monde au lac : « Lieber in den Wald. » — « Gut, dann fahren wir in den Wald. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Zum See",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "In den Wald",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "In die Stadt",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e2-hoeren-1-fitness",
+          "questionId": "q1",
+          "caption": "Gespräch 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-hoeren-1-apotheke",
+          "questionId": "q2",
+          "caption": "Gespräch 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-hoeren-1-gemuesestand",
+          "questionId": "q3",
+          "caption": "Gespräch 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-hoeren-1-training",
+          "questionId": "q4",
+          "caption": "Gespräch 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-hoeren-1-joggen",
+          "questionId": "q5",
+          "caption": "Gespräch 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-hoeren-1-radtour",
+          "questionId": "q6",
+          "caption": "Gespräch 6",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e2-hoeren-2",
+      "section": "hoeren",
+      "teil": 2,
+      "maxPoints": 4,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Durchsagen",
+      "estimatedMinutes": 5,
+      "instructions": "Vous entendez quatre annonces, chacune deux fois. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nDURCHSAGE 1 · Im Sportzentrum\nDURCHSAGE 2 · Ein Gesundheitstipp im Radio\nDURCHSAGE 3 · Beim Stadtlauf\nDURCHSAGE 4 · Gesundheitstag im Rathaus",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Der Basketballkurs ist heute in der großen Halle.",
+          "explanation": "La grande salle est fermée ce soir : le cours a lieu « in Halle zwei, im Keller ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Am Mittag soll man heute keinen Sport machen.",
+          "explanation": "« … machen Sie am Mittag keinen Sport » : il fait très chaud aujourd’hui.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Der Stadtlauf beginnt heute um 10 Uhr.",
+          "explanation": "« nicht um zehn Uhr, sondern erst um halb elf » : la course commence à 10 h 30.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Am Samstag kann man im Rathaus Ärzte etwas fragen.",
+          "explanation": "Journée de la santé : « Ärztinnen und Ärzte beantworten Ihre Fragen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e2-hoeren-2-sportzentrum",
+          "questionId": "q1",
+          "caption": "Durchsage 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-hoeren-2-radio",
+          "questionId": "q2",
+          "caption": "Durchsage 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-hoeren-2-stadtlauf",
+          "questionId": "q3",
+          "caption": "Durchsage 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-hoeren-2-gesundheitstag",
+          "questionId": "q4",
+          "caption": "Durchsage 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e2-hoeren-3",
+      "section": "hoeren",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Nachrichten auf dem Anrufbeantworter",
+      "estimatedMinutes": 8,
+      "instructions": "Vous entendez cinq messages sur un répondeur, chacun deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nNACHRICHT 1 · Die Arztpraxis ruft an\nNACHRICHT 2 · Leonie ruft Selin an\nNACHRICHT 3 · Amira ruft Jakob an\nNACHRICHT 4 · Der Turnverein ruft an\nNACHRICHT 5 · Nils ruft Malte an",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was soll Herr Brenner mitbringen?",
+          "explanation": "« Bringen Sie bitte Ihre Krankenkassenkarte mit. » Il ne doit rien manger le matin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein kleines Frühstück",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Seine Krankenkassenkarte",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Seine Tabletten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wann trifft sich die Laufgruppe am Sonntag?",
+          "explanation": "« diesmal nicht um neun, sondern schon um acht Uhr », car à midi il fera trop chaud.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um acht Uhr",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Um neun Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Mittag",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wo wartet Amira?",
+          "explanation": "Elle ne peut pas se garer devant le cabinet : « Ich warte mit dem Auto beim Supermarkt an der Ecke. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Vor der Praxis",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "An der Apotheke",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Beim Supermarkt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wann ist das Kindertraining nächste Woche?",
+          "explanation": "« nicht am Dienstag, sondern am Donnerstag » ; l’heure ne change pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Donnerstag",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Am Dienstag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Mittwoch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was bringt Nils am Freitag mit?",
+          "explanation": "Il n’a pas de rollers, mais un ballon de basket tout neuf : « Ich bringe ihn am Freitag zum Training mit. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Inlineskates",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einen Basketball",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Einen Fußball",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e2-hoeren-3-praxis",
+          "questionId": "q1",
+          "caption": "Nachricht 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-hoeren-3-leonie",
+          "questionId": "q2",
+          "caption": "Nachricht 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-hoeren-3-amira",
+          "questionId": "q3",
+          "caption": "Nachricht 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-hoeren-3-turnverein",
+          "questionId": "q4",
+          "caption": "Nachricht 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-hoeren-3-nils",
+          "questionId": "q5",
+          "caption": "Nachricht 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e2-schreiben-1",
+      "section": "schreiben",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Ein Formular für den Sportverein",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez le texte, puis le formulaire. Cinq informations manquent : écrivez-les, une par ligne, avec le numéro du champ.\n\nVotre collègue Tobias Lehmann veut s’inscrire à un club de sport. Vous remplissez pour lui la fiche d’inscription.\n\nTEXT\nTobias Lehmann ist am 14. Mai 1998 geboren. Er wohnt in Bergheim, im Kastanienweg 15. Tobias arbeitet als Koch in einem Restaurant. Am Abend muss er arbeiten, darum hat er nur am Vormittag Zeit für Sport. Er möchte im Sportverein Blau-Weiß Volleyball spielen. Er möchte jeden Monat bezahlen, nicht jedes Jahr. Seine E-Mail-Adresse ist tobi.lehmann@mail-beispiel.de.\n\nFORMULAR · SPORTVEREIN BLAU-WEISS BERGHEIM · ANMELDUNG\nName: Lehmann · Vorname: Tobias\n(1) Geburtsdatum: …\nAdresse: Kastanienweg 15, Bergheim\n(2) Beruf: …\n(3) Sportart: …\n(4) Training: Vormittag oder Abend? …\n(5) Bezahlung: monatlich oder jährlich? …\n\nLongueur : au moins 5 mots, 300 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les cinq informations sont justes, chacune dans le bon champ (date, métier, sport, matin, chaque mois)",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Mots : informations recopiées sans faute (Koch, Volleyball, Vormittag)",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Forme : date de naissance exacte, chaque réponse sur sa ligne, précédée du numéro du champ",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e2-schreiben-1-formular",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "minWords": 5,
+        "maxChars": 300
+      }
+    },
+    {
+      "id": "a1-e2-schreiben-2",
+      "section": "schreiben",
+      "teil": 2,
+      "maxPoints": 10,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 2 · Eine Nachricht an Arne",
+      "estimatedMinutes": 12,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre message (environ 30 mots) dans le champ ci-dessous.\n\nSamedi, vous voulez faire une sortie à vélo avec votre ami Arne. Mais vous êtes malade.\nVous lui écrivez un message.\n\nVotre message parle de trois choses : 1) vous ne venez pas samedi ; 2) ce que vous avez : où avez-vous mal ? 3) un autre jour pour la sortie à vélo : lequel ?\n\nLongueur : au moins 20 mots, 600 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : l’annulation, ce que vous avez et un autre jour proposé ; salutation et formule finale avec du",
+          "maxPoints": 4
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples et justes pour la situation",
+          "maxPoints": 3
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 3
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 20,
+        "maxChars": 600
+      }
+    },
+    {
+      "id": "a1-e2-sprechen-1",
+      "section": "sprechen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Sich vorstellen",
+      "estimatedMinutes": 5,
+      "instructions": "Écoutez l’examinatrice. Présentez-vous ensuite en une minute environ : vous pouvez vous aider des mots-clés.\n\nSTICHWÖRTER\nName · Alter · Wohnort · Land · Beruf · Sprachen · Hobby\n\nEnregistrement : 90 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : au moins six informations sur vous (nom, âge, pays, ville, langues, métier, loisirs)",
+          "maxPoints": 1
+        },
+        {
+          "id": "sprache",
+          "label": "Langue : mots simples et phrases courtes, verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e2-sprechen-1-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 90
+      }
+    },
+    {
+      "id": "a1-e2-sprechen-2",
+      "section": "sprechen",
+      "teil": 2,
+      "maxPoints": 6,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Fragen zum Thema Sport und Gesundheit",
+      "estimatedMinutes": 5,
+      "instructions": "Regardez le thème et les cartes. Posez une question avec chaque mot, puis répondez à la question enregistrée.\n\nTHEMA · SPORT UND GESUNDHEIT\nKarte 1 · Obst\nKarte 2 · Schlafen\nKarte 3 · Laufen\nKarte 4 · Fitnessstudio\nVotre interlocuteur s’appelle Timo.\n\nEnregistrement : 90 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : quatre questions justes avec les cartes et une réponse complète à Timo",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples adaptés à la situation",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes et compréhensibles, verbe à la bonne place",
+          "maxPoints": 2
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e2-sprechen-2-timo",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-sprechen-2-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 90
+      }
+    },
+    {
+      "id": "a1-e2-sprechen-3",
+      "section": "sprechen",
+      "teil": 3,
+      "maxPoints": 6,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Bitten im Sportverein",
+      "estimatedMinutes": 5,
+      "instructions": "Regardez les quatre cartes. Faites une demande pour chaque carte, puis réagissez à la demande enregistrée.\n\nVOS CARTES\nKarte 1 : des comprimés · Karte 2 : un thermomètre · Karte 3 : un pansement · Karte 4 : un ballon\nVotre interlocutrice s’appelle Ella. Vous êtes ensemble au club de sport.\n\nEnregistrement : 90 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : quatre demandes polies avec les cartes et une réaction adaptée à la demande d’Ella",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples adaptés à la situation",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes et compréhensibles, verbe à la bonne place",
+          "maxPoints": 2
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e2-sprechen-3-ella",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e2-sprechen-3-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 90
+      }
+    }
+  ]
+}

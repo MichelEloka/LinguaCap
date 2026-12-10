@@ -1,0 +1,1942 @@
+{
+  "number": 2,
+  "key": "b2-2",
+  "label": "Sujet B",
+  "title": "Gesundheit und Lebensqualität",
+  "description": "Examen de fin du niveau B2 : quatre épreuves chronométrées (Lesen 65 min, Hören 40 min, Schreiben 75 min, Sprechen 15 min) ; Lesen et Hören sur 30 points, Schreiben et Sprechen sur 100 ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "sources": [
+    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "b2-suite",
+  "layer": "content/examens/source/b2/variante-2.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen · Compréhension écrite",
+      "minutes": 65,
+      "maxPoints": 30,
+      "passPercent": 60,
+      "strategies": "Die Zeit läuft für die ganze Prüfung. Richtwerte: Teil 1 etwa 18 Minuten, Teil 2 und 3 je 12, Teil 4 etwa 13, Teil 5 etwa 10 Minuten. [fr?] Le chronomètre tourne pour toute l’épreuve. Repères : partie 1 environ 18 minutes, parties 2 et 3 12 chacune, partie 4 environ 13, partie 5 environ 10.\nVerschaffen Sie sich zuerst einen Überblick über die Aufgaben, dann lesen Sie den Text gezielt Abschnitt für Abschnitt. [fr?] Survolez d’abord les questions, puis lisez le texte de façon ciblée, passage par passage.\nEine Lösung ist fast immer umformuliert. Ein Wort, das wörtlich im Text steht, ist eher ein Hinweis auf eine Falle. [fr?] La réponse est presque toujours reformulée ; un mot repris tel quel du texte signale plutôt un piège.\nTeil 3: Lesen Sie den Satz vor und nach jeder Lücke. Pronomen und Verbindungswörter zeigen, welcher Satz passt. [fr?] Partie 3 : lisez la phrase avant et après chaque trou ; pronoms et mots de liaison indiquent la phrase qui convient.\nTeil 5: Achten Sie auf Bedingungen und Ausnahmen wie „nur“, „spätestens“, „sofern“ oder „ausgenommen“. [fr?] Partie 5 : repérez les conditions et les exceptions (seulement, au plus tard, à condition que, sauf)."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören · Compréhension orale",
+      "minutes": 40,
+      "maxPoints": 30,
+      "passPercent": 60,
+      "strategies": "Sie können jeden Text zweimal hören. Lesen Sie vorher die Aufgaben und überlegen Sie: Wer spricht, wo und worüber? [fr?] Vous pouvez écouter chaque document deux fois. Lisez d’abord les questions et demandez-vous : qui parle, où, de quoi ?\nNutzen Sie das erste Hören für den Gesamtsinn und das zweite für die Details, die Ihnen noch fehlen. [fr?] Servez-vous de la première écoute pour le sens général, de la seconde pour les détails qui vous manquent.\nIn Interviews und Vorträgen folgen die Aufgaben dem Verlauf. Verpassen Sie eine Stelle, gehen Sie zur nächsten Aufgabe. [fr?] Dans les entretiens et les exposés, les questions suivent le déroulement : si vous manquez un passage, passez à la suite.\nTeil 3: Merken Sie sich, wer zustimmt, wer widerspricht und wer nur eine fremde Meinung wiedergibt. [fr?] Partie 3 : retenez qui approuve, qui contredit et qui rapporte seulement l’avis d’un autre."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben · Production écrite",
+      "minutes": 75,
+      "maxPoints": 100,
+      "passPercent": 60,
+      "strategies": "Teilen Sie die Zeit ein: etwa 50 Minuten für Teil 1, etwa 25 für Teil 2, jeweils mit einigen Minuten zum Korrekturlesen. [fr?] Répartissez le temps : environ 50 minutes pour la partie 1, environ 25 pour la partie 2, relecture comprise.\nTeil 1: Erstellen Sie vor dem Schreiben einen kurzen Plan: Einleitung, Position, Argumente mit Beispielen, Gegenargument, Schluss. [fr?] Partie 1 : faites un plan avant d’écrire : introduction, position, arguments illustrés, objection, conclusion.\nEntwickeln Sie wenige Punkte gründlich, statt viele nur anzudeuten. Absätze machen Ihren Aufbau sichtbar. [fr?] Développez quelques points à fond plutôt que d’en effleurer beaucoup ; les paragraphes rendent votre plan visible.\nTeil 2: Betreff, formelle Anrede, sachlicher Ton, eine klare Bitte oder ein Vorschlag und ein passender Gruß. [fr?] Partie 2 : objet, formule d’appel formelle, ton factuel, une demande ou une proposition claire et une salutation adaptée."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen · Production orale",
+      "minutes": 15,
+      "maxPoints": 100,
+      "passPercent": 60,
+      "strategies": "Hier hören Sie die Prüferin oder Ihre Gesprächspartnerin und nehmen Ihre Antworten auf. Hören Sie zuerst ganz zu. [fr?] Ici, vous écoutez l’examinatrice ou votre interlocutrice et enregistrez vos réponses ; écoutez d’abord jusqu’au bout.\nNotieren Sie Stichwörter zu jedem Punkt, aber keine ganzen Sätze: Sprechen Sie frei. [fr?] Notez des mots-clés pour chaque point, pas de phrases entières : parlez librement.\nTeil 1: Kündigen Sie Ihre Gliederung an und halten Sie sie ein; beantworten Sie danach die Fragen ausführlich. [fr?] Partie 1 : annoncez votre plan et suivez-le ; répondez ensuite aux questions en développant.\nTeil 2: Gehen Sie auf jedes Argument ein, bevor Sie ein eigenes bringen, und schlagen Sie am Ende einen Kompromiss vor. [fr?] Partie 2 : répondez à chaque argument avant d’avancer le vôtre et proposez un compromis à la fin."
+    }
+  ],
+  "parts": [
+    {
+      "id": "b2-e2-lesen-1",
+      "section": "lesen",
+      "teil": 1,
+      "maxPoints": 9,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Ein Forum: Wie viel Programm braucht die Freizeit?",
+      "estimatedMinutes": 18,
+      "instructions": "Lesen Sie die vier Beiträge im Forum. Zu welcher Person passen die Aussagen 1 bis 9? Eine Person kann mehrmals die Lösung sein. [fr?] Lisez les quatre contributions du forum. À quelle personne correspondent les affirmations 1 à 9 ? Une même personne peut être la réponse plusieurs fois.\n\nFORUM LEBEN UND GESUNDHEIT\nDiese Woche fragen wir: Wie viel Programm verträgt unsere Freizeit?\n\nMAREIKE, 36, PROJEKTLEITERIN\nMein Kalender war lange auch am Wochenende voll: samstagvormittags Yoga, nachmittags Klettern, abends Freunde, sonntags ein Ausflug. Ich dachte, so sehe ein erfülltes Leben aus. Irgendwann merkte ich, dass ich montags müder war als freitags. Seitdem halte ich mir jeden zweiten Sonntag völlig frei, ohne Verabredungen und ohne Plan. Anfangs war das ungewohnt, fast unangenehm. Inzwischen freue ich mich die ganze Woche darauf. An diesen Tagen entscheide ich spontan, ob ich lese, koche oder einfach nur spazieren gehe. Ich glaube, viele verwechseln Freizeit mit einer zweiten Arbeitswoche, die man nur eben selbst organisiert und obendrein selbst bezahlt.\n\nBENEDIKT, 51, LOKFÜHRER\nDurch den Schichtdienst habe ich oft mitten in der Woche frei, wenn alle anderen arbeiten. Früher hat mich das gestört, heute genieße ich es: leere Schwimmbäder, ruhige Wanderwege. Was mich dagegen ärgert, ist der Druck, freie Zeit sinnvoll zu nutzen. Kollegen fragen nach jedem freien Tag: „Und, was hast du gemacht?“ Wenn ich erzähle, dass ich auf dem Balkon gesessen und Zeitung gelesen habe, schauen sie mich mitleidig an. Dabei ist genau das für mich Erholung. Niemand sollte sich dafür rechtfertigen müssen, einmal nichts zu leisten.\n\nROSWITHA, 67, RENTNERIN\nAls ich in Rente ging, hatte ich plötzlich unendlich viel freie Zeit, und ehrlich gesagt hat mich das zunächst überfordert. Die ersten Monate habe ich vor allem aufgeräumt und ferngesehen, und ich fühlte mich nutzlos. Erst als ich mich einem Chor und einer Gartengruppe angeschlossen hatte, ging es mir besser. Heute ist mein Wochenplan fast so voll wie früher, aber es ist mein eigener. Ich brauche feste Termine, die meinem Tag eine Struktur geben. Deshalb verstehe ich nicht ganz, warum heute alle über Freizeitstress klagen. Ein paar Verpflichtungen tun gut, solange man sie sich selbst ausgesucht hat und jederzeit wieder absagen darf.\n\nLUKAS, 24, STUDENT\nFreizeit ist für mich vor allem ein Luxus. Neben dem Studium arbeite ich fünfzehn Stunden pro Woche in einem Café, an den Wochenenden lerne ich für Prüfungen. Zum Ausruhen komme ich eigentlich nur in den Semesterferien. Wenn ich dann einmal frei habe, will ich keinen weiteren Kurs besuchen, sondern Freunde treffen, ohne auf die Uhr zu schauen. Was mich stört: Viele Freizeitangebote sind teuer geworden. Ein Nachmittag in der Kletterhalle kostet schnell so viel, wie ich in drei Stunden verdiene. Die Stadt sollte mehr kostenlose Orte schaffen, an denen junge Leute einfach zusammen sein können.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer hat festgestellt, dass ein volles Wochenende nicht erholsam war? [fr?] Qui a constaté qu’un week-end chargé ne reposait pas ?",
+          "explanation": "Mareike: „Irgendwann merkte ich, dass ich montags müder war als freitags.“ [fr?] Mareike était plus fatiguée le lundi que le vendredi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mareike",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Benedikt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Roswitha",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Lukas",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer hat oft dann frei, wenn andere arbeiten müssen? [fr?] Qui est souvent libre quand les autres travaillent ?",
+          "explanation": "Benedikt: „Durch den Schichtdienst habe ich oft mitten in der Woche frei, wenn alle anderen arbeiten.“ [fr?] Benedikt travaille en horaires décalés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mareike",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Benedikt",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Roswitha",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Lukas",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wer fühlte sich nach dem Ende des Berufslebens zunächst überflüssig? [fr?] Qui s’est d’abord senti(e) inutile après la fin de sa vie professionnelle ?",
+          "explanation": "Roswitha: „… und ich fühlte mich nutzlos.“ [fr?] Roswitha s’est sentie inutile les premiers mois de sa retraite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mareike",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Benedikt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Roswitha",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Lukas",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer beklagt, dass Freizeitangebote viel Geld kosten? [fr?] Qui déplore que les loisirs coûtent cher ?",
+          "explanation": "Lukas: „Viele Freizeitangebote sind teuer geworden.“ Mareike spricht nur nebenbei davon, dass man die Freizeit selbst bezahlt. [fr?] Lukas critique le prix des loisirs ; Mareike n’en fait pas son sujet.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mareike",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Benedikt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Roswitha",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Lukas",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer stört sich an der Erwartung anderer, freie Tage sinnvoll zu füllen? [fr?] Qui est agacé par l’attente des autres de bien remplir ses jours libres ?",
+          "explanation": "Benedikt: „der Druck, freie Zeit sinnvoll zu nutzen“; die Kollegen fragen nach jedem freien Tag. Bei Mareike kam der Druck von ihr selbst. [fr?] Benedikt subit la pression de ses collègues ; chez Mareike, elle venait d’elle-même.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mareike",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Benedikt",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Roswitha",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Lukas",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wer hält sich regelmäßig einen Tag ganz ohne Pläne frei? [fr?] Qui se réserve régulièrement une journée sans aucun projet ?",
+          "explanation": "Mareike: „Seitdem halte ich mir jeden zweiten Sonntag völlig frei, ohne Verabredungen und ohne Plan.“ [fr?] Mareike garde un dimanche sur deux entièrement libre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mareike",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Benedikt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Roswitha",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Lukas",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Wer empfindet feste Termine in der Freizeit als wohltuend? [fr?] Qui trouve bénéfiques des rendez-vous fixes pendant son temps libre ?",
+          "explanation": "Roswitha: „Ich brauche feste Termine, die meinem Tag eine Struktur geben.“ [fr?] Roswitha a besoin de rendez-vous fixes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mareike",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Benedikt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Roswitha",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Lukas",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Wer wünscht sich von der Stadt mehr Treffpunkte ohne Eintritt? [fr?] Qui souhaite que la ville crée plus de lieux de rencontre gratuits ?",
+          "explanation": "Lukas: „Die Stadt sollte mehr kostenlose Orte schaffen …“ [fr?] Lukas demande des lieux gratuits pour les jeunes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mareike",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Benedikt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Roswitha",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Lukas",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Wer erntet Mitleid, wenn er oder sie von einem ruhigen freien Tag erzählt? [fr?] Qui suscite de la pitié en racontant une journée libre tranquille ?",
+          "explanation": "Benedikt: Wenn er vom Balkon und der Zeitung erzählt, „schauen sie mich mitleidig an“. [fr?] Ses collègues le regardent avec pitié.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mareike",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Benedikt",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Roswitha",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Lukas",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b2-e2-lesen-2",
+      "section": "lesen",
+      "teil": 2,
+      "maxPoints": 6,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 2 · Ein Zeitungsartikel: Auf der Suche nach Stille",
+      "estimatedMinutes": 12,
+      "instructions": "Lesen Sie den Artikel und die Aufgaben 1 bis 6. Wählen Sie jeweils die richtige Antwort a, b oder c. [fr?] Lisez l’article et les questions 1 à 6. Choisissez chaque fois la bonne réponse : a, b ou c.\n\nDIE STADT, DIE NACH STILLE SUCHT\n\nRauschender Verkehr, Baustellen, Lieferwagen im Morgengrauen: Für die meisten Stadtbewohner gehört Lärm einfach dazu. Dass er krank machen kann, ist dagegen vielen nicht bewusst. Dauerhafter Lärm erhöht nachweislich das Risiko für Bluthochdruck und Schlafstörungen, und zwar auch dann, wenn man sich subjektiv längst an ihn gewöhnt hat.\n\nDie Stadt Kastelfeld geht deshalb einen ungewöhnlichen Weg. Statt nur Lärmquellen zu bekämpfen, sucht sie gezielt nach ruhigen Orten und schützt sie. Im vergangenen Jahr wurden die Bürgerinnen und Bürger aufgerufen, ihre persönlichen „Ruheinseln“ zu melden: einen Innenhof, eine Bank am Fluss, einen alten Friedhof. Mehr als tausend Vorschläge gingen ein. Fachleute haben an jedem Ort die Lautstärke gemessen; die vierzig ruhigsten sind nun auf einer Karte verzeichnet, die im Rathaus ausliegt und im Internet abrufbar ist.\n\nFür Helmut Sauer ist der kleine Park hinter der Stadtbibliothek ein solcher Ort. „Hier höre ich morgens die Amseln statt der Müllabfuhr“, erzählt der 74-Jährige, der den Platz selbst vorgeschlagen hat. Seit der Park auf der Karte verzeichnet ist, kommen allerdings deutlich mehr Besucher, und mit ihnen mehr Gespräche, Musik und Hunde.\n\nWichtiger als die Karte ist, was daraus folgt. Für die verzeichneten Orte gilt eine besondere Regel: Wer dort bauen oder eine Straße erweitern will, muss nachweisen, dass die Ruhe erhalten bleibt. „Wir haben jahrzehntelang nur gezählt, wie laut es irgendwo ist“, sagt die Umweltplanerin Svea Kortmann. „Jetzt fragen wir umgekehrt: Wo ist es noch leise, und wie bleibt das so?“\n\nNicht alle sind begeistert. Der örtliche Einzelhandelsverband fürchtet, dass Lieferungen erschwert werden. Einige Anwohner wiederum sorgen sich, ihre stillen Plätze könnten durch die Karte erst recht überlaufen werden. Die Stadt hat reagiert: Besonders kleine Orte wurden auf Wunsch der Nachbarschaft wieder von der Karte genommen.\n\nOb das Projekt die Gesundheit der Bevölkerung tatsächlich verbessert, lässt sich noch nicht sagen; eine wissenschaftliche Begleitstudie läuft bis zum nächsten Jahr. Doch schon jetzt hat Kastelfeld etwas erreicht, das sich nicht messen lässt: Es hat die Stille wieder zu einem öffentlichen Thema gemacht. In einer Zeit, in der fast jeder Lebensbereich lauter wird, ist das keine Kleinigkeit. Andere Städte haben bereits angefragt, wie das Verfahren funktioniert.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was sagt der Artikel über die Wirkung von Lärm? [fr?] Que dit l’article des effets du bruit ?",
+          "explanation": "Lärm erhöht das Risiko für Krankheiten, „auch dann, wenn man sich subjektiv längst an ihn gewöhnt hat“. [fr?] Le bruit nuit même quand on croit s’y être habitué.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er schadet nur Menschen, die ihn bewusst als störend empfinden.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er kann krank machen, auch wenn man ihn kaum noch wahrnimmt.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Er führt vor allem bei älteren Menschen zu Schlafproblemen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie hat die Stadt die ruhigen Orte gefunden? [fr?] Comment la ville a-t-elle trouvé les lieux calmes ?",
+          "explanation": "Die Bürger wurden „aufgerufen, ihre persönlichen ‚Ruheinseln‘ zu melden“; danach haben Fachleute gemessen. [fr?] Les habitants ont proposé des lieux, puis des spécialistes ont mesuré.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie hat die Bevölkerung um Vorschläge gebeten.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie hat Studierende in allen Vierteln messen lassen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie hat alte Pläne der Stadtverwaltung ausgewertet.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was gilt für die Orte auf der Karte? [fr?] Qu’est-ce qui vaut pour les lieux de la carte ?",
+          "explanation": "Wer dort bauen will, „muss nachweisen, dass die Ruhe erhalten bleibt“. Ein generelles Bauverbot gibt es nicht. [fr?] Construire reste possible si le calme est préservé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Dort dürfen keine Lieferwagen mehr fahren.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Dort ist jede Bautätigkeit grundsätzlich verboten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bauprojekte dürfen die Ruhe dort nicht zerstören.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was meint Svea Kortmann mit ihrer Aussage? [fr?] Que veut dire Svea Kortmann ?",
+          "explanation": "Früher hat man nur gezählt, „wie laut es irgendwo ist“; „jetzt fragen wir umgekehrt“: ein Perspektivwechsel. [fr?] La ville renverse la question : chercher le calme au lieu de mesurer le bruit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Lärmmessungen der letzten Jahrzehnte waren ungenau.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Stadt betrachtet das Thema Lärm aus einem neuen Blickwinkel.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Bürger sollen künftig selbst den Lärm vor ihrer Tür messen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wie hat die Stadt auf die Sorgen von Anwohnern reagiert? [fr?] Comment la ville a-t-elle répondu aux inquiétudes des riverains ?",
+          "explanation": "„Besonders kleine Orte wurden auf Wunsch der Nachbarschaft wieder von der Karte genommen.“ [fr?] Certains petits lieux ont été retirés de la carte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie verteilt die Karte nur noch im Rathaus.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie hat Lieferungen in diesen Zonen untersagt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie hat einige kleine Orte wieder gestrichen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wie beurteilt der Autor das Projekt? [fr?] Comment l’auteur juge-t-il le projet ?",
+          "explanation": "Die Wirkung auf die Gesundheit ist noch offen, aber die Stadt hat „die Stille wieder zu einem öffentlichen Thema gemacht“. [fr?] L’effet sur la santé reste à prouver, mais le calme est redevenu un sujet public.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es hat bereits das Bewusstsein für Ruhe geschärft.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Es hat die Gesundheit nachweislich verbessert.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Es ist ein teures Experiment ohne klaren Nutzen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b2-e2-lesen-3",
+      "section": "lesen",
+      "teil": 3,
+      "maxPoints": 6,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 3 · Ein Text mit Lücken: Lerchen und Eulen",
+      "estimatedMinutes": 12,
+      "instructions": "Im Text fehlen sechs Sätze. Lesen Sie den Text und wählen Sie für jede Lücke den passenden Satz. Drei Sätze passen nicht. [fr?] Six phrases manquent dans le texte. Lisez-le et choisissez pour chaque trou la phrase qui convient. Trois phrases ne conviennent pas.\n\nLERCHEN UND EULEN\n\nManche Menschen springen morgens um sechs gut gelaunt aus dem Bett, andere kommen erst am späten Vormittag richtig in Schwung. Lange galt das als Frage der Disziplin. (1) … Heute weiß man, dass der persönliche Rhythmus zu einem großen Teil angeboren ist.\n\nFachleute sprechen vom Chronotyp, einem Begriff aus der Chronobiologie, die sich mit den Rhythmen von Lebewesen befasst. Der Chronotyp bestimmt, wann wir müde werden, wann wir am konzentriertesten sind und wann unser Körper am meisten leistet. Frühtypen nennt man Lerchen, Spättypen Eulen. (2) … Die meisten Menschen liegen irgendwo dazwischen.\n\nDer Chronotyp verändert sich im Laufe des Lebens. Kleine Kinder sind meist ausgesprochene Frühaufsteher, sehr zum Leidwesen ihrer Eltern am Wochenende. (3) … Erst ab etwa zwanzig verschiebt sich die innere Uhr langsam wieder nach vorne, und im Alter werden viele Menschen erneut zu Lerchen.\n\nSchwierig wird es, wenn innere Uhr und Alltag nicht zusammenpassen. Eine Eule, die an jedem Werktag um halb sieben im Büro sein muss, lebt gewissermaßen ständig gegen ihren Körper. (4) … Forscher sprechen deshalb von einem „sozialen Jetlag“: Der Körper reagiert, als hätte er jede Woche zweimal die Zeitzone gewechselt.\n\nDie Folgen sind nicht zu unterschätzen. Wer dauerhaft gegen seinen Rhythmus lebt, schläft schlechter und greift häufiger zu Kaffee, Zigaretten oder Süßigkeiten. (5) … Manche Unternehmen bieten deshalb inzwischen flexible Arbeitszeiten an, damit alle dann arbeiten können, wenn sie am leistungsfähigsten sind.\n\nGanz ausliefern muss man sich seiner inneren Uhr aber nicht. (6) … Wer morgens viel Tageslicht abbekommt und abends auf helle Bildschirme verzichtet, kann seinen Rhythmus um bis zu eine Stunde verschieben. Aus einer Eule wird so zwar keine Lerche, aber vielleicht eine etwas ausgeschlafenere Eule.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Lücke 1: Welcher Satz passt? [fr?] Trou 1 : quelle phrase convient ?",
+          "explanation": "Die Vergangenheit („Lange galt …“) und der Vorwurf der Faulheit passen zur „Frage der Disziplin“; „Heute weiß man“ setzt den Gegensatz. [fr?] Le reproche de paresse illustre l’idée ancienne de discipline, que corrige « Heute weiß man ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wer morgens nicht aus den Federn kam, musste sich den Vorwurf gefallen lassen, faul zu sein.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ein Mittagsschlaf von zwei Stunden gleicht dieses Defizit vollständig aus.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Wochenende schläft sie dann lange, um das fehlende Schlafpensum nachzuholen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ausgeprägte Lerchen oder Eulen sind allerdings eher in der Minderheit.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Lücke 2: Welcher Satz passt? [fr?] Trou 2 : quelle phrase convient ?",
+          "explanation": "Nach den Begriffen Lerche und Eule: Ausgeprägte Typen sind selten, „die meisten … liegen irgendwo dazwischen“. [fr?] Les types marqués sont minoritaires ; la plupart se situent entre les deux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mit dem Eintritt ins Rentenalter verschwindet der Chronotyp schließlich ganz.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "In der Pubertät dagegen werden fast alle zu Eulen, die abends einfach nicht müde werden.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ausgeprägte Lerchen oder Eulen sind allerdings eher in der Minderheit.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Wer früh aufsteht, ist deshalb im Beruf grundsätzlich erfolgreicher als andere.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Lücke 3: Welcher Satz passt? [fr?] Trou 3 : quelle phrase convient ?",
+          "explanation": "Chronologie: kleine Kinder → Pubertät („dagegen“ Eulen) → ab zwanzig wieder früher. Der Satz über das Rentenalter widerspricht dem letzten Satz des Absatzes. [fr?] Enfance, puis adolescence, puis âge adulte ; la phrase sur la retraite contredit la fin du paragraphe.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Auch das Risiko für Übergewicht und Herz-Kreislauf-Erkrankungen steigt messbar an.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein Mittagsschlaf von zwei Stunden gleicht dieses Defizit vollständig aus.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Mit dem Eintritt ins Rentenalter verschwindet der Chronotyp schließlich ganz.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "In der Pubertät dagegen werden fast alle zu Eulen, die abends einfach nicht müde werden.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Lücke 4: Welcher Satz passt? [fr?] Trou 4 : quelle phrase convient ?",
+          "explanation": "„sie“ greift „Eine Eule“ auf; das Ausschlafen am Wochenende erklärt den „sozialen Jetlag“. Der Satz über den Mittagsschlaf widerspricht den „Folgen“ im nächsten Absatz. [fr?] La grasse matinée du week-end explique le « jet-lag social » ; la phrase sur la sieste contredit la suite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Mittagsschlaf von zwei Stunden gleicht dieses Defizit vollständig aus.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Am Wochenende schläft sie dann lange, um das fehlende Schlafpensum nachzuholen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Licht ist der wichtigste Taktgeber, mit dem sich die innere Uhr ein wenig verstellen lässt.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Wer morgens nicht aus den Federn kam, musste sich den Vorwurf gefallen lassen, faul zu sein.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Lücke 5: Welcher Satz passt? [fr?] Trou 5 : quelle phrase convient ?",
+          "explanation": "„Auch“ setzt die Liste der Folgen fort; daraus folgen „deshalb“ die flexiblen Arbeitszeiten. [fr?] « Auch » prolonge la liste des conséquences.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Auch das Risiko für Übergewicht und Herz-Kreislauf-Erkrankungen steigt messbar an.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ausgeprägte Lerchen oder Eulen sind allerdings eher in der Minderheit.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Wer früh aufsteht, ist deshalb im Beruf grundsätzlich erfolgreicher als andere.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Licht ist der wichtigste Taktgeber, mit dem sich die innere Uhr ein wenig verstellen lässt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Lücke 6: Welcher Satz passt? [fr?] Trou 6 : quelle phrase convient ?",
+          "explanation": "„Licht“ als Taktgeber kündigt das Beispiel mit Tageslicht und Bildschirmen an. [fr?] La lumière règle l’horloge interne : l’exemple suivant le montre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Mittagsschlaf von zwei Stunden gleicht dieses Defizit vollständig aus.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wer morgens nicht aus den Federn kam, musste sich den Vorwurf gefallen lassen, faul zu sein.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Mit dem Eintritt ins Rentenalter verschwindet der Chronotyp schließlich ganz.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Licht ist der wichtigste Taktgeber, mit dem sich die innere Uhr ein wenig verstellen lässt.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b2-e2-lesen-4",
+      "section": "lesen",
+      "teil": 4,
+      "maxPoints": 6,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 4 · Leserbeiträge: Süßigkeiten an der Kasse?",
+      "estimatedMinutes": 13,
+      "instructions": "Lesen Sie die Leserbeiträge. Welche Aussage fasst die Meinung der Person am besten zusammen? Zwei Aussagen passen nicht. [fr?] Lisez les commentaires des lecteurs. Quelle phrase résume le mieux l’avis de chaque personne ? Deux phrases ne conviennent pas.\n\nEin Gesundheitsmagazin hat gefragt: „Sollten Supermärkte verpflichtet werden, im Kassenbereich keine Süßigkeiten mehr anzubieten?“\n\nTANJA, MUTTER VON ZWEI KINDERN\nJeder Einkauf mit meinen Kindern endet an der Kasse mit derselben Diskussion. Die Schokoriegel liegen genau auf ihrer Augenhöhe, und das ist bestimmt kein Zufall. Ich bin nicht grundsätzlich gegen Süßes, aber ich möchte selbst festlegen, wann es welches gibt. Ein Verbot im Kassenbereich würde mir und vielen anderen Eltern eine Menge Nerven sparen.\n\nWOLFGANG, INHABER EINES LEBENSMITTELLADENS\nIn meinem kleinen Laden verdiene ich an den Waren im Kassenbereich mehr als an Obst und Gemüse zusammen. Die großen Ketten können so ein Verbot verkraften, ich nicht. Außerdem frage ich mich, wo das enden soll: Sind als Nächstes Chips, Bier und Zeitschriften an der Reihe? Ich bitte darum, auch an uns kleine Händler zu denken.\n\nJOSEFINE, ERNÄHRUNGSBERATERIN\nEin Verbot an der Kasse allein wird niemanden gesünder machen. Wer Süßes will, findet es zwei Regale weiter, und Erwachsene greifen an der Kasse ebenso oft zu wie Kinder. Trotzdem halte ich es für sinnvoll, und zwar als einen Baustein unter mehreren: Dazu gehören eine klare Kennzeichnung, Ernährungsbildung in den Schulen und günstigeres Obst. Erst alles zusammen verändert Gewohnheiten.\n\nGÜNTER, 72, RENTNER\nIch esse an der Kasse gern mal einen Schokoriegel, und das geht niemanden etwas an. Langsam habe ich das Gefühl, dass uns der Gesetzgeber in jedem Lebensbereich vorschreiben will, was gut für uns ist. Für Kinder sind die Eltern verantwortlich. Wer seinen Kindern nicht Nein sagen kann, hat ein Erziehungsproblem, kein Supermarktproblem.\n\nDENIZ, KINDERARZT\nIn meiner Praxis sehe ich immer mehr Kinder mit Übergewicht, schon im Grundschulalter. Die Folgen begleiten sie ein Leben lang. Natürlich tragen Eltern Verantwortung, aber sie kämpfen gegen eine ganze Industrie, die genau weiß, wie man Kinder verführt. Wenn wir die Werbung für Zigaretten einschränken konnten, dann auch den Zucker an der Kasse.\n\nSARAH, KASSIERERIN\nUnsere Filiale hat vor einem Jahr freiwillig eine Kasse ohne Süßigkeiten eingerichtet, und die ist ziemlich beliebt. Viele Kundinnen und Kunden stellen sich dort extra an, auch wenn die Schlange länger ist, vor allem samstags. Ich finde, so etwas sollte jeder Markt anbieten. Ein Gesetz braucht es dafür aus meiner Sicht aber nicht, die Nachfrage regelt das schon.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Tanja? [fr?] Quelle phrase résume le commentaire de Tanja ?",
+          "explanation": "Tanja: Jeder Einkauf endet „mit derselben Diskussion“; ein Verbot „würde … eine Menge Nerven sparen“. [fr?] Tanja veut éviter les disputes à la caisse avec ses enfants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Maßnahme ist nur als Teil eines umfassenderen Konzepts sinnvoll.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Eltern blieben an der Kasse viele Auseinandersetzungen mit ihren Kindern erspart.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Süßwaren sollten durch eine zusätzliche Abgabe deutlich teurer werden.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Süßigkeiten sollten im Supermarkt grundsätzlich nur noch hinter einer Theke liegen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Wolfgang? [fr?] Quelle phrase résume le commentaire de Wolfgang ?",
+          "explanation": "Wolfgang verdient an der Kassenware viel: „Die großen Ketten können so ein Verbot verkraften, ich nicht.“ [fr?] Wolfgang craint pour la rentabilité de sa petite boutique.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Für kleine Geschäfte wäre ein solches Verbot finanziell kaum zu verkraften.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Süßigkeiten sollten im Supermarkt grundsätzlich nur noch hinter einer Theke liegen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Freiwillige Angebote der Märkte genügen, eine gesetzliche Pflicht ist unnötig.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Die Gesundheit von Kindern rechtfertigt strengere Regeln für den Handel.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Josefine? [fr?] Quelle phrase résume le commentaire de Josefine ?",
+          "explanation": "Josefine: das Verbot nur „als einen Baustein unter mehreren“; „Erst alles zusammen verändert Gewohnheiten.“ [fr?] Josefine n’y croit qu’au sein d’un ensemble de mesures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Süßwaren sollten durch eine zusätzliche Abgabe deutlich teurer werden.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Erwachsene sollten selbst entscheiden, statt vom Staat bevormundet zu werden.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Maßnahme ist nur als Teil eines umfassenderen Konzepts sinnvoll.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Süßigkeiten sollten im Supermarkt grundsätzlich nur noch hinter einer Theke liegen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Günter? [fr?] Quelle phrase résume le commentaire de Günter ?",
+          "explanation": "Günter: „das geht niemanden etwas an“; der Gesetzgeber wolle „vorschreiben …, was gut für uns ist“. [fr?] Günter refuse la tutelle de l’État.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Süßigkeiten sollten im Supermarkt grundsätzlich nur noch hinter einer Theke liegen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Für kleine Geschäfte wäre ein solches Verbot finanziell kaum zu verkraften.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Süßwaren sollten durch eine zusätzliche Abgabe deutlich teurer werden.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Erwachsene sollten selbst entscheiden, statt vom Staat bevormundet zu werden.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Deniz? [fr?] Quelle phrase résume le commentaire de Deniz ?",
+          "explanation": "Deniz sieht als Kinderarzt die Folgen von Übergewicht und fordert eine Einschränkung wie bei der Zigarettenwerbung. [fr?] Le pédiatre justifie des règles plus strictes par la santé des enfants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Freiwillige Angebote der Märkte genügen, eine gesetzliche Pflicht ist unnötig.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Gesundheit von Kindern rechtfertigt strengere Regeln für den Handel.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Süßigkeiten sollten im Supermarkt grundsätzlich nur noch hinter einer Theke liegen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Für kleine Geschäfte wäre ein solches Verbot finanziell kaum zu verkraften.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Sarah? [fr?] Quelle phrase résume le commentaire de Sarah ?",
+          "explanation": "Sarah: Ihre Filiale hat „freiwillig“ eine Kasse ohne Süßigkeiten; „Ein Gesetz braucht es dafür … nicht.“ [fr?] Sarah juge l’initiative volontaire suffisante, sans loi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Erwachsene sollten selbst entscheiden, statt vom Staat bevormundet zu werden.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Süßwaren sollten durch eine zusätzliche Abgabe deutlich teurer werden.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Freiwillige Angebote der Märkte genügen, eine gesetzliche Pflicht ist unnötig.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Die Maßnahme ist nur als Teil eines umfassenderen Konzepts sinnvoll.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b2-e2-lesen-5",
+      "section": "lesen",
+      "teil": 5,
+      "maxPoints": 3,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 5 · Eine Betriebsvereinbarung: Beruf und Pflege",
+      "estimatedMinutes": 10,
+      "instructions": "Lesen Sie den Text und die Aufgaben 1 bis 3. Wählen Sie jeweils die richtige Antwort a, b oder c. [fr?] Lisez le texte et les questions 1 à 3. Choisissez chaque fois la bonne réponse : a, b ou c.\n\nBETRIEBSVEREINBARUNG „BERUF UND PFLEGE“ (AUSZUG)\n\n§ 1 Geltungsbereich. Die Vereinbarung gilt für alle Beschäftigten, die einen nahen Angehörigen pflegen oder betreuen. Als nahe Angehörige gelten Eltern, Schwiegereltern, Ehe- und Lebenspartner, Geschwister und Kinder. Eine gemeinsame Wohnung ist nicht erforderlich.\n§ 2 Kurzfristige Freistellung. Tritt ein Pflegefall plötzlich ein, können Beschäftigte für bis zu zehn Arbeitstage im Jahr bei voller Bezahlung freigestellt werden. Die Freistellung kann auch tageweise genommen werden. Eine ärztliche Bescheinigung ist spätestens am dritten Tag nachzureichen.\n§ 3 Arbeitszeit. Die wöchentliche Arbeitszeit kann für höchstens zwei Jahre auf bis zu fünfzehn Stunden verringert werden. Der Antrag ist mindestens vier Wochen im Voraus bei der Personalabteilung zu stellen. Nach Ablauf dieser Zeit besteht ein Anspruch auf Rückkehr zur früheren Arbeitszeit.\n§ 4 Mobiles Arbeiten. Abweichend von der allgemeinen Regelung dürfen pflegende Beschäftigte an bis zu vier Tagen pro Woche mobil arbeiten. Ausgenommen sind Tätigkeiten, die eine Anwesenheit im Betrieb zwingend erfordern.\n§ 5 Beratung. Die Pflegelotsin des Unternehmens berät vertraulich und vermittelt auf Wunsch Kontakte zu externen Pflegediensten. Die Gespräche finden während der Arbeitszeit statt; ihr Inhalt wird nicht an Vorgesetzte weitergegeben.\n§ 6 Auszubildende. Für Auszubildende gelten die §§ 2 und 5 uneingeschränkt. Über Änderungen ihrer Arbeitszeit entscheidet die Ausbildungsleitung im Einzelfall.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Ein Mitarbeiter erfährt am Montag, dass seine Mutter nach einem Sturz sofort Hilfe braucht. Was gilt? [fr?] Un salarié apprend lundi que sa mère a besoin d’aide immédiatement après une chute. Qu’est-ce qui s’applique ?",
+          "explanation": "§ 2: plötzlicher Pflegefall, bis zu zehn bezahlte Tage, Bescheinigung „spätestens am dritten Tag“. Die Frist von vier Wochen gilt nur für die Verringerung der Arbeitszeit (§ 3). [fr?] Congé immédiat et payé, certificat à fournir au plus tard le troisième jour ; le délai de quatre semaines concerne le temps partiel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er muss die Freistellung vier Wochen im Voraus beantragen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er erhält zehn Tage Urlaub, sofern seine Vorgesetzte zustimmt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er kann sofort freigestellt werden und reicht das Attest später nach.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was gilt für die Verringerung der Arbeitszeit? [fr?] Qu’est-ce qui vaut pour la réduction du temps de travail ?",
+          "explanation": "§ 3: höchstens zwei Jahre; danach „Anspruch auf Rückkehr zur früheren Arbeitszeit“. Die Pflegelotsin berät nur. [fr?] Au plus deux ans, avec droit de revenir à l’horaire antérieur.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie ist unbefristet möglich, solange die Pflege andauert.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Danach darf man wieder zur alten Stundenzahl zurückkehren.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie muss von der Pflegelotsin genehmigt werden.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Eine Auszubildende pflegt ihren Vater. Was steht ihr ohne Weiteres zu? [fr?] Une apprentie s’occupe de son père. À quoi a-t-elle droit sans condition ?",
+          "explanation": "§ 6: Für Auszubildende gelten §§ 2 und 5 „uneingeschränkt“, also auch die Beratung; über die Arbeitszeit wird im Einzelfall entschieden, § 4 wird nicht genannt. [fr?] Les apprentis bénéficient pleinement du conseil (§ 5) ; le temps partiel se décide au cas par cas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die vertrauliche Beratung durch die Pflegelotsin",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "vier Tage mobiles Arbeiten pro Woche",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "eine kürzere wöchentliche Arbeitszeit",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b2-e2-hoeren-1",
+      "section": "hoeren",
+      "teil": 1,
+      "maxPoints": 10,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Kurze Texte: Tipps und Mitteilungen",
+      "estimatedMinutes": 10,
+      "instructions": "Sie hören fünf kurze Texte. Zu jedem Text gibt es zwei Aufgaben: zuerst richtig oder falsch, dann a, b oder c. [fr?] Vous entendez cinq textes courts, chacun avec deux questions : d’abord vrai ou faux, puis a, b ou c.\n\nText 1 · Eine Sprachnachricht unter Kollegen\nText 2 · Ein Gesundheitstipp im Radio\nText 3 · Eine Durchsage in der Kantine\nText 4 · Eine Nachricht auf dem Anrufbeantworter\nText 5 · Eine Information im Radio",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: Für die Mittagsrunde braucht man Sportschuhe. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Sportschuhe brauchst du nicht, normale bequeme Schuhe reichen.“ [fr?] Des chaussures confortables suffisent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1: Was ist donnerstags anders? [fr?] Texte 1 : qu’est-ce qui change le jeudi ?",
+          "explanation": "„Donnerstags kommt neuerdings eine Physiotherapeutin mit und zeigt uns Übungen gegen Rückenschmerzen.“ Ins Treppenhaus geht es nur bei Regen. [fr?] Le jeudi, une kinésithérapeute montre des exercices ; l’escalier, c’est seulement quand il pleut.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Gruppe trifft sich schon um zwölf Uhr.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Eine Fachkraft zeigt Übungen für den Rücken.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Runde findet im Treppenhaus statt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 2: Ein Mittagsschlaf sollte höchstens zwanzig Minuten dauern. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Mehr als zwanzig Minuten sollten es nicht sein.“ [fr?] Pas plus de vingt minutes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2: Warum soll man vor dem Nickerchen Kaffee trinken? [fr?] Texte 2 : pourquoi boire un café avant la sieste ?",
+          "explanation": "Kaffee „wirkt erst nach etwa zwanzig Minuten, also genau dann, wenn Sie wieder aufwachen sollten“. [fr?] Le café agit au moment du réveil.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil er das Einschlafen erleichtert.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil er den Tiefschlaf verlängert.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil er beim Aufwachen zu wirken beginnt.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 3: Gerichte mit rotem Schild werden aus der Kantine entfernt. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Verboten wird nichts, auch der Schokoladenpudding bleibt auf der Karte.“ [fr?] Rien n’est retiré de la carte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text 3: Was ändert sich bei den Getränken? [fr?] Texte 3 : qu’est-ce qui change pour les boissons ?",
+          "explanation": "„Wasser [ist] künftig kostenlos, während Limonaden zehn Cent mehr kosten.“ [fr?] L’eau devient gratuite, les limonades coûtent dix centimes de plus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Wasser gibt es künftig gratis.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Limonaden werden nicht mehr verkauft.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Alle Getränke werden etwas teurer.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Text 4: Die Pflegekraft kommt künftig später als bisher. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„… nicht mehr um sieben, sondern erst um halb neun“. [fr?] Elle viendra à huit heures et demie au lieu de sept heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Text 4: Was bietet der Pflegedienst an? [fr?] Texte 4 : que propose le service de soins ?",
+          "explanation": "„… könnten wir montags und mittwochs eine Ausnahme machen.“ [fr?] Une exception est possible le lundi et le mercredi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine zusätzliche Pflegekraft zu schicken",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "an zwei Tagen wie bisher früh zu kommen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "das Frühstück schon am Vorabend vorzubereiten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Text 5: Die Bauarbeiten finden in drei Nächten statt. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„von Montag bis Mittwoch auch nachts …, jeweils von zweiundzwanzig bis fünf Uhr“: drei Nächte. [fr?] Du lundi au mercredi, chaque nuit : trois nuits.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Text 5: Was können Familien mit kleinen Kindern tun? [fr?] Texte 5 : que peuvent faire les familles avec de jeunes enfants ?",
+          "explanation": "Für Familien mit kleinen Kindern gibt es Zimmer in einem Hotel, „nach Anmeldung“. Ohrstöpsel holt man im Bürgerbüro ab. [fr?] Des chambres d’hôtel sur inscription ; les bouchons d’oreille sont à retirer au bureau des citoyens.",
+          "options": [
+            {
+              "id": "a",
+              "label": "sich Ohrstöpsel nach Hause liefern lassen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "eine Verschiebung der Arbeiten beantragen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "sich für ein Hotelzimmer anmelden",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b2-e2-hoeren-1-text1",
+          "questionId": "q1",
+          "caption": "Text 1 · Eine Sprachnachricht unter Kollegen",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e2-hoeren-1-text1",
+          "questionId": "q2",
+          "caption": "Text 1 · Eine Sprachnachricht unter Kollegen",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e2-hoeren-1-text2",
+          "questionId": "q3",
+          "caption": "Text 2 · Ein Gesundheitstipp im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e2-hoeren-1-text2",
+          "questionId": "q4",
+          "caption": "Text 2 · Ein Gesundheitstipp im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e2-hoeren-1-text3",
+          "questionId": "q5",
+          "caption": "Text 3 · Eine Durchsage in der Kantine",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e2-hoeren-1-text3",
+          "questionId": "q6",
+          "caption": "Text 3 · Eine Durchsage in der Kantine",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e2-hoeren-1-text4",
+          "questionId": "q7",
+          "caption": "Text 4 · Eine Nachricht auf dem Anrufbeantworter",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e2-hoeren-1-text4",
+          "questionId": "q8",
+          "caption": "Text 4 · Eine Nachricht auf dem Anrufbeantworter",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e2-hoeren-1-text5",
+          "questionId": "q9",
+          "caption": "Text 5 · Eine Information im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e2-hoeren-1-text5",
+          "questionId": "q10",
+          "caption": "Text 5 · Eine Information im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b2-e2-hoeren-2",
+      "section": "hoeren",
+      "teil": 2,
+      "maxPoints": 6,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Ein Interview: Bewegung im Büro",
+      "estimatedMinutes": 10,
+      "instructions": "Sie hören ein Interview. Lesen Sie zuerst die Aufgaben 1 bis 6 und wählen Sie dann jeweils a, b oder c. [fr?] Vous entendez une interview. Lisez d’abord les questions 1 à 6, puis choisissez chaque fois a, b ou c.\n\nSie hören ein Gespräch aus der Sendung „Gesund im Alltag“ mit der Physiotherapeutin Franziska Lohmeyer. [fr?] Vous entendez un entretien de l’émission « Gesund im Alltag » avec la kinésithérapeute Franziska Lohmeyer.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist nach Frau Lohmeyer das eigentliche Problem beim Sitzen? [fr?] Selon Mme Lohmeyer, quel est le vrai problème de la position assise ?",
+          "explanation": "„Problematisch ist, dass wir stundenlang in derselben Haltung verharren.“ Sport am Abend gleicht das nur zum Teil aus. [fr?] Rester des heures dans la même posture ; le sport du soir ne compense qu’en partie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die schlechte Qualität vieler Bürostühle",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "der Verzicht auf Sport am Feierabend",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das lange Verharren in derselben Haltung",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was sagt sie über höhenverstellbare Schreibtische? [fr?] Que dit-elle des bureaux réglables en hauteur ?",
+          "explanation": "„Ich sehe in vielen Büros teure Tische, die immer auf Sitzhöhe stehen.“ Sie seien „kein Allheilmittel“. [fr?] Beaucoup restent toujours en position assise.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Viele werden gar nicht zum Stehen genutzt.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie lösen die meisten Rückenprobleme.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie sind für viele Firmen zu teuer.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was ist ihre wichtigste Empfehlung? [fr?] Quelle est sa principale recommandation ?",
+          "explanation": "„Die beste Haltung ist immer die nächste“: etwa alle halbe Stunde die Position wechseln. Spaziergänge nur „manchmal“. [fr?] Changer de position environ toutes les demi-heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "jeden Tag mindestens eine Stunde zu stehen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die Körperhaltung regelmäßig zu wechseln",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Besprechungen grundsätzlich im Freien abzuhalten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Warum scheitern viele Gesundheitsprogramme in Firmen? [fr?] Pourquoi beaucoup de programmes de santé échouent-ils en entreprise ?",
+          "explanation": "„Viele Programme scheitern, weil sie von oben verordnet werden.“ [fr?] Ils sont imposés d’en haut.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil sie nur in der Freizeit stattfinden.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil die Firmen zu wenig Geld investieren.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil die Beschäftigten nicht mitreden dürfen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welchen Nutzen für die Firmen hält sie für den wichtigeren? [fr?] Quel bénéfice pour l’entreprise juge-t-elle le plus important ?",
+          "explanation": "Weniger Krankmeldungen sparen Geld, „wichtiger finde ich aber …: Menschen, die sich bewegen, sind konzentrierter und zufriedener“. [fr?] Plus important que les économies : des salariés plus concentrés et plus satisfaits.",
+          "options": [
+            {
+              "id": "a",
+              "label": "geringere Kosten durch weniger Krankmeldungen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "konzentriertere und zufriedenere Beschäftigte",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "ein besseres Ansehen bei Bewerberinnen und Bewerbern",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was rät sie Menschen, die zu Hause arbeiten? [fr?] Que conseille-t-elle aux personnes qui travaillent à domicile ?",
+          "explanation": "„… sich bewusst Bewegung einzuplanen, zum Beispiel morgens einen kurzen Spaziergang“. [fr?] Prévoir consciemment du mouvement, par exemple une marche le matin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bewegung bewusst in den Tag einzuplanen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "den Schreibtisch nicht ins Schlafzimmer zu stellen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "mittags in einer Kantine in der Nähe zu essen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b2-e2-hoeren-2-interview",
+          "caption": "Interview mit Franziska Lohmeyer",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b2-e2-hoeren-3",
+      "section": "hoeren",
+      "teil": 3,
+      "maxPoints": 6,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Eine Diskussion: Dunkler in der Nacht?",
+      "estimatedMinutes": 8,
+      "instructions": "Sie hören eine Diskussion. Lesen Sie zuerst die Aussagen 1 bis 6. Wer sagt was? [fr?] Vous entendez un débat. Lisez d’abord les affirmations 1 à 6. Qui dit quoi ?\n\nSie hören die Sendung „Stadtgespräch“. Die Moderatorin diskutiert mit der Biologin Leonie Hartlieb und mit Henning Arndt vom Seniorenbeirat der Stadt. [fr?] Vous entendez l’émission « Stadtgespräch ». L’animatrice débat avec la biologiste Leonie Hartlieb et avec Henning Arndt, du conseil des seniors de la ville.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer sagt das? Viele Kommunen reduzieren nachts die Beleuchtung, auch um Strom zu sparen. [fr?] Qui dit cela ? Beaucoup de communes réduisent l’éclairage la nuit, notamment pour économiser l’électricité.",
+          "explanation": "Die Moderatorin in der Einleitung: „… um Energie zu sparen und die Umwelt zu schützen“. [fr?] C’est l’animatrice, en introduction.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Leonie Hartlieb",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Henning Arndt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer sagt das? Grelles Licht in der Nacht kann auch den Schlaf von Menschen stören. [fr?] Qui dit cela ? Une lumière vive la nuit peut aussi perturber le sommeil des gens.",
+          "explanation": "Leonie Hartlieb: Helles Licht „stört die Bildung des Schlafhormons“. [fr?] Leonie Hartlieb parle de l’hormone du sommeil.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Leonie Hartlieb",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Henning Arndt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wer sagt das? Wer schlecht sieht, stürzt im Dunkeln leicht. [fr?] Qui dit cela ? Qui voit mal tombe facilement dans le noir.",
+          "explanation": "Henning Arndt: „Wer schlecht sieht oder unsicher geht, stolpert im Dunkeln über jede Bordsteinkante.“ [fr?] Henning Arndt évoque les chutes des personnes âgées.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Leonie Hartlieb",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Henning Arndt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer sagt das? Die neuen Leuchten haben im Test nicht immer zuverlässig funktioniert. [fr?] Qui dit cela ? Les nouveaux lampadaires n’ont pas toujours fonctionné lors de l’essai.",
+          "explanation": "Henning Arndt: „… mehrfach blieb es dunkel, obwohl jemand kam.“ [fr?] Henning Arndt : plusieurs fois, la lumière ne s’est pas allumée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Leonie Hartlieb",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Henning Arndt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer sagt das? Ob mehr Licht vor Einbrüchen schützt, ist wissenschaftlich nicht eindeutig. [fr?] Qui dit cela ? Que davantage de lumière protège des cambriolages n’est pas clairement établi.",
+          "explanation": "Leonie Hartlieb: „Die Studienlage dazu ist erstaunlich uneinheitlich.“ [fr?] Leonie Hartlieb : les études sont contradictoires.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Leonie Hartlieb",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Henning Arndt",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wer sagt das? Wer sich nachts nicht mehr hinaustraut, läuft Gefahr zu vereinsamen. [fr?] Qui dit cela ? Qui n’ose plus sortir le soir risque l’isolement.",
+          "explanation": "Henning Arndt: „Wenn sich Menschen nicht mehr hinaustrauen, vereinsamen sie.“ [fr?] Henning Arndt : la peur de sortir isole.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Leonie Hartlieb",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Henning Arndt",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b2-e2-hoeren-3-diskussion",
+          "caption": "Sendung „Stadtgespräch“",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b2-e2-hoeren-4",
+      "section": "hoeren",
+      "teil": 4,
+      "maxPoints": 8,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 4 · Ein Vortrag: Wozu Langeweile gut ist",
+      "estimatedMinutes": 12,
+      "instructions": "Sie hören einen Vortrag. Lesen Sie zuerst die Aufgaben 1 bis 8 und wählen Sie dann jeweils a, b oder c. [fr?] Vous entendez un exposé. Lisez d’abord les questions 1 à 8, puis choisissez chaque fois a, b ou c.\n\nSie hören einen Vortrag des Psychologen Tobias Rehfeld über Langeweile. [fr?] Vous entendez un exposé du psychologue Tobias Rehfeld sur l’ennui.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was kündigt der Redner zu Beginn an? [fr?] Qu’annonce l’orateur au début ?",
+          "explanation": "Er will zeigen, „warum wir ihr vielleicht öfter eine Chance geben sollten“. [fr?] Il veut montrer pourquoi laisser plus souvent place à l’ennui.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er will Methoden gegen Langeweile im Beruf vorstellen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er will zeigen, warum man Langeweile öfter zulassen sollte.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Er will von einem eigenen Forschungsprojekt berichten.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was zeigte das Experiment mit dem leeren Raum? [fr?] Que montrait l’expérience de la pièce vide ?",
+          "explanation": "Viele drückten den Knopf für einen leichten Stromschlag: „ein unangenehmer Reiz [ist] besser als gar keiner“. [fr?] Beaucoup préféraient une décharge désagréable à l’absence de stimulation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die meisten Teilnehmenden schliefen bald ein.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kaum jemand blieb die ganzen fünfzehn Minuten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Viele zogen einen unangenehmen Reiz dem Nichtstun vor.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Funktion hat Langeweile nach Ansicht des Redners? [fr?] Quelle fonction l’ennui a-t-il selon l’orateur ?",
+          "explanation": "„Langeweile ist ein Warnsignal. Sie sagt uns: Was du gerade tust, ist für dich nicht sinnvoll.“ Hunger dient nur als Vergleich. [fr?] C’est un signal d’alerte ; la faim n’est qu’une comparaison.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie zeigt, dass eine Tätigkeit für uns wenig Sinn hat.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie hilft dem Körper, sich von Stress zu erholen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie entsteht vor allem bei Müdigkeit und Hunger.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was ist heute anders als früher? [fr?] Qu’est-ce qui a changé aujourd’hui ?",
+          "explanation": "„… dass wir heute auf dieses Signal sofort reagieren können. Ein Griff zum Smartphone genügt.“ [fr?] Le téléphone chasse l’ennui aussitôt.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Menschen langweilen sich heute viel häufiger.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Langeweile gilt heute als Krankheit.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Das Gefühl lässt sich sofort vertreiben.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was zeigten Studien zur Kreativität? [fr?] Que montraient les études sur la créativité ?",
+          "explanation": "Wer sich vorher gelangweilt hatte, löste kreative Aufgaben „besser als andere“. [fr?] Après une tâche monotone, les participants étaient plus créatifs.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kreative Menschen langweilen sich seltener als andere.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nach einer eintönigen Aufgabe fielen kreative Lösungen leichter.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Spaziergänge wirken besser als jede andere Pause.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wovor warnt der Redner? [fr?] Contre quoi l’orateur met-il en garde ?",
+          "explanation": "„Wer sich dauerhaft langweilt, etwa in einem Beruf ohne Herausforderung, leidet darunter.“ Ferien ohne Programm empfiehlt er sogar. [fr?] L’ennui chronique fait souffrir ; il recommande au contraire des vacances sans programme.",
+          "options": [
+            {
+              "id": "a",
+              "label": "vor dauerhafter Langeweile, etwa im Beruf",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "vor zu vielen Pausen während der Arbeit",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "vor Ferien ganz ohne Programm für Kinder",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Was empfiehlt er für den Alltag? [fr?] Que recommande-t-il au quotidien ?",
+          "explanation": "„Gönnen Sie sich jeden Tag ein paar Minuten ohne Ablenkung.“ [fr?] Quelques minutes par jour sans distraction.",
+          "options": [
+            {
+              "id": "a",
+              "label": "täglich kurze Zeiten ohne Ablenkung",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "das Telefon abends ganz auszuschalten",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "regelmäßig neue Hobbys auszuprobieren",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Wie schätzt er die Wirkung seines Vorschlags ein? [fr?] Comment juge-t-il l’effet de sa proposition ?",
+          "explanation": "„Es wird sich zunächst unangenehm anfühlen. Aber vielleicht entsteht genau in diesem Moment Ihre nächste gute Idee.“ [fr?] D’abord désagréable, cela peut faire naître une idée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Der Erfolg ist sicher, wenn man täglich übt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Erst unangenehm, kann es neue Ideen bringen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Kindern fällt die Umsetzung besonders schwer.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b2-e2-hoeren-4-vortrag",
+          "caption": "Vortrag von Tobias Rehfeld",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b2-e2-schreiben-1",
+      "section": "schreiben",
+      "teil": 1,
+      "maxPoints": 60,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Ein Forumsbeitrag: Schule erst um neun?",
+      "estimatedMinutes": 50,
+      "instructions": "Lesen Sie die Situation und die Aufgabe. Schreiben Sie Ihren Forumsbeitrag in das Feld unten. [fr?] Lisez la situation et la tâche. Écrivez votre contribution dans le champ ci-dessous.\n\nSITUATION\nIn einem Online-Forum zum Thema Gesundheit wird diskutiert: „Jugendliche schlafen zu wenig, weil die Schule zu früh anfängt. Sollte der Unterricht grundsätzlich erst um neun Uhr beginnen?“ [fr?] Sur un forum en ligne consacré à la santé, on débat : « Les adolescents ne dorment pas assez parce que l’école commence trop tôt. Les cours devraient-ils commencer en principe à neuf heures ? »\n\nAUFGABE\nSchreiben Sie einen Forumsbeitrag von etwa 150 Wörtern und gehen Sie dabei auf mindestens drei der folgenden Punkte ein: [fr?] Écrivez une contribution d’environ 150 mots en abordant au moins trois des points suivants :\n• Ihre Meinung zu einem späteren Schulbeginn, mit Begründung [fr?] votre avis sur un début des cours plus tardif, justifié\n• Folgen für Familien und Berufstätige [fr?] conséquences pour les familles et les actifs\n• Der Beginn des Schultags in Ihrem Heimatland [fr?] l’heure de début des cours dans votre pays\n• Ein Gegenargument und wie Sie es entkräften [fr?] un contre-argument et la façon de le réfuter\nOrdnen Sie Ihre Gedanken in Absätze und runden Sie den Beitrag mit einem Schluss ab. [fr?] Organisez vos idées en paragraphes et terminez par une conclusion.\n\nLänge: mindestens 130 Wörter, höchstens 2000 Zeichen. [fr?] Longueur : au moins 130 mots, 2000 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Aufgabe: drei Leitpunkte ausgeführt, Meinung begründet, Gegenargument entkräftet [fr?] Tâche : trois points traités, avis justifié, objection réfutée",
+          "maxPoints": 15
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+          "maxPoints": 15
+        },
+        {
+          "id": "wortschatz",
+          "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+          "maxPoints": 15
+        },
+        {
+          "id": "strukturen",
+          "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+          "maxPoints": 15
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 130,
+        "maxChars": 2000
+      }
+    },
+    {
+      "id": "b2-e2-schreiben-2",
+      "section": "schreiben",
+      "teil": 2,
+      "maxPoints": 40,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 2 · Eine Nachricht an die Hausverwaltung",
+      "estimatedMinutes": 25,
+      "instructions": "Lesen Sie die Situation. Schreiben Sie eine formelle Nachricht in das Feld unten. [fr?] Lisez la situation. Écrivez un message formel dans le champ ci-dessous.\n\nSITUATION\nAuf dem Dach des Restaurants im Hinterhof Ihres Wohnhauses wurde vor drei Wochen eine neue Lüftungsanlage eingebaut. Sie läuft täglich bis Mitternacht und brummt so laut, dass Sie bei offenem Fenster kaum schlafen können. Herr Kaminski von der Hausverwaltung hat Sie gebeten, das Problem schriftlich zu schildern. [fr?] Il y a trois semaines, une nouvelle ventilation a été installée sur le toit du restaurant situé dans la cour de votre immeuble. Elle tourne chaque jour jusqu’à minuit et bourdonne si fort que vous dormez à peine fenêtre ouverte. M. Kaminski, de la gérance, vous a demandé de décrire le problème par écrit.\n\nAUFGABE\nSchreiben Sie Herrn Kaminski eine Nachricht (etwa 100 Wörter). Beschreiben Sie das Problem und seine Folgen für Sie, bitten Sie um eine Prüfung und schlagen Sie eine Lösung vor. [fr?] Écrivez un message à M. Kaminski (environ 100 mots) : décrivez le problème et ses conséquences pour vous, demandez une vérification et proposez une solution.\nFormulieren Sie sachlich und höflich, mit Betreff, Anrede und Gruß. [fr?] Restez factuel et poli, avec objet, formule d’appel et salutation.\n\nLänge: mindestens 100 Wörter, höchstens 1400 Zeichen. [fr?] Longueur : au moins 100 mots, 1400 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Aufgabe: Problem und Folgen geschildert, Bitte formuliert, Lösung vorgeschlagen; sachlicher Ton [fr?] Tâche : problème, conséquences, demande, solution ; ton factuel",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+          "maxPoints": 10
+        },
+        {
+          "id": "wortschatz",
+          "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+          "maxPoints": 10
+        },
+        {
+          "id": "strukturen",
+          "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+          "maxPoints": 10
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 100,
+        "maxChars": 1400
+      }
+    },
+    {
+      "id": "b2-e2-sprechen-1",
+      "section": "sprechen",
+      "teil": 1,
+      "maxPoints": 50,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Einen Vortrag halten",
+      "estimatedMinutes": 8,
+      "instructions": "Wählen Sie ein Thema, A oder B, und halten Sie einen Vortrag von etwa vier Minuten. Beantworten Sie danach die Fragen zu Ihrem Thema. [fr?] Choisissez un sujet, A ou B, et faites un exposé d’environ quatre minutes. Répondez ensuite aux questions sur votre sujet.\n\nTHEMA A · Angehörige pflegen: Aufgabe der Familie oder der Gesellschaft?\nTHEMA B · Mehr Bewegung im Arbeitsalltag\n\nIHR VORTRAG\n1. Nennen Sie Ihr Thema und erklären Sie, wie Ihr Vortrag aufgebaut ist. [fr?] Indiquez votre sujet et expliquez le plan de votre exposé.\n2. Beschreiben Sie, wie die Lage heute aussieht, etwa in Ihrem Herkunftsland. [fr?] Décrivez la situation actuelle, par exemple dans votre pays d’origine.\n3. Wägen Sie Chancen und Risiken ab und belegen Sie sie mit Beispielen. [fr?] Pesez les chances et les risques, exemples à l’appui.\n4. Sagen Sie, welche Position Sie vertreten, und warum. [fr?] Dites quelle position vous défendez, et pourquoi.\n5. Ziehen Sie ein Fazit und beenden Sie den Vortrag. [fr?] Tirez une conclusion et terminez l’exposé.\n\nAufnahme: höchstens 5 Minuten. [fr?] Enregistrement : 5 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Aufgabe: Vortrag mit allen fünf Schritten, klare und begründete Position, Antworten auf beide Fragen [fr?] Tâche : exposé en cinq étapes, position claire et justifiée, réponses aux deux questions",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+          "maxPoints": 10
+        },
+        {
+          "id": "wortschatz",
+          "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+          "maxPoints": 10
+        },
+        {
+          "id": "strukturen",
+          "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+          "maxPoints": 10
+        },
+        {
+          "id": "aussprache",
+          "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+          "maxPoints": 10
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-e2-sprechen-1-auftrag",
+          "caption": "Die Prüferin erklärt die Aufgabe",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e2-sprechen-1-fragen-a",
+          "caption": "Fragen zu Thema A",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e2-sprechen-1-fragen-b",
+          "caption": "Fragen zu Thema B",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 300
+      }
+    },
+    {
+      "id": "b2-e2-sprechen-2",
+      "section": "sprechen",
+      "teil": 2,
+      "maxPoints": 50,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Über ein Thema diskutieren",
+      "estimatedMinutes": 7,
+      "instructions": "Hören Sie die Argumente Ihrer Gesprächspartnerin oder Ihres Gesprächspartners. Diskutieren Sie dann und nehmen Sie Ihre Antwort auf. [fr?] Écoutez les arguments de votre interlocutrice ou interlocuteur. Débattez ensuite et enregistrez votre réponse.\n\nSie sprechen mit Jakob über die Frage: „Sollte eine farbige Nährwertkennzeichnung auf allen Lebensmitteln Pflicht werden?“ Hören Sie, was Jakob sagt, und antworten Sie ihm. [fr?] Vous parlez avec Jakob de la question : « Un étiquetage nutritionnel en couleurs devrait-il devenir obligatoire sur tous les aliments ? » Écoutez ce que dit Jakob et répondez-lui.\n\nANREGUNGEN\n• Verständlichkeit für Verbraucher [fr?] clarté pour les consommateurs\n• Aussagekraft einer einzigen Farbe [fr?] ce que dit vraiment une seule couleur\n• Interessen der Hersteller [fr?] intérêts des fabricants\n• Kennzeichnung in Ihrem Heimatland [fr?] l’étiquetage dans votre pays\n\nAufnahme: höchstens 4 Minuten. [fr?] Enregistrement : 4 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Aufgabe: Reaktion auf Jakobs Argumente, begründete Position mit Beispiel, Kompromissvorschlag [fr?] Tâche : réactions aux arguments, position illustrée, compromis",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+          "maxPoints": 10
+        },
+        {
+          "id": "wortschatz",
+          "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+          "maxPoints": 10
+        },
+        {
+          "id": "strukturen",
+          "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+          "maxPoints": 10
+        },
+        {
+          "id": "aussprache",
+          "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+          "maxPoints": 10
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-e2-sprechen-2-jakob",
+          "caption": "Jakob diskutiert mit Ihnen",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 240
+      }
+    }
+  ]
+}

@@ -1,0 +1,2002 @@
+{
+  "items": {
+    "a1-e1-hoeren-1-baeckerei": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "6a061737d022c14e17f8c32bd74d43c9bdc4b8bf08ba80773b1a27e1f2cc2586",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 19.383,
+      "sha256": "843b6bd3f774387e6659c53c162f8e84dd6763da32e7bc54aaf9a52bbcf3fa6e",
+      "voices": [
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e1-hoeren-1-haltestelle": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "fdf4c2e687f71231e4d3512ee1fe4b59396b7530fb2919ba2edf02c0a08ddade",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 17.998,
+      "sha256": "e07a72f965c72d2b3d0688e8e6722829465bf7f6bae26d78b294e20c0aaf3d29",
+      "voices": [
+        "de_DE-kerstin-medium^0.94",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a1-e1-hoeren-1-lampe": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "7b2578b088deae651416676c18e9a336f7e8ebbde7ef10b39a3964f4d38b94b7",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 21.786,
+      "sha256": "3e43b379e510f2541fa1e84297b8298ed47b21b0d48832bd65211c8f0f539f5a",
+      "voices": [
+        "de_DE-kerstin-medium^0.94",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a1-e1-hoeren-1-nachbar": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "714340b405baa6997ca8a9c14aa7defa25eafb0a38cb38371253fa36cee23ff4",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 22.387,
+      "sha256": "fa3aed1ea6b8e556213da6e1943bcff14ee3335570ad915884fb5cb260c2fd2b",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a1-e1-hoeren-1-schrank": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "0c284798f0cbe02479a15ee6b9bdf6a49057e5fe08e5fa7fed66cb2e7713c8f4",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 20.349,
+      "sha256": "8b16ac5bb7dc65954520ec31e4a98c2becb7a36252331d1ca1c8f4235c4223ad",
+      "voices": [
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a1-e1-hoeren-1-wohnung": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "6b654e457a748eaabfdca5708cab474ff461b2c6d7d7e17c971096046263073a",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 18.129,
+      "sha256": "d6b2baaacfd1a31e0313a25b3b188f3bbd3b7dedd4d6bd5867d7f54a0a9ba050",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e1-hoeren-2-baumarkt": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "b0ffcd842787dce4b2d3f6909cc2c388a57a7b4e912298804a27b10ffd3779c7",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 13.427,
+      "sha256": "e357f02601148b8cfa911177c543c81f9ccb725866f18ff96dcc5f21789f9e54",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e1-hoeren-2-moebelhaus": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "bd7d7d18188795460b7e8e91d39d510385d06b8f790ed87bc09deca2eb0407d7",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 13.949,
+      "sha256": "86f60d7a7925af05407ccde5f70b6bd3507a27219447e231deb76f413da7b985",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e1-hoeren-2-strassenbahn": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "89c762cf158e7781e20e08456bf3a62484ebdbd4ee79c257977e9000f3a6f044",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 12.591,
+      "sha256": "19ac7a13a10f1da85f0471048e6a9dce74d71ac0f04d60334e01b50f118c771e",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e1-hoeren-2-strassenfest": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "dcab08aa77943e036995a86a6cbe7458b274d1e9b99bd7da7a09a10968dd1837",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 11.833,
+      "sha256": "176899fb7f4b35ffb24b2812e3279237648db30140b96c1ba22dd0e4963ee22c",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e1-hoeren-3-fabian": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "ab55cc5fbbbeaba55c0217d74f20e67922b08a05abe4640f693e15bdd6f3d4ba",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 13.793,
+      "sha256": "506447ac72f7d35136664105673dd5ae72b24e477928fcc9d7fe8489bfa81cc0",
+      "voices": [
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a1-e1-hoeren-3-hausmeister": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "e88bb707f59be232ba0581d19e7cba910ed099a529744b6960ab55cb927887e0",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 14.158,
+      "sha256": "ab32c1d397542f7030282c043211ad821093d1297e700e5d4ca240d94d251bb8",
+      "voices": [
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a1-e1-hoeren-3-hausverwaltung": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "a8504c8edce99dbbc1c60ba3ac786852f25f54c73a427e96c6240bb2c7e4f21f",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 14.002,
+      "sha256": "5eb18736efe5e60689b2c2ffab37386ca1236b9f98c4d44ba3c2c5196e18b711",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e1-hoeren-3-mama": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "39806fae685a6864bb9dd64df57c9b9531c6fd573996b538859270851941c275",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 15.543,
+      "sha256": "6aeb481136ecbf718c73d79be1daf8f68026c99393d1764a9d09321c0ac91bf5",
+      "voices": [
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "a1-e1-hoeren-3-schluessel": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "06c99188ca3761aef9aeab29b395158a493a02b3a89eb32a46d8b4221bfce048",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 14.655,
+      "sha256": "d468184076f1684916eccef7659137e869fbec25973b9b78b3bdbeb11ebc4144",
+      "voices": [
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "a1-e1-sprechen-1-pruefung": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "05ebda4ee6c8df5356e4b93aaaeb144c186ce4936ed8337faa04bb81fafaf3d8",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 27.873,
+      "sha256": "2c375749a7cd324ae6c3ddf21f7fad6f29c127d5154656c411257d564a29215c",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e1-sprechen-2-jannik": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "b7483df5c4336e43e85b2f566c47909bb080284afe2994e1dc78fcf50bffcb7a",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 26.54,
+      "sha256": "a84ba7c99908314e3afaedd03576953b8c11cc58beedc163950844634820751a",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a1-e1-sprechen-3-rosa": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "24cbdfb77abdf5b93a1cdc0b9dd0b89178bd29e72a5dd05d238fe3f535c9468c",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 30.537,
+      "sha256": "fba91ec03ae08c13045caf888ee410ae31678c3f0eed4fb922b17ce3ca7457f8",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "a1-e2-hoeren-1-apotheke": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "9145fa245c46b978ec019191691b139a0aa27ce16c1a28c27f44e553f476c83b",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 23.301,
+      "sha256": "9b0d07a9ff04abc4a02fa1e793afdbb67a81fa8b2aba6e8e407c61553523c2c1",
+      "voices": [
+        "de_DE-kerstin-medium^0.94",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a1-e2-hoeren-1-fitness": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "aa0234ccb6c4b395b3bca3b0e90a7a0a417200dd41face88b9e828ec92b1f633",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 19.148,
+      "sha256": "c1806124933474876bf9d46245dc68d8f3a2f3669d91a27203cd3f6a227bad05",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e2-hoeren-1-gemuesestand": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "af35a396505272e6fbcda1a368a28e2dcd91f49473f090e18afd251a5ef21cc7",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 19.409,
+      "sha256": "eb5cc82206993609870a6b4ef088bb7f4afab1e1304bd0c5fe048c06ea6eb807",
+      "voices": [
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e2-hoeren-1-joggen": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "94fabe32397227ca2c490b3f6347a676c53fb3c9d1e0dc470860c73ff29acd29",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 19.54,
+      "sha256": "701ea0a02895b703619dbd847debea3af2b915ce8c77663ab84fd3243ba2ab7b",
+      "voices": [
+        "de_DE-kerstin-medium^0.94",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a1-e2-hoeren-1-radtour": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "8c9cb439a6ca96d6b5c37c02be61ba51df5fb2f8f4dc3e375d05be54a2cb6129",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 20.506,
+      "sha256": "6b6e9d94f5092d0df93e560fe636ce72539863933a11c2b9f95d29521e731b60",
+      "voices": [
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e2-hoeren-1-training": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "b05a196cf7e2945365d4ac7b55e28f9922be3b715c57cb743a3b602098179bea",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 18.834,
+      "sha256": "da8d8bdcae3b1afaeed367a290694fcf3315e0d7f791c6e6e7af07189eb086de",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a1-e2-hoeren-2-gesundheitstag": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "c59461986036b98db9069a056c40ad850b27078bfdb65c7afbfc66fdf1233dd3",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 11.781,
+      "sha256": "8f8e237e795e7a0442c95a6bcfb638451cc09ae5ddb911d03824e255c656e24d",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e2-hoeren-2-radio": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "4ffa1d9a573f45037c106fe2e24ee3e408938e968aca21296a013702e5063676",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 10.057,
+      "sha256": "cb4cc6384ef65351ab2bf91eb8c487d1677194996e75adcee05c0326f9effc0e",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e2-hoeren-2-sportzentrum": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "ea83ea2d4d9e248d499db9d26ee6d3aaa8d3f19026be991d92a8607b5755a58e",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 14.785,
+      "sha256": "8470bce058ed8aef9c94ae2bc0de6f4f9cbfe4a82ed965c9fcd83e143dcabe94",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e2-hoeren-2-stadtlauf": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "17f1a0c1f54aeeba0e6a26ef5bd6c7e26b0dd3fbd9910385c8ae2c6b3220d267",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 11.755,
+      "sha256": "00e4a076ddf7b8649563f979b6c84086eb51825db3efd8b48bee7d228d3e9e56",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e2-hoeren-3-amira": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "2bed195014ff7b493e35462af8b56a78380af52a967a7316b01907c07be6f868",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 14.106,
+      "sha256": "5264126fab8f506b655b7b4e68a5aad6cb2df635376cbd29494e9d2d55443c40",
+      "voices": [
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "a1-e2-hoeren-3-leonie": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "4f3603ce1609e5dd7e61fe57234cf754040a0f4829d590140a1955042b4ebfa7",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 14.838,
+      "sha256": "9f8e8dc93f0f2744f85cbe7cc2013ab9d10c60336a8c09e9ac2b76b65d5d1298",
+      "voices": [
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "a1-e2-hoeren-3-nils": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "f885dfe4f4bb66d90c0c30dc98fc63125b46a4f8c2ff05e31deaa56bb8b7d6da",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 13.714,
+      "sha256": "caf69eef076baa941e099bd19fc4830dadc7229ab3f078b477488a519a748c21",
+      "voices": [
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a1-e2-hoeren-3-praxis": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "0436e93ad48049935e6216031a8e92c8fdd92ec0d4d666499b3f971b08e9556d",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 16.196,
+      "sha256": "be156a2e3688faa44904f2dd082950de2d04c015f0fc3654ab35abd5085686eb",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e2-hoeren-3-turnverein": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "d88d11257fb4671cfdeaf614aafd5ca1959804e9763ab2958d490b9ea888b0cd",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 16.118,
+      "sha256": "9df9c4c8eae8ddae94f9444109edaa1a3d96c671e10743608edc4cf1c54a6728",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e2-sprechen-1-pruefung": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "03eeeac1a1193714d82037c787293c3816853aebc942fbda2f243c0df8b18a5f",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 26.044,
+      "sha256": "d934877b4e85da5ed2dfc45f8f437b1a06c97c873d1ec6fe21611383b73cd3df",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e2-sprechen-2-timo": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "c38c3dfdc83aa79686895c6b73669a6f54bac919668a6a8244b5fe3a66452dc3",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 27.481,
+      "sha256": "e70fb3bb2795b400336ac10beaf55cb6880308adceb642677bddeaa4fe1c5404",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a1-e2-sprechen-3-ella": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "ccdd6e338409aaaa830e603f3f436864c855f260a29429bad52993c92e28581b",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 30.302,
+      "sha256": "7345c8e8e9e61d6b0be4624864f381b09af72db840f62186dba1197d00833273",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "a1-e3-hoeren-1-boot": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "2f37f1968fc8e42b9be3aa10b377f731474c92ffdef3108f830a1e5ab145ad05",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 19.435,
+      "sha256": "f9b708d0f6c047072c62b4b82f967d4f9a2a07f3d8615e8ff509c2d68efff86e",
+      "voices": [
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a1-e3-hoeren-1-camping": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "fddbb54d68adc816aafe648977a316acb9da064e92448feeca1924d51a44bdc0",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 20.428,
+      "sha256": "656106859b9487bc72e4a285f68a40e5fc57aebca00c7e6dd2885abe31af4d1d",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e3-hoeren-1-flughafenbus": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "2c324708cdcbac0b3b3ebc0a9083659b96bbb62b75ce618aad6c07ba1250891a",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 20.558,
+      "sha256": "28ebd439de9239113428c120acc863b8d04c32c5675c40b9659bca20d3532561",
+      "voices": [
+        "de_DE-kerstin-medium^0.94",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a1-e3-hoeren-1-regen": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "fbe50774aa587a4d8de4532334eef701af4976f679812637bb768b7b8006e4f6",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 19.853,
+      "sha256": "e8f00cb1bff762d7688059a692d256c318817cd059374505965adc5a3fd0abbb",
+      "voices": [
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e3-hoeren-1-rezeption": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "ad26fe8e499efdcd16c4158c8de950bc18031655f6950c648026d0403f090b3e",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 20.532,
+      "sha256": "5e3d8b33a475e58aa1b98f31bc1d9c0fe4f1996708a6da8cfe6e4457b17b5dde",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e3-hoeren-1-stadtplan": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "8df21ec565e7a3c20283ec350f045a72b1a8249c6f1cd851f25a42b3ba537a6a",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 20.715,
+      "sha256": "ae5fe2b3249ef4fdd17c8cd271c41e14cd14898901ee30c0c0a3d8a3e5a98169",
+      "voices": [
+        "de_DE-kerstin-medium^0.94",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a1-e3-hoeren-2-campingplatz": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "ac2cf30a67f2917b5c3b5cb784ff15573c5a96140ac36c6bb14d5464761531cc",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 10.658,
+      "sha256": "9def5fad473a35652ecf627652efa6ccc9c67b5a99fc13d5dd343a48878aba44",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e3-hoeren-2-fernbus": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "fc6f4b62e1508ed8e7fe3da8c249ee1524eb46202a9936ffa857479b7ea3bea3",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 12.669,
+      "sha256": "b7d1cd43d203bb596d2f97ce61cbee113579efbf567830f5500777a49d16b4a8",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e3-hoeren-2-schiff": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "e771b273b2858c29b850fb37a4b4841bd797b0c7573d333fe4b22ff87e390791",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 11.572,
+      "sha256": "b6168d30e524fe98f0b26fb39b8f295643c14ab763a82ddc828d72a8150125c7",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e3-hoeren-2-stadtfuehrung": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "e5d0bc587690afbda32395df9e9e9593afc4c5d4d86cd9d41192fd724a0eb098",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 11.128,
+      "sha256": "0c3170d52e5a0c46bb7dd22cfbd06d7ce7003be2f2c5fd60a9892766e156ed78",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e3-hoeren-3-hotel": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "1dc8f75d1faec352c5fee5610d4382ec1fa31708613eede7ec26afa1016bf741",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 15.412,
+      "sha256": "53983d3b9cc37d4e1ac6f89306a962cf55181ae90cf14046c220cccfe140aaaf",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e3-hoeren-3-information": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "58b6a7cd4fcd8033c44637afb5bca5006183d91f5aec98b8bd0a3b187d6ba4fb",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 15.334,
+      "sha256": "927d9a148a85a18ba93e79432b7fecf29a29bc934beba27d410e4b2f27aebb0e",
+      "voices": [
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "a1-e3-hoeren-3-papa": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "c47d8159d0317eab78b18dc51a15e1b1f6cc18464a18216f3b22bf934ab3c990",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 13.192,
+      "sha256": "a99ddff98eff269cd51e714a6b4ecf70125ba53e77c5a04b6ce3adaf926154e3",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a1-e3-hoeren-3-svenja": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "411f5ac6b8c30d58840335aea8a0213b780f395a2468a9851e6914031dc2e729",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 14.132,
+      "sha256": "f356977c7569c0a424d54341c12edfdaa2e32d011d3e3237fe1fa1b6215de49f",
+      "voices": [
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "a1-e3-hoeren-3-tarek": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "506937b166b09659b4c3b95631b0cd67884619cdf19d84e888580183e4ecdfd3",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 12.278,
+      "sha256": "8e07381ff46a9a0c273f4fa06ca5411750baa3714a60178f297abde4dd43b141",
+      "voices": [
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a1-e3-sprechen-1-pruefung": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "82e44e93668e9b50584466b919c70284908e8e0fb6990b356ae40b1f5da6b7bd",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 25.025,
+      "sha256": "fd19c98b95a9ef4e1c6cc1467fd91aad30207566b1f8936d6919ea59b027c6c0",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e3-sprechen-2-finn": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "a25f460d7574c27dbed6bf68e9a509cfa0d0cbb97ee61fcb6b61cbe65d160d8f",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 25.626,
+      "sha256": "2451d01328d15bbd82256e04220b9d3bbce19d25f83ba5558b7cf9cd63aee85b",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a1-e3-sprechen-3-nele": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "14200b9985b9b4f8ef2579278c24c9d17a0f7022ba8b6fb2e9df9d3c90644bd7",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 27.977,
+      "sha256": "f6b77b3de407f21eeecb9866ebd9f515686376338649aff26d0f8a24ec0afaee",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "a2-e1-hoeren-1-bank": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "27ddcba5e92066c702a7983fc69f38d42a9bec9cedf3ffee1aeee017448db13a",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 14.524,
+      "sha256": "2ac0137611d9b32587058fc4ee605e792a2de2ed330a1700bfc6427c982d724d",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a2-e1-hoeren-1-eroeffnung": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "fcc791c29b4d9e3f0e4612d1bac4addbda541b32a21c7cb45f89faefc13b5c34",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 14.08,
+      "sha256": "a1031a4d376444a577cb0dc088389d1ead8d7d13374b08798299a612ba982c7c",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a2-e1-hoeren-1-fundbuero": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "e531f7d8e701e8d854fb3f554a782802bd99bda25c8cb71e837cb7912386cae9",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 15.073,
+      "sha256": "c90796db248c1bc172a7c4ca59b075dbdc5e31177184da5eda1b2fcf22533802",
+      "voices": [
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "a2-e1-hoeren-1-handyservice": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "546ab7d591eb917db99da43c2a5adfa3f55f97e65e46ca3ff4eed00466137109",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 13.976,
+      "sha256": "7e65c1e275fc5833630fb40c85a2663fd55ad3f211666f2f785544999fdde7ed",
+      "voices": [
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a2-e1-hoeren-1-kaufhaus": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "3829748f27e388ec5fc818b8ca7a8875fc9ec4abb0bffd3756e2d9aff834c97c",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 13.74,
+      "sha256": "344ae8109d5bbd473f64d8e4d2659387727a128fcbc06e9a87463ce97d0a13c3",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a2-e1-hoeren-2-erledigungen": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "79b984a202845263968900324135756d8cff1a9dd367d05f02fcff06da30efc6",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 44.434,
+      "sha256": "026cc2b6f4bc00de1805bcaf9e4a5d5ed53faf97df7dcf4e6a1d9aad74b5c781",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a2-e1-hoeren-3-automat": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "c6dab664155aedca91fcf1d6642687c77345f4f51c08010e6d95059b80c07c85",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 13.479,
+      "sha256": "d4891145029bae7e46040e0ce52720c41a3edd151031851a6beb1bb3f190e353",
+      "voices": [
+        "de_DE-kerstin-medium^0.94",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a2-e1-hoeren-3-bestellung": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "e6fddb374250ea69673ba33710c3ab28feef6eca0f241472e95a2ea96afe2771",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 18.495,
+      "sha256": "74c5fac3d0125163aadbd90bada4e3ecf6c536ee40830135063c88613cdd820c",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a2-e1-hoeren-3-friseur": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "4e1d54513ab5f989b8eb87834d24ddd7b735faa67eaa0699d3a6ba796337ddde",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 18.312,
+      "sha256": "4b6aad9c93d177e53ca33583cbe80d436a179338968da0d1dd039410c4283b1d",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a2-e1-hoeren-3-schluessel": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "ed9522422a236885ff9eea3f403d4935578d13b3bf50b5e97de3c509689dfd77",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 15.726,
+      "sha256": "91ed8358f4d56bd93fc0e2758ac61117209fb9f0e8ef84623d41f2b2072815d3",
+      "voices": [
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a2-e1-hoeren-3-umtausch": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "38034cad60a74cb0e7ceb4e4d96dcba83b8523391a1f471f93e1818ac0849040",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 16.901,
+      "sha256": "34546f9fbdfb7ee94394486eb6b6c1e4c97d2238db2dd77b18099634928c8dd8",
+      "voices": [
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a2-e1-hoeren-4-interview": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "e39a4e1c421e42680609c979ef6315e00f9974ee7287e14be9238340169aeb21",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 54.753,
+      "sha256": "399d04f456a5722e0c77890a5d96d95b95b04128ef6474078c28fb2bcedee06e",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a2-e1-sprechen-1-ole": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "d9da3eebb254c17ff203b4067052106201e2575e94ae2a203be67fca9a629b98",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 40.542,
+      "sha256": "845c368f64ef9e8866351ce6a1ed1114df94d003fadde4ed8cc2825cbde7b146",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a2-e1-sprechen-2-pruefung": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "8c2ec98bb49b9360f24647e88d9be08e80e6f6f1df22a446b99633e37e2b6a7d",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 26.828,
+      "sha256": "5ab30202a2e8ca656df1253e142132cb3e81aab20b4000e419fc1918647873f4",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a2-e1-sprechen-3-greta": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "faac774b3c3916264b02ca1e310279997f09e6be04e4e218423dc0112584070f",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 35.971,
+      "sha256": "8d4f342fbc95eb01d4eb88bb4387121501f881ff4c337f0387f42921f47fbae0",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a2-e2-hoeren-1-gesundheitstipp": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "2b9fc71f33613a9252022e777e364c162b75430d7d9d940d9a40c9ba50776571",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 16.588,
+      "sha256": "682184de8a5009facc06fa0a706f81550e30c65591b6c4dafd1a4094ab3f3e0d",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a2-e2-hoeren-1-hallenbad": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "db1fbbd0d1809589b03b2985211820fcfc72c95129bb6ceeb205f4e58d7761e6",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 13.793,
+      "sha256": "93a62e185b16a86a1a3381f7da80a32838dcee280fdf2bd2345a5d0812b0dda2",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a2-e2-hoeren-1-kochkurs": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "756f42d9c9ea785f7db7d730f9e66a74a06ad1e8b2b07805633cc0fe025a6cd8",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 14.106,
+      "sha256": "d58a9dcf8802b44429a1d685d62ce50572f991994c990502d0bf88d2beadc368",
+      "voices": [
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a2-e2-hoeren-1-probetraining": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "9d5098ebb003fb5690bc17f595165439c4fc66eba2b0d2e3053830a4cdcfd9aa",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 14.916,
+      "sha256": "ebb7ba2213fa8ba670dde8c9ead4cb44f74d450b5f2e5056f5021f385199636a",
+      "voices": [
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "a2-e2-hoeren-1-volkslauf": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "ef1b7162e314ca8a0fe9de995760bdf84428a5255d0606c8a699f93f36d41285",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 13.322,
+      "sha256": "5200343a9699a1820d87e3a7b70c18b1a3e07ec794b94224831780a7c8139866",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a2-e2-hoeren-2-ohne-auto": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "873edc0524599f55b471e81e144d098a8a85f07f4ea44de2593e9c42867b9662",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 46.838,
+      "sha256": "157fb8dd84bbcbd8da004f1d876cafb4e2d0bb48660283de54e35f63955e6668",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a2-e2-hoeren-3-erkaeltung": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "a60416cd3b5eade9cf917873a078da0f2cf8bbebeeaa4f6cef5cda6ee8badb0e",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 14.341,
+      "sha256": "9af0cad1c9c7e105cfb7fe75cafeacd1d7ffa8200cd6b04dd0896463f73e2430",
+      "voices": [
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a2-e2-hoeren-3-mittagspause": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "ca12c703a5695abc63a0f39598e5b7db66db3639737af89104856ed731fa5786",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 14.472,
+      "sha256": "8ac76efb7fb094f9b7a6068e2a82927e781cc633a2d2dfd35d61cf44d382b035",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a2-e2-hoeren-3-wanderung": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "fcd07a0c2d0530d31ae186266cbcfc0fdfdd7c83aa88974d31ea8dc7cb286ec5",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 15.308,
+      "sha256": "d114ad9c4e2758b51a0cb0d332f0fdf44270b3658a86e251ec708d84ca1ccdeb",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a2-e2-hoeren-3-yogakurs": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "d1f01cbb6d44744fc3b92cd91f95b4034b002c6cf3841e1c29c7fbdea0030c32",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 13.767,
+      "sha256": "8736a6ff3185f5c1d3799a5380a7609ec861d7a02d33191d396af41014b0fca7",
+      "voices": [
+        "de_DE-kerstin-medium^0.94",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a2-e2-hoeren-3-zehnerkarte": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "51203230784f22ed84bc450d546a74e4285b8c9cf065256429be2779136e2cf0",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 14.916,
+      "sha256": "06a8c5dcb6e0ee4aa97cb917f1fc13cb657f419b6f82d23c06584b8f4940fea3",
+      "voices": [
+        "de_DE-kerstin-medium^0.94",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a2-e2-hoeren-4-interview": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "6bae1b598037b1c143b787c23075bb7c08b1b1e60301b737c9dbd960289926cb",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 53.473,
+      "sha256": "91c8ef11f0049c9ae987a85bdf8885957195294007e96f1c1309b7f5701c2fa2",
+      "voices": [
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a2-e2-sprechen-1-malte": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "d01912ea5ac9a1a7c55dc7c5a0106f6a258a9a6c785a619083582efa8983df36",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 37.172,
+      "sha256": "e8634be9f12d87eafb62dd5bbaf37f2ac9f7e96480eb8e2170394508c5957365",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a2-e2-sprechen-2-pruefung": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "f3fb6748880a33bfb693055f54221648b57e832dd036f79659f0d3a887e473ac",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 23.04,
+      "sha256": "6105abb2c98e982a06e11adbd35e59f0bfbea5e879345628067c3b03b210c923",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a2-e2-sprechen-3-ronja": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "19f05566a71ea09542821ba89930daa4bbdccfb3bd9c4cfb4c65c51c5067b127",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 36.676,
+      "sha256": "b98d7db52ab23f71b585c12728304c884f540b3227ca6241372f401e1079e790",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "a2-e3-hoeren-1-kita": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "55346baae03ce70ad1fe0f0357798bad1ba1dbdd8dec5c95908d771335c5d149",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 15.517,
+      "sha256": "20b917976000f0cc47df072ee99161b174bc3c0ad23da51336e4aaf82a0aafc0",
+      "voices": [
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "a2-e3-hoeren-1-oma": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "fb5c9acbcf8d13b23cc33762c2461b691213254025da92adcdaff1edc83fe11b",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 16.509,
+      "sha256": "3c3b7d7b857ecf245a57691aae31da85ef5b47077b079abe5f0a5c674c6435ee",
+      "voices": [
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "a2-e3-hoeren-1-schulfest": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "3802ef3f3c380d1dd5a39ff7b1161f4329975413b10db666a36071fb89392b91",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 12.225,
+      "sha256": "263e7331999d9c9e59edf979e118aa70dedd2a3ff5cba4a900318fe2d59aedb1",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a2-e3-hoeren-1-vorlesetag": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "d467197c3c11a7c977dce75caa2158639dc89538f3032e5af2f12a449e70ff67",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 14.759,
+      "sha256": "e4a228e13fd2e1072180e9e5087502ab405e269e29160f2d7697aeb647be215d",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a2-e3-hoeren-1-zoo": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "904a49ba331f84b0fc7856e449c8b09dab29916acbf6901a1be7661355cfeafc",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 13.767,
+      "sha256": "d0e65d659a4603e71782ff13ed4848833dfcf44a2e8f3a4364cf79b91399124b",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a2-e3-hoeren-2-geburtstag": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "698048de9cac1bb4bd493d0b2d1ddbb24234713e4ac2056abeef403dd1b32c31",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 43.677,
+      "sha256": "f2022c75fc28f12701c13d64bf881875590fe4eded163c721e08172c9a1ecab6",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a2-e3-hoeren-3-babysitter": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "5f895947212da85b7c3baa4f115b35cbbbece7d62650ac788f2f41d16caf3e3c",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 16.3,
+      "sha256": "cbcaaecda472a36640b97cccffd5c2ca292f51bed6f11b091526dd36c3981188",
+      "voices": [
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a2-e3-hoeren-3-elterngespraech": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "7ab35704f4077f0c9ee3f4ca764cbe9f4cdd0b2f9ac7f77a10544f56cd304af8",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 16.64,
+      "sha256": "0ce9540899e3ca8899517116e8c3cf18aa46938fde8bd15f221552579af8df14",
+      "voices": [
+        "de_DE-kerstin-medium^0.94",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a2-e3-hoeren-3-geschenk": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "80f2682368e43ac5573d0edf0feda40a57da37f3fc7664bf78dcdfd06618bd8c",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 15.752,
+      "sha256": "53945288b7331638b9969dd4364f370ca98913ba1cb84caa6ad2df4e388c5027",
+      "voices": [
+        "de_DE-kerstin-medium^0.94",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a2-e3-hoeren-3-kino": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "a98e13a51b7ef89a393f67d9da4f2cf045155719c51409fdbbe817e30e7ab58e",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 17.293,
+      "sha256": "e919550a63493143509bee3a5e6a5457f4ddbedd64b6d2a8e18e4d421909d817",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a2-e3-hoeren-3-nachbar": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "ab839e980437ff0feeb669972f10286c900830190ea5217fabcc5dc490f155d8",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 15.856,
+      "sha256": "eb753f20f9eb1d1f837bfcb5b6b4242aa12a2604a3ca6e470a18b81ac1f82f5f",
+      "voices": [
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a2-e3-hoeren-4-interview": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "54301a10f9b53531f51196c6de8a4db2606d355bb72d4609e3a3dbb8be1c426c",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 50.86,
+      "sha256": "dbcd0c411a02f359a7ea03d0773ff59b3e99583e2e3f566a58dc524e0ef2d134",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "a2-e3-sprechen-1-jannik": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "86c380b379b005f82c0f5273d4cb83709391918baff614e2d9e98eb7dc2aed41",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 37.486,
+      "sha256": "d6465cffc3b08ad6e4504346d0f367a259032b8f64a39c1348bc5045dfbe3e20",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "a2-e3-sprechen-2-pruefung": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "6e6dd1f045f83307b76262170faff686b39cef85332f841bad9ac0bd2ac291f4",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 23.144,
+      "sha256": "bb9ddb655823cb20e6dd8e7542efab54a435f02d44635dc8999f3a9fea00e9ac",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a2-e3-sprechen-3-merle": {
+      "audioProfile": "a2-suite",
+      "fingerprint": "2a3148afaafb8c935c352e32de9607960d00e2bb725fea0e368ec7ce1fc47416",
+      "lengthScale": 1.04,
+      "lineGapSeconds": 0.35,
+      "seconds": 32.183,
+      "sha256": "e937782cca7a6e227d483d39845e2212394b6111f229e5e47d28f310d02a7569",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "b1-e1-hoeren-1-text1": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "e43cc73911f92e3190784357f575d849b6c16a13f48f6475b711c03c89537c39",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 24.111,
+      "sha256": "aa3fb6e20488ea6911946375d56d3316e1067ace44d295cd7791f60737ccc362",
+      "voices": [
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "b1-e1-hoeren-1-text2": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "c1fdc96375e0405f9e2526f948e03eac16754a800f85465335c856f1316d5918",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 19.984,
+      "sha256": "d11766c2d475f4241084e0f1e023bfbcebef9e6ebfb69937efee72d90641de81",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "b1-e1-hoeren-1-text3": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "e5833bcf27c2a3693297aa7a52fe8944b9957481faab189423743515ce5015ef",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 19.67,
+      "sha256": "09e4144b2d3c061eb9c7ec4f1ee9f3391841533891d111060d59732416e864e8",
+      "voices": [
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b1-e1-hoeren-1-text4": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "5265dbe1a72bfb38dc67784c06c8db259c567eb541e5947e93a76cc2c2d9370e",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 18.756,
+      "sha256": "658e165b807c11a2e5cc057d99326cd5a3e26da7aeb19799a1e4256202153535",
+      "voices": [
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "b1-e1-hoeren-1-text5": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "2169d1d2c26ac925ca3e399d1effb60a913ebf028a8ab608d06d21331e816009",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 23.719,
+      "sha256": "97f46c332586dc56b63583a3da21e70459792e5b6330348adeaa3f080de286ed",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b1-e1-hoeren-2-hotel": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "23469e0cc06c3b86c89e8a84df8dbca8ab91fbab8469bd433a3248bcf6ece91f",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 85.734,
+      "sha256": "b840b105567294f0ea39787b05c42bcfdcd592cc9a6dd8bce1103ef97c1cf19e",
+      "voices": [
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "b1-e1-hoeren-3-gespraech": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "1b7ffcaa353e3a8ab30aff2286254ac712d916bb445d1adbe9ca3fb56718da9f",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 96.705,
+      "sha256": "eeea6a9688c4596f79f203d015b4195f123702f3853dc29fe39bf9710e5bea17",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b1-e1-hoeren-4-diskussion": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "656edf673881d0eee4fda055fa5d74e9bdca621426fe7e62f0f1df1a47fc77d3",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 143.961,
+      "sha256": "04889e421efb96cb598d51f511717d81789a995b5b82763d4db5357e3d40b7af",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "b1-e1-sprechen-1-partner": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "a672b5d45797f3bf07e7e24425c470f492bd206624043f7deafd1d5a367a5a35",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 38.687,
+      "sha256": "a6ee09291d73c8407d6919392203482f8e0b5cc823234f9f00c0f1887c953e42",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b1-e1-sprechen-2-auftrag": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "a26488c037047ec851992a9afe04c5086582b09a8b0ffdfa8868be6607990fbb",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 7.184,
+      "sha256": "a6c5cdfcf48c536e43603a67f08cbaa601c8dda025983bfeaca15a748b600d8d",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b1-e1-sprechen-3-fragen-a": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "e7f504f8d4ac27eb82de3dc8e2470ba70475f513123e925fc1e73aa770294094",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 12.669,
+      "sha256": "6fb97965f1bbaeae896f24ab2b9155344e006fc60c99a2b54373c409b76d8380",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b1-e1-sprechen-3-fragen-b": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "00dd74b2ef06155d26bd433fd923d1d48ca41cdfeccdceb74ba13302995a4445",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 13.27,
+      "sha256": "95445ecf1d23e02358dbebd99d53aefa544ca8e927d44887201f53ff8d45376f",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b1-e1-sprechen-3-partner": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "2247ac8e5031262c0372ebc507c76d6bf41a11c3ec284b44279477ca38c08b31",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 32.444,
+      "sha256": "9e3cb0d28817796ae0826257a66f659b1e73e91349af62fdb0ac31f2cfe79c03",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b1-e2-hoeren-1-text1": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "44da01adb75c61a556210dce1f10dc000419de96337e73b3bf3205b3ee70a2ba",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 23.197,
+      "sha256": "eeacec069982eeed65ef46c5de4185c09ae09b303c65277095eb046c0d032715",
+      "voices": [
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "b1-e2-hoeren-1-text2": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "731c8853bcc569a344761a6815f002703df912695823885aa04de71a0a8179ea",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 20.532,
+      "sha256": "5a7e378574fde5e095c27088b27edb5f55cb375d5558c7bc979e4b81f1679c56",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "b1-e2-hoeren-1-text3": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "8f1e509415130d681433edaf717924132cd165b5b9895d9992496bc3d3850288",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 19.069,
+      "sha256": "463a9c0f4113d4de955a662c33f65fc58282b5240d796cfc4b377998e77b078d",
+      "voices": [
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b1-e2-hoeren-1-text4": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "14ba525782c3815a47511dcbb81a691f1af5cfba7065de9b471b749fc6ededc4",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 18.991,
+      "sha256": "b80b3cbfb3dda39726188f1ea839dcc950086176c23074e19d72be068a3aa994",
+      "voices": [
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "b1-e2-hoeren-1-text5": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "5953ed76beb5e84aaf558543670501fb2028d15a45e89074d89d63de714562a5",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 23.98,
+      "sha256": "34c211eb919bde20278f2a329e678e58abcefb1036d42ff098825ffb973b6626",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b1-e2-hoeren-2-kochkurs": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "84fa3a8fbea28d2bdee2bd56d9b7629717cf9be315781ded7c370b8363d92937",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 72.777,
+      "sha256": "6b408f1fa637fca8eeb2f7aa8b8fb3a30421e8e386e065599e24d4360f121477",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "b1-e2-hoeren-3-gespraech": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "0fa2267f5ab0b1b60309c4c3421c40014b1198daeb08719dc091abb0b04992c3",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 96.653,
+      "sha256": "824bc7188bda4340e0187f0dee290a302ee16c8002cd4be7c868971bcc3902c2",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b1-e2-hoeren-4-diskussion": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "c322cb2b191121f2c4604a2026033fb6d0000e28025ca23754383e046c70f6fa",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 130.168,
+      "sha256": "7cf933660c2262569fdd3eee8bfbf682130104750c62f39bbbf922289b10bda7",
+      "voices": [
+        "de_DE-kerstin-medium^0.94",
+        "de_DE-thorsten-medium",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "b1-e2-sprechen-1-partner": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "7d25e7f0d3848bb8319d96ef2f9a2e6b155f90d106499640404e388f30eb882e",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 43.729,
+      "sha256": "6a2e50c2e73655e7bd04647894c4fbbb940ab5923596de217c11042710e6a1cd",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "b1-e2-sprechen-2-auftrag": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "d1be5491842f8d4c522c031a34eeef7b10b339666c1b461dcd479c98824c70b7",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 7.915,
+      "sha256": "404e1130976f4b9d2414b2a257bfcf95f1d57172e92ff5e25abf8a99a7eea1a6",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b1-e2-sprechen-3-fragen-a": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "a2562f27c63a8c2fb98c38b4fa10e71fb2f905311a65b05bf1f1ea489af1c1d6",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 13.061,
+      "sha256": "069bc61d237d01be0ab9b0b772b2924fa7eb173c76142b011ba9b982240c8ca7",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "b1-e2-sprechen-3-fragen-b": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "2eec9529a10a268d0ff5c6f2535a152bc12097323ffd445c494f1875cac1010d",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 13.375,
+      "sha256": "d7ddf9a460d7ed187a906805f438134fb31a2f248fb61d325596b1a3f3b52d82",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "b1-e2-sprechen-3-partner": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "615391736aae44230314f45477480bd8dd8e42e7b28c22f0dcbe30716e332fb4",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 35.736,
+      "sha256": "ee82d3b837e9c6bbe2ade3db711cd40a464d1f84e7992e6e5fd505da16773af0",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "b1-e3-hoeren-1-text1": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "85ebccf9efee05c27e83a3f35c5b2475261fd22d0886d0e5ec11dac8c95cba79",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 21.891,
+      "sha256": "fef78c56f63b845d0e348bac63ffa6ef02e88344c1c93c44e88e6b2c6af265f1",
+      "voices": [
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "b1-e3-hoeren-1-text2": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "142b12ec630f1441663990948aa36f8b5e4a4566b0096ee809958d1f639a5fd0",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 19.722,
+      "sha256": "e70ad1978acecc0494002213b45cc6445769f6e2460d70b3e1942a16f20f4259",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "b1-e3-hoeren-1-text3": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "68245092595c1e35e9d168f9cf99801d7a3b73e5610a000e9841419c57a2285e",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 19.592,
+      "sha256": "dd092518a57c1369fd3963ed22dc45d7c509e62f7afad641ec6fc9df8f0e0610",
+      "voices": [
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b1-e3-hoeren-1-text4": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "7e2e6b201559707e21c965a1da16456095994ba2b5a3979d1fd9fec45d9d5d64",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 21.812,
+      "sha256": "006beae7ee96e4a1ec671a9a5b4d43e849df9dbc1d3db2068783670908e6b6d1",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b1-e3-hoeren-1-text5": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "9ab5635a0e42ef46d79bcaf4e0e27ccb4ee4a77cecc998367d82eeca1e4806b0",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 23.458,
+      "sha256": "c51b1e7033c3ff3574cf7657120224448700ba7b035a9e3ba5477b6f7dda1114",
+      "voices": [
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "b1-e3-hoeren-2-fuehrung": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "5a7ef4a39c1b7db578f969c20dea3ebe988cee911a3d9438c76da4c1df19a589",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 75.259,
+      "sha256": "21f49a03a642e8a028f1e67a714b8c874cc5559004c041a1e9cf0fc732faaa1d",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "b1-e3-hoeren-3-gespraech": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "7e517a842c6605a8d858527f78aca4b497d906e8cb3f92eaace102c4bafe53fd",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 91.089,
+      "sha256": "61523d31d074def5fb0c172d38d4e0974a52f0edbd515ce6e83627b286f47039",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b1-e3-hoeren-4-diskussion": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "de154464906f700e4172a7a00944def209a4a3352010e8a6e656b6dc81e05a9c",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 136.124,
+      "sha256": "66f12a59b4780a7f08479c4325501116730c1b81504378fc3eb8be378ca8403d",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "b1-e3-sprechen-1-partner": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "2bb6b0b0f7b6dd46aead056dc19355a0f65213d3d8d0193b5dd72fd6680e7e60",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 40.333,
+      "sha256": "7b0e0e73207d6a1dbb9f2a6f7eda8ba4da992b3a25b0ca2ebd264700e061f7a0",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b1-e3-sprechen-2-auftrag": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "e33cd1e536ad4709b281beb812518184dd8de875092ece9dc334bfaaa456d073",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 7.393,
+      "sha256": "e535cb5cc2536488d9d84a1e1d7a05815df88e2063b94f98b06e90dab7da5450",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b1-e3-sprechen-3-fragen-a": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "bc666fbd1ed0c19e1fa5b9d25a05b31a2cdeb06201374216759302d0732919e2",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 12.199,
+      "sha256": "4e9b66c657e09ea7e7bcc85359b3439a15f6039e0557b979af5c54c223b23699",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b1-e3-sprechen-3-fragen-b": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "7651e8c56f33dc28b5dfa9eeb7926cfcbd632e0ac2add1a68f70909ebbe3c529",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 12.251,
+      "sha256": "90282f583476e74f385cabe499867b863fb5148af50c52a73956bceac5208754",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b1-e3-sprechen-3-partner": {
+      "audioProfile": "b1-suite",
+      "fingerprint": "d81184cdbcf770b20957b12a28c0aa417d7d15b52bf1fc9ee41e2280e393199e",
+      "lengthScale": 1.0,
+      "lineGapSeconds": 0.27,
+      "seconds": 36.441,
+      "sha256": "52f386271b312fcaa8eef42e4bb2c6d042584f45789d9d7e8b7359fec1d0bd1b",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b2-e1-hoeren-1-text1": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "db08a20da5087c94768a95523233ad7ce48e8ee48ae6893d1e15687145707e6c",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 27.272,
+      "sha256": "af36b1b443da5fba0b194126412db6222a724a408e6bbdad8f3b58acfc6c23c3",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b2-e1-hoeren-1-text2": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "f2eedac16c4838dadc6399b2b442c3fdbbcac81f08bb5f40a42201e3bcab0a4f",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 24.816,
+      "sha256": "d950f607da6764d6807576579ca9a982b9f54ff58dffc531e1c5305734674e64",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "b2-e1-hoeren-1-text3": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "6f32d95a9726bb772b52f6e731b3d9ea870433e1750bb66b55717461864c28de",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 24.242,
+      "sha256": "920065da7157d5722d31835b4e178923b297b3f9e473c0d9d855b2499b0dbca3",
+      "voices": [
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "b2-e1-hoeren-1-text4": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "5b3e7ea208a7935e86ae49056c0118459e455e6dfffe1a486675fcb58e543c13",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 24.242,
+      "sha256": "ad7e221692a3bed2eb328af56e429f50a42a2b292c311e7f41e6ebacbf639a5d",
+      "voices": [
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b2-e1-hoeren-1-text5": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "d1de7327665b0816c2335d6fc0312e62f894ae6b3dc10601794f49bea7470e25",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 25.26,
+      "sha256": "49638dc9e427ec7211795a2f107f02ab8d0968f28ab420d3d96bc105b08f11b1",
+      "voices": [
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "b2-e1-hoeren-2-interview": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "3b1967131727ffe5f94e4b94f6141a86375da85bb10a853aa737751a049299da",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 127.347,
+      "sha256": "cad7424dcda136ee67f6426e774eb85b34f1fe259c3be69acd6021ba4052a6f4",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "b2-e1-hoeren-3-diskussion": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "712a095e2b18500e6dfdce08addfda2ed1b482f4d6dc14600aeccf612f9a9f0c",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 131.422,
+      "sha256": "4b5d9dd5388bd2ef349f8c0fe60932b2a5adb9c3b99ddb4d2246f9a4c12d4e39",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "b2-e1-hoeren-4-vortrag": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "82ab2cf7dc4f189698a924146bf10193c1601490b8f45d7ab5caa0c52897a9a1",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 143.882,
+      "sha256": "9076e564941334cb77fcc37aa4ce829c93c07f5a356182a36d7a52a24fc7c744",
+      "voices": [
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "b2-e1-sprechen-1-auftrag": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "cf35c20ca16aef54d897d894c1011ef291e559ebef2652938b28b42d8ecd1d50",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 10.71,
+      "sha256": "3c5a99b058787dbc9f00d4de5fdbaf4c3240875bf4a492d5ef6e49c7a9d978bc",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b2-e1-sprechen-1-fragen-a": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "f3b3aeea25f318af1e2a02fb2ba462083800e43062c545d73176d08c36a46848",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 18.416,
+      "sha256": "3e036d4109e91021c7e334e1be4f033da3100079aab0966d3c189f1065932ff1",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b2-e1-sprechen-1-fragen-b": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "e28f5c7274a9ef3363ff41d03d5970418d5a9ed3585be0ef44093250f7925301",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 16.562,
+      "sha256": "e62a9434d8fd1630de2f9a35a044960e52984a0be5ad9729784d0d6a0f5f1eac",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b2-e1-sprechen-2-pia": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "9e5249d5a908d684cc9f6283bbb3baf724398b932bd454c5d6a40005e2ef2f4f",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 53.864,
+      "sha256": "bbeb64f9837cbfd4298ae6942c476d6606507ec47527a6df01212f2d26107a1b",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "b2-e2-hoeren-1-text1": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "9f8b3d58d51e3607b7ec4f4b9672219535edae22e4e5c9815b138e5a02485d4a",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 24.059,
+      "sha256": "d7e735578e0d30107ce06abc36cf46a19da3fe6ab048842bfd2940715bf6a035",
+      "voices": [
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "b2-e2-hoeren-1-text2": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "a3dd3d2aac4fdaf617b10a650f235b2885b8c87b858fbeb409e5617b2fe7be20",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 28.369,
+      "sha256": "f25389b02092d01af95690a55b84aefd6581a2ff199a6b38503f79e927598949",
+      "voices": [
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "b2-e2-hoeren-1-text3": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "f6005885d0476b7b5da81ef6f752f3d1290710d25047261aa4a938b99b4333c9",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 26.828,
+      "sha256": "b7a6ef991858956c619fcb9eba092d415ec581d44c6f7c2cdff3e145149c978e",
+      "voices": [
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "b2-e2-hoeren-1-text4": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "7397179bfc9b866b74c0aebd0d0cd01c7644ccaeb9276f1ff9931ed8f04726d0",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 24.294,
+      "sha256": "01f346f5b63304f1c57b0e45667bab1055f0ebd3bbf05970068cb749baf06bfc",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b2-e2-hoeren-1-text5": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "6a43ec49b09e2122620493c4a68d0d70b0f79b479fde71be9aaaa1fe986ea0eb",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 23.902,
+      "sha256": "e6866a4c8a2c03fcb0a776adaf8c727fe923f4bb5c0a0601591b26da6179f7b5",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "b2-e2-hoeren-2-interview": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "c0fda4f951169b68fc0badc4ab0a9fdc7053b469b1807ce8eed54121a515958e",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 132.624,
+      "sha256": "c13584f3afc071112684c92b93859d4c46b284ede4e5ced51fa3ea0ee3110e18",
+      "voices": [
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "b2-e2-hoeren-3-diskussion": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "02d9bbe05e6e0b4b86cda2eb9d324f839869333e3587c4437317ea0e6535fe04",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 131.605,
+      "sha256": "35ca39b1109e0e8fb14c4823e788ef6d42736580c67d99e24bff4d72612bf0b0",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "b2-e2-hoeren-4-vortrag": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "fe55698711ff7277930773143b142ba8637f3e84ef0bc1b12132ad3cdc536bd8",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 125.309,
+      "sha256": "b137f8d94980f4e33a8e73b3c151c41966033643db2fdb484a313410b82ecdbc",
+      "voices": [
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b2-e2-sprechen-1-auftrag": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "53f69a13bd09c436c0bf8ba480e26325c9821ae6f7b40e0b90bcdc41fe850c3d",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 10.893,
+      "sha256": "a1a4f2547061d9e25d2e6e61c87083b76215173eeec5e534a762eaf9f3e432f4",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b2-e2-sprechen-1-fragen-a": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "bb6cfea37c601ca50f63e8172ec4f72048be146d762e301fee48ad88607c91c4",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 16.039,
+      "sha256": "9dfafa7281b5b4d0285edc61b39d1a52f85f345236a2baff1fc5f3fad4984e4e",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b2-e2-sprechen-1-fragen-b": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "72a0645a01111d0b7f90e72d3bf90903d05659a1c71af562c647755075a57f42",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 16.196,
+      "sha256": "e2373ed860c1b00c81e42980b5295a63bea940d1eb41ede607c4943c1e7d9fee",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b2-e2-sprechen-2-jakob": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "de641123477b42f329e1450eca17313c20c8f0ee8ae3503354b1640e00d496f0",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 47.804,
+      "sha256": "780098c358a506ffbaa16439f5d1ae5365d0783fe70a063e9cfc28b4c7b61e8e",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b2-e3-hoeren-1-text1": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "3fd393904b8597834f13c614e62c063680aac386ee9f921891a0c9c4a9c53115",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 24.921,
+      "sha256": "b9144b96f2d6f50c1468c783e7025d12189d912f704814e0f419e926cdd0d347",
+      "voices": [
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "b2-e3-hoeren-1-text2": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "8c3dc74b1f2b1a6c00b5ad98c5340edde0a304a4365b5df025d6fe445684cc16",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 23.275,
+      "sha256": "ffb9972fb33a4232a4a5114e63c34cf5e44884cacc021df46fb81411103657c8",
+      "voices": [
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "b2-e3-hoeren-1-text3": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "9e1ddf86c804575f517ae98db3fb8a68943801b72a6046d2de8241fa69731a70",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 27.847,
+      "sha256": "78445dd8ab7e7ec2f4208f70228d912c74afc6aab721585617a85d07d6fc0b68",
+      "voices": [
+        "de_DE-kerstin-medium^0.94"
+      ]
+    },
+    "b2-e3-hoeren-1-text4": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "30ea4b737221269b4fbe74f54dcb27add49b1a5524fae69c8e6c4ffb52d304e3",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 22.648,
+      "sha256": "9879b7154eb48c2c2c134d12a0524d4f3ff05da4833afbf45ce9788f1d6f1790",
+      "voices": [
+        "de_DE-thorsten-medium^1.06"
+      ]
+    },
+    "b2-e3-hoeren-1-text5": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "e517c42c31a739cdfc7fe3f6380d071a4c361a1d61b08f74a1d4bb9fcfdb4983",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 26.384,
+      "sha256": "3333dd11f784d5c39b9f8897b1991e711656a5f4675dd932cc0bd6172e092c0e",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b2-e3-hoeren-2-interview": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "27260f3247a5e64fa3e6369269195541357fc4bc6473bde48b9508f29092ec1e",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 134.243,
+      "sha256": "66012a191d181cc2f50e4c07ab9f1a43fe58b527a14222a199367a3b929c2d36",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-thorsten-medium"
+      ]
+    },
+    "b2-e3-hoeren-3-diskussion": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "475b2f2956f4e603a9f2e554d4a813c0a319eb4559e434e8773ec28356796866",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 130.403,
+      "sha256": "eb87a6a3e546035107499a7d6807b61cf8d6d44f0c79920f7253a4492e3cf120",
+      "voices": [
+        "de_DE-kerstin-medium^1.07",
+        "de_DE-thorsten-medium",
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "b2-e3-hoeren-4-vortrag": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "9015a718b8bfa805e2ad088711e138019b7403c98838b862bcbb4cd3f395f536",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 126.981,
+      "sha256": "f9642c2e2b85d6f43f8ce77a6a77ec172f784c8debaacfe4d8dbd407d5345e3a",
+      "voices": [
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "b2-e3-sprechen-1-auftrag": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "de01a672b637dfafc7d4288c262459bcace567ac9853d7e47a5829bc07638637",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 10.762,
+      "sha256": "ab70ce0c7ae8f35c9bffb072cf11ca99b01294eb7a97945047f563f74b8a042c",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b2-e3-sprechen-1-fragen-a": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "78c61c30a2ffe778e94d1898fba70cbba816a1d248cdbc0ccbd2e29cf7ae682b",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 17.215,
+      "sha256": "1654e46a484058953d4cbcd04303ed527e14b03d0c803b4136268a9fe53abf2e",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b2-e3-sprechen-1-fragen-b": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "7757b140b59c38d23652f4c94903841d97d32013ff1563e7ef4ce0105482b3cf",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 14.968,
+      "sha256": "78431fd37592f83ee11a2fd060ae1c7c7c8a6c350aa166bc324e40caa18295b0",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "b2-e3-sprechen-2-malin": {
+      "audioProfile": "b2-suite",
+      "fingerprint": "d9932497925c9a0bfa8dfdec6582fc09c4a83f4a1db9063fe1d257fa76ca55ca",
+      "lengthScale": 0.97,
+      "lineGapSeconds": 0.23,
+      "seconds": 49.816,
+      "sha256": "4303b4929c28423a89c039aa7602fb2cf328e2b930a85be4a036420931da0c8d",
+      "voices": [
+        "de_DE-kerstin-medium",
+        "de_DE-kerstin-medium^1.07"
+      ]
+    }
+  },
+  "renderer": "Piper V3 · Thorsten et Kerstin et voix de voices.json"
+}

@@ -1,0 +1,1942 @@
+{
+  "number": 1,
+  "key": "b2-1",
+  "label": "Sujet A",
+  "title": "Bildung und Gesellschaft",
+  "description": "Examen de fin du niveau B2 : quatre épreuves chronométrées (Lesen 65 min, Hören 40 min, Schreiben 75 min, Sprechen 15 min) ; Lesen et Hören sur 30 points, Schreiben et Sprechen sur 100 ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "sources": [
+    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "b2-suite",
+  "layer": "content/examens/source/b2/variante-1.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen · Compréhension écrite",
+      "minutes": 65,
+      "maxPoints": 30,
+      "passPercent": 60,
+      "strategies": "Die Zeit läuft für die ganze Prüfung. Richtwerte: Teil 1 etwa 18 Minuten, Teil 2 und 3 je 12, Teil 4 etwa 13, Teil 5 etwa 10 Minuten. [fr?] Le chronomètre tourne pour toute l’épreuve. Repères : partie 1 environ 18 minutes, parties 2 et 3 12 chacune, partie 4 environ 13, partie 5 environ 10.\nVerschaffen Sie sich zuerst einen Überblick über die Aufgaben, dann lesen Sie den Text gezielt Abschnitt für Abschnitt. [fr?] Survolez d’abord les questions, puis lisez le texte de façon ciblée, passage par passage.\nEine Lösung ist fast immer umformuliert. Ein Wort, das wörtlich im Text steht, ist eher ein Hinweis auf eine Falle. [fr?] La réponse est presque toujours reformulée ; un mot repris tel quel du texte signale plutôt un piège.\nTeil 3: Lesen Sie den Satz vor und nach jeder Lücke. Pronomen und Verbindungswörter zeigen, welcher Satz passt. [fr?] Partie 3 : lisez la phrase avant et après chaque trou ; pronoms et mots de liaison indiquent la phrase qui convient.\nTeil 5: Achten Sie auf Bedingungen und Ausnahmen wie „nur“, „spätestens“, „sofern“ oder „ausgenommen“. [fr?] Partie 5 : repérez les conditions et les exceptions (seulement, au plus tard, à condition que, sauf)."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören · Compréhension orale",
+      "minutes": 40,
+      "maxPoints": 30,
+      "passPercent": 60,
+      "strategies": "Sie können jeden Text zweimal hören. Lesen Sie vorher die Aufgaben und überlegen Sie: Wer spricht, wo und worüber? [fr?] Vous pouvez écouter chaque document deux fois. Lisez d’abord les questions et demandez-vous : qui parle, où, de quoi ?\nNutzen Sie das erste Hören für den Gesamtsinn und das zweite für die Details, die Ihnen noch fehlen. [fr?] Servez-vous de la première écoute pour le sens général, de la seconde pour les détails qui vous manquent.\nIn Interviews und Vorträgen folgen die Aufgaben dem Verlauf. Verpassen Sie eine Stelle, gehen Sie zur nächsten Aufgabe. [fr?] Dans les entretiens et les exposés, les questions suivent le déroulement : si vous manquez un passage, passez à la suite.\nTeil 3: Merken Sie sich, wer zustimmt, wer widerspricht und wer nur eine fremde Meinung wiedergibt. [fr?] Partie 3 : retenez qui approuve, qui contredit et qui rapporte seulement l’avis d’un autre."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben · Production écrite",
+      "minutes": 75,
+      "maxPoints": 100,
+      "passPercent": 60,
+      "strategies": "Teilen Sie die Zeit ein: etwa 50 Minuten für Teil 1, etwa 25 für Teil 2, jeweils mit einigen Minuten zum Korrekturlesen. [fr?] Répartissez le temps : environ 50 minutes pour la partie 1, environ 25 pour la partie 2, relecture comprise.\nTeil 1: Erstellen Sie vor dem Schreiben einen kurzen Plan: Einleitung, Position, Argumente mit Beispielen, Gegenargument, Schluss. [fr?] Partie 1 : faites un plan avant d’écrire : introduction, position, arguments illustrés, objection, conclusion.\nEntwickeln Sie wenige Punkte gründlich, statt viele nur anzudeuten. Absätze machen Ihren Aufbau sichtbar. [fr?] Développez quelques points à fond plutôt que d’en effleurer beaucoup ; les paragraphes rendent votre plan visible.\nTeil 2: Betreff, formelle Anrede, sachlicher Ton, eine klare Bitte oder ein Vorschlag und ein passender Gruß. [fr?] Partie 2 : objet, formule d’appel formelle, ton factuel, une demande ou une proposition claire et une salutation adaptée."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen · Production orale",
+      "minutes": 15,
+      "maxPoints": 100,
+      "passPercent": 60,
+      "strategies": "Hier hören Sie die Prüferin oder Ihre Gesprächspartnerin und nehmen Ihre Antworten auf. Hören Sie zuerst ganz zu. [fr?] Ici, vous écoutez l’examinatrice ou votre interlocutrice et enregistrez vos réponses ; écoutez d’abord jusqu’au bout.\nNotieren Sie Stichwörter zu jedem Punkt, aber keine ganzen Sätze: Sprechen Sie frei. [fr?] Notez des mots-clés pour chaque point, pas de phrases entières : parlez librement.\nTeil 1: Kündigen Sie Ihre Gliederung an und halten Sie sie ein; beantworten Sie danach die Fragen ausführlich. [fr?] Partie 1 : annoncez votre plan et suivez-le ; répondez ensuite aux questions en développant.\nTeil 2: Gehen Sie auf jedes Argument ein, bevor Sie ein eigenes bringen, und schlagen Sie am Ende einen Kompromiss vor. [fr?] Partie 2 : répondez à chaque argument avant d’avancer le vôtre et proposez un compromis à la fin."
+    }
+  ],
+  "parts": [
+    {
+      "id": "b2-e1-lesen-1",
+      "section": "lesen",
+      "teil": 1,
+      "maxPoints": 9,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Ein Forum: Lernen ohne Noten?",
+      "estimatedMinutes": 18,
+      "instructions": "Lesen Sie die vier Beiträge im Forum. Zu welcher Person passen die Aussagen 1 bis 9? Eine Person kann mehrmals die Lösung sein. [fr?] Lisez les quatre contributions du forum. À quelle personne correspondent les affirmations 1 à 9 ? Une même personne peut être la réponse plusieurs fois.\n\nFORUM SCHULE UND BILDUNG\nUnsere Frage der Woche: Brauchen Kinder Noten, um gut zu lernen?\n\nANTJE, 47, GRUNDSCHULLEHRERIN\nAn unserer Schule gibt es bis zur vierten Klasse keine Ziffernnoten mehr. Stattdessen schreiben wir ausführliche Lernberichte und führen zweimal im Jahr Gespräche mit Kind und Eltern. Der Aufwand ist enorm, das gebe ich zu: Für einen einzigen Bericht brauche ich oft eine Stunde. Aber die Kinder erfahren endlich, was sie schon können und woran sie arbeiten müssen. Eine Drei sagt darüber gar nichts. Seit der Umstellung beobachte ich, dass schwächere Schüler weniger Angst vor Fehlern haben und sich häufiger melden. Wer Noten für objektiv hält, sollte einmal erleben, wie unterschiedlich zwei Kollegen dieselbe Arbeit bewerten.\n\nCEM, 39, SOFTWAREENTWICKLER UND VATER\nUnser Sohn besucht eine Gemeinschaftsschule, an der es bis zur achten Klasse keine Noten gibt. Ehrlich gesagt war ich anfangs skeptisch, denn ich bin mit Noten groß geworden und wusste immer, wo ich stand. Inzwischen sehe ich das differenzierter: Die schriftlichen Rückmeldungen sind zwar lang, aber sie zeigen genau, wo es hakt. Was mich allerdings stört: Spätestens beim Abschlusszeugnis und bei der ersten Bewerbung zählen wieder nur Zahlen. Dann müssen die Jugendlichen plötzlich mit einem System klarkommen, das sie kaum kennen. Solange sich daran nichts ändert, ist die notenfreie Schule für mich nur eine halbe Lösung.\n\nFRIEDERIKE, 17, SCHÜLERIN\nIch gebe zu, dass mich Noten motivieren. Vor einer Klassenarbeit lerne ich einfach mehr, wenn ich weiß, dass sie zählt. Trotzdem finde ich das System oft unfair. In Mathe bekomme ich gute Noten, weil mir das Fach liegt, während meine Freundin sich wochenlang abmüht und am Ende trotzdem nur eine Vier schreibt. Ihre Mühe sieht niemand. Mir würde es schon reichen, wenn neben der Note stünde, was man verbessern kann. Ganz abschaffen möchte ich Noten aber nicht, denn ohne sie würden viele in meiner Klasse vermutlich gar nichts mehr tun. Das klingt hart, ist aber leider meine Erfahrung.\n\nHOLGER, 58, AUSBILDUNGSLEITER\nIch wähle seit über zwanzig Jahren Auszubildende für einen Metallbetrieb aus. Auf die Zeugnisnoten schaue ich dabei immer weniger. Eine Eins in Deutsch verrät mir nicht, ob jemand zuverlässig ist, im Team arbeiten kann oder bei Problemen nachfragt. Deshalb laden wir inzwischen fast alle Bewerber zu einem Probetag ein. Dort zeigt sich in wenigen Stunden mehr als in sämtlichen Zeugnissen. Mit ausführlichen Lernberichten könnte ich ehrlich gesagt wenig anfangen, denn bei zweihundert Bewerbungen fehlt mir schlicht die Zeit, seitenlange Texte zu lesen. Was wir bräuchten, wäre eine kurze, aussagekräftige Einschätzung der Stärken.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer meint, dass eine Note stark davon abhängt, wer bewertet? [fr?] Qui pense qu’une note dépend beaucoup de la personne qui corrige ?",
+          "explanation": "Antje: „wie unterschiedlich zwei Kollegen dieselbe Arbeit bewerten“. Die anderen kritisieren Noten aus anderen Gründen. [fr?] Antje : deux collègues notent différemment le même travail.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Antje",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Cem",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Friederike",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Holger",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer lernt nach eigener Aussage mehr, wenn eine Leistung bewertet wird? [fr?] Qui dit apprendre davantage quand un travail est noté ?",
+          "explanation": "Friederike: „Vor einer Klassenarbeit lerne ich einfach mehr, wenn ich weiß, dass sie zählt.“ [fr?] Friederike travaille plus quand le contrôle compte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Antje",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Cem",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Friederike",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Holger",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wer hält eine praktische Erprobung für aussagekräftiger als Zeugnisse? [fr?] Qui juge un essai pratique plus révélateur que les bulletins ?",
+          "explanation": "Holger lädt Bewerber zu einem Probetag ein: „Dort zeigt sich in wenigen Stunden mehr als in sämtlichen Zeugnissen.“ [fr?] Holger : une journée d’essai en dit plus que tous les bulletins.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Antje",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Cem",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Friederike",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Holger",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer hat seine Haltung zu Schulen ohne Noten mit der Zeit geändert? [fr?] Qui a changé d’avis avec le temps sur les écoles sans notes ?",
+          "explanation": "Cem: „anfangs skeptisch … Inzwischen sehe ich das differenzierter“. [fr?] Cem était sceptique au début, il nuance aujourd’hui.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Antje",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Cem",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Friederike",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Holger",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer bedauert, dass Anstrengung bei der Bewertung keine Rolle spielt? [fr?] Qui regrette que l’effort ne compte pas dans la note ?",
+          "explanation": "Friederike über ihre Freundin, die sich „wochenlang abmüht“: „Ihre Mühe sieht niemand.“ [fr?] Friederike : l’effort de son amie n’est pas reconnu.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Antje",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Cem",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Friederike",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Holger",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wer erwähnt, wie viel Zeit das Schreiben von Lernberichten kostet? [fr?] Qui mentionne le temps que prend la rédaction des bilans ?",
+          "explanation": "Antje: „Für einen einzigen Bericht brauche ich oft eine Stunde.“ Holger spricht dagegen von der Zeit, die ihm zum Lesen fehlt. [fr?] Antje met une heure par bilan ; Holger parle du temps de lecture qui lui manque.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Antje",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Cem",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Friederike",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Holger",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Wer befürchtet, dass Jugendliche später auf Noten schlecht vorbereitet sind? [fr?] Qui craint que les jeunes soient mal préparés aux notes plus tard ?",
+          "explanation": "Cem: Beim Abschlusszeugnis zählen wieder Zahlen, „mit einem System …, das sie kaum kennen“. [fr?] Cem : au moment du diplôme, les jeunes découvrent un système qu’ils connaissent mal.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Antje",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Cem",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Friederike",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Holger",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Wer wünscht sich statt langer Texte eine knappe Beschreibung der Fähigkeiten? [fr?] Qui souhaite une description brève des capacités plutôt que de longs textes ?",
+          "explanation": "Holger: „eine kurze, aussagekräftige Einschätzung der Stärken“. Friederike will dagegen die Note behalten und ergänzen. [fr?] Holger veut une évaluation courte des points forts ; Friederike veut garder la note en la complétant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Antje",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Cem",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Friederike",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Holger",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Wer hat beobachtet, dass leistungsschwächere Kinder mutiger geworden sind? [fr?] Qui a constaté que les élèves plus faibles ont gagné en assurance ?",
+          "explanation": "Antje: Schwächere Schüler haben „weniger Angst vor Fehlern“ und melden sich häufiger. [fr?] Antje : les plus faibles ont moins peur de se tromper.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Antje",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Cem",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Friederike",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Holger",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b2-e1-lesen-2",
+      "section": "lesen",
+      "teil": 2,
+      "maxPoints": 6,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 2 · Ein Zeitungsartikel: Mit siebzig in den Hörsaal",
+      "estimatedMinutes": 12,
+      "instructions": "Lesen Sie den Artikel und die Aufgaben 1 bis 6. Wählen Sie jeweils die richtige Antwort a, b oder c. [fr?] Lisez l’article et les questions 1 à 6. Choisissez chaque fois la bonne réponse : a, b ou c.\n\nMIT SIEBZIG ZURÜCK IN DEN HÖRSAAL\n\nMontagmorgen, kurz vor zehn, Hörsaal drei der Universität Kronstedt. Zwischen den Studierenden, die noch schnell ihre Laptops aufklappen, sitzt Gisela Marquardt mit Block und Füller. Ihre Notizen schreibt sie, wie sie sagt, aus Prinzip von Hand. Die 71-Jährige war fast vierzig Jahre lang Buchhalterin, seit zwei Semestern hört sie Vorlesungen in Kunstgeschichte. „Früher hatte ich für so etwas nie Zeit“, sagt sie. „Jetzt will ich endlich verstehen, was ich in Museen immer nur bewundert habe.“\n\nGisela Marquardt ist eine von rund 500 Gasthörerinnen und Gasthörern über sechzig, die sich in diesem Semester eingeschrieben haben. Ihre Zahl hat sich in den vergangenen zehn Jahren fast verdoppelt. Für 120 Euro pro Semester dürfen sie die meisten Vorlesungen besuchen. Prüfungen legen sie nicht ab, einen Abschluss erwerben sie nicht. Manche Veranstaltungen bleiben allerdings regulären Studierenden vorbehalten, vor allem Seminare mit begrenzter Teilnehmerzahl.\n\nNicht alle sind von den älteren Kommilitonen begeistert. In Online-Foren beklagen sich Studierende über überfüllte Hörsäle und über Senioren, die in Vorlesungen lange Fragen stellen oder ausführlich von eigenen Erfahrungen erzählen. Die Universität hat reagiert: In besonders gefragten Fächern wie Psychologie werden Gasthörer nur noch zugelassen, wenn Plätze frei bleiben.\n\nHanna Lüders, die das Seniorenstudium leitet, hält die Kritik für teilweise berechtigt, warnt aber vor Verallgemeinerungen. „Die große Mehrheit unserer älteren Gäste ist ausgesprochen rücksichtsvoll“, sagt sie. Viel wichtiger sei, was beide Seiten voneinander lernen könnten. In einem Projekt arbeiten Geschichtsstudierende mit Gasthörern zusammen, die von ihrem Alltag in den Sechziger- und Siebzigerjahren berichten. „Für die Jungen ist das lebendige Quellenarbeit, für die Älteren eine Anerkennung ihrer Erfahrungen.“\n\nHinzu kommt ein Effekt, den die Altersforschung seit Langem beschreibt: Wer im Ruhestand geistig aktiv bleibt und regelmäßig unter Menschen kommt, bleibt meist länger gesund. Ein Studium ersetzt keine Medizin, doch es kann der Einsamkeit vorbeugen, die im Alter ein unterschätztes Risiko darstellt.\n\nGisela Marquardt hat ihre Pläne für das nächste Semester jedenfalls schon gemacht: Neben Kunstgeschichte will sie Italienisch belegen. „Mein Enkel lacht über mich“, erzählt sie. „Aber inzwischen fragt er mich auch, ob ich ihm bei seiner Hausarbeit helfe.“ Und falls ihr das Italienische zu schwer wird, hat sie schon eine Alternative im Blick: Philosophie.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum besucht Gisela Marquardt Vorlesungen in Kunstgeschichte? [fr?] Pourquoi Gisela Marquardt suit-elle des cours d’histoire de l’art ?",
+          "explanation": "„Früher hatte ich für so etwas nie Zeit … Jetzt will ich endlich verstehen, was ich in Museen immer nur bewundert habe.“ Gasthörer erwerben keinen Abschluss. [fr?] Elle veut enfin comprendre ce qu’elle admirait dans les musées ; les auditeurs libres n’obtiennent pas de diplôme.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie möchte nach dem Berufsleben ein altes Interesse vertiefen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie möchte später Führungen in einem Museum anbieten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie braucht einen Abschluss für eine neue Tätigkeit.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was gilt für die Gasthörer über sechzig? [fr?] Qu’est-ce qui vaut pour les auditeurs libres de plus de soixante ans ?",
+          "explanation": "120 Euro pro Semester; „Prüfungen legen sie nicht ab“. Manche Seminare bleiben regulären Studierenden vorbehalten. [fr?] Ils paient 120 euros et ne passent pas d’examens ; certains séminaires leur sont fermés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie können nach einigen Semestern einen Abschluss erwerben.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie haben zu allen Lehrveranstaltungen freien Zugang.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie zahlen einen Beitrag, legen aber keine Prüfungen ab.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie hat die Universität auf die Kritik reagiert? [fr?] Comment l’université a-t-elle réagi aux critiques ?",
+          "explanation": "In Fächern wie Psychologie werden Gasthörer „nur noch zugelassen, wenn Plätze frei bleiben“. [fr?] Dans les filières demandées, les auditeurs libres ne sont admis que s’il reste des places.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ältere Gäste dürfen in Vorlesungen keine Fragen mehr stellen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "In gefragten Fächern haben reguläre Studierende Vorrang.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Gebühr für das Seniorenstudium wurde deutlich erhöht.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie sieht Hanna Lüders die älteren Gasthörer? [fr?] Comment Hanna Lüders voit-elle les auditeurs âgés ?",
+          "explanation": "„Die große Mehrheit unserer älteren Gäste ist ausgesprochen rücksichtsvoll.“ Die lange erzählten Erfahrungen sind der Vorwurf der Studierenden. [fr?] Pour elle, la grande majorité est très respectueuse ; le reproche vient des étudiants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die meisten verhalten sich gegenüber den Jüngeren rücksichtsvoll.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie bringen ihre Erfahrungen zu oft in die Vorlesungen ein.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie sollten nur noch an gemeinsamen Projekten teilnehmen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welchen Nutzen des Studiums im Alter hebt der Artikel hervor? [fr?] Quel bénéfice des études au grand âge l’article souligne-t-il ?",
+          "explanation": "Es „kann der Einsamkeit vorbeugen“; ausdrücklich: „Ein Studium ersetzt keine Medizin.“ Vom Gedächtnis ist nicht die Rede. [fr?] Les études préviennent l’isolement ; elles ne remplacent pas la médecine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Es ersetzt für viele ältere Menschen eine ärztliche Behandlung.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Es verbessert nachweislich das Gedächtnis aller Teilnehmer.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Es kann helfen, im Alter nicht zu vereinsamen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wie stellt der Artikel das Seniorenstudium insgesamt dar? [fr?] Comment l’article présente-t-il les études des seniors dans l’ensemble ?",
+          "explanation": "Der Artikel nennt die Kritik der Studierenden, betont aber den Austausch zwischen den Generationen und den Nutzen für die Gesundheit. [fr?] L’article cite les critiques, mais met en avant les échanges entre générations et les bienfaits : un enrichissement nuancé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "als Angebot, das vor allem der Universität Geld einbringt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "als Bereicherung, die allerdings nicht ohne Konflikte ist",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "als Belastung, die man jungen Studierenden nicht zumuten sollte",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b2-e1-lesen-3",
+      "section": "lesen",
+      "teil": 3,
+      "maxPoints": 6,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 3 · Ein Text mit Lücken: Mit zwei Sprachen groß werden",
+      "estimatedMinutes": 12,
+      "instructions": "Im Text fehlen sechs Sätze. Lesen Sie den Text und wählen Sie für jede Lücke den passenden Satz. Drei Sätze passen nicht. [fr?] Six phrases manquent dans le texte. Lisez-le et choisissez pour chaque trou la phrase qui convient. Trois phrases ne conviennent pas.\n\nZWEI SPRACHEN, EIN KOPF\n\nLange Zeit galt Mehrsprachigkeit bei Kindern als Risiko. Zwei Sprachen gleichzeitig zu lernen, so die verbreitete Annahme, überfordere das kindliche Gehirn. Eltern wurde deshalb geraten, sich auf eine Sprache zu beschränken, damit das Kind nicht durcheinanderkomme. (1) … Heute weiß man, dass diese Sorge weitgehend unbegründet ist.\n\nZwar kommt es vor, dass zweisprachige Kinder in einem Satz Wörter aus beiden Sprachen mischen. (2) … Fachleute sehen darin vielmehr eine Fähigkeit: Die Kinder nutzen geschickt alle Mittel, über die sie verfügen, und wissen meist sehr genau, mit wem sie welche Sprache sprechen können.\n\nAuch der Wortschatz wird oft falsch beurteilt. Zählt man nur die Wörter in einer der beiden Sprachen, scheinen mehrsprachige Kinder manchmal im Rückstand zu sein. (3) … Berücksichtigt man beide Sprachen zusammen, ist ihr Wortschatz in der Regel genauso groß. Wer zu Hause Türkisch und in der Kita Deutsch spricht, kennt die Wörter rund ums Essen vielleicht nur auf Türkisch, die Wörter rund ums Basteln nur auf Deutsch.\n\nEntscheidend für den Erfolg ist weniger die Methode als die Menge und die Qualität des Kontakts. (4) … Wer eine Sprache nur aus gelegentlichen Gesprächen mit den Großeltern kennt, wird sie kaum so gut beherrschen wie die Sprache, in der er täglich spielt, lernt und streitet.\n\nViele Familien folgen dem Grundsatz „eine Person, eine Sprache“. (5) … Andere wechseln je nach Ort oder Situation, und auch das funktioniert, solange das Kind beide Sprachen regelmäßig und in lebendigen Zusammenhängen hört.\n\nEin Punkt wird dabei häufig unterschätzt: die Haltung der Umgebung. (6) … Wird die Familiensprache dagegen in Kita und Schule wertgeschätzt, sprechen Kinder sie auch mit Freude. Mehrsprachigkeit ist also kein Hindernis, sondern eine Chance, vorausgesetzt, man gibt ihr den nötigen Raum.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Lücke 1: Welcher Satz passt? [fr?] Trou 1 : quelle phrase convient ?",
+          "explanation": "„befürchteten“ bereitet „diese Sorge“ im nächsten Satz vor. Der Satz über die „einzige Sprache“ wiederholt nur den Rat, eine Sorge wird darin nicht genannt. [fr?] La crainte exprimée annonce « diese Sorge » ; la phrase sur la langue unique ne fait que répéter le conseil.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Deshalb sollten Eltern ihr Kind möglichst früh an eine einzige Sprache gewöhnen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Manche Fachleute befürchteten sogar, das Kind werde am Ende keine der beiden Sprachen richtig beherrschen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Doch dieser Eindruck täuscht, denn viele Begriffe kennen sie eben nur in der jeweils anderen Sprache.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Besonders leicht fällt das Lernen, wenn beide Elternteile dieselbe Sprache sprechen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Lücke 2: Welcher Satz passt? [fr?] Trou 2 : quelle phrase convient ?",
+          "explanation": "„Zwar … jedoch“: Das Mischen ist kein Zeichen von Verwirrung; danach folgt „vielmehr eine Fähigkeit“. [fr?] Construction « zwar … jedoch » ; « vielmehr » suppose une négation juste avant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Kind braucht viele Gelegenheiten, jede seiner Sprachen zu hören und selbst zu sprechen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mit dem Schuleintritt holen sie diesen Rückstand allerdings meist ganz von selbst auf.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Spüren Kinder, dass ihre Familiensprache wenig Ansehen genießt, wollen sie sie oft nicht mehr benutzen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Das ist jedoch kein Zeichen dafür, dass sie die beiden Sprachen nicht auseinanderhalten können.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Lücke 3: Welcher Satz passt? [fr?] Trou 3 : quelle phrase convient ?",
+          "explanation": "„Doch dieser Eindruck täuscht“ widerspricht dem scheinbaren Rückstand; der nächste Satz begründet das. Der Satz über den Schuleintritt setzt dagegen einen echten Rückstand voraus. [fr?] L’impression de retard est trompeuse ; la phrase sur l’entrée à l’école suppose au contraire un retard réel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Doch dieser Eindruck täuscht, denn viele Begriffe kennen sie eben nur in der jeweils anderen Sprache.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Mit dem Schuleintritt holen sie diesen Rückstand allerdings meist ganz von selbst auf.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Dabei spricht etwa die Mutter immer Spanisch mit dem Kind, der Vater dagegen immer Deutsch.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Deshalb sollten Eltern ihr Kind möglichst früh an eine einzige Sprache gewöhnen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Lücke 4: Welcher Satz passt? [fr?] Trou 4 : quelle phrase convient ?",
+          "explanation": "„Menge … des Kontakts“: Das Kind braucht viele Gelegenheiten. Das Beispiel mit den Großeltern zeigt das Gegenteil. [fr?] Il faut beaucoup d’occasions d’entendre et de parler chaque langue ; l’exemple des grands-parents illustre le contraire.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Besonders leicht fällt das Lernen, wenn beide Elternteile dieselbe Sprache sprechen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Spüren Kinder, dass ihre Familiensprache wenig Ansehen genießt, wollen sie sie oft nicht mehr benutzen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein Kind braucht viele Gelegenheiten, jede seiner Sprachen zu hören und selbst zu sprechen.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Manche Fachleute befürchteten sogar, das Kind werde am Ende keine der beiden Sprachen richtig beherrschen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Lücke 5: Welcher Satz passt? [fr?] Trou 5 : quelle phrase convient ?",
+          "explanation": "Der Satz erklärt den Grundsatz „eine Person, eine Sprache“ mit einem Beispiel; „Andere“ setzt diese Beschreibung fort. [fr?] La phrase illustre le principe « une personne, une langue » ; « Andere » enchaîne sur d’autres familles.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das ist jedoch kein Zeichen dafür, dass sie die beiden Sprachen nicht auseinanderhalten können.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Dabei spricht etwa die Mutter immer Spanisch mit dem Kind, der Vater dagegen immer Deutsch.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Besonders leicht fällt das Lernen, wenn beide Elternteile dieselbe Sprache sprechen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ein Kind braucht viele Gelegenheiten, jede seiner Sprachen zu hören und selbst zu sprechen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Lücke 6: Welcher Satz passt? [fr?] Trou 6 : quelle phrase convient ?",
+          "explanation": "Wenig Ansehen → Kinder verweigern die Sprache; „dagegen“ leitet den Gegensatz der Wertschätzung ein. [fr?] Peu de prestige → refus de la langue ; « dagegen » introduit le cas contraire.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Deshalb sollten Eltern ihr Kind möglichst früh an eine einzige Sprache gewöhnen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Doch dieser Eindruck täuscht, denn viele Begriffe kennen sie eben nur in der jeweils anderen Sprache.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Spüren Kinder, dass ihre Familiensprache wenig Ansehen genießt, wollen sie sie oft nicht mehr benutzen.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Mit dem Schuleintritt holen sie diesen Rückstand allerdings meist ganz von selbst auf.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b2-e1-lesen-4",
+      "section": "lesen",
+      "teil": 4,
+      "maxPoints": 6,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 4 · Leserbeiträge: Ehrenamt im Zeugnis?",
+      "estimatedMinutes": 13,
+      "instructions": "Lesen Sie die Leserbeiträge. Welche Aussage fasst die Meinung der Person am besten zusammen? Zwei Aussagen passen nicht. [fr?] Lisez les commentaires des lecteurs. Quelle phrase résume le mieux l’avis de chaque personne ? Deux phrases ne conviennent pas.\n\nEine Regionalzeitung hat ihre Leserinnen und Leser gefragt: „Sollen Schulen das freiwillige Engagement ihrer Schülerinnen und Schüler im Zeugnis bescheinigen?“\n\nMARLENE, 16, SCHÜLERIN\nIch trainiere zweimal pro Woche eine Kindergruppe im Schwimmverein und bereite jede Stunde sorgfältig vor. Das kostet Zeit, die mir manchmal beim Lernen fehlt. Bisher interessiert das in der Schule niemanden, dort zählt nur, ob meine Chemienote glänzt. Ein Satz im Zeugnis wäre für mich eine faire Anerkennung dafür, was ich neben dem Unterricht leiste.\n\nKONRAD, VORSITZENDER EINES SPORTVEREINS\nWir leben vom Ehrenamt und freuen uns über jede helfende Hand. Trotzdem halte ich nichts von der Idee. Ich fürchte, dass sich dann Jugendliche bei uns melden, die nur einen Eintrag sammeln wollen und nach einem Halbjahr wieder verschwinden. Wer sich engagiert, sollte es tun, weil ihm die Sache am Herzen liegt, nicht wegen eines Zeugnisses.\n\nSEVGI, SOZIALARBEITERIN\nIn meinem Stadtteil haben viele Jugendliche nachmittags gar keine Zeit für einen Verein. Sie passen auf jüngere Geschwister auf, helfen im Laden der Eltern oder jobben, damit die Familie über die Runden kommt. Auch das ist Verantwortung, nur taucht sie in keiner Liste auf. Ein Zeugnisvermerk würde ausgerechnet diese Jugendlichen noch einmal benachteiligen.\n\nULRICH, SCHULLEITER\nDie Absicht ist gut, aber wer soll das bescheinigen? Wir Lehrkräfte sehen nicht, ob jemand wirklich jede Woche im Tierheim hilft oder sich dort nur einmal hat blicken lassen. Wir müssten uns auf Bestätigungen von außen verlassen, die wir nicht prüfen können. Ein Zeugnis ist ein amtliches Dokument: Was darin steht, muss die Schule auch verantworten können.\n\nBETTINA, MITARBEITERIN EINER FREIWILLIGENAGENTUR\nAnerkennung ist wichtig, da sind wir uns sicher alle einig. Aber warum muss es das Schulzeugnis sein? Viele Vereine und Initiativen stellen schon heute eigene Nachweise aus, in denen genau beschrieben wird, was jemand getan hat. Solche Bescheinigungen sind aussagekräftiger als eine Zeile im Zeugnis und lassen sich jeder Bewerbung beilegen. Das sollte man ausbauen.\n\nARNE, PERSONALREFERENT\nWenn ich Bewerbungen für Ausbildungsplätze lese, ähneln sich die Noten oft sehr. Was mich wirklich interessiert, ist, was jemand außerhalb der Schule macht. Wer seit Jahren in der Jugendfeuerwehr ist oder Jüngeren Nachhilfe gibt, beweist Ausdauer und Teamgeist. Das sagt mir meist mehr als eine Zwei in Mathematik. Ein Hinweis im Zeugnis würde mir die Auswahl erleichtern.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Marlene? [fr?] Quelle phrase résume le commentaire de Marlene ?",
+          "explanation": "Marlene: „eine faire Anerkennung dafür, was ich neben dem Unterricht leiste“. Von der Auswahl durch Betriebe spricht sie nicht. [fr?] Marlene veut que son engagement soit enfin reconnu ; elle ne parle pas du recrutement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ehrenamtliche Arbeit sollte in der Schule wie ein eigenes Fach benotet werden.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein Vermerk im Zeugnis würde den Einsatz neben dem Unterricht endlich würdigen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Bei der Auswahl von Bewerbern sagt Engagement oft mehr aus als Noten.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Die Schulen sollten selbst mehr Möglichkeiten für soziales Engagement schaffen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Konrad? [fr?] Quelle phrase résume le commentaire de Konrad ?",
+          "explanation": "Konrad fürchtet Jugendliche, „die nur einen Eintrag sammeln wollen“; Engagement soll aus Überzeugung kommen. [fr?] Konrad craint des jeunes qui ne viendraient que pour la mention.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein solcher Eintrag lockt Jugendliche an, denen es gar nicht um die Sache geht.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Schulen sollten selbst mehr Möglichkeiten für soziales Engagement schaffen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Schule könnte die Angaben über das Engagement gar nicht überprüfen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ehrenamtliche Arbeit sollte in der Schule wie ein eigenes Fach benotet werden.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Sevgi? [fr?] Quelle phrase résume le commentaire de Sevgi ?",
+          "explanation": "Sevgi: Geschwister, Laden der Eltern, Nebenjob; der Vermerk „würde ausgerechnet diese Jugendlichen noch einmal benachteiligen“. [fr?] Sevgi : les jeunes qui aident leur famille seraient désavantagés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eigene Bescheinigungen der Organisationen wären die bessere Lösung.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein Vermerk im Zeugnis würde den Einsatz neben dem Unterricht endlich würdigen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ehrenamtliche Arbeit sollte in der Schule wie ein eigenes Fach benotet werden.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Jugendliche, die zu Hause viel Verantwortung tragen, hätten dadurch Nachteile.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Ulrich? [fr?] Quelle phrase résume le commentaire de Ulrich ?",
+          "explanation": "Ulrich: „Bestätigungen von außen …, die wir nicht prüfen können“. [fr?] Ulrich : l’école ne peut pas vérifier ce qui se passe hors de ses murs.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Schulen sollten selbst mehr Möglichkeiten für soziales Engagement schaffen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Bei der Auswahl von Bewerbern sagt Engagement oft mehr aus als Noten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Schule könnte die Angaben über das Engagement gar nicht überprüfen.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Ein solcher Eintrag lockt Jugendliche an, denen es gar nicht um die Sache geht.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Bettina? [fr?] Quelle phrase résume le commentaire de Bettina ?",
+          "explanation": "Bettina: Vereine stellen „eigene Nachweise“ aus, die „aussagekräftiger“ sind; „Das sollte man ausbauen.“ [fr?] Bettina préfère développer les attestations des associations.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eigene Bescheinigungen der Organisationen wären die bessere Lösung.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Jugendliche, die zu Hause viel Verantwortung tragen, hätten dadurch Nachteile.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Schulen sollten selbst mehr Möglichkeiten für soziales Engagement schaffen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Ehrenamtliche Arbeit sollte in der Schule wie ein eigenes Fach benotet werden.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Welche Aussage passt zum Beitrag von Arne? [fr?] Quelle phrase résume le commentaire de Arne ?",
+          "explanation": "Arne: Engagement „sagt mir meist mehr als eine Zwei in Mathematik“. [fr?] Arne : pour recruter, l’engagement en dit plus que les notes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein solcher Eintrag lockt Jugendliche an, denen es gar nicht um die Sache geht.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ehrenamtliche Arbeit sollte in der Schule wie ein eigenes Fach benotet werden.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Schulen sollten selbst mehr Möglichkeiten für soziales Engagement schaffen.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Bei der Auswahl von Bewerbern sagt Engagement oft mehr aus als Noten.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b2-e1-lesen-5",
+      "section": "lesen",
+      "teil": 5,
+      "maxPoints": 3,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 5 · Eine Nutzungsordnung: der Gemeinschaftsraum",
+      "estimatedMinutes": 10,
+      "instructions": "Lesen Sie den Text und die Aufgaben 1 bis 3. Wählen Sie jeweils die richtige Antwort a, b oder c. [fr?] Lisez le texte et les questions 1 à 3. Choisissez chaque fois la bonne réponse : a, b ou c.\n\nWOHNPROJEKT LINDENHOF\nNUTZUNGSORDNUNG FÜR DEN GEMEINSCHAFTSRAUM\n\n§ 1 Zweck. Der Gemeinschaftsraum im Erdgeschoss steht allen Bewohnerinnen und Bewohnern der vier Häuser offen. Er dient der Begegnung zwischen den Generationen, Kursen, Treffen und privaten Feiern.\n§ 2 Reservierung. Private Feiern werden über die Liste am Schwarzen Brett eingetragen, frühestens drei Monate und spätestens eine Woche vor dem Termin. Jeder Haushalt kann den Raum höchstens viermal im Jahr privat nutzen. Regelmäßige offene Angebote wie das Erzählcafé oder der Spielenachmittag haben Vorrang.\n§ 3 Kosten und Gäste. Die Nutzung ist für Bewohner kostenlos. Für private Feiern ist eine Kaution von 50 Euro zu hinterlegen, die nach der Abnahme des Raumes zurückgezahlt wird. Personen, die nicht im Wohnprojekt leben, dürfen den Raum nur gemeinsam mit einem Bewohner oder einer Bewohnerin nutzen.\n§ 4 Ruhezeiten. Ab 22 Uhr sind Fenster und Türen geschlossen zu halten. Musik ist bis Mitternacht erlaubt, in den Nächten auf Samstag und Sonntag bis 1 Uhr.\n§ 5 Ordnung. Nach jeder Nutzung ist der Raum aufgeräumt und besenrein zu hinterlassen; Geschirr wird gespült zurückgestellt. Schäden sind unverzüglich der Hausgruppe zu melden. Das Rauchen ist im Raum und auf der Terrasse untersagt.\n§ 6 Ausnahmen. Über Abweichungen von dieser Ordnung, etwa eine mehrtägige Nutzung für ein Nachbarschaftsfest, entscheidet die monatliche Hausversammlung.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Familie Ahrens möchte den Raum dieses Jahr ein fünftes Mal für eine private Feier nutzen. Was gilt? [fr?] La famille Ahrens veut utiliser la salle une cinquième fois cette année pour une fête privée. Qu’est-ce qui s’applique ?",
+          "explanation": "§ 2: höchstens viermal im Jahr privat; § 6: Über Abweichungen „entscheidet die monatliche Hausversammlung“. Eine höhere Kaution ist nicht vorgesehen. [fr?] La limite est de quatre fois par an ; toute dérogation relève de l’assemblée mensuelle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie kann den Raum reservieren, wenn sie eine höhere Kaution zahlt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie braucht dafür die Zustimmung der Hausversammlung.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie darf den Raum nur noch für ein offenes Angebot buchen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was gilt für Personen, die nicht im Wohnprojekt wohnen? [fr?] Qu’est-ce qui vaut pour les personnes qui n’habitent pas le projet ?",
+          "explanation": "§ 3: Sie dürfen den Raum „nur gemeinsam mit einem Bewohner oder einer Bewohnerin nutzen“. Eine Vermietung an Externe ist nicht vorgesehen. [fr?] Les personnes extérieures n’utilisent la salle qu’avec un habitant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie können den Raum gegen eine Gebühr selbst mieten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie dürfen nur an den regelmäßigen offenen Angeboten teilnehmen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie dürfen den Raum nur zusammen mit Bewohnern nutzen.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Eine Bewohnerin feiert an einem Samstagabend ihren Geburtstag. Was ist erlaubt? [fr?] Une habitante fête son anniversaire un samedi soir. Qu’est-ce qui est permis ?",
+          "explanation": "§ 4: In der Nacht auf Sonntag ist Musik bis 1 Uhr erlaubt; ab 22 Uhr bleiben Fenster und Türen zu. Rauchen ist auch auf der Terrasse verboten. [fr?] Musique jusqu’à une heure dans la nuit de samedi à dimanche, fenêtres fermées dès 22 heures ; on ne fume pas sur la terrasse.",
+          "options": [
+            {
+              "id": "a",
+              "label": "bis ein Uhr Musik, wenn Fenster und Türen geschlossen bleiben",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "auf der Terrasse zu rauchen, wenn die Tür zum Raum zu ist",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "bis Mitternacht bei geöffneten Fenstern zu feiern",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b2-e1-hoeren-1",
+      "section": "hoeren",
+      "teil": 1,
+      "maxPoints": 10,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Kurze Texte: Nachrichten und Hinweise",
+      "estimatedMinutes": 10,
+      "instructions": "Sie hören fünf kurze Texte. Zu jedem Text gibt es zwei Aufgaben: zuerst richtig oder falsch, dann a, b oder c. [fr?] Vous entendez cinq textes courts, chacun avec deux questions : d’abord vrai ou faux, puis a, b ou c.\n\nText 1 · Eine Nachricht auf der Mailbox\nText 2 · Ein Hinweis im Radio\nText 3 · Eine Durchsage in der Bibliothek\nText 4 · Der Tipp der Woche\nText 5 · Eine Sprachnachricht",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: Der Kurs beginnt wegen einer Erkrankung später. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„Weil die Kursleiterin erkrankt ist, beginnt der Kurs … eine Woche später.“ [fr?] La formatrice est malade : le cours commence une semaine plus tard.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1: Was kann Herr Brückner tun, wenn ihm der neue Termin nicht passt? [fr?] Texte 1 : que peut faire M. Brückner si la nouvelle date ne lui convient pas ?",
+          "explanation": "„… können Sie kostenlos in einen anderen Kurs wechseln.“ Von einer Erstattung oder einem Online-Angebot ist nicht die Rede. [fr?] Il peut changer de cours gratuitement ; ni remboursement ni cours en ligne.",
+          "options": [
+            {
+              "id": "a",
+              "label": "sich die Kursgebühr zurückzahlen lassen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ohne Kosten einen anderen Kurs wählen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "die erste Stunde online nachholen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 2: Die Veranstaltung findet in diesem Jahr zum ersten Mal statt. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Die „Lange Nacht der Ausbildung“ findet „zum dritten Mal“ statt. [fr?] C’est la troisième édition.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2: Wofür sollte man sich vorher anmelden? [fr?] Texte 2 : pour quoi faut-il s’inscrire à l’avance ?",
+          "explanation": "„Eine Anmeldung ist nicht nötig, nur für die Bewerbungstrainings sollte man sich vorher … einen Platz sichern.“ [fr?] Seuls les ateliers de candidature demandent une inscription.",
+          "options": [
+            {
+              "id": "a",
+              "label": "für die kostenlosen Busse zu den Betrieben",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "für die Besichtigung der Betriebe",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "für das Training zur Bewerbung",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 3: Das Sprachcafé findet heute in einem anderen Raum statt. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Heute „nicht im Lesesaal, sondern im Veranstaltungsraum im zweiten Stock“. [fr?] Aujourd’hui, il a lieu dans la salle du deuxième étage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text 3: Was ist neu im Sprachcafé? [fr?] Texte 3 : qu’y a-t-il de nouveau au café des langues ?",
+          "explanation": "„Neu ist ein Tisch für Plattdeutsch.“ Für Tee und Kuchen wird um eine Spende gebeten; der Beginn ist „wie gewohnt“. [fr?] Nouveauté : une table de bas allemand ; le gâteau est contre un don, l’horaire ne change pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ein Tisch, an dem Plattdeutsch gesprochen wird",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "ein Kuchenbuffet, das nichts mehr kostet",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ein Beginn eine Stunde später als sonst",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Text 4: Fachleute raten, die Nachbarn zuerst zu einem Fest einzuladen. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "Man soll „nicht gleich ein großes Fest … planen, sondern mit einer gemeinsamen Aufgabe … beginnen“. [fr?] Il faut commencer par une tâche commune, pas par une fête.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Text 4: Wo erfährt man mehr über eine finanzielle Unterstützung? [fr?] Texte 4 : où s’informer sur une aide financière ?",
+          "explanation": "„Fragen Sie einfach bei Ihrem Bürgeramt nach.“ [fr?] Il faut se renseigner au bureau des citoyens.",
+          "options": [
+            {
+              "id": "a",
+              "label": "bei der Hausverwaltung",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "bei einem Verein im Viertel",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "beim Bürgeramt der Stadt",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Text 5: Theo müsste an zwei Nachmittagen pro Woche helfen. Richtig oder falsch? [fr?] Vrai ou faux ?",
+          "explanation": "„… aber du musst nicht an beiden Tagen kommen.“ [fr?] Il n’est pas obligé de venir les deux jours.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Text 5: Was soll Theo tun, bevor er anfängt? [fr?] Texte 5 : que doit faire Theo avant de commencer ?",
+          "explanation": "„Vorher möchte die Leiterin dich kurz kennenlernen.“ [fr?] La responsable veut d’abord le rencontrer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "einen Test in Mathematik und Englisch machen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "die Leiterin in einem Gespräch kennenlernen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "an einer Schulung für Ehrenamtliche teilnehmen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b2-e1-hoeren-1-text1",
+          "questionId": "q1",
+          "caption": "Text 1 · Eine Nachricht auf der Mailbox",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e1-hoeren-1-text1",
+          "questionId": "q2",
+          "caption": "Text 1 · Eine Nachricht auf der Mailbox",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e1-hoeren-1-text2",
+          "questionId": "q3",
+          "caption": "Text 2 · Ein Hinweis im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e1-hoeren-1-text2",
+          "questionId": "q4",
+          "caption": "Text 2 · Ein Hinweis im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e1-hoeren-1-text3",
+          "questionId": "q5",
+          "caption": "Text 3 · Eine Durchsage in der Bibliothek",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e1-hoeren-1-text3",
+          "questionId": "q6",
+          "caption": "Text 3 · Eine Durchsage in der Bibliothek",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e1-hoeren-1-text4",
+          "questionId": "q7",
+          "caption": "Text 4 · Der Tipp der Woche",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e1-hoeren-1-text4",
+          "questionId": "q8",
+          "caption": "Text 4 · Der Tipp der Woche",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e1-hoeren-1-text5",
+          "questionId": "q9",
+          "caption": "Text 5 · Eine Sprachnachricht",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e1-hoeren-1-text5",
+          "questionId": "q10",
+          "caption": "Text 5 · Eine Sprachnachricht",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b2-e1-hoeren-2",
+      "section": "hoeren",
+      "teil": 2,
+      "maxPoints": 6,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Ein Interview: Vom Meister in den Hörsaal",
+      "estimatedMinutes": 10,
+      "instructions": "Sie hören ein Interview. Lesen Sie zuerst die Aufgaben 1 bis 6 und wählen Sie dann jeweils a, b oder c. [fr?] Vous entendez une interview. Lisez d’abord les questions 1 à 6, puis choisissez chaque fois a, b ou c.\n\nSie hören ein Interview aus der Radiosendung „Bildungswege“. Zu Gast ist Dennis Ahlborn, der ohne Abitur studiert hat. [fr?] Vous entendez un entretien de l’émission de radio « Bildungswege ». L’invité, Dennis Ahlborn, a fait des études sans avoir le baccalauréat.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum hat Dennis Ahlborn nach der Schule nicht studiert? [fr?] Pourquoi Dennis Ahlborn n’a-t-il pas fait d’études après l’école ?",
+          "explanation": "„Außerdem wollte ich unbedingt eigenes Geld verdienen.“ Ein Familienbetrieb wird nicht erwähnt. [fr?] Il voulait gagner sa vie ; il n’est pas question d’une entreprise familiale.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er wollte früh sein eigenes Geld verdienen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Seine Eltern wollten, dass er ihren Betrieb übernimmt.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er hatte in seinem Wunschfach keinen Platz bekommen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie kam er auf die Idee, ein Studium zu beginnen? [fr?] Comment lui est venue l’idée de commencer des études ?",
+          "explanation": "„Ein Kunde, der selbst Ingenieur war, hat mich dann gefragt, warum ich nicht studiere.“ [fr?] C’est un client ingénieur qui lui a posé la question.",
+          "options": [
+            {
+              "id": "a",
+              "label": "durch eine Veranstaltung der Handwerkskammer",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "durch die Frage eines Kunden",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "durch einen Kollegen, der selbst studiert hatte",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was fiel ihm zu Beginn des Studiums schwer? [fr?] Qu’est-ce qui lui a été difficile au début des études ?",
+          "explanation": "„Hart, vor allem in Mathematik.“ In den Laborpraktika war er den anderen dagegen „weit voraus“. [fr?] Les mathématiques ; dans les travaux pratiques, il avait de l’avance.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Arbeit in den Laborpraktika",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "das Schreiben wissenschaftlicher Texte",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "der Stoff in Mathematik",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie reagierten die jüngeren Studierenden auf ihn? [fr?] Comment les étudiants plus jeunes ont-ils réagi ?",
+          "explanation": "„Am Anfang etwas skeptisch“, später „Freundschaften …, die bis heute halten“. [fr?] D’abord sceptiques, puis des amitiés durables.",
+          "options": [
+            {
+              "id": "a",
+              "label": "erst zurückhaltend, später freundschaftlich",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "von Anfang an mit Bitten um Hilfe",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "mit Distanz, weil er viel älter war",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wie hat er sein Studium finanziert? [fr?] Comment a-t-il financé ses études ?",
+          "explanation": "„Ich habe ein Stipendium … bekommen, und an zwei Tagen pro Woche habe ich weiter in meinem alten Betrieb gearbeitet.“ [fr?] Une bourse et deux jours de travail par semaine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "mit einem Kredit und seinen Ersparnissen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "mit der Unterstützung seiner Familie",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "mit einem Stipendium und Teilzeitarbeit",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Was möchte er jungen Menschen vor allem vermitteln? [fr?] Quel message veut-il surtout transmettre aux jeunes ?",
+          "explanation": "„Dass das keine Entscheidung für das ganze Leben ist.“ Er rät außerdem, sich früh zu informieren. [fr?] Le choix fait à dix-huit ans n’engage pas toute la vie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Studium lohnt sich nur nach einer Ausbildung.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Eine Entscheidung mit achtzehn ist nicht endgültig.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Man sollte möglichst früh den Meistertitel anstreben.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b2-e1-hoeren-2-interview",
+          "caption": "Interview mit Dennis Ahlborn",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b2-e1-hoeren-3",
+      "section": "hoeren",
+      "teil": 3,
+      "maxPoints": 6,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Eine Diskussion: Behördenbriefe in einfacher Sprache?",
+      "estimatedMinutes": 8,
+      "instructions": "Sie hören eine Diskussion. Lesen Sie zuerst die Aussagen 1 bis 6. Wer sagt was? [fr?] Vous entendez un débat. Lisez d’abord les affirmations 1 à 6. Qui dit quoi ?\n\nSie hören die Radiodiskussion „Streitfrage“. Die Moderatorin spricht mit Ole Matthiesen, dem Leiter eines Bürgerbüros, und mit der Sprachwissenschaftlerin Irene Falk. [fr?] Vous entendez le débat radiophonique « Streitfrage ». L’animatrice reçoit Ole Matthiesen, qui dirige un bureau des citoyens, et la linguiste Irene Falk.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer sagt das? Viele Menschen verstehen Schreiben von Ämtern nicht auf Anhieb. [fr?] Qui dit cela ? Beaucoup ne comprennent pas d’emblée les courriers administratifs.",
+          "explanation": "Die Moderatorin zu Beginn: „Kaum jemand versteht auf Anhieb, was in einem Bescheid vom Amt steht.“ [fr?] C’est l’animatrice qui le dit en ouvrant le débat.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ole Matthiesen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Irene Falk",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer sagt das? Seit die Briefe überarbeitet wurden, rufen weniger Menschen an. [fr?] Qui dit cela ? Depuis la refonte des courriers, moins de gens appellent.",
+          "explanation": "Ole Matthiesen: Die Zahl der Rückfragen ist „um ein Drittel gesunken“. [fr?] Ole Matthiesen : un tiers de demandes en moins.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ole Matthiesen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Irene Falk",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wer sagt das? Stark vereinfachte Texte geben manchen Menschen das Gefühl, nicht ernst genommen zu werden. [fr?] Qui dit cela ? Des textes très simplifiés donnent à certains le sentiment de ne pas être pris au sérieux.",
+          "explanation": "Irene Falk: „Wenn man alle so anschreibt, fühlen sich viele bevormundet.“ [fr?] Irene Falk : beaucoup se sentiraient infantilisés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ole Matthiesen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Irene Falk",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer sagt das? Die Kosten für die geprüften Textbausteine haben sich gelohnt. [fr?] Qui dit cela ? Le coût des formulations vérifiées a été rentabilisé.",
+          "explanation": "Ole Matthiesen: „Die Investition hat sich nach zwei Jahren bezahlt gemacht.“ [fr?] Ole Matthiesen : l’investissement a été amorti en deux ans.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ole Matthiesen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Irene Falk",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer sagt das? Wer Deutsch lernt, muss irgendwann auch schwierige Verwaltungstexte lesen können. [fr?] Qui dit cela ? Qui apprend l’allemand doit un jour savoir lire aussi des textes administratifs difficiles.",
+          "explanation": "Irene Falk: „Irgendwann muss man auch einen Mietvertrag verstehen.“ [fr?] Irene Falk : il faudra bien comprendre un bail un jour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ole Matthiesen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Irene Falk",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wer sagt das? Wer Post vom Amt bekommt, will in diesem Moment keine Sprache lernen. [fr?] Qui dit cela ? Qui reçoit un courrier officiel ne veut pas apprendre une langue à ce moment-là.",
+          "explanation": "Ole Matthiesen: Man will „in diesem Moment nicht Deutsch lernen, sondern wissen, was er tun muss“. [fr?] Ole Matthiesen : on veut savoir quoi faire, pas apprendre l’allemand.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ole Matthiesen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Irene Falk",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b2-e1-hoeren-3-diskussion",
+          "caption": "Radiodiskussion „Streitfrage“",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b2-e1-hoeren-4",
+      "section": "hoeren",
+      "teil": 4,
+      "maxPoints": 8,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 4 · Ein Vortrag: Wie Nachbarschaft entsteht",
+      "estimatedMinutes": 12,
+      "instructions": "Sie hören einen Vortrag. Lesen Sie zuerst die Aufgaben 1 bis 8 und wählen Sie dann jeweils a, b oder c. [fr?] Vous entendez un exposé. Lisez d’abord les questions 1 à 8, puis choisissez chaque fois a, b ou c.\n\nSie hören einen Vortrag der Stadtsoziologin Barbara Wittke über soziale Mischung in Stadtvierteln. [fr?] Vous entendez un exposé de la sociologue urbaine Barbara Wittke sur la mixité sociale dans les quartiers.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was kündigt die Rednerin zu Beginn an? [fr?] Qu’annonce l’oratrice au début ?",
+          "explanation": "„Was ist damit gemeint, was bewirkt sie, und was kann man tun?“ [fr?] Trois parties : la notion, ses effets, les mesures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "drei Teile: Begriff, Wirkung und Maßnahmen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "die Ergebnisse einer eigenen Umfrage",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "einen Vergleich zwischen zwei Städten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was versteht man unter „Entmischung“? [fr?] Qu’entend-on par « Entmischung » ?",
+          "explanation": "Wer es sich leisten kann, zieht in bestimmte Viertel, wer wenig verdient, bleibt in anderen: „Entmischung oder Segregation“. [fr?] Les ménages se répartissent dans des quartiers différents selon leurs revenus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dass ältere Wohnhäuser abgerissen werden",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "dass Gruppen mit ungleichem Einkommen getrennt wohnen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "dass junge Familien die Innenstädte verlassen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was zeigt die Forschung über gemischte Neubauviertel? [fr?] Que montre la recherche sur les quartiers neufs mixtes ?",
+          "explanation": "„In gemischten Neubauvierteln leben die Gruppen oft nebeneinander her, ohne sich wirklich zu begegnen.“ Von Streit spricht sie nicht. [fr?] Les groupes vivent côte à côte sans se rencontrer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Dort kommt es besonders häufig zu Streit.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Mieten steigen dort langsamer als anderswo.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Bewohner haben oft wenig miteinander zu tun.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Welchen positiven Effekt nennt sie? [fr?] Quel effet positif cite-t-elle ?",
+          "explanation": "„Kinder aus ärmeren Familien haben in gemischten Vierteln häufig bessere Bildungschancen.“ [fr?] Les enfants de familles modestes ont souvent de meilleures chances scolaires.",
+          "options": [
+            {
+              "id": "a",
+              "label": "weniger Kriminalität in den Vierteln",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "bessere Bildungschancen für ärmere Kinder",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "mehr Geschäfte und Cafés im Quartier",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Welche Orte hält sie für Begegnungen besonders geeignet? [fr?] Quels lieux juge-t-elle les plus propices aux rencontres ?",
+          "explanation": "Bibliotheken, Spielplätze, Gemeinschaftsgärten: „Orte, an denen niemand etwas kaufen muss“. [fr?] Des lieux où personne n’est obligé de consommer.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Orte, an denen man nichts kaufen muss",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Einkaufszentren mit Cafés und Kinos",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sportvereine mit niedrigen Beiträgen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Warum sollen Bewohner an der Planung beteiligt werden? [fr?] Pourquoi associer les habitants à l’aménagement ?",
+          "explanation": "Ein Viertel, dessen Bewohner gemeinsam entscheiden, „wächst eher zusammen“. [fr?] Décider ensemble soude le quartier.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Weil die Stadt dadurch Planungskosten spart.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Weil die Planer die Viertel nicht gut kennen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Weil gemeinsame Entscheidungen verbinden.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Was sagt sie über Quoten für Sozialwohnungen? [fr?] Que dit-elle des quotas de logements sociaux ?",
+          "explanation": "„Eine solche Quote macht ein Viertel noch nicht lebendig. Aber sie verhindert, dass ganze Stadtteile nur noch für wenige erreichbar sind.“ [fr?] Un quota ne suffit pas à animer un quartier, mais il le garde accessible.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie führen zu höheren Mieten für alle anderen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Allein machen sie ein Viertel nicht lebendig.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "In den meisten Städten werden sie nicht eingehalten.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Was ist die zentrale Aussage des Vortrags? [fr?] Quelle est l’idée centrale de l’exposé ?",
+          "explanation": "Zusammenfassung: „Sie entsteht dort, wo Menschen gemeinsame Orte und gemeinsame Aufgaben haben.“ [fr?] La mixité naît de lieux et de tâches partagés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mischung entsteht durch gemeinsame Orte und Aufgaben.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Mischung lässt sich allein durch Gesetze erreichen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Mischung ist in Großstädten kaum noch möglich.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b2-e1-hoeren-4-vortrag",
+          "caption": "Vortrag von Barbara Wittke",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b2-e1-schreiben-1",
+      "section": "schreiben",
+      "teil": 1,
+      "maxPoints": 60,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Ein Forumsbeitrag: Ausbildung oder Studium?",
+      "estimatedMinutes": 50,
+      "instructions": "Lesen Sie die Situation und die Aufgabe. Schreiben Sie Ihren Forumsbeitrag in das Feld unten. [fr?] Lisez la situation et la tâche. Écrivez votre contribution dans le champ ci-dessous.\n\nSITUATION\nIm Forum einer Online-Zeitung wird diskutiert: „Immer mehr junge Menschen studieren, während Betriebe keine Auszubildenden finden. Sollte man Jugendlichen nach dem Abitur häufiger zu einer Berufsausbildung raten?“ [fr?] Sur le forum d’un journal en ligne, on débat : « De plus en plus de jeunes font des études, alors que les entreprises ne trouvent pas d’apprentis. Faut-il conseiller plus souvent une formation professionnelle après le baccalauréat ? »\n\nAUFGABE\nVerfassen Sie einen Beitrag von etwa 150 Wörtern, in dem Sie mindestens drei der folgenden Punkte aufgreifen: [fr?] Rédigez une contribution d’environ 150 mots qui aborde au moins trois des points suivants :\n• Ihre Antwort auf die Frage, mit Begründung [fr?] votre réponse à la question, justifiée\n• Gründe, warum sich heute so viele für ein Studium entscheiden [fr?] les raisons pour lesquelles tant de jeunes choisissent les études\n• Ausbildung und Studium in Ihrem Heimatland [fr?] formation professionnelle et études dans votre pays\n• Ein möglicher Einwand und Ihre Erwiderung [fr?] une objection possible et votre réponse\nGliedern Sie Ihren Text in Einleitung, Hauptteil und Schluss. [fr?] Organisez votre texte en introduction, développement et conclusion.\n\nLänge: mindestens 130 Wörter, höchstens 2000 Zeichen. [fr?] Longueur : au moins 130 mots, 2000 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Aufgabe: mindestens drei Punkte entwickelt, Standpunkt begründet, Einwand aufgegriffen [fr?] Tâche : trois points développés, avis justifié, objection traitée",
+          "maxPoints": 15
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+          "maxPoints": 15
+        },
+        {
+          "id": "wortschatz",
+          "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+          "maxPoints": 15
+        },
+        {
+          "id": "strukturen",
+          "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+          "maxPoints": 15
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 130,
+        "maxChars": 2000
+      }
+    },
+    {
+      "id": "b2-e1-schreiben-2",
+      "section": "schreiben",
+      "teil": 2,
+      "maxPoints": 40,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 2 · Eine Nachricht an die Volkshochschule",
+      "estimatedMinutes": 25,
+      "instructions": "Lesen Sie die Situation. Schreiben Sie eine formelle Nachricht in das Feld unten. [fr?] Lisez la situation. Écrivez un message formel dans le champ ci-dessous.\n\nSITUATION\nSie haben sich bei der Volkshochschule für den Kurs „Sicher präsentieren“ angemeldet: sechs Abende, immer mittwochs. Die Kursleiterin, Frau Reinholz, teilt Ihnen nun mit, dass der Kurs auf Montag verlegt wird. Montags arbeiten Sie aber bis 20 Uhr. [fr?] Vous êtes inscrit(e) à l’université populaire au cours « Présenter avec assurance » : six soirées, toujours le mercredi. La formatrice, Mme Reinholz, vous annonce que le cours passe au lundi. Or le lundi, vous travaillez jusqu’à 20 heures.\n\nAUFGABE\nSchreiben Sie Frau Reinholz eine Nachricht (etwa 100 Wörter). Erklären Sie, warum der neue Termin für Sie schwierig ist, erkundigen Sie sich nach Möglichkeiten (anderer Kurs, Erstattung der Gebühr) und machen Sie selbst einen Vorschlag. [fr?] Écrivez un message à Mme Reinholz (environ 100 mots) : expliquez pourquoi la nouvelle date vous pose problème, renseignez-vous sur les possibilités (autre cours, remboursement) et faites vous-même une proposition.\nDenken Sie an einen Betreff, eine passende Anrede und einen höflichen Schluss. [fr?] Pensez à l’objet, à une formule d’appel adaptée et à une fin polie.\n\nLänge: mindestens 100 Wörter, höchstens 1400 Zeichen. [fr?] Longueur : au moins 100 mots, 1400 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Aufgabe: Problem erklärt, Möglichkeiten erfragt, eigener Vorschlag; formeller Ton [fr?] Tâche : problème, questions, proposition ; ton formel",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+          "maxPoints": 10
+        },
+        {
+          "id": "wortschatz",
+          "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+          "maxPoints": 10
+        },
+        {
+          "id": "strukturen",
+          "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+          "maxPoints": 10
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 100,
+        "maxChars": 1400
+      }
+    },
+    {
+      "id": "b2-e1-sprechen-1",
+      "section": "sprechen",
+      "teil": 1,
+      "maxPoints": 50,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Einen Vortrag halten",
+      "estimatedMinutes": 8,
+      "instructions": "Wählen Sie ein Thema, A oder B, und halten Sie einen Vortrag von etwa vier Minuten. Beantworten Sie danach die Fragen zu Ihrem Thema. [fr?] Choisissez un sujet, A ou B, et faites un exposé d’environ quatre minutes. Répondez ensuite aux questions sur votre sujet.\n\nTHEMA A · Freiwilliges Engagement junger Menschen\nTHEMA B · Dialekt und Hochdeutsch: Erbe oder Hindernis?\n\nIHR VORTRAG\n1. Führen Sie in das Thema ein und kündigen Sie Ihre Gliederung an. [fr?] Introduisez le sujet et annoncez votre plan.\n2. Stellen Sie die Situation heute dar, auch in Ihrem Heimatland. [fr?] Présentez la situation actuelle, y compris dans votre pays.\n3. Nennen Sie Vor- und Nachteile und veranschaulichen Sie sie mit Beispielen. [fr?] Citez des avantages et des inconvénients, avec des exemples.\n4. Beziehen Sie Stellung und begründen Sie Ihre Meinung. [fr?] Prenez position et justifiez votre avis.\n5. Fassen Sie das Wichtigste zusammen und schließen Sie mit einem Ausblick. [fr?] Résumez l’essentiel et terminez par une perspective.\n\nAufnahme: höchstens 5 Minuten. [fr?] Enregistrement : 5 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Aufgabe: gegliederter Vortrag mit allen fünf Schritten, begründete Meinung, beide Fragen beantwortet [fr?] Tâche : exposé structuré en cinq étapes, avis justifié, réponses aux deux questions",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+          "maxPoints": 10
+        },
+        {
+          "id": "wortschatz",
+          "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+          "maxPoints": 10
+        },
+        {
+          "id": "strukturen",
+          "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+          "maxPoints": 10
+        },
+        {
+          "id": "aussprache",
+          "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+          "maxPoints": 10
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-e1-sprechen-1-auftrag",
+          "caption": "Die Prüferin erklärt die Aufgabe",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e1-sprechen-1-fragen-a",
+          "caption": "Fragen zu Thema A",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b2-e1-sprechen-1-fragen-b",
+          "caption": "Fragen zu Thema B",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 300
+      }
+    },
+    {
+      "id": "b2-e1-sprechen-2",
+      "section": "sprechen",
+      "teil": 2,
+      "maxPoints": 50,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Über ein Thema diskutieren",
+      "estimatedMinutes": 7,
+      "instructions": "Hören Sie die Argumente Ihrer Gesprächspartnerin oder Ihres Gesprächspartners. Diskutieren Sie dann und nehmen Sie Ihre Antwort auf. [fr?] Écoutez les arguments de votre interlocutrice ou interlocuteur. Débattez ensuite et enregistrez votre réponse.\n\nSie diskutieren mit Pia über die Frage: „Sollten Schülerinnen und Schüler ihre Lehrkräfte regelmäßig bewerten?“ Hören Sie Pias Beiträge und reagieren Sie darauf. [fr?] Vous débattez avec Pia de la question : « Les élèves devraient-ils évaluer régulièrement leurs enseignants ? » Écoutez les interventions de Pia et réagissez-y.\n\nANREGUNGEN\n• Qualität des Unterrichts [fr?] qualité de l’enseignement\n• Gefahr ungerechter Urteile [fr?] risque de jugements injustes\n• Wer soll die Ergebnisse sehen? [fr?] qui doit voir les résultats ?\n• Erfahrungen aus Ihrem Heimatland [fr?] expériences dans votre pays\n\nAufnahme: höchstens 4 Minuten. [fr?] Enregistrement : 4 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Aufgabe: auf jedes Argument eingegangen, eigene Position mit Beispiel, Kompromiss vorgeschlagen [fr?] Tâche : réaction à chaque argument, position illustrée, compromis proposé",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+          "maxPoints": 10
+        },
+        {
+          "id": "wortschatz",
+          "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+          "maxPoints": 10
+        },
+        {
+          "id": "strukturen",
+          "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+          "maxPoints": 10
+        },
+        {
+          "id": "aussprache",
+          "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+          "maxPoints": 10
+        }
+      ],
+      "placements": [
+        {
+          "media": "b2-e1-sprechen-2-pia",
+          "caption": "Pia diskutiert mit Ihnen",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 240
+      }
+    }
+  ]
+}

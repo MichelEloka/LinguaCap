@@ -1,0 +1,1139 @@
+{
+  "number": 3,
+  "key": "a1-3",
+  "label": "Sujet C",
+  "title": "Reisen und Urlaub",
+  "description": "Examen de fin du niveau A1 : quatre épreuves chronométrées (Lesen 25 min, Hören 20 min, Schreiben 20 min, Sprechen 15 min), 15 points chacune ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "sources": [
+    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a1-suite",
+  "layer": "content/examens/source/a1/variante-3.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen · Compréhension écrite",
+      "minutes": 25,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Le chronomètre tourne pour toute l’épreuve : environ 8 minutes par partie. Gardez une minute pour vérifier vos réponses.\n• Lisez la consigne et les questions avant le texte : vous savez quelles informations chercher.\n• Cherchez les mots importants (jour, heure, prix, lieu). Vous n’avez pas besoin de comprendre chaque mot.\n• Vrai ou faux : un seul détail différent (un autre jour, un autre prix) rend l’affirmation fausse.\n• Une question difficile ? Choisissez une réponse, passez à la suivante et revenez-y s’il reste du temps."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören · Compréhension orale",
+      "minutes": 20,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Chaque document passe deux fois. Avant la première écoute, lisez la question et les réponses : vous savez quoi écouter.\n• Pendant la première écoute, repérez l’information demandée (heure, prix, jour, lieu) ; vérifiez-la pendant la seconde.\n• On entend souvent deux heures ou deux prix : la bonne réponse est celle que les personnes choisissent à la fin.\n• Répondez à chaque question tout de suite après le document, puis passez au suivant."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben · Production écrite",
+      "minutes": 20,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Partie 1 : cherchez chaque information dans le texte et recopiez-la exactement (nombres, code postal, nom de la ville).\n• Partie 2 : écrivez au moins une phrase pour chacun des trois points ; chaque point oublié coûte des points.\n• Phrases courtes : sujet, verbe en deuxième position, complément. Commencez par une salutation et terminez par une formule.\n• Du ou Sie ? Tutoyez un ami, vouvoyez une personne que vous ne connaissez pas bien.\n• Gardez deux minutes pour relire : majuscule des noms, verbe à la bonne place, rien n’oublié."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen · Production orale",
+      "minutes": 15,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Écoutez la consigne enregistrée jusqu’au bout avant d’appuyer sur « Enregistrer ».\n• Parlez lentement et clairement ; une phrase simple et juste vaut mieux qu’une phrase longue.\n• Partie 1 : dites au moins six informations sur vous (nom, âge, pays, ville, langues, métier, loisirs).\n• Parties 2 et 3 : utilisez le mot de chaque carte dans une question ou une demande complète (« Haben Sie … ? », « Kann ich … ? »).\n• Un mot vous manque ? Dites-le autrement et continuez."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a1-e3-lesen-1",
+      "section": "lesen",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Eine Postkarte und ein Zettel",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez les deux messages, puis les affirmations 1 à 5. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nTEXT 1 · POSTKARTE\nLiebe Svenja,\nviele Grüße von der Ostsee! Wir wohnen in einer kleinen Pension direkt am Meer. Das Wetter ist super: Jeden Tag scheint die Sonne, und das Wasser ist schön warm. Am Vormittag liegen wir am Strand. Morgen fahren wir mit dem Schiff auf eine Insel. Am Samstag kommen wir wieder nach Hause.\nBis bald\nTarek\n\nTEXT 2 · ZETTEL IM ZIMMER\nHallo Luca,\nich bin schon unten im Café. Der Bus zum Schloss fährt um zehn Uhr, nicht um neun. Ich kaufe schon die Fahrkarten. Bitte bring meinen Regenschirm mit, er liegt neben dem Fenster. Heute Nachmittag regnet es vielleicht. Den Zimmerschlüssel gibst du bitte an der Rezeption ab.\nLotte",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1 · Tarek wohnt im Urlaub in einem großen Hotel.",
+          "explanation": "Tarek écrit : « Wir wohnen in einer kleinen Pension direkt am Meer » : une petite pension, pas un grand hôtel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1 · An der Ostsee ist das Wetter schön.",
+          "explanation": "« Das Wetter ist super: Jeden Tag scheint die Sonne. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 1 · Tarek fährt morgen mit dem Bus auf eine Insel.",
+          "explanation": "Demain, ils vont sur une île « mit dem Schiff », en bateau.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2 · Lotte und Luca fahren um neun Uhr zum Schloss.",
+          "explanation": "« Der Bus zum Schloss fährt um zehn Uhr, nicht um neun. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 2 · Luca soll Lottes Regenschirm mitbringen.",
+          "explanation": "« Bitte bring meinen Regenschirm mit » : il pleuvra peut-être l’après-midi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a1-e3-lesen-2",
+      "section": "lesen",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 2 · Urlaub in Seehausen",
+      "estimatedMinutes": 9,
+      "instructions": "Lisez chaque situation et les trois annonces a, b et c. Quelle annonce donne l’information qui convient ?\n\nSie machen eine Woche Urlaub am See, in Seehausen.\nSie suchen Informationen für Ihre Reise.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Sie suchen für drei Nächte ein Bett. Sie haben nicht viel Geld.",
+          "explanation": "L’auberge de jeunesse est la moins chère (29 euros la nuit). L’hôtel coûte 120 euros ; la maison de vacances se loue au moins sept nuits.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Hotel Seeblick · Doppelzimmer mit Balkon · 120 Euro pro Nacht",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Jugendherberge am Hafen · Bett im Zimmer ab 29 Euro pro Nacht",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ferienhaus Sonnenhof · nur ab sieben Nächten · 70 Euro pro Nacht",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Sie möchten am Sonntag eine Führung durch die Altstadt machen. Sie verstehen nur Englisch.",
+          "explanation": "Il faut une visite en anglais le dimanche : seule la c, en allemand et en anglais, a lieu « sonntags ». La b est en anglais mais seulement le samedi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Stadtführung auf Deutsch · Samstag und Sonntag 11 Uhr · Treffpunkt Rathaus",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Stadtführung auf Englisch · nur samstags 14 Uhr · Treffpunkt Hafen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Stadtführung auf Deutsch und Englisch · sonntags 10 Uhr · Rathaus",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Sie möchten am Montag mit dem Schiff von Seehausen nach Rosenau fahren.",
+          "explanation": "Le bateau pour Rosenau circule tous les jours, donc aussi le lundi. L’autre bateau va à Birkendorf ; le bus ne roule que le week-end.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Schiff Seehausen – Rosenau · täglich, jede Stunde ab 9 Uhr",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Schiff Seehausen – Birkendorf · Montag bis Freitag, 10 und 15 Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bus Seehausen – Rosenau · nur Samstag und Sonntag",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Sie möchten am Nachmittag mit einem Ruderboot auf den See.",
+          "explanation": "Le loueur de bateaux Möwe loue des barques jusqu’à 19 h. L’école de voile ne donne que des cours le matin ; l’autre annonce loue des vélos.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Fahrradverleih am Bahnhof · Räder für Kinder und Erwachsene",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Segelschule Wind · Segelkurse für Anfänger · nur am Vormittag, 9–12 Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bootsverleih Möwe · Ruderboote · 1 Stunde 12 Euro · bis 19 Uhr",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Sie möchten mit Ihrem Zelt direkt am See übernachten.",
+          "explanation": "Le camping « am Ufer » accepte les tentes, au bord du lac. Le camping Waldblick n’accepte que les camping-cars, loin du lac ; l’hôtel n’est pas un camping.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Campingplatz Waldblick · nur für Wohnmobile · 3 km vom See",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Campingplatz am Ufer · für Zelte und Wohnmobile · direkt am See",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Hotel am Ufer · Zimmer mit Blick auf den See · ab 89 Euro pro Nacht",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a1-e3-lesen-3",
+      "section": "lesen",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 3 · Schilder auf der Reise",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez les cinq panneaux. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nSCHILD 1\nJugendherberge · Rezeption\nGeöffnet: 7–22 Uhr\nSie kommen später an? Bitte rufen Sie vorher an.\nTelefon 07531 448210\n\nSCHILD 2\nStrandbad Seehausen\nBaden: täglich 9–19 Uhr\nLiegestuhl: 5 Euro pro Tag\nHunde bitte nicht an den Strand!\n\nSCHILD 3\nCheck-in\nSchalter 10–15: Flüge nach Spanien und Portugal\nBitte zeigen Sie hier Ihren Pass.\n\nSCHILD 4\nAutovermietung am Bahnhof\nHeute geschlossen!\nIhr Mietauto bekommen Sie heute im Büro am Flughafen.\n\nSCHILD 5\nTourist-Information\nStadtpläne gratis!\nMontag bis Freitag 9–18 Uhr\nSamstag 9–13 Uhr, Sonntag geschlossen",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Schild 1 · Um 23 Uhr ist die Rezeption noch geöffnet.",
+          "explanation": "L’accueil ouvre de 7 h à 22 h ; plus tard, il faut téléphoner avant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Schild 2 · Für einen Liegestuhl bezahlen Sie fünf Euro am Tag.",
+          "explanation": "« Liegestuhl: 5 Euro pro Tag ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Schild 3 · Am Schalter 12 können Sie für einen Flug nach Spanien einchecken.",
+          "explanation": "Les guichets 10 à 15 sont pour les vols vers l’Espagne et le Portugal : le guichet 12 en fait partie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Schild 4 · Heute holen Sie Ihr Mietauto am Bahnhof ab.",
+          "explanation": "L’agence de la gare est fermée aujourd’hui : la voiture est à prendre « im Büro am Flughafen ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Schild 5 · Ein Stadtplan kostet in der Tourist-Information nichts.",
+          "explanation": "« Stadtpläne gratis! »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e3-lesen-3-rezeption",
+          "questionId": "q1",
+          "caption": "Schild 1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-lesen-3-strand",
+          "questionId": "q2",
+          "caption": "Schild 2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-lesen-3-checkin",
+          "questionId": "q3",
+          "caption": "Schild 3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-lesen-3-autovermietung",
+          "questionId": "q4",
+          "caption": "Schild 4",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-lesen-3-information",
+          "questionId": "q5",
+          "caption": "Schild 5",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e3-hoeren-1",
+      "section": "hoeren",
+      "teil": 1,
+      "maxPoints": 6,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Kurze Gespräche",
+      "estimatedMinutes": 7,
+      "instructions": "Vous entendez six courtes conversations, chacune deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nGESPRÄCH 1 · An der Hotelrezeption\nGESPRÄCH 2 · In der Tourist-Information\nGESPRÄCH 3 · Am Bootsverleih\nGESPRÄCH 4 · Auf dem Campingplatz\nGESPRÄCH 5 · An der Bushaltestelle\nGESPRÄCH 6 · Ein Tag mit Regen",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was hat das Zimmer?",
+          "explanation": "La chambre donne sur la cour, sans vue sur le lac ; pas de télévision dans les chambres, mais « ein großes Bad ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Einen Blick auf den See",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einen Fernseher",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein großes Bad",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was kauft die Frau?",
+          "explanation": "Elle ne reste que deux jours : « Der kleine ist genug, den nehme ich. » Le petit plan coûte « zwei Euro fünfzig ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Den kleinen Plan für 2,50 Euro",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Den großen Plan für 7,90 Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Den kleinen Plan für 5,20 Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie viel bezahlt der Mann?",
+          "explanation": "Il loue la barque pour deux heures : « zwei Stunden zwanzig Euro ». 24 euros serait deux fois le prix d’une heure.",
+          "options": [
+            {
+              "id": "a",
+              "label": "12 Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "24 Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "20 Euro",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wo steht Henriks Zelt?",
+          "explanation": "Henrik : « Mein Zelt steht ganz hinten, neben den Duschen. » La tente au bord du lac, sous l’arbre, est celle de Wiebke.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Direkt am See",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Neben den Duschen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Unter dem großen Baum",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wann fährt die Frau zum Flughafen?",
+          "explanation": "Le bus de 7 h 15 suffit (le trajet dure quarante minutes) : « dann nehme ich den ». 9 h, c’est l’heure du vol.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um Viertel nach sieben",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Um halb sieben",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Um neun Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wohin gehen die beiden heute?",
+          "explanation": "Le musée municipal est fermé le lundi : ils vont « ins Aquarium am Hafen ». Le cinéma, il ne veut pas : « Lieber nicht ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ins Stadtmuseum",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ins Kino",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ins Aquarium",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e3-hoeren-1-rezeption",
+          "questionId": "q1",
+          "caption": "Gespräch 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-hoeren-1-stadtplan",
+          "questionId": "q2",
+          "caption": "Gespräch 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-hoeren-1-boot",
+          "questionId": "q3",
+          "caption": "Gespräch 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-hoeren-1-camping",
+          "questionId": "q4",
+          "caption": "Gespräch 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-hoeren-1-flughafenbus",
+          "questionId": "q5",
+          "caption": "Gespräch 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-hoeren-1-regen",
+          "questionId": "q6",
+          "caption": "Gespräch 6",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e3-hoeren-2",
+      "section": "hoeren",
+      "teil": 2,
+      "maxPoints": 4,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Durchsagen",
+      "estimatedMinutes": 5,
+      "instructions": "Vous entendez quatre annonces, chacune deux fois. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nDURCHSAGE 1 · Auf dem Schiff\nDURCHSAGE 2 · Im Fernbus\nDURCHSAGE 3 · Auf dem Campingplatz\nDURCHSAGE 4 · In der Tourist-Information",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Hunde dürfen mit auf das Schiff.",
+          "explanation": "« Hunde sind auf dem Schiff leider nicht erlaubt. » Les vélos, eux, vont en bas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Der Bus macht um 12 Uhr eine Pause.",
+          "explanation": "« Wir machen um zwölf Uhr eine Pause von zwanzig Minuten. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Bei Regen ist das Konzert am Strand.",
+          "explanation": "Le concert est prévu sur la plage, mais « Bei Regen ist das Konzert im Restaurant ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Die Stadtführung beginnt am Brunnen vor dem Rathaus.",
+          "explanation": "« Treffpunkt ist wie immer der Brunnen vor dem Rathaus. » Seule l’heure change (14 h au lieu de 15 h).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e3-hoeren-2-schiff",
+          "questionId": "q1",
+          "caption": "Durchsage 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-hoeren-2-fernbus",
+          "questionId": "q2",
+          "caption": "Durchsage 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-hoeren-2-campingplatz",
+          "questionId": "q3",
+          "caption": "Durchsage 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-hoeren-2-stadtfuehrung",
+          "questionId": "q4",
+          "caption": "Durchsage 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e3-hoeren-3",
+      "section": "hoeren",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Nachrichten auf dem Anrufbeantworter",
+      "estimatedMinutes": 8,
+      "instructions": "Vous entendez cinq messages sur un répondeur, chacun deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nNACHRICHT 1 · Das Hotel ruft an\nNACHRICHT 2 · Svenja ruft Pia an\nNACHRICHT 3 · Oskars Vater ruft an\nNACHRICHT 4 · Die Tourist-Information ruft an\nNACHRICHT 5 · Tarek ruft Moritz an",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was soll Frau Albrecht mitbringen?",
+          "explanation": "« Bitte bringen Sie Ihre Buchungsnummer mit. » L’hôtel fournit les serviettes ; on paie au départ.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ihre Buchungsnummer",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Handtücher",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Das Geld für das Zimmer",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wann kommt der Fernbus morgen an?",
+          "explanation": "« nicht um elf an, sondern erst um halb eins » : à 12 h 30.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um elf Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um halb eins",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Um halb zwölf",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wo wartet Oskars Vater?",
+          "explanation": "Il y a trop de monde à la sortie : « Wir sind bei der Information, gleich neben dem Blumenladen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Ausgang",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Im Blumenladen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bei der Information",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wann fährt das Schiff zur Insel?",
+          "explanation": "« nicht am Freitag, sondern schon am Donnerstag » : vendredi, il fera mauvais.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Donnerstag",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Am Freitag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Mittwoch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was bekommt Moritz von Tarek?",
+          "explanation": "Les skis de Tarek sont cassés ; il prête son grand sac à dos : « Ich bringe ihn dir morgen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Seine Skier",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Seinen Rucksack",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Seinen kleinen Koffer",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e3-hoeren-3-hotel",
+          "questionId": "q1",
+          "caption": "Nachricht 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-hoeren-3-svenja",
+          "questionId": "q2",
+          "caption": "Nachricht 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-hoeren-3-papa",
+          "questionId": "q3",
+          "caption": "Nachricht 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-hoeren-3-information",
+          "questionId": "q4",
+          "caption": "Nachricht 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-hoeren-3-tarek",
+          "questionId": "q5",
+          "caption": "Nachricht 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e3-schreiben-1",
+      "section": "schreiben",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Ein Formular für die Pension",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez le texte, puis le formulaire. Cinq informations manquent : écrivez-les, une par ligne, avec le numéro du champ.\n\nVotre amie polonaise Marta Nowicka réserve une chambre pour ses vacances. Elle vous demande de compléter la fiche de la pension.\n\nTEXT\nMarta Nowicka kommt aus Polen und wohnt in Posen. Im Sommer macht sie mit ihrem Mann und ihren zwei Kindern eine Woche Urlaub am See. Die Familie kommt am 3. August an und fährt am 10. August wieder nach Hause. Sie möchten ein Zimmer mit vier Betten. Die Familie fährt nicht mit dem Zug, sie kommt mit dem Auto.\n\nFORMULAR · PENSION SEEROSE · RESERVIERUNG\nName: Nowicka · Vorname: Marta\nWohnort: Posen\n(1) Land: …\n(2) Anreise am: …\n(3) Abreise am: …\n(4) Personen: …\n(5) Ankunft mit: Auto, Bahn oder Bus? …\n\nLongueur : au moins 5 mots, 300 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les cinq informations sont justes, chacune dans le bon champ (pays, deux dates, quatre personnes, voiture)",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Mots : informations recopiées sans faute (Polen, August, Auto)",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Forme : dates exactes, chaque réponse sur sa ligne, précédée du numéro du champ",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e3-schreiben-1-formular",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "minWords": 5,
+        "maxChars": 300
+      }
+    },
+    {
+      "id": "a1-e3-schreiben-2",
+      "section": "schreiben",
+      "teil": 2,
+      "maxPoints": 10,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 2 · Eine Nachricht an Ida",
+      "estimatedMinutes": 12,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre message (environ 30 mots) dans le champ ci-dessous.\n\nVous êtes en vacances au camping « Am Ufer », au bord du lac. Samedi, votre amie Ida vient vous voir.\nÉcrivez-lui pour préparer sa visite.\n\nDans votre message, écrivez sur ces trois points : 1) le trajet : comment venir au camping (bus, bateau…) ? 2) une chose à apporter : laquelle ? 3) une activité pour dimanche : que faites-vous ensemble ?\n\nLongueur : au moins 20 mots, 600 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : le trajet, la chose à apporter et l’activité proposée ; salutation et formule finale avec du",
+          "maxPoints": 4
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples et justes pour la situation",
+          "maxPoints": 3
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 3
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 20,
+        "maxChars": 600
+      }
+    },
+    {
+      "id": "a1-e3-sprechen-1",
+      "section": "sprechen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Sich vorstellen",
+      "estimatedMinutes": 5,
+      "instructions": "Écoutez l’examinatrice. Présentez-vous ensuite en une minute environ : vous pouvez vous aider des mots-clés.\n\nSTICHWÖRTER\nName · Wohnort · Land · Sprachen · Alter · Hobby · Beruf\n\nEnregistrement : 90 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : au moins six informations sur vous (nom, âge, pays, ville, langues, métier, loisirs)",
+          "maxPoints": 1
+        },
+        {
+          "id": "sprache",
+          "label": "Langue : mots simples et phrases courtes, verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e3-sprechen-1-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 90
+      }
+    },
+    {
+      "id": "a1-e3-sprechen-2",
+      "section": "sprechen",
+      "teil": 2,
+      "maxPoints": 6,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Fragen zum Thema Reisen",
+      "estimatedMinutes": 5,
+      "instructions": "Regardez le thème et les cartes. Posez une question avec chaque mot, puis répondez à la question enregistrée.\n\nTHEMA · REISEN\nKarte 1 · Meer\nKarte 2 · Hotel\nKarte 3 · Koffer\nKarte 4 · Flugzeug\nVotre interlocuteur s’appelle Finn.\n\nEnregistrement : 90 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : quatre questions justes avec les cartes et une réponse complète à Finn",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples adaptés à la situation",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes et compréhensibles, verbe à la bonne place",
+          "maxPoints": 2
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e3-sprechen-2-finn",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-sprechen-2-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 90
+      }
+    },
+    {
+      "id": "a1-e3-sprechen-3",
+      "section": "sprechen",
+      "teil": 3,
+      "maxPoints": 6,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Bitten im Urlaub",
+      "estimatedMinutes": 5,
+      "instructions": "Regardez les quatre cartes. Faites une demande pour chaque carte, puis réagissez à la demande enregistrée.\n\nVOS CARTES\nKarte 1 : un plan · Karte 2 : un appareil photo · Karte 3 : un parapluie · Karte 4 : une lampe de poche\nVotre interlocutrice s’appelle Nele. Vous êtes ensemble en vacances.\n\nEnregistrement : 90 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : quatre demandes polies avec les cartes et une réaction adaptée à la demande de Nele",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples adaptés à la situation",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes et compréhensibles, verbe à la bonne place",
+          "maxPoints": 2
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e3-sprechen-3-nele",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e3-sprechen-3-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 90
+      }
+    }
+  ]
+}

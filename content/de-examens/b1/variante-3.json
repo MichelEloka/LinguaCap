@@ -1,0 +1,1872 @@
+{
+  "number": 3,
+  "key": "b1-3",
+  "label": "Sujet C",
+  "title": "Medien und Kultur",
+  "description": "Examen de fin du niveau B1 : quatre épreuves chronométrées (Lesen 65 min, Hören 40 min, Schreiben 60 min, Sprechen 15 min) ; Lesen et Hören sur 30 points, Schreiben et Sprechen sur 100 ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "sources": [
+    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "b1-suite",
+  "layer": "content/examens/source/b1/variante-3.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen · Compréhension écrite",
+      "minutes": 65,
+      "maxPoints": 30,
+      "passPercent": 60,
+      "strategies": "Die Zeit läuft für die ganze Prüfung. Planen Sie: Teil 1 etwa 10 Minuten, Teil 2 etwa 20, Teil 3 etwa 10, Teil 4 etwa 15, Teil 5 etwa 10 Minuten. [fr] Le chronomètre tourne pour toute l’épreuve. Prévoyez : partie 1 environ 10 minutes, partie 2 environ 20, partie 3 environ 10, partie 4 environ 15, partie 5 environ 10.\nLesen Sie zuerst die Aufgaben. Suchen Sie dann im Text die Stelle, die zur Aufgabe passt. [fr] Lisez d’abord les questions, puis cherchez dans le texte le passage qui leur correspond.\nDie richtige Lösung sagt oft dasselbe mit anderen Wörtern. Ein Wort aus dem Text allein ist noch kein Beweis. [fr] La bonne réponse dit souvent la même chose avec d’autres mots. Un mot repris du texte ne prouve rien à lui seul.\nTeil 3: Prüfen Sie alle Wünsche der Person. Eine Anzeige passt nur, wenn alles stimmt. [fr] Partie 3 : vérifiez toutes les attentes de la personne. Une annonce ne convient que si tout correspond.\nTeil 4: Fragen Sie sich bei jedem Beitrag nur, ob die Person dafür oder dagegen ist. [fr] Partie 4 : pour chaque commentaire, demandez-vous seulement si la personne est pour ou contre."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören · Compréhension orale",
+      "minutes": 40,
+      "maxPoints": 30,
+      "passPercent": 60,
+      "strategies": "Jeder Text kommt zweimal. Lesen Sie vor dem Hören die Aufgaben und achten Sie auf Zeit, Ort, Grund und Meinung. [fr] Chaque document passe deux fois. Avant l’écoute, lisez les questions et soyez attentif à l’heure, au lieu, à la raison et à l’opinion.\nBeim ersten Hören wählen Sie eine Lösung, beim zweiten Hören kontrollieren Sie sie. [fr] À la première écoute, choisissez une réponse ; à la seconde, vérifiez-la.\nVorsicht: Oft nennt jemand zuerst eine Möglichkeit und entscheidet sich dann anders. [fr] Attention : souvent, quelqu’un cite d’abord une possibilité, puis décide autrement.\nTeil 4: Merken Sie sich, wer welche Meinung hat. Die Moderatorin oder der Moderator kann auch eine Lösung sein. [fr] Partie 4 : retenez qui défend quelle opinion. L’animatrice ou l’animateur peut aussi être la réponse."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben · Production écrite",
+      "minutes": 60,
+      "maxPoints": 100,
+      "passPercent": 60,
+      "strategies": "Planen Sie: Teil 1 etwa 20 Minuten, Teil 2 etwa 25, Teil 3 etwa 15, jeweils mit zwei Minuten zum Kontrollieren. [fr] Prévoyez : partie 1 environ 20 minutes, partie 2 environ 25, partie 3 environ 15, avec chaque fois deux minutes de relecture.\nSchreiben Sie zu jedem Punkt der Aufgabe mindestens zwei Sätze. Ein fehlender Punkt kostet viele Punkte. [fr] Écrivez au moins deux phrases sur chaque point de la tâche. Un point oublié coûte beaucoup de points.\nVerbinden Sie Ihre Sätze: weil, deshalb, obwohl, außerdem, zum Schluss. [fr] Reliez vos phrases : weil, deshalb, obwohl, außerdem, zum Schluss.\nAchten Sie auf die Anrede: du in Teil 1, Sie in Teil 3. Im Forum schreiben Sie ohne Anrede. [fr] Attention au registre : du dans la partie 1, Sie dans la partie 3. Sur le forum, pas de formule d’appel."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen · Production orale",
+      "minutes": 15,
+      "maxPoints": 100,
+      "passPercent": 60,
+      "strategies": "Hier hören Sie die Rolle Ihrer Gesprächspartnerin oder Ihres Gesprächspartners und nehmen Ihre Antworten auf. [fr] Ici, vous entendez le rôle de votre interlocutrice ou interlocuteur et vous enregistrez vos réponses.\nMachen Sie sich zu jedem Punkt ein paar Stichwörter, aber lesen Sie keinen fertigen Text vor. [fr] Préparez quelques mots-clés pour chaque point, mais ne lisez pas un texte rédigé.\nTeil 1: Reagieren Sie auf jeden Vorschlag, machen Sie eigene Vorschläge und einigen Sie sich am Ende. [fr] Partie 1 : réagissez à chaque proposition, faites les vôtres et mettez-vous d’accord à la fin.\nTeil 2: Folgen Sie den fünf Schritten: Thema, eigene Erfahrung, Situation in Ihrem Land, Vor- und Nachteile, Schluss. [fr] Partie 2 : suivez les cinq étapes : sujet, expérience personnelle, situation dans votre pays, avantages et inconvénients, conclusion."
+    }
+  ],
+  "parts": [
+    {
+      "id": "b1-e3-lesen-1",
+      "section": "lesen",
+      "teil": 1,
+      "maxPoints": 6,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Ein Blogbeitrag: Mein Jahr im Chor",
+      "estimatedMinutes": 10,
+      "instructions": "Lesen Sie den Blogbeitrag und die Aussagen 1 bis 6. Wählen Sie jeweils: richtig oder falsch. [fr] Lisez l’article de blog et les affirmations 1 à 6. Choisissez chaque fois : vrai ou faux.\n\nMEIN ERSTES JAHR IM CHOR\nEin Beitrag von Tilman, 12. November\n\nSingen? Ich? Bis letztes Jahr hätte ich darüber nur gelacht. In der Schule musste ich einmal allein vor der Klasse singen, und alle haben gekichert. Seitdem habe ich höchstens noch unter der Dusche gesungen.\n\nDann hat mich meine Nachbarin Hilde zu einem Konzert ihres Chors mitgenommen. Es war kein berühmter Chor, nur dreißig ganz normale Leute aus unserem Stadtteil. Aber sie haben mit so viel Freude gesungen, dass ich nach dem Konzert gefragt habe, ob sie noch Männer suchen. „Männer suchen wir immer“, hat die Chorleiterin geantwortet und gelacht.\n\nDie erste Probe war trotzdem peinlich. Ich kann keine Noten lesen und habe oft an der falschen Stelle angefangen. Zum Glück stand neben mir Günther, ein pensionierter Lehrer, der mir leise geholfen hat. Inzwischen lerne ich die Lieder mit Aufnahmen, die uns die Chorleiterin jede Woche schickt. Ich höre sie im Bus auf dem Weg zur Arbeit. Die anderen Fahrgäste wundern sich manchmal, warum ich dabei leise mitsumme.\n\nWas ich nicht erwartet hatte: Nach der Probe am Dienstag fühle ich mich jedes Mal entspannter als nach dem Sport. Und ich habe in einem Jahr mehr Leute im Viertel kennengelernt als in den fünf Jahren davor. Nach der Probe gehen wir nämlich oft noch zusammen etwas trinken.\n\nIm Dezember geben wir unser großes Konzert in der Kirche am Markt. Zum ersten Mal singe ich dort ein paar Takte allein. Ich bin jetzt schon nervös, aber diesmal wird hoffentlich niemand kichern. Wer zuhören möchte: Der Eintritt ist frei, wir freuen uns aber über eine Spende für neue Notenhefte.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Tilman hat schon als Kind gern vor anderen gesungen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "À l’école, il a dû chanter seul devant la classe et tout le monde a ricané ; depuis, il ne chantait plus que sous la douche.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Tilman ist durch seine Nachbarin zum Chor gekommen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Sa voisine Hilde l’a emmené à un concert de sa chorale ; ensuite, il a demandé s’ils cherchaient des hommes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Bei der ersten Probe hatte Tilman Schwierigkeiten. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Die erste Probe war trotzdem peinlich » : il ne sait pas lire la musique et commençait souvent au mauvais endroit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Tilman lernt die Lieder mit Hilfe von Noten. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il ne sait pas lire les notes ; il apprend avec les enregistrements que la cheffe de chœur envoie chaque semaine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Nach der Probe fühlt sich Tilman gestresster als nach dem Sport. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« fühle ich mich jedes Mal entspannter als nach dem Sport » : il est plus détendu, pas plus stressé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Beim nächsten Konzert singt Tilman einen kurzen Teil allein. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Zum ersten Mal singe ich dort ein paar Takte allein » : quelques mesures en solo au concert de décembre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e3-lesen-2",
+      "section": "lesen",
+      "teil": 2,
+      "maxPoints": 6,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 2 · Zwei Zeitungsartikel lesen",
+      "estimatedMinutes": 20,
+      "instructions": "Lesen Sie die zwei Zeitungsartikel und die Aufgaben 1 bis 6. Wählen Sie jeweils a, b oder c. [fr] Lisez les deux articles de journal et les questions 1 à 6. Choisissez chaque fois a, b ou c.\n\nTEXT A · Ein Café nur zum Spielen\n\nWer das Café „Würfelglück“ in der Bahnhofstraße betritt, sieht zuerst Regale, voll bis unter die Decke: Über 600 Brettspiele stehen hier, von alten Klassikern bis zu den neuesten Spielen. Für vier Euro pro Person kann man so lange spielen, wie man möchte. Getränke und kleine Snacks gibt es natürlich auch.\nGegründet haben das Café die Geschwister Nina und Felix Brandner. Die Idee hatten die beiden nach einer Reise durch Kanada, wo es solche Cafés schon in vielen Städten gibt. „Wir wollten einen Ort, an dem Menschen einen Abend ohne Bildschirm miteinander verbringen“, sagt Nina Brandner. Wer ein Spiel nicht kennt, muss keine lange Anleitung lesen: Drei Mitarbeiterinnen erklären die Regeln direkt am Tisch.\nDas Konzept funktioniert. Am Wochenende sind die Tische oft schon Tage vorher reserviert. Unter den Gästen sind Familien und Studierende, aber auch Kolleginnen und Kollegen, die nach der Arbeit gemeinsam spielen. Einmal im Monat gibt es außerdem einen Abend für Menschen, die allein kommen und Mitspieler suchen. Dieser Abend ist bisher jedes Mal ausgebucht gewesen.\n\nTEXT B · Mit der Taschenlampe durchs Museum\n\nDas Naturkundemuseum in Altmünster bietet seit diesem Herbst etwas Besonderes an: Führungen in der Nacht. Jeden ersten Freitag im Monat schaltet das Museum um 20 Uhr das Licht aus. Die Besucherinnen und Besucher bekommen eine Taschenlampe und gehen in kleinen Gruppen durch die dunklen Räume.\n„Im Dunkeln sieht man nur das, worauf man die Lampe richtet. Dadurch schauen die Leute viel genauer hin“, erklärt die Museumspädagogin Frieda Hauser. Besonders beliebt ist der Saal mit den Tieren der Nacht, in dem man auch die Rufe von Eulen und die Geräusche von Fledermäusen hört. Am Anfang waren einige Mitarbeiter des Museums skeptisch, weil sie Angst um die wertvollen Ausstellungsstücke hatten. Inzwischen sind alle von der Idee überzeugt.\nDie Führungen dauern 90 Minuten und kosten zwölf Euro. Kinder dürfen ab acht Jahren teilnehmen, aber nur zusammen mit einem Erwachsenen. Weil die Gruppen klein bleiben sollen, muss man sich vorher anmelden. Für die nächsten drei Termine gibt es bereits Wartelisten. Das Museum überlegt deshalb, die Nachtführungen bald auch am Samstag anzubieten.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text A: Was bezahlt man im Café? [fr] Texte A : que paie-t-on au café ?",
+          "explanation": "« Für vier Euro pro Person kann man so lange spielen, wie man möchte » : un forfait par personne. Boissons et en-cas s’y ajoutent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "einen Preis für jedes einzelne Spiel",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "einen festen Betrag pro Person",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "nur die Getränke und Snacks",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text A: Was ist Nina Brandner wichtig? [fr] Texte A : à quoi Nina Brandner tient-elle ?",
+          "explanation": "« einen Ort, an dem Menschen einen Abend ohne Bildschirm miteinander verbringen ». La vente de jeux n’est pas mentionnée ; le café a des classiques comme des nouveautés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "dass die Gäste die Spiele auch kaufen können",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "dass die Gäste vor allem alte Klassiker spielen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "dass die Gäste ohne Bildschirm zusammen sind",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text A: Was gibt es einmal im Monat? [fr] Texte A : qu’est-ce qui a lieu une fois par mois ?",
+          "explanation": "« einen Abend für Menschen, die allein kommen und Mitspieler suchen ». Les règles sont expliquées à table, à tout moment ; aucun tournoi n’est mentionné.",
+          "options": [
+            {
+              "id": "a",
+              "label": "einen Abend für Leute, die Mitspieler suchen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "ein Turnier für Familien mit Kindern",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "einen Kurs über die Regeln neuer Spiele",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text B: Was ist bei den Nachtführungen besonders? [fr] Texte B : qu’ont de particulier les visites de nuit ?",
+          "explanation": "Le musée éteint la lumière, et chaque visiteur reçoit une lampe de poche pour parcourir les salles sombres. Il n’est question ni de toucher ni de dormir sur place.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man geht mit einer Lampe durch dunkle Räume.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Man darf die ausgestellten Tiere anfassen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man übernachtet mit der Gruppe im Museum.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text B: Was sagt Frieda Hauser? [fr] Texte B : que dit Frieda Hauser ?",
+          "explanation": "« Dadurch schauen die Leute viel genauer hin » : on ne voit que ce qu’éclaire la lampe, donc on regarde plus attentivement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kinder haben im Dunkeln oft Angst.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Tiere der Nacht sind im Dunkeln schwer zu finden.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Im Dunkeln schauen die Besucher genauer hin.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text B: Was gilt für die Teilnahme? [fr] Texte B : quelles sont les conditions de participation ?",
+          "explanation": "« muss man sich vorher anmelden », parce que les groupes doivent rester petits. Les enfants dès huit ans viennent seulement avec un adulte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kinder können auch allein teilnehmen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man muss sich vorher anmelden.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Man kann einfach am Abend kommen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e3-lesen-3",
+      "section": "lesen",
+      "teil": 3,
+      "maxPoints": 7,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 3 · Kultur in der Stadt",
+      "estimatedMinutes": 10,
+      "instructions": "Sieben Personen suchen ein Angebot. Lesen Sie die Anzeigen a bis j. Welche Anzeige passt zu welcher Person? Für eine Person passt keine Anzeige. [fr] Sept personnes cherchent une offre. Lisez les annonces a à j. Quelle annonce convient à quelle personne ? Pour une personne, aucune annonce ne convient.\n\nANZEIGEN\n\na) Lesekreis „Seitenweise“: Wir lesen jeden Monat einen Roman und sprechen darüber, immer am zweiten Donnerstag im Monat um 19.30 Uhr im Café am Rathaus. Neue Leserinnen und Leser sind willkommen, die Teilnahme ist kostenlos.\nb) Kino unter Sternen: Im Juli und August zeigen wir freitags und samstags um 21.30 Uhr Filme im Schlosspark. Eintritt 9 Euro. Bringen Sie eine Decke mit! Bei Regen fällt die Vorstellung aus.\nc) Bessere Fotos mit dem Handy: In vier Stunden lernen Sie, wie Sie mit Ihrem Smartphone schöne Bilder machen. Samstag von 10 bis 14 Uhr, 40 Euro. Für Anfängerinnen und Anfänger geeignet. Bitte das eigene Handy mitbringen.\nd) Kinderchor „Spatzen“: Die Musikschule sucht Kinder zwischen sechs und zehn Jahren, die gern singen. Proben jeden Mittwoch um 16 Uhr. Notenkenntnisse sind nicht nötig. Monatlicher Beitrag: 15 Euro.\ne) Konzert im Hinterhof: Am Samstag um 20 Uhr spielt ein Jazztrio im Hof der alten Druckerei. Eintritt gegen Spende, Getränke gibt es an der Bar. Bei schlechtem Wetter findet das Konzert in der Halle statt.\nf) Theater spielen ohne Erfahrung: Workshop für Erwachsene an fünf Wochenenden, jeweils samstags und sonntags. Am Ende steht eine Aufführung vor Publikum. 150 Euro.\ng) Proberaum zu vermieten: Schallgeschützter Raum für Bands im Keller des Jugendzentrums, Schlagzeug und Verstärker vorhanden. 12 Euro pro Stunde, auch abends und am Wochenende.\nh) Lesen rund um die Uhr: Mit dem Ausweis der Stadtbücherei leihen Sie E-Books und Hörbücher jederzeit online aus. Der Jahresausweis kostet 15 Euro. Jeden ersten Dienstag im Monat zeigen wir Ihnen, wie es funktioniert.\ni) Filmfestival „Kurz und gut“: Vom 3. bis 6. Oktober zeigen wir Kurzfilme aus 20 Ländern im Kino am Markt. Festivalpass 25 Euro, für Schülerinnen und Schüler die Hälfte.\nj) Familiensonntag im Stadtmuseum: Jeden Sonntag um 11 Uhr gibt es eine Führung für Kinder von fünf bis zwölf Jahren. Erwachsene zahlen den normalen Eintritt, Kinder 3 Euro. Eine Anmeldung ist nicht nötig.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Greta liest sehr gern Romane und möchte mit anderen Menschen über Bücher sprechen. Abends hat sie Zeit, aber sie möchte dafür kein Geld ausgeben. Welche Anzeige passt? [fr] Quelle annonce convient à Greta ?",
+          "explanation": "Annonce a : club de lecture un jeudi soir par mois, gratuit. La médiathèque numérique (h) coûte 15 euros et ne réunit personne pour discuter.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige a",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Herr Baumann spielt mit Freunden in einer Rockband. Zu Hause können sie nicht üben, weil sich die Nachbarn über den Lärm beschweren. Welche Anzeige passt? [fr] Quelle annonce convient à M. Baumann ?",
+          "explanation": "Annonce g : local de répétition insonorisé pour groupes, batterie et amplis sur place. Le concert e est une sortie, pas un lieu pour répéter.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige g",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Elias ist 16 und liebt Filme. In den Sommerferien möchte er mit seinen Freunden Filme unter freiem Himmel sehen. Welche Anzeige passt? [fr] Quelle annonce convient à Elias ?",
+          "explanation": "Annonce b : cinéma en plein air dans le parc du château en juillet et en août. Le festival (i) a lieu en octobre, dans une salle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige b",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Frau Nguyen hat eine Tochter, die acht ist und den ganzen Tag singt. Sie sucht eine Gruppe, in der ihre Tochter regelmäßig mit anderen Kindern singen kann. Welche Anzeige passt? [fr] Quelle annonce convient à Mme Nguyen ?",
+          "explanation": "Annonce d : chorale d’enfants de six à dix ans, chaque mercredi. La visite du musée (j) n’est pas une activité de chant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Vanessa wollte schon immer einmal auf einer Bühne stehen. Sie hat noch nie Theater gespielt und hat nur am Wochenende Zeit. Welche Anzeige passt? [fr] Quelle annonce convient à Vanessa ?",
+          "explanation": "Annonce f : atelier de théâtre pour adultes débutants, les week-ends, avec une représentation finale devant un public.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige f",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Ruben hat sich eine teure Kamera gekauft und möchte lernen, damit bessere Fotos zu machen. Am Wochenende muss er arbeiten. Welche Anzeige passt? [fr] Quelle annonce convient à Ruben ?",
+          "explanation": "Aucune annonce : le seul cours de photo (c) porte sur le smartphone et a lieu un samedi, jour où Ruben travaille.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "keine Anzeige",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Anzeige j",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Frau Hoffmann ist in eine kleine Wohnung gezogen und hat keinen Platz mehr für Bücher. Trotzdem möchte sie viel lesen, am liebsten abends im Bett auf ihrem Tablet. Welche Anzeige passt? [fr] Quelle annonce convient à Mme Hoffmann ?",
+          "explanation": "Annonce h : livres numériques et livres audio empruntés en ligne à toute heure avec la carte de la bibliothèque. Le club de lecture (a) ne résout pas son manque de place.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige h",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige c",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e3-lesen-4",
+      "section": "lesen",
+      "teil": 4,
+      "maxPoints": 7,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 4 · Meinungen zum Handy im Konzert",
+      "estimatedMinutes": 15,
+      "instructions": "Lesen Sie die Frage und die sieben Beiträge. Ist die Person dafür? Wählen Sie jeweils: richtig oder falsch. [fr] Lisez la question et les sept commentaires. La personne est-elle pour ? Choisissez chaque fois : vrai ou faux.\n\nLESERFORUM · FRAGE DER WOCHE\n„Konzert, Theater, Kino: Sollen Handys während der Vorstellung verboten werden?“\n\nDennis, 35: Ich gehe oft auf Konzerte und mache gern ein oder zwei Fotos als Erinnerung. Das stört doch niemanden, wenn man den Bildschirm dunkel stellt. Außerdem habe ich für meine Karte bezahlt und möchte selbst entscheiden. Wer die ganze Zeit filmt, ist natürlich nervig. Aber deshalb gleich alle Handys verbieten? Das geht mir zu weit.\n\nPetra, 58: Letzte Woche im Theater hat vor mir jemand während des ganzen Stücks Nachrichten geschrieben. Das helle Licht hat mich so gestört, dass ich mich nicht auf die Schauspieler konzentrieren konnte. Ich finde, man sollte die Handys am Eingang abgeben, wie die Mäntel an der Garderobe.\n\nLars, 19: Viele denken, junge Leute können nicht ohne Handy leben. Ich war im Sommer auf einem Festival, bei dem alle Handys in eine verschlossene Tasche kamen. Am Anfang war das komisch, aber dann haben alle getanzt, statt zu filmen. Es war das schönste Konzert meines Lebens. Ich bin dafür.\n\nAylin, 27: Ich erziehe meinen Sohn allein. Wenn ich abends ins Kino gehe, passt eine Babysitterin auf ihn auf, und ich muss erreichbar sein, falls etwas passiert. Mit einem Verbot könnte ich gar nicht mehr ausgehen. Es reicht doch völlig, das Handy auf lautlos zu stellen.\n\nGerhard, 66: Musikerinnen und Schauspieler arbeiten wochenlang für eine Vorstellung, und dann sehen sie im Publikum nur leuchtende Bildschirme. Das ist respektlos. Früher hat im Theater auch niemand telefoniert, und keiner hat etwas vermisst. Ein Verbot wäre ganz einfach umzusetzen: Wer sein Handy benutzt, muss den Saal verlassen.\n\nNadine, 41: Ich arbeite an der Kasse eines kleinen Theaters. Unsere Gäste sind meistens sehr rücksichtsvoll. Für die wenigen, die stören, brauchen wir keine strengen Regeln. Wenn man sie höflich anspricht, stecken die meisten ihr Handy sofort weg. Ein freundlicher Hinweis vor der Vorstellung hilft mehr als ein Verbot, das wir sowieso nicht kontrollieren können.\n\nJoshua, 23: Für Menschen, die schlecht hören, gibt es Apps, die bei Theaterstücken Untertitel zeigen. Mein Bruder benutzt so eine App bei jeder Vorstellung. Ohne Untertitel versteht er nur die Hälfte. Mit einem Handyverbot könnte er nicht mehr ins Theater gehen. Man muss auch an solche Fälle denken.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Dennis ist für ein Handyverbot während der Vorstellung. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il trouve gênants ceux qui filment tout le concert, mais « deshalb gleich alle Handys verbieten? Das geht mir zu weit. » Il est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Petra ist für ein Handyverbot während der Vorstellung. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Gênée au théâtre par la lumière d’un écran, elle veut qu’on dépose les téléphones à l’entrée. Elle est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Lars ist für ein Handyverbot während der Vorstellung. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Son plus beau concert a eu lieu sans téléphones : « Ich bin dafür. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Aylin ist für ein Handyverbot während der Vorstellung. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle doit rester joignable pour sa baby-sitter ; avec une interdiction, elle ne pourrait plus sortir. Elle est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Gerhard ist für ein Handyverbot während der Vorstellung. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Les écrans allumés sont « respektlos » pour les artistes ; une interdiction serait simple à appliquer. Il est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Nadine ist für ein Handyverbot während der Vorstellung. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Un rappel aimable avant le spectacle « hilft mehr als ein Verbot ». Elle est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Joshua ist für ein Handyverbot während der Vorstellung. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Son frère malentendant a besoin d’une application de sous-titres ; une interdiction l’empêcherait d’aller au théâtre. Il est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e3-lesen-5",
+      "section": "lesen",
+      "teil": 5,
+      "maxPoints": 4,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 5 · Ausleihregeln einer Mediathek",
+      "estimatedMinutes": 10,
+      "instructions": "Lesen Sie den Text und die Aufgaben 1 bis 4. Wählen Sie jeweils die richtige Antwort. [fr] Lisez le texte et les questions 1 à 4. Choisissez chaque fois la bonne réponse.\n\nMEDIATHEK AM FLUSS · AUSLEIHE UND GEBÜHREN\n\nÖFFNUNGSZEITEN\nDienstag bis Freitag von 10 bis 19 Uhr, Samstag von 10 bis 14 Uhr. Montags ist die Mediathek geschlossen.\n\nAUSWEIS\nEinen Ausweis bekommen Sie an der Information, wenn Sie Ihren Personalausweis zeigen. Er kostet für Erwachsene 15 Euro im Jahr; Kinder und Jugendliche unter 18 Jahren zahlen nichts.\n\nLEIHFRIST\nBücher und Hörbücher können Sie vier Wochen ausleihen, Filme und Spiele nur zwei Wochen. Sie können die Leihfrist zweimal verlängern, online oder am Telefon, aber nur, wenn niemand das Medium vorbestellt hat.\n\nRÜCKGABE\nDie Medien geben Sie am Automaten im Eingangsbereich zurück. Außerhalb der Öffnungszeiten können Sie den Briefkasten neben der Tür benutzen, aber nicht für Spiele: Bei ihnen müssen wir prüfen, ob alle Teile da sind.\n\nGEBÜHREN\nWenn Sie ein Medium zu spät zurückgeben, zahlen Sie für jeden Tag 20 Cent. Eine Woche nach dem Ende der Leihfrist bekommen Sie von uns eine Erinnerung per E-Mail.\n\nVERLUST UND SCHÄDEN\nWenn Sie ein Medium verlieren oder beschädigen, melden Sie sich bitte an der Information. Sie zahlen dann den Preis für ein neues Exemplar. Bitte kaufen Sie keinen Ersatz selbst.\n\nSPIELKONSOLEN\nSpiele für Konsolen leihen wir nur an Personen ab 16 Jahren aus.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer muss für den Ausweis nichts bezahlen? [fr] Qui ne paie rien pour la carte ?",
+          "explanation": "« Kinder und Jugendliche unter 18 Jahren zahlen nichts » ; les adultes paient 15 euros par an.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Erwachsene mit Personalausweis",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kinder und Jugendliche unter 18",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "alle, die nur online etwas ausleihen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wann kann man die Leihfrist nicht verlängern? [fr] Quand ne peut-on pas prolonger le prêt ?",
+          "explanation": "On peut prolonger deux fois, en ligne ou par téléphone, « aber nur, wenn niemand das Medium vorbestellt hat ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "wenn jemand das Medium vorbestellt hat",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "wenn man nur am Telefon anruft",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "wenn man ein Hörbuch ausgeliehen hat",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was gilt für die Rückgabe von Spielen? [fr] Quelle règle s’applique au retour des jeux ?",
+          "explanation": "La boîte aux lettres, utilisable hors des heures d’ouverture, est exclue pour les jeux : il faut vérifier qu’il ne manque aucune pièce. Les jeux se prêtent deux semaines ; les 20 centimes sont une pénalité de retard.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man kann sie in den Briefkasten werfen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man darf sie nur zwei Tage behalten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man bringt sie während der Öffnungszeiten zurück.",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Man zahlt für jedes Spiel 20 Cent.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was soll man tun, wenn man ein Buch verloren hat? [fr] Que faut-il faire quand on a perdu un livre ?",
+          "explanation": "« melden Sie sich bitte an der Information » ; on paie ensuite le prix d’un exemplaire neuf, mais il ne faut pas en acheter un soi-même.",
+          "options": [
+            {
+              "id": "a",
+              "label": "selbst ein neues Buch im Laden kaufen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "für jeden Tag 20 Cent zahlen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "einen neuen Ausweis beantragen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "an der Information Bescheid sagen",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e3-hoeren-1",
+      "section": "hoeren",
+      "teil": 1,
+      "maxPoints": 10,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Kurze Texte",
+      "estimatedMinutes": 10,
+      "instructions": "Sie hören fünf kurze Texte, jeden Text zweimal. Zu jedem Text gibt es zwei Aufgaben. [fr] Vous entendez cinq textes courts, chacun deux fois. Chaque texte a deux questions.\n\nText 1 · Eine Nachricht von der Theaterkasse\nText 2 · Eine Durchsage im Kino\nText 3 · Ein Musiktipp im Radio\nText 4 · Eine Sprachnachricht von einer Freundin\nText 5 · Eine Durchsage im Museum",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: Die Vorstellung am Samstag fällt aus. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Une actrice est tombée malade, « deshalb fällt die Vorstellung aus ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1: Was kann Herr Sauer tun? [fr] Texte 1 : que peut faire M. Sauer ?",
+          "explanation": "Il peut échanger ses places pour une représentation le mois prochain ou « sich das Geld zurückzahlen lassen ». Rien n’est prévu samedi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "seine Karten einer Kollegin schenken",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "sich das Geld zurückzahlen lassen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "am Samstag ein anderes Stück sehen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 2: Der Film in Saal zwei beginnt später als geplant. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "À cause d’un problème technique, il commence vingt minutes plus tard, à vingt heures cinquante.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2: Was bekommen die Gäste von Saal zwei? [fr] Texte 2 : que reçoivent les spectateurs de la salle deux ?",
+          "explanation": "Pour s’excuser, le cinéma offre une boisson au bar, sur présentation du billet.",
+          "options": [
+            {
+              "id": "a",
+              "label": "ein Getränk, ohne zu bezahlen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "einen Gutschein für einen anderen Film",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das Geld für die Karte zurück",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 3: Für jedes Konzert braucht man ein eigenes Ticket. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Ein Ticket für alle Konzerte kostet acht Euro » : un seul billet donne accès à tous les concerts.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text 3: Wie kommt man von einer Kirche zur anderen? [fr] Texte 3 : comment va-t-on d’une église à l’autre ?",
+          "explanation": "« Zwischen den Kirchen fährt alle zwanzig Minuten ein kostenloser Bus. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "mit der Straßenbahn",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "mit dem eigenen Auto",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "mit einem kostenlosen Bus",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Text 4: Der Spieleabend soll bei Wiebke stattfinden. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Ils sont sept et c’est trop petit chez elle : elle demande à Tom de les recevoir, parce qu’il a la grande table.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Text 4: Was bringt Wiebke mit? [fr] Texte 4 : qu’est-ce que Wiebke apporte ?",
+          "explanation": "« Ich bringe das neue Spiel mit, das ich zum Geburtstag bekommen habe. » Fynn apporte les chips et les boissons ; la grande table est chez Tom.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Chips und Getränke",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "einen großen Tisch",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ein neues Spiel",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Text 5: Die Besucher sollen langsam zum Ausgang gehen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Le musée ferme dans trente minutes : « Bitte gehen Sie langsam zum Ausgang. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Text 5: Was beginnt am nächsten Mittwoch? [fr] Texte 5 : qu’est-ce qui commence mercredi prochain ?",
+          "explanation": "« unsere neue Ausstellung über Comics … beginnt am nächsten Mittwoch », avec une entrée à prix réduit le premier soir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine Ausstellung über Comics",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "eine Führung für Familien mit Kindern",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ein Kurs zum Zeichnen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-e3-hoeren-1-text1",
+          "questionId": "q1",
+          "caption": "Text 1 · Eine Nachricht von der Theaterkasse",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e3-hoeren-1-text1",
+          "questionId": "q2",
+          "caption": "Text 1 · Eine Nachricht von der Theaterkasse",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e3-hoeren-1-text2",
+          "questionId": "q3",
+          "caption": "Text 2 · Eine Durchsage im Kino",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e3-hoeren-1-text2",
+          "questionId": "q4",
+          "caption": "Text 2 · Eine Durchsage im Kino",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e3-hoeren-1-text3",
+          "questionId": "q5",
+          "caption": "Text 3 · Ein Musiktipp im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e3-hoeren-1-text3",
+          "questionId": "q6",
+          "caption": "Text 3 · Ein Musiktipp im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e3-hoeren-1-text4",
+          "questionId": "q7",
+          "caption": "Text 4 · Eine Sprachnachricht von einer Freundin",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e3-hoeren-1-text4",
+          "questionId": "q8",
+          "caption": "Text 4 · Eine Sprachnachricht von einer Freundin",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e3-hoeren-1-text5",
+          "questionId": "q9",
+          "caption": "Text 5 · Eine Durchsage im Museum",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e3-hoeren-1-text5",
+          "questionId": "q10",
+          "caption": "Text 5 · Eine Durchsage im Museum",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-e3-hoeren-2",
+      "section": "hoeren",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Eine Führung im Museum",
+      "estimatedMinutes": 8,
+      "instructions": "Sie hören einen Text zweimal. Lesen Sie zuerst die Aufgaben 1 bis 5 und wählen Sie dann jeweils a, b oder c. [fr] Vous entendez un texte deux fois. Lisez d’abord les questions 1 à 5, puis choisissez chaque fois a, b ou c.\n\nSie besuchen mit einer Gruppe die Ausstellung „Hundert Jahre Radio“ im Stadtmuseum. Der Museumsführer begrüßt die Gruppe. [fr] Vous visitez en groupe l’exposition « Cent ans de radio » au musée de la ville. Le guide accueille le groupe.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was sollen die Besucher mit Taschen und Jacken machen? [fr] Que doivent faire les visiteurs de leurs sacs et de leurs vestes ?",
+          "explanation": "« Ihre Taschen und Jacken lassen Sie bitte in den Schließfächern hier im Eingang » ; il faut une pièce d’un euro, rendue ensuite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie geben sie an der Garderobe ab.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie nehmen sie in die Ausstellung mit.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie lassen sie in einem Schließfach.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was gilt für Fotos? [fr] Quelle règle s’applique aux photos ?",
+          "explanation": "« Fotografieren ist erlaubt, aber bitte ohne Blitz », parce que certains appareils sont fragiles.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Fotos sind ganz verboten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man darf ohne Blitz fotografieren.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Man braucht dafür eine Erlaubnis.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was erfährt man über die ersten Radios? [fr] Qu’apprend-on sur les premières radios ?",
+          "explanation": "Une radio coûtait si cher qu’une rue entière se partageait souvent un seul appareil.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie waren sehr teuer.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie waren sehr klein.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie hatten nur einen Sender.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was kann man im letzten Raum machen? [fr] Que peut-on faire dans la dernière salle ?",
+          "explanation": "Un petit studio permet d’enregistrer soi-même une émission, envoyée ensuite gratuitement par courriel.",
+          "options": [
+            {
+              "id": "a",
+              "label": "alte Sendungen anhören",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "selbst eine Sendung aufnehmen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "ein altes Radio kaufen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was bekommen die Besucher heute im Museumscafé? [fr] Que reçoivent les visiteurs aujourd’hui au café du musée ?",
+          "explanation": "Avec le billet d’entrée, « zehn Prozent auf alle Getränke » : une réduction, pas une boisson offerte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "einen Rabatt auf Getränke",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "ein Getränk ohne Bezahlung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "ein Stück Kuchen gratis",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-e3-hoeren-2-fuehrung",
+          "caption": "Führung durch die Ausstellung „Hundert Jahre Radio“",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-e3-hoeren-3",
+      "section": "hoeren",
+      "teil": 3,
+      "maxPoints": 7,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Ein Gespräch über das Handy",
+      "estimatedMinutes": 10,
+      "instructions": "Sie hören ein Gespräch zweimal. Lesen Sie zuerst die Aussagen 1 bis 7. Sind sie richtig oder falsch? [fr] Vous entendez une conversation deux fois. Lisez d’abord les affirmations 1 à 7. Sont-elles vraies ou fausses ?\n\nJule trifft ihren Freund Raphael in der Stadt. Sie hat ihm geschrieben, aber er hat nicht geantwortet. [fr] Jule rencontre son ami Raphael en ville. Elle lui a écrit, mais il n’a pas répondu.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Raphael benutzt sein Handy überhaupt nicht mehr. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il a seulement supprimé les réseaux sociaux ; il se sert encore de son téléphone pour appeler et envoyer des SMS.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Raphael war überrascht, wie viel Zeit er am Handy verbracht hat. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Une application lui a montré presque quatre heures par jour : « ich war richtig erschrocken ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Nach der Zeit in sozialen Netzwerken hatte Raphael oft schlechte Laune. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« nach dem Scrollen war ich nie zufrieden, eher schlecht gelaunt ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Raphael hat eine Einladung zu einem Geburtstag verpasst. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "L’invitation à l’anniversaire d’Ida n’est passée que par le groupe : il ne l’a pas vue.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Ida war wütend auf Raphael. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Jule le rassure : « sie war nicht böse ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Raphael liest jetzt mehr als früher. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Deux romans en trois semaines, « so viel wie im ganzen letzten Jahr ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Raphael will nie wieder soziale Netzwerke benutzen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Après un mois, il réinstallera une application, une seule, avec des horaires fixes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-e3-hoeren-3-gespraech",
+          "caption": "Jule und Raphael in der Stadt",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-e3-hoeren-4",
+      "section": "hoeren",
+      "teil": 4,
+      "maxPoints": 8,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 4 · Eine Radiodiskussion: Kino oder Sofa?",
+      "estimatedMinutes": 12,
+      "instructions": "Sie hören eine Diskussion im Radio zweimal. Lesen Sie zuerst die Aussagen 1 bis 8. Wer sagt was? [fr] Vous entendez un débat à la radio deux fois. Lisez d’abord les affirmations 1 à 8. Qui dit quoi ?\n\nDie Moderatorin spricht mit Tamara Klein, die ein kleines Kino leitet, und mit dem Journalisten Gregor Hansen, der über Filme und Serien schreibt. [fr] L’animatrice parle avec Tamara Klein, qui dirige un petit cinéma, et avec le journaliste Gregor Hansen, qui écrit sur les films et les séries.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer sagt das? Viele Menschen waren im letzten Jahr gar nicht im Kino. [fr] Qui dit cela ?",
+          "explanation": "L’animatrice cite un sondage en introduction : plus de la moitié des personnes interrogées ne sont pas allées une seule fois au cinéma.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Tamara Klein",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Gregor Hansen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer sagt das? Unter der Woche kommen oft nur wenige Zuschauer. [fr] Qui dit cela ?",
+          "explanation": "Tamara Klein : « Unter der Woche ist der Saal oft halb leer. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tamara Klein",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Gregor Hansen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wer sagt das? Filme zu Hause zu schauen, kostet weniger als ein Kinobesuch. [fr] Qui dit cela ?",
+          "explanation": "Gregor Hansen : pour le prix de deux places, on a des centaines de films pendant un mois.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tamara Klein",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Gregor Hansen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer sagt das? Einen Film gemeinsam zu erleben, kann man zu Hause nicht ersetzen. [fr] Qui dit cela ?",
+          "explanation": "Tamara Klein : on rit et on a peur ensemble ; « Das kann kein Sofa ersetzen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tamara Klein",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Gregor Hansen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer sagt das? Für viele junge Leute ist das Kino zu teuer. [fr] Qui dit cela ?",
+          "explanation": "C’est l’animatrice qui rapporte ce que disent beaucoup de jeunes ; Tamara Klein explique ensuite comment elle a réagi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Tamara Klein",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Gregor Hansen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wer sagt das? Mit günstigeren Preisen kommen mehr junge Gäste. [fr] Qui dit cela ?",
+          "explanation": "Tamara Klein : places à cinq euros le lundi, tarif étudiant ; « Seitdem kommen deutlich mehr junge Gäste. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tamara Klein",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Gregor Hansen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Wer sagt das? Ich sehe die meisten Filme am Computer. [fr] Qui dit cela ?",
+          "explanation": "Gregor Hansen : « Meistens schaue ich am Laptop », à cause de son travail.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tamara Klein",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Gregor Hansen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Wer sagt das? Das Kino wird es weiter geben, aber es wird kleiner. [fr] Qui dit cela ?",
+          "explanation": "Gregor Hansen : « das Kino wird nicht verschwinden, aber es wird kleiner werden ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Tamara Klein",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Gregor Hansen",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-e3-hoeren-4-diskussion",
+          "caption": "Radiosendung „Kultur am Abend“",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-e3-schreiben-1",
+      "section": "schreiben",
+      "teil": 1,
+      "maxPoints": 40,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Eine E-Mail an Ihren Freund Theo",
+      "estimatedMinutes": 20,
+      "instructions": "Lesen Sie die Situation und die Aufgabe. Schreiben Sie Ihren Text in das Feld unten. [fr] Lisez la situation et la tâche. Écrivez votre texte dans le champ ci-dessous.\n\nSITUATION\nSie waren am Wochenende auf einem kleinen Musikfestival in Ihrer Stadt. Ihr Freund Theo wollte mitkommen, aber er war leider krank. [fr] Le week-end dernier, vous étiez à un petit festival de musique dans votre ville. Votre ami Theo voulait venir, mais il était malade.\n\nAUFGABE\nErzählen Sie Theo in einer E-Mail davon (etwa 80 Wörter). Achten Sie darauf, alle drei Punkte zu behandeln: [fr] Racontez-le à Theo dans un courriel (environ 80 mots). Veillez à traiter les trois points :\n• Beschreiben Sie: Was haben Sie auf dem Festival erlebt? [fr] Décrivez ce que vous avez vécu au festival.\n• Begründen Sie: Welche Band hat Ihnen am besten gefallen, und warum? [fr] Expliquez quel groupe vous a le plus plu, et pourquoi.\n• Machen Sie einen Vorschlag: Sie möchten bald mit Theo auf ein Konzert gehen. [fr] Faites une proposition : vous voulez bientôt aller à un concert avec Theo.\n\nLänge: mindestens 70 Wörter, höchstens 1000 Zeichen. [fr] Longueur : au moins 70 mots, 1000 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les trois points (le festival, le groupe préféré et pourquoi, proposition de concert ensemble), courriel amical avec appel et salutation (du)",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+          "maxPoints": 10
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+          "maxPoints": 10
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 10
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 70,
+        "maxChars": 1000
+      }
+    },
+    {
+      "id": "b1-e3-schreiben-2",
+      "section": "schreiben",
+      "teil": 2,
+      "maxPoints": 40,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 2 · Ein Beitrag im Forum: Brauchen wir noch Bibliotheken?",
+      "estimatedMinutes": 25,
+      "instructions": "Lesen Sie die Frage im Forum und den Beitrag. Schreiben Sie Ihre Meinung in das Feld unten. [fr] Lisez la question du forum et la contribution. Écrivez votre avis dans le champ ci-dessous.\n\nSITUATION\nIm Forum einer Kulturzeitschrift fragt die Redaktion: „Brauchen wir in Zeiten von E-Books und Internet noch Stadtbibliotheken?“ Sie lesen diesen Beitrag: [fr] Sur le forum d’un magazine culturel, la rédaction demande : « Avons-nous encore besoin de bibliothèques municipales à l’époque des livres numériques et d’Internet ? » Vous lisez cette contribution :\n\nUte, 49: Ich lese nur noch auf meinem Tablet. Das ist praktisch und spart Platz. Bibliotheken kosten die Städte viel Geld, und die meisten Bücher findet man heute sowieso online. Das Geld sollte man lieber für die Schulen ausgeben.\n\nAUFGABE\nWie sehen Sie das? Schreiben Sie einen Forumsbeitrag von etwa 80 Wörtern mit Ihrer Meinung und einem Beispiel. Gehen Sie auch auf Utes Beitrag ein. [fr] Qu’en pensez-vous ? Écrivez une contribution d’environ 80 mots avec votre avis et un exemple. Réagissez aussi au message d’Ute.\n\nLänge: mindestens 70 Wörter, höchstens 1000 Zeichen. [fr] Longueur : au moins 70 mots, 1000 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : avis clair sur l’utilité des bibliothèques municipales, justifié par un exemple, réaction au message d’Ute",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+          "maxPoints": 10
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+          "maxPoints": 10
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 10
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 70,
+        "maxChars": 1000
+      }
+    },
+    {
+      "id": "b1-e3-schreiben-3",
+      "section": "schreiben",
+      "teil": 3,
+      "maxPoints": 20,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 3 · Eine Nachricht an die Theaterkasse",
+      "estimatedMinutes": 15,
+      "instructions": "Lesen Sie die Situation. Schreiben Sie eine höfliche Nachricht in das Feld unten. [fr] Lisez la situation. Écrivez un message poli dans le champ ci-dessous.\n\nSITUATION\nSie haben im Internet zwei Karten für ein Konzert im Stadttheater gekauft. Leider haben Sie den falschen Tag gewählt: Ihre Karten sind für den 14. März, Sie wollten aber am 21. März gehen. An der Theaterkasse arbeitet Frau Ebert. [fr] Vous avez acheté sur Internet deux places pour un concert au théâtre municipal. Malheureusement, vous vous êtes trompé de date : vos places sont pour le 14 mars, mais vous vouliez y aller le 21. Mme Ebert travaille à la billetterie.\n\nAUFGABE\nSchreiben Sie Frau Ebert ungefähr 50 Wörter: Entschuldigen Sie sich für den Fehler, erklären Sie die Situation und bitten Sie darum, die Karten umzutauschen. [fr] Écrivez environ 50 mots à Mme Ebert : excusez-vous de l’erreur, expliquez la situation et demandez à échanger les places.\n\nLänge: mindestens 50 Wörter, höchstens 600 Zeichen. [fr] Longueur : au moins 50 mots, 600 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : excuses pour l’erreur, explication des dates, demande d’échange des places ; registre formel (Sie), appel et salutation formels",
+          "maxPoints": 5
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+          "maxPoints": 5
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+          "maxPoints": 5
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 5
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 50,
+        "maxChars": 600
+      }
+    },
+    {
+      "id": "b1-e3-sprechen-1",
+      "section": "sprechen",
+      "teil": 1,
+      "maxPoints": 34,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Einen Filmabend planen",
+      "estimatedMinutes": 5,
+      "instructions": "Hören Sie die Vorschläge Ihres Gesprächspartners oder Ihrer Gesprächspartnerin. Planen Sie dann gemeinsam und nehmen Sie Ihre Antwort auf. [fr] Écoutez les propositions de votre interlocuteur ou interlocutrice. Planifiez ensuite ensemble et enregistrez votre réponse.\n\nSITUATION\nSie und Ihr Mitbewohner Kostas möchten für Ihre Freundinnen und Freunde einen Filmabend in Ihrer Wohnung organisieren. [fr] Votre colocataire Kostas et vous voulez organiser une soirée cinéma pour vos amis dans votre appartement.\nReagieren Sie auf seine Ideen und machen Sie eigene Vorschläge. [fr] Réagissez à ses idées et faites vos propres propositions.\n\nPLANUNG\n• Wann? Welcher Tag passt?\n• Welcher Film?\n• Essen und Getränke?\n• Wie viele Gäste, und wo sitzen alle?\n• Wer räumt danach auf?\n\nAufnahme: höchstens 3 Minuten. [fr] Enregistrement : 3 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : réactions aux propositions de Kostas, propositions sur les cinq points (date, film, repas, invités et places, rangement) et accord final",
+          "maxPoints": 7
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 7
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 7
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 7
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 6
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-e3-sprechen-1-partner",
+          "caption": "Kostas macht Vorschläge",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 180
+      }
+    },
+    {
+      "id": "b1-e3-sprechen-2",
+      "section": "sprechen",
+      "teil": 2,
+      "maxPoints": 46,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Ein Thema präsentieren",
+      "estimatedMinutes": 6,
+      "instructions": "Wählen Sie ein Thema, A oder B. Präsentieren Sie es in etwa drei Minuten. [fr] Choisissez un sujet, A ou B. Présentez-le en trois minutes environ.\n\nTHEMA A · Bücher aus Papier oder E-Books?\nTHEMA B · Ins Konzert gehen oder Musik zu Hause hören?\n\nIHRE PRÄSENTATION\n1. Das Thema kurz erklären [fr] Expliquer brièvement le sujet\n2. Ein Beispiel aus Ihrem Leben [fr] Un exemple tiré de votre vie\n3. Ein Vergleich mit Ihrem Heimatland [fr] Une comparaison avec votre pays\n4. Argumente dafür und dagegen, Ihre Meinung [fr] Arguments pour et contre, votre avis\n5. Ein kurzer Schluss [fr] Une courte conclusion\n\nAufnahme: höchstens 4 Minuten. [fr] Enregistrement : 4 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les cinq étapes sur le sujet choisi (livre papier ou numérique, concert ou musique à la maison), en trois minutes environ",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 9
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 9
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 9
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 9
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-e3-sprechen-2-auftrag",
+          "caption": "Die Prüferin bittet um Ihre Präsentation",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 240
+      }
+    },
+    {
+      "id": "b1-e3-sprechen-3",
+      "section": "sprechen",
+      "teil": 3,
+      "maxPoints": 20,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Über die Präsentationen sprechen",
+      "estimatedMinutes": 4,
+      "instructions": "Hören Sie die Präsentation und reagieren Sie darauf. Hören Sie dann die Fragen zu Ihrem Thema und antworten Sie. [fr] Écoutez la présentation et réagissez. Écoutez ensuite les questions sur votre sujet et répondez-y.\n\nKostas hat über Brettspiele gesprochen. Hören Sie seine Präsentation, geben Sie ihm eine Rückmeldung und stellen Sie ihm eine Frage. [fr] Kostas a parlé des jeux de société. Écoutez sa présentation, faites-lui un retour et posez-lui une question.\nDanach stellt man Ihnen zwei Fragen zu dem Thema, das Sie gewählt haben (A oder B). [fr] On vous pose ensuite deux questions sur le sujet que vous avez choisi (A ou B).\n\nAufnahme: höchstens 150 Sekunden. [fr] Enregistrement : 150 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : réaction à la présentation de Kostas, une question pertinente, réponses aux deux questions sur votre sujet",
+          "maxPoints": 4
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 4
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 4
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 4
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 4
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-e3-sprechen-3-partner",
+          "caption": "Die Präsentation von Kostas",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e3-sprechen-3-fragen-a",
+          "caption": "Fragen zu Thema A",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e3-sprechen-3-fragen-b",
+          "caption": "Fragen zu Thema B",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 150
+      }
+    }
+  ]
+}

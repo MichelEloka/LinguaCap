@@ -1,0 +1,294 @@
+{
+  "number": 2,
+  "key": "a1-2",
+  "label": "Sujet B",
+  "title": "Essai · Sport",
+  "description": "Examen d’essai de la recette : une partie par épreuve (Lesen, Hören, Schreiben et Sprechen, 5 minutes chacune) ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "sources": [
+    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a1-suite",
+  "layer": "content/examens/source/_essai/a1/variante-2.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen · Compréhension écrite",
+      "minutes": 5,
+      "maxPoints": 3,
+      "passPercent": 60,
+      "strategies": "• Lisez d’abord les questions : elles disent quelles informations chercher sur l’affiche.\n• Repérez les jours, les heures et les prix ; un seul détail différent rend une affirmation fausse."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören · Compréhension orale",
+      "minutes": 5,
+      "maxPoints": 3,
+      "passPercent": 60,
+      "strategies": "• Vous pouvez écouter le message deux fois : d’abord pour trouver les réponses, ensuite pour les vérifier.\n• Lisez les trois questions avant d’écouter."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben · Production écrite",
+      "minutes": 5,
+      "maxPoints": 5,
+      "passPercent": 60,
+      "strategies": "• Écrivez au moins une phrase pour chacun des trois points.\n• Commencez par une salutation et terminez par une formule (« Viele Grüße »)."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen · Production orale",
+      "minutes": 5,
+      "maxPoints": 3,
+      "passPercent": 60,
+      "strategies": "• Écoutez les trois questions jusqu’au bout avant d’enregistrer.\n• Répondez à chaque question par une phrase complète."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a1-e2-lesen-1",
+      "section": "lesen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Ein Aushang im Sportverein",
+      "estimatedMinutes": 5,
+      "instructions": "Lisez l’affiche. Questions 1 et 2 : vrai (Richtig) ou faux (Falsch) ? Question 3 : choisissez a, b ou c.\n\nAUSHANG\n\nSportverein Blau-Weiß: Neuer Kurs!\nYoga für Anfänger, jeden Mittwoch von 18 bis 19 Uhr in der Turnhalle der Ahornschule. Der Kurs kostet 20 Euro im Monat, die erste Stunde ist gratis. Bitte bringen Sie eine Matte und ein Handtuch mit.\nAnmeldung bei Frau Okoye: 0151 238 774",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Der Yogakurs ist am Mittwochabend.",
+          "explanation": "Le cours a lieu « jeden Mittwoch von 18 bis 19 Uhr » : le mercredi soir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Die erste Stunde kostet 20 Euro.",
+          "explanation": "La première séance est « gratis » ; 20 euros, c’est le prix par mois.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was bringen die Teilnehmer mit?",
+          "explanation": "« Bitte bringen Sie eine Matte und ein Handtuch mit. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Schuhe und eine Flasche Wasser",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ein Foto und 20 Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Eine Matte und ein Handtuch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e2-lesen-1-aushang",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e2-hoeren-1",
+      "section": "hoeren",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Eine Nachricht von Marek",
+      "estimatedMinutes": 5,
+      "instructions": "Vous entendez un message sur un répondeur. Lisez les questions, écoutez, puis choisissez a, b ou c.\n\nMarek spielt mit Aylin Fußball im Verein. Er spricht auf ihren Anrufbeantworter.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Warum gibt es heute kein Training?",
+          "explanation": "Marek dit : « Der Platz ist zu nass. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Der Trainer ist krank.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Der Platz ist zu nass.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Halle ist zu.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wann ist das nächste Training?",
+          "explanation": "« Am Samstag um zehn Uhr trainieren wir in der Halle. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Samstag um zehn Uhr",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Am Sonntag um zehn Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Heute um acht Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was soll Aylin mitbringen?",
+          "explanation": "« Bring bitte Hallenschuhe mit. » Le ballon, c’est Marek qui l’apporte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Einen Ball",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Hallenschuhe",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ein Handtuch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e2-hoeren-1-nachricht",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e2-schreiben-1",
+      "section": "schreiben",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Eine Nachricht an Frau Okoye",
+      "estimatedMinutes": 5,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre message (environ 20 mots) dans le champ ci-dessous.\n\nVous êtes inscrit au cours de yoga du mercredi, mais cette semaine vous êtes malade. Écrivez un message à la professeure, Frau Okoye.\n• Sie kommen am Mittwoch nicht.\n• Warum nicht?\n• Fragen Sie nach dem nächsten Kurs.\n\nLongueur : au moins 10 mots, 400 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les informations demandées sont toutes données, avec salutation et formule finale",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples et justes pour la situation",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 10,
+        "maxChars": 400
+      }
+    },
+    {
+      "id": "a1-e2-sprechen-1",
+      "section": "sprechen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Fragen zum Thema Sport",
+      "estimatedMinutes": 5,
+      "instructions": "Écoutez les trois questions de l’examinatrice, puis répondez par des phrases simples et enregistrez-vous.\n\nThema: Sport\n• Welcher Sport?\n• Wann und wo?\n• Allein oder mit Freunden?\n\nEnregistrement : 60 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : une réponse à chacune des trois questions",
+          "maxPoints": 1
+        },
+        {
+          "id": "sprache",
+          "label": "Langue : mots simples et phrases courtes, verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e2-sprechen-1-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 60
+      }
+    }
+  ]
+}

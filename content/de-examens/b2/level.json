@@ -1,0 +1,1782 @@
+{
+  "levelId": "b2",
+  "format": 6,
+  "kind": "exam",
+  "layer": null,
+  "source": "content/examens/source/b2",
+  "bank": {
+    "title": "Examen de passage B2",
+    "description": "Examen de fin du niveau B2 : quatre épreuves chronométrées (Lesen 65 min, Hören 40 min, Schreiben 75 min, Sprechen 15 min) ; Lesen et Hören sur 30 points, Schreiben et Sprechen sur 100 ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "settings": {
+    "expectedCompetences": [
+      "lecture",
+      "ecoute",
+      "expression-ecrite",
+      "expression-orale"
+    ],
+    "successCriteria": "Niveau B2 validé avec au moins 60 % des points dans chacune des quatre épreuves (Lesen, Hören, Schreiben, Sprechen). Les productions écrites et orales sont notées sur une grille de 20 points, ramenée aux points de la partie.",
+    "passPercent": 60,
+    "reviewMinutes": 0,
+    "midtermMinutes": 0,
+    "finalMinutes": 0
+  },
+  "exam": {
+    "passPercent": 60,
+    "minutes": 195,
+    "writtenMinutes": 180,
+    "plannedVariants": [
+      1,
+      2,
+      3
+    ],
+    "sections": [
+      {
+        "section": "lesen",
+        "label": "Lesen · Compréhension écrite",
+        "minutes": 65,
+        "maxPoints": 30,
+        "passPercent": 60,
+        "strategies": "Die Zeit läuft für die ganze Prüfung. Richtwerte: Teil 1 etwa 18 Minuten, Teil 2 und 3 je 12, Teil 4 etwa 13, Teil 5 etwa 10 Minuten. [fr?] Le chronomètre tourne pour toute l’épreuve. Repères : partie 1 environ 18 minutes, parties 2 et 3 12 chacune, partie 4 environ 13, partie 5 environ 10.\nVerschaffen Sie sich zuerst einen Überblick über die Aufgaben, dann lesen Sie den Text gezielt Abschnitt für Abschnitt. [fr?] Survolez d’abord les questions, puis lisez le texte de façon ciblée, passage par passage.\nEine Lösung ist fast immer umformuliert. Ein Wort, das wörtlich im Text steht, ist eher ein Hinweis auf eine Falle. [fr?] La réponse est presque toujours reformulée ; un mot repris tel quel du texte signale plutôt un piège.\nTeil 3: Lesen Sie den Satz vor und nach jeder Lücke. Pronomen und Verbindungswörter zeigen, welcher Satz passt. [fr?] Partie 3 : lisez la phrase avant et après chaque trou ; pronoms et mots de liaison indiquent la phrase qui convient.\nTeil 5: Achten Sie auf Bedingungen und Ausnahmen wie „nur“, „spätestens“, „sofern“ oder „ausgenommen“. [fr?] Partie 5 : repérez les conditions et les exceptions (seulement, au plus tard, à condition que, sauf)."
+      },
+      {
+        "section": "hoeren",
+        "label": "Hören · Compréhension orale",
+        "minutes": 40,
+        "maxPoints": 30,
+        "passPercent": 60,
+        "strategies": "Sie können jeden Text zweimal hören. Lesen Sie vorher die Aufgaben und überlegen Sie: Wer spricht, wo und worüber? [fr?] Vous pouvez écouter chaque document deux fois. Lisez d’abord les questions et demandez-vous : qui parle, où, de quoi ?\nNutzen Sie das erste Hören für den Gesamtsinn und das zweite für die Details, die Ihnen noch fehlen. [fr?] Servez-vous de la première écoute pour le sens général, de la seconde pour les détails qui vous manquent.\nIn Interviews und Vorträgen folgen die Aufgaben dem Verlauf. Verpassen Sie eine Stelle, gehen Sie zur nächsten Aufgabe. [fr?] Dans les entretiens et les exposés, les questions suivent le déroulement : si vous manquez un passage, passez à la suite.\nTeil 3: Merken Sie sich, wer zustimmt, wer widerspricht und wer nur eine fremde Meinung wiedergibt. [fr?] Partie 3 : retenez qui approuve, qui contredit et qui rapporte seulement l’avis d’un autre."
+      },
+      {
+        "section": "schreiben",
+        "label": "Schreiben · Production écrite",
+        "minutes": 75,
+        "maxPoints": 100,
+        "passPercent": 60,
+        "strategies": "Teilen Sie die Zeit ein: etwa 50 Minuten für Teil 1, etwa 25 für Teil 2, jeweils mit einigen Minuten zum Korrekturlesen. [fr?] Répartissez le temps : environ 50 minutes pour la partie 1, environ 25 pour la partie 2, relecture comprise.\nTeil 1: Erstellen Sie vor dem Schreiben einen kurzen Plan: Einleitung, Position, Argumente mit Beispielen, Gegenargument, Schluss. [fr?] Partie 1 : faites un plan avant d’écrire : introduction, position, arguments illustrés, objection, conclusion.\nEntwickeln Sie wenige Punkte gründlich, statt viele nur anzudeuten. Absätze machen Ihren Aufbau sichtbar. [fr?] Développez quelques points à fond plutôt que d’en effleurer beaucoup ; les paragraphes rendent votre plan visible.\nTeil 2: Betreff, formelle Anrede, sachlicher Ton, eine klare Bitte oder ein Vorschlag und ein passender Gruß. [fr?] Partie 2 : objet, formule d’appel formelle, ton factuel, une demande ou une proposition claire et une salutation adaptée."
+      },
+      {
+        "section": "sprechen",
+        "label": "Sprechen · Production orale",
+        "minutes": 15,
+        "maxPoints": 100,
+        "passPercent": 60,
+        "strategies": "Hier hören Sie die Prüferin oder Ihre Gesprächspartnerin und nehmen Ihre Antworten auf. Hören Sie zuerst ganz zu. [fr?] Ici, vous écoutez l’examinatrice ou votre interlocutrice et enregistrez vos réponses ; écoutez d’abord jusqu’au bout.\nNotieren Sie Stichwörter zu jedem Punkt, aber keine ganzen Sätze: Sprechen Sie frei. [fr?] Notez des mots-clés pour chaque point, pas de phrases entières : parlez librement.\nTeil 1: Kündigen Sie Ihre Gliederung an und halten Sie sie ein; beantworten Sie danach die Fragen ausführlich. [fr?] Partie 1 : annoncez votre plan et suivez-le ; répondez ensuite aux questions en développant.\nTeil 2: Gehen Sie auf jedes Argument ein, bevor Sie ein eigenes bringen, und schlagen Sie am Ende einen Kompromiss vor. [fr?] Partie 2 : répondez à chaque argument avant d’avancer le vôtre et proposez un compromis à la fin."
+      }
+    ],
+    "parts": [
+      {
+        "section": "lesen",
+        "teil": 1,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Ein Forum",
+        "consigne": "Lesen Sie die vier Beiträge im Forum. Zu welcher Person passen die Aussagen 1 bis 9? Eine Person kann mehrmals die Lösung sein. [fr?] Lisez les quatre contributions du forum. À quelle personne correspondent les affirmations 1 à 9 ? Une même personne peut être la réponse plusieurs fois.",
+        "estimatedMinutes": 18,
+        "maxPoints": 9,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "words": [
+          360,
+          460
+        ],
+        "items": 9,
+        "formats": [
+          "c4"
+        ]
+      },
+      {
+        "section": "lesen",
+        "teil": 2,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Ein Zeitungsartikel",
+        "consigne": "Lesen Sie den Artikel und die Aufgaben 1 bis 6. Wählen Sie jeweils die richtige Antwort a, b oder c. [fr?] Lisez l’article et les questions 1 à 6. Choisissez chaque fois la bonne réponse : a, b ou c.",
+        "estimatedMinutes": 12,
+        "maxPoints": 6,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "words": [
+          340,
+          420
+        ],
+        "items": 6,
+        "formats": [
+          "c3"
+        ]
+      },
+      {
+        "section": "lesen",
+        "teil": 3,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Ein Text mit Lücken",
+        "consigne": "Im Text fehlen sechs Sätze. Lesen Sie den Text und wählen Sie für jede Lücke den passenden Satz. Drei Sätze passen nicht. [fr?] Six phrases manquent dans le texte. Lisez-le et choisissez pour chaque trou la phrase qui convient. Trois phrases ne conviennent pas.",
+        "estimatedMinutes": 12,
+        "maxPoints": 6,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "words": [
+          240,
+          320
+        ],
+        "items": 6,
+        "formats": [
+          "c4"
+        ]
+      },
+      {
+        "section": "lesen",
+        "teil": 4,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Leserbeiträge",
+        "consigne": "Lesen Sie die Leserbeiträge. Welche Aussage fasst die Meinung der Person am besten zusammen? Zwei Aussagen passen nicht. [fr?] Lisez les commentaires des lecteurs. Quelle phrase résume le mieux l’avis de chaque personne ? Deux phrases ne conviennent pas.",
+        "estimatedMinutes": 13,
+        "maxPoints": 6,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "words": [
+          320,
+          420
+        ],
+        "items": 6,
+        "formats": [
+          "c4"
+        ]
+      },
+      {
+        "section": "lesen",
+        "teil": 5,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Eine Regelung lesen",
+        "consigne": "Lesen Sie den Text und die Aufgaben 1 bis 3. Wählen Sie jeweils die richtige Antwort a, b oder c. [fr?] Lisez le texte et les questions 1 à 3. Choisissez chaque fois la bonne réponse : a, b ou c.",
+        "estimatedMinutes": 10,
+        "maxPoints": 3,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "words": [
+          180,
+          250
+        ],
+        "items": 3,
+        "formats": [
+          "c3"
+        ]
+      },
+      {
+        "section": "hoeren",
+        "teil": 1,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "ecoute",
+        "title": "Kurze Texte",
+        "consigne": "Sie hören fünf kurze Texte. Zu jedem Text gibt es zwei Aufgaben: zuerst richtig oder falsch, dann a, b oder c. [fr?] Vous entendez cinq textes courts, chacun avec deux questions : d’abord vrai ou faux, puis a, b ou c.",
+        "estimatedMinutes": 10,
+        "maxPoints": 10,
+        "supports": {
+          "audio": 5,
+          "images": 0
+        },
+        "seconds": [
+          110,
+          150
+        ],
+        "items": 10,
+        "formats": [
+          "rf",
+          "c3"
+        ]
+      },
+      {
+        "section": "hoeren",
+        "teil": 2,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "ecoute",
+        "title": "Ein Interview",
+        "consigne": "Sie hören ein Interview. Lesen Sie zuerst die Aufgaben 1 bis 6 und wählen Sie dann jeweils a, b oder c. [fr?] Vous entendez une interview. Lisez d’abord les questions 1 à 6, puis choisissez chaque fois a, b ou c.",
+        "estimatedMinutes": 10,
+        "maxPoints": 6,
+        "supports": {
+          "audio": 1,
+          "images": 0
+        },
+        "seconds": [
+          125,
+          165
+        ],
+        "items": 6,
+        "formats": [
+          "c3"
+        ]
+      },
+      {
+        "section": "hoeren",
+        "teil": 3,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "ecoute",
+        "title": "Eine Diskussion",
+        "consigne": "Sie hören eine Diskussion. Lesen Sie zuerst die Aussagen 1 bis 6. Wer sagt was? [fr?] Vous entendez un débat. Lisez d’abord les affirmations 1 à 6. Qui dit quoi ?",
+        "estimatedMinutes": 8,
+        "maxPoints": 6,
+        "supports": {
+          "audio": 1,
+          "images": 0
+        },
+        "seconds": [
+          130,
+          165
+        ],
+        "items": 6,
+        "formats": [
+          "c3"
+        ]
+      },
+      {
+        "section": "hoeren",
+        "teil": 4,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "ecoute",
+        "title": "Ein Vortrag",
+        "consigne": "Sie hören einen Vortrag. Lesen Sie zuerst die Aufgaben 1 bis 8 und wählen Sie dann jeweils a, b oder c. [fr?] Vous entendez un exposé. Lisez d’abord les questions 1 à 8, puis choisissez chaque fois a, b ou c.",
+        "estimatedMinutes": 12,
+        "maxPoints": 8,
+        "supports": {
+          "audio": 1,
+          "images": 0
+        },
+        "seconds": [
+          125,
+          170
+        ],
+        "items": 8,
+        "formats": [
+          "c3"
+        ]
+      },
+      {
+        "section": "schreiben",
+        "teil": 1,
+        "kind": "mission",
+        "mode": "written",
+        "competence": "expression-ecrite",
+        "title": "Ein Forumsbeitrag",
+        "consigne": "Lesen Sie die Situation und die Aufgabe. Schreiben Sie Ihren Forumsbeitrag in das Feld unten. [fr?] Lisez la situation et la tâche. Écrivez votre contribution dans le champ ci-dessous.",
+        "estimatedMinutes": 50,
+        "maxPoints": 60,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "grille": "ecrit",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabenerfüllung: alle Punkte, Textsorte und Register angemessen [fr?] Tâche, genre et registre",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+            "maxPoints": 5
+          }
+        ],
+        "production": {
+          "minWords": 130,
+          "maxChars": 2000
+        }
+      },
+      {
+        "section": "schreiben",
+        "teil": 2,
+        "kind": "mission",
+        "mode": "written",
+        "competence": "expression-ecrite",
+        "title": "Eine formelle Nachricht",
+        "consigne": "Lesen Sie die Situation. Schreiben Sie eine formelle Nachricht in das Feld unten. [fr?] Lisez la situation. Écrivez un message formel dans le champ ci-dessous.",
+        "estimatedMinutes": 25,
+        "maxPoints": 40,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "grille": "ecrit",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabenerfüllung: alle Punkte, Textsorte und Register angemessen [fr?] Tâche, genre et registre",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz: klarer Aufbau mit Absätzen, vielfältige Konnektoren [fr?] Cohérence : plan clair, paragraphes, connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und differenziert, feste Wendungen [fr?] Vocabulaire : précis et nuancé, expressions figées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, gute grammatische Kontrolle, seltene Fehler [fr?] Structures : phrases complexes, bon contrôle, erreurs rares",
+            "maxPoints": 5
+          }
+        ],
+        "production": {
+          "minWords": 100,
+          "maxChars": 1400
+        }
+      },
+      {
+        "section": "sprechen",
+        "teil": 1,
+        "kind": "mission",
+        "mode": "oral",
+        "competence": "expression-orale",
+        "title": "Einen Vortrag halten",
+        "consigne": "Wählen Sie ein Thema, A oder B, und halten Sie einen Vortrag von etwa vier Minuten. Beantworten Sie danach die Fragen zu Ihrem Thema. [fr?] Choisissez un sujet, A ou B, et faites un exposé d’environ quatre minutes. Répondez ensuite aux questions sur votre sujet.",
+        "estimatedMinutes": 8,
+        "maxPoints": 50,
+        "supports": {
+          "audio": 3,
+          "images": 0
+        },
+        "grille": "oral",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabenerfüllung: alle Punkte in der vorgegebenen Zeit, Standpunkt begründet [fr?] Tâche : tous les points dans le temps imparti, avis justifié",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+            "maxPoints": 4
+          }
+        ],
+        "production": {
+          "maxSeconds": 300
+        }
+      },
+      {
+        "section": "sprechen",
+        "teil": 2,
+        "kind": "mission",
+        "mode": "oral",
+        "competence": "expression-orale",
+        "title": "Über ein Thema diskutieren",
+        "consigne": "Hören Sie die Argumente Ihrer Gesprächspartnerin oder Ihres Gesprächspartners. Diskutieren Sie dann und nehmen Sie Ihre Antwort auf. [fr?] Écoutez les arguments de votre interlocutrice ou interlocuteur. Débattez ensuite et enregistrez votre réponse.",
+        "estimatedMinutes": 7,
+        "maxPoints": 50,
+        "supports": {
+          "audio": 1,
+          "images": 0
+        },
+        "grille": "oral",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Aufgabenerfüllung: alle Punkte in der vorgegebenen Zeit, Standpunkt begründet [fr?] Tâche : tous les points dans le temps imparti, avis justifié",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Kohärenz und Flüssigkeit: zusammenhängend, spontan, kaum Pausen [fr?] Cohérence et aisance : discours suivi, spontané, peu de pauses",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Wortschatz: präzise und variiert, passende Redemittel [fr?] Vocabulaire : précis et varié, formules adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Strukturen: komplexe Sätze, Fehler ohne Missverständnisse [fr?] Structures : phrases complexes, erreurs sans malentendu",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Aussprache und Intonation: klar, natürliche Satzmelodie [fr?] Prononciation et intonation : claires, mélodie naturelle",
+            "maxPoints": 4
+          }
+        ],
+        "production": {
+          "maxSeconds": 240
+        }
+      }
+    ]
+  },
+  "assessments": [],
+  "media": [
+    {
+      "key": "b2-e1-hoeren-1-text1",
+      "kind": "audio",
+      "title": "Text 1 · Nachricht der Volkshochschule",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Guten Tag, Herr Brückner, hier ist Sabine Kolb von der Volkshochschule. Es geht um Ihren Kurs „Fotografieren am Abend“. Weil die Kursleiterin erkrankt ist, beginnt der Kurs nicht am kommenden Dienstag, sondern eine Woche später, am selben Ort und zur selben Zeit.",
+          "name": "Sabine Kolb"
+        },
+        {
+          "voice": "frau",
+          "text": "Die ausgefallene Stunde wird am Ende angehängt. Falls Ihnen der spätere Beginn nicht passt, können Sie kostenlos in einen anderen Kurs wechseln. Rufen Sie mich dazu bitte bis Freitag zurück.",
+          "name": "Sabine Kolb"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e1-hoeren-1-text2",
+      "kind": "audio",
+      "title": "Text 2 · Lange Nacht der Ausbildung",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Und nun ein Hinweis für alle, die nach der Schule einen Ausbildungsplatz suchen: Am Freitag findet zum dritten Mal die „Lange Nacht der Ausbildung“ statt. Von siebzehn bis zweiundzwanzig Uhr öffnen über sechzig Betriebe ihre Türen, von der Bäckerei bis zur Versicherung.",
+          "name": "Radio"
+        },
+        {
+          "voice": "mann",
+          "text": "Kostenlose Busse fahren alle zwanzig Minuten ab dem Busbahnhof. Eine Anmeldung ist nicht nötig, nur für die Bewerbungstrainings sollte man sich vorher im Internet einen Platz sichern. Eltern sind ausdrücklich willkommen.",
+          "name": "Radio"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e1-hoeren-1-text3",
+      "kind": "audio",
+      "title": "Text 3 · Durchsage zum Sprachcafé",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Liebe Besucherinnen und Besucher, eine Durchsage in eigener Sache: Unser Sprachcafé beginnt heute wie gewohnt um achtzehn Uhr, ausnahmsweise aber nicht im Lesesaal, sondern im Veranstaltungsraum im zweiten Stock.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "frau2",
+          "text": "Neu ist ein Tisch für Plattdeutsch, an dem zwei Muttersprachlerinnen auf Sie warten. Die Teilnahme ist wie immer kostenlos, für Tee und Kuchen bitten wir um eine kleine Spende. Wir freuen uns auf Sie!",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e1-hoeren-1-text4",
+      "kind": "audio",
+      "title": "Text 4 · Tipp der Woche",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Zum Schluss unser Tipp der Woche: Wer neu in eine Stadt zieht, findet oft nur schwer Kontakt zu den Nachbarn. Fachleute raten, nicht gleich ein großes Fest zu planen, sondern mit einer gemeinsamen Aufgabe zu beginnen, etwa einem Beet im Hof.",
+          "name": "Radio"
+        },
+        {
+          "voice": "mann3",
+          "text": "Wer zusammen etwas tut, kommt leichter ins Gespräch als bei einer Party unter Fremden. Übrigens unterstützen viele Städte solche Nachbarschaftsprojekte mit bis zu fünfhundert Euro. Fragen Sie einfach bei Ihrem Bürgeramt nach.",
+          "name": "Radio"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e1-hoeren-1-text5",
+      "kind": "audio",
+      "title": "Text 5 · Sprachnachricht von Mira",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Hallo Theo, hier ist Mira. Du hattest doch erzählt, dass du dich gern ehrenamtlich engagieren würdest. In unserer Hausaufgabenhilfe im Jugendzentrum fehlen ab Januar zwei Leute, vor allem für Mathe und Englisch.",
+          "name": "Mira"
+        },
+        {
+          "voice": "frau3",
+          "text": "Wir sind dienstags und donnerstags von halb vier bis halb sechs da, aber du musst nicht an beiden Tagen kommen. Vorher möchte die Leiterin dich kurz kennenlernen. Ruf mich an, dann mache ich einen Termin aus!",
+          "name": "Mira"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e1-hoeren-2-interview",
+      "kind": "audio",
+      "title": "Interview · Vom Meister in den Hörsaal",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Willkommen bei „Bildungswege“. Mein Gast ist heute Dennis Ahlborn. Er hat eine Ausbildung zum Elektroniker gemacht, später die Meisterprüfung abgelegt und dann, ganz ohne Abitur, Elektrotechnik studiert. Herr Ahlborn, warum sind Sie nach der Schule nicht gleich an die Hochschule gegangen?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ehrlich gesagt hatte ich gar keine Wahl. Ich hatte einen Realschulabschluss und keine besonders guten Noten. Außerdem wollte ich unbedingt eigenes Geld verdienen. In meiner Familie hat niemand studiert, das war für uns einfach kein Thema.",
+          "name": "Dennis Ahlborn"
+        },
+        {
+          "voice": "frau",
+          "text": "Wann kam dann der Gedanke an ein Studium?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Nach der Meisterprüfung. Ich habe einen kleinen Betrieb geleitet und gemerkt, dass mir die Planung mehr Freude macht als die Arbeit auf der Baustelle. Ein Kunde, der selbst Ingenieur war, hat mich dann gefragt, warum ich nicht studiere. Ich wusste damals nicht einmal, dass man mit einem Meistertitel an die Hochschule darf.",
+          "name": "Dennis Ahlborn"
+        },
+        {
+          "voice": "frau",
+          "text": "Wie war der Anfang im Hörsaal?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Hart, vor allem in Mathematik. Die anderen kamen direkt aus der Schule und hatten Formeln im Kopf, die ich seit fünfzehn Jahren nicht mehr gebraucht hatte. Im ersten Semester habe ich jeden Abend nachgearbeitet. Dafür war ich in den Laborpraktika den anderen weit voraus. Ich wusste einfach, wie man eine Schaltung aufbaut, ohne dass etwas durchbrennt.",
+          "name": "Dennis Ahlborn"
+        },
+        {
+          "voice": "frau",
+          "text": "Wie haben die Jüngeren auf Sie reagiert?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Am Anfang etwas skeptisch, ich war ja zehn Jahre älter. Aber spätestens bei den ersten Versuchen im Labor haben sie gemerkt, dass ich ihnen etwas beibringen kann. Daraus sind Freundschaften entstanden, die bis heute halten.",
+          "name": "Dennis Ahlborn"
+        },
+        {
+          "voice": "frau",
+          "text": "Und finanziell? Sie haben ja vorher gut verdient.",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das war tatsächlich das größte Problem. Ich habe ein Stipendium für beruflich Qualifizierte bekommen, und an zwei Tagen pro Woche habe ich weiter in meinem alten Betrieb gearbeitet. Ohne beides hätte ich es nicht geschafft.",
+          "name": "Dennis Ahlborn"
+        },
+        {
+          "voice": "frau",
+          "text": "Heute arbeiten Sie als Ingenieur. Was raten Sie jungen Menschen, die zwischen Ausbildung und Studium schwanken?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Dass das keine Entscheidung für das ganze Leben ist. Viele glauben, sie müssten mit achtzehn ihren Weg endgültig festlegen. Das stimmt nicht. Eine Ausbildung schließt ein Studium nicht aus, im Gegenteil: Ich bin überzeugt, dass ich ein besserer Ingenieur bin, weil ich die Praxis kenne. Und: Informiert euch früh, welche Wege es gibt. Ich habe Jahre verloren, weil mir das niemand gesagt hat.",
+          "name": "Dennis Ahlborn"
+        },
+        {
+          "voice": "frau",
+          "text": "Herr Ahlborn, herzlichen Dank für das Gespräch.",
+          "name": "Moderatorin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e1-hoeren-3-diskussion",
+      "kind": "audio",
+      "title": "Radiodiskussion · Behördenbriefe in einfacher Sprache",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Herzlich willkommen zur „Streitfrage“. Kaum jemand versteht auf Anhieb, was in einem Bescheid vom Amt steht. Einige Städte schreiben ihre Briefe deshalb inzwischen in Leichter Sprache. Darüber spreche ich mit Ole Matthiesen, der das Bürgerbüro einer Großstadt leitet, und mit der Sprachwissenschaftlerin Irene Falk. Herr Matthiesen, warum dieser Aufwand?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Weil wir sonst noch mehr Aufwand hätten. Früher kamen nach jedem Schreiben Dutzende Anrufe. Seit wir unsere Briefe überarbeitet haben, ist die Zahl der Rückfragen um ein Drittel gesunken. Und jeder Anruf, der ausbleibt, ist Zeit, die uns für schwierige Fälle bleibt.",
+          "name": "Ole Matthiesen"
+        },
+        {
+          "voice": "frau",
+          "text": "Frau Falk, das klingt doch überzeugend.",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Dass Behörden verständlicher schreiben, begrüße ich ausdrücklich. Ich habe nur ein Problem mit dem Begriff. Leichte Sprache ist eigentlich für Menschen mit Lernschwierigkeiten gedacht, mit sehr kurzen Sätzen und ohne Nebensätze. Wenn man alle so anschreibt, fühlen sich viele bevormundet.",
+          "name": "Irene Falk"
+        },
+        {
+          "voice": "mann2",
+          "text": "Da haben Sie einen Punkt. Wir unterscheiden deshalb: Der normale Brief ist in klarer, einfacher Sprache geschrieben, und wer möchte, bekommt zusätzlich eine Fassung in Leichter Sprache.",
+          "name": "Ole Matthiesen"
+        },
+        {
+          "voice": "frau",
+          "text": "Aber bleibt ein vereinfachter Bescheid juristisch korrekt?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Das ist die größte Schwierigkeit. Ein Bescheid ist ein rechtliches Dokument. Jede Vereinfachung muss von Juristen geprüft werden, und das kostet Zeit und Geld. Ein einziges ungenaues Wort kann im Streitfall teuer werden.",
+          "name": "Irene Falk"
+        },
+        {
+          "voice": "frau",
+          "text": "Herr Matthiesen, spricht das nicht gegen Ihr Projekt?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Am Anfang war das mühsam, das stimmt. Inzwischen haben wir geprüfte Textbausteine, die wir immer wieder verwenden. Die Investition hat sich nach zwei Jahren bezahlt gemacht.",
+          "name": "Ole Matthiesen"
+        },
+        {
+          "voice": "frau",
+          "text": "Profitieren eigentlich auch Menschen, die Deutsch als Fremdsprache lernen?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Sehr sogar. Allerdings warne ich vor einem Missverständnis: Wer nur noch vereinfachte Texte liest, lernt die Sprache der Verwaltung nie kennen. Irgendwann muss man auch einen Mietvertrag verstehen, und der ist nicht in Leichter Sprache geschrieben.",
+          "name": "Irene Falk"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ich sehe das pragmatischer. Wer einen Brief vom Amt bekommt, will in diesem Moment nicht Deutsch lernen, sondern wissen, was er tun muss.",
+          "name": "Ole Matthiesen"
+        },
+        {
+          "voice": "frau",
+          "text": "Zum Schluss: Sollte man alle Behörden dazu verpflichten?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ja, mit einer Übergangszeit. Freiwillig passiert sonst zu wenig.",
+          "name": "Ole Matthiesen"
+        },
+        {
+          "voice": "frau2",
+          "text": "Zu verständlichen Texten, ja. Aber bitte nicht zur Leichten Sprache für alle.",
+          "name": "Irene Falk"
+        },
+        {
+          "voice": "frau",
+          "text": "Vielen Dank Ihnen beiden.",
+          "name": "Moderatorin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e1-hoeren-4-vortrag",
+      "kind": "audio",
+      "title": "Vortrag · Wie Nachbarschaft entsteht",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Guten Abend und vielen Dank für die Einladung. Mein Name ist Barbara Wittke, ich untersuche als Stadtsoziologin, wie Menschen in Stadtvierteln zusammenleben. Heute geht es um ein Ziel, das in fast jedem Stadtentwicklungsplan steht: die soziale Mischung. Mein Vortrag hat drei Teile: Was ist damit gemeint, was bewirkt sie, und was kann man tun?",
+          "name": "Barbara Wittke"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau3",
+          "text": "Zuerst zum Begriff. Soziale Mischung bedeutet, dass in einem Viertel Menschen mit unterschiedlichem Einkommen, Alter und Herkunft wohnen. In vielen Städten beobachten wir das Gegenteil: Wer es sich leisten kann, zieht in bestimmte Viertel, und wer wenig verdient, bleibt in anderen zurück. Fachleute sprechen von Entmischung oder Segregation.",
+          "name": "Barbara Wittke"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau3",
+          "text": "Nun könnte man meinen: Wenn Arm und Reich Tür an Tür wohnen, kommen sie automatisch ins Gespräch. Die Forschung zeigt leider etwas anderes. In gemischten Neubauvierteln leben die Gruppen oft nebeneinander her, ohne sich wirklich zu begegnen. Räumliche Nähe allein reicht also nicht.",
+          "name": "Barbara Wittke"
+        },
+        {
+          "voice": "frau3",
+          "text": "Positiv ist allerdings ein anderer Befund: Kinder aus ärmeren Familien haben in gemischten Vierteln häufig bessere Bildungschancen, vor allem dann, wenn sie gemeinsam mit Kindern aus anderen Familien lernen.",
+          "name": "Barbara Wittke",
+          "say": "Positiv ist allerdings ein anderer Befund: Kinder aus ärmeren Familien haben in gemischten Vierteln häufig bessere Bildungs-Chancen, vor allem dann, wenn sie gemeinsam mit Kindern aus anderen Familien lernen."
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau3",
+          "text": "Was also tun? Erstens: Begegnung braucht Orte. Bibliotheken, Spielplätze, Gemeinschaftsgärten, Orte, an denen niemand etwas kaufen muss. Ein Beispiel: In einer mittelgroßen Stadt wurde ein leerstehender Supermarkt zu einem Stadtteilzentrum mit Werkstatt, Café und Nähstube umgebaut. Zwei Jahre später kannten doppelt so viele Bewohner jemanden aus einem anderen Milieu.",
+          "name": "Barbara Wittke"
+        },
+        {
+          "voice": "frau3",
+          "text": "Zweitens: Begegnung braucht Anlässe. Ein Viertel, dessen Bewohner gemeinsam über die Gestaltung eines Platzes entscheiden, wächst eher zusammen als eines, in dem alles von oben geplant wird. Diese Beteiligung darf allerdings keine Show sein: Wer gefragt wird und dann erlebt, dass seine Vorschläge keine Rolle spielen, zieht sich zurück.",
+          "name": "Barbara Wittke"
+        },
+        {
+          "voice": "frau3",
+          "text": "Drittens braucht es bezahlbare Wohnungen auch in begehrten Lagen. Viele Städte schreiben deshalb vor, dass in jedem Neubauprojekt ein Anteil an Sozialwohnungen entstehen muss.",
+          "name": "Barbara Wittke"
+        },
+        {
+          "voice": "frau3",
+          "text": "Ich will Ihnen nichts vormachen: Eine solche Quote macht ein Viertel noch nicht lebendig. Aber sie verhindert, dass ganze Stadtteile nur noch für wenige erreichbar sind.",
+          "name": "Barbara Wittke"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau3",
+          "text": "Ich fasse zusammen: Mischung ist kein Selbstläufer. Sie entsteht dort, wo Menschen gemeinsame Orte und gemeinsame Aufgaben haben. Vielen Dank für Ihre Aufmerksamkeit.",
+          "name": "Barbara Wittke"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e1-sprechen-1-auftrag",
+      "kind": "audio",
+      "title": "Einen Vortrag halten · Aufgabe",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Sie haben nun Zeit für Ihren Vortrag. Entscheiden Sie sich für eines der beiden Themen und sprechen Sie etwa vier Minuten lang. Im Anschluss möchte ich Ihnen noch zwei Fragen stellen.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e1-sprechen-1-fragen-a",
+      "kind": "audio",
+      "title": "Fragen zu Thema A · Freiwilliges Engagement",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Danke schön. Ich habe zwei Fragen zu Ihrem Thema. Erstens: Sollten Arbeitgeber ehrenamtliches Engagement stärker anerkennen, zum Beispiel mit zusätzlichen freien Tagen?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Zweitens: Für welche Aufgabe würden Sie selbst Ihre Freizeit opfern, und warum?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e1-sprechen-1-fragen-b",
+      "kind": "audio",
+      "title": "Fragen zu Thema B · Dialekt und Hochdeutsch",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Danke schön. Ich habe zwei Fragen zu Ihrem Thema. Erstens: Sollten Kinder in der Schule auch den Dialekt ihrer Region lernen?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Zweitens: Wie wirkt ein starker Dialekt auf Sie, etwa bei einer Ärztin oder in einer Behörde?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e1-sprechen-2-pia",
+      "kind": "audio",
+      "title": "Diskussion mit Pia · Lehrkräfte bewerten",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Diskutieren Sie nun mit Pia. Pia fängt an.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau3",
+          "text": "Ich finde, Schülerinnen und Schüler sollten ihre Lehrkräfte einmal im Halbjahr anonym bewerten dürfen. Wir sitzen schließlich jeden Tag im Unterricht und merken am besten, was funktioniert und was nicht. Was meinst du?",
+          "name": "Pia",
+          "say": "Ich finde, Schülerinnen und Schüler sollten ihre Lehrkräfte einmal im Halbjahr ano-nühm bewerten dürfen. Wir sitzen schließlich jeden Tag im Unterricht und merken am besten, was funktioniert und was nicht. Was meinst du?"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "frau3",
+          "text": "Klar, manche würden vielleicht einfach strenge Lehrer schlecht bewerten. Aber wenn man konkrete Fragen stellt, etwa ob die Aufgaben verständlich erklärt werden, bekommt man doch brauchbare Antworten, oder?",
+          "name": "Pia"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "frau3",
+          "text": "Außerdem hätten die Lehrkräfte selbst etwas davon. An meiner alten Schule hat eine Lehrerin nach so einer Umfrage ihren Unterricht ganz umgestellt, und plötzlich hat Physik allen Spaß gemacht. Gab es so etwas bei dir in der Schulzeit?",
+          "name": "Pia"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "frau3",
+          "text": "Wir sind also nicht ganz einer Meinung. Wie könnte eine Lösung aussehen, mit der beide Seiten leben können?",
+          "name": "Pia"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e2-hoeren-1-text1",
+      "kind": "audio",
+      "title": "Text 1 · Sprachnachricht von Jens",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Hallo Karin, hier ist Jens aus der Buchhaltung. Du hattest ja nach unserer Mittagsrunde gefragt. Wir treffen uns jeden Tag um Viertel nach zwölf am Haupteingang und gehen eine halbe Stunde durch den Park. Sportschuhe brauchst du nicht, normale bequeme Schuhe reichen.",
+          "name": "Jens"
+        },
+        {
+          "voice": "mann2",
+          "text": "Donnerstags kommt neuerdings eine Physiotherapeutin mit und zeigt uns Übungen gegen Rückenschmerzen. Und wenn es regnet, laufen wir im Treppenhaus bis in den sechsten Stock. Bis morgen vielleicht!",
+          "name": "Jens"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e2-hoeren-1-text2",
+      "kind": "audio",
+      "title": "Text 2 · Gesundheitstipp zum Mittagsschlaf",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Und jetzt unser Gesundheitstipp: Wer nach dem Mittagessen müde wird, muss sich nicht schämen. Ein kurzes Nickerchen kann Konzentration und Stimmung deutlich verbessern. Entscheidend ist allerdings die Länge: Mehr als zwanzig Minuten sollten es nicht sein.",
+          "name": "Radio"
+        },
+        {
+          "voice": "frau3",
+          "text": "Wer länger schläft, gerät in den Tiefschlaf und wacht oft benommen auf. Ein kleiner Trick: Trinken Sie vorher eine Tasse Kaffee. Er wirkt erst nach etwa zwanzig Minuten, also genau dann, wenn Sie wieder aufwachen sollten.",
+          "name": "Radio"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e2-hoeren-1-text3",
+      "kind": "audio",
+      "title": "Text 3 · Durchsage in der Kantine",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Liebe Kolleginnen und Kollegen, ab Montag finden Sie in unserer Kantine an jedem Gericht ein farbiges Schild. Grün bedeutet wenig Zucker und Fett, Gelb einen mittleren Wert, Rot steht für Gerichte, die man eher selten essen sollte.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "frau2",
+          "text": "Verboten wird nichts, auch der Schokoladenpudding bleibt auf der Karte. Neu ist aber, dass Wasser künftig kostenlos ist, während Limonaden zehn Cent mehr kosten. Ihre Meinung dazu können Sie gern an der Kasse abgeben.",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e2-hoeren-1-text4",
+      "kind": "audio",
+      "title": "Text 4 · Nachricht des Pflegedienstes",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Guten Tag, Frau Lindemann, hier spricht Ilona Peters vom ambulanten Pflegedienst. Ab nächster Woche kommt unsere Pflegekraft morgens nicht mehr um sieben, sondern erst um halb neun zu Ihrem Vater, weil uns leider zwei Mitarbeiterinnen fehlen.",
+          "name": "Ilona Peters"
+        },
+        {
+          "voice": "frau",
+          "text": "Falls Ihr Vater sein Frühstück früher braucht, könnten wir montags und mittwochs eine Ausnahme machen. Bitte geben Sie uns bis Donnerstag Bescheid, ob das für Sie in Frage kommt.",
+          "name": "Ilona Peters"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e2-hoeren-1-text5",
+      "kind": "audio",
+      "title": "Text 5 · Nachtbaustelle",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Eine Information der Stadtwerke für die Anwohner der Kastanienallee: Wegen dringender Arbeiten an den Gleisen wird von Montag bis Mittwoch auch nachts gebaut, jeweils von zweiundzwanzig bis fünf Uhr. Dabei kann es zeitweise sehr laut werden.",
+          "name": "Radio",
+          "say": "Eine Information der Stadtwerke für die Anwohner der Kastanien-Allee: Wegen dringender Arbeiten an den Gleisen wird von Montag bis Mittwoch auch nachts gebaut, jeweils von zweiundzwanzig bis fünf Uhr. Dabei kann es zeitweise sehr laut werden."
+        },
+        {
+          "voice": "mann",
+          "text": "Wer in den betroffenen Häusern wohnt, kann im Bürgerbüro kostenlos Ohrstöpsel abholen. Für Familien mit kleinen Kindern stehen außerdem einige Zimmer in einem nahen Hotel bereit; sie werden nach Anmeldung vergeben.",
+          "name": "Radio",
+          "say": "Wer in den betroffenen Häusern wohnt, kann im Bürgerbüro kostenlos Ohrstöpsel abholen. Für Familien mit kleinen Kindern stehen außerdem einige Zimmer in einem nahen Hotell bereit; sie werden nach Anmeldung vergeben."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e2-hoeren-2-interview",
+      "kind": "audio",
+      "title": "Interview · Bewegung im Büro",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Willkommen zu „Gesund im Alltag“. Die meisten von uns verbringen den Arbeitstag im Sitzen. Wie schädlich ist das, und was hilft dagegen? Darüber spreche ich mit der Physiotherapeutin Franziska Lohmeyer, die Unternehmen in Gesundheitsfragen berät. Frau Lohmeyer, ist Sitzen wirklich so gefährlich, wie man oft liest?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Das Sitzen an sich ist nicht das Problem. Problematisch ist, dass wir stundenlang in derselben Haltung verharren. Unser Körper ist für Bewegung gemacht. Wer acht Stunden fast regungslos sitzt, belastet Rücken, Kreislauf und Stoffwechsel, und das lässt sich mit einer Stunde Sport am Abend nur zum Teil ausgleichen.",
+          "name": "Franziska Lohmeyer"
+        },
+        {
+          "voice": "mann",
+          "text": "Viele Firmen haben inzwischen höhenverstellbare Schreibtische angeschafft. Ist das die Lösung?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Sie sind ein guter Anfang, aber kein Allheilmittel. Ich sehe in vielen Büros teure Tische, die immer auf Sitzhöhe stehen. Und wer den ganzen Tag steht, bekommt andere Beschwerden, etwa in den Beinen. Die beste Haltung ist immer die nächste. Das heißt: Abwechslung ist entscheidend.",
+          "name": "Franziska Lohmeyer"
+        },
+        {
+          "voice": "mann",
+          "text": "Wie sieht das konkret aus?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich empfehle eine einfache Regel: etwa alle halbe Stunde die Position wechseln. Telefonate im Stehen führen, zum Drucker gehen, statt ihn neben den Schreibtisch zu stellen, Besprechungen manchmal als Spaziergang abhalten. Das klingt banal, aber in der Summe macht es einen großen Unterschied.",
+          "name": "Franziska Lohmeyer"
+        },
+        {
+          "voice": "mann",
+          "text": "Wenn ein Unternehmen ein Bewegungsprogramm einführen will, wo fängt es am besten an?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Bei den Beschäftigten selbst. Viele Programme scheitern, weil sie von oben verordnet werden. Wenn die Mitarbeitenden mitentscheiden, ob sie lieber eine Rückenschule, eine Laufgruppe oder kurze Übungen am Platz wollen, machen viel mehr mit. Und die Führungskräfte müssen vorangehen: Wenn die Chefin nie aufsteht, traut sich auch sonst keiner.",
+          "name": "Franziska Lohmeyer"
+        },
+        {
+          "voice": "mann",
+          "text": "Lohnt sich das für die Firmen überhaupt?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Rückenbeschwerden gehören zu den häufigsten Gründen für Krankmeldungen. Wer hier vorbeugt, spart langfristig Geld. Wichtiger finde ich aber etwas anderes: Menschen, die sich bewegen, sind konzentrierter und zufriedener.",
+          "name": "Franziska Lohmeyer"
+        },
+        {
+          "voice": "mann",
+          "text": "Und was raten Sie jemandem, der von zu Hause aus arbeitet?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Dort fallen die kleinen Wege weg: zur Kantine, zum Kollegen, zur Bahn. Ich rate deshalb, sich bewusst Bewegung einzuplanen, zum Beispiel morgens einen kurzen Spaziergang als Ersatz für den Arbeitsweg.",
+          "name": "Franziska Lohmeyer"
+        },
+        {
+          "voice": "mann",
+          "text": "Frau Lohmeyer, vielen Dank für das Gespräch.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e2-hoeren-3-diskussion",
+      "kind": "audio",
+      "title": "Stadtgespräch · Dunkler in der Nacht?",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Willkommen zum „Stadtgespräch“. Immer mehr Gemeinden dimmen nachts die Straßenbeleuchtung oder schalten sie ganz ab, um Energie zu sparen und die Umwelt zu schützen. Mit mir diskutieren die Biologin Leonie Hartlieb und Henning Arndt vom Seniorenbeirat unserer Stadt. Frau Hartlieb, warum ist zu viel Licht ein Problem?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Künstliches Licht verändert die Nacht stärker, als viele glauben. Insekten umkreisen die Laternen, bis sie erschöpft sind, und Zugvögel verlieren die Orientierung. Auch für uns Menschen ist das wichtig: Helles Licht in der Nacht stört die Bildung des Schlafhormons. Wer neben einer grellen Laterne wohnt, schläft oft schlechter.",
+          "name": "Leonie Hartlieb"
+        },
+        {
+          "voice": "frau",
+          "text": "Herr Arndt, Sie sehen das kritisch.",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ich bestreite nicht, dass Licht Tieren schadet. Aber ich bekomme jede Woche Anrufe von älteren Menschen, die sich nach Einbruch der Dunkelheit nicht mehr auf die Straße trauen. Wer schlecht sieht oder unsicher geht, stolpert im Dunkeln über jede Bordsteinkante.",
+          "name": "Henning Arndt"
+        },
+        {
+          "voice": "mann2",
+          "text": "Eine Nachbarin von mir ist im letzten Winter auf dem Heimweg vom Chor gestürzt, genau dort, wo die Laterne abgeschaltet war. Das ist keine Kleinigkeit.",
+          "name": "Henning Arndt"
+        },
+        {
+          "voice": "frau2",
+          "text": "Diese Sorge nehme ich ernst. Aber niemand will die Städte in völlige Dunkelheit tauchen. Moderne Leuchten strahlen nur nach unten, haben ein warmes Licht und lassen sich steuern: Sie werden heller, sobald sich jemand nähert. In mehreren Städten hat man damit gute Erfahrungen gemacht.",
+          "name": "Leonie Hartlieb"
+        },
+        {
+          "voice": "frau",
+          "text": "Das klingt nach einer technischen Lösung für alle. Herr Arndt, überzeugt Sie das?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ja, wenn sie zuverlässig funktioniert. In unserem Stadtteil wurden solche Leuchten getestet, und mehrfach blieb es dunkel, obwohl jemand kam. Bevor man so etwas überall einführt, muss es wirklich ausgereift sein.",
+          "name": "Henning Arndt"
+        },
+        {
+          "voice": "frau",
+          "text": "Bleibt das Argument der Kriminalität. Viele Menschen glauben, dass dunkle Straßen gefährlicher sind.",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Die Studienlage dazu ist erstaunlich uneinheitlich. Es gibt Untersuchungen, nach denen mehr Licht kaum Einbrüche verhindert. Das Gefühl von Sicherheit ist natürlich trotzdem wichtig.",
+          "name": "Leonie Hartlieb"
+        },
+        {
+          "voice": "mann2",
+          "text": "Genau das meine ich. Wenn sich Menschen nicht mehr hinaustrauen, vereinsamen sie, und das ist am Ende auch ein Gesundheitsproblem.",
+          "name": "Henning Arndt"
+        },
+        {
+          "voice": "frau",
+          "text": "Gibt es einen Weg, den Sie beide mittragen könnten?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich könnte mir vorstellen, Wohnstraßen nach Mitternacht zu dimmen, die Wege zu den Haltestellen aber hell zu lassen.",
+          "name": "Leonie Hartlieb"
+        },
+        {
+          "voice": "mann2",
+          "text": "Damit kann ich leben, wenn die Anwohner vorher gefragt werden.",
+          "name": "Henning Arndt"
+        },
+        {
+          "voice": "frau",
+          "text": "Vielen Dank Ihnen beiden.",
+          "name": "Moderatorin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e2-hoeren-4-vortrag",
+      "kind": "audio",
+      "title": "Vortrag · Wozu Langeweile gut ist",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Guten Abend, meine Damen und Herren. Mein Name ist Tobias Rehfeld, ich bin Psychologe und beschäftige mich seit Jahren mit einem Gefühl, das niemand mag: der Langeweile. Ich möchte Ihnen heute zeigen, woher ihr schlechter Ruf kommt, was in uns geschieht, wenn wir uns langweilen, und warum wir ihr vielleicht öfter eine Chance geben sollten.",
+          "name": "Tobias Rehfeld"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann3",
+          "text": "Beginnen wir mit einem Experiment, das vor einigen Jahren für Aufsehen sorgte. Versuchspersonen sollten fünfzehn Minuten allein in einem leeren Raum sitzen, ohne Telefon und ohne Buch. Die einzige mögliche Beschäftigung war ein Knopf, mit dem sie sich selbst einen leichten Stromschlag versetzen konnten.",
+          "name": "Tobias Rehfeld"
+        },
+        {
+          "voice": "mann3",
+          "text": "Erstaunlich viele drückten ihn, und zwar mehrmals. Offenbar ist für manche selbst ein unangenehmer Reiz besser als gar keiner.",
+          "name": "Tobias Rehfeld"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann3",
+          "text": "Warum fällt uns das Nichtstun so schwer? Langeweile ist ein Warnsignal. Sie sagt uns: Was du gerade tust, ist für dich nicht sinnvoll. In diesem Sinn ist sie nützlich, ähnlich wie Hunger oder Schmerz. Das Problem ist, dass wir heute auf dieses Signal sofort reagieren können. Ein Griff zum Smartphone genügt, und das Gefühl ist verschwunden, bevor es etwas bewirken konnte.",
+          "name": "Tobias Rehfeld",
+          "say": "Warum fällt uns das Nichtstun so schwer? Langeweile ist ein Warnsignal. Sie sagt uns: Was du gerade tust, ist für dich nicht sinnvoll. In diesem Sinn ist sie nützlich, ähnlich wie Hunger oder Schmerz. Das Problem ist, dass wir heute auf dieses Signal sofort reagieren können. Ein Griff zum Smartfohn genügt, und das Gefühl ist verschwunden, bevor es etwas bewirken konnte."
+        },
+        {
+          "voice": "mann3",
+          "text": "Dabei kann gerade diese Phase wertvoll sein. In Studien lösten Teilnehmende, die sich vorher mit einer eintönigen Aufgabe gelangweilt hatten, anschließend kreative Aufgaben besser als andere. Die Erklärung: Wenn die Umgebung keine Reize bietet, beginnen unsere Gedanken zu wandern und verknüpfen Erinnerungen und Ideen auf neue Weise.",
+          "name": "Tobias Rehfeld"
+        },
+        {
+          "voice": "mann3",
+          "text": "Viele kennen das: Die besten Einfälle kommen unter der Dusche oder bei einem Spaziergang.",
+          "name": "Tobias Rehfeld"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann3",
+          "text": "Ich will die Langeweile allerdings nicht verklären. Wer sich dauerhaft langweilt, etwa in einem Beruf ohne Herausforderung, leidet darunter, und das kann auf Dauer krank machen. Entscheidend ist der Unterschied zwischen chronischer Langeweile und kurzen Momenten des Leerlaufs. Im ersten Fall hilft keine Gelassenheit, sondern nur eine Veränderung.",
+          "name": "Tobias Rehfeld"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann3",
+          "text": "Was folgt daraus für den Alltag? Mein Vorschlag ist bescheiden: Gönnen Sie sich jeden Tag ein paar Minuten ohne Ablenkung. Warten Sie an der Haltestelle, ohne aufs Telefon zu schauen. Lassen Sie Ihre Kinder in den Ferien auch einmal ohne Programm. Es wird sich zunächst unangenehm anfühlen. Aber vielleicht entsteht genau in diesem Moment Ihre nächste gute Idee.",
+          "name": "Tobias Rehfeld"
+        },
+        {
+          "voice": "mann3",
+          "text": "Und wenn Ihnen jemand vorwirft, Sie verschwendeten Ihre Zeit, dann antworten Sie einfach: Ich denke gerade nach. Vielen Dank.",
+          "name": "Tobias Rehfeld"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e2-sprechen-1-auftrag",
+      "kind": "audio",
+      "title": "Einen Vortrag halten · Aufgabe",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Bitte beginnen Sie jetzt. Sie dürfen frei wählen, ob Sie über Thema A oder Thema B sprechen. Planen Sie etwa vier Minuten ein, danach folgen noch zwei Fragen von mir.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e2-sprechen-1-fragen-a",
+      "kind": "audio",
+      "title": "Fragen zu Thema A · Angehörige pflegen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Vielen Dank. Dazu noch zwei Fragen. Erstens: Sollten Arbeitgeber pflegenden Angehörigen mehr entgegenkommen, und wenn ja, wie?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und zweitens: Wer kümmert sich in Ihrem Heimatland um ältere Menschen, die Hilfe brauchen?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e2-sprechen-1-fragen-b",
+      "kind": "audio",
+      "title": "Fragen zu Thema B · Bewegung im Arbeitsalltag",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Vielen Dank. Dazu noch zwei Fragen. Erstens: Ist Bewegung am Arbeitsplatz Sache des Arbeitgebers oder jedes Einzelnen?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und zweitens: Wie bringen Sie selbst Bewegung in einen Tag, an dem Sie viel sitzen?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e2-sprechen-2-jakob",
+      "kind": "audio",
+      "title": "Diskussion mit Jakob · Farben auf Lebensmitteln",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Jetzt diskutieren Sie mit Jakob. Er beginnt.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann3",
+          "text": "Ich wäre dafür, dass auf jeder Packung eine farbige Ampel steht: grün, gelb oder rot. Die Nährwerttabellen auf der Rückseite liest doch kaum jemand, und wenn, dann versteht man sie nicht. Wie siehst du das?",
+          "name": "Jakob",
+          "say": "Ich wäre dafür, dass auf jeder Packung eine farbige Ampel steht: grün, gelb oder rot. Die Nährwert-Tabellen auf der Rückseite liest doch kaum jemand, und wenn, dann versteht man sie nicht. Wie siehst du das?"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "mann3",
+          "text": "Die Hersteller sagen, so eine Ampel sei zu einfach, weil sie zum Beispiel Olivenöl schlechter darstellt als eine Diätlimonade. Mag sein, aber beim schnellen Einkauf ist eine grobe Orientierung doch besser als gar keine, oder?",
+          "name": "Jakob"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "mann3",
+          "text": "Bei meiner Schwester habe ich gesehen, dass ihre Kinder inzwischen selbst auf die Farben achten und im Laden lieber zu Grün greifen. Gibt es so eine Kennzeichnung eigentlich in deinem Heimatland?",
+          "name": "Jakob"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "mann3",
+          "text": "Gut, ganz einig sind wir uns nicht. Fällt dir ein Vorschlag ein, der für uns beide in Ordnung wäre?",
+          "name": "Jakob"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e3-hoeren-1-text1",
+      "kind": "audio",
+      "title": "Text 1 · Neue Kassen im Supermarkt",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Liebe Kundinnen und Kunden, ab heute finden Sie im Eingangsbereich vier neue Kassen zum Selbstscannen. Dort können Sie Ihre Waren selbst einlesen und mit Karte oder Telefon bezahlen. Bargeld nehmen diese Kassen allerdings nicht an.",
+          "name": "Durchsage",
+          "say": "Liebe Kundinnen und Kunden, ab heute finden Sie im Eingangsbereich vier neue Kassen zum Selbstskännen. Dort können Sie Ihre Waren selbst einlesen und mit Karte oder Telefon bezahlen. Bargeld nehmen diese Kassen allerdings nicht an."
+        },
+        {
+          "voice": "frau2",
+          "text": "Wer lieber bar zahlt oder Hilfe braucht, ist an unseren beiden bedienten Kassen weiterhin herzlich willkommen. In den ersten zwei Wochen erklärt Ihnen außerdem eine Mitarbeiterin gern, wie die neuen Geräte funktionieren.",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e3-hoeren-1-text2",
+      "kind": "audio",
+      "title": "Text 2 · Mitteilung des Hallenbads",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Eine Mitteilung des Hallenbads am Stadtpark: Ab dem ersten März können Eintrittskarten nur noch mit Karte oder Telefon bezahlt werden. Die Kassenautomaten nehmen dann kein Bargeld mehr an. Grund sind mehrere Einbrüche in den vergangenen Monaten.",
+          "name": "Radio"
+        },
+        {
+          "voice": "mann",
+          "text": "Wer kein Konto hat oder lieber bar bezahlt, kann im Bürgerbüro eine aufladbare Badekarte kaufen. Für Schulklassen und Vereine ändert sich nichts, sie bezahlen wie bisher auf Rechnung.",
+          "name": "Radio"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e3-hoeren-1-text3",
+      "kind": "audio",
+      "title": "Text 3 · Das Reparaturcafé",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Ihr Toaster streikt, die Lampe flackert? Dann ist das Reparaturcafé im Stadtteilzentrum Süd vielleicht das Richtige für Sie. Jeden ersten Samstag im Monat helfen dort Ehrenamtliche von zehn bis vierzehn Uhr kostenlos beim Reparieren.",
+          "name": "Radio",
+          "say": "Ihr Tohster streikt, die Lampe flackert? Dann ist das Reparatur-Café im Stadtteilzentrum Süd vielleicht das Richtige für Sie. Jeden ersten Samstag im Monat helfen dort Ehrenamtliche von zehn bis vierzehn Uhr kostenlos beim Reparieren."
+        },
+        {
+          "voice": "frau3",
+          "text": "Ersatzteile müssen Sie allerdings selbst bezahlen. Und wichtig: Niemand repariert Ihr Gerät für Sie. Sie reparieren selbst, mit fachkundiger Unterstützung. Eine Anmeldung ist nicht nötig, bringen Sie einfach Ihr Gerät mit.",
+          "name": "Radio"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e3-hoeren-1-text4",
+      "kind": "audio",
+      "title": "Text 4 · Tipp zum Datenschutz",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Unser Tipp für mehr Datenschutz: Viele Apps verlangen bei der Installation Zugriff auf Ihren Standort, Ihre Kontakte oder Ihr Mikrofon, obwohl sie diese Daten gar nicht brauchen. Eine Taschenlampen-App zum Beispiel muss nicht wissen, wo Sie gerade sind.",
+          "name": "Radio",
+          "say": "Unser Tipp für mehr Datenschutz: Viele Äpps verlangen bei der Installation Zugriff auf Ihren Standort, Ihre Kontakte oder Ihr Mikrofon, obwohl sie diese Daten gar nicht brauchen. Eine Taschenlampen-Äpp zum Beispiel muss nicht wissen, wo Sie gerade sind."
+        },
+        {
+          "voice": "mann3",
+          "text": "Prüfen Sie deshalb einmal im Monat in den Einstellungen Ihres Telefons, welche Berechtigungen Sie erteilt haben, und entziehen Sie alle, die nicht nötig sind. Das dauert nur fünf Minuten und schützt Ihre Privatsphäre.",
+          "name": "Radio"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e3-hoeren-1-text5",
+      "kind": "audio",
+      "title": "Text 5 · Nachricht von Swantje",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Hallo Gero, hier ist Swantje. Wegen unseres Lesekreises am Donnerstag: Wir sitzen diesmal nicht bei mir, sondern in der Stadtbücherei, da ist mehr Platz. Und wer das Buch nicht ganz geschafft hat, darf trotzdem kommen. Wir fangen wie immer um halb acht an.",
+          "name": "Swantje"
+        },
+        {
+          "voice": "frau",
+          "text": "Übrigens hat Leander gefragt, ob es auch zählt, wenn man das Buch als Hörbuch gehört hat. Ich finde, ja. Sag mir doch bis morgen Bescheid, ob du einen Kuchen mitbringen kannst!",
+          "name": "Swantje"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e3-hoeren-2-interview",
+      "kind": "audio",
+      "title": "Interview · Stadtgeschichte zum Hören",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Herzlich willkommen zu „Medienmenschen“. Mein Gast heute ist Isabel Voss. Sie produziert einen Podcast über die Geschichte ihrer Heimatstadt, der inzwischen mehrere tausend Hörerinnen und Hörer hat. Frau Voss, wie kam es dazu?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau",
+          "text": "Eigentlich durch Zufall. Meine Großmutter hat mir von der großen Flut in den Fünfzigerjahren erzählt, und ich dachte: Wenn das niemand aufnimmt, ist es irgendwann verloren. Also habe ich mir ein günstiges Mikrofon gekauft und unser Gespräch aufgezeichnet. Daraus wurde die erste Folge.",
+          "name": "Isabel Voss"
+        },
+        {
+          "voice": "mann",
+          "text": "Was ist das Besondere an einem Podcast im Vergleich zu einem Zeitungsartikel?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau",
+          "text": "Die Stimmen. Wenn ein alter Mann mit zitternder Stimme erzählt, wie er als Kind die Brücke einstürzen sah, berührt das ganz anders als ein gedruckter Satz. Man hört die Pausen, das Lachen, manchmal auch das Zögern. Das kann man nicht aufschreiben.",
+          "name": "Isabel Voss"
+        },
+        {
+          "voice": "mann",
+          "text": "Wie finden Sie Ihre Gesprächspartner?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau",
+          "text": "Am Anfang über die Familie und über Bekannte. Inzwischen melden sich die Leute von selbst. Nach jeder Folge bekomme ich Nachrichten wie: Mein Vater war damals auch dabei, wollen Sie nicht mit ihm sprechen? Es gibt mehr Geschichten, als ich je erzählen kann.",
+          "name": "Isabel Voss"
+        },
+        {
+          "voice": "mann",
+          "text": "Wie viel Arbeit steckt in einer Folge?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau",
+          "text": "Mehr, als die meisten denken. Für eine halbe Stunde brauche ich etwa zwanzig Stunden: Recherche im Stadtarchiv, Interviews, Schnitt. Am aufwendigsten ist der Schnitt. Aus zwei Stunden Gespräch muss ich die zehn besten Minuten finden, ohne die Aussagen zu verfälschen.",
+          "name": "Isabel Voss"
+        },
+        {
+          "voice": "mann",
+          "text": "Verdienen Sie damit Geld?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau",
+          "text": "Kaum. Werbung möchte ich nicht schalten, weil sie nicht zu dem Thema passt. Ein paar Hörer unterstützen mich mit kleinen monatlichen Beträgen, und die Stadtbibliothek hat einmal eine Reihe finanziert. Leben kann ich davon nicht, ich arbeite weiterhin halbtags als Lehrerin.",
+          "name": "Isabel Voss"
+        },
+        {
+          "voice": "mann",
+          "text": "Wer hört Ihnen eigentlich zu?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau",
+          "text": "Das hat mich selbst überrascht. Ich hatte mit älteren Menschen gerechnet. Tatsächlich sind viele zwischen zwanzig und vierzig, oft Leute, die weggezogen sind und über den Podcast eine Verbindung zu ihrer Herkunft halten.",
+          "name": "Isabel Voss"
+        },
+        {
+          "voice": "mann",
+          "text": "Was raten Sie jemandem, der selbst einen Podcast starten möchte?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau",
+          "text": "Klein anfangen und regelmäßig sein. Lieber eine gute Folge im Monat als jede Woche eine mittelmäßige. Und die Technik ist zweitrangig. Wichtiger ist, dass man wirklich etwas zu erzählen hat und gut zuhören kann.",
+          "name": "Isabel Voss"
+        },
+        {
+          "voice": "mann",
+          "text": "Frau Voss, vielen Dank für das Gespräch.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e3-hoeren-3-diskussion",
+      "kind": "audio",
+      "title": "Netzfragen · Werbung nach Maß?",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Guten Abend und willkommen zu „Netzfragen“. Wer im Internet nach Laufschuhen sucht, sieht danach tagelang Werbung für Laufschuhe. Ist das praktisch oder unheimlich? Darüber diskutiere ich mit Carolin Brehm, die eine Werbeagentur leitet, und mit Frederik Pohlmann von einem Verein für Datenschutz. Frau Brehm, was ist schlecht daran, wenn Werbung zu meinen Interessen passt?",
+          "name": "Moderator",
+          "say": "Guten Abend und willkommen zu „Netzfragen“. Wer im Internet nach Laufschuhen sucht, sieht danach tagelang Werbung für Laufschuhe. Ist das praktisch oder unheimlich? Darüber diskutiere ich mit Carolin Brehm, die eine Werbe-Agentur leitet, und mit Frederik Pohlmann von einem Verein für Datenschutz. Frau Brehm, was ist schlecht daran, wenn Werbung zu meinen Interessen passt?"
+        },
+        {
+          "voice": "frau2",
+          "text": "Gar nichts, finde ich. Werbung wird es immer geben. Die Frage ist nur, ob ich Anzeigen für Dinge sehe, die mich interessieren, oder für Dinge, die mich nerven. Außerdem finanzieren sich viele Nachrichtenseiten und Apps über Werbung. Ohne sie müssten die Nutzer für fast alles bezahlen.",
+          "name": "Carolin Brehm",
+          "say": "Gar nichts, finde ich. Werbung wird es immer geben. Die Frage ist nur, ob ich Anzeigen für Dinge sehe, die mich interessieren, oder für Dinge, die mich nerven. Außerdem finanzieren sich viele Nachrichtenseiten und Äpps über Werbung. Ohne sie müssten die Nutzer für fast alles bezahlen."
+        },
+        {
+          "voice": "mann",
+          "text": "Herr Pohlmann, das klingt doch vernünftig.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das Problem ist nicht die Anzeige, sondern das, was dahinter passiert. Um mir passende Werbung zu zeigen, sammeln Firmen Daten darüber, welche Seiten ich besuche, wo ich mich aufhalte und was ich kaufe. Daraus entstehen Profile, die oft mehr über mich verraten, als mir lieb ist, zum Beispiel über meine Gesundheit oder meine finanzielle Lage.",
+          "name": "Frederik Pohlmann"
+        },
+        {
+          "voice": "frau2",
+          "text": "Seriöse Agenturen arbeiten mit zusammengefassten Daten, nicht mit einzelnen Namen. Wir wissen nicht, dass Herr Pohlmann Laufschuhe sucht, sondern dass sich ein Mann in einer bestimmten Altersgruppe dafür interessiert.",
+          "name": "Carolin Brehm"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das sagen alle. Aber Untersuchungen haben immer wieder gezeigt, dass sich solche Daten mit wenig Aufwand einzelnen Personen zuordnen lassen.",
+          "name": "Frederik Pohlmann"
+        },
+        {
+          "voice": "mann",
+          "text": "Frau Brehm, lohnt sich Werbung ohne persönliche Daten überhaupt noch?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Sie wirkt schwächer, das zeigen unsere Zahlen deutlich. Wertlos ist sie deshalb aber nicht. Eine Anzeige, die zum Inhalt einer Seite passt, also etwa Kochtöpfe neben einem Rezept, erreicht die richtigen Leute auch ganz ohne Profil.",
+          "name": "Carolin Brehm"
+        },
+        {
+          "voice": "mann",
+          "text": "Die meisten Menschen klicken trotzdem einfach auf „Alle akzeptieren“. Offenbar stört es sie nicht besonders.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann2",
+          "text": "Oder sie sind es leid. Die Einstellungen sind oft absichtlich so kompliziert, dass man aufgibt. Das ist keine freie Entscheidung.",
+          "name": "Frederik Pohlmann"
+        },
+        {
+          "voice": "frau2",
+          "text": "Da gebe ich Ihnen ausnahmsweise recht. Unübersichtliche Abfragen schaden auch unserer Branche, weil sie Vertrauen zerstören.",
+          "name": "Carolin Brehm"
+        },
+        {
+          "voice": "mann",
+          "text": "Was wäre denn eine Lösung?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau2",
+          "text": "Eine einfache Wahl auf einen Blick: personalisierte Werbung ja oder nein. Und wer Nein sagt, bekommt eben allgemeine Werbung.",
+          "name": "Carolin Brehm"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das wäre ein Anfang. Mir wäre aber lieber, wenn die Grundeinstellung immer „Nein“ lautet und man aktiv zustimmen muss.",
+          "name": "Frederik Pohlmann"
+        },
+        {
+          "voice": "mann",
+          "text": "Vielen Dank Ihnen beiden.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e3-hoeren-4-vortrag",
+      "kind": "audio",
+      "title": "Vortrag · Warum Geräte so früh kaputtgehen",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Schön, dass Sie heute Abend so zahlreich gekommen sind. Ich heiße Gregor Wenzel, bin Ingenieur und habe viele Jahre lang Haushaltsgeräte entwickelt, zuletzt Waschmaschinen und Geschirrspüler. Heute spreche ich über einen Verdacht, den Sie sicher kennen: Gehen Geräte absichtlich kurz nach Ablauf der Garantie kaputt?",
+          "name": "Gregor Wenzel"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ich möchte drei Fragen beantworten: Gibt es diese sogenannte geplante Obsoleszenz wirklich, warum halten viele Produkte trotzdem nicht lange, und was können wir dagegen tun?",
+          "name": "Gregor Wenzel"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann2",
+          "text": "Zur ersten Frage. Dass Hersteller gezielt einen Fehler einbauen, damit ein Gerät nach genau zwei Jahren ausfällt, ließ sich in Untersuchungen nur in sehr wenigen Fällen belegen. Ein solcher Trick wäre auch riskant: Spräche er sich herum, wäre der Ruf einer Marke ruiniert.",
+          "name": "Gregor Wenzel"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das heißt aber nicht, dass alles in Ordnung ist. Viel häufiger ist etwas, das man stille Obsoleszenz nennen könnte. Um Kosten zu sparen, werden billigere Bauteile verwendet, die schneller verschleißen. Akkus werden fest verklebt, sodass man sie nicht austauschen kann. Und für manche Geräte gibt es schon nach wenigen Jahren keine Ersatzteile oder keine Updates mehr.",
+          "name": "Gregor Wenzel"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ein typisches Beispiel ist ein Mixer, dessen Zahnrad aus Kunststoff statt aus Metall besteht. Er kostet ein paar Euro weniger, hält aber oft nur halb so lange.",
+          "name": "Gregor Wenzel"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann2",
+          "text": "Warum ist das so? Ein wichtiger Grund sind wir selbst, die Kundinnen und Kunden. Wir vergleichen vor allem Preise. Ob eine Waschmaschine fünf oder fünfzehn Jahre hält, steht auf keinem Preisschild. Ein Hersteller, der langlebiger, aber teurer baut, hat es deshalb schwer.",
+          "name": "Gregor Wenzel"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann2",
+          "text": "Was lässt sich tun? Erstens: Information. In einigen Ländern muss inzwischen angegeben werden, wie gut sich ein Gerät reparieren lässt, ähnlich wie beim Energieverbrauch. So sieht man schon im Geschäft, ob sich ein Gerät öffnen lässt und ob es Ersatzteile gibt.",
+          "name": "Gregor Wenzel"
+        },
+        {
+          "voice": "mann2",
+          "text": "Zweitens: Ersatzteile. Neue Regeln verpflichten Hersteller, für bestimmte Geräte jahrelang Teile bereitzuhalten.",
+          "name": "Gregor Wenzel"
+        },
+        {
+          "voice": "mann2",
+          "text": "Und drittens: unser eigenes Verhalten. Wer ein Gerät reparieren lässt, statt es sofort zu ersetzen, sendet ein Signal an den Markt. Ich gebe zu, eine Reparatur ist häufig teurer als ein neues Gerät. Aber wenn man die Umwelt mitrechnet, ist sie fast immer die bessere Wahl.",
+          "name": "Gregor Wenzel"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann2",
+          "text": "Mein Fazit: Der große Betrug ist eher die Ausnahme. Das eigentliche Problem ist ein Markt, der Langlebigkeit nicht belohnt. Und das können wir ändern. Vielen Dank.",
+          "name": "Gregor Wenzel"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e3-sprechen-1-auftrag",
+      "kind": "audio",
+      "title": "Einen Vortrag halten · Aufgabe",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Wir kommen jetzt zu Ihrem Vortrag. Welches der beiden Themen Sie nehmen, entscheiden Sie selbst. Sie sprechen ungefähr vier Minuten, und zum Schluss stelle ich Ihnen zwei Fragen dazu.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e3-sprechen-1-fragen-a",
+      "kind": "audio",
+      "title": "Fragen zu Thema A · Reparieren statt neu kaufen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Herzlichen Dank. Zwei Fragen habe ich noch. Die erste: Sollte der Staat Reparaturen finanziell unterstützen?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Die zweite: Haben Sie selbst schon einmal ein Gerät reparieren lassen oder selbst repariert, und hat es sich gelohnt?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e3-sprechen-1-fragen-b",
+      "kind": "audio",
+      "title": "Fragen zu Thema B · Lesen und Hören",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Herzlichen Dank. Zwei Fragen habe ich noch. Die erste: Sollten Schulen Hörbücher im Unterricht einsetzen?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Die zweite: Lesen Sie selbst lieber auf Papier oder auf einem Bildschirm, und warum?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b2-e3-sprechen-2-malin",
+      "kind": "audio",
+      "title": "Diskussion mit Malin · Bargeld annehmen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Bitte diskutieren Sie nun mit Malin. Malin eröffnet das Gespräch.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich finde, jedes Geschäft sollte gesetzlich verpflichtet sein, Bargeld anzunehmen. Es gibt viele Menschen, die kein Smartphone haben oder mit Karten nicht zurechtkommen. Die dürfen wir doch nicht einfach ausschließen, oder?",
+          "name": "Malin",
+          "say": "Ich finde, jedes Geschäft sollte gesetzlich verpflichtet sein, Bargeld anzunehmen. Es gibt viele Menschen, die kein Smartfohn haben oder mit Karten nicht zurechtkommen. Die dürfen wir doch nicht einfach ausschließen, oder?"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "frau2",
+          "text": "Ein Bekannter von mir hat ein kleines Café. Er sagt, Bargeld mache viel Arbeit und sei auch ein Sicherheitsrisiko. Das kann ich verstehen. Aber ist das nicht der Preis dafür, dass alle bei ihm einkaufen können?",
+          "name": "Malin"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "frau2",
+          "text": "Und denk mal an einen Stromausfall oder eine Störung im Netz. Dann geht ohne Bargeld gar nichts mehr. Wie bezahlt man eigentlich in deinem Heimatland?",
+          "name": "Malin"
+        },
+        {
+          "pause": 2
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich merke, wir sehen das unterschiedlich. Was wäre denn ein Kompromiss, mit dem wir beide leben könnten?",
+          "name": "Malin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ],
+  "modules": [],
+  "variants": [
+    {
+      "number": 1,
+      "key": "b2-1",
+      "label": "Sujet A",
+      "title": "Bildung und Gesellschaft",
+      "file": "variante-1.json"
+    },
+    {
+      "number": 2,
+      "key": "b2-2",
+      "label": "Sujet B",
+      "title": "Gesundheit und Lebensqualität",
+      "file": "variante-2.json"
+    },
+    {
+      "number": 3,
+      "key": "b2-3",
+      "label": "Sujet C",
+      "title": "Technik, Medien und Konsum",
+      "file": "variante-3.json"
+    }
+  ]
+}

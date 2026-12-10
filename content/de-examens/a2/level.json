@@ -1,0 +1,2517 @@
+{
+  "levelId": "a2",
+  "format": 6,
+  "kind": "exam",
+  "layer": null,
+  "source": "content/examens/source/a2",
+  "bank": {
+    "title": "Examen de passage A2",
+    "description": "Examen de fin du niveau A2 : quatre épreuves chronométrées (Lesen 30 min, Hören 30 min, Schreiben 30 min, Sprechen 15 min), 20 points chacune ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "settings": {
+    "expectedCompetences": [
+      "lecture",
+      "ecoute",
+      "expression-ecrite",
+      "expression-orale"
+    ],
+    "successCriteria": "Niveau A2 validé avec au moins 60 % des points dans chacune des quatre épreuves (Lesen, Hören, Schreiben, Sprechen). Les productions écrites et orales sont notées sur une grille de 20 points, ramenée aux points de la partie.",
+    "passPercent": 60,
+    "reviewMinutes": 0,
+    "midtermMinutes": 0,
+    "finalMinutes": 0
+  },
+  "exam": {
+    "passPercent": 60,
+    "minutes": 105,
+    "writtenMinutes": 90,
+    "plannedVariants": [
+      1,
+      2,
+      3
+    ],
+    "sections": [
+      {
+        "section": "lesen",
+        "label": "Lesen · Compréhension écrite",
+        "minutes": 30,
+        "maxPoints": 20,
+        "passPercent": 60,
+        "strategies": "• Comptez environ 7 à 8 minutes par partie ; le chronomètre tourne pour toute l’épreuve, même si vous fermez la page.\n• Lisez d’abord les questions : elles suivent en général l’ordre du texte.\n• Dans un article ou un courriel, la bonne réponse redit l’information avec d’autres mots ; méfiez-vous d’un choix qui reprend les mots exacts du texte.\n• Partie 4 : une annonce ne convient que si toutes les attentes de la personne sont remplies (jour, prix, lieu). Une personne ne trouve aucune annonce.\n• Ne laissez aucune question sans réponse : une réponse vide compte comme fausse."
+      },
+      {
+        "section": "hoeren",
+        "label": "Hören · Compréhension orale",
+        "minutes": 30,
+        "maxPoints": 20,
+        "passPercent": 60,
+        "strategies": "• Chaque document passe deux fois : à la première écoute, trouvez la réponse ; à la seconde, vérifiez-la.\n• Lisez les questions avant l’écoute et imaginez ce que vous allez entendre (un jour, une heure, une raison).\n• Partie 2 : notez mentalement qui fait quoi ; une personne peut d’abord refuser une tâche, puis en accepter une autre.\n• Partie 4 : une affirmation n’est vraie que si la personne interrogée le dit clairement.\n• Répondez juste après chaque document, puis concentrez-vous sur le suivant."
+      },
+      {
+        "section": "schreiben",
+        "label": "Schreiben · Production écrite",
+        "minutes": 30,
+        "maxPoints": 20,
+        "passPercent": 60,
+        "strategies": "• Lisez la situation deux fois et soulignez mentalement les trois points à traiter : chacun compte dans la note.\n• Partie 1 (message à un proche) : du, phrases courtes, une phrase ou deux par point.\n• Partie 2 (courriel poli) : Sehr geehrte Frau … / Sehr geehrter Herr …, Sie, et Mit freundlichen Grüßen à la fin.\n• Reliez vos idées : und, aber, denn, deshalb, dann ; au passé, le Perfekt (ich habe … gemacht, ich bin … gefahren).\n• Gardez trois minutes pour relire : verbe à la bonne place, majuscule des noms, tous les points traités."
+      },
+      {
+        "section": "sprechen",
+        "label": "Sprechen · Production orale",
+        "minutes": 15,
+        "maxPoints": 20,
+        "passPercent": 60,
+        "strategies": "• Écoutez toute la consigne enregistrée avant d’enregistrer votre réponse.\n• Partie 1 : répondez par des phrases complètes, puis posez vos quatre questions avec les cartes.\n• Partie 2 : parlez une à deux minutes ; suivez les mots-clés de la carte et donnez un exemple pour chacun.\n• Partie 3 : réagissez à chaque proposition (« Das passt mir gut », « Da kann ich leider nicht »), proposez une autre solution, puis mettez-vous d’accord.\n• Parlez sans lire un texte préparé : quelques mots-clés suffisent."
+      }
+    ],
+    "parts": [
+      {
+        "section": "lesen",
+        "teil": 1,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Ein Zeitungsartikel",
+        "consigne": "Lisez l’article, puis répondez aux questions 1 à 5 : choisissez a, b ou c.",
+        "estimatedMinutes": 8,
+        "maxPoints": 5,
+        "supports": {
+          "audio": 0,
+          "images": 1
+        },
+        "words": [
+          110,
+          150
+        ],
+        "items": 5,
+        "formats": [
+          "c3"
+        ]
+      },
+      {
+        "section": "lesen",
+        "teil": 2,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Ein Wegweiser",
+        "consigne": "Lisez le panneau d’orientation et les situations 1 à 5. Où allez-vous ? Choisissez a, b ou c.",
+        "estimatedMinutes": 7,
+        "maxPoints": 5,
+        "supports": {
+          "audio": 0,
+          "images": 1
+        },
+        "words": [
+          50,
+          85
+        ],
+        "items": 5,
+        "formats": [
+          "c3"
+        ]
+      },
+      {
+        "section": "lesen",
+        "teil": 3,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Eine E-Mail",
+        "consigne": "Lisez le courriel, puis répondez aux questions 1 à 5 : choisissez a, b ou c.",
+        "estimatedMinutes": 8,
+        "maxPoints": 5,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "words": [
+          120,
+          150
+        ],
+        "items": 5,
+        "formats": [
+          "c3"
+        ]
+      },
+      {
+        "section": "lesen",
+        "teil": 4,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Anzeigen",
+        "consigne": "Lisez les six annonces A à F et les besoins des personnes 1 à 5. Quelle annonce convient ? Si aucune ne convient, choisissez « Keine Anzeige ».",
+        "estimatedMinutes": 7,
+        "maxPoints": 5,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "words": [
+          110,
+          150
+        ],
+        "items": 5,
+        "formats": [
+          "c4"
+        ]
+      },
+      {
+        "section": "hoeren",
+        "teil": 1,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "ecoute",
+        "title": "Ansagen und Nachrichten",
+        "consigne": "Vous entendez cinq textes courts, chacun deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.",
+        "estimatedMinutes": 8,
+        "maxPoints": 5,
+        "supports": {
+          "audio": 5,
+          "images": 0
+        },
+        "seconds": [
+          70,
+          90
+        ],
+        "items": 5,
+        "formats": [
+          "c3"
+        ]
+      },
+      {
+        "section": "hoeren",
+        "teil": 2,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "ecoute",
+        "title": "Wer macht was?",
+        "consigne": "Vous entendez une conversation, deux fois. Lisez d’abord les questions 1 à 5, puis écoutez et choisissez a, b, c ou d.",
+        "estimatedMinutes": 7,
+        "maxPoints": 5,
+        "supports": {
+          "audio": 1,
+          "images": 0
+        },
+        "seconds": [
+          40,
+          60
+        ],
+        "items": 5,
+        "formats": [
+          "c4"
+        ]
+      },
+      {
+        "section": "hoeren",
+        "teil": 3,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "ecoute",
+        "title": "Kurze Gespräche",
+        "consigne": "Vous entendez cinq petites conversations, chacune deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.",
+        "estimatedMinutes": 8,
+        "maxPoints": 5,
+        "supports": {
+          "audio": 5,
+          "images": 0
+        },
+        "seconds": [
+          70,
+          90
+        ],
+        "items": 5,
+        "formats": [
+          "c3"
+        ]
+      },
+      {
+        "section": "hoeren",
+        "teil": 4,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "ecoute",
+        "title": "Ein Interview im Radio",
+        "consigne": "Vous entendez une interview à la radio, deux fois. Lisez d’abord les affirmations 1 à 5, puis choisissez Richtig (vrai) ou Falsch (faux).",
+        "estimatedMinutes": 7,
+        "maxPoints": 5,
+        "supports": {
+          "audio": 1,
+          "images": 0
+        },
+        "seconds": [
+          50,
+          65
+        ],
+        "items": 5,
+        "formats": [
+          "rf"
+        ]
+      },
+      {
+        "section": "schreiben",
+        "teil": 1,
+        "kind": "mission",
+        "mode": "written",
+        "competence": "expression-ecrite",
+        "title": "Eine kurze Nachricht schreiben",
+        "consigne": "Lisez la situation et les trois points. Écrivez votre message (20 à 30 mots) dans le champ ci-dessous.",
+        "estimatedMinutes": 12,
+        "maxPoints": 10,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "grille": "ecrit",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : tous les points sont traités, destinataire et registre (du / Sie) respectés",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+            "maxPoints": 5
+          }
+        ],
+        "production": {
+          "minWords": 20,
+          "maxChars": 500
+        }
+      },
+      {
+        "section": "schreiben",
+        "teil": 2,
+        "kind": "mission",
+        "mode": "written",
+        "competence": "expression-ecrite",
+        "title": "Eine E-Mail schreiben",
+        "consigne": "Lisez la situation et les trois points. Écrivez votre courriel (environ 40 mots, registre poli) dans le champ ci-dessous.",
+        "estimatedMinutes": 18,
+        "maxPoints": 10,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "grille": "ecrit",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : tous les points sont traités, destinataire et registre (du / Sie) respectés",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+            "maxPoints": 5
+          }
+        ],
+        "production": {
+          "minWords": 30,
+          "maxChars": 800
+        }
+      },
+      {
+        "section": "sprechen",
+        "teil": 1,
+        "kind": "mission",
+        "mode": "oral",
+        "competence": "expression-orale",
+        "title": "Fragen zur Person",
+        "consigne": "Écoutez votre interlocuteur. Répondez à ses questions, puis posez-lui une question avec chacune de vos cartes.",
+        "estimatedMinutes": 4,
+        "maxPoints": 4,
+        "supports": {
+          "audio": 1,
+          "images": 1
+        },
+        "grille": "propre",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : quatre questions posées avec les mots des cartes, réponses aux questions entendues",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : adapté au thème, formules d’usage",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : questions bien formées (verbe en tête ou mot interrogatif), verbe à la bonne place",
+            "maxPoints": 5
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : claires, intonation de la question",
+            "maxPoints": 5
+          }
+        ],
+        "production": {
+          "maxSeconds": 150
+        }
+      },
+      {
+        "section": "sprechen",
+        "teil": 2,
+        "kind": "mission",
+        "mode": "oral",
+        "competence": "expression-orale",
+        "title": "Über sich sprechen",
+        "consigne": "Écoutez l’examinatrice. Parlez ensuite une à deux minutes à l’aide des quatre mots-clés, puis répondez à sa dernière question.",
+        "estimatedMinutes": 5,
+        "maxPoints": 8,
+        "supports": {
+          "audio": 1,
+          "images": 1
+        },
+        "grille": "oral",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : tous les points sont traités dans le temps imparti",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : phrases reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : adapté au sujet, formules d’usage",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, temps du passé justes",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : claires et compréhensibles",
+            "maxPoints": 4
+          }
+        ],
+        "production": {
+          "maxSeconds": 180
+        }
+      },
+      {
+        "section": "sprechen",
+        "teil": 3,
+        "kind": "mission",
+        "mode": "oral",
+        "competence": "expression-orale",
+        "title": "Gemeinsam etwas planen",
+        "consigne": "Écoutez votre interlocutrice. Regardez votre agenda, réagissez à ses propositions et trouvez ensemble un moment qui convient à tous les deux.",
+        "estimatedMinutes": 6,
+        "maxPoints": 8,
+        "supports": {
+          "audio": 1,
+          "images": 1
+        },
+        "grille": "oral",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : tous les points sont traités dans le temps imparti",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : phrases reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : adapté au sujet, formules d’usage",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : verbe à la bonne place, temps du passé justes",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : claires et compréhensibles",
+            "maxPoints": 4
+          }
+        ],
+        "production": {
+          "maxSeconds": 180
+        }
+      }
+    ]
+  },
+  "assessments": [],
+  "media": [
+    {
+      "key": "a2-e1-lesen-1-laden",
+      "kind": "image",
+      "title": "Der Dorfladen",
+      "alt": "Pictogramme d’une petite boutique avec son auvent, sur fond clair.",
+      "image": {
+        "layout": "single",
+        "icon": "store"
+      }
+    },
+    {
+      "key": "a2-e1-lesen-2-wegweiser",
+      "kind": "image",
+      "title": "Wegweiser · Einkaufszentrum Lindenhof",
+      "alt": "Panneau d’un centre commercial sur cinq niveaux : coiffeur, banque, objets trouvés et restaurant au 3e ; électronique et jouets au 2e ; mode et chaussures au 1er ; information, pharmacie et cordonnerie au rez-de-chaussée ; supermarché, pressing et parking au sous-sol.",
+      "image": {
+        "layout": "table",
+        "icon": "signpost",
+        "title": "Lindenhof · Wegweiser",
+        "columns": [
+          "Etage",
+          "Geschäfte und Service"
+        ],
+        "rows": [
+          [
+            "3. Stock",
+            "Friseur · Bank mit Geldautomat · Fundbüro · Restaurant mit Terrasse"
+          ],
+          [
+            "2. Stock",
+            "Elektronik: Handys, Computer, Fernseher · Handy-Reparatur · Spielwaren"
+          ],
+          [
+            "1. Stock",
+            "Mode für Damen, Herren und Kinder · Schuhe · Sportartikel"
+          ],
+          [
+            "Erdgeschoss",
+            "Information · Bäckerei · Apotheke · Blumen · Schlüsseldienst und Schuhreparatur"
+          ],
+          [
+            "Untergeschoss",
+            "Supermarkt · Getränkemarkt · Reinigung · Parkplätze"
+          ]
+        ],
+        "rowIcons": [
+          "scissors",
+          "smartphone",
+          "shirt",
+          "info",
+          "shopping-cart"
+        ],
+        "size": 24
+      }
+    },
+    {
+      "key": "a2-e1-hoeren-1-kaufhaus",
+      "kind": "audio",
+      "title": "Text 1 · Durchsage im Kaufhaus",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Liebe Kundinnen und Kunden, nur heute bis achtzehn Uhr: Alle Wintermäntel und Jacken im ersten Stock kosten die Hälfte. Und an der Kasse im Erdgeschoss bekommen Sie bei einem Einkauf ab fünfzig Euro einen Regenschirm geschenkt.",
+          "say": "Liebe Kundinnen und Kunden, nur heute bis achtzehn Uhr: Alle Wintermäntel und Jacken im ersten Stock kosten die Hälfte. Und an der Kasse im Erd-Geschoss bekommen Sie bei einem Einkauf ab fünfzig Euro einen Regenschirm geschenkt."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-hoeren-1-handyservice",
+      "kind": "audio",
+      "title": "Text 2 · Nachricht vom Handyservice",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Guten Tag, Herr Aydin, hier ist der Handyservice am Marktplatz. Ihr Handy ist fertig. Das neue Display kostet nur neunundfünfzig Euro, nicht neunundsiebzig, wie wir zuerst gesagt haben. Sie können das Handy ab morgen um zehn Uhr abholen.",
+          "name": "Handyservice"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-hoeren-1-bank",
+      "kind": "audio",
+      "title": "Text 3 · Information der Bank",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Liebe Kundinnen und Kunden, ab dem ersten Juli ist unsere Filiale in der Bergstraße geschlossen. Sie finden uns dann im neuen Haus am Bahnhofsplatz. Den Geldautomaten in der Bergstraße gibt es aber weiter, und unsere Öffnungszeiten bleiben gleich."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-hoeren-1-fundbuero",
+      "kind": "audio",
+      "title": "Text 4 · Nachricht vom Fundbüro",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Guten Tag, hier ist das Fundbüro der Stadt. Eine Frau hat Ihre Geldbörse in der Straßenbahn gefunden. Sie können sie von Montag bis Donnerstag zwischen acht und zwölf Uhr bei uns abholen. Bringen Sie bitte Ihren Personalausweis mit.",
+          "name": "Fundbüro"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-hoeren-1-eroeffnung",
+      "kind": "audio",
+      "title": "Text 5 · Tipp im Radio",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Und hier noch ein Tipp für Samstag: In der Marktstraße eröffnet ein neues Geschäft für gebrauchte Bücher, mit einem kleinen Café. Zur Eröffnung gibt es von zehn bis zwölf Uhr Kaffee gratis, und jedes Kind bekommt ein Buch geschenkt."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-hoeren-2-erledigungen",
+      "kind": "audio",
+      "title": "Gespräch · Erledigungen für die Woche",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Petra, du hast doch diese Woche Urlaub. Kannst du ein paar Sachen für mich erledigen?",
+          "name": "Uwe"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Klar, was denn?",
+          "name": "Petra"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Meine braunen Schuhe müssen zum Schuster. Geht das am Montag?",
+          "name": "Uwe"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Am Montag hat der Schuster zu. Ich bringe sie am Dienstag hin. Am Montag gehe ich zum Friseur, da habe ich schon einen Termin.",
+          "name": "Petra"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Gut. Und die Lampe aus dem Internet? Die ist kaputt angekommen. Wir müssen sie zurückschicken.",
+          "name": "Uwe"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Das mache ich am Mittwoch. Da komme ich sowieso an der Post vorbei.",
+          "name": "Petra"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Prima. Mein Handy ist ab Donnerstag in der Werkstatt fertig.",
+          "name": "Uwe"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Am Donnerstag besuche ich meine Mutter. Ich hole es am Freitag ab.",
+          "name": "Petra"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Und die Getränke für meinen Geburtstag?",
+          "name": "Uwe"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Die kaufen wir am Samstag zusammen.",
+          "name": "Petra"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-hoeren-3-umtausch",
+      "kind": "audio",
+      "title": "Gespräch 1 · Im Schuhgeschäft",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Guten Tag, ich habe diese Schuhe letzte Woche gekauft, aber sie sind mir zu klein. Kann ich sie umtauschen?",
+          "name": "Kundin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Natürlich. Aber in Größe vierzig haben wir dieses Modell leider nicht mehr. Möchten Sie einen Gutschein oder Ihr Geld zurück?",
+          "name": "Verkäufer"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Dann nehme ich lieber das Geld.",
+          "name": "Kundin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-hoeren-3-friseur",
+      "kind": "audio",
+      "title": "Gespräch 2 · Ein Termin",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Guten Tag, ich möchte gern am Freitag zum Haareschneiden kommen.",
+          "name": "Kunde"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Am Freitag sind wir leider schon voll. Geht es am Samstag um neun?",
+          "name": "Friseurin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Samstags arbeite ich. Und am Donnerstagabend?",
+          "name": "Kunde"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Ja, um halb sieben ist noch ein Termin frei.",
+          "name": "Friseurin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Prima, dann bis Donnerstag!",
+          "name": "Kunde"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-hoeren-3-automat",
+      "kind": "audio",
+      "title": "Gespräch 3 · In der Bank",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Entschuldigung, der Geldautomat gibt mir meine Karte nicht zurück!",
+          "name": "Kundin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Oh, das tut mir leid. Der Automat hat heute schon zweimal nicht funktioniert. Ich hole Ihre Karte. Warten Sie bitte einen Moment hier am Schalter.",
+          "name": "Bankangestellter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-hoeren-3-schluessel",
+      "kind": "audio",
+      "title": "Gespräch 4 · Beim Schlüsseldienst",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Guten Tag, ich brauche noch einen Schlüssel für meine Wohnungstür. Was kostet das?",
+          "name": "Kunde"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Sechs Euro fünfzig. Das dauert ungefähr zehn Minuten. Sie können hier warten oder später wiederkommen.",
+          "name": "Verkäuferin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Dann trinke ich in der Zeit nebenan einen Kaffee.",
+          "name": "Kunde"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-hoeren-3-bestellung",
+      "kind": "audio",
+      "title": "Gespräch 5 · Am Telefon",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Guten Tag, ich habe vor zwei Wochen einen Staubsauger bestellt, aber er ist immer noch nicht da.",
+          "name": "Kundin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Es tut mir leid, er kommt erst am nächsten Dienstag.",
+          "name": "Kundenservice"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "So lange kann ich nicht warten. Dann kaufe ich ihn lieber im Geschäft.",
+          "name": "Kundin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "In Ordnung. Sie bekommen Ihr Geld in drei Tagen zurück.",
+          "name": "Kundenservice"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-hoeren-4-interview",
+      "kind": "audio",
+      "title": "Interview · Ein Laden für Reparaturen",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Willkommen bei „Unsere Nachbarschaft“. Heute ist Felix Hartung bei uns. Herr Hartung, Sie haben vor einem Jahr in der Bahnhofstraße einen kleinen Laden aufgemacht. Was machen Sie dort?",
+          "name": "Moderatorin"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann2",
+          "text": "Ich repariere Handys, Tablets und Laptops. Vorher habe ich zehn Jahre bei einer Bank gearbeitet. Aber schon als Schüler habe ich alte Radios und Computer repariert.",
+          "name": "Felix Hartung",
+          "say": "Ich repariere Händis, Tablets und Laptops. Vorher habe ich zehn Jahre bei einer Bank gearbeitet. Aber schon als Schüler habe ich alte Radios und Computer repariert."
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Was bringen die Kunden am häufigsten?",
+          "name": "Moderatorin"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann2",
+          "text": "Handys mit einem kaputten Display. Viele Leute wollen dann gleich ein neues Handy kaufen. Aber eine Reparatur ist viel billiger, und sie ist auch besser für die Umwelt.",
+          "name": "Felix Hartung",
+          "say": "Händis mit einem kaputten Display. Viele Leute wollen dann gleich ein neues Handy kaufen. Aber eine Reparatur ist viel billiger, und sie ist auch besser für die Umwelt."
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Wie lange muss man denn auf eine Reparatur warten?",
+          "name": "Moderatorin"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann2",
+          "text": "Meistens nur eine Stunde. In der Zeit können die Kunden in Ruhe einkaufen gehen.",
+          "name": "Felix Hartung"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und was planen Sie für die Zukunft?",
+          "name": "Moderatorin"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann2",
+          "text": "Ab Januar gebe ich jeden Dienstagabend einen Kurs für ältere Leute. Dort lernen sie, wie man mit dem Handy Fotos verschickt oder eine Fahrkarte kauft.",
+          "name": "Felix Hartung"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-sprechen-1-ole",
+      "kind": "audio",
+      "title": "Fragen zur Person · les questions d’Ole",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil eins. Ihr Gesprächspartner heißt Ole. Er möchte etwas über Ihre Einkäufe wissen. Bitte antworten Sie.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "mann3",
+          "text": "Wo kaufst du am liebsten Kleidung?",
+          "name": "Ole"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann3",
+          "text": "Was hast du zuletzt im Internet bestellt?",
+          "name": "Ole"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann3",
+          "text": "Welche Geschäfte gibt es in deiner Straße?",
+          "name": "Ole"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann3",
+          "text": "Bringst du kaputte Sachen zur Reparatur, oder kaufst du lieber neue?",
+          "name": "Ole"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Vielen Dank. Jetzt fragen Sie Ole. Auf Ihren Karten stehen: Lieblingsgeschäft, Flohmarkt, Geschenke und Wochenmarkt.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-sprechen-1-karten",
+      "kind": "image",
+      "title": "Karten · Einkaufen",
+      "alt": "Quatre cartes « Einkaufen » : magasin préféré, marché aux puces, cadeaux, marché hebdomadaire.",
+      "image": {
+        "layout": "cards",
+        "size": 30,
+        "cards": [
+          {
+            "icon": "store",
+            "title": "Einkaufen",
+            "lines": [
+              {
+                "text": "Lieblingsgeschäft?"
+              }
+            ]
+          },
+          {
+            "icon": "tag",
+            "title": "Einkaufen",
+            "lines": [
+              {
+                "text": "Flohmarkt?"
+              }
+            ]
+          },
+          {
+            "icon": "gift",
+            "title": "Einkaufen",
+            "lines": [
+              {
+                "text": "Geschenke?"
+              }
+            ]
+          },
+          {
+            "icon": "shopping-basket",
+            "title": "Einkaufen",
+            "lines": [
+              {
+                "text": "Wochenmarkt?"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "a2-e1-sprechen-2-pruefung",
+      "kind": "audio",
+      "title": "Über sich sprechen · consigne de l’examinatrice",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil zwei. Auf Ihrer Karte steht das Thema: Einkaufen im Alltag. Erzählen Sie bitte, wie Sie einkaufen.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Die vier Punkte sind: Wo kaufen Sie ein? Wie oft? Lieber im Geschäft oder im Internet? Und ein besonderer Einkauf.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Zum Schluss noch eine Frage: Haben Sie schon einmal etwas umgetauscht oder zurückgeschickt? Was war das Problem?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-sprechen-2-karte",
+      "kind": "image",
+      "title": "Karte · Einkaufen im Alltag",
+      "alt": "Carte « Einkaufen im Alltag » avec quatre mots-clés : où vous faites vos achats, à quelle fréquence, en magasin ou sur internet, un achat particulier.",
+      "image": {
+        "layout": "document",
+        "icon": "shopping-bag",
+        "title": "Einkaufen im Alltag",
+        "lines": [
+          {
+            "text": "Wo kaufen Sie ein?"
+          },
+          {
+            "text": "Wie oft?"
+          },
+          {
+            "text": "Im Geschäft oder im Internet?"
+          },
+          {
+            "text": "Ein besonderer Einkauf?"
+          }
+        ],
+        "size": 34,
+        "center": true
+      }
+    },
+    {
+      "key": "a2-e1-sprechen-3-greta",
+      "kind": "audio",
+      "title": "Ein Geschenk kaufen · les propositions de Greta",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil drei. Ihr Kollege Ralf geht bald in Rente. Sie und Greta möchten am Samstag zusammen ein Geschenk für ihn kaufen. Finden Sie einen Termin.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "frau",
+          "text": "Hallo! Wann gehen wir am Samstag in die Stadt? Am Vormittag kann ich leider nicht, da arbeite ich bis zwölf.",
+          "name": "Greta"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau",
+          "text": "Um zwölf hätte ich Zeit. Geht das bei dir? Um vier muss ich dann aber zu Hause sein.",
+          "name": "Greta"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau",
+          "text": "Und was schenken wir Ralf? Er liest gern und fährt viel Fahrrad. Wie viel Geld wollen wir ausgeben?",
+          "name": "Greta"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e1-sprechen-3-kalender",
+      "kind": "image",
+      "title": "Ihr Kalender · Samstag",
+      "alt": "Agenda du samedi en six lignes : ménage jusqu’à 10 h 30, puis une plage libre jusqu’à midi ; déjeuner chez tante Rosi jusqu’à 13 h 30, puis une plage libre jusqu’à 15 h ; vélo à récupérer à l’atelier jusqu’à 16 h 30 ; concert au parc dès 18 h.",
+      "image": {
+        "layout": "table",
+        "icon": "calendar-days",
+        "title": "Samstag",
+        "subtitle": "Mein Kalender",
+        "columns": [
+          "Zeit",
+          "Termin"
+        ],
+        "rows": [
+          [
+            "9.00–10.30 Uhr",
+            "Wohnung putzen"
+          ],
+          [
+            "10.30–12.00 Uhr",
+            "frei"
+          ],
+          [
+            "12.00–13.30 Uhr",
+            "Mittagessen bei Tante Rosi"
+          ],
+          [
+            "13.30–15.00 Uhr",
+            "frei"
+          ],
+          [
+            "15.00–16.30 Uhr",
+            "Fahrrad aus der Werkstatt holen"
+          ],
+          [
+            "ab 18.00 Uhr",
+            "Konzert im Park"
+          ]
+        ],
+        "size": 28
+      }
+    },
+    {
+      "key": "a2-e2-lesen-1-schwimmen",
+      "kind": "image",
+      "title": "Im Hallenbad",
+      "alt": "Pictogramme de vagues stylisées, pour une piscine, sur fond clair.",
+      "image": {
+        "layout": "single",
+        "icon": "waves"
+      }
+    },
+    {
+      "key": "a2-e2-lesen-2-wegweiser",
+      "kind": "image",
+      "title": "Wegweiser · Sport- und Gesundheitszentrum am See",
+      "alt": "Panneau d’un centre de sport et de santé sur cinq niveaux : kinésithérapie, massage et nutrition au 3e ; cours et mur d’escalade au 2e ; fitness, vestiaires et garde d’enfants au 1er ; accueil, café et magasin de sport au rez-de-chaussée ; piscine, sauna et vélos au sous-sol.",
+      "image": {
+        "layout": "table",
+        "icon": "signpost",
+        "title": "Sportzentrum am See · Wegweiser",
+        "columns": [
+          "Etage",
+          "Räume und Angebote"
+        ],
+        "rows": [
+          [
+            "3. Stock",
+            "Physiotherapie · Massage · Ernährungsberatung · Ruheraum"
+          ],
+          [
+            "2. Stock",
+            "Kursräume: Yoga, Rückengymnastik, Tanzen · Kletterwand für Kinder und Erwachsene"
+          ],
+          [
+            "1. Stock",
+            "Fitnessraum mit Geräten · Umkleiden und Duschen · Kinderbetreuung"
+          ],
+          [
+            "Erdgeschoss",
+            "Empfang und Anmeldung · Café mit frischen Säften · Sportgeschäft"
+          ],
+          [
+            "Untergeschoss",
+            "Schwimmbad · Sauna · Fahrradkeller mit Ladestation"
+          ]
+        ],
+        "rowIcons": [
+          "hand-heart",
+          "person-standing",
+          "dumbbell",
+          "info",
+          "waves"
+        ],
+        "size": 24
+      }
+    },
+    {
+      "key": "a2-e2-hoeren-1-hallenbad",
+      "kind": "audio",
+      "title": "Text 1 · Durchsage im Hallenbad",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Liebe Badegäste, heute ist das große Becken ab sechzehn Uhr geschlossen, denn dort trainiert die Schwimmmannschaft. Das kleine Becken und die Sauna sind wie immer bis zweiundzwanzig Uhr für Sie geöffnet. Wir wünschen Ihnen einen schönen Abend!"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-hoeren-1-kochkurs",
+      "kind": "audio",
+      "title": "Text 2 · Nachricht von Bernd",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Hallo Anja, hier ist Bernd. Der Kochkurs am Donnerstag fällt leider aus, denn die Köchin ist krank. Wir kochen eine Woche später, am Donnerstag, dem zwölften. Messer gibt es dort, aber bring bitte eine Schürze mit. Bis dann!",
+          "name": "Bernd"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-hoeren-1-volkslauf",
+      "kind": "audio",
+      "title": "Text 3 · Verkehrsinformation im Radio",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Am Sonntag ist wieder der Volkslauf rund um den Stadtsee. Deshalb ist die Seestraße von acht bis vierzehn Uhr gesperrt. Autofahrer fahren bitte über die Ringstraße. Start ist um neun Uhr, und Zuschauer sind herzlich willkommen."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-hoeren-1-probetraining",
+      "kind": "audio",
+      "title": "Text 4 · Nachricht vom Sportzentrum",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Guten Tag, Herr Schulte, hier ist der Empfang vom Sportzentrum am See. Ihr Probetraining ist nicht am Mittwoch, sondern am Donnerstag um siebzehn Uhr. Bringen Sie bitte Sportschuhe und ein Handtuch mit. Bis Donnerstag und einen schönen Tag noch!",
+          "name": "Sportzentrum",
+          "say": "Guten Tag, Herr Schulte, hier ist der Empfang vom Sport-Zentrum am See. Ihr Probetraining ist nicht am Mittwoch, sondern am Donnerstag um siebzehn Uhr. Bringen Sie bitte Sportschuhe und ein Handtuch mit. Bis Donnerstag und einen schönen Tag noch!"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-hoeren-1-gesundheitstipp",
+      "kind": "audio",
+      "title": "Text 5 · Tipp im Radio",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Und jetzt unser Gesundheitstipp: Viele Menschen trinken im Winter zu wenig. Trinken Sie jeden Tag mindestens anderthalb Liter Wasser oder Tee, auch ohne Durst. Kaffee und Saft zählen dabei nicht. Am besten stellen Sie morgens eine große Flasche auf den Tisch."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-hoeren-2-ohne-auto",
+      "kind": "audio",
+      "title": "Gespräch · Eine Woche ohne Auto",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Niklas, nächste Woche macht unsere Familie bei der Aktion „Eine Woche ohne Auto“ mit. Wie kommst du zur Schule?",
+          "name": "Mutter"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Das ist einfach: mit dem Fahrrad, wie immer. Und Papa?",
+          "name": "Niklas"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Papa wollte zuerst auch mit dem Rad fahren. Aber zu seiner Firma sind es dreißig Kilometer. Er nimmt lieber den Zug.",
+          "name": "Mutter"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Und Oma? Sie muss doch am Mittwoch zum Arzt.",
+          "name": "Niklas"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Sie wollte erst ein Taxi rufen. Aber jetzt fährt sie mit dem Bus, der hält direkt vor ihrem Haus.",
+          "name": "Mutter"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Und du, Mama? Dein Büro ist doch ziemlich weit weg.",
+          "name": "Niklas"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Ich fahre mit der Straßenbahn. Mit dem Fahrrad brauche ich zu lange.",
+          "name": "Mutter"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Und Onkel Theo? Er wohnt diese Woche doch bei uns.",
+          "name": "Niklas"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Theo geht zu Fuß. Seine Arbeit ist nur zwei Straßen weiter.",
+          "name": "Mutter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-hoeren-3-erkaeltung",
+      "kind": "audio",
+      "title": "Gespräch 1 · In der Arztpraxis",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Guten Tag, Frau Doktor. Ich habe seit gestern Husten und Halsschmerzen, aber kein Fieber.",
+          "name": "Patient"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Dann ist es nur eine Erkältung. Sie brauchen keine Tabletten. Trinken Sie viel heißen Tee und gehen Sie heute früh ins Bett.",
+          "name": "Ärztin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-hoeren-3-yogakurs",
+      "kind": "audio",
+      "title": "Gespräch 2 · Eine Anmeldung",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Ich möchte mich und meinen Mann für den Yogakurs am Abend anmelden. Was kostet das?",
+          "name": "Kundin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Neunzehn Euro pro Person. Für Sie beide sind das also achtunddreißig Euro.",
+          "name": "Volkshochschule"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau3",
+          "text": "Gut, dann bezahle ich gleich.",
+          "name": "Kundin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-hoeren-3-wanderung",
+      "kind": "audio",
+      "title": "Gespräch 3 · Pläne für Sonntag",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Kommst du am Sonntag mit zur Wanderung am Fluss? Wir gehen fünfzehn Kilometer.",
+          "name": "Freund"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Ich würde gern mitkommen, aber mein Knie tut noch weh. Ich komme lieber nur zum Picknick am Ende. Wo trefft ihr euch dann?",
+          "name": "Freundin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Um eins an der Brücke beim alten Bahnhof.",
+          "name": "Freund"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-hoeren-3-mittagspause",
+      "kind": "audio",
+      "title": "Gespräch 4 · Im Büro",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Kommst du mit? Wir gehen in der Mittagspause eine Runde um den See.",
+          "name": "Kollegin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Heute geht es leider nicht. Ich muss bis zwei Uhr einen Bericht fertig schreiben.",
+          "name": "Kollege"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Du arbeitest zu viel! Dann bringe ich dir wenigstens einen Apfel mit.",
+          "name": "Kollegin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-hoeren-3-zehnerkarte",
+      "kind": "audio",
+      "title": "Gespräch 5 · Am Empfang",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Ich möchte im Fitnessraum trainieren. Muss ich dafür gleich Mitglied werden?",
+          "name": "Kunde"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau3",
+          "text": "Nein, Sie können auch eine Zehnerkarte kaufen. Die kostet fünfundfünfzig Euro und ist ein halbes Jahr gültig.",
+          "name": "Empfang"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Dann nehme ich erst einmal die Zehnerkarte.",
+          "name": "Kunde"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-hoeren-4-interview",
+      "kind": "audio",
+      "title": "Interview · Bewegung im Büro",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Herzlich willkommen bei „Gesund durch den Tag“. Unser Gast ist heute Andrea Kessler. Frau Kessler, Sie sind Physiotherapeutin und besuchen Firmen. Was machen Sie dort?",
+          "name": "Moderator"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich zeige den Mitarbeitern kleine Übungen für den Rücken und den Nacken. Viele Menschen sitzen acht Stunden am Schreibtisch und bewegen sich fast gar nicht. Das ist nicht gesund.",
+          "name": "Andrea Kessler"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecher",
+          "text": "Wie lange dauert so eine Übung?",
+          "name": "Moderator"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau2",
+          "text": "Nur fünf Minuten. Man braucht keine Sportkleidung und keine Matte. Die Übungen macht man im Stehen, direkt neben dem Schreibtisch.",
+          "name": "Andrea Kessler"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecher",
+          "text": "Machen die Leute gern mit?",
+          "name": "Moderator"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau2",
+          "text": "Am Anfang lachen viele. Aber nach zwei, drei Wochen wollen sie die Pause nicht mehr verpassen. Eine Firma macht jetzt sogar jeden Morgen zusammen Gymnastik.",
+          "name": "Andrea Kessler"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecher",
+          "text": "Haben Sie noch einen Tipp für unsere Hörer?",
+          "name": "Moderator"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau2",
+          "text": "Ja: Nehmen Sie die Treppe, nicht den Aufzug. Und telefonieren Sie im Stehen. Das ist ganz einfach.",
+          "name": "Andrea Kessler"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-sprechen-1-malte",
+      "kind": "audio",
+      "title": "Fragen zur Person · les questions de Malte",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil eins. Ihr Gesprächspartner ist Malte. Er hat vier Fragen zum Thema Gesundheit und Sport. Antworten Sie bitte.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "mann2",
+          "text": "Welchen Sport machst du gern?",
+          "name": "Malte"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann2",
+          "text": "Was isst du am liebsten zum Frühstück?",
+          "name": "Malte"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann2",
+          "text": "Wie viele Stunden schläfst du in der Nacht?",
+          "name": "Malte"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann2",
+          "text": "Was machst du, wenn du krank bist?",
+          "name": "Malte"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Danke schön. Nun stellen Sie Malte Fragen. Ihre vier Karten heißen: Verein, Kochen, Fahrrad und Wandern.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-sprechen-1-karten",
+      "kind": "image",
+      "title": "Karten · Gesundheit und Sport",
+      "alt": "Quatre cartes « Gesundheit und Sport » : club, cuisine, vélo, randonnée.",
+      "image": {
+        "layout": "cards",
+        "size": 30,
+        "cards": [
+          {
+            "icon": "users",
+            "title": "Gesundheit und Sport",
+            "lines": [
+              {
+                "text": "Verein?"
+              }
+            ]
+          },
+          {
+            "icon": "cooking-pot",
+            "title": "Gesundheit und Sport",
+            "lines": [
+              {
+                "text": "Kochen?"
+              }
+            ]
+          },
+          {
+            "icon": "bike",
+            "title": "Gesundheit und Sport",
+            "lines": [
+              {
+                "text": "Fahrrad?"
+              }
+            ]
+          },
+          {
+            "icon": "mountain",
+            "title": "Gesundheit und Sport",
+            "lines": [
+              {
+                "text": "Wandern?"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "a2-e2-sprechen-2-pruefung",
+      "kind": "audio",
+      "title": "Über sich sprechen · consigne de l’examinatrice",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil zwei. Das Thema Ihrer Karte heißt: Bewegung im Alltag. Bitte erzählen Sie, wie Sie sich bewegen.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Ihre Stichwörter sind: Welcher Sport? Wie oft? Allein oder in der Gruppe? Und Ihr Weg zur Arbeit.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und am Ende meine Frage an Sie: Was machen Sie, wenn Sie viel Stress haben?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-sprechen-2-karte",
+      "kind": "image",
+      "title": "Karte · Bewegung im Alltag",
+      "alt": "Carte « Bewegung im Alltag » avec quatre mots-clés : quel sport, à quelle fréquence, seul ou en groupe, le trajet jusqu’au travail.",
+      "image": {
+        "layout": "document",
+        "icon": "activity",
+        "title": "Bewegung im Alltag",
+        "lines": [
+          {
+            "text": "Welcher Sport?"
+          },
+          {
+            "text": "Wie oft?"
+          },
+          {
+            "text": "Allein oder in der Gruppe?"
+          },
+          {
+            "text": "Ihr Weg zur Arbeit?"
+          }
+        ],
+        "size": 34,
+        "center": true
+      }
+    },
+    {
+      "key": "a2-e2-sprechen-3-ronja",
+      "kind": "audio",
+      "title": "Einen Besuch planen · les propositions de Ronja",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil drei. Ihre Freundin Clara liegt nach einer Operation im Krankenhaus. Sie und Ronja möchten Clara am Sonntag besuchen. Finden Sie eine Zeit.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "frau3",
+          "text": "Hallo! Am Sonntagvormittag laufe ich beim Volkslauf mit, der ist erst um zwölf zu Ende. Am Nachmittag habe ich Zeit.",
+          "name": "Ronja"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau3",
+          "text": "Wollen wir um vier ins Krankenhaus gehen? Die Besuchszeit ist bis achtzehn Uhr.",
+          "name": "Ronja"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau3",
+          "text": "Und was bringen wir Clara mit? Blumen sind im Krankenhaus leider nicht erlaubt. Hast du eine Idee?",
+          "name": "Ronja",
+          "say": "Und was bringen wir Clara mit? Bluhmen sind im Krankenhaus leider nicht erlaubt. Hast du eine Idee?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e2-sprechen-3-kalender",
+      "kind": "image",
+      "title": "Ihr Kalender · Sonntag",
+      "alt": "Agenda du dimanche : 8 h 30 à 10 h piscine ; 10 h à 11 h 30 rien de prévu ; 11 h 30 à 14 h déjeuner chez les parents ; 14 h à 15 h 30 rien de prévu ; 15 h 30 à 17 h yoga au parc ; dès 18 h barbecue avec les voisins.",
+      "image": {
+        "layout": "table",
+        "icon": "calendar-days",
+        "title": "Sonntag",
+        "subtitle": "Mein Kalender",
+        "columns": [
+          "Zeit",
+          "Termin"
+        ],
+        "rows": [
+          [
+            "8.30–10.00 Uhr",
+            "Schwimmen"
+          ],
+          [
+            "10.00–11.30 Uhr",
+            "frei"
+          ],
+          [
+            "11.30–14.00 Uhr",
+            "Mittagessen bei den Eltern"
+          ],
+          [
+            "14.00–15.30 Uhr",
+            "frei"
+          ],
+          [
+            "15.30–17.00 Uhr",
+            "Yoga im Park"
+          ],
+          [
+            "ab 18.00 Uhr",
+            "Grillen mit den Nachbarn"
+          ]
+        ],
+        "size": 28
+      }
+    },
+    {
+      "key": "a2-e3-lesen-1-fest",
+      "kind": "image",
+      "title": "Das Kita-Fest",
+      "alt": "Pictogramme d’un gâteau d’anniversaire avec des bougies, sur fond clair.",
+      "image": {
+        "layout": "single",
+        "icon": "cake"
+      }
+    },
+    {
+      "key": "a2-e3-lesen-2-wegweiser",
+      "kind": "image",
+      "title": "Wegweiser · Stadtbibliothek am Markt",
+      "alt": "Panneau d’une bibliothèque sur cinq niveaux : salles de travail, ordinateurs et imprimantes au 3e ; romans et livres en langues étrangères au 2e ; bibliothèque des enfants et aide aux devoirs au 1er ; accueil, prêt et journaux au rez-de-chaussée ; musique, films et salle au sous-sol.",
+      "image": {
+        "layout": "table",
+        "icon": "signpost",
+        "title": "Stadtbibliothek · Wegweiser",
+        "columns": [
+          "Etage",
+          "Bereiche"
+        ],
+        "rows": [
+          [
+            "3. Stock",
+            "Lernräume für Gruppen · Computerplätze · Drucker und Kopierer"
+          ],
+          [
+            "2. Stock",
+            "Romane · Krimis · Sachbücher · Bücher in anderen Sprachen"
+          ],
+          [
+            "1. Stock",
+            "Kinder- und Jugendbibliothek: Bilderbücher, Comics, Spiele · Hausaufgabenhilfe"
+          ],
+          [
+            "Erdgeschoss",
+            "Information und Anmeldung · Ausleihe und Rückgabe · Zeitungen und Zeitschriften · Café"
+          ],
+          [
+            "Untergeschoss",
+            "Musik und Filme · Veranstaltungssaal · Garderobe"
+          ]
+        ],
+        "rowIcons": [
+          "printer",
+          "book-open",
+          "puzzle",
+          "info",
+          "film"
+        ],
+        "size": 24
+      }
+    },
+    {
+      "key": "a2-e3-hoeren-1-kita",
+      "kind": "audio",
+      "title": "Text 1 · Nachricht von der Kita",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Hallo Frau Kaminski, hier ist Ute von der Kita Pusteblume. Ihr Sohn Leon hat seit dem Mittagessen ein bisschen Fieber. Er schläft gerade, es geht ihm nicht schlecht. Aber holen Sie ihn bitte heute schon um vierzehn Uhr ab. Danke schön!",
+          "name": "Kita",
+          "say": "Hallo Frau Kaminski, hier ist Ute von der Kita Puhste-Bluhme. Ihr Sohn Leon hat seit dem Mittagessen ein bisschen Fieber. Er schläft gerade, es geht ihm nicht schlecht. Aber holen Sie ihn bitte heute schon um vierzehn Uhr ab. Danke schön!"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-hoeren-1-schulfest",
+      "kind": "audio",
+      "title": "Text 2 · Information der Schule",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Liebe Eltern, für unser Schulfest am Freitag suchen wir noch Helfer für den Grill und für die Spiele. Kuchen haben wir schon genug! Bitte tragen Sie sich bis Mittwoch in die Liste vor dem Lehrerzimmer ein. Vielen Dank für Ihre Hilfe!",
+          "say": "Liebe Eltern, für unser Schul-Fest am Freitag suchen wir noch Helfer für den Grill und für die Spiele. Kuchen haben wir schon genug! Bitte tragen Sie sich bis Mittwoch in die Liste vor dem Lehrerzimmer ein. Vielen Dank für Ihre Hilfe!"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-hoeren-1-zoo",
+      "kind": "audio",
+      "title": "Text 3 · Durchsage im Zoo",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Liebe Besucherinnen und Besucher, um fünfzehn Uhr dreißig füttern wir die Pinguine. Kommen Sie zum Wasserbecken neben dem Eingang Nord! Bitte geben Sie den Tieren selbst kein Futter. Der Zoo schließt heute um achtzehn Uhr."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-hoeren-1-oma",
+      "kind": "audio",
+      "title": "Text 4 · Nachricht von Oma",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Hallo Kathrin, hier ist Oma. Am Sonntag habe ich Geburtstag, und es gibt Kaffee und Kuchen. Bringt bitte keine Geschenke mit! Aber könnt ihr ein paar Stühle mitbringen? Ich habe nur sechs. Ich freue mich auf euch. Bis Sonntag, mein Schatz!",
+          "name": "Oma"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-hoeren-1-vorlesetag",
+      "kind": "audio",
+      "title": "Text 5 · Tipp im Radio",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Ein Tipp für Familien: Am Samstag ist in der Stadtbibliothek Vorlesetag. Von zehn bis zwölf Uhr lesen Großeltern aus dem Stadtteil Geschichten für Kinder ab vier Jahren vor. Der Eintritt kostet nichts, und man muss sich nicht anmelden."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-hoeren-2-geburtstag",
+      "kind": "audio",
+      "title": "Gespräch · Opas Geburtstag",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Matthias, wir müssen das Fest für Opas siebzigsten Geburtstag planen. Was macht Tante Gabi? Sie backt doch so gern.",
+          "name": "Lisa"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Dieses Mal nicht, sie hat sich an der Hand verletzt. Gabi schreibt lieber die Einladungen am Computer.",
+          "name": "Matthias"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Gut, dann backt Mama den Kuchen. Und Onkel Peter?",
+          "name": "Lisa"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Peter hat ein großes Auto. Er holt die Tische und Stühle vom Sportverein.",
+          "name": "Matthias"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Und unsere Cousine Hanna? Sie spielt doch Gitarre.",
+          "name": "Lisa"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Genau, Hanna macht die Musik. Und ich mache die Fotos.",
+          "name": "Matthias"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Und ich? Soll ich die Getränke kaufen?",
+          "name": "Lisa"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Nein, die Getränke kauft Papa. Du schmückst mit den Kindern den Raum.",
+          "name": "Matthias"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Super, dann ist ja alles klar. Opa wird sich bestimmt freuen!",
+          "name": "Lisa"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-hoeren-3-babysitter",
+      "kind": "audio",
+      "title": "Gespräch 1 · Am Telefon",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Hallo Josefine, kannst du am Samstagabend auf Mia und Ben aufpassen? Wir gehen ins Theater.",
+          "name": "Vater"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Am Samstag habe ich leider schon etwas vor. Aber am Freitagabend hätte ich Zeit.",
+          "name": "Josefine"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Schade, die Karten sind für Samstag. Dann frage ich meine Schwester.",
+          "name": "Vater"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-hoeren-3-elterngespraech",
+      "kind": "audio",
+      "title": "Gespräch 2 · In der Schule",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Ihr Sohn ist ein guter Schüler, Herr Demir. Nur in Englisch hat er im Moment Probleme.",
+          "name": "Lehrerin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Ja, das sagt er auch. Was können wir tun?",
+          "name": "Herr Demir"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau3",
+          "text": "Er sollte jeden Tag zehn Minuten Vokabeln lernen. In der Bibliothek gibt es auch Hausaufgabenhilfe.",
+          "name": "Lehrerin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-hoeren-3-kino",
+      "kind": "audio",
+      "title": "Gespräch 3 · An der Kinokasse",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Zwei Erwachsene und drei Kinder für den Film um drei, bitte. Gibt es eine Familienkarte?",
+          "name": "Kundin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Ja, die Familienkarte kostet zweiundvierzig Euro, für zwei Erwachsene und alle Kinder. Einzeln zahlen Sie mehr.",
+          "name": "Verkäufer"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Dann nehme ich natürlich die Familienkarte.",
+          "name": "Kundin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-hoeren-3-nachbar",
+      "kind": "audio",
+      "title": "Gespräch 4 · Im Treppenhaus",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Ach, Herr Sommer, gut, dass ich Sie sehe! Mein Fernseher funktioniert nicht mehr. Können Sie ihn sich mal ansehen?",
+          "name": "Nachbarin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Heute Abend gern, so gegen sieben. Jetzt muss ich leider zur Arbeit.",
+          "name": "Herr Sommer"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Wunderbar! Dann koche ich uns eine Suppe.",
+          "name": "Nachbarin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-hoeren-3-geschenk",
+      "kind": "audio",
+      "title": "Gespräch 5 · Im Spielwarengeschäft",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Ich suche ein Geschenk für meine Nichte. Sie wird acht.",
+          "name": "Kunde"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau3",
+          "text": "Wie wäre es mit einem Puzzle oder einem Buch?",
+          "name": "Verkäuferin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Bücher hat sie schon so viele, und Puzzles mag sie nicht. Sie spielt lieber draußen.",
+          "name": "Kunde"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau3",
+          "text": "Dann nehmen Sie doch einen Ball.",
+          "name": "Verkäuferin"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann",
+          "text": "Ein Ball ist eine gute Idee!",
+          "name": "Kunde"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-hoeren-4-interview",
+      "kind": "audio",
+      "title": "Interview · Ein Leih-Opa",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Herzlich willkommen bei „Zusammen leben“. Heute ist Gerhard Winter bei uns. Herr Winter, Sie sind einundsiebzig Jahre alt und seit zwei Jahren Leih-Opa. Was ist das?",
+          "name": "Moderatorin"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann3",
+          "text": "Ein Leih-Opa hilft Familien, wenn die Großeltern weit weg wohnen. Ich bin für eine Familie mit zwei Kindern da, Emil und Frida. Ihre Großeltern leben in Kiel.",
+          "name": "Gerhard Winter"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Wie oft sehen Sie die Kinder?",
+          "name": "Moderatorin"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann3",
+          "text": "Jeden Mittwoch hole ich sie vom Kindergarten ab. Dann gehen wir auf den Spielplatz oder in die Bücherei. Die Eltern arbeiten beide bis zum Abend.",
+          "name": "Gerhard Winter"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Bekommen Sie dafür Geld?",
+          "name": "Moderatorin"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann3",
+          "text": "Nein, Geld möchte ich nicht. Aber ich bin oft zum Essen eingeladen, und an Weihnachten feiern wir zusammen.",
+          "name": "Gerhard Winter"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Was gefällt Ihnen am meisten?",
+          "name": "Moderatorin"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann3",
+          "text": "Meine eigenen Enkel sind schon groß. Mit Emil und Frida fühle ich mich wieder jung. Und von Frida lerne ich gerade Flöte spielen.",
+          "name": "Gerhard Winter"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-sprechen-1-jannik",
+      "kind": "audio",
+      "title": "Fragen zur Person · les questions de Jannik",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil eins. Sie sprechen mit Jannik. Er stellt Ihnen nun vier Fragen über Familie und Feste. Bitte antworten Sie.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "mann",
+          "text": "Wie feierst du deinen Geburtstag?",
+          "name": "Jannik"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann",
+          "text": "Wer gehört zu deiner Familie?",
+          "name": "Jannik"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann",
+          "text": "Was hast du als Kind gern gespielt?",
+          "name": "Jannik"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "mann",
+          "text": "Welches Fest magst du am liebsten?",
+          "name": "Jannik"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Danke. Jetzt sind Sie dran und fragen Jannik. Ihre Karten sind: Hochzeit, Schule, Großeltern und Feiertage.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-sprechen-1-karten",
+      "kind": "image",
+      "title": "Karten · Familie und Feste",
+      "alt": "Quatre cartes « Familie und Feste » : mariage, école, grands-parents, jours fériés.",
+      "image": {
+        "layout": "cards",
+        "size": 30,
+        "cards": [
+          {
+            "icon": "heart",
+            "title": "Familie und Feste",
+            "lines": [
+              {
+                "text": "Hochzeit?"
+              }
+            ]
+          },
+          {
+            "icon": "school",
+            "title": "Familie und Feste",
+            "lines": [
+              {
+                "text": "Schule?"
+              }
+            ]
+          },
+          {
+            "icon": "users",
+            "title": "Familie und Feste",
+            "lines": [
+              {
+                "text": "Großeltern?"
+              }
+            ]
+          },
+          {
+            "icon": "calendar-days",
+            "title": "Familie und Feste",
+            "lines": [
+              {
+                "text": "Feiertage?"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "key": "a2-e3-sprechen-2-pruefung",
+      "kind": "audio",
+      "title": "Über sich sprechen · consigne de l’examinatrice",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil zwei. Ihre Karte hat das Thema: Feste in Ihrer Familie. Erzählen Sie bitte, wie Sie feiern.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Die Punkte auf der Karte: Welches Fest? Mit wem? Essen und Geschenke? Und ein besonderes Fest.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Zuletzt möchte ich noch wissen: Wie haben Sie als Kind Ihren Geburtstag gefeiert?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-sprechen-2-karte",
+      "kind": "image",
+      "title": "Karte · Feste in Ihrer Familie",
+      "alt": "Carte « Feste in Ihrer Familie » avec quatre mots-clés : quelle fête, avec qui, repas et cadeaux, une fête particulière.",
+      "image": {
+        "layout": "document",
+        "icon": "party-popper",
+        "title": "Feste in Ihrer Familie",
+        "lines": [
+          {
+            "text": "Welches Fest?"
+          },
+          {
+            "text": "Mit wem?"
+          },
+          {
+            "text": "Essen und Geschenke?"
+          },
+          {
+            "text": "Ein besonderes Fest?"
+          }
+        ],
+        "size": 34,
+        "center": true
+      }
+    },
+    {
+      "key": "a2-e3-sprechen-3-merle",
+      "kind": "audio",
+      "title": "Einen Ausflug planen · les propositions de Merle",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Teil drei. Sie und Merle möchten am Samstag mit Ihren Kindern in den Zoo fahren, für ungefähr drei Stunden. Finden Sie eine Zeit.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "frau2",
+          "text": "Hallo! Wollen wir am Samstag schon um neun losfahren? Dann ist es im Zoo noch nicht so voll.",
+          "name": "Merle"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Am Nachmittag kann ich ab eins. Aber um fünf muss ich zurück sein, meine Tochter hat Ballett.",
+          "name": "Merle"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "frau2",
+          "text": "Fahren wir mit dem Auto oder mit dem Bus? Und was nehmen wir zum Essen mit?",
+          "name": "Merle"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a2-e3-sprechen-3-kalender",
+      "kind": "image",
+      "title": "Ihr Kalender · Samstag",
+      "alt": "Agenda du samedi : de 8 h 30 à 10 h 30 entraînement de foot de Ben ; courses jusqu’à midi ; déjeuner jusqu’à 13 h ; aucun rendez-vous de 13 h à 16 h 30 ; goûter d’anniversaire chez les Ostermann jusqu’à 18 h ; dîner entre amis dès 19 h.",
+      "image": {
+        "layout": "table",
+        "icon": "calendar-days",
+        "title": "Samstag",
+        "subtitle": "Mein Kalender",
+        "columns": [
+          "Zeit",
+          "Termin"
+        ],
+        "rows": [
+          [
+            "8.30–10.30 Uhr",
+            "Fußballtraining von Ben"
+          ],
+          [
+            "10.30–12.00 Uhr",
+            "Einkaufen"
+          ],
+          [
+            "12.00–13.00 Uhr",
+            "Mittagessen"
+          ],
+          [
+            "13.00–16.30 Uhr",
+            "frei"
+          ],
+          [
+            "16.30–18.00 Uhr",
+            "Kindergeburtstag bei Familie Ostermann"
+          ],
+          [
+            "ab 19.00 Uhr",
+            "Essen mit Freunden"
+          ]
+        ],
+        "size": 28
+      }
+    }
+  ],
+  "modules": [],
+  "variants": [
+    {
+      "number": 1,
+      "key": "a2-1",
+      "label": "Sujet A",
+      "title": "Einkaufen und Dienstleistungen",
+      "file": "variante-1.json"
+    },
+    {
+      "number": 2,
+      "key": "a2-2",
+      "label": "Sujet B",
+      "title": "Gesundheit, Sport und Ernährung",
+      "file": "variante-2.json"
+    },
+    {
+      "number": 3,
+      "key": "a2-3",
+      "label": "Sujet C",
+      "title": "Familie, Schule und Feste",
+      "file": "variante-3.json"
+    }
+  ]
+}

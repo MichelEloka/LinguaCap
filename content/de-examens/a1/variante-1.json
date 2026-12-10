@@ -1,0 +1,1139 @@
+{
+  "number": 1,
+  "key": "a1-1",
+  "label": "Sujet A",
+  "title": "Wohnen und Nachbarschaft",
+  "description": "Examen de fin du niveau A1 : quatre épreuves chronométrées (Lesen 25 min, Hören 20 min, Schreiben 20 min, Sprechen 15 min), 15 points chacune ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "sources": [
+    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a1-suite",
+  "layer": "content/examens/source/a1/variante-1.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen · Compréhension écrite",
+      "minutes": 25,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Le chronomètre tourne pour toute l’épreuve : environ 8 minutes par partie. Gardez une minute pour vérifier vos réponses.\n• Lisez la consigne et les questions avant le texte : vous savez quelles informations chercher.\n• Cherchez les mots importants (jour, heure, prix, lieu). Vous n’avez pas besoin de comprendre chaque mot.\n• Vrai ou faux : un seul détail différent (un autre jour, un autre prix) rend l’affirmation fausse.\n• Une question difficile ? Choisissez une réponse, passez à la suivante et revenez-y s’il reste du temps."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören · Compréhension orale",
+      "minutes": 20,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Chaque document passe deux fois. Avant la première écoute, lisez la question et les réponses : vous savez quoi écouter.\n• Pendant la première écoute, repérez l’information demandée (heure, prix, jour, lieu) ; vérifiez-la pendant la seconde.\n• On entend souvent deux heures ou deux prix : la bonne réponse est celle que les personnes choisissent à la fin.\n• Répondez à chaque question tout de suite après le document, puis passez au suivant."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben · Production écrite",
+      "minutes": 20,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Partie 1 : cherchez chaque information dans le texte et recopiez-la exactement (nombres, code postal, nom de la ville).\n• Partie 2 : écrivez au moins une phrase pour chacun des trois points ; chaque point oublié coûte des points.\n• Phrases courtes : sujet, verbe en deuxième position, complément. Commencez par une salutation et terminez par une formule.\n• Du ou Sie ? Tutoyez un ami, vouvoyez une personne que vous ne connaissez pas bien.\n• Gardez deux minutes pour relire : majuscule des noms, verbe à la bonne place, rien n’oublié."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen · Production orale",
+      "minutes": 15,
+      "maxPoints": 15,
+      "passPercent": 60,
+      "strategies": "• Écoutez la consigne enregistrée jusqu’au bout avant d’appuyer sur « Enregistrer ».\n• Parlez lentement et clairement ; une phrase simple et juste vaut mieux qu’une phrase longue.\n• Partie 1 : dites au moins six informations sur vous (nom, âge, pays, ville, langues, métier, loisirs).\n• Parties 2 et 3 : utilisez le mot de chaque carte dans une question ou une demande complète (« Haben Sie … ? », « Kann ich … ? »).\n• Un mot vous manque ? Dites-le autrement et continuez."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a1-e1-lesen-1",
+      "section": "lesen",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Eine E-Mail und ein Zettel",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez les deux messages, puis les affirmations 1 à 5. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nTEXT 1 · E-MAIL\nHallo Bastian,\nam Samstag ziehe ich um! Meine neue Wohnung ist in der Lindenallee, nur zehn Minuten vom Park. Sie hat drei Zimmer und eine große Küche. Kannst du mir am Samstag helfen? Wir beginnen um acht Uhr. Mein Bruder bringt ein Auto mit. Am Abend koche ich Spaghetti für alle.\nViele Grüße\nMira\n\nTEXT 2 · ZETTEL AN DER TÜR\nLiebe Frau Kowalski,\nIhr Paket ist bei mir. Ich wohne im ersten Stock, links. Heute bin ich bis 17 Uhr im Büro, aber am Abend bin ich zu Hause. Sie können das Paket dann bis 21 Uhr bei mir abholen. Morgen geht es leider nicht, da fahre ich nach Dresden.\nViele Grüße\nEmil Demir",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1 · Miras neue Wohnung hat zwei Zimmer.",
+          "explanation": "Mira écrit : « Sie hat drei Zimmer und eine große Küche. » L’appartement a trois pièces.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1 · Miras Bruder kommt am Samstag mit einem Auto.",
+          "explanation": "« Mein Bruder bringt ein Auto mit » : le frère vient avec une voiture le jour du déménagement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 1 · Bastian soll am Abend für alle kochen.",
+          "explanation": "C’est Mira qui cuisine : « Am Abend koche ich Spaghetti für alle. » Bastian doit seulement aider.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2 · Frau Kowalski kann ihr Paket heute Abend bei Herrn Demir holen.",
+          "explanation": "M. Demir est au bureau jusqu’à 17 h, mais chez lui le soir : « Sie können das Paket dann bis 21 Uhr bei mir abholen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 2 · Herr Demir ist morgen zu Hause.",
+          "explanation": "« Morgen geht es leider nicht, da fahre ich nach Dresden » : demain, il n’est pas là.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a1-e1-lesen-2",
+      "section": "lesen",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 2 · Informationen für die neue Wohnung",
+      "estimatedMinutes": 9,
+      "instructions": "Lisez chaque situation et les trois annonces a, b et c. Quelle annonce donne l’information qui convient ?\n\nSie sind neu in Neustadt.\nSie suchen Informationen für Ihre Wohnung und für Ihre Straße.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Sie suchen eine Wohnung mit zwei Zimmern. Sie möchten nicht mehr als 600 Euro im Monat bezahlen.",
+          "explanation": "Seule l’annonce a réunit deux pièces et un loyer sous 600 euros. L’annonce b a trois pièces ; l’annonce c coûte 720 euros.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Zwei Zimmer, Küche, Bad, Balkon · 52 m² · 540 Euro im Monat",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Drei Zimmer, Küche, Bad, Garten · 78 m² · 590 Euro im Monat",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Zwei Zimmer, neue Küche, Bad · 60 m² · 720 Euro im Monat",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Es ist Sonntag, acht Uhr. Sie möchten frische Brötchen kaufen.",
+          "explanation": "Le café Morgenrot vend des petits pains et ouvre le dimanche à 7 h. La boulangerie Hansen est fermée le dimanche ; le kiosque ouvert le dimanche ne vend pas de pain.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bäckerei Hansen · Montag bis Samstag 6–18 Uhr · Sonntag geschlossen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kiosk am Markt · Zeitungen, Getränke, Eis · Sonntag 8–20 Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Café Morgenrot · Brot, Brötchen, Kuchen · Sonntag 7–12 Uhr",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Die Heizung in Ihrer Wohnung ist kaputt. Es ist Freitag, 22 Uhr. Wen rufen Sie an?",
+          "explanation": "À 22 h, seul le service d’urgence pour le chauffage répond (« Tag und Nacht »). Le gardien travaille jusqu’à 16 h ; l’électricien ne s’occupe pas du chauffage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Hausmeister Lorenz · Montag bis Freitag 8–16 Uhr · Telefon 0341 229011",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Notdienst Heizung und Wasser · Tag und Nacht · Telefon 0800 334455",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Elektro Wagner · Lampen und Kabel · Montag bis Samstag 9–18 Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Ihr altes Radio ist kaputt. Sie möchten kein neues Radio kaufen.",
+          "explanation": "On répare les radios au Reparatur-Café. Le magasin d’électroménager vend des radios neuves ; Radio Neustadt est une station de radio.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Reparatur-Café · jeden Samstag 10–14 Uhr · Lampen, Radios, Toaster",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Elektro-Markt Sonne · neue Radios und Fernseher schon ab 29 Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Radio Neustadt · Musik und Nachrichten · jeden Tag 6–22 Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Sie möchten eine Zeitung in Ihrer Sprache lesen.",
+          "explanation": "Le kiosque de la gare vend des journaux de 30 pays. Le kiosque de la Parkstraße n’a que des magazines pour enfants ; la librairie vend des livres en allemand.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kiosk Parkstraße · Getränke, Eis und Zeitschriften für Kinder",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kiosk am Bahnhof · Zeitungen aus 30 Ländern · täglich geöffnet",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Buchladen Lesezeichen · Bücher und Kalender auf Deutsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a1-e1-lesen-3",
+      "section": "lesen",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 3 · Schilder im Haus und in der Straße",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez les cinq panneaux. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nSCHILD 1\nAufzug\nDer Aufzug ist kaputt.\nAm Montag kommt ein Techniker.\nBitte nehmen Sie bis dahin die Treppe.\n\nSCHILD 2\nUnser Müll\nBlaue Tonne: Papier\nGelbe Tonne: Plastik\nGlas bitte nicht hier! Glascontainer an der Bushaltestelle\n\nSCHILD 3\nWaschkeller\nWaschen nur von Montag bis Samstag, 7–21 Uhr.\nAm Sonntag bleibt der Waschkeller zu.\n\nSCHILD 4\nStadtpark\nFußball spielen: nur auf der großen Wiese.\nGrillen verboten!\nHunde bitte an die Leine.\n\nSCHILD 5\nWohnung frei!\n3 Zimmer, Küche, Bad, 2. Stock\nFrei ab 1. Juni\nBesichtigung: Samstag, 10–12 Uhr\nTelefon 0170 5562381",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Schild 1 · Der Aufzug funktioniert im Moment nicht.",
+          "explanation": "« Der Aufzug ist kaputt » : l’ascenseur ne marche pas, il faut prendre l’escalier jusqu’au passage du technicien lundi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Schild 2 · Flaschen aus Glas kommen in die gelbe Tonne.",
+          "explanation": "La poubelle jaune est pour le plastique ; le verre ne va pas ici, mais au conteneur près de l’arrêt de bus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Schild 3 · Am Sonntag können Sie im Keller waschen.",
+          "explanation": "On fait la lessive du lundi au samedi ; « Am Sonntag bleibt der Waschkeller zu. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Schild 4 · Auf der großen Wiese dürfen Kinder Fußball spielen.",
+          "explanation": "« Fußball spielen: nur auf der großen Wiese » : le football est permis sur la grande pelouse, et seulement là.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Schild 5 · Sie können die Wohnung am Samstagvormittag ansehen.",
+          "explanation": "La visite a lieu « Samstag, 10–12 Uhr », donc le samedi matin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e1-lesen-3-aufzug",
+          "questionId": "q1",
+          "caption": "Schild 1",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-lesen-3-muell",
+          "questionId": "q2",
+          "caption": "Schild 2",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-lesen-3-waschkeller",
+          "questionId": "q3",
+          "caption": "Schild 3",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-lesen-3-park",
+          "questionId": "q4",
+          "caption": "Schild 4",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-lesen-3-wohnung",
+          "questionId": "q5",
+          "caption": "Schild 5",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e1-hoeren-1",
+      "section": "hoeren",
+      "teil": 1,
+      "maxPoints": 6,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Kurze Gespräche",
+      "estimatedMinutes": 7,
+      "instructions": "Vous entendez six courtes conversations, chacune deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nGESPRÄCH 1 · Eine Wohnung im Ahornweg\nGESPRÄCH 2 · Im Lampengeschäft\nGESPRÄCH 3 · In der Bäckerei\nGESPRÄCH 4 · Im Treppenhaus\nGESPRÄCH 5 · An der Haltestelle\nGESPRÄCH 6 · Der Umzug",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was hat die Wohnung im Ahornweg?",
+          "explanation": "Le propriétaire : « nur zwei », « das Wohnzimmer ist sehr groß » ; pas de balcon (« leider nicht »), mais un jardin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Drei Zimmer und ein Bad",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einen kleinen Balkon",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Ein großes Wohnzimmer",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Welche Lampe kauft die Frau?",
+          "explanation": "La lampe grise coûte « vierunddreißig Euro » (34) et la cliente dit « Die nehme ich ». Attention à l’inversion 34 / 43.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die weiße Lampe für 59 Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die graue Lampe für 34 Euro",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die graue Lampe für 43 Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie viel bezahlt die Frau?",
+          "explanation": "Six petits pains et un pain font 6,40 euros ; elle n’a que 5 euros et ne prend que les petits pains : « zwei Euro siebzig ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "2,70 Euro",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "5,00 Euro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "6,40 Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wo wohnt Herr Kaya?",
+          "explanation": "Mme Haas demande s’il habite aussi au deuxième ; il répond « Nein, im dritten ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Im zweiten Stock",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Im dritten Stock",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Im vierten Stock",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wann kommt die nächste Straßenbahn zum Stadtpark?",
+          "explanation": "« Um Viertel nach drei. Jetzt ist es fünf vor drei. » Le tram passe toutes les vingt minutes, d’où le piège « zwanzig ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um zwanzig nach drei",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um fünf vor drei",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Um Viertel nach drei",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wohin kommt der Schrank?",
+          "explanation": "La chambre est trop petite : « Der Schrank kommt in den Flur. » C’est l’étagère qui va dans le salon.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ins Schlafzimmer",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "In den Flur",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Ins Wohnzimmer",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e1-hoeren-1-wohnung",
+          "questionId": "q1",
+          "caption": "Gespräch 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-hoeren-1-lampe",
+          "questionId": "q2",
+          "caption": "Gespräch 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-hoeren-1-baeckerei",
+          "questionId": "q3",
+          "caption": "Gespräch 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-hoeren-1-nachbar",
+          "questionId": "q4",
+          "caption": "Gespräch 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-hoeren-1-haltestelle",
+          "questionId": "q5",
+          "caption": "Gespräch 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-hoeren-1-schrank",
+          "questionId": "q6",
+          "caption": "Gespräch 6",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e1-hoeren-2",
+      "section": "hoeren",
+      "teil": 2,
+      "maxPoints": 4,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Durchsagen",
+      "estimatedMinutes": 5,
+      "instructions": "Vous entendez quatre annonces, chacune deux fois. Pour chaque affirmation, choisissez Richtig (vrai) ou Falsch (faux).\n\nDURCHSAGE 1 · Im Möbelhaus\nDURCHSAGE 2 · Eine Information für Fahrgäste\nDURCHSAGE 3 · Im Baumarkt\nDURCHSAGE 4 · Ein Tipp im Radio",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Die Stühle sind heute im Erdgeschoss.",
+          "explanation": "Les chaises en promotion sont « im ersten Stock » ; au rez-de-chaussée, il y a le restaurant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Bis Sonntag fahren die Fahrgäste mit dem Bus zum Hauptbahnhof.",
+          "explanation": "Le tram 3 ne va pas à la gare centrale jusqu’à dimanche : « Bitte nehmen Sie den Bus, Linie dreizehn. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Der Baumarkt ist heute bis 20 Uhr geöffnet.",
+          "explanation": "Aujourd’hui, le magasin ferme « schon um siebzehn Uhr » ; 20 h, c’est l’horaire du samedi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Das Straßenfest beginnt am Sonntagvormittag.",
+          "explanation": "La fête a lieu dimanche et commence « um elf Uhr » : c’est le matin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e1-hoeren-2-moebelhaus",
+          "questionId": "q1",
+          "caption": "Durchsage 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-hoeren-2-strassenbahn",
+          "questionId": "q2",
+          "caption": "Durchsage 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-hoeren-2-baumarkt",
+          "questionId": "q3",
+          "caption": "Durchsage 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-hoeren-2-strassenfest",
+          "questionId": "q4",
+          "caption": "Durchsage 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e1-hoeren-3",
+      "section": "hoeren",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Nachrichten auf dem Anrufbeantworter",
+      "estimatedMinutes": 8,
+      "instructions": "Vous entendez cinq messages sur un répondeur, chacun deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nNACHRICHT 1 · Die Hausverwaltung ruft an\nNACHRICHT 2 · Fabian ruft Mira an\nNACHRICHT 3 · Die Nachbarin ruft an\nNACHRICHT 4 · Der Hausmeister ruft an\nNACHRICHT 5 · Miras Mutter ruft an",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was soll Frau Brückner am Freitag mitbringen?",
+          "explanation": "« Bringen Sie Ihren Pass mit. » Le contrat est prêt au bureau ; le loyer ne se paie qu’à partir de juin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die erste Miete",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ihren Pass",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Den Mietvertrag",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wann kommt Fabian am Samstag?",
+          "explanation": "Il joue au football jusqu’à 9 h 30 et vient « um zehn, nicht um acht ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Um acht Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Um halb zehn",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Um zehn Uhr",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wo wartet Frau Haas?",
+          "explanation": "Elle est devant l’immeuble au moment de l’appel, mais elle attend « im Café gegenüber ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Im Café gegenüber",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Vor dem Haus",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Bei Herrn Kaya",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wann holt die Stadt diese Woche den Müll ab?",
+          "explanation": "« nicht am Montag …, sondern erst am Mittwoch ». Le mardi soir, on sort seulement les poubelles.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Mittwoch",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Am Montag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Dienstag",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was bringt Miras Vater am Sonntag?",
+          "explanation": "La mère n’a pas de lampe, mais une machine à café presque neuve : « Papa bringt sie dir am Sonntag. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Einen Kühlschrank",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Eine neue Lampe",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Eine Kaffeemaschine",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e1-hoeren-3-hausverwaltung",
+          "questionId": "q1",
+          "caption": "Nachricht 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-hoeren-3-fabian",
+          "questionId": "q2",
+          "caption": "Nachricht 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-hoeren-3-schluessel",
+          "questionId": "q3",
+          "caption": "Nachricht 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-hoeren-3-hausmeister",
+          "questionId": "q4",
+          "caption": "Nachricht 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-hoeren-3-mama",
+          "questionId": "q5",
+          "caption": "Nachricht 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e1-schreiben-1",
+      "section": "schreiben",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Ein Formular für die Hausverwaltung",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez le texte, puis le formulaire. Cinq informations manquent : écrivez-les, une par ligne, avec le numéro du champ.\n\nVotre voisine Ana Ferreira vient d’emménager. Vous l’aidez à remplir le formulaire de la gérance de l’immeuble.\n\nTEXT\nAna Ferreira ist 34 Jahre alt und kommt aus Brasilien. Seit dem 1. März wohnt sie in Neustadt, Ahornweg 3, im zweiten Stock. Ihre Tochter Lina ist acht Jahre alt und wohnt auch bei ihr. Ana arbeitet als Krankenschwester im Krankenhaus am Markt. Am Abend ist sie oft nicht zu Hause. Am besten rufen Sie sie am Vormittag an: Ihre Handynummer ist 0157 3849210.\n\nFORMULAR · HAUSVERWALTUNG WENDT · NEUE MIETER\nName: Ferreira · Vorname: Ana\nHerkunftsland: Brasilien\nStraße, Hausnummer: Ahornweg 3\n(1) Wohnung im … Stock\n(2) Einzug am: …\n(3) Personen in der Wohnung: …\n(4) Beruf: …\n(5) Handynummer: …\n\nLongueur : au moins 5 mots, 300 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les cinq informations sont justes, chacune dans le bon champ (étage, date, deux personnes, métier, numéro)",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Mots : informations recopiées sans faute (Krankenschwester, März)",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Forme : date et numéro exacts, chaque réponse sur sa ligne, précédée du numéro du champ",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e1-schreiben-1-formular",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "minWords": 5,
+        "maxChars": 300
+      }
+    },
+    {
+      "id": "a1-e1-schreiben-2",
+      "section": "schreiben",
+      "teil": 2,
+      "maxPoints": 10,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 2 · Eine Nachricht an den Hausmeister",
+      "estimatedMinutes": 12,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre message (environ 30 mots) dans le champ ci-dessous.\n\nDans votre appartement, la lumière de la salle de bains ne marche plus.\nVous écrivez un message au gardien de l’immeuble, M. Lorenz.\n\nTraitez les trois points : 1) la panne, qu’est-ce qui ne marche pas ? 2) une question : quel jour M. Lorenz peut-il passer ? 3) vos disponibilités : quand êtes-vous chez vous cette semaine ?\n\nLongueur : au moins 20 mots, 600 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : la panne, la question sur sa venue et vos disponibilités ; salutation et formule finale avec Sie",
+          "maxPoints": 4
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples et justes pour la situation",
+          "maxPoints": 3
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 3
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 20,
+        "maxChars": 600
+      }
+    },
+    {
+      "id": "a1-e1-sprechen-1",
+      "section": "sprechen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Sich vorstellen",
+      "estimatedMinutes": 5,
+      "instructions": "Écoutez l’examinatrice. Présentez-vous ensuite en une minute environ : vous pouvez vous aider des mots-clés.\n\nSTICHWÖRTER\nName · Land · Wohnort · Alter · Sprachen · Beruf · Hobby\n\nEnregistrement : 90 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : au moins six informations sur vous (nom, âge, pays, ville, langues, métier, loisirs)",
+          "maxPoints": 1
+        },
+        {
+          "id": "sprache",
+          "label": "Langue : mots simples et phrases courtes, verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e1-sprechen-1-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 90
+      }
+    },
+    {
+      "id": "a1-e1-sprechen-2",
+      "section": "sprechen",
+      "teil": 2,
+      "maxPoints": 6,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Fragen zum Thema Wohnen",
+      "estimatedMinutes": 5,
+      "instructions": "Regardez le thème et les cartes. Posez une question avec chaque mot, puis répondez à la question enregistrée.\n\nTHEMA · WOHNEN\nKarte 1 · Küche\nKarte 2 · Nachbarn\nKarte 3 · Miete\nKarte 4 · Balkon\nVotre interlocuteur s’appelle Jannik.\n\nEnregistrement : 90 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : quatre questions justes avec les cartes et une réponse complète à Jannik",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples adaptés à la situation",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes et compréhensibles, verbe à la bonne place",
+          "maxPoints": 2
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e1-sprechen-2-jannik",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-sprechen-2-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 90
+      }
+    },
+    {
+      "id": "a1-e1-sprechen-3",
+      "section": "sprechen",
+      "teil": 3,
+      "maxPoints": 6,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Bitten unter Nachbarn",
+      "estimatedMinutes": 5,
+      "instructions": "Regardez les quatre cartes. Faites une demande pour chaque carte, puis réagissez à la demande enregistrée.\n\nVOS CARTES\nKarte 1 : une clé · Karte 2 : une lampe · Karte 3 : un marteau · Karte 4 : du lait\nVotre interlocutrice s’appelle Rosa. C’est votre voisine.\n\nEnregistrement : 90 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : quatre demandes polies avec les cartes et une réaction adaptée à la demande de Rosa",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples adaptés à la situation",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes et compréhensibles, verbe à la bonne place",
+          "maxPoints": 2
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e1-sprechen-3-rosa",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a1-e1-sprechen-3-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 90
+      }
+    }
+  ]
+}

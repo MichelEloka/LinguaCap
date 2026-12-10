@@ -1,0 +1,1872 @@
+{
+  "number": 2,
+  "key": "b1-2",
+  "label": "Sujet B",
+  "title": "Gesundheit und Ernährung",
+  "description": "Examen de fin du niveau B1 : quatre épreuves chronométrées (Lesen 65 min, Hören 40 min, Schreiben 60 min, Sprechen 15 min) ; Lesen et Hören sur 30 points, Schreiben et Sprechen sur 100 ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "sources": [
+    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "b1-suite",
+  "layer": "content/examens/source/b1/variante-2.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen · Compréhension écrite",
+      "minutes": 65,
+      "maxPoints": 30,
+      "passPercent": 60,
+      "strategies": "Die Zeit läuft für die ganze Prüfung. Planen Sie: Teil 1 etwa 10 Minuten, Teil 2 etwa 20, Teil 3 etwa 10, Teil 4 etwa 15, Teil 5 etwa 10 Minuten. [fr] Le chronomètre tourne pour toute l’épreuve. Prévoyez : partie 1 environ 10 minutes, partie 2 environ 20, partie 3 environ 10, partie 4 environ 15, partie 5 environ 10.\nLesen Sie zuerst die Aufgaben. Suchen Sie dann im Text die Stelle, die zur Aufgabe passt. [fr] Lisez d’abord les questions, puis cherchez dans le texte le passage qui leur correspond.\nDie richtige Lösung sagt oft dasselbe mit anderen Wörtern. Ein Wort aus dem Text allein ist noch kein Beweis. [fr] La bonne réponse dit souvent la même chose avec d’autres mots. Un mot repris du texte ne prouve rien à lui seul.\nTeil 3: Prüfen Sie alle Wünsche der Person. Eine Anzeige passt nur, wenn alles stimmt. [fr] Partie 3 : vérifiez toutes les attentes de la personne. Une annonce ne convient que si tout correspond.\nTeil 4: Fragen Sie sich bei jedem Beitrag nur, ob die Person dafür oder dagegen ist. [fr] Partie 4 : pour chaque commentaire, demandez-vous seulement si la personne est pour ou contre."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören · Compréhension orale",
+      "minutes": 40,
+      "maxPoints": 30,
+      "passPercent": 60,
+      "strategies": "Jeder Text kommt zweimal. Lesen Sie vor dem Hören die Aufgaben und achten Sie auf Zeit, Ort, Grund und Meinung. [fr] Chaque document passe deux fois. Avant l’écoute, lisez les questions et soyez attentif à l’heure, au lieu, à la raison et à l’opinion.\nBeim ersten Hören wählen Sie eine Lösung, beim zweiten Hören kontrollieren Sie sie. [fr] À la première écoute, choisissez une réponse ; à la seconde, vérifiez-la.\nVorsicht: Oft nennt jemand zuerst eine Möglichkeit und entscheidet sich dann anders. [fr] Attention : souvent, quelqu’un cite d’abord une possibilité, puis décide autrement.\nTeil 4: Merken Sie sich, wer welche Meinung hat. Die Moderatorin oder der Moderator kann auch eine Lösung sein. [fr] Partie 4 : retenez qui défend quelle opinion. L’animatrice ou l’animateur peut aussi être la réponse."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben · Production écrite",
+      "minutes": 60,
+      "maxPoints": 100,
+      "passPercent": 60,
+      "strategies": "Planen Sie: Teil 1 etwa 20 Minuten, Teil 2 etwa 25, Teil 3 etwa 15, jeweils mit zwei Minuten zum Kontrollieren. [fr] Prévoyez : partie 1 environ 20 minutes, partie 2 environ 25, partie 3 environ 15, avec chaque fois deux minutes de relecture.\nSchreiben Sie zu jedem Punkt der Aufgabe mindestens zwei Sätze. Ein fehlender Punkt kostet viele Punkte. [fr] Écrivez au moins deux phrases sur chaque point de la tâche. Un point oublié coûte beaucoup de points.\nVerbinden Sie Ihre Sätze: weil, deshalb, obwohl, außerdem, zum Schluss. [fr] Reliez vos phrases : weil, deshalb, obwohl, außerdem, zum Schluss.\nAchten Sie auf die Anrede: du in Teil 1, Sie in Teil 3. Im Forum schreiben Sie ohne Anrede. [fr] Attention au registre : du dans la partie 1, Sie dans la partie 3. Sur le forum, pas de formule d’appel."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen · Production orale",
+      "minutes": 15,
+      "maxPoints": 100,
+      "passPercent": 60,
+      "strategies": "Hier hören Sie die Rolle Ihrer Gesprächspartnerin oder Ihres Gesprächspartners und nehmen Ihre Antworten auf. [fr] Ici, vous entendez le rôle de votre interlocutrice ou interlocuteur et vous enregistrez vos réponses.\nMachen Sie sich zu jedem Punkt ein paar Stichwörter, aber lesen Sie keinen fertigen Text vor. [fr] Préparez quelques mots-clés pour chaque point, mais ne lisez pas un texte rédigé.\nTeil 1: Reagieren Sie auf jeden Vorschlag, machen Sie eigene Vorschläge und einigen Sie sich am Ende. [fr] Partie 1 : réagissez à chaque proposition, faites les vôtres et mettez-vous d’accord à la fin.\nTeil 2: Folgen Sie den fünf Schritten: Thema, eigene Erfahrung, Situation in Ihrem Land, Vor- und Nachteile, Schluss. [fr] Partie 2 : suivez les cinq étapes : sujet, expérience personnelle, situation dans votre pays, avantages et inconvénients, conclusion."
+    }
+  ],
+  "parts": [
+    {
+      "id": "b1-e2-lesen-1",
+      "section": "lesen",
+      "teil": 1,
+      "maxPoints": 6,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Ein Blogbeitrag: Vier Wochen ohne Zucker",
+      "estimatedMinutes": 10,
+      "instructions": "Lesen Sie den Blogbeitrag und die Aussagen 1 bis 6. Wählen Sie jeweils: richtig oder falsch. [fr] Lisez l’article de blog et les affirmations 1 à 6. Choisissez chaque fois : vrai ou faux.\n\nMEIN MONAT OHNE ZUCKER\nEin Beitrag von Ronja, 3. Februar\n\nAlles hat mit einer Wette angefangen. Beim Abendessen an Silvester hat mein Bruder behauptet, ich könnte keine vier Wochen ohne Süßigkeiten leben. Ich habe gelacht und gesagt: „Wetten, dass doch?“ Am ersten Januar ging es los.\n\nDie erste Woche war furchtbar. Ich hatte Kopfschmerzen und war schlecht gelaunt, vor allem am Nachmittag, wenn ich sonst immer ein Stück Schokolade esse. Zum Glück haben mir meine Kolleginnen keinen Kuchen mehr angeboten, nachdem ich ihnen von der Wette erzählt hatte. Nur mein Mitbewohner hat jeden Abend vor dem Fernseher Gummibärchen gegessen, natürlich extra laut.\n\nAm schwierigsten war das Einkaufen. Ich wusste nicht, dass in so vielen Produkten Zucker steckt: im Brot, im Ketchup, sogar in manchen Gurken aus dem Glas. Im Supermarkt habe ich jedes Etikett gelesen und doppelt so lange gebraucht wie sonst. Deshalb habe ich angefangen, viel mehr selbst zu kochen. Das kostet Zeit, aber inzwischen macht es mir richtig Spaß.\n\nNach etwa zwei Wochen wurde es leichter. Ich habe besser geschlafen und hatte morgens mehr Energie. Auch meine Haut ist schöner geworden, sagt jedenfalls meine Mutter. Ob ich auch abgenommen habe, weiß ich nicht, denn ich habe mich absichtlich nicht gewogen. Darum ging es mir nicht.\n\nDie Wette habe ich natürlich gewonnen. Mein Bruder musste mich zum Essen einladen, und zum Nachtisch habe ich mir ein riesiges Eis bestellt. Ganz ohne Zucker lebe ich heute also nicht mehr. Aber ich esse viel bewusster, und Limonade kaufe ich überhaupt nicht mehr. Wer das Experiment auch ausprobieren möchte, findet unten meine liebsten Rezepte.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Ronja hat auf den Rat ihrer Ärztin auf Zucker verzichtet. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Alles hat mit einer Wette angefangen » : c’est un pari avec son frère, pas un conseil médical.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "In den ersten Tagen ging es Ronja nicht gut. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Die erste Woche war furchtbar » : maux de tête et mauvaise humeur.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Ronjas Kolleginnen haben auf ihre Wette Rücksicht genommen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Après avoir appris le pari, elles ne lui ont plus proposé de gâteau : elles en ont tenu compte.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Ronja war überrascht, wie viele Lebensmittel Zucker enthalten. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Ich wusste nicht, dass in so vielen Produkten Zucker steckt » : pain, ketchup, même certains cornichons.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Ronja hat sich während des Monats regelmäßig gewogen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« ich habe mich absichtlich nicht gewogen » : elle ne s’est volontairement pas pesée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Ronja verzichtet heute nicht mehr völlig auf Süßes. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Ganz ohne Zucker lebe ich heute also nicht mehr » : elle a même commandé une énorme glace, mais elle mange plus consciemment.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e2-lesen-2",
+      "section": "lesen",
+      "teil": 2,
+      "maxPoints": 6,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 2 · Zwei Zeitungsartikel lesen",
+      "estimatedMinutes": 20,
+      "instructions": "Lesen Sie die zwei Zeitungsartikel und die Aufgaben 1 bis 6. Wählen Sie jeweils a, b oder c. [fr] Lisez les deux articles de journal et les questions 1 à 6. Choisissez chaque fois a, b ou c.\n\nTEXT A · Zwanzig Minuten Schlaf im Büro\n\nIn der Verwaltung eines Möbelherstellers in Kleinwalden gibt es seit Januar einen ungewöhnlichen Raum: Statt Schreibtischen stehen dort vier bequeme Liegen, das Licht ist gedämpft, und Telefone sind verboten. An der Tür hängt ein Schild: „Bitte nicht stören“. Hier dürfen die 300 Angestellten nach dem Mittagessen bis zu zwanzig Minuten schlafen. Die Zeit zählt als Arbeitszeit.\nDie Idee kam von der Betriebsärztin Johanna Pfeiffer. „Nach dem Mittagessen lässt bei fast allen Menschen die Konzentration nach. Ein kurzer Schlaf hilft dann mehr als der dritte Kaffee“, erklärt sie. Wichtig ist aber, nicht länger als zwanzig Minuten zu schlafen, weil man sonst müder aufwacht als vorher.\nAm Anfang haben viele über den Raum gelacht. Inzwischen ist er so beliebt, dass man einen Platz vorher reservieren muss. Vor allem Angestellte, die sehr früh anfangen oder kleine Kinder haben, nutzen ihn regelmäßig. Ein Mitarbeiter aus der Buchhaltung erzählt, dass er seitdem am Nachmittag weniger Fehler macht. Der Chef selbst war allerdings noch nie dort. „Ich kann am Tag einfach nicht schlafen“, gibt er zu.\n\nTEXT B · Sport im Park: Training ohne Vertrag\n\nJeden Dienstag- und Donnerstagabend wird der Stadtpark von Kleinwalden zum Fitnessstudio. Von Mai bis September bietet die Stadt dort kostenlose Trainings an: Gymnastik, Yoga und Übungen mit dem eigenen Körpergewicht. Man braucht keine Anmeldung und keine teure Kleidung, nur eine Matte und etwas zu trinken.\nDie Stunden leiten Studierende der Sporthochschule, die so Erfahrung sammeln. „Zu uns kommen Leute, die nie in ein Fitnessstudio gehen würden“, sagt die Trainerin Paulina Ritter. „Manche sind über siebzig, andere haben seit der Schule keinen Sport mehr gemacht.“ Im letzten Sommer kamen pro Abend durchschnittlich 60 Personen. Viele bleiben nach dem Training noch im Park sitzen und unterhalten sich; für manche ist das fast so wichtig wie der Sport selbst.\nNur das Wetter macht manchmal Probleme. Bei Regen fällt das Training aus, denn eine Halle gibt es dafür nicht. Ob es stattfindet, erfährt man ab 16 Uhr auf der Internetseite der Stadt. Wegen des großen Erfolgs will die Stadt das Angebot im nächsten Jahr auf zwei weitere Stadtteile ausweiten.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text A: Was ist das Besondere an dem neuen Raum? [fr] Texte A : qu’a de particulier la nouvelle salle ?",
+          "explanation": "Les employés peuvent y dormir jusqu’à vingt minutes après le déjeuner, et « die Zeit zählt als Arbeitszeit ». Les téléphones y sont justement interdits.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man kann dort während der Arbeitszeit schlafen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Man kann dort ungestört telefonieren.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man kann dort in Ruhe zu Mittag essen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text A: Was sagt Johanna Pfeiffer? [fr] Texte A : que dit Johanna Pfeiffer ?",
+          "explanation": "Il ne faut pas dormir plus de vingt minutes, « weil man sonst müder aufwacht als vorher ». Elle dit au contraire qu’une sieste aide plus que le troisième café.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kaffee wirkt besser als ein kurzer Schlaf.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wer zu lange schläft, ist danach noch müder.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Jeder sollte jeden Tag im Büro schlafen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text A: Was erfährt man über den Chef? [fr] Texte A : qu’apprend-on sur le patron ?",
+          "explanation": "« Der Chef selbst war allerdings noch nie dort » : il n’arrive pas à dormir le jour. L’idée vient du médecin du travail.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er hatte die Idee für den Raum.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er reserviert den Raum regelmäßig.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er hat den Raum noch nie benutzt.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text B: Was braucht man für die Trainings im Park? [fr] Texte B : de quoi a-t-on besoin pour les entraînements au parc ?",
+          "explanation": "« Man braucht keine Anmeldung und keine teure Kleidung, nur eine Matte und etwas zu trinken. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "eine Anmeldung bei der Stadt",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "eine Matte und ein Getränk",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "spezielle Sportkleidung",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text B: Wer kommt zu den Trainings? [fr] Texte B : qui vient aux entraînements ?",
+          "explanation": "La monitrice cite des participants de plus de soixante-dix ans et d’autres qui n’ont plus fait de sport depuis l’école. Les étudiants dirigent les séances ; les participants ne vont justement pas en salle de sport.",
+          "options": [
+            {
+              "id": "a",
+              "label": "vor allem Studierende der Sporthochschule",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "nur Mitglieder eines Fitnessstudios",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "auch Menschen, die lange keinen Sport gemacht haben",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text B: Was plant die Stadt? [fr] Texte B : que prévoit la ville ?",
+          "explanation": "La ville veut étendre l’offre « auf zwei weitere Stadtteile ». Les séances restent gratuites, et il n’y a pas de salle en cas de pluie : elles sont annulées.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie will die Trainings in mehr Stadtteilen anbieten.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie will für die Trainings Geld verlangen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie will für Regentage eine Halle mieten.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e2-lesen-3",
+      "section": "lesen",
+      "teil": 3,
+      "maxPoints": 7,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 3 · Angebote für Gesundheit und Sport",
+      "estimatedMinutes": 10,
+      "instructions": "Sieben Personen suchen ein Angebot. Lesen Sie die Anzeigen a bis j. Welche Anzeige passt zu welcher Person? Für eine Person passt keine Anzeige. [fr] Sept personnes cherchent une offre. Lisez les annonces a à j. Quelle annonce convient à quelle personne ? Pour une personne, aucune annonce ne convient.\n\nANZEIGEN\n\na) Yoga am Morgen: Sanftes Yoga für Anfängerinnen und Anfänger, montags und mittwochs von 7 bis 8 Uhr im Gemeindehaus. Kleine Gruppe mit höchstens zwölf Personen, bitte bringen Sie eine eigene Matte mit. Zehn Termine kosten 80 Euro.\nb) Rückenschule: Übungen gegen Rückenschmerzen für alle, die bei der Arbeit viel sitzen. Donnerstags um 18.30 Uhr in der Praxis für Physiotherapie, acht Termine. Viele Krankenkassen übernehmen einen Teil der Kosten.\nc) Ernährungsberatung: Sie möchten gesünder essen und wissen nicht, wie? Unsere Ernährungsberaterin erstellt mit Ihnen einen Plan, der zu Ihrem Alltag passt. Einzeltermine nach Vereinbarung, 45 Euro pro Stunde. Das erste Gespräch von einer halben Stunde ist kostenlos.\nd) Endlich rauchfrei! Kurs für Raucherinnen und Raucher, die aufhören wollen. Sechs Abende in einer kleinen Gruppe, immer dienstags um 19 Uhr. Kosten: 120 Euro.\ne) Klettern für Familien: In unserer Kletterhalle können Eltern mit Kindern ab sechs Jahren das Klettern ausprobieren. Jeden Sonntag um 10 Uhr, die Ausrüstung bekommen Sie von uns. Erwachsene 15 Euro, Kinder 8 Euro.\nf) Wandergruppe 60 plus: Wir wandern jeden Mittwoch zehn bis fünfzehn Kilometer in der Umgebung, in ruhigem Tempo. Treffpunkt ist um 9 Uhr am Bahnhof. Neue Mitglieder sind herzlich willkommen, die Teilnahme ist kostenlos.\ng) Grippeimpfung in der Apotheke: ohne Termin von Montag bis Freitag zwischen 8 und 12 Uhr. Bitte bringen Sie Ihre Versichertenkarte und Ihren Impfpass mit.\nh) Volleyball im Verein: Unsere Freizeitmannschaft sucht Spielerinnen und Spieler. Training freitags um 20 Uhr in der Sporthalle der Gesamtschule. Etwas Erfahrung ist nötig, Mitgliedsbeitrag 10 Euro im Monat.\ni) Entspannt durch den Alltag: Meditationskurs am Wochenende, Samstag und Sonntag von 10 bis 16 Uhr. Sie lernen einfache Übungen gegen Stress, die Sie überall machen können. 95 Euro.\nj) Schlafsprechstunde: Sie schlafen schlecht? Das Schlaflabor im Klinikum berät Sie. Nur mit Überweisung von Ihrer Hausärztin oder Ihrem Hausarzt, die Wartezeit beträgt zurzeit etwa drei Monate. Termine gibt es von Montag bis Freitag.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Herr Schulte arbeitet den ganzen Tag am Computer und hat oft Schmerzen im Rücken. Er möchte etwas dagegen tun, am liebsten nach der Arbeit. Welche Anzeige passt? [fr] Quelle annonce convient à M. Schulte ?",
+          "explanation": "Annonce b : exercices contre le mal de dos pour ceux qui sont assis toute la journée, le jeudi à 18 h 30, après le travail. Le yoga (a) a lieu tôt le matin, la méditation (i) le week-end et contre le stress.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige b",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Pauline möchte mit ihrem Sohn, der sieben ist, am Wochenende eine Sportart ausprobieren, die beide noch nie gemacht haben. Welche Anzeige passt? [fr] Quelle annonce convient à Pauline ?",
+          "explanation": "Annonce e : escalade pour parents et enfants dès six ans, le dimanche, matériel fourni. Le volley (h) exige de l’expérience et se joue le vendredi soir ; la randonnée (f) est réservée aux plus de 60 ans.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige e",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Yasemin ist ständig gestresst und möchte lernen, wie sie sich entspannen kann. Unter der Woche hat sie überhaupt keine Zeit. Welche Anzeige passt? [fr] Quelle annonce convient à Yasemin ?",
+          "explanation": "Annonce i : stage de méditation contre le stress, le samedi et le dimanche. Le yoga (a) et l’école du dos (b) ont lieu en semaine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige i",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Herr Graf ist 67 und seit Kurzem in Rente. Er möchte sich mehr bewegen und dabei neue Leute kennenlernen. Geld möchte er dafür nicht ausgeben. Welche Anzeige passt? [fr] Quelle annonce convient à M. Graf ?",
+          "explanation": "Annonce f : groupe de randonnée pour les plus de 60 ans, nouveaux membres bienvenus, participation gratuite. Le club de volley (h) et l’escalade (e) sont payants.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige h",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige f",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Emma raucht seit zehn Jahren. Jetzt möchte sie endlich aufhören und sucht dafür Unterstützung in einer Gruppe. Welche Anzeige passt? [fr] Quelle annonce convient à Emma ?",
+          "explanation": "Annonce d : cours pour arrêter de fumer, six soirées en petit groupe. La diététicienne (c) reçoit seule et ne parle pas de tabac ; j concerne le sommeil.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige d",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige j",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Frau Wolff möchte sich gegen Grippe impfen lassen. Sie kann aber nur nachmittags, weil sie vormittags arbeitet. Welche Anzeige passt? [fr] Quelle annonce convient à Mme Wolff ?",
+          "explanation": "Aucune annonce : la pharmacie (g) ne vaccine que le matin, de 8 h à 12 h, et Mme Wolff travaille le matin. Les autres annonces ne proposent pas de vaccin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "keine Anzeige",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Anzeige j",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Timo hat in der Schule viel Volleyball gespielt und möchte wieder in einem Team spielen. Freitags hat er abends Zeit. Welche Anzeige passt? [fr] Quelle annonce convient à Timo ?",
+          "explanation": "Annonce h : équipe de loisir qui cherche des joueurs, entraînement le vendredi à 20 h ; Timo a déjà l’expérience demandée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige h",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e2-lesen-4",
+      "section": "lesen",
+      "teil": 4,
+      "maxPoints": 7,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 4 · Meinungen zum fleischfreien Tag",
+      "estimatedMinutes": 15,
+      "instructions": "Lesen Sie die Frage und die sieben Beiträge. Ist die Person dafür? Wählen Sie jeweils: richtig oder falsch. [fr] Lisez la question et les sept commentaires. La personne est-elle pour ? Choisissez chaque fois : vrai ou faux.\n\nLESERFORUM · FRAGE DER WOCHE\n„Ein Tag ohne Fleisch: Sollen Kantinen in Betrieben und Schulen einmal pro Woche nur vegetarisch kochen?“\n\nMerve, 24: In unserer Mensa gibt es schon seit zwei Jahren jeden Mittwoch nur vegetarische Gerichte. Am Anfang haben sich viele beschwert, heute ist der Mittwoch einer der beliebtesten Tage. Die Köche geben sich besonders viel Mühe, und man entdeckt neue Rezepte. Ich kann das nur empfehlen.\n\nJörg, 52: Ich arbeite auf dem Bau und brauche mittags ein ordentliches Essen. Ein Teller Gemüse macht mich nicht satt. Wer kein Fleisch essen will, soll das gern so machen, aber bitte lasst den anderen die Wahl. Vorschriften beim Essen finde ich schrecklich.\n\nSven, 29: Ich esse selbst fast nie Fleisch. Trotzdem halte ich nichts von so einem Tag. Wenn man Menschen etwas verbietet, wollen sie es erst recht. Besser wäre es, die vegetarischen Gerichte jeden Tag billiger zu machen als die mit Fleisch. Dann entscheiden die Leute von selbst.\n\nIna, 38: Unsere Kinder essen zu Hause kaum Gemüse. In der Schule, zusammen mit ihren Freunden, probieren sie plötzlich Linsen und Kichererbsen. Ein Tag pro Woche ohne Fleisch ist doch keine Strafe. Für die Gesundheit und für das Klima wäre er ein guter Anfang.\n\nWolfgang, 61: Ich bin Metzger, schon mein Großvater hatte eine Metzgerei. Natürlich sollten wir weniger Fleisch essen, aber dafür braucht man keine Regeln. Gutes Fleisch vom Bauernhof in der Nähe ist besser als Gemüse, das um die halbe Welt geflogen ist. Ein Pflichttag ohne Fleisch löst kein Problem.\n\nRosemarie, 70: Früher gab es bei uns nur sonntags einen Braten. Unter der Woche haben wir Kartoffeln, Eier und Gemüse gegessen, und niemand hat sich beschwert. Heute isst man jeden Tag Fleisch, und das ist zu viel. Ein Tag ohne Fleisch wäre wie früher, und das finde ich richtig.\n\nKevin, 33: Ich koche in einer Betriebskantine. Am letzten fleischfreien Tag haben fast hundert Leute weniger bei uns gegessen als sonst. Sie sind einfach zum Imbiss gegenüber gegangen und haben dort Currywurst gekauft. Für die Kantine war das ein Verlust, und für die Gesundheit hat es nichts gebracht.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Merve ist für einen fleischfreien Tag in Kantinen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Dans sa cafétéria, le mercredi végétarien est devenu l’un des jours préférés : « Ich kann das nur empfehlen. » Elle est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Jörg ist für einen fleischfreien Tag in Kantinen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il veut garder le choix : « Vorschriften beim Essen finde ich schrecklich. » Il est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Sven ist für einen fleischfreien Tag in Kantinen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il ne mange presque jamais de viande, mais « trotzdem halte ich nichts von so einem Tag » : il préfère rendre les plats végétariens moins chers. Il est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Ina ist für einen fleischfreien Tag in Kantinen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "À la cantine, ses enfants goûtent des légumineuses ; un tel jour « wäre … ein guter Anfang ». Elle est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wolfgang ist für einen fleischfreien Tag in Kantinen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il admet qu’il faudrait manger moins de viande, mais sans règle : « Ein Pflichttag ohne Fleisch löst kein Problem. » Il est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Rosemarie ist für einen fleischfreien Tag in Kantinen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "On mange aujourd’hui trop de viande ; un jour sans viande serait comme autrefois, « und das finde ich richtig ». Elle est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Kevin ist für einen fleischfreien Tag in Kantinen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Cuisinier, il a vu cent clients partir au snack d’en face : perte pour la cantine et aucun gain pour la santé. Il est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e2-lesen-5",
+      "section": "lesen",
+      "teil": 5,
+      "maxPoints": 4,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 5 · Informationen einer Arztpraxis",
+      "estimatedMinutes": 10,
+      "instructions": "Lesen Sie den Text und die Aufgaben 1 bis 4. Wählen Sie jeweils die richtige Antwort. [fr] Lisez le texte et les questions 1 à 4. Choisissez chaque fois la bonne réponse.\n\nHAUSARZTPRAXIS DR. SIMONE ADLER · INFORMATIONEN FÜR PATIENTINNEN UND PATIENTEN\n\nSPRECHZEITEN\nMontag bis Freitag von 8 bis 12 Uhr, Montag und Donnerstag zusätzlich von 15 bis 18 Uhr. Am Mittwochnachmittag ist die Praxis geschlossen. In den Sommerferien machen wir zwei Wochen Urlaub; unsere Vertretung finden Sie an der Praxistür.\n\nTERMINE\nBitte vereinbaren Sie Termine telefonisch oder über unsere Internetseite. Wenn Sie plötzlich krank werden, kommen Sie in die offene Sprechstunde, jeden Morgen von 8 bis 9 Uhr. Dann kann es allerdings zu längeren Wartezeiten kommen.\n\nREZEPTE\nRezepte für Medikamente, die Sie regelmäßig nehmen, können Sie telefonisch oder per E-Mail bestellen. Nach zwei Werktagen liegen sie an der Anmeldung für Sie bereit.\n\nIMPFUNGEN\nGrippeimpfungen bieten wir von Oktober bis Dezember an, immer dienstags und ohne Termin. Bitte bringen Sie Ihren Impfpass mit. Andere Impfungen, zum Beispiel für Reisen, gibt es nur nach Vereinbarung.\n\nVERSICHERTENKARTE\nBitte bringen Sie zu jedem Besuch Ihre Versichertenkarte mit. Neue Patientinnen und Patienten bringen außerdem eine Liste aller Medikamente mit, die sie zurzeit nehmen.\n\nKRANKSCHREIBUNG\nEine Krankschreibung für Ihren Arbeitgeber bekommen Sie nur nach einem Besuch in der Praxis, nicht am Telefon. Kommen Sie dafür am besten in die offene Sprechstunde.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wann kann man ohne Termin kommen, wenn man plötzlich krank ist? [fr] Quand peut-on venir sans rendez-vous si l’on tombe soudain malade ?",
+          "explanation": "« kommen Sie in die offene Sprechstunde, jeden Morgen von 8 bis 9 Uhr ». Le mercredi après-midi, le cabinet est fermé ; les après-midis du lundi et du jeudi sont des consultations ordinaires.",
+          "options": [
+            {
+              "id": "a",
+              "label": "jeden Morgen zwischen acht und neun",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "am Mittwochnachmittag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "montags und donnerstags ab 15 Uhr",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was gilt für Rezepte? [fr] Quelle règle s’applique aux ordonnances ?",
+          "explanation": "On les commande par téléphone ou par courriel, et « nach zwei Werktagen liegen sie an der Anmeldung … bereit ». Le courriel sert à commander, pas à les recevoir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man muss sie persönlich in der Praxis bestellen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man kann sie nach zwei Werktagen abholen.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Man bekommt sie sofort per E-Mail.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was muss man für eine Grippeimpfung tun? [fr] Que faut-il faire pour se faire vacciner contre la grippe ?",
+          "explanation": "Le vaccin est proposé d’octobre à décembre, « immer dienstags und ohne Termin » ; il faut apporter son carnet de vaccination.",
+          "options": [
+            {
+              "id": "a",
+              "label": "im Oktober telefonisch einen Termin machen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "an einem Dienstag mit dem Impfpass kommen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "vorher ein Rezept in der Praxis bestellen",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "in die offene Sprechstunde am Morgen gehen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie bekommt man eine Krankschreibung? [fr] Comment obtient-on un arrêt de travail ?",
+          "explanation": "« nur nach einem Besuch in der Praxis, nicht am Telefon ». Le courriel ne sert qu’aux ordonnances ; le remplaçant n’est indiqué que pour les vacances.",
+          "options": [
+            {
+              "id": "a",
+              "label": "mit einem Anruf in der Praxis",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "mit einer E-Mail an die Anmeldung",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "nur, wenn man in die Praxis kommt",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "über die Vertretung in den Ferien",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e2-hoeren-1",
+      "section": "hoeren",
+      "teil": 1,
+      "maxPoints": 10,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Kurze Texte",
+      "estimatedMinutes": 10,
+      "instructions": "Sie hören fünf kurze Texte, jeden Text zweimal. Zu jedem Text gibt es zwei Aufgaben. [fr] Vous entendez cinq textes courts, chacun deux fois. Chaque texte a deux questions.\n\nText 1 · Ein Anruf aus der Apotheke\nText 2 · Eine Durchsage im Sportzentrum\nText 3 · Ein Veranstaltungstipp im Radio\nText 4 · Eine Sprachnachricht von einem Freund\nText 5 · Eine Durchsage in der Mensa",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: Frau Mertens kann das Medikament schon heute abholen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Le médicament « ist heute Mittag angekommen. Sie können es ab sofort abholen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1: Was soll Frau Mertens mitbringen? [fr] Texte 1 : qu’est-ce que Mme Mertens doit apporter ?",
+          "explanation": "« Bitte denken Sie an das Rezept, wir brauchen es im Original. » Ni l’ancienne boîte ni la carte d’assurance ne sont demandées.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Packung vom alten Medikament",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ihre Versichertenkarte",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das Rezept im Original",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 2: Heute kann man im Sportzentrum nicht duschen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Seules les douches du rez-de-chaussée sont fermées ; on peut utiliser celles du premier étage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2: Wo findet der Yogakurs heute statt? [fr] Texte 2 : où a lieu le cours de yoga aujourd’hui ?",
+          "explanation": "« Der Yogakurs um neunzehn Uhr findet heute ausnahmsweise im Raum drei statt, nicht im Raum fünf. » Dix-neuf est l’heure du cours.",
+          "options": [
+            {
+              "id": "a",
+              "label": "im Raum fünf",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "im Raum drei",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "im Raum neunzehn",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 3: Die Tests auf dem Marktplatz kosten nichts. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Les médecins et les pharmaciens mesurent la tension et le taux de sucre « kostenlos ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text 3: Was kann man um vierzehn Uhr machen? [fr] Texte 3 : que peut-on faire à quatorze heures ?",
+          "explanation": "À 14 h, on peut suivre une promenade sur le marché avec une spécialiste de la nutrition. Le parcours est pour les enfants ; aucun cours de cuisine n’est annoncé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "mit einer Expertin über den Markt gehen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "an einem Kochkurs teilnehmen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "einen Parcours für Erwachsene machen",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Text 4: Clemens möchte am Sonntag nichts mit Anja unternehmen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "La sortie à vélo est reportée à cause de la pluie, mais il propose d’aller à la salle d’escalade à la place.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Text 4: Was soll Anja mitbringen? [fr] Texte 4 : qu’est-ce qu’Anja doit apporter ?",
+          "explanation": "« Bring einfach bequeme Sachen und etwas zu trinken mit. » Les chaussures d’escalade se louent sur place ; le pique-nique au lac est annulé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eigene Schuhe zum Klettern und ein Seil",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "bequeme Kleidung und etwas zu trinken",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Essen für ein Picknick am See",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Text 5: Das Fischgericht gibt es heute nicht mehr. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Das Fischgericht ist leider schon ausverkauft » : il n’y en a plus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Text 5: Was gibt es morgen in der Mensa? [fr] Texte 5 : que sert la cafétéria demain ?",
+          "explanation": "À cause de réparations en cuisine, il n’y aura demain « nur kalte Speisen », salades et petits pains garnis. La lasagne remplace le poisson aujourd’hui, au même prix.",
+          "options": [
+            {
+              "id": "a",
+              "label": "nur kalte Speisen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Gemüselasagne zum halben Preis",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "überhaupt kein Essen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-e2-hoeren-1-text1",
+          "questionId": "q1",
+          "caption": "Text 1 · Ein Anruf aus der Apotheke",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e2-hoeren-1-text1",
+          "questionId": "q2",
+          "caption": "Text 1 · Ein Anruf aus der Apotheke",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e2-hoeren-1-text2",
+          "questionId": "q3",
+          "caption": "Text 2 · Eine Durchsage im Sportzentrum",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e2-hoeren-1-text2",
+          "questionId": "q4",
+          "caption": "Text 2 · Eine Durchsage im Sportzentrum",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e2-hoeren-1-text3",
+          "questionId": "q5",
+          "caption": "Text 3 · Ein Veranstaltungstipp im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e2-hoeren-1-text3",
+          "questionId": "q6",
+          "caption": "Text 3 · Ein Veranstaltungstipp im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e2-hoeren-1-text4",
+          "questionId": "q7",
+          "caption": "Text 4 · Eine Sprachnachricht von einem Freund",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e2-hoeren-1-text4",
+          "questionId": "q8",
+          "caption": "Text 4 · Eine Sprachnachricht von einem Freund",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e2-hoeren-1-text5",
+          "questionId": "q9",
+          "caption": "Text 5 · Eine Durchsage in der Mensa",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e2-hoeren-1-text5",
+          "questionId": "q10",
+          "caption": "Text 5 · Eine Durchsage in der Mensa",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-e2-hoeren-2",
+      "section": "hoeren",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Der erste Abend im Kochkurs",
+      "estimatedMinutes": 8,
+      "instructions": "Sie hören einen Text zweimal. Lesen Sie zuerst die Aufgaben 1 bis 5 und wählen Sie dann jeweils a, b oder c. [fr] Vous entendez un texte deux fois. Lisez d’abord les questions 1 à 5, puis choisissez chaque fois a, b ou c.\n\nSie besuchen zum ersten Mal einen Kochkurs an der Volkshochschule. Der Kursleiter begrüßt die Gruppe. [fr] Vous participez pour la première fois à un cours de cuisine à l’université populaire. L’animateur accueille le groupe.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was erfährt man über Andreas Nowak? [fr] Qu’apprend-on sur Andreas Nowak ?",
+          "explanation": "Il est « eigentlich Krankenpfleger » : infirmier ; la cuisine est son loisir, et il donne des cours depuis cinq ans.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er arbeitet als Koch in einem Restaurant.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Kochen ist nicht sein eigentlicher Beruf.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Er gibt diesen Kurs zum ersten Mal.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was gilt für die Gerichte im Kurs? [fr] Qu’est-ce qui caractérise les plats du cours ?",
+          "explanation": "On ne cuisine de la viande qu’un seul soir ; le reste du temps, légumes, légumineuses et céréales. Trente, ce sont les minutes de préparation au plus, et chaque plat coûte trois euros par personne au maximum.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie sind meistens ohne Fleisch.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie kosten etwa dreißig Euro.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie brauchen viel Vorbereitung.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Warum sollen die Teilnehmenden Dosen mitbringen? [fr] Pourquoi les participants doivent-ils apporter des boîtes ?",
+          "explanation": "« was übrig bleibt, dürfen Sie mit nach Hause nehmen » : les boîtes servent à emporter les restes. Les courses, c’est l’animateur qui les fait.",
+          "options": [
+            {
+              "id": "a",
+              "label": "um Reste mit nach Hause zu nehmen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "um die Lebensmittel zu transportieren",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "um ihre Gewürze darin aufzubewahren",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was sollen Personen mit einer Allergie tun? [fr] Que doivent faire les personnes allergiques ?",
+          "explanation": "« Wer eine Allergie hat, sagt mir das bitte gleich nach dem Kurs » : il adaptera les recettes.",
+          "options": [
+            {
+              "id": "a",
+              "label": "eigene Lebensmittel mitbringen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "in einer eigenen Gruppe kochen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "es dem Kursleiter nach dem Kurs sagen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was passiert am letzten Abend? [fr] Que se passe-t-il le dernier soir ?",
+          "explanation": "Ce soir-là, « kochen nicht wir, sondern Sie » : chaque groupe apporte une recette de famille pour un grand buffet, partenaires et amis invités.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Der Kursleiter kocht für alle Gäste.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Jede Gruppe kocht ein Rezept aus ihrer Familie.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Gruppe geht zusammen ins Restaurant.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-e2-hoeren-2-kochkurs",
+          "caption": "Begrüßung im Kochkurs",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-e2-hoeren-3",
+      "section": "hoeren",
+      "teil": 3,
+      "maxPoints": 7,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Ein Gespräch in der Mittagspause",
+      "estimatedMinutes": 10,
+      "instructions": "Sie hören ein Gespräch zweimal. Lesen Sie zuerst die Aussagen 1 bis 7. Sind sie richtig oder falsch? [fr] Vous entendez une conversation deux fois. Lisez d’abord les affirmations 1 à 7. Sont-elles vraies ou fausses ?\n\nCarina und Fabian arbeiten zusammen. In der Mittagspause sprechen sie über Sport. [fr] Carina et Fabian travaillent ensemble. Pendant la pause de midi, ils parlent de sport.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Carina hat sich beim Sport verletzt. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle a glissé samedi au badminton et s’est fait mal au genou.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Carina hat im Winter gemerkt, dass sie nicht mehr fit ist. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Ich habe im Winter gemerkt, dass ich kaum noch Kondition habe » : deux étages suffisaient à l’essouffler.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Carina ist in einen Verein gegangen, weil sie Fitnessstudios zu teuer findet. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle ne voulait pas aller en salle de sport parce qu’elle s’y ennuie (« da langweile ich mich »), pas à cause du prix.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Fabian ist nach der Arbeit oft müde. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Aber nach der Arbeit bin ich immer so müde. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Seit Carina Sport macht, schläft sie schlechter. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Und ich schlafe viel besser » : après l’entraînement, elle est plus éveillée et dort mieux.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Fabian muss sich für das Training einen Schläger kaufen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Den kannst du dir im Verein leihen » : il peut emprunter une raquette au club ; il lui faut seulement des chaussures de salle.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Fabian kommt schon an diesem Dienstag zum Training. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Mardi, il a rendez-vous chez le dentiste ; ils conviennent de la semaine prochaine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-e2-hoeren-3-gespraech",
+          "caption": "Carina und Fabian in der Mittagspause",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-e2-hoeren-4",
+      "section": "hoeren",
+      "teil": 4,
+      "maxPoints": 8,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 4 · Eine Radiodiskussion: Schlafen wir zu wenig?",
+      "estimatedMinutes": 12,
+      "instructions": "Sie hören eine Diskussion im Radio zweimal. Lesen Sie zuerst die Aussagen 1 bis 8. Wer sagt was? [fr] Vous entendez un débat à la radio deux fois. Lisez d’abord les affirmations 1 à 8. Qui dit quoi ?\n\nDer Moderator spricht mit der Schlafforscherin Ulla Behrens und mit Murat Aydin, der als Krankenpfleger nachts arbeitet. [fr] L’animateur parle avec Ulla Behrens, chercheuse spécialiste du sommeil, et avec Murat Aydin, infirmier qui travaille de nuit.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer sagt das? Viele Erwachsene schlafen unter der Woche ziemlich wenig. [fr] Qui dit cela ?",
+          "explanation": "L’animateur cite une étude en introduction : presque la moitié des adultes dorment moins de six heures en semaine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ulla Behrens",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Murat Aydin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer sagt das? Wie viele Stunden man schläft, ist nicht das Wichtigste. [fr] Qui dit cela ?",
+          "explanation": "Ulla Behrens : « Wichtiger als die Zahl ist, ob man sich am Tag wach und fit fühlt. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ulla Behrens",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Murat Aydin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wer sagt das? Am Anfang war es schwer, tagsüber zu schlafen. [fr] Qui dit cela ?",
+          "explanation": "Murat Aydin : « Am Anfang ganz schlecht » ; les voisins tondaient la pelouse, les enfants rentraient de l’école.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ulla Behrens",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Murat Aydin",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer sagt das? Viele Fachleute sehen im Handy einen Grund für schlechten Schlaf. [fr] Qui dit cela ?",
+          "explanation": "C’est l’animateur qui rapporte l’avis de nombreux spécialistes ; Ulla Behrens le nuance ensuite (« Das stimmt teilweise »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ulla Behrens",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Murat Aydin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer sagt das? Nachrichten am Abend können uns unruhig machen. [fr] Qui dit cela ?",
+          "explanation": "Ulla Behrens : pire que la lumière de l’écran, c’est ce qu’on lit : « Nachrichten und Arbeitsmails regen uns auf. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ulla Behrens",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Murat Aydin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wer sagt das? Bücher aus Papier helfen beim Einschlafen. [fr] Qui dit cela ?",
+          "explanation": "Murat Aydin lit de nouveau des livres « ganz altmodisch aus Papier » avant de dormir : « Das hilft mir sehr. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ulla Behrens",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Murat Aydin",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Wer sagt das? Schlaftabletten sind keine gute Lösung. [fr] Qui dit cela ?",
+          "explanation": "Ulla Behrens : « Davon rate ich ab » ; elles n’aident que peu de temps et on s’y habitue vite.",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ulla Behrens",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Murat Aydin",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Wer sagt das? Wegen der Arbeitszeiten kann ich nicht jeden Tag zur gleichen Zeit ins Bett gehen. [fr] Qui dit cela ?",
+          "explanation": "Murat Aydin : « Feste Zeiten habe ich wegen der Schichten leider nicht. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "der Moderator",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Ulla Behrens",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Murat Aydin",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-e2-hoeren-4-diskussion",
+          "caption": "Radiosendung „Gesund leben“",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-e2-schreiben-1",
+      "section": "schreiben",
+      "teil": 1,
+      "maxPoints": 40,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Eine E-Mail an Ihre Freundin Carolin",
+      "estimatedMinutes": 20,
+      "instructions": "Lesen Sie die Situation und die Aufgabe. Schreiben Sie Ihren Text in das Feld unten. [fr] Lisez la situation et la tâche. Écrivez votre texte dans le champ ci-dessous.\n\nSITUATION\nSie gehen seit drei Wochen zweimal pro Woche zum Training in einen Ruderverein. Ihre Freundin Carolin wohnt in einer anderen Stadt und weiß noch nichts davon. [fr] Depuis trois semaines, vous allez deux fois par semaine à l’entraînement dans un club d’aviron. Votre amie Carolin habite dans une autre ville et n’en sait encore rien.\n\nAUFGABE\nSchreiben Sie Carolin eine E-Mail mit ungefähr 80 Wörtern und gehen Sie dabei auf alle drei Punkte ein: [fr] Écrivez un courriel d’environ 80 mots à Carolin en traitant les trois points :\n• Beschreiben Sie: Wie läuft ein Training ab? [fr] Décrivez comment se passe un entraînement.\n• Begründen Sie: Warum haben Sie mit diesem Sport angefangen? [fr] Expliquez pourquoi vous avez commencé ce sport.\n• Machen Sie einen Vorschlag: Carolin soll Sie besuchen und einmal mitkommen. [fr] Faites une proposition : Carolin doit venir vous voir et vous accompagner une fois.\n\nLänge: mindestens 70 Wörter, höchstens 1000 Zeichen. [fr] Longueur : au moins 70 mots, 1000 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les trois points (déroulement d’un entraînement, raison de ce sport, proposition de visite et de séance commune), courriel amical avec appel et salutation (du)",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+          "maxPoints": 10
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+          "maxPoints": 10
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 10
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 70,
+        "maxChars": 1000
+      }
+    },
+    {
+      "id": "b1-e2-schreiben-2",
+      "section": "schreiben",
+      "teil": 2,
+      "maxPoints": 40,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 2 · Ein Beitrag im Forum: Jeden Tag Schulsport?",
+      "estimatedMinutes": 25,
+      "instructions": "Lesen Sie die Frage im Forum und den Beitrag. Schreiben Sie Ihre Meinung in das Feld unten. [fr] Lisez la question du forum et la contribution. Écrivez votre avis dans le champ ci-dessous.\n\nSITUATION\nAuf der Internetseite einer Elternzeitschrift diskutieren Leserinnen und Leser: „Sollen Kinder in der Schule jeden Tag eine Stunde Sport haben?“ Sie lesen diesen Beitrag: [fr] Sur le site d’un magazine pour parents, les lecteurs débattent : « Les enfants doivent-ils avoir une heure de sport par jour à l’école ? » Vous lisez cette contribution :\n\nHeike, 47: Eine Sportstunde pro Tag klingt schön, aber dafür fehlen Lehrkräfte und Turnhallen. Außerdem haben die Kinder schon jetzt sehr lange Schultage. Bewegung können sie auch am Nachmittag im Verein oder auf dem Spielplatz haben.\n\nAUFGABE\nWas denken Sie über diese Frage? Schreiben Sie Ihre Meinung ins Forum (ungefähr 80 Wörter), nennen Sie ein Beispiel und antworten Sie Heike. [fr] Que pensez-vous de cette question ? Donnez votre avis sur le forum (environ 80 mots), un exemple, et répondez à Heike.\n\nLänge: mindestens 70 Wörter, höchstens 1000 Zeichen. [fr] Longueur : au moins 70 mots, 1000 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : avis clair sur une heure de sport par jour à l’école, justifié par un exemple, réaction au message de Heike",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+          "maxPoints": 10
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+          "maxPoints": 10
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 10
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 70,
+        "maxChars": 1000
+      }
+    },
+    {
+      "id": "b1-e2-schreiben-3",
+      "section": "schreiben",
+      "teil": 3,
+      "maxPoints": 20,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 3 · Eine Nachricht an die Apotheke",
+      "estimatedMinutes": 15,
+      "instructions": "Lesen Sie die Situation. Schreiben Sie eine höfliche Nachricht in das Feld unten. [fr] Lisez la situation. Écrivez un message poli dans le champ ci-dessous.\n\nSITUATION\nSie haben letzte Woche in einer Apotheke ein Gerät zum Blutdruckmessen gekauft. Seit gestern zeigt es nur noch Fehler an. Unter der Woche arbeiten Sie bis 19 Uhr und können nicht vorbeikommen. [fr] La semaine dernière, vous avez acheté un tensiomètre dans une pharmacie. Depuis hier, il n’affiche plus que des erreurs. En semaine, vous travaillez jusqu’à 19 h et ne pouvez pas passer.\n\nAUFGABE\nSchreiben Sie Herrn Kaya, dem Apotheker, eine Nachricht von ungefähr 50 Wörtern. Bitten Sie um Entschuldigung, weil Sie nicht persönlich kommen, beschreiben Sie das Problem und fragen Sie, was Sie jetzt tun sollen. [fr] Écrivez un court message au pharmacien, M. Kaya (environ 50 mots). Excusez-vous de ne pas venir en personne, décrivez le problème et demandez ce que vous devez faire.\n\nLänge: mindestens 50 Wörter, höchstens 600 Zeichen. [fr] Longueur : au moins 50 mots, 600 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : excuses, description du problème de l’appareil, question sur la marche à suivre ; registre formel (Sie), appel et salutation formels",
+          "maxPoints": 5
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+          "maxPoints": 5
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+          "maxPoints": 5
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 5
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 50,
+        "maxChars": 600
+      }
+    },
+    {
+      "id": "b1-e2-sprechen-1",
+      "section": "sprechen",
+      "teil": 1,
+      "maxPoints": 34,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Einen Gesundheitstag planen",
+      "estimatedMinutes": 5,
+      "instructions": "Hören Sie die Vorschläge Ihres Gesprächspartners oder Ihrer Gesprächspartnerin. Planen Sie dann gemeinsam und nehmen Sie Ihre Antwort auf. [fr] Écoutez les propositions de votre interlocuteur ou interlocutrice. Planifiez ensuite ensemble et enregistrez votre réponse.\n\nSITUATION\nIn Ihrer Firma soll im Mai ein Gesundheitstag stattfinden. Sie und Ihre Kollegin Lucia sollen ihn zusammen vorbereiten. [fr] Dans votre entreprise, une journée de la santé doit avoir lieu en mai. Votre collègue Lucia et vous devez la préparer ensemble.\n\nPLANUNG\n• An welchem Tag und zu welcher Uhrzeit?\n• Welche Angebote: Massage, Sport, Beratung?\n• Essen und Getränke: was genau?\n• Wer kann uns helfen?\n• Wie erfahren die Kollegen davon?\n\nAufnahme: höchstens 3 Minuten. [fr] Enregistrement : 3 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : réactions aux propositions de Lucia, propositions sur les cinq points (date, activités, repas, aide, information) et accord final",
+          "maxPoints": 7
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 7
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 7
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 7
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 6
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-e2-sprechen-1-partner",
+          "caption": "Lucia macht Vorschläge",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 180
+      }
+    },
+    {
+      "id": "b1-e2-sprechen-2",
+      "section": "sprechen",
+      "teil": 2,
+      "maxPoints": 46,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Ein Thema präsentieren",
+      "estimatedMinutes": 6,
+      "instructions": "Wählen Sie ein Thema, A oder B. Präsentieren Sie es in etwa drei Minuten. [fr] Choisissez un sujet, A ou B. Présentez-le en trois minutes environ.\n\nTHEMA A · Vegetarisch essen: eine gute Idee für alle?\nTHEMA B · Sport im Verein oder lieber allein?\n\nIHRE PRÄSENTATION\n1. Worum geht es? [fr] De quoi s’agit-il ?\n2. Was haben Sie selbst erlebt? [fr] Qu’avez-vous vécu vous-même ?\n3. Wie ist es in Ihrem Land? [fr] Comment est-ce dans votre pays ?\n4. Was spricht dafür, was dagegen? [fr] Quels arguments pour, quels arguments contre ?\n5. Zusammenfassen und danken [fr] Résumer et remercier\n\nAufnahme: höchstens 4 Minuten. [fr] Enregistrement : 4 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les cinq étapes sur le sujet choisi (alimentation végétarienne ou sport en club), en trois minutes environ",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 9
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 9
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 9
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 9
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-e2-sprechen-2-auftrag",
+          "caption": "Die Prüferin bittet um Ihre Präsentation",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 240
+      }
+    },
+    {
+      "id": "b1-e2-sprechen-3",
+      "section": "sprechen",
+      "teil": 3,
+      "maxPoints": 20,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Über die Präsentationen sprechen",
+      "estimatedMinutes": 4,
+      "instructions": "Hören Sie die Präsentation und reagieren Sie darauf. Hören Sie dann die Fragen zu Ihrem Thema und antworten Sie. [fr] Écoutez la présentation et réagissez. Écoutez ensuite les questions sur votre sujet et répondez-y.\n\nLucia hat über gemeinsame Mahlzeiten in der Familie gesprochen. Hören Sie ihre Präsentation, reagieren Sie darauf und stellen Sie ihr eine Frage. [fr] Lucia a parlé des repas pris en famille. Écoutez sa présentation, réagissez et posez-lui une question.\nAnschließend hören Sie zwei Fragen zu Ihrem Thema (A oder B). [fr] Vous entendez ensuite deux questions sur votre sujet (A ou B).\n\nAufnahme: höchstens 150 Sekunden. [fr] Enregistrement : 150 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : réaction à la présentation de Lucia, une question pertinente, réponses aux deux questions sur votre sujet",
+          "maxPoints": 4
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 4
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 4
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 4
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 4
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-e2-sprechen-3-partner",
+          "caption": "Die Präsentation von Lucia",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e2-sprechen-3-fragen-a",
+          "caption": "Fragen zu Thema A",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e2-sprechen-3-fragen-b",
+          "caption": "Fragen zu Thema B",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 150
+      }
+    }
+  ]
+}

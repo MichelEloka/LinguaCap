@@ -1,0 +1,1999 @@
+{
+  "levelId": "b1",
+  "format": 6,
+  "kind": "exam",
+  "layer": null,
+  "source": "content/examens/source/b1",
+  "bank": {
+    "title": "Examen de passage B1",
+    "description": "Examen de fin du niveau B1 : quatre épreuves chronométrées (Lesen 65 min, Hören 40 min, Schreiben 60 min, Sprechen 15 min) ; Lesen et Hören sur 30 points, Schreiben et Sprechen sur 100 ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "settings": {
+    "expectedCompetences": [
+      "lecture",
+      "ecoute",
+      "expression-ecrite",
+      "expression-orale"
+    ],
+    "successCriteria": "Niveau B1 validé avec au moins 60 % des points dans chacune des quatre épreuves (Lesen, Hören, Schreiben, Sprechen). Les productions écrites et orales sont notées sur une grille de 20 points, ramenée aux points de la partie.",
+    "passPercent": 60,
+    "reviewMinutes": 0,
+    "midtermMinutes": 0,
+    "finalMinutes": 0
+  },
+  "exam": {
+    "passPercent": 60,
+    "minutes": 180,
+    "writtenMinutes": 165,
+    "plannedVariants": [
+      1,
+      2,
+      3
+    ],
+    "sections": [
+      {
+        "section": "lesen",
+        "label": "Lesen · Compréhension écrite",
+        "minutes": 65,
+        "maxPoints": 30,
+        "passPercent": 60,
+        "strategies": "Die Zeit läuft für die ganze Prüfung. Planen Sie: Teil 1 etwa 10 Minuten, Teil 2 etwa 20, Teil 3 etwa 10, Teil 4 etwa 15, Teil 5 etwa 10 Minuten. [fr] Le chronomètre tourne pour toute l’épreuve. Prévoyez : partie 1 environ 10 minutes, partie 2 environ 20, partie 3 environ 10, partie 4 environ 15, partie 5 environ 10.\nLesen Sie zuerst die Aufgaben. Suchen Sie dann im Text die Stelle, die zur Aufgabe passt. [fr] Lisez d’abord les questions, puis cherchez dans le texte le passage qui leur correspond.\nDie richtige Lösung sagt oft dasselbe mit anderen Wörtern. Ein Wort aus dem Text allein ist noch kein Beweis. [fr] La bonne réponse dit souvent la même chose avec d’autres mots. Un mot repris du texte ne prouve rien à lui seul.\nTeil 3: Prüfen Sie alle Wünsche der Person. Eine Anzeige passt nur, wenn alles stimmt. [fr] Partie 3 : vérifiez toutes les attentes de la personne. Une annonce ne convient que si tout correspond.\nTeil 4: Fragen Sie sich bei jedem Beitrag nur, ob die Person dafür oder dagegen ist. [fr] Partie 4 : pour chaque commentaire, demandez-vous seulement si la personne est pour ou contre."
+      },
+      {
+        "section": "hoeren",
+        "label": "Hören · Compréhension orale",
+        "minutes": 40,
+        "maxPoints": 30,
+        "passPercent": 60,
+        "strategies": "Jeder Text kommt zweimal. Lesen Sie vor dem Hören die Aufgaben und achten Sie auf Zeit, Ort, Grund und Meinung. [fr] Chaque document passe deux fois. Avant l’écoute, lisez les questions et soyez attentif à l’heure, au lieu, à la raison et à l’opinion.\nBeim ersten Hören wählen Sie eine Lösung, beim zweiten Hören kontrollieren Sie sie. [fr] À la première écoute, choisissez une réponse ; à la seconde, vérifiez-la.\nVorsicht: Oft nennt jemand zuerst eine Möglichkeit und entscheidet sich dann anders. [fr] Attention : souvent, quelqu’un cite d’abord une possibilité, puis décide autrement.\nTeil 4: Merken Sie sich, wer welche Meinung hat. Die Moderatorin oder der Moderator kann auch eine Lösung sein. [fr] Partie 4 : retenez qui défend quelle opinion. L’animatrice ou l’animateur peut aussi être la réponse."
+      },
+      {
+        "section": "schreiben",
+        "label": "Schreiben · Production écrite",
+        "minutes": 60,
+        "maxPoints": 100,
+        "passPercent": 60,
+        "strategies": "Planen Sie: Teil 1 etwa 20 Minuten, Teil 2 etwa 25, Teil 3 etwa 15, jeweils mit zwei Minuten zum Kontrollieren. [fr] Prévoyez : partie 1 environ 20 minutes, partie 2 environ 25, partie 3 environ 15, avec chaque fois deux minutes de relecture.\nSchreiben Sie zu jedem Punkt der Aufgabe mindestens zwei Sätze. Ein fehlender Punkt kostet viele Punkte. [fr] Écrivez au moins deux phrases sur chaque point de la tâche. Un point oublié coûte beaucoup de points.\nVerbinden Sie Ihre Sätze: weil, deshalb, obwohl, außerdem, zum Schluss. [fr] Reliez vos phrases : weil, deshalb, obwohl, außerdem, zum Schluss.\nAchten Sie auf die Anrede: du in Teil 1, Sie in Teil 3. Im Forum schreiben Sie ohne Anrede. [fr] Attention au registre : du dans la partie 1, Sie dans la partie 3. Sur le forum, pas de formule d’appel."
+      },
+      {
+        "section": "sprechen",
+        "label": "Sprechen · Production orale",
+        "minutes": 15,
+        "maxPoints": 100,
+        "passPercent": 60,
+        "strategies": "Hier hören Sie die Rolle Ihrer Gesprächspartnerin oder Ihres Gesprächspartners und nehmen Ihre Antworten auf. [fr] Ici, vous entendez le rôle de votre interlocutrice ou interlocuteur et vous enregistrez vos réponses.\nMachen Sie sich zu jedem Punkt ein paar Stichwörter, aber lesen Sie keinen fertigen Text vor. [fr] Préparez quelques mots-clés pour chaque point, mais ne lisez pas un texte rédigé.\nTeil 1: Reagieren Sie auf jeden Vorschlag, machen Sie eigene Vorschläge und einigen Sie sich am Ende. [fr] Partie 1 : réagissez à chaque proposition, faites les vôtres et mettez-vous d’accord à la fin.\nTeil 2: Folgen Sie den fünf Schritten: Thema, eigene Erfahrung, Situation in Ihrem Land, Vor- und Nachteile, Schluss. [fr] Partie 2 : suivez les cinq étapes : sujet, expérience personnelle, situation dans votre pays, avantages et inconvénients, conclusion."
+      }
+    ],
+    "parts": [
+      {
+        "section": "lesen",
+        "teil": 1,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Einen Blogbeitrag lesen",
+        "consigne": "Lesen Sie den Blogbeitrag und die Aussagen 1 bis 6. Wählen Sie jeweils: richtig oder falsch. [fr] Lisez l’article de blog et les affirmations 1 à 6. Choisissez chaque fois : vrai ou faux.",
+        "estimatedMinutes": 10,
+        "maxPoints": 6,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "words": [
+          230,
+          300
+        ],
+        "items": 6,
+        "formats": [
+          "rf"
+        ]
+      },
+      {
+        "section": "lesen",
+        "teil": 2,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Zwei Zeitungsartikel lesen",
+        "consigne": "Lesen Sie die zwei Zeitungsartikel und die Aufgaben 1 bis 6. Wählen Sie jeweils a, b oder c. [fr] Lisez les deux articles de journal et les questions 1 à 6. Choisissez chaque fois a, b ou c.",
+        "estimatedMinutes": 20,
+        "maxPoints": 6,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "words": [
+          340,
+          420
+        ],
+        "items": 6,
+        "formats": [
+          "c3"
+        ]
+      },
+      {
+        "section": "lesen",
+        "teil": 3,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Anzeigen und Personen",
+        "consigne": "Sieben Personen suchen ein Angebot. Lesen Sie die Anzeigen a bis j. Welche Anzeige passt zu welcher Person? Für eine Person passt keine Anzeige. [fr] Sept personnes cherchent une offre. Lisez les annonces a à j. Quelle annonce convient à quelle personne ? Pour une personne, aucune annonce ne convient.",
+        "estimatedMinutes": 10,
+        "maxPoints": 7,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "words": [
+          260,
+          340
+        ],
+        "items": 7,
+        "formats": [
+          "c4"
+        ]
+      },
+      {
+        "section": "lesen",
+        "teil": 4,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Meinungen zu einem Thema",
+        "consigne": "Lesen Sie die Frage und die sieben Beiträge. Ist die Person dafür? Wählen Sie jeweils: richtig oder falsch. [fr] Lisez la question et les sept commentaires. La personne est-elle pour ? Choisissez chaque fois : vrai ou faux.",
+        "estimatedMinutes": 15,
+        "maxPoints": 7,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "words": [
+          280,
+          380
+        ],
+        "items": 7,
+        "formats": [
+          "rf"
+        ]
+      },
+      {
+        "section": "lesen",
+        "teil": 5,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Regeln und Informationen lesen",
+        "consigne": "Lesen Sie den Text und die Aufgaben 1 bis 4. Wählen Sie jeweils die richtige Antwort. [fr] Lisez le texte et les questions 1 à 4. Choisissez chaque fois la bonne réponse.",
+        "estimatedMinutes": 10,
+        "maxPoints": 4,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "words": [
+          170,
+          240
+        ],
+        "items": 4,
+        "formats": [
+          "c3|c4"
+        ]
+      },
+      {
+        "section": "hoeren",
+        "teil": 1,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "ecoute",
+        "title": "Kurze Texte",
+        "consigne": "Sie hören fünf kurze Texte, jeden Text zweimal. Zu jedem Text gibt es zwei Aufgaben. [fr] Vous entendez cinq textes courts, chacun deux fois. Chaque texte a deux questions.",
+        "estimatedMinutes": 10,
+        "maxPoints": 10,
+        "supports": {
+          "audio": 5,
+          "images": 0
+        },
+        "seconds": [
+          95,
+          125
+        ],
+        "items": 10,
+        "formats": [
+          "rf",
+          "c3"
+        ]
+      },
+      {
+        "section": "hoeren",
+        "teil": 2,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "ecoute",
+        "title": "Eine Führung oder ein Vortrag",
+        "consigne": "Sie hören einen Text zweimal. Lesen Sie zuerst die Aufgaben 1 bis 5 und wählen Sie dann jeweils a, b oder c. [fr] Vous entendez un texte deux fois. Lisez d’abord les questions 1 à 5, puis choisissez chaque fois a, b ou c.",
+        "estimatedMinutes": 8,
+        "maxPoints": 5,
+        "supports": {
+          "audio": 1,
+          "images": 0
+        },
+        "seconds": [
+          70,
+          100
+        ],
+        "items": 5,
+        "formats": [
+          "c3"
+        ]
+      },
+      {
+        "section": "hoeren",
+        "teil": 3,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "ecoute",
+        "title": "Ein Gespräch",
+        "consigne": "Sie hören ein Gespräch zweimal. Lesen Sie zuerst die Aussagen 1 bis 7. Sind sie richtig oder falsch? [fr] Vous entendez une conversation deux fois. Lisez d’abord les affirmations 1 à 7. Sont-elles vraies ou fausses ?",
+        "estimatedMinutes": 10,
+        "maxPoints": 7,
+        "supports": {
+          "audio": 1,
+          "images": 0
+        },
+        "seconds": [
+          85,
+          110
+        ],
+        "items": 7,
+        "formats": [
+          "rf"
+        ]
+      },
+      {
+        "section": "hoeren",
+        "teil": 4,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "ecoute",
+        "title": "Eine Radiodiskussion",
+        "consigne": "Sie hören eine Diskussion im Radio zweimal. Lesen Sie zuerst die Aussagen 1 bis 8. Wer sagt was? [fr] Vous entendez un débat à la radio deux fois. Lisez d’abord les affirmations 1 à 8. Qui dit quoi ?",
+        "estimatedMinutes": 12,
+        "maxPoints": 8,
+        "supports": {
+          "audio": 1,
+          "images": 0
+        },
+        "seconds": [
+          120,
+          150
+        ],
+        "items": 8,
+        "formats": [
+          "c3"
+        ]
+      },
+      {
+        "section": "schreiben",
+        "teil": 1,
+        "kind": "mission",
+        "mode": "written",
+        "competence": "expression-ecrite",
+        "title": "Eine E-Mail an eine Freundin oder einen Freund",
+        "consigne": "Lesen Sie die Situation und die Aufgabe. Schreiben Sie Ihren Text in das Feld unten. [fr] Lisez la situation et la tâche. Écrivez votre texte dans le champ ci-dessous.",
+        "estimatedMinutes": 20,
+        "maxPoints": 40,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "grille": "ecrit",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : tous les points sont traités, destinataire et registre (du / Sie) respectés",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ],
+        "production": {
+          "minWords": 70,
+          "maxChars": 1000
+        }
+      },
+      {
+        "section": "schreiben",
+        "teil": 2,
+        "kind": "mission",
+        "mode": "written",
+        "competence": "expression-ecrite",
+        "title": "Ein Beitrag in einem Forum",
+        "consigne": "Lesen Sie die Frage im Forum und den Beitrag. Schreiben Sie Ihre Meinung in das Feld unten. [fr] Lisez la question du forum et la contribution. Écrivez votre avis dans le champ ci-dessous.",
+        "estimatedMinutes": 25,
+        "maxPoints": 40,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "grille": "ecrit",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : tous les points sont traités, destinataire et registre (du / Sie) respectés",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ],
+        "production": {
+          "minWords": 70,
+          "maxChars": 1000
+        }
+      },
+      {
+        "section": "schreiben",
+        "teil": 3,
+        "kind": "mission",
+        "mode": "written",
+        "competence": "expression-ecrite",
+        "title": "Eine formelle Nachricht",
+        "consigne": "Lesen Sie die Situation. Schreiben Sie eine höfliche Nachricht in das Feld unten. [fr] Lisez la situation. Écrivez un message poli dans le champ ci-dessous.",
+        "estimatedMinutes": 15,
+        "maxPoints": 20,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "grille": "ecrit",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : tous les points sont traités, destinataire et registre (du / Sie) respectés",
+            "maxPoints": 5
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+            "maxPoints": 5
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+            "maxPoints": 5
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 5
+          }
+        ],
+        "production": {
+          "minWords": 50,
+          "maxChars": 600
+        }
+      },
+      {
+        "section": "sprechen",
+        "teil": 1,
+        "kind": "mission",
+        "mode": "oral",
+        "competence": "expression-orale",
+        "title": "Gemeinsam etwas planen",
+        "consigne": "Hören Sie die Vorschläge Ihres Gesprächspartners oder Ihrer Gesprächspartnerin. Planen Sie dann gemeinsam und nehmen Sie Ihre Antwort auf. [fr] Écoutez les propositions de votre interlocuteur ou interlocutrice. Planifiez ensuite ensemble et enregistrez votre réponse.",
+        "estimatedMinutes": 5,
+        "maxPoints": 34,
+        "supports": {
+          "audio": 1,
+          "images": 0
+        },
+        "grille": "oral",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : tous les points sont traités dans le temps imparti",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis, formules d’usage adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : phrases variées, verbe à la bonne place",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+            "maxPoints": 4
+          }
+        ],
+        "production": {
+          "maxSeconds": 180
+        }
+      },
+      {
+        "section": "sprechen",
+        "teil": 2,
+        "kind": "mission",
+        "mode": "oral",
+        "competence": "expression-orale",
+        "title": "Ein Thema präsentieren",
+        "consigne": "Wählen Sie ein Thema, A oder B. Präsentieren Sie es in etwa drei Minuten. [fr] Choisissez un sujet, A ou B. Présentez-le en trois minutes environ.",
+        "estimatedMinutes": 6,
+        "maxPoints": 46,
+        "supports": {
+          "audio": 1,
+          "images": 0
+        },
+        "grille": "oral",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : tous les points sont traités dans le temps imparti",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis, formules d’usage adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : phrases variées, verbe à la bonne place",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+            "maxPoints": 4
+          }
+        ],
+        "production": {
+          "maxSeconds": 240
+        }
+      },
+      {
+        "section": "sprechen",
+        "teil": 3,
+        "kind": "mission",
+        "mode": "oral",
+        "competence": "expression-orale",
+        "title": "Über die Präsentationen sprechen",
+        "consigne": "Hören Sie die Präsentation und reagieren Sie darauf. Hören Sie dann die Fragen zu Ihrem Thema und antworten Sie. [fr] Écoutez la présentation et réagissez. Écoutez ensuite les questions sur votre sujet et répondez-y.",
+        "estimatedMinutes": 4,
+        "maxPoints": 20,
+        "supports": {
+          "audio": 3,
+          "images": 0
+        },
+        "grille": "oral",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : tous les points sont traités dans le temps imparti",
+            "maxPoints": 4
+          },
+          {
+            "id": "kohaerenz",
+            "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+            "maxPoints": 4
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : précis, formules d’usage adaptées",
+            "maxPoints": 4
+          },
+          {
+            "id": "strukturen",
+            "label": "Structures : phrases variées, verbe à la bonne place",
+            "maxPoints": 4
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+            "maxPoints": 4
+          }
+        ],
+        "production": {
+          "maxSeconds": 150
+        }
+      }
+    ]
+  },
+  "assessments": [],
+  "media": [
+    {
+      "key": "b1-e1-hoeren-1-text1",
+      "kind": "audio",
+      "title": "Text 1 · Nachricht der Personalabteilung",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Guten Tag, Herr Engel, hier ist Katrin Wendt von Brockmann Logistik. Sie haben am Donnerstag um zehn Uhr Ihr Vorstellungsgespräch bei uns. Leider muss unser Abteilungsleiter an diesem Tag verreisen.",
+          "name": "Katrin Wendt"
+        },
+        {
+          "voice": "frau2",
+          "text": "Hätten Sie vielleicht am Freitag um halb neun Zeit? Bitte bringen Sie Ihre Zeugnisse im Original mit, die Kopien haben wir schon. Rufen Sie mich doch kurz zurück. Vielen Dank!",
+          "name": "Katrin Wendt"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e1-hoeren-1-text2",
+      "kind": "audio",
+      "title": "Text 2 · Durchsage im Supermarkt",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Liebe Kundinnen und Kunden, eine Information in eigener Sache: Für die Wochen vor Weihnachten suchen wir noch Aushilfen an der Kasse und im Lager. Auch Schülerinnen und Schüler ab sechzehn Jahren können sich bewerben.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Haben Sie Interesse? Dann sprechen Sie einfach mit unserer Marktleiterin am Informationsstand neben dem Eingang. Einen schriftlichen Lebenslauf brauchen Sie nicht.",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e1-hoeren-1-text3",
+      "kind": "audio",
+      "title": "Text 3 · Tipp im Radio",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Und jetzt noch ein Tipp für alle, die eine Ausbildung suchen: Am kommenden Samstag öffnen die Handwerksbetriebe in der Altstadt ihre Türen.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann3",
+          "text": "Von zehn bis sechzehn Uhr können Jugendliche einer Bäckerin, einem Elektriker oder einer Malerin bei der Arbeit zusehen und selbst etwas ausprobieren. Eine Anmeldung ist nicht nötig. Wer möchte, kann seine Bewerbung gleich mitbringen.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e1-hoeren-1-text4",
+      "kind": "audio",
+      "title": "Text 4 · Sprachnachricht von Dominik",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Hallo Sarah, hier ist Dominik. Du, ich habe eine Bitte: Könntest du am Mittwoch meine Frühschicht übernehmen? Meine Tochter hat Fieber, und meine Frau ist auf Geschäftsreise.",
+          "name": "Dominik"
+        },
+        {
+          "voice": "mann2",
+          "text": "Dafür mache ich gern deine Spätschicht am Freitag. Mit dem Chef habe ich schon gesprochen, er ist einverstanden, wenn du Ja sagst. Schreib mir einfach kurz, okay? Danke dir!",
+          "name": "Dominik"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e1-hoeren-1-text5",
+      "kind": "audio",
+      "title": "Text 5 · Durchsage in der Firma",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Achtung, eine Durchsage für alle Mitarbeiterinnen und Mitarbeiter: Heute um vierzehn Uhr findet eine Übung für den Feueralarm statt. Wenn der Alarm ertönt, verlassen Sie bitte sofort das Gebäude über die Treppen, nicht mit dem Aufzug.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "frau",
+          "text": "Treffpunkt ist der Parkplatz hinter der Kantine. Die Übung dauert etwa zwanzig Minuten. Die Kantine hat deshalb heute ausnahmsweise bis vierzehn Uhr dreißig geöffnet.",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e1-hoeren-2-hotel",
+      "kind": "audio",
+      "title": "Begrüßung der Saisonkräfte im Hotel",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Guten Morgen und herzlich willkommen im Hotel Dünenblick! Ich bin Martina Seidel und leite das Hotel. Für die nächsten drei Monate gehören Sie zu unserem Team, und ich freue mich, dass Sie da sind. Ich erkläre Ihnen kurz das Wichtigste.",
+          "name": "Martina Seidel",
+          "say": "Guten Morgen und herzlich willkommen im Hotell Dünenblick! Ich bin Martina Seidel und leite das Hotell. Für die nächsten drei Monate gehören Sie zu unserem Team, und ich freue mich, dass Sie da sind. Ich erkläre Ihnen kurz das Wichtigste."
+        },
+        {
+          "voice": "frau3",
+          "text": "Die meisten von Ihnen arbeiten im Restaurant, einige auch an der Rezeption. Eine Schicht dauert normalerweise acht Stunden, mit einer halben Stunde Pause. Ihren Dienstplan bekommen Sie immer am Donnerstag für die nächste Woche. Wenn Sie einen Tag tauschen möchten, klären Sie das bitte direkt mit einer Kollegin oder einem Kollegen. Sagen Sie danach Herrn Ludwig Bescheid, er macht die Pläne.",
+          "name": "Martina Seidel"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Sie wohnen im Personalhaus hinter dem Parkplatz. Die Zimmer teilen Sie zu zweit, Miete zahlen Sie nicht. Das Frühstück und das Mittagessen sind für Sie kostenlos, das Abendessen kostet drei Euro.",
+          "name": "Martina Seidel"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Ganz wichtig: Im Juli und August sind wir immer ausgebucht. Urlaub ist in dieser Zeit leider nicht möglich. Wer einen freien Tag für eine Familienfeier braucht, fragt bitte mindestens zwei Wochen vorher.",
+          "name": "Martina Seidel"
+        },
+        {
+          "voice": "frau3",
+          "text": "Noch etwas zur Kleidung: Ihre Arbeitskleidung bekommen Sie von uns, und wir waschen sie auch. Bitte tragen Sie im Restaurant aber keinen Schmuck und binden Sie lange Haare zusammen.",
+          "name": "Martina Seidel"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "frau3",
+          "text": "Zum Schluss noch etwas Schönes: Jeden Montagabend gehört der Strand vor dem Hotel nach zweiundzwanzig Uhr uns. Dann machen wir ein Lagerfeuer für das ganze Team. So, und jetzt bekommen Sie Ihre Arbeitskleidung.",
+          "name": "Martina Seidel",
+          "say": "Zum Schluss noch etwas Schönes: Jeden Montagabend gehört der Strand vor dem Hotell nach zweiundzwanzig Uhr uns. Dann machen wir ein Lagerfeuer für das ganze Team. So, und jetzt bekommen Sie Ihre Arbeitskleidung."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e1-hoeren-3-gespraech",
+      "kind": "audio",
+      "title": "Elif und Jonathan · Gespräch im Treppenhaus",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Jonathan, hallo! Du siehst ja schick aus. Hast du heute noch etwas vor?",
+          "name": "Elif"
+        },
+        {
+          "voice": "mann3",
+          "text": "Nein, erst morgen. Ich probiere nur den Anzug an. Ich habe morgen um zehn ein Vorstellungsgespräch.",
+          "name": "Jonathan"
+        },
+        {
+          "voice": "frau",
+          "text": "Super! Wo denn?",
+          "name": "Elif"
+        },
+        {
+          "voice": "mann3",
+          "text": "In einem Architekturbüro in der Hafenstraße. Das Komische ist: Die hatten gar keine Stelle ausgeschrieben. Ich habe einfach eine Bewerbung geschickt, weil mir ihre Projekte so gut gefallen.",
+          "name": "Jonathan"
+        },
+        {
+          "voice": "frau",
+          "text": "Mutig! Und die haben sofort geantwortet?",
+          "name": "Elif"
+        },
+        {
+          "voice": "mann3",
+          "text": "Nach drei Wochen. Ich hatte schon gar nicht mehr daran gedacht. Dann hat die Chefin angerufen und gesagt, dass eine Kollegin bald in Elternzeit geht.",
+          "name": "Jonathan"
+        },
+        {
+          "voice": "frau",
+          "text": "Dann suchen sie also nur jemanden für ein Jahr?",
+          "name": "Elif"
+        },
+        {
+          "voice": "mann3",
+          "text": "Erst mal ja. Aber die Chefin meinte, danach gibt es vielleicht eine feste Stelle. Das Büro wächst nämlich.",
+          "name": "Jonathan"
+        },
+        {
+          "voice": "frau",
+          "text": "Und, bist du nervös?",
+          "name": "Elif"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ein bisschen. Im letzten Gespräch haben sie mich nach meinen Schwächen gefragt, und mir ist überhaupt nichts eingefallen. Das war peinlich.",
+          "name": "Jonathan"
+        },
+        {
+          "voice": "frau",
+          "text": "Das passiert vielen. Ich habe damals einfach ehrlich gesagt, dass ich manchmal zu ungeduldig bin, und erklärt, was ich dagegen mache.",
+          "name": "Elif"
+        },
+        {
+          "voice": "mann3",
+          "text": "Und hat das funktioniert?",
+          "name": "Jonathan"
+        },
+        {
+          "voice": "frau",
+          "text": "Ja, ich habe die Stelle bekommen. Ehrlichkeit kommt meistens gut an.",
+          "name": "Elif"
+        },
+        {
+          "voice": "mann3",
+          "text": "Gute Idee. Und was ist mit dem Anzug? Ist der zu viel für ein Architekturbüro?",
+          "name": "Jonathan"
+        },
+        {
+          "voice": "frau",
+          "text": "Hm, ehrlich gesagt ja. Nimm lieber nur das Hemd und eine gute Hose. In Architekturbüros geht es meistens eher locker zu.",
+          "name": "Elif"
+        },
+        {
+          "voice": "mann3",
+          "text": "Du hast recht. Ach, und ich muss noch meine Mappe mit den Zeichnungen fertig machen. Die wollen sie unbedingt sehen.",
+          "name": "Jonathan"
+        },
+        {
+          "voice": "frau",
+          "text": "Brauchst du Hilfe? Ich habe heute Abend Zeit.",
+          "name": "Elif"
+        },
+        {
+          "voice": "mann3",
+          "text": "Das wäre toll! Komm doch um acht vorbei, dann koche ich uns etwas.",
+          "name": "Jonathan"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e1-hoeren-4-diskussion",
+      "kind": "audio",
+      "title": "Radiodiskussion · Sich selbstständig machen?",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Guten Abend und willkommen bei „Arbeit heute“. Laut einer neuen Umfrage möchte jede dritte junge Person später einmal ein eigenes Unternehmen haben. Aber ist das wirklich so schön, wie es klingt?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau",
+          "text": "Darüber spreche ich mit Nele Hartwig, die vor drei Jahren eine Goldschmiedewerkstatt eröffnet hat, und mit Rainer Ostrowski, der seit zwanzig Jahren Gründerinnen und Gründer berät. Frau Hartwig, warum haben Sie sich selbstständig gemacht?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ich habe acht Jahre bei einem großen Juwelier gearbeitet. Dort durfte ich nur Ringe reparieren, nie eigene Ideen umsetzen. Irgendwann habe ich gedacht: Jetzt oder nie.",
+          "name": "Nele Hartwig"
+        },
+        {
+          "voice": "frau",
+          "text": "Und wie hat Ihre Familie reagiert?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Meine Eltern hatten Angst, dass ich mein ganzes Erspartes verliere. Heute tragen sie stolz die Ringe, die ich für sie gemacht habe.",
+          "name": "Nele Hartwig"
+        },
+        {
+          "voice": "frau",
+          "text": "Herr Ostrowski, ist das ein typischer Grund für eine Gründung?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Sehr typisch. Fast alle wollen frei entscheiden. Das ist verständlich, aber es reicht nicht. Wer gründet, braucht vor allem einen genauen Plan: Wer sind meine Kunden, und wie viel muss ich jeden Monat verdienen?",
+          "name": "Rainer Ostrowski"
+        },
+        {
+          "voice": "frau2",
+          "text": "Einen Plan hatte ich. Aber ich habe die Kosten unterschätzt. Allein die Versicherungen haben mich im ersten Jahr fast die Hälfte meines Gewinns gekostet.",
+          "name": "Nele Hartwig"
+        },
+        {
+          "voice": "frau",
+          "text": "Viele Gründerinnen und Gründer erzählen auch, dass sie viel mehr arbeiten als früher. Ist das bei Ihnen so?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Leider ja. Im ersten Jahr hatte ich keinen einzigen Tag Urlaub. Inzwischen schließe ich die Werkstatt im August zwei Wochen, sonst halte ich das nicht durch.",
+          "name": "Nele Hartwig"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das höre ich oft. Mein Rat ist: Planen Sie Pausen genauso fest ein wie Termine mit Kunden. Wer krank wird, verdient nämlich nichts.",
+          "name": "Rainer Ostrowski"
+        },
+        {
+          "voice": "frau",
+          "text": "Welche Fehler sehen Sie bei Gründungen am häufigsten?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Viele verlangen zu niedrige Preise, weil sie Angst haben, sonst keine Kunden zu finden. Davon kann man auf Dauer nicht leben.",
+          "name": "Rainer Ostrowski"
+        },
+        {
+          "voice": "frau",
+          "text": "Was raten Sie jemandem, der noch unsicher ist?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Man muss nicht sofort alles riskieren. Viele fangen nebenbei an, zum Beispiel am Wochenende, und behalten ihre feste Stelle noch ein oder zwei Jahre.",
+          "name": "Rainer Ostrowski"
+        },
+        {
+          "voice": "frau2",
+          "text": "So habe ich es auch gemacht. Ich habe zuerst nur auf Märkten verkauft. Erst als ich genug Stammkunden hatte, habe ich die Werkstatt gemietet.",
+          "name": "Nele Hartwig"
+        },
+        {
+          "voice": "frau",
+          "text": "Und würden Sie es wieder tun, Frau Hartwig?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ja, sofort. Ich bin müder als früher, aber auch viel zufriedener.",
+          "name": "Nele Hartwig"
+        },
+        {
+          "voice": "mann2",
+          "text": "Und ich sage: Gründen ist nicht für jeden das Richtige. Aber mit guter Vorbereitung ist es viel weniger gefährlich, als die meisten denken.",
+          "name": "Rainer Ostrowski"
+        },
+        {
+          "voice": "frau",
+          "text": "Vielen Dank Ihnen beiden für das Gespräch.",
+          "name": "Moderatorin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e1-sprechen-1-partner",
+      "kind": "audio",
+      "title": "Gemeinsam planen · Vorschläge von Ivan",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Sie planen mit Ihrem Kollegen Ivan einen Begrüßungstag für die neuen Auszubildenden. Ivan beginnt.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann3",
+          "text": "Also, ich würde nicht zu früh anfangen, vielleicht um neun, und um drei Uhr Schluss machen. Was meinst du?",
+          "name": "Ivan"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Die Firma könnte unser Chef zeigen. Oder sollen das lieber die Auszubildenden aus dem zweiten Jahr machen?",
+          "name": "Ivan"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Mittags könnten wir alle zusammen in die Kantine gehen. Oder findest du ein Restaurant besser?",
+          "name": "Ivan"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Ein Geschenk wäre schön, zum Beispiel eine Tasse mit unserem Logo. Hast du eine andere Idee?",
+          "name": "Ivan"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Und für den Nachmittag habe ich noch gar keinen Plan. Was schlägst du vor?",
+          "name": "Ivan"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e1-sprechen-2-auftrag",
+      "kind": "audio",
+      "title": "Ein Thema präsentieren · Aufgabe",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "So, jetzt sind Sie an der Reihe. Wählen Sie Thema A oder Thema B und sprechen Sie ungefähr drei Minuten.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e1-sprechen-3-partner",
+      "kind": "audio",
+      "title": "Die Präsentation von Ivan",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Mein Thema war Teilzeit. Ich selbst arbeite seit einem Jahr nur dreißig Stunden pro Woche, weil ich nebenbei eine Weiterbildung mache. In meinem Heimatland, in Kroatien, arbeiten nur wenige Männer in Teilzeit, das ist dort noch ungewöhnlich.",
+          "name": "Ivan"
+        },
+        {
+          "voice": "mann3",
+          "text": "Der größte Nachteil ist natürlich das Geld: Ich verdiene deutlich weniger und muss sparen. Aber ich habe mehr Energie und bin seltener krank. Deshalb finde ich: Wer es sich leisten kann, sollte es ausprobieren. Danke schön.",
+          "name": "Ivan"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Danke, Ivan. Was sagen Sie zu seiner Präsentation? Und welche Frage haben Sie an ihn?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e1-sprechen-3-fragen-a",
+      "kind": "audio",
+      "title": "Fragen zu Thema A · Homeoffice",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Danke für deine Präsentation. Mich interessiert: Wie trennst du im Homeoffice Arbeit und Freizeit?",
+          "name": "Ivan",
+          "say": "Danke für deine Präsentation. Mich interessiert: Wie trennst du im Hoom-Offis Arbeit und Freizeit?"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und meine Frage: Sollten Firmen ihren Angestellten Geld für das Arbeiten zu Hause bezahlen?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e1-sprechen-3-fragen-b",
+      "kind": "audio",
+      "title": "Fragen zu Thema B · Jobben vor dem Studium",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Deine Präsentation fand ich spannend. Welche Jobs sind deiner Meinung nach gut für junge Leute nach der Schule?",
+          "name": "Ivan"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und ich möchte gern wissen: Wie lange sollte so eine Pause vor dem Studium höchstens dauern?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e2-hoeren-1-text1",
+      "kind": "audio",
+      "title": "Text 1 · Anruf aus der Apotheke",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Guten Tag, Frau Mertens, hier ist die Rosen-Apotheke. Das Medikament für Ihren Sohn, das wir gestern für Sie bestellt haben, ist heute Mittag angekommen. Sie können es ab sofort abholen.",
+          "name": "Apotheke"
+        },
+        {
+          "voice": "frau2",
+          "text": "Bitte denken Sie an das Rezept, wir brauchen es im Original. Und noch ein Hinweis: Am Samstag haben wir geschlossen, weil wir renovieren. Auf Wiederhören!",
+          "name": "Apotheke"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e2-hoeren-1-text2",
+      "kind": "audio",
+      "title": "Text 2 · Durchsage im Sportzentrum",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Liebe Besucherinnen und Besucher, wegen eines Wasserschadens bleiben die Duschen im Erdgeschoss heute geschlossen. Bitte benutzen Sie die Duschen im ersten Stock. Die Sauna ist wie immer ab sechzehn Uhr geöffnet.",
+          "name": "Durchsage",
+          "say": "Liebe Besucherinnen und Besucher, wegen eines Wasserschadens bleiben die Duschen im Erd-Geschoss heute geschlossen. Bitte benutzen Sie die Duschen im ersten Stock. Die Sauna ist wie immer ab sechzehn Uhr geöffnet."
+        },
+        {
+          "voice": "sprecher",
+          "text": "Außerdem findet der Yogakurs um neunzehn Uhr heute ausnahmsweise im Raum drei statt, nicht im Raum fünf. Vielen Dank für Ihr Verständnis und viel Spaß beim Training!",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e2-hoeren-1-text3",
+      "kind": "audio",
+      "title": "Text 3 · Veranstaltungstipp im Radio",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Und noch ein Tipp für Samstag: Auf dem Marktplatz findet von zehn bis sechzehn Uhr der Tag der Gesundheit statt. Ärztinnen und Apotheker messen dort kostenlos Ihren Blutdruck und Ihren Blutzucker.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann3",
+          "text": "Für Kinder gibt es einen Parcours mit vielen Spielen. Und wer möchte, kann um vierzehn Uhr mit einer Ernährungsexpertin einen Spaziergang über den Wochenmarkt machen.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e2-hoeren-1-text4",
+      "kind": "audio",
+      "title": "Text 4 · Sprachnachricht von Clemens",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Hallo Anja, hier ist Clemens. Wegen Sonntag: Die Radtour an den See müssen wir leider verschieben, es soll den ganzen Tag regnen. Lass uns doch stattdessen in die neue Kletterhalle gehen!",
+          "name": "Clemens"
+        },
+        {
+          "voice": "mann2",
+          "text": "Kletterschuhe kann man dort leihen, und um elf gibt es einen Kurs für Anfänger. Bring einfach bequeme Sachen und etwas zu trinken mit. Ruf mich an, ja?",
+          "name": "Clemens"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e2-hoeren-1-text5",
+      "kind": "audio",
+      "title": "Text 5 · Durchsage in der Mensa",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Liebe Gäste der Mensa, eine kurze Information: Das Fischgericht ist leider schon ausverkauft. Als Ersatz bieten wir Ihnen eine Gemüselasagne an, zum selben Preis.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "frau",
+          "text": "Und schon jetzt ein Hinweis für morgen: Wegen Reparaturen in der Küche gibt es morgen nur kalte Speisen, also Salate und belegte Brötchen. Ein warmes Mittagessen gibt es dann erst wieder am Donnerstag. Guten Appetit!",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e2-hoeren-2-kochkurs",
+      "kind": "audio",
+      "title": "Begrüßung im Kochkurs",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Guten Abend und herzlich willkommen zu unserem Kurs „Gesund kochen nach Feierabend“! Ich heiße Andreas Nowak und bin eigentlich Krankenpfleger. Kochen ist mein großes Hobby, und seit fünf Jahren gebe ich hier Kurse.",
+          "name": "Andreas Nowak"
+        },
+        {
+          "voice": "mann",
+          "text": "Unser Ziel ist einfach: Jedes Gericht soll in höchstens dreißig Minuten fertig sein und nicht mehr als drei Euro pro Person kosten. Fleisch gibt es nur an einem Abend, sonst arbeiten wir mit Gemüse, Hülsenfrüchten und Getreide.",
+          "name": "Andreas Nowak"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann",
+          "text": "Die Lebensmittel kaufe ich vorher ein. Das Geld dafür, zwölf Euro für alle sechs Abende, sammle ich heute ein. Bitte bringen Sie jedes Mal eine Schürze und zwei Dosen mit, denn was übrig bleibt, dürfen Sie mit nach Hause nehmen.",
+          "name": "Andreas Nowak"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann",
+          "text": "Unsere Küche hat vier Kochstellen und zwei Backöfen. Bitte schalten Sie nach dem Kochen alles aus und spülen Sie Ihr Geschirr selbst. Wir kochen in Gruppen zu viert. Jede Woche wechseln die Gruppen, damit Sie alle kennenlernen. Wer eine Allergie hat, sagt mir das bitte gleich nach dem Kurs, dann kann ich die Rezepte anpassen. Und wer einmal nicht kommen kann, bekommt die Rezepte per E-Mail.",
+          "name": "Andreas Nowak"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann",
+          "text": "Ach ja, und noch etwas: Am letzten Abend koche nicht ich, sondern Sie. Jede Gruppe bringt ein Rezept aus ihrer Familie mit, und wir machen ein großes Buffet. Partner und Freunde sind dazu herzlich eingeladen. So, und jetzt waschen wir uns erst einmal die Hände!",
+          "name": "Andreas Nowak"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e2-hoeren-3-gespraech",
+      "kind": "audio",
+      "title": "Carina und Fabian · Gespräch in der Mittagspause",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Na, Carina, was ist denn mit deinem Knie passiert?",
+          "name": "Fabian"
+        },
+        {
+          "voice": "frau",
+          "text": "Ach, nichts Schlimmes. Ich bin am Samstag beim Badminton ausgerutscht. Der Arzt sagt, in zwei Wochen ist alles wieder gut.",
+          "name": "Carina"
+        },
+        {
+          "voice": "mann3",
+          "text": "Badminton? Seit wann spielst du denn Badminton?",
+          "name": "Fabian"
+        },
+        {
+          "voice": "frau",
+          "text": "Seit März. Ich habe im Winter gemerkt, dass ich kaum noch Kondition habe. Nach zwei Stockwerken war ich schon außer Atem. Da habe ich gedacht: So geht es nicht weiter.",
+          "name": "Carina"
+        },
+        {
+          "voice": "mann3",
+          "text": "Und warum gerade Badminton?",
+          "name": "Fabian"
+        },
+        {
+          "voice": "frau",
+          "text": "Meine Schwester spielt schon lange in einem Verein. Ins Fitnessstudio wollte ich nicht, da langweile ich mich. Im Verein ist es lustiger, und man bleibt nicht einfach zu Hause, weil die anderen auf einen warten.",
+          "name": "Carina"
+        },
+        {
+          "voice": "mann3",
+          "text": "Und was kostet so ein Verein?",
+          "name": "Fabian"
+        },
+        {
+          "voice": "frau",
+          "text": "Zwölf Euro im Monat. Und hinterher sitzen wir meistens noch zusammen und essen eine Pizza.",
+          "name": "Carina"
+        },
+        {
+          "voice": "mann3",
+          "text": "Das klingt gut. Ich müsste auch mehr machen. Aber nach der Arbeit bin ich immer so müde.",
+          "name": "Fabian"
+        },
+        {
+          "voice": "frau",
+          "text": "Das habe ich am Anfang auch gedacht. Aber nach dem Training bin ich nicht müder, sondern wacher. Und ich schlafe viel besser.",
+          "name": "Carina"
+        },
+        {
+          "voice": "mann3",
+          "text": "Wie oft trainiert ihr denn?",
+          "name": "Fabian"
+        },
+        {
+          "voice": "frau",
+          "text": "Zweimal pro Woche, dienstags und freitags. Das erste Training ist übrigens kostenlos. Komm doch einfach mal mit!",
+          "name": "Carina"
+        },
+        {
+          "voice": "mann3",
+          "text": "Hm, ich habe aber gar keinen Schläger.",
+          "name": "Fabian"
+        },
+        {
+          "voice": "frau",
+          "text": "Den kannst du dir im Verein leihen. Du brauchst nur Hallenschuhe.",
+          "name": "Carina"
+        },
+        {
+          "voice": "mann3",
+          "text": "Die habe ich noch. Ich habe früher Handball gespielt, aber das ist zwanzig Jahre her.",
+          "name": "Fabian"
+        },
+        {
+          "voice": "frau",
+          "text": "Dann hast du doch bestimmt noch gute Reflexe!",
+          "name": "Carina"
+        },
+        {
+          "voice": "mann3",
+          "text": "Okay, du hast mich überredet. Aber diesen Dienstag geht es nicht, da habe ich einen Termin beim Zahnarzt. Nächste Woche?",
+          "name": "Fabian"
+        },
+        {
+          "voice": "frau",
+          "text": "Abgemacht! Dann stelle ich dich auch gleich unserer Trainerin vor.",
+          "name": "Carina"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e2-hoeren-4-diskussion",
+      "kind": "audio",
+      "title": "Radiodiskussion · Schlafen wir zu wenig?",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Guten Abend und willkommen bei „Gesund leben“. Eine aktuelle Studie zeigt: Fast die Hälfte der Erwachsenen schläft unter der Woche weniger als sechs Stunden. Ist das ein Problem?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann",
+          "text": "Darüber spreche ich heute mit der Schlafforscherin Ulla Behrens und mit Murat Aydin, der seit fünfzehn Jahren als Krankenpfleger im Nachtdienst arbeitet. Frau Behrens, wie viel Schlaf brauchen wir eigentlich?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Das ist ganz unterschiedlich. Die meisten Erwachsenen brauchen sieben bis acht Stunden, manchen reichen aber auch sechs. Wichtiger als die Zahl ist, ob man sich am Tag wach und fit fühlt.",
+          "name": "Ulla Behrens"
+        },
+        {
+          "voice": "mann",
+          "text": "Herr Aydin, Sie schlafen tagsüber. Wie klappt das?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann2",
+          "text": "Am Anfang ganz schlecht. Die Nachbarn haben den Rasen gemäht, die Kinder sind aus der Schule gekommen. Inzwischen habe ich dunkle Vorhänge und Ohrstöpsel, und meine Familie weiß: Bis zwei Uhr ist Ruhe.",
+          "name": "Murat Aydin"
+        },
+        {
+          "voice": "mann",
+          "text": "Merken Sie die Nachtarbeit auch an Ihrer Gesundheit?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ja, ehrlich gesagt. Nach einer Woche Nachtdienst bin ich oft erkältet, und ich habe mehr Hunger auf Süßes. Ich versuche, das mit viel Bewegung auszugleichen.",
+          "name": "Murat Aydin"
+        },
+        {
+          "voice": "mann",
+          "text": "Viele Menschen nehmen abends ihr Handy mit ins Bett. Viele Fachleute halten das für einen der Hauptgründe für schlechten Schlaf.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Das stimmt teilweise. Das helle Licht vom Bildschirm macht wach. Noch schlimmer ist aber, was wir lesen: Nachrichten und Arbeitsmails regen uns auf. Mein Rat: Eine Stunde vor dem Schlafen keinen Bildschirm mehr.",
+          "name": "Ulla Behrens"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das schaffe ich nicht immer. Aber ich lese vor dem Schlafen jetzt wieder Bücher, ganz altmodisch aus Papier. Das hilft mir sehr.",
+          "name": "Murat Aydin"
+        },
+        {
+          "voice": "mann",
+          "text": "Und was halten Sie von Schlaftabletten, Frau Behrens?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Davon rate ich ab. Sie helfen nur kurz, und man gewöhnt sich schnell daran. Besser sind feste Zeiten: jeden Tag zur gleichen Uhrzeit ins Bett, auch am Wochenende. Und das Schlafzimmer sollte kühl sein, etwa achtzehn Grad.",
+          "name": "Ulla Behrens"
+        },
+        {
+          "voice": "mann2",
+          "text": "Feste Zeiten habe ich wegen der Schichten leider nicht. Deshalb achte ich auf etwas anderes: Nach dem Nachtdienst trinke ich keinen Kaffee mehr, und ich frühstücke nur ganz leicht.",
+          "name": "Murat Aydin"
+        },
+        {
+          "voice": "mann",
+          "text": "Zum Schluss: Was ist Ihr wichtigster Tipp für unsere Hörerinnen und Hörer?",
+          "name": "Moderator"
+        },
+        {
+          "voice": "frau3",
+          "text": "Nehmen Sie Schlaf ernst. Wer dauerhaft zu wenig schläft, wird öfter krank und macht mehr Fehler, auch im Straßenverkehr.",
+          "name": "Ulla Behrens"
+        },
+        {
+          "voice": "mann2",
+          "text": "Und hören Sie auf Ihren Körper. Wenn Sie müde sind, gehen Sie ins Bett, auch wenn es erst neun Uhr ist.",
+          "name": "Murat Aydin"
+        },
+        {
+          "voice": "mann",
+          "text": "Vielen Dank Ihnen beiden für das Gespräch.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e2-sprechen-1-partner",
+      "kind": "audio",
+      "title": "Gemeinsam planen · Vorschläge von Lucia",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Sie bereiten mit Ihrer Kollegin Lucia einen Gesundheitstag in Ihrer Firma vor. Lucia beginnt.",
+          "name": "Prüferin",
+          "say": "Sie bereiten mit Ihrer Kollegin Luzia einen Gesundheitstag in Ihrer Firma vor. Luzia beginnt."
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "frau2",
+          "text": "Also, ich fände einen Freitag gut, weil dann viele weniger Termine haben. Vielleicht von zehn bis vierzehn Uhr. Was meinst du?",
+          "name": "Lucia"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Eine Massage wäre doch toll! Und vielleicht ein kurzer Yogakurs in der Mittagspause. Was hältst du davon?",
+          "name": "Lucia"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Beim Essen dachte ich an Obst und Salate. Oder sollen wir lieber zusammen etwas Warmes kochen?",
+          "name": "Lucia"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Allein schaffen wir das nicht. Wen könnten wir um Hilfe bitten?",
+          "name": "Lucia"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Und wie sagen wir es allen? Ein Plakat in der Kantine reicht vielleicht nicht. Hast du eine Idee?",
+          "name": "Lucia"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e2-sprechen-2-auftrag",
+      "kind": "audio",
+      "title": "Ein Thema präsentieren · Aufgabe",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Vielen Dank. Nun hören wir gern Ihre Präsentation. Sie können beginnen, sobald Sie bereit sind.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e2-sprechen-3-partner",
+      "kind": "audio",
+      "title": "Die Präsentation von Lucia",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Ich habe über gemeinsame Mahlzeiten in der Familie gesprochen. Bei uns in Spanien isst man abends spät, oft erst um zehn Uhr, aber fast immer alle zusammen am Tisch. Hier in Deutschland esse ich leider oft allein, vor dem Computer.",
+          "name": "Lucia"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ein Vorteil vom gemeinsamen Essen ist, dass man miteinander spricht und langsamer isst. Ein Nachteil: Es ist schwer, wenn alle unterschiedliche Arbeitszeiten haben. Trotzdem finde ich, einmal am Tag sollte man zusammen essen. Vielen Dank.",
+          "name": "Lucia"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Danke schön, Lucia. Was möchten Sie dazu sagen? Haben Sie auch eine Frage an Lucia?",
+          "name": "Prüferin",
+          "say": "Danke schön, Luzia. Was möchten Sie dazu sagen? Haben Sie auch eine Frage an Luzia?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e2-sprechen-3-fragen-a",
+      "kind": "audio",
+      "title": "Fragen zu Thema A · Vegetarisch essen",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Deine Präsentation hat mir gut gefallen. Aber sag mal: Ist vegetarisches Essen nicht oft teurer?",
+          "name": "Lucia"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und meine Frage: Würden Sie auch Kindern eine Ernährung ohne Fleisch empfehlen?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e2-sprechen-3-fragen-b",
+      "kind": "audio",
+      "title": "Fragen zu Thema B · Sport im Verein",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Danke für deine Präsentation. Welchen Sport machst du selbst am liebsten, und wo machst du ihn?",
+          "name": "Lucia"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und ich möchte gern wissen: Was können Vereine tun, damit mehr junge Leute Mitglied werden?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e3-hoeren-1-text1",
+      "kind": "audio",
+      "title": "Text 1 · Nachricht von der Theaterkasse",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Guten Tag, Herr Sauer, hier ist die Kasse des Stadttheaters. Sie haben zwei Karten für die Vorstellung am Samstag. Leider ist eine Schauspielerin krank geworden, deshalb fällt die Vorstellung aus.",
+          "name": "Theaterkasse"
+        },
+        {
+          "voice": "frau2",
+          "text": "Sie können Ihre Karten gegen eine Vorstellung im nächsten Monat tauschen oder sich das Geld zurückzahlen lassen. Bitte melden Sie sich bis Freitag bei uns. Vielen Dank!",
+          "name": "Theaterkasse"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e3-hoeren-1-text2",
+      "kind": "audio",
+      "title": "Text 2 · Durchsage im Kino",
+      "script": [
+        {
+          "voice": "sprecher",
+          "text": "Liebe Kinobesucherinnen und Kinobesucher, wegen eines technischen Problems beginnt der Film in Saal zwei heute zwanzig Minuten später, also um zwanzig Uhr fünfzig.",
+          "name": "Durchsage"
+        },
+        {
+          "voice": "sprecher",
+          "text": "Als kleine Entschuldigung bekommen alle Gäste von Saal zwei an der Bar ein Getränk gratis. Bitte zeigen Sie dafür Ihre Eintrittskarte. Wir danken Ihnen für Ihre Geduld und wünschen Ihnen einen schönen Abend.",
+          "name": "Durchsage"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e3-hoeren-1-text3",
+      "kind": "audio",
+      "title": "Text 3 · Musiktipp im Radio",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Und hier unser Musiktipp: Am Sonntag findet zum zehnten Mal die Lange Nacht der Musik statt. Von siebzehn bis dreiundzwanzig Uhr spielen Bands, Chöre und Orchester aus der Region in drei Kirchen der Altstadt.",
+          "name": "Moderator"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ein Ticket für alle Konzerte kostet acht Euro, Kinder sind frei. Und zwischen den Kirchen fährt alle zwanzig Minuten ein kostenloser Bus.",
+          "name": "Moderator"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e3-hoeren-1-text4",
+      "kind": "audio",
+      "title": "Text 4 · Sprachnachricht von Wiebke",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Hallo Tom, hier ist Wiebke. Es geht um unseren Spieleabend am Freitag: Wir sind jetzt zu siebt, und bei mir ist es zu eng. Können wir uns bei dir treffen? Du hast doch den großen Tisch.",
+          "name": "Wiebke"
+        },
+        {
+          "voice": "frau",
+          "text": "Ich bringe das neue Spiel mit, das ich zum Geburtstag bekommen habe, und Fynn bringt Chips und Getränke. Sag mir bitte bis morgen Bescheid, ja? Bis dann!",
+          "name": "Wiebke"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e3-hoeren-1-text5",
+      "kind": "audio",
+      "title": "Text 5 · Durchsage im Museum",
+      "script": [
+        {
+          "voice": "frau3",
+          "text": "Sehr geehrte Besucherinnen und Besucher, das Museum schließt in dreißig Minuten. Bitte gehen Sie langsam zum Ausgang. Die Garderobe im Erdgeschoss ist noch bis achtzehn Uhr fünfzehn geöffnet. Bitte vergessen Sie Ihre Sachen nicht.",
+          "name": "Durchsage",
+          "say": "Sehr geehrte Besucherinnen und Besucher, das Museum schließt in dreißig Minuten. Bitte gehen Sie langsam zum Ausgang. Die Garde-Robe im Erd-Geschoss ist noch bis achtzehn Uhr fünfzehn geöffnet. Bitte vergessen Sie Ihre Sachen nicht."
+        },
+        {
+          "voice": "frau3",
+          "text": "Außerdem möchten wir Sie auf unsere neue Ausstellung über Comics hinweisen. Sie beginnt am nächsten Mittwoch, und am ersten Abend ist der Eintritt ermäßigt.",
+          "name": "Durchsage",
+          "say": "Außerdem möchten wir Sie auf unsere neue Ausstellung über Kommiks hinweisen. Sie beginnt am nächsten Mittwoch, und am ersten Abend ist der Eintritt ermäßigt."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e3-hoeren-2-fuehrung",
+      "kind": "audio",
+      "title": "Führung durch die Ausstellung „Hundert Jahre Radio“",
+      "script": [
+        {
+          "voice": "mann",
+          "text": "Herzlich willkommen im Stadtmuseum und in unserer Ausstellung „Hundert Jahre Radio“! Mein Name ist Konrad Albrecht, und ich führe Sie heute ungefähr eine Stunde durch die Räume. Wer nicht gut zu Fuß ist, kann übrigens jederzeit den Aufzug nehmen, er fährt in alle Stockwerke. Bevor wir anfangen, noch ein paar Hinweise.",
+          "name": "Konrad Albrecht"
+        },
+        {
+          "voice": "mann",
+          "text": "Ihre Taschen und Jacken lassen Sie bitte in den Schließfächern hier im Eingang. Dafür brauchen Sie eine Ein-Euro-Münze, die Sie später zurückbekommen. Fotografieren ist erlaubt, aber bitte ohne Blitz, weil manche Geräte sehr empfindlich sind.",
+          "name": "Konrad Albrecht"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann",
+          "text": "Wir beginnen im ersten Stock mit den ältesten Radios aus den Zwanzigerjahren. Damals war ein Radio so teuer, dass sich oft eine ganze Straße ein Gerät geteilt hat. Die Nachbarn haben sich am Abend in einer Wohnung getroffen und zusammen zugehört. Erst später kamen kleinere und billigere Geräte, und bald hatte fast jede Familie ein eigenes Radio.",
+          "name": "Konrad Albrecht"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann",
+          "text": "Danach sehen Sie, wie die ersten Sendungen gemacht wurden. Am meisten Spaß macht vielen Gästen aber der letzte Raum. Dort steht ein kleines Studio, in dem Sie selbst eine Radiosendung aufnehmen können. Die Aufnahme schicken wir Ihnen danach kostenlos per E-Mail.",
+          "name": "Konrad Albrecht"
+        },
+        {
+          "pause": 0.6
+        },
+        {
+          "voice": "mann",
+          "text": "Nach der Führung können Sie gern noch im Museumscafé bleiben. Mit Ihrer Eintrittskarte bekommen Sie dort heute zehn Prozent auf alle Getränke. Gut, dann folgen Sie mir bitte zur Treppe.",
+          "name": "Konrad Albrecht",
+          "say": "Nach der Führung können Sie gern noch im Museums-Café bleiben. Mit Ihrer Eintrittskarte bekommen Sie dort heute zehn Prozent auf alle Getränke. Gut, dann folgen Sie mir bitte zur Treppe."
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e3-hoeren-3-gespraech",
+      "kind": "audio",
+      "title": "Jule und Raphael · Gespräch in der Stadt",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Raphael! Ich habe dir dreimal geschrieben. Warum antwortest du denn nicht?",
+          "name": "Jule"
+        },
+        {
+          "voice": "mann3",
+          "text": "Oh, tut mir leid. Ich habe alle sozialen Netzwerke von meinem Handy gelöscht. Ich benutze es nur noch zum Telefonieren und für SMS.",
+          "name": "Raphael"
+        },
+        {
+          "voice": "frau",
+          "text": "Echt? Seit wann denn?",
+          "name": "Jule"
+        },
+        {
+          "voice": "mann3",
+          "text": "Seit drei Wochen. Eine App hat mir gezeigt, dass ich jeden Tag fast vier Stunden am Handy war. Ich war richtig erschrocken.",
+          "name": "Raphael",
+          "say": "Seit drei Wochen. Eine Äpp hat mir gezeigt, dass ich jeden Tag fast vier Stunden am Handy war. Ich war richtig erschrocken."
+        },
+        {
+          "voice": "frau",
+          "text": "Vier Stunden? Das ist ja ein halber Arbeitstag!",
+          "name": "Jule"
+        },
+        {
+          "voice": "mann3",
+          "text": "Eben. Und nach dem Scrollen war ich nie zufrieden, eher schlecht gelaunt.",
+          "name": "Raphael"
+        },
+        {
+          "voice": "frau",
+          "text": "Das kenne ich. Bei mir ist es abends im Bett am schlimmsten.",
+          "name": "Jule"
+        },
+        {
+          "voice": "mann3",
+          "text": "Bei mir auch. Deshalb liegt das Handy jetzt nachts in der Küche.",
+          "name": "Raphael"
+        },
+        {
+          "voice": "frau",
+          "text": "Und? Vermisst du nichts?",
+          "name": "Jule"
+        },
+        {
+          "voice": "mann3",
+          "text": "Am Anfang schon. Ich habe ständig nach dem Handy gegriffen, ganz ohne Grund. Und ich hatte Angst, dass ich Partys oder Neuigkeiten verpasse.",
+          "name": "Raphael",
+          "say": "Am Anfang schon. Ich habe ständig nach dem Handy gegriffen, ganz ohne Grund. Und ich hatte Angst, dass ich Parties oder Neuigkeiten verpasse."
+        },
+        {
+          "voice": "frau",
+          "text": "Hast du ja auch. Am Samstag hat Ida ihren Geburtstag gefeiert, und die Einladung kam nur über die Gruppe.",
+          "name": "Jule"
+        },
+        {
+          "voice": "mann3",
+          "text": "Oh nein! Das wusste ich nicht. Das tut mir wirklich leid.",
+          "name": "Raphael"
+        },
+        {
+          "voice": "frau",
+          "text": "Ist schon gut, sie war nicht böse. Und was machst du jetzt mit der vielen Zeit?",
+          "name": "Jule"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ich lese wieder. In drei Wochen habe ich zwei Romane geschafft, so viel wie im ganzen letzten Jahr. Und abends schlafe ich früher ein.",
+          "name": "Raphael"
+        },
+        {
+          "voice": "frau",
+          "text": "Klingt gut. Willst du das für immer so machen?",
+          "name": "Jule"
+        },
+        {
+          "voice": "mann3",
+          "text": "Nein, nach einem Monat installiere ich wieder eine App, aber nur eine. Und ich lege feste Zeiten fest, zum Beispiel eine halbe Stunde am Abend.",
+          "name": "Raphael",
+          "say": "Nein, nach einem Monat installiere ich wieder eine Äpp, aber nur eine. Und ich lege feste Zeiten fest, zum Beispiel eine halbe Stunde am Abend."
+        },
+        {
+          "voice": "frau",
+          "text": "Dann schreibe ich dir ab jetzt einfach eine SMS, wie früher!",
+          "name": "Jule"
+        },
+        {
+          "voice": "mann3",
+          "text": "Oder du rufst mich an. Das ist sowieso viel schöner.",
+          "name": "Raphael"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e3-hoeren-4-diskussion",
+      "kind": "audio",
+      "title": "Radiodiskussion · Kino oder Sofa?",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Guten Abend und willkommen bei „Kultur am Abend“. Eine neue Umfrage zeigt: Mehr als die Hälfte der Befragten war im letzten Jahr kein einziges Mal im Kino. Gleichzeitig schauen immer mehr Menschen Filme und Serien zu Hause. Hat das Kino noch eine Zukunft?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau",
+          "text": "Darüber spreche ich mit Tamara Klein, die seit zwölf Jahren ein kleines Kino in der Altstadt leitet, und mit dem Journalisten Gregor Hansen, der über Filme und Serien schreibt. Frau Klein, wie geht es Ihrem Kino?",
+          "name": "Moderatorin",
+          "say": "Darüber spreche ich mit Tamara Klein, die seit zwölf Jahren ein kleines Kino in der Altstadt leitet, und mit dem Schurnalisten Gregor Hansen, der über Filme und Serien schreibt. Frau Klein, wie geht es Ihrem Kino?"
+        },
+        {
+          "voice": "frau2",
+          "text": "Ehrlich gesagt, es war nicht leicht. Unter der Woche ist der Saal oft halb leer. Am Wochenende läuft es besser, vor allem, wenn wir zum Film noch etwas anbieten, zum Beispiel ein Gespräch mit der Regisseurin.",
+          "name": "Tamara Klein"
+        },
+        {
+          "voice": "frau",
+          "text": "Herr Hansen, warum bleiben die Leute lieber zu Hause?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "mann2",
+          "text": "Das ist ganz einfach: Es ist bequem und günstig. Für den Preis von zwei Kinokarten bekommt man einen ganzen Monat lang Hunderte von Filmen. Und man kann jederzeit eine Pause machen.",
+          "name": "Gregor Hansen"
+        },
+        {
+          "voice": "frau2",
+          "text": "Aber das ist doch nicht dasselbe! Im Kino erlebt man einen Film mit anderen zusammen. Man lacht gemeinsam, man erschrickt gemeinsam. Das kann kein Sofa ersetzen.",
+          "name": "Tamara Klein"
+        },
+        {
+          "voice": "mann2",
+          "text": "Für manche Filme vielleicht. Aber Serien bieten etwas anderes: Man kann eine Geschichte über viele Stunden erzählen. Die besten Serien sind heute oft spannender als die meisten Kinofilme.",
+          "name": "Gregor Hansen"
+        },
+        {
+          "voice": "frau",
+          "text": "Viele junge Leute sagen, dass ihnen Kinokarten einfach zu teuer sind.",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Darauf haben wir reagiert. Seit Januar kostet bei uns jede Vorstellung am Montag nur fünf Euro, und Studierende zahlen immer weniger. Seitdem kommen deutlich mehr junge Gäste. Und viele von ihnen kommen danach wieder, auch zum normalen Preis.",
+          "name": "Tamara Klein"
+        },
+        {
+          "voice": "mann2",
+          "text": "Eine gute Idee. Ich gebe zu: Ich selbst gehe auch nur noch selten ins Kino, höchstens drei- oder viermal im Jahr. Meistens schaue ich am Laptop, weil ich für meine Arbeit so viel sehen muss.",
+          "name": "Gregor Hansen"
+        },
+        {
+          "voice": "frau",
+          "text": "Frau Klein, was wünschen Sie sich für die Zukunft?",
+          "name": "Moderatorin"
+        },
+        {
+          "voice": "frau2",
+          "text": "Dass die Menschen das Kino wieder als Treffpunkt sehen. Wir haben jetzt eine kleine Bar, in der man vor und nach dem Film zusammensitzen kann. Und einmal im Monat dürfen unsere Gäste selbst einen Film auswählen.",
+          "name": "Tamara Klein"
+        },
+        {
+          "voice": "mann2",
+          "text": "Ich glaube, das Kino wird nicht verschwinden, aber es wird kleiner werden. Die großen Filme mit viel Action sieht man weiter im Kino. Alles andere schaut man zu Hause. Eine Chance haben vor allem kleine Kinos mit guten Ideen, so wie das von Frau Klein.",
+          "name": "Gregor Hansen",
+          "say": "Ich glaube, das Kino wird nicht verschwinden, aber es wird kleiner werden. Die großen Filme mit viel Äktschen sieht man weiter im Kino. Alles andere schaut man zu Hause. Eine Chance haben vor allem kleine Kinos mit guten Ideen, so wie das von Frau Klein."
+        },
+        {
+          "voice": "frau",
+          "text": "Vielen Dank Ihnen beiden für das Gespräch.",
+          "name": "Moderatorin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e3-sprechen-1-partner",
+      "kind": "audio",
+      "title": "Gemeinsam planen · Vorschläge von Kostas",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Sie organisieren mit Ihrem Mitbewohner Kostas einen Filmabend für Freunde. Kostas beginnt.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 0.8
+        },
+        {
+          "voice": "mann3",
+          "text": "Also, ich würde den Filmabend am Samstag machen, dann muss am nächsten Tag niemand früh aufstehen. Passt dir das?",
+          "name": "Kostas"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Beim Film bin ich für eine Komödie, dann haben alle gute Laune. Oder hast du einen anderen Wunsch?",
+          "name": "Kostas"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Wir könnten Pizza bestellen, ich kenne eine gute Pizzeria bei uns um die Ecke. Oder kochen wir lieber selbst etwas?",
+          "name": "Kostas"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Ich würde gern zehn Leute einladen. Aber unser Wohnzimmer ist ziemlich klein. Was meinst du?",
+          "name": "Kostas"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "mann3",
+          "text": "Und das Aufräumen danach? Das mache ich nicht gern allein. Hast du eine Idee?",
+          "name": "Kostas"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e3-sprechen-2-auftrag",
+      "kind": "audio",
+      "title": "Ein Thema präsentieren · Aufgabe",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Danke. Jetzt möchten wir Ihre Präsentation hören. Nehmen Sie sich dafür ungefähr drei Minuten Zeit.",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e3-sprechen-3-partner",
+      "kind": "audio",
+      "title": "Die Präsentation von Kostas",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Mein Thema waren Brettspiele. Ich spiele jeden Freitag mit Freunden, meistens lange Strategiespiele. In meinem Heimatland, in Griechenland, spielen viele ältere Männer im Café Tavli, das ist so ähnlich wie Backgammon. Das Spiel ist bei uns sehr alt und immer noch sehr beliebt.",
+          "name": "Kostas"
+        },
+        {
+          "voice": "mann3",
+          "text": "Ein Vorteil von Brettspielen ist, dass man sich wirklich unterhält, ganz ohne Handy. Ein Nachteil: Manche Spiele sind teuer, und die Regeln sind kompliziert. Trotzdem finde ich, jeder sollte einmal im Monat einen Spieleabend machen. Danke schön.",
+          "name": "Kostas"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Danke, Kostas. Wie fanden Sie die Präsentation? Was möchten Sie Kostas fragen?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e3-sprechen-3-fragen-a",
+      "kind": "audio",
+      "title": "Fragen zu Thema A · Bücher und E-Books",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Danke für deine Präsentation. Liest du selbst lieber auf Papier oder auf dem Bildschirm?",
+          "name": "Kostas"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und meine Frage: Sollten Kinder in der Schule mit E-Books statt mit Schulbüchern lernen?",
+          "name": "Prüferin",
+          "say": "Und meine Frage: Sollten Kinder in der Schule mit Ih-Buks statt mit Schulbüchern lernen?"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "b1-e3-sprechen-3-fragen-b",
+      "kind": "audio",
+      "title": "Fragen zu Thema B · Konzerte",
+      "script": [
+        {
+          "voice": "mann3",
+          "text": "Deine Präsentation war interessant. Auf welchem Konzert warst du zuletzt, und wie war es?",
+          "name": "Kostas"
+        },
+        {
+          "pause": 1.5
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und ich möchte gern wissen: Warum sind Konzertkarten heute so teuer, was meinen Sie?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ],
+  "modules": [],
+  "variants": [
+    {
+      "number": 1,
+      "key": "b1-1",
+      "label": "Sujet A",
+      "title": "Arbeit und Ausbildung",
+      "file": "variante-1.json"
+    },
+    {
+      "number": 2,
+      "key": "b1-2",
+      "label": "Sujet B",
+      "title": "Gesundheit und Ernährung",
+      "file": "variante-2.json"
+    },
+    {
+      "number": 3,
+      "key": "b1-3",
+      "label": "Sujet C",
+      "title": "Medien und Kultur",
+      "file": "variante-3.json"
+    }
+  ]
+}

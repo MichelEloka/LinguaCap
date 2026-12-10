@@ -1,0 +1,488 @@
+{
+  "levelId": "a1",
+  "format": 6,
+  "kind": "exam",
+  "layer": null,
+  "source": "content/examens/source/_essai/a1",
+  "essai": true,
+  "bank": {
+    "title": "Examen de passage A1 (essai)",
+    "description": "Examen d’essai de la recette : une partie par épreuve (Lesen, Hören, Schreiben et Sprechen, 5 minutes chacune) ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur."
+  },
+  "settings": {
+    "expectedCompetences": [
+      "lecture",
+      "ecoute",
+      "expression-ecrite",
+      "expression-orale"
+    ],
+    "successCriteria": "Essai : au moins 60 % des points dans chacune des quatre épreuves.",
+    "passPercent": 60,
+    "reviewMinutes": 0,
+    "midtermMinutes": 0,
+    "finalMinutes": 0
+  },
+  "exam": {
+    "passPercent": 60,
+    "minutes": 20,
+    "writtenMinutes": 15,
+    "plannedVariants": [
+      1,
+      2,
+      3
+    ],
+    "sections": [
+      {
+        "section": "lesen",
+        "label": "Lesen · Compréhension écrite",
+        "minutes": 5,
+        "maxPoints": 3,
+        "passPercent": 60,
+        "strategies": "• Lisez d’abord les questions : elles disent quelles informations chercher sur l’affiche.\n• Repérez les jours, les heures et les prix ; un seul détail différent rend une affirmation fausse."
+      },
+      {
+        "section": "hoeren",
+        "label": "Hören · Compréhension orale",
+        "minutes": 5,
+        "maxPoints": 3,
+        "passPercent": 60,
+        "strategies": "• Vous pouvez écouter le message deux fois : d’abord pour trouver les réponses, ensuite pour les vérifier.\n• Lisez les trois questions avant d’écouter."
+      },
+      {
+        "section": "schreiben",
+        "label": "Schreiben · Production écrite",
+        "minutes": 5,
+        "maxPoints": 5,
+        "passPercent": 60,
+        "strategies": "• Écrivez au moins une phrase pour chacun des trois points.\n• Commencez par une salutation et terminez par une formule (« Viele Grüße »)."
+      },
+      {
+        "section": "sprechen",
+        "label": "Sprechen · Production orale",
+        "minutes": 5,
+        "maxPoints": 3,
+        "passPercent": 60,
+        "strategies": "• Écoutez les trois questions jusqu’au bout avant d’enregistrer.\n• Répondez à chaque question par une phrase complète."
+      }
+    ],
+    "parts": [
+      {
+        "section": "lesen",
+        "teil": 1,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "lecture",
+        "title": "Ein Aushang",
+        "consigne": "Lisez l’affiche. Questions 1 et 2 : vrai (Richtig) ou faux (Falsch) ? Question 3 : choisissez a, b ou c.",
+        "estimatedMinutes": 5,
+        "maxPoints": 3,
+        "supports": {
+          "audio": 0,
+          "images": 1
+        },
+        "words": [
+          35,
+          70
+        ],
+        "items": 3,
+        "formats": [
+          "rf",
+          "rf",
+          "c3"
+        ]
+      },
+      {
+        "section": "hoeren",
+        "teil": 1,
+        "kind": "exercise",
+        "mode": "closed",
+        "competence": "ecoute",
+        "title": "Eine Nachricht auf dem Anrufbeantworter",
+        "consigne": "Vous entendez un message sur un répondeur. Lisez les questions, écoutez, puis choisissez a, b ou c.",
+        "estimatedMinutes": 5,
+        "maxPoints": 3,
+        "supports": {
+          "audio": 1,
+          "images": 0
+        },
+        "seconds": [
+          15,
+          45
+        ],
+        "items": 3,
+        "formats": [
+          "c3"
+        ]
+      },
+      {
+        "section": "schreiben",
+        "teil": 1,
+        "kind": "mission",
+        "mode": "written",
+        "competence": "expression-ecrite",
+        "title": "Eine kurze Nachricht schreiben",
+        "consigne": "Lisez la situation et les trois points. Écrivez votre message (environ 20 mots) dans le champ ci-dessous.",
+        "estimatedMinutes": 5,
+        "maxPoints": 5,
+        "supports": {
+          "audio": 0,
+          "images": 0
+        },
+        "grille": "ecrit",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : les informations demandées sont toutes données, avec salutation et formule finale",
+            "maxPoints": 8
+          },
+          {
+            "id": "wortschatz",
+            "label": "Vocabulaire : mots simples et justes pour la situation",
+            "maxPoints": 6
+          },
+          {
+            "id": "strukturen",
+            "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+            "maxPoints": 6
+          }
+        ],
+        "production": {
+          "minWords": 10,
+          "maxChars": 400
+        }
+      },
+      {
+        "section": "sprechen",
+        "teil": 1,
+        "kind": "mission",
+        "mode": "oral",
+        "competence": "expression-orale",
+        "title": "Auf Fragen antworten",
+        "consigne": "Écoutez les trois questions de l’examinatrice, puis répondez par des phrases simples et enregistrez-vous.",
+        "estimatedMinutes": 5,
+        "maxPoints": 3,
+        "supports": {
+          "audio": 1,
+          "images": 0
+        },
+        "grille": "propre",
+        "criteria": [
+          {
+            "id": "aufgabe",
+            "label": "Tâche : une réponse à chacune des trois questions",
+            "maxPoints": 8
+          },
+          {
+            "id": "sprache",
+            "label": "Langue : mots simples et phrases courtes, verbe à la bonne place",
+            "maxPoints": 6
+          },
+          {
+            "id": "aussprache",
+            "label": "Prononciation : compréhensible malgré l’accent",
+            "maxPoints": 6
+          }
+        ],
+        "production": {
+          "maxSeconds": 60
+        }
+      }
+    ]
+  },
+  "assessments": [],
+  "media": [
+    {
+      "key": "a1-e1-lesen-1-aushang",
+      "kind": "image",
+      "title": "Aushang · Kein Wasser am Dienstag",
+      "alt": "Affiche dans l’entrée d’un immeuble : pas d’eau mardi de 9 h à 13 h, un technicien travaille à la cave, préparer de l’eau en bouteilles lundi, numéro de téléphone de M. Brandl.",
+      "image": {
+        "layout": "document",
+        "icon": "droplets",
+        "title": "Kein Wasser am Dienstag",
+        "lines": [
+          {
+            "text": "Liebe Nachbarn,"
+          },
+          {
+            "text": "am Dienstag gibt es von 9 bis 13 Uhr kein Wasser im Haus. Ein Techniker arbeitet dann im Keller. Bitte stellen Sie am Montag Wasser in Flaschen bereit. Haben Sie Fragen? Rufen Sie Herrn Brandl an: 0176 554 210."
+          },
+          {
+            "text": "Danke! Ihr Hausmeister"
+          }
+        ],
+        "size": 26
+      }
+    },
+    {
+      "key": "a1-e1-hoeren-1-nachricht",
+      "kind": "audio",
+      "title": "Nachricht von Frau Albers",
+      "script": [
+        {
+          "voice": "frau",
+          "text": "Hallo Herr Petersen, hier ist Ruth Albers aus dem zweiten Stock.",
+          "name": "Ruth Albers"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau",
+          "text": "Ich fahre am Freitag für eine Woche zu meiner Schwester nach Bremen.",
+          "name": "Ruth Albers"
+        },
+        {
+          "voice": "frau",
+          "text": "Können Sie bitte meine Blumen gießen? Der Schlüssel ist bei mir, ich bringe ihn am Donnerstagabend.",
+          "name": "Ruth Albers"
+        },
+        {
+          "voice": "frau",
+          "text": "Vielen Dank und bis bald!",
+          "name": "Ruth Albers"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-e1-sprechen-1-pruefung",
+      "kind": "audio",
+      "title": "Fragen zum Thema Wohnen · consigne de l’examinatrice",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Guten Tag! Unser Thema ist: Wohnen. Ich stelle Ihnen drei Fragen.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Erstens: Wohnen Sie in einer Wohnung oder in einem Haus?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Zweitens: Wie viele Zimmer hat Ihre Wohnung?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und drittens: Wie sind Ihre Nachbarn?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-e2-lesen-1-aushang",
+      "kind": "image",
+      "title": "Aushang · Yoga für Anfänger",
+      "alt": "Affiche d’un club de sport : nouveau cours de yoga pour débutants le mercredi de 18 h à 19 h au gymnase de l’école, 20 euros par mois, première séance gratuite, apporter un tapis et une serviette, inscription auprès de Mme Okoye.",
+      "image": {
+        "layout": "document",
+        "icon": "dumbbell",
+        "title": "Yoga für Anfänger",
+        "lines": [
+          {
+            "text": "Sportverein Blau-Weiß: Neuer Kurs!"
+          },
+          {
+            "text": "Yoga für Anfänger, jeden Mittwoch von 18 bis 19 Uhr in der Turnhalle der Ahornschule. Der Kurs kostet 20 Euro im Monat, die erste Stunde ist gratis. Bitte bringen Sie eine Matte und ein Handtuch mit."
+          },
+          {
+            "text": "Anmeldung bei Frau Okoye: 0151 238 774"
+          }
+        ],
+        "size": 26
+      }
+    },
+    {
+      "key": "a1-e2-hoeren-1-nachricht",
+      "kind": "audio",
+      "title": "Nachricht von Marek",
+      "script": [
+        {
+          "voice": "mann2",
+          "text": "Hallo Aylin, hier ist Marek. Das Fußballtraining heute fällt leider aus. Der Platz ist zu nass.",
+          "name": "Marek"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "mann2",
+          "text": "Am Samstag um zehn Uhr trainieren wir in der Halle. Bring bitte Hallenschuhe mit, ich bringe den Ball.",
+          "name": "Marek"
+        },
+        {
+          "voice": "mann2",
+          "text": "Bis Samstag, tschüss!",
+          "name": "Marek"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-e2-sprechen-1-pruefung",
+      "kind": "audio",
+      "title": "Fragen zum Thema Sport · consigne de l’examinatrice",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Guten Tag! Unser Thema ist: Sport. Ich stelle Ihnen drei Fragen.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Erstens: Welchen Sport machen Sie gern?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Zweitens: Wann und wo machen Sie Sport?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und drittens: Machen Sie lieber allein Sport oder mit Freunden?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-e3-lesen-1-aushang",
+      "kind": "image",
+      "title": "Aushang · Mit dem Schiff über den See",
+      "alt": "Affiche de l’office de tourisme : promenade en bateau sur le lac tous les jours à 10 h, 13 h et 16 h, une heure, 12 euros pour un adulte et 6 pour un enfant, billets à l’office ou au bateau ; s’il pleut, seulement le départ de 13 h.",
+      "image": {
+        "layout": "document",
+        "icon": "ship",
+        "title": "Mit dem Schiff über den See",
+        "lines": [
+          {
+            "text": "Touristeninformation Seestadt"
+          },
+          {
+            "text": "Mit dem Schiff über den See! Das Schiff fährt jeden Tag um 10, 13 und 16 Uhr, die Fahrt dauert eine Stunde. Erwachsene bezahlen 12 Euro, Kinder 6 Euro. Tickets gibt es hier oder am Schiff."
+          },
+          {
+            "text": "Bei Regen fährt das Schiff nur um 13 Uhr."
+          }
+        ],
+        "size": 26
+      }
+    },
+    {
+      "key": "a1-e3-hoeren-1-nachricht",
+      "kind": "audio",
+      "title": "Nachricht vom Hotel Möwe",
+      "script": [
+        {
+          "voice": "frau2",
+          "text": "Guten Tag, Herr Lindqvist, hier ist das Hotel Möwe in Seestadt. Sie haben ein Zimmer von Freitag bis Sonntag reserviert.",
+          "name": "Hotel Möwe"
+        },
+        {
+          "pause": 0.5
+        },
+        {
+          "voice": "frau2",
+          "text": "Leider ist das Doppelzimmer mit Balkon nicht frei. Wir haben ein Doppelzimmer mit Blick auf den Garten.",
+          "name": "Hotel Möwe"
+        },
+        {
+          "voice": "frau2",
+          "text": "Es kostet zehn Euro weniger. Bitte rufen Sie uns zurück. Danke!",
+          "name": "Hotel Möwe"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    },
+    {
+      "key": "a1-e3-sprechen-1-pruefung",
+      "kind": "audio",
+      "title": "Fragen zum Thema Reisen · consigne de l’examinatrice",
+      "script": [
+        {
+          "voice": "sprecherin",
+          "text": "Guten Tag! Unser Thema ist: Reisen. Ich stelle Ihnen drei Fragen.",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 1
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Erstens: Wohin reisen Sie gern?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Zweitens: Fahren Sie lieber mit dem Zug, mit dem Auto oder mit dem Flugzeug?",
+          "name": "Prüferin"
+        },
+        {
+          "pause": 3
+        },
+        {
+          "voice": "sprecherin",
+          "text": "Und drittens: Mit wem reisen Sie am liebsten?",
+          "name": "Prüferin"
+        }
+      ],
+      "credit": "LinguaCap, synthèse Piper avec Thorsten Müller (CC0) et Kerstin, préentraînée sur la voix de Cori Samuel (Hi-Fi TTS, CC BY 4.0)",
+      "license": "Jeux de données des voix : CC0 et CC BY 4.0"
+    }
+  ],
+  "modules": [],
+  "variants": [
+    {
+      "number": 1,
+      "key": "a1-1",
+      "label": "Sujet A",
+      "title": "Essai · Im Haus",
+      "file": "variante-1.json"
+    },
+    {
+      "number": 2,
+      "key": "a1-2",
+      "label": "Sujet B",
+      "title": "Essai · Sport",
+      "file": "variante-2.json"
+    },
+    {
+      "number": 3,
+      "key": "a1-3",
+      "label": "Sujet C",
+      "title": "Essai · Ferien am See",
+      "file": "variante-3.json"
+    }
+  ]
+}

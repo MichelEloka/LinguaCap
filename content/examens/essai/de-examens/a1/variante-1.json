@@ -1,0 +1,294 @@
+{
+  "number": 1,
+  "key": "a1-1",
+  "label": "Sujet A",
+  "title": "Essai · Im Haus",
+  "description": "Examen d’essai de la recette : une partie par épreuve (Lesen, Hören, Schreiben et Sprechen, 5 minutes chacune) ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "sources": [
+    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a1-suite",
+  "layer": "content/examens/source/_essai/a1/variante-1.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen · Compréhension écrite",
+      "minutes": 5,
+      "maxPoints": 3,
+      "passPercent": 60,
+      "strategies": "• Lisez d’abord les questions : elles disent quelles informations chercher sur l’affiche.\n• Repérez les jours, les heures et les prix ; un seul détail différent rend une affirmation fausse."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören · Compréhension orale",
+      "minutes": 5,
+      "maxPoints": 3,
+      "passPercent": 60,
+      "strategies": "• Vous pouvez écouter le message deux fois : d’abord pour trouver les réponses, ensuite pour les vérifier.\n• Lisez les trois questions avant d’écouter."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben · Production écrite",
+      "minutes": 5,
+      "maxPoints": 5,
+      "passPercent": 60,
+      "strategies": "• Écrivez au moins une phrase pour chacun des trois points.\n• Commencez par une salutation et terminez par une formule (« Viele Grüße »)."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen · Production orale",
+      "minutes": 5,
+      "maxPoints": 3,
+      "passPercent": 60,
+      "strategies": "• Écoutez les trois questions jusqu’au bout avant d’enregistrer.\n• Répondez à chaque question par une phrase complète."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a1-e1-lesen-1",
+      "section": "lesen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Ein Aushang im Haus",
+      "estimatedMinutes": 5,
+      "instructions": "Lisez l’affiche. Questions 1 et 2 : vrai (Richtig) ou faux (Falsch) ? Question 3 : choisissez a, b ou c.\n\nAUSHANG\n\nLiebe Nachbarn,\nam Dienstag gibt es von 9 bis 13 Uhr kein Wasser im Haus. Ein Techniker arbeitet dann im Keller. Bitte stellen Sie am Montag Wasser in Flaschen bereit. Haben Sie Fragen? Rufen Sie Herrn Brandl an: 0176 554 210.\nDanke! Ihr Hausmeister",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Am Dienstagvormittag gibt es kein Wasser.",
+          "explanation": "L’affiche dit : « am Dienstag … von 9 bis 13 Uhr kein Wasser » : mardi matin, il n’y a pas d’eau.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Der Techniker arbeitet in der Küche.",
+          "explanation": "Le technicien travaille « im Keller », à la cave.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was sollen die Nachbarn am Montag machen?",
+          "explanation": "« Bitte stellen Sie am Montag Wasser in Flaschen bereit. » Herr Brandl, on l’appelle seulement si on a une question.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Herrn Brandl im Büro besuchen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wasser in Flaschen bereitstellen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Dem Techniker im Keller helfen",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e1-lesen-1-aushang",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e1-hoeren-1",
+      "section": "hoeren",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Eine Nachricht von Frau Albers",
+      "estimatedMinutes": 5,
+      "instructions": "Vous entendez un message sur un répondeur. Lisez les questions, écoutez, puis choisissez a, b ou c.\n\nFrau Albers wohnt im zweiten Stock. Sie spricht auf den Anrufbeantworter von Herrn Petersen.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wohin fährt Frau Albers?",
+          "explanation": "Elle dit : « Ich fahre am Freitag … zu meiner Schwester nach Bremen. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Nach Berlin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nach Bremen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Nach Hamburg",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was soll Herr Petersen machen?",
+          "explanation": "Elle demande : « Können Sie bitte meine Blumen gießen? »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Blumen gießen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Die Post holen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Katze füttern",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wann bringt Frau Albers den Schlüssel?",
+          "explanation": "« Ich bringe ihn am Donnerstagabend. » Le vendredi, elle part en voyage.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Freitagmorgen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Am Montag",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Donnerstagabend",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a1-e1-hoeren-1-nachricht",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a1-e1-schreiben-1",
+      "section": "schreiben",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Eine Nachricht an Herrn Kurz",
+      "estimatedMinutes": 5,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre message (environ 20 mots) dans le champ ci-dessous.\n\nSamedi, les voisins se retrouvent dans la cour pour nettoyer les vélos et le local à poubelles. Vous ne pouvez pas venir. Écrivez un message à votre voisin, Herr Kurz.\n• Sie kommen am Samstag nicht.\n• Warum nicht?\n• Wann können Sie helfen?\n\nLongueur : au moins 10 mots, 400 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les informations demandées sont toutes données, avec salutation et formule finale",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : mots simples et justes pour la situation",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Phrases : courtes, verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 10,
+        "maxChars": 400
+      }
+    },
+    {
+      "id": "a1-e1-sprechen-1",
+      "section": "sprechen",
+      "teil": 1,
+      "maxPoints": 3,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Fragen zum Thema Wohnen",
+      "estimatedMinutes": 5,
+      "instructions": "Écoutez les trois questions de l’examinatrice, puis répondez par des phrases simples et enregistrez-vous.\n\nThema: Wohnen\n• Wohnung oder Haus?\n• Wie viele Zimmer?\n• Nachbarn?\n\nEnregistrement : 60 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : une réponse à chacune des trois questions",
+          "maxPoints": 1
+        },
+        {
+          "id": "sprache",
+          "label": "Langue : mots simples et phrases courtes, verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation : compréhensible malgré l’accent",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a1-e1-sprechen-1-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 60
+      }
+    }
+  ]
+}

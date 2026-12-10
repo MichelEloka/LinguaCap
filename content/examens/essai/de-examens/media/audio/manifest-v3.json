@@ -1,0 +1,71 @@
+{
+  "items": {
+    "a1-e1-hoeren-1-nachricht": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "585e1015bdbcb72cb82b54e7ff450d482d42ca0556399381a381ba63303c19f5",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 20.454,
+      "sha256": "49685b9eb1da0975f8c3b5d259cbc0799adb2cb2e7c3be434e373048b0c066a5",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e1-sprechen-1-pruefung": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "00c5c242adcd9f4ebba4fed141c5bc8714c2293b4ce92a4ac963fa98c9ca86a1",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 26.331,
+      "sha256": "7e11f643339001933eec5006eb178c40dd1ec4fba7f9e58f6fa335bd3fa91d8d",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e2-hoeren-1-nachricht": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "9e317e83a443c19d99977edee69d0a9a89992dd2175470376d02ab1317f34973",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 16.849,
+      "sha256": "4633471d806b45ea697f6196cbfb0ebf25ce99ae28cfbaecd4b37d3cbff6bc53",
+      "voices": [
+        "de_DE-thorsten-medium^0.92"
+      ]
+    },
+    "a1-e2-sprechen-1-pruefung": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "6105f0463d75036b96c5db5d1670168f03e3e724ee6b94f39b4cf886bab88087",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 26.07,
+      "sha256": "12b165d45df58d6843b2cd3ba929d3f15eeb85c171b7366159a1a7c4e69c4b5a",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    },
+    "a1-e3-hoeren-1-nachricht": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "fb97c37b9276bc453428c52afbf301cd13c28b674b8cd1ac64a6f21baf6077ef",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 24.686,
+      "sha256": "da92efa1ab6ed2c46eab20df48b2619a94a4e7102b3906bb915ad50761cb78fb",
+      "voices": [
+        "de_DE-kerstin-medium^1.07"
+      ]
+    },
+    "a1-e3-sprechen-1-pruefung": {
+      "audioProfile": "a1-suite",
+      "fingerprint": "aaf914d464782077bbd4095b0ac1fefdf1c5539d4324baab4d15a6e84fcf93f8",
+      "lengthScale": 1.3,
+      "lineGapSeconds": 0.45,
+      "seconds": 27.455,
+      "sha256": "5ead7db7c3ffa9885a800a781799bdaed63ecf6d953048c74f424b522d273f3f",
+      "voices": [
+        "de_DE-kerstin-medium"
+      ]
+    }
+  },
+  "renderer": "Piper V3 · Thorsten et Kerstin et voix de voices.json"
+}

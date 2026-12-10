@@ -1,0 +1,1872 @@
+{
+  "number": 1,
+  "key": "b1-1",
+  "label": "Sujet A",
+  "title": "Arbeit und Ausbildung",
+  "description": "Examen de fin du niveau B1 : quatre épreuves chronométrées (Lesen 65 min, Hören 40 min, Schreiben 60 min, Sprechen 15 min) ; Lesen et Hören sur 30 points, Schreiben et Sprechen sur 100 ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "sources": [
+    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "b1-suite",
+  "layer": "content/examens/source/b1/variante-1.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen · Compréhension écrite",
+      "minutes": 65,
+      "maxPoints": 30,
+      "passPercent": 60,
+      "strategies": "Die Zeit läuft für die ganze Prüfung. Planen Sie: Teil 1 etwa 10 Minuten, Teil 2 etwa 20, Teil 3 etwa 10, Teil 4 etwa 15, Teil 5 etwa 10 Minuten. [fr] Le chronomètre tourne pour toute l’épreuve. Prévoyez : partie 1 environ 10 minutes, partie 2 environ 20, partie 3 environ 10, partie 4 environ 15, partie 5 environ 10.\nLesen Sie zuerst die Aufgaben. Suchen Sie dann im Text die Stelle, die zur Aufgabe passt. [fr] Lisez d’abord les questions, puis cherchez dans le texte le passage qui leur correspond.\nDie richtige Lösung sagt oft dasselbe mit anderen Wörtern. Ein Wort aus dem Text allein ist noch kein Beweis. [fr] La bonne réponse dit souvent la même chose avec d’autres mots. Un mot repris du texte ne prouve rien à lui seul.\nTeil 3: Prüfen Sie alle Wünsche der Person. Eine Anzeige passt nur, wenn alles stimmt. [fr] Partie 3 : vérifiez toutes les attentes de la personne. Une annonce ne convient que si tout correspond.\nTeil 4: Fragen Sie sich bei jedem Beitrag nur, ob die Person dafür oder dagegen ist. [fr] Partie 4 : pour chaque commentaire, demandez-vous seulement si la personne est pour ou contre."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören · Compréhension orale",
+      "minutes": 40,
+      "maxPoints": 30,
+      "passPercent": 60,
+      "strategies": "Jeder Text kommt zweimal. Lesen Sie vor dem Hören die Aufgaben und achten Sie auf Zeit, Ort, Grund und Meinung. [fr] Chaque document passe deux fois. Avant l’écoute, lisez les questions et soyez attentif à l’heure, au lieu, à la raison et à l’opinion.\nBeim ersten Hören wählen Sie eine Lösung, beim zweiten Hören kontrollieren Sie sie. [fr] À la première écoute, choisissez une réponse ; à la seconde, vérifiez-la.\nVorsicht: Oft nennt jemand zuerst eine Möglichkeit und entscheidet sich dann anders. [fr] Attention : souvent, quelqu’un cite d’abord une possibilité, puis décide autrement.\nTeil 4: Merken Sie sich, wer welche Meinung hat. Die Moderatorin oder der Moderator kann auch eine Lösung sein. [fr] Partie 4 : retenez qui défend quelle opinion. L’animatrice ou l’animateur peut aussi être la réponse."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben · Production écrite",
+      "minutes": 60,
+      "maxPoints": 100,
+      "passPercent": 60,
+      "strategies": "Planen Sie: Teil 1 etwa 20 Minuten, Teil 2 etwa 25, Teil 3 etwa 15, jeweils mit zwei Minuten zum Kontrollieren. [fr] Prévoyez : partie 1 environ 20 minutes, partie 2 environ 25, partie 3 environ 15, avec chaque fois deux minutes de relecture.\nSchreiben Sie zu jedem Punkt der Aufgabe mindestens zwei Sätze. Ein fehlender Punkt kostet viele Punkte. [fr] Écrivez au moins deux phrases sur chaque point de la tâche. Un point oublié coûte beaucoup de points.\nVerbinden Sie Ihre Sätze: weil, deshalb, obwohl, außerdem, zum Schluss. [fr] Reliez vos phrases : weil, deshalb, obwohl, außerdem, zum Schluss.\nAchten Sie auf die Anrede: du in Teil 1, Sie in Teil 3. Im Forum schreiben Sie ohne Anrede. [fr] Attention au registre : du dans la partie 1, Sie dans la partie 3. Sur le forum, pas de formule d’appel."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen · Production orale",
+      "minutes": 15,
+      "maxPoints": 100,
+      "passPercent": 60,
+      "strategies": "Hier hören Sie die Rolle Ihrer Gesprächspartnerin oder Ihres Gesprächspartners und nehmen Ihre Antworten auf. [fr] Ici, vous entendez le rôle de votre interlocutrice ou interlocuteur et vous enregistrez vos réponses.\nMachen Sie sich zu jedem Punkt ein paar Stichwörter, aber lesen Sie keinen fertigen Text vor. [fr] Préparez quelques mots-clés pour chaque point, mais ne lisez pas un texte rédigé.\nTeil 1: Reagieren Sie auf jeden Vorschlag, machen Sie eigene Vorschläge und einigen Sie sich am Ende. [fr] Partie 1 : réagissez à chaque proposition, faites les vôtres et mettez-vous d’accord à la fin.\nTeil 2: Folgen Sie den fünf Schritten: Thema, eigene Erfahrung, Situation in Ihrem Land, Vor- und Nachteile, Schluss. [fr] Partie 2 : suivez les cinq étapes : sujet, expérience personnelle, situation dans votre pays, avantages et inconvénients, conclusion."
+    }
+  ],
+  "parts": [
+    {
+      "id": "b1-e1-lesen-1",
+      "section": "lesen",
+      "teil": 1,
+      "maxPoints": 6,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Ein Blogbeitrag: Mein erstes Lehrjahr",
+      "estimatedMinutes": 10,
+      "instructions": "Lesen Sie den Blogbeitrag und die Aussagen 1 bis 6. Wählen Sie jeweils: richtig oder falsch. [fr] Lisez l’article de blog et les affirmations 1 à 6. Choisissez chaque fois : vrai ou faux.\n\nMEIN ERSTES JAHR IN DER TISCHLEREI\nEin Beitrag von Svenja, 2. September\n\nNach dem Abitur war für meine Familie klar, was ich machen sollte: studieren, natürlich. Ich habe mich also an der Uni für Betriebswirtschaft eingeschrieben. Nach zwei Semestern habe ich aber gemerkt, dass ich nicht mein ganzes Leben am Schreibtisch verbringen möchte. Ich wollte etwas mit meinen Händen machen.\n\nDeshalb habe ich mich bei drei Tischlereien beworben. Zwei haben nie geantwortet, aber die dritte hat mich zu einem Probetag eingeladen. Ich war so nervös, dass ich in der Nacht davor kaum geschlafen habe. Ich durfte einen kleinen Hocker bauen, und am Abend hat der Meister gesagt: „Wenn du willst, kannst du im August anfangen.“\n\nDas erste Jahr war härter, als ich gedacht hatte. Die Arbeit beginnt um sieben Uhr, und in den ersten Wochen hatte ich abends oft Rückenschmerzen. Am Wochenende war ich meistens zu müde, um mich mit Freunden zu treffen. Außerdem verdiene ich als Auszubildende nicht viel. Ohne das günstige Zimmer bei meiner Tante könnte ich mir die Ausbildung kaum leisten.\n\nTrotzdem bereue ich nichts. Ich lerne jeden Tag etwas Neues, und meine Kollegen erklären mir alles geduldig, auch wenn ich zum dritten Mal frage. Zweimal pro Woche gehe ich in die Berufsschule. Dort sitzen wir zwar wieder an Tischen, aber Mathe macht mir plötzlich Spaß, weil ich endlich weiß, wofür ich es brauche.\n\nMeine Eltern waren am Anfang enttäuscht. Inzwischen hat mein Vater bei mir ein Regal für sein Arbeitszimmer bestellt. Und mein nächstes Ziel steht fest: Nach der Gesellenprüfung möchte ich ein Jahr im Ausland arbeiten, am liebsten in Norwegen.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Svenja hat nach dem Abitur zuerst an einer Universität studiert. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Ich habe mich also an der Uni für Betriebswirtschaft eingeschrieben » : elle a fait deux semestres d’études avant de changer de voie.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Svenja hat von allen drei Tischlereien eine Antwort bekommen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Zwei haben nie geantwortet » : seule la troisième menuiserie a répondu et l’a invitée à une journée d’essai.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Am Anfang war die Arbeit für Svenja körperlich anstrengend. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« in den ersten Wochen hatte ich abends oft Rückenschmerzen » : les premières semaines, elle avait souvent mal au dos le soir.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Svenja bezahlt für ihr Zimmer eine hohe Miete. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle parle de « das günstige Zimmer bei meiner Tante » : une chambre bon marché chez sa tante, sans laquelle elle ne pourrait pas financer sa formation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "In der Berufsschule hat Svenja weiterhin keine Lust auf Mathematik. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Mathe macht mir plötzlich Spaß » : les maths lui plaisent maintenant, parce qu’elle sait à quoi elles servent.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Svenja möchte nach ihrer Prüfung eine Zeit lang in einem anderen Land arbeiten. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Nach der Gesellenprüfung möchte ich ein Jahr im Ausland arbeiten » : un an à l’étranger, de préférence en Norvège.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e1-lesen-2",
+      "section": "lesen",
+      "teil": 2,
+      "maxPoints": 6,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 2 · Zwei Zeitungsartikel lesen",
+      "estimatedMinutes": 20,
+      "instructions": "Lesen Sie die zwei Zeitungsartikel und die Aufgaben 1 bis 6. Wählen Sie jeweils a, b oder c. [fr] Lisez les deux articles de journal et les questions 1 à 6. Choisissez chaque fois a, b ou c.\n\nTEXT A · Mit vierzig in die Kita: Quereinstieg wird beliebter\n\nIn Seewalden können Erwachsene seit diesem Herbst eine Ausbildung zur Erzieherin oder zum Erzieher machen, ohne auf ein Gehalt verzichten zu müssen. Das Programm richtet sich an Menschen über 30, die schon in einem anderen Beruf gearbeitet haben. Drei Tage pro Woche arbeiten sie in einer Kita, zwei Tage lernen sie an der Fachschule. Vom ersten Monat an bekommen sie ein Gehalt.\n„Früher konnten sich viele eine zweite Ausbildung einfach nicht leisten“, sagt Programmleiterin Doris Hellwig. Für die 40 Plätze haben sich fast 300 Personen beworben. Wer teilnehmen will, muss vorher ein Praktikum von zwei Wochen in einer Kita machen. So wissen alle, worauf sie sich einlassen.\nEiner der Teilnehmer ist Thomas Reuter. Der 47-Jährige hat zwanzig Jahre in einer Bank gearbeitet. „Am Anfang war der Lärm das Schwierigste. Nach dem ersten Tag hatte ich Kopfschmerzen“, erzählt er und lacht. Inzwischen hat er sich daran gewöhnt. Schwerer fällt ihm das Lernen: Seine letzte Prüfung hat er vor fast dreißig Jahren geschrieben. Trotzdem ist er sicher: „Das war die beste Entscheidung meines Lebens.“\n\nTEXT B · Eine Werkstatt im leeren Laden\n\nZwei Jahre lang stand das Geschäft in der Mühlenstraße leer. Seit März drehen sich dort Töpferscheiben: Merle Schuster und Defne Aksoy haben eine kleine Keramikwerkstatt eröffnet. Möglich wurde das durch ein Programm der Stadt. Wer einen leeren Laden in der Altstadt nutzt, zahlt im ersten Jahr nur 100 Euro Miete im Monat. Die Bedingung: Das Geschäft muss an mindestens vier Tagen pro Woche geöffnet sein.\nDie beiden Freundinnen verkaufen Tassen, Teller und Vasen, die sie selbst herstellen. Das meiste Geld verdienen sie aber mit Kursen. Dreimal pro Woche kommen abends Gruppen von sechs Personen, um selbst eine Schale oder einen Becher zu machen. „Die Kurse sind oft schon Wochen vorher ausgebucht“, erzählt Merle Schuster.\nLeicht ist der Anfang trotzdem nicht. Der Brennofen braucht viel Strom, und im Winter waren die Kosten höher als geplant. Außerdem arbeiten beide fast jeden Samstag. Ans Aufgeben denken sie aber nicht. Im Frühling wollen sie ihre erste Mitarbeiterin einstellen, eine Kunststudentin, die am Wochenende im Laden helfen soll.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text A: Wer kann an dem neuen Programm teilnehmen? [fr] Texte A : qui peut participer au nouveau programme ?",
+          "explanation": "Le programme s’adresse aux personnes de plus de 30 ans « die schon in einem anderen Beruf gearbeitet haben ». Il ne vise ni les jeunes sortant de l’école ni les éducatrices déjà formées.",
+          "options": [
+            {
+              "id": "a",
+              "label": "junge Leute, die gerade die Schule beendet haben",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Erwachsene, die schon in einem Beruf gearbeitet haben",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Erzieherinnen, die eine Kita leiten möchten",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text A: Warum ist das Programm für viele Menschen attraktiv? [fr] Texte A : pourquoi le programme attire-t-il beaucoup de monde ?",
+          "explanation": "« Vom ersten Monat an bekommen sie ein Gehalt » ; la responsable explique qu’avant, beaucoup ne pouvaient pas se payer une deuxième formation. Un stage de deux semaines en crèche est obligatoire, et l’école a lieu deux jours par semaine pendant toute la formation.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie bekommen von Anfang an ein Gehalt.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie brauchen keine Erfahrung mit Kindern.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie gehen nur zwei Wochen zur Fachschule.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text A: Was sagt Thomas Reuter über seine Ausbildung? [fr] Texte A : que dit Thomas Reuter de sa formation ?",
+          "explanation": "« Schwerer fällt ihm das Lernen » : sa dernière épreuve date de presque trente ans. Le bruit était difficile au début, mais « inzwischen hat er sich daran gewöhnt » ; il parle de la meilleure décision de sa vie, il ne regrette donc rien.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Der Lärm in der Kita stört ihn immer noch sehr.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er bereut, dass er seine Stelle bei der Bank aufgegeben hat.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Das Lernen für Prüfungen ist für ihn nicht leicht.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text B: Was müssen Geschäfte tun, damit sie weniger Miete zahlen? [fr] Texte B : que doivent faire les commerces pour payer moins de loyer ?",
+          "explanation": "Condition du programme : « Das Geschäft muss an mindestens vier Tagen pro Woche geöffnet sein. » Les cours et l’étudiante en art sont des choix des deux fondatrices, pas des conditions de la ville.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie müssen Kurse für die Stadt anbieten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie müssen regelmäßig geöffnet sein.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie müssen eine Kunststudentin einstellen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text B: Womit verdienen die beiden Frauen am meisten Geld? [fr] Texte B : qu’est-ce qui rapporte le plus aux deux femmes ?",
+          "explanation": "« Das meiste Geld verdienen sie aber mit Kursen » : des groupes de six personnes, trois soirs par semaine. Elles vendent aussi de la vaisselle, mais cela rapporte moins ; les restaurants ne sont pas mentionnés.",
+          "options": [
+            {
+              "id": "a",
+              "label": "mit dem Verkauf von Tassen und Tellern",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "mit Bestellungen von Restaurants",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "mit Kursen für kleine Gruppen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text B: Was planen Merle Schuster und Defne Aksoy? [fr] Texte B : que prévoient Merle Schuster et Defne Aksoy ?",
+          "explanation": "« Im Frühling wollen sie ihre erste Mitarbeiterin einstellen » : une étudiante qui aidera le week-end. Elles travaillent presque tous les samedis, mais ne disent pas vouloir arrêter ; le four consomme beaucoup, aucun nouvel achat n’est prévu.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie wollen bald eine Hilfe für den Laden einstellen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Sie wollen am Samstag nicht mehr arbeiten.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie wollen einen größeren Brennofen kaufen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e1-lesen-3",
+      "section": "lesen",
+      "teil": 3,
+      "maxPoints": 7,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 3 · Jobs, Kurse und Beratung",
+      "estimatedMinutes": 10,
+      "instructions": "Sieben Personen suchen ein Angebot. Lesen Sie die Anzeigen a bis j. Welche Anzeige passt zu welcher Person? Für eine Person passt keine Anzeige. [fr] Sept personnes cherchent une offre. Lisez les annonces a à j. Quelle annonce convient à quelle personne ? Pour une personne, aucune annonce ne convient.\n\nANZEIGEN\n\na) Erntehilfe gesucht: Unser Obsthof braucht für die Apfelernte von Mitte September bis Ende Oktober Helferinnen und Helfer ab 18 Jahren. Montag bis Samstag von 7 bis 15 Uhr, 14 Euro pro Stunde. Ein Zimmer in unserem Gästehaus bekommen Sie kostenlos.\nb) Fit fürs Vorstellungsgespräch: In unserem Workshop üben Sie typische Fragen vor der Kamera und bekommen ehrliche Rückmeldungen. Samstag von 9 bis 16 Uhr, höchstens acht Personen, 35 Euro. Anmeldung bei der Volkshochschule.\nc) Deutsch für den Beruf: Kurs für Pflegekräfte und Handwerker mit Sprachniveau B1. Wir üben Telefongespräche, kurze Berichte und Fachwörter. Montags und mittwochs von 18 bis 20 Uhr, zwölf Wochen, 160 Euro.\nd) Nachhilfelehrerinnen und Nachhilfelehrer gesucht: Unser Lernstudio in der Innenstadt sucht Studierende für Mathematik und Englisch. Unterricht nachmittags von Montag bis Freitag, zwei bis sechs Stunden pro Woche, 16 Euro pro Stunde.\ne) Servicekräfte für das Wochenende: Ausflugslokal am See sucht freundliche Hilfe für Samstag und Sonntag, von Mai bis September. Erfahrung ist nicht nötig, wir arbeiten Sie gern ein. Mindestalter 18 Jahre.\nf) Bewerbung prüfen lassen: Die Beratungsstelle im Rathaus liest Ihren Lebenslauf und Ihr Anschreiben und gibt Ihnen Tipps. Dienstag und Donnerstag von 14 bis 18 Uhr, ohne Termin und kostenlos. Beratung auf Deutsch, Englisch und Arabisch.\ng) Buchhaltung für Selbstständige: Online-Kurs für alle, die schon ein eigenes Geschäft haben. Rechnungen, Steuern, Belege. Acht Abende, 120 Euro, mit Zertifikat.\nh) Ihr eigenes Unternehmen? Erfahrene Unternehmerinnen und Unternehmer im Ruhestand beraten Sie kostenlos zu Ihrer Geschäftsidee: Plan, Finanzierung, erste Schritte. Termine nach Vereinbarung, auch abends.\ni) Ferienjob im Freibad: Für Juli und August suchen wir Hilfe an der Kasse und im Kiosk. Ab 16 Jahren, Schwimmkenntnisse sind nicht nötig. Arbeitszeit von 10 bis 18 Uhr.\nj) Messe „Ausbildung und Studium“: Am Samstag stellen über 80 Betriebe und Hochschulen aus der Region ihre Angebote vor. Von 10 bis 17 Uhr in der Stadthalle, Eintritt frei.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Jonte ist 17 und möchte in den Sommerferien Geld verdienen. Er schwimmt nicht gut und möchte nur tagsüber arbeiten. Welche Anzeige passt? [fr] Quelle annonce convient à Jonte ?",
+          "explanation": "Annonce i : job d’été à la caisse et au kiosque, dès 16 ans, sans savoir nager, de 10 h à 18 h. La récolte (a) et le restaurant (e) exigent 18 ans.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige i",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Frau Haddad hat bald ihr erstes Vorstellungsgespräch in Deutschland und ist sehr nervös. Sie möchte vorher üben. Unter der Woche hat sie keine Zeit. Welche Anzeige passt? [fr] Quelle annonce convient à Mme Haddad ?",
+          "explanation": "Annonce b : atelier d’entraînement à l’entretien, le samedi. La permanence f relit seulement les dossiers, le mardi et le jeudi ; le cours c a lieu en semaine.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige b",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige c",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Herr Kowalski möchte eine eigene Bäckerei eröffnen, weiß aber nicht, wie er anfangen soll. Für eine Beratung hat er kein Geld übrig. Welche Anzeige passt? [fr] Quelle annonce convient à M. Kowalski ?",
+          "explanation": "Annonce h : conseil gratuit sur un projet d’entreprise (plan, financement, premiers pas). Le cours g s’adresse à ceux qui ont déjà une entreprise et il est payant ; f concerne les candidatures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige g",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige h",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Anzeige f",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Lea studiert Mathematik und sucht für das Semester einen Job, in dem sie ihr Fach nutzen kann. Am Wochenende fährt sie zu ihren Eltern. Welche Anzeige passt? [fr] Quelle annonce convient à Lea ?",
+          "explanation": "Annonce d : soutien scolaire en mathématiques et en anglais, l’après-midi en semaine, pour des étudiants. Le restaurant (e) cherche du monde le week-end ; c est un cours, pas un emploi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige c",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "keine Anzeige",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Anzeige d",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Marta ist 22 und macht nach dem Studium eine Pause. Im Herbst möchte sie draußen arbeiten und Geld sparen. In der Gegend hat sie keine Wohnung. Welche Anzeige passt? [fr] Quelle annonce convient à Marta ?",
+          "explanation": "Annonce a : récolte des pommes de mi-septembre à fin octobre, en plein air, avec une chambre gratuite. Le restaurant (e) ne loge personne et la saison de la piscine (i) est l’été.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige a",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Konstantin ist 15. In den Sommerferien möchte er Geld verdienen, am liebsten in einem Schwimmbad oder in einem Restaurant. Welche Anzeige passt? [fr] Quelle annonce convient à Konstantin ?",
+          "explanation": "Aucune annonce : la piscine (i) embauche à partir de 16 ans, le restaurant (e) et la récolte (a) à partir de 18 ans. Konstantin n’a que 15 ans.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige i",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige e",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "keine Anzeige",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Anzeige a",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Nora macht nächstes Jahr Abitur. Sie weiß noch nicht, ob sie eine Ausbildung oder ein Studium machen soll, und möchte möglichst viele Möglichkeiten kennenlernen. Welche Anzeige passt? [fr] Quelle annonce convient à Nora ?",
+          "explanation": "Annonce j : salon où plus de 80 entreprises et écoles supérieures présentent formations en alternance et études, entrée libre. L’atelier b et la permanence f supposent qu’elle sache déjà où postuler.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige f",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige j",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige b",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "keine Anzeige",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e1-lesen-4",
+      "section": "lesen",
+      "teil": 4,
+      "maxPoints": 7,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 4 · Meinungen zur Vier-Tage-Woche",
+      "estimatedMinutes": 15,
+      "instructions": "Lesen Sie die Frage und die sieben Beiträge. Ist die Person dafür? Wählen Sie jeweils: richtig oder falsch. [fr] Lisez la question et les sept commentaires. La personne est-elle pour ? Choisissez chaque fois : vrai ou faux.\n\nLESERFORUM · FRAGE DER WOCHE\n„Vier Tage arbeiten, drei Tage frei: Soll die Vier-Tage-Woche zur Regel werden?“\n\nAnnika, 31: Ich arbeite in einer Werbeagentur, und wir testen die Vier-Tage-Woche seit einem Jahr. Am Anfang hatte ich Angst vor Stress. Aber wir haben unnötige Besprechungen gestrichen und schaffen genauso viel wie vorher. Am freien Freitag erledige ich Arzttermine und Einkäufe, und das Wochenende gehört endlich der Familie.\n\nBernd, 56: Ich habe eine kleine Bäckerei mit sechs Angestellten. Unsere Kundschaft will jeden Tag frische Brötchen, auch am Samstag. Wenn alle nur noch vier Tage arbeiten, brauche ich zwei zusätzliche Leute, und die finde ich nicht. In großen Büros mag das funktionieren, im Handwerk leider nicht.\n\nFatma, 44: Zehn Stunden an einem Tag? Ich arbeite am Empfang einer Arztpraxis, und nach acht Stunden bin ich völlig erschöpft. Wenn man dieselbe Arbeit in vier Tagen schaffen muss, werden die Tage einfach länger. Dann arbeite ich lieber fünf normale Tage und habe abends noch etwas Energie.\n\nMilan, 26: Viele junge Leute wollen heute nicht nur ein gutes Gehalt, sondern auch Zeit für ihr Leben. Firmen, die eine Vier-Tage-Woche anbieten, finden deshalb viel leichter gutes Personal. Ich würde sogar etwas weniger verdienen, wenn ich dafür einen Tag mehr frei hätte.\n\nGisela, 63: Als ich jung war, hat man noch am Samstag gearbeitet. Damals haben viele gesagt, die Fünf-Tage-Woche würde die Wirtschaft ruinieren. Das ist nicht passiert. Ich glaube, mit der Vier-Tage-Woche wird es genauso sein. Man sollte nicht so ängstlich sein, sondern es einfach ausprobieren.\n\nTarek, 38: Natürlich klingt ein langes Wochenende toll. Aber ich bin Lehrer, und die Kinder brauchen an fünf Tagen Unterricht. Auch Krankenhäuser und Busse können nicht einfach einen Tag schließen. Am Ende hätten nur manche Berufe mehr Freizeit, und das fände ich ungerecht.\n\nLisa, 29: Seit der Geburt meiner Tochter arbeite ich vier Tage pro Woche, allerdings für weniger Geld. Wenn das für alle normal wäre, müssten sich Mütter nicht mehr zwischen Beruf und Familie entscheiden. Auch die Väter hätten mehr Zeit für ihre Kinder. Ich finde, es wird höchste Zeit.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Annika ist für die Vier-Tage-Woche. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Son entreprise l’essaie depuis un an : on produit autant, et le vendredi libre lui laisse un vrai week-end en famille. Elle est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Bernd ist für die Vier-Tage-Woche. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Boulanger, il devrait embaucher deux personnes qu’il ne trouve pas : « im Handwerk leider nicht ». Il est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Fatma ist für die Vier-Tage-Woche. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Des journées de dix heures l’épuiseraient : « Dann arbeite ich lieber fünf normale Tage ». Elle est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Milan ist für die Vier-Tage-Woche. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il accepterait même de gagner un peu moins pour un jour libre de plus. Il est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Gisela ist für die Vier-Tage-Woche. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle rappelle que la semaine de cinq jours n’a pas ruiné l’économie et conclut : « es einfach ausprobieren ». Elle est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Tarek ist für die Vier-Tage-Woche. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Natürlich … Aber » : il reconnaît l’attrait d’un long week-end, mais beaucoup de métiers ne peuvent pas fermer un jour, ce qu’il trouverait injuste. Il est contre.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Lisa ist für die Vier-Tage-Woche. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Si c’était la norme, les mères n’auraient plus à choisir entre travail et famille : « es wird höchste Zeit ». Elle est pour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e1-lesen-5",
+      "section": "lesen",
+      "teil": 5,
+      "maxPoints": 4,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 5 · Informationen für Praktikanten",
+      "estimatedMinutes": 10,
+      "instructions": "Lesen Sie den Text und die Aufgaben 1 bis 4. Wählen Sie jeweils die richtige Antwort. [fr] Lisez le texte et les questions 1 à 4. Choisissez chaque fois la bonne réponse.\n\nSTADTWERKE SEEWALDEN · INFORMATIONEN FÜR PRAKTIKANTINNEN UND PRAKTIKANTEN\n\nARBEITSZEIT\nSie arbeiten 35 Stunden pro Woche. Morgens können Sie zwischen 7.30 Uhr und 9 Uhr beginnen; bitte sprechen Sie Ihre Zeiten mit Ihrer Abteilung ab. Wer jünger als 18 ist, darf höchstens acht Stunden am Tag und nicht nach 20 Uhr arbeiten.\n\nPAUSEN UND ESSEN\nNach sechs Stunden Arbeit ist eine Pause von mindestens 30 Minuten Pflicht. Ein Mittagessen in der Kantine im Erdgeschoss kostet für Sie nur 3,50 Euro. Ihren Kantinenausweis bekommen Sie am ersten Tag am Empfang, zusammen mit Ihrem Schlüssel. Kaffee, Tee und Wasser gibt es in der Küche auf jeder Etage kostenlos.\n\nKRANKHEIT\nWenn Sie krank sind, rufen Sie bitte noch vor Arbeitsbeginn Ihre Betreuerin oder Ihren Betreuer an. Eine E-Mail reicht nicht. Eine Bescheinigung vom Arzt brauchen wir erst ab dem dritten Krankheitstag.\n\nSICHERHEIT\nIn der Werkstatt und im Lager müssen alle Sicherheitsschuhe tragen. Wenn Sie keine eigenen haben, können Sie sich im Lager ein Paar ausleihen. Im Büro dürfen Sie normale Schuhe tragen.\n\nZEUGNIS\nAm Ende des Praktikums bekommen Sie ein Zeugnis. Dafür schreiben Sie in der letzten Woche einen kurzen Bericht über Ihre Aufgaben und geben ihn Ihrer Betreuerin oder Ihrem Betreuer.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wann beginnt die Arbeit am Morgen? [fr] Quand le travail commence-t-il le matin ?",
+          "explanation": "« zwischen 7.30 Uhr und 9 Uhr … bitte sprechen Sie Ihre Zeiten mit Ihrer Abteilung ab » : l’heure se choisit dans cette plage, avec le service. La règle des moins de 18 ans concerne la durée et le soir, pas le début.",
+          "options": [
+            {
+              "id": "a",
+              "label": "für alle Praktikanten pünktlich um halb acht",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "zwischen halb acht und neun, nach Absprache",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "für Jüngere erst um neun, für Ältere früher",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was bekommt man am ersten Tag am Empfang? [fr] Que reçoit-on le premier jour à l’accueil ?",
+          "explanation": "« Ihren Kantinenausweis bekommen Sie am ersten Tag am Empfang, zusammen mit Ihrem Schlüssel. » Les chaussures s’empruntent au magasin, et le repas coûte 3,50 euros.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sicherheitsschuhe und einen Schlüssel",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "ein kostenloses Mittagessen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "einen Ausweis für die Kantine und einen Schlüssel",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was muss man tun, wenn man krank ist? [fr] Que faut-il faire quand on est malade ?",
+          "explanation": "« rufen Sie bitte noch vor Arbeitsbeginn Ihre Betreuerin oder Ihren Betreuer an. Eine E-Mail reicht nicht. » Le certificat médical n’est exigé qu’à partir du troisième jour.",
+          "options": [
+            {
+              "id": "a",
+              "label": "vor Arbeitsbeginn die Betreuungsperson anrufen",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "schon am ersten Tag eine Bescheinigung bringen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "der Betreuerin oder dem Betreuer eine E-Mail schreiben",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "sich am dritten Tag am Empfang melden",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was gehört zum Ende des Praktikums? [fr] Que faut-il faire à la fin du stage ?",
+          "explanation": "« Dafür schreiben Sie in der letzten Woche einen kurzen Bericht über Ihre Aufgaben » : l’attestation suppose ce court rapport. Les chaussures sont seulement prêtées ; aucune présentation au service n’est demandée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man darf die Sicherheitsschuhe behalten.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Man bekommt ohne weitere Aufgabe ein Zeugnis.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man stellt seine Arbeit der ganzen Abteilung vor.",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Man schreibt einen kurzen Text über seine Arbeit.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "b1-e1-hoeren-1",
+      "section": "hoeren",
+      "teil": 1,
+      "maxPoints": 10,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Kurze Texte",
+      "estimatedMinutes": 10,
+      "instructions": "Sie hören fünf kurze Texte, jeden Text zweimal. Zu jedem Text gibt es zwei Aufgaben. [fr] Vous entendez cinq textes courts, chacun deux fois. Chaque texte a deux questions.\n\nText 1 · Eine Nachricht auf dem Anrufbeantworter\nText 2 · Eine Durchsage im Supermarkt\nText 3 · Ein Tipp im Radio\nText 4 · Eine Sprachnachricht von einem Kollegen\nText 5 · Eine Durchsage in einer Firma",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Text 1: Herr Engels Gespräch soll an einem anderen Tag stattfinden. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Le chef de service doit partir jeudi ; Mme Wendt propose de venir « am Freitag um halb neun » à la place.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Text 1: Was soll Herr Engel mitbringen? [fr] Texte 1 : qu’est-ce que M. Engel doit apporter ?",
+          "explanation": "« Bitte bringen Sie Ihre Zeugnisse im Original mit, die Kopien haben wir schon. » Les copies sont donc déjà là ; le CV n’est pas demandé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kopien seiner Zeugnisse",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "seine Zeugnisse im Original",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "einen neuen Lebenslauf",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Text 2: Der Supermarkt sucht nur Aushilfen für die Kasse. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "On cherche des aides « an der Kasse und im Lager » : à la caisse et à l’entrepôt.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Text 2: Was sollen Interessierte tun? [fr] Texte 2 : que doivent faire les personnes intéressées ?",
+          "explanation": "« sprechen Sie einfach mit unserer Marktleiterin am Informationsstand » ; un CV écrit n’est pas nécessaire et Internet n’est pas mentionné.",
+          "options": [
+            {
+              "id": "a",
+              "label": "einen Lebenslauf an der Kasse abgeben",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "im Internet ein Formular ausfüllen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "direkt mit der Marktleiterin sprechen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Text 3: Für den Samstag muss man sich vorher anmelden. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Eine Anmeldung ist nicht nötig » : on vient librement.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Text 3: Was können Jugendliche am Samstag machen? [fr] Texte 3 : que peuvent faire les jeunes samedi ?",
+          "explanation": "Ils peuvent regarder une boulangère, un électricien ou une peintre au travail « und selbst etwas ausprobieren ». On peut apporter sa candidature, mais personne ne signe de contrat ce jour-là.",
+          "options": [
+            {
+              "id": "a",
+              "label": "in Betrieben selbst etwas ausprobieren",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "einen Kurs für Bewerbungen besuchen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "gleich einen Ausbildungsvertrag unterschreiben",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Text 4: Dominik kann am Mittwoch nicht arbeiten, weil er krank ist. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "C’est sa fille qui a de la fièvre, et sa femme est en voyage : il doit garder l’enfant.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Text 4: Was bietet Dominik Sarah an? [fr] Texte 4 : que propose Dominik à Sarah ?",
+          "explanation": "« Dafür mache ich gern deine Spätschicht am Freitag. » Il a déjà parlé au chef pour lui-même ; c’est Sarah qui ferait son service du mercredi matin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er übernimmt ihre Spätschicht am Freitag.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er fragt für sie den Chef um Erlaubnis.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er arbeitet für sie am Mittwochmorgen.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q9",
+          "type": "choice",
+          "prompt": "Text 5: Während der Übung soll man den Aufzug nicht benutzen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« verlassen Sie bitte sofort das Gebäude über die Treppen, nicht mit dem Aufzug ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q10",
+          "type": "choice",
+          "prompt": "Text 5: Was ist heute anders als sonst? [fr] Texte 5 : qu’est-ce qui change aujourd’hui ?",
+          "explanation": "« Die Kantine hat deshalb heute ausnahmsweise bis vierzehn Uhr dreißig geöffnet » : exceptionnellement plus longtemps, à cause de l’exercice. Le parking sert de point de rassemblement, il n’est pas fermé.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Kantine schließt früher als sonst.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Die Kantine ist länger geöffnet als sonst.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Der Parkplatz ist ab vierzehn Uhr gesperrt.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-e1-hoeren-1-text1",
+          "questionId": "q1",
+          "caption": "Text 1 · Eine Nachricht auf dem Anrufbeantworter",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e1-hoeren-1-text1",
+          "questionId": "q2",
+          "caption": "Text 1 · Eine Nachricht auf dem Anrufbeantworter",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e1-hoeren-1-text2",
+          "questionId": "q3",
+          "caption": "Text 2 · Eine Durchsage im Supermarkt",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e1-hoeren-1-text2",
+          "questionId": "q4",
+          "caption": "Text 2 · Eine Durchsage im Supermarkt",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e1-hoeren-1-text3",
+          "questionId": "q5",
+          "caption": "Text 3 · Ein Tipp im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e1-hoeren-1-text3",
+          "questionId": "q6",
+          "caption": "Text 3 · Ein Tipp im Radio",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e1-hoeren-1-text4",
+          "questionId": "q7",
+          "caption": "Text 4 · Eine Sprachnachricht von einem Kollegen",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e1-hoeren-1-text4",
+          "questionId": "q8",
+          "caption": "Text 4 · Eine Sprachnachricht von einem Kollegen",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e1-hoeren-1-text5",
+          "questionId": "q9",
+          "caption": "Text 5 · Eine Durchsage in einer Firma",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e1-hoeren-1-text5",
+          "questionId": "q10",
+          "caption": "Text 5 · Eine Durchsage in einer Firma",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-e1-hoeren-2",
+      "section": "hoeren",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Begrüßung im Hotel",
+      "estimatedMinutes": 8,
+      "instructions": "Sie hören einen Text zweimal. Lesen Sie zuerst die Aufgaben 1 bis 5 und wählen Sie dann jeweils a, b oder c. [fr] Vous entendez un texte deux fois. Lisez d’abord les questions 1 à 5, puis choisissez chaque fois a, b ou c.\n\nSie haben einen Sommerjob in einem Hotel an der Ostsee. Die Chefin begrüßt die neuen Saisonkräfte. [fr] Vous avez un job d’été dans un hôtel au bord de la mer Baltique. La directrice accueille les nouveaux saisonniers.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was sagt Frau Seidel über den Dienstplan? [fr] Que dit Mme Seidel du planning ?",
+          "explanation": "« Ihren Dienstplan bekommen Sie immer am Donnerstag für die nächste Woche. » Il n’est question ni d’Internet ni d’une réunion chaque matin.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man bekommt ihn jeden Donnerstag für die nächste Woche.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Man kann ihn jederzeit selbst im Internet ändern.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Man bespricht ihn jeden Morgen mit der Chefin.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was soll man tun, wenn man einen Arbeitstag tauschen möchte? [fr] Que faut-il faire pour échanger un jour de travail ?",
+          "explanation": "« klären Sie das bitte direkt mit einer Kollegin oder einem Kollegen » ; ensuite seulement, on prévient M. Ludwig.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Frau Seidel eine E-Mail schreiben",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "das direkt mit einem Kollegen klären",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "einen Antrag an der Rezeption abgeben",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was müssen die Saisonkräfte bezahlen? [fr] Que doivent payer les saisonniers ?",
+          "explanation": "« Das Frühstück und das Mittagessen sind für Sie kostenlos, das Abendessen kostet drei Euro. » Pour la chambre : « Miete zahlen Sie nicht. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "das Frühstück",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "das Zimmer im Personalhaus",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "das Abendessen",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was gilt für den Urlaub? [fr] Quelle règle s’applique aux congés ?",
+          "explanation": "« Urlaub ist in dieser Zeit leider nicht möglich » : en juillet et en août, pas de congés. Le délai de deux semaines concerne seulement un jour libre pour une fête de famille.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Man muss ihn zwei Wochen vorher beantragen.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Im Juli und August gibt es keinen Urlaub.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Man bekommt ihn nur für Familienfeiern.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was passiert jeden Montagabend? [fr] Que se passe-t-il chaque lundi soir ?",
+          "explanation": "« Jeden Montagabend gehört der Strand … uns. Dann machen wir ein Lagerfeuer für das ganze Team. » Le feu est pour l’équipe, pas pour les clients ; la tenue de travail est distribuée aujourd’hui.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Gäste machen am Strand ein Lagerfeuer.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das Personal bekommt neue Arbeitskleidung.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Das Team trifft sich am Strand.",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-e1-hoeren-2-hotel",
+          "caption": "Begrüßung im Hotel Dünenblick",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-e1-hoeren-3",
+      "section": "hoeren",
+      "teil": 3,
+      "maxPoints": 7,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Ein Gespräch vor dem Vorstellungsgespräch",
+      "estimatedMinutes": 10,
+      "instructions": "Sie hören ein Gespräch zweimal. Lesen Sie zuerst die Aussagen 1 bis 7. Sind sie richtig oder falsch? [fr] Vous entendez une conversation deux fois. Lisez d’abord les affirmations 1 à 7. Sont-elles vraies ou fausses ?\n\nElif trifft ihren Nachbarn Jonathan im Treppenhaus. Er probiert gerade einen Anzug an. [fr] Elif rencontre son voisin Jonathan dans l’escalier. Il est en train d’essayer un costume.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Jonathan hat heute ein Vorstellungsgespräch. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Nein, erst morgen » : l’entretien a lieu demain à dix heures ; aujourd’hui, il essaie seulement son costume.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Jonathan hat sich bei dem Büro beworben, obwohl es keine Stelle ausgeschrieben hatte. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "« Die hatten gar keine Stelle ausgeschrieben. Ich habe einfach eine Bewerbung geschickt » : c’est une candidature spontanée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Das Büro hat sehr schnell auf seine Bewerbung reagiert. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "La réponse est arrivée « nach drei Wochen » : il n’y pensait même plus.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Im letzten Vorstellungsgespräch hatte Jonathan Probleme mit einer Frage. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il ne savait pas quoi répondre à la question sur ses points faibles : « Das war peinlich. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Elif findet den Anzug für das Gespräch passend. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "À la question « Zu viel für ein Architekturbüro? », elle répond « ehrlich gesagt ja » et lui conseille une chemise et un bon pantalon.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Jonathan muss noch Arbeitsproben für das Gespräch vorbereiten. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Il doit terminer « meine Mappe mit den Zeichnungen » : le cabinet veut voir ses dessins.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Elif und Jonathan wollen heute Abend zusammen essen. Richtig oder falsch? [fr] Vrai ou faux ?",
+          "explanation": "Elle propose son aide ce soir ; il répond : « Komm doch um acht vorbei, dann koche ich uns etwas. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-e1-hoeren-3-gespraech",
+          "caption": "Elif und Jonathan im Treppenhaus",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-e1-hoeren-4",
+      "section": "hoeren",
+      "teil": 4,
+      "maxPoints": 8,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 4 · Eine Radiodiskussion: Sich selbstständig machen?",
+      "estimatedMinutes": 12,
+      "instructions": "Sie hören eine Diskussion im Radio zweimal. Lesen Sie zuerst die Aussagen 1 bis 8. Wer sagt was? [fr] Vous entendez un débat à la radio deux fois. Lisez d’abord les affirmations 1 à 8. Qui dit quoi ?\n\nDie Moderatorin spricht mit Nele Hartwig, Goldschmiedin mit eigener Werkstatt, und mit Rainer Ostrowski, der Menschen bei der Gründung einer Firma berät. [fr] L’animatrice parle avec Nele Hartwig, orfèvre qui a son propre atelier, et avec Rainer Ostrowski, qui conseille les créateurs d’entreprise.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer sagt das? Viele junge Leute wünschen sich ein eigenes Unternehmen. [fr] Qui dit cela ?",
+          "explanation": "L’animatrice cite un sondage en introduction : « jede dritte junge Person möchte später einmal ein eigenes Unternehmen haben ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Nele Hartwig",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Rainer Ostrowski",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer sagt das? In der alten Stelle konnte ich keine eigenen Ideen verwirklichen. [fr] Qui dit cela ?",
+          "explanation": "Nele Hartwig : chez un grand bijoutier, elle devait « nur Ringe reparieren, nie eigene Ideen umsetzen ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nele Hartwig",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Rainer Ostrowski",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wer sagt das? Der Wunsch nach Freiheit allein genügt nicht. [fr] Qui dit cela ?",
+          "explanation": "Rainer Ostrowski : vouloir décider librement « ist verständlich, aber es reicht nicht » ; il faut surtout un plan précis.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nele Hartwig",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Rainer Ostrowski",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wer sagt das? Am Anfang waren die Kosten höher als gedacht. [fr] Qui dit cela ?",
+          "explanation": "Nele Hartwig : « ich habe die Kosten unterschätzt » ; les assurances lui ont coûté presque la moitié de son bénéfice la première année.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nele Hartwig",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Rainer Ostrowski",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wer sagt das? Viele Selbstständige berichten, dass sie mehr arbeiten als früher. [fr] Qui dit cela ?",
+          "explanation": "C’est l’animatrice qui rapporte ce que racontent beaucoup de créateurs ; Nele Hartwig répond ensuite pour elle-même (« Leider ja »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Nele Hartwig",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Rainer Ostrowski",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q6",
+          "type": "choice",
+          "prompt": "Wer sagt das? Pausen sollte man genauso fest planen wie Kundentermine. [fr] Qui dit cela ?",
+          "explanation": "Rainer Ostrowski : « Planen Sie Pausen genauso fest ein wie Termine mit Kunden. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nele Hartwig",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Rainer Ostrowski",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q7",
+          "type": "choice",
+          "prompt": "Wer sagt das? Zuerst habe ich meinen Schmuck nur auf Märkten verkauft. [fr] Qui dit cela ?",
+          "explanation": "Nele Hartwig : « Ich habe zuerst nur auf Märkten verkauft » ; elle n’a loué l’atelier qu’avec assez de clients fidèles.",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nele Hartwig",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Rainer Ostrowski",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q8",
+          "type": "choice",
+          "prompt": "Wer sagt das? Mit guter Vorbereitung ist eine Gründung weniger riskant, als viele glauben. [fr] Qui dit cela ?",
+          "explanation": "Rainer Ostrowski conclut : « mit guter Vorbereitung ist es viel weniger gefährlich, als die meisten denken ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "die Moderatorin",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Nele Hartwig",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Rainer Ostrowski",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "b1-e1-hoeren-4-diskussion",
+          "caption": "Radiosendung „Arbeit heute“",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "b1-e1-schreiben-1",
+      "section": "schreiben",
+      "teil": 1,
+      "maxPoints": 40,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Eine E-Mail an Ihren Freund Vincent",
+      "estimatedMinutes": 20,
+      "instructions": "Lesen Sie die Situation und die Aufgabe. Schreiben Sie Ihren Text in das Feld unten. [fr] Lisez la situation et la tâche. Écrivez votre texte dans le champ ci-dessous.\n\nSITUATION\nSie haben vor einer Woche eine neue Stelle in einer Firma angefangen. Ihr Freund Vincent hat Ihnen geschrieben: Er möchte wissen, wie Ihre erste Woche war. [fr] Vous avez commencé un nouvel emploi dans une entreprise il y a une semaine. Votre ami Vincent vous a écrit : il veut savoir comment s’est passée votre première semaine.\n\nAUFGABE\nAntworten Sie Vincent mit einer E-Mail (etwa 80 Wörter) und gehen Sie auf diese drei Punkte ein: [fr] Répondez à Vincent par un courriel (environ 80 mots) en traitant ces trois points :\n• Beschreiben Sie: Was haben Sie in der ersten Woche erlebt? [fr] Décrivez ce que vous avez vécu pendant la première semaine.\n• Begründen Sie: Was gefällt Ihnen an der neuen Stelle besonders? [fr] Expliquez ce qui vous plaît particulièrement dans ce nouvel emploi.\n• Machen Sie einen Vorschlag: Sie möchten mit Vincent Ihre neue Stelle feiern. [fr] Faites une proposition : vous voulez fêter votre nouvel emploi avec Vincent.\n\nLänge: mindestens 70 Wörter, höchstens 1000 Zeichen. [fr] Longueur : au moins 70 mots, 1000 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les trois points (première semaine, ce qui plaît et pourquoi, proposition pour fêter le nouvel emploi), courriel amical avec appel et salutation (du)",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+          "maxPoints": 10
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+          "maxPoints": 10
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 10
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 70,
+        "maxChars": 1000
+      }
+    },
+    {
+      "id": "b1-e1-schreiben-2",
+      "section": "schreiben",
+      "teil": 2,
+      "maxPoints": 40,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 2 · Ein Beitrag im Forum: Praktikum in der Schule",
+      "estimatedMinutes": 25,
+      "instructions": "Lesen Sie die Frage im Forum und den Beitrag. Schreiben Sie Ihre Meinung in das Feld unten. [fr] Lisez la question du forum et la contribution. Écrivez votre avis dans le champ ci-dessous.\n\nSITUATION\nIn einem Onlineforum für Eltern und Jugendliche geht es um die Frage: „Sollen alle Schülerinnen und Schüler vor dem Abschluss ein Praktikum von drei Monaten machen?“ Sie lesen diesen Beitrag: [fr] Sur un forum en ligne pour parents et adolescents, on débat de la question : « Tous les élèves doivent-ils faire un stage de trois mois avant la fin de leur scolarité ? » Vous lisez cette contribution :\n\nRalf, 52: Drei Monate sind viel zu lang. Die Jugendlichen verpassen in dieser Zeit wichtigen Unterricht, und viele Betriebe haben gar keine Zeit, sich um Praktikanten zu kümmern. Zwei Wochen reichen völlig, um einen Beruf kennenzulernen.\n\nAUFGABE\nSchreiben Sie Ihre Meinung zu dieser Frage (etwa 80 Wörter). Geben Sie ein Beispiel und reagieren Sie auch auf Ralfs Beitrag. [fr] Donnez votre avis sur cette question (environ 80 mots). Donnez un exemple et réagissez aussi au message de Ralf.\n\nLänge: mindestens 70 Wörter, höchstens 1000 Zeichen. [fr] Longueur : au moins 70 mots, 1000 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : avis clair sur le stage obligatoire de trois mois, justifié par un exemple, réaction au message de Ralf",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+          "maxPoints": 10
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+          "maxPoints": 10
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 10
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 70,
+        "maxChars": 1000
+      }
+    },
+    {
+      "id": "b1-e1-schreiben-3",
+      "section": "schreiben",
+      "teil": 3,
+      "maxPoints": 20,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 3 · Eine Nachricht an die Kursleiterin",
+      "estimatedMinutes": 15,
+      "instructions": "Lesen Sie die Situation. Schreiben Sie eine höfliche Nachricht in das Feld unten. [fr] Lisez la situation. Écrivez un message poli dans le champ ci-dessous.\n\nSITUATION\nSie besuchen abends eine Weiterbildung im Projektmanagement. Am nächsten Dienstag können Sie nicht kommen, weil Sie länger arbeiten müssen. Ihre Kursleiterin heißt Frau Wiegand. [fr] Vous suivez le soir une formation continue en gestion de projet. Mardi prochain, vous ne pourrez pas venir parce que vous devez travailler plus tard. Votre formatrice s’appelle Mme Wiegand.\n\nAUFGABE\nSchreiben Sie Frau Wiegand eine kurze Nachricht (etwa 50 Wörter). Entschuldigen Sie sich, nennen Sie den Grund und fragen Sie, wie Sie den Stoff nachholen können. [fr] Écrivez un court message à Mme Wiegand (environ 50 mots). Excusez-vous, donnez la raison et demandez comment rattraper le cours.\n\nLänge: mindestens 50 Wörter, höchstens 600 Zeichen. [fr] Longueur : au moins 50 mots, 600 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : excuses, raison de l’absence, demande pour rattraper le cours ; registre formel (Sie), appel et salutation formels",
+          "maxPoints": 5
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : texte organisé (début, développement, fin), connecteurs variés",
+          "maxPoints": 5
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis et assez varié pour le thème, formules adaptées",
+          "maxPoints": 5
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : subordonnées et verbe à la bonne place ; les erreurs ne gênent pas la compréhension",
+          "maxPoints": 5
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 50,
+        "maxChars": 600
+      }
+    },
+    {
+      "id": "b1-e1-sprechen-1",
+      "section": "sprechen",
+      "teil": 1,
+      "maxPoints": 34,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Einen Begrüßungstag planen",
+      "estimatedMinutes": 5,
+      "instructions": "Hören Sie die Vorschläge Ihres Gesprächspartners oder Ihrer Gesprächspartnerin. Planen Sie dann gemeinsam und nehmen Sie Ihre Antwort auf. [fr] Écoutez les propositions de votre interlocuteur ou interlocutrice. Planifiez ensuite ensemble et enregistrez votre réponse.\n\nSITUATION\nIn Ihrer Firma beginnen im September fünf neue Auszubildende. Sie und Ihr Kollege Ivan sollen für sie einen Begrüßungstag organisieren. [fr] Dans votre entreprise, cinq nouveaux apprentis commencent en septembre. Votre collègue Ivan et vous devez organiser une journée d’accueil pour eux.\n\nPLANUNG\n• Wann beginnt der Tag, und wie lange dauert er?\n• Wer zeigt den Neuen die Firma?\n• Mittagessen: wo und mit wem?\n• Ein kleines Geschenk zur Begrüßung?\n• Was machen wir am Nachmittag?\n\nAufnahme: höchstens 3 Minuten. [fr] Enregistrement : 3 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : réactions aux propositions d’Ivan, propositions sur les cinq points (horaires, visite, repas, cadeau, après-midi) et accord final",
+          "maxPoints": 7
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 7
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 7
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 7
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 6
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-e1-sprechen-1-partner",
+          "caption": "Ivan macht Vorschläge",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 180
+      }
+    },
+    {
+      "id": "b1-e1-sprechen-2",
+      "section": "sprechen",
+      "teil": 2,
+      "maxPoints": 46,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Ein Thema präsentieren",
+      "estimatedMinutes": 6,
+      "instructions": "Wählen Sie ein Thema, A oder B. Präsentieren Sie es in etwa drei Minuten. [fr] Choisissez un sujet, A ou B. Présentez-le en trois minutes environ.\n\nTHEMA A · Im Homeoffice arbeiten: eine gute Idee?\nTHEMA B · Nach der Schule zuerst jobben und dann studieren?\n\nIHRE PRÄSENTATION\n1. Thema vorstellen [fr] Présenter le sujet\n2. Eigene Erfahrungen [fr] Expérience personnelle\n3. Situation im Heimatland [fr] Situation dans votre pays\n4. Vor- und Nachteile, Ihre Meinung [fr] Avantages et inconvénients, votre avis\n5. Schluss und Dank [fr] Conclusion et remerciements\n\nAufnahme: höchstens 4 Minuten. [fr] Enregistrement : 4 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les cinq étapes sur le sujet choisi (télétravail ou petits boulots avant les études), en trois minutes environ",
+          "maxPoints": 10
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 9
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 9
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 9
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 9
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-e1-sprechen-2-auftrag",
+          "caption": "Die Prüferin bittet um Ihre Präsentation",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 240
+      }
+    },
+    {
+      "id": "b1-e1-sprechen-3",
+      "section": "sprechen",
+      "teil": 3,
+      "maxPoints": 20,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Über die Präsentationen sprechen",
+      "estimatedMinutes": 4,
+      "instructions": "Hören Sie die Präsentation und reagieren Sie darauf. Hören Sie dann die Fragen zu Ihrem Thema und antworten Sie. [fr] Écoutez la présentation et réagissez. Écoutez ensuite les questions sur votre sujet et répondez-y.\n\nIvan hat über das Thema Teilzeit gesprochen. Hören Sie seine Präsentation, sagen Sie ihm Ihre Meinung dazu und stellen Sie ihm eine Frage. [fr] Ivan a parlé du travail à temps partiel. Écoutez sa présentation, donnez-lui votre avis et posez-lui une question.\nDanach hören Sie zwei Fragen zu Ihrem eigenen Thema (A oder B). [fr] Vous entendez ensuite deux questions sur votre propre sujet (A ou B).\n\nAufnahme: höchstens 150 Sekunden. [fr] Enregistrement : 150 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : réaction à la présentation d’Ivan, une question pertinente, réponses aux deux questions sur votre sujet",
+          "maxPoints": 4
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence et aisance : discours suivi, idées reliées, peu d’hésitations",
+          "maxPoints": 4
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : précis, formules d’usage adaptées",
+          "maxPoints": 4
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : phrases variées, verbe à la bonne place",
+          "maxPoints": 4
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : compréhensible, accent de phrase juste",
+          "maxPoints": 4
+        }
+      ],
+      "placements": [
+        {
+          "media": "b1-e1-sprechen-3-partner",
+          "caption": "Die Präsentation von Ivan",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e1-sprechen-3-fragen-a",
+          "caption": "Fragen zu Thema A",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "b1-e1-sprechen-3-fragen-b",
+          "caption": "Fragen zu Thema B",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 150
+      }
+    }
+  ]
+}

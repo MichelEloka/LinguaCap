@@ -1,0 +1,1464 @@
+{
+  "number": 2,
+  "key": "a2-2",
+  "label": "Sujet B",
+  "title": "Gesundheit, Sport und Ernährung",
+  "description": "Examen de fin du niveau A2 : quatre épreuves chronométrées (Lesen 30 min, Hören 30 min, Schreiben 30 min, Sprechen 15 min), 20 points chacune ; le niveau est validé avec 60 % dans chaque épreuve. Format de type Goethe-Zertifikat, telc, ÖSD. LinguaCap n’est affilié à aucun organisme certificateur.",
+  "sources": [
+    "Épreuves originales LinguaCap, rédigées pour l’examen de passage (formats publics imités, aucun sujet officiel repris)."
+  ],
+  "audioProfile": "a2-suite",
+  "layer": "content/examens/source/a2/variante-2.mjs",
+  "sections": [
+    {
+      "section": "lesen",
+      "label": "Lesen · Compréhension écrite",
+      "minutes": 30,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "• Comptez environ 7 à 8 minutes par partie ; le chronomètre tourne pour toute l’épreuve, même si vous fermez la page.\n• Lisez d’abord les questions : elles suivent en général l’ordre du texte.\n• Dans un article ou un courriel, la bonne réponse redit l’information avec d’autres mots ; méfiez-vous d’un choix qui reprend les mots exacts du texte.\n• Partie 4 : une annonce ne convient que si toutes les attentes de la personne sont remplies (jour, prix, lieu). Une personne ne trouve aucune annonce.\n• Ne laissez aucune question sans réponse : une réponse vide compte comme fausse."
+    },
+    {
+      "section": "hoeren",
+      "label": "Hören · Compréhension orale",
+      "minutes": 30,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "• Chaque document passe deux fois : à la première écoute, trouvez la réponse ; à la seconde, vérifiez-la.\n• Lisez les questions avant l’écoute et imaginez ce que vous allez entendre (un jour, une heure, une raison).\n• Partie 2 : notez mentalement qui fait quoi ; une personne peut d’abord refuser une tâche, puis en accepter une autre.\n• Partie 4 : une affirmation n’est vraie que si la personne interrogée le dit clairement.\n• Répondez juste après chaque document, puis concentrez-vous sur le suivant."
+    },
+    {
+      "section": "schreiben",
+      "label": "Schreiben · Production écrite",
+      "minutes": 30,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "• Lisez la situation deux fois et soulignez mentalement les trois points à traiter : chacun compte dans la note.\n• Partie 1 (message à un proche) : du, phrases courtes, une phrase ou deux par point.\n• Partie 2 (courriel poli) : Sehr geehrte Frau … / Sehr geehrter Herr …, Sie, et Mit freundlichen Grüßen à la fin.\n• Reliez vos idées : und, aber, denn, deshalb, dann ; au passé, le Perfekt (ich habe … gemacht, ich bin … gefahren).\n• Gardez trois minutes pour relire : verbe à la bonne place, majuscule des noms, tous les points traités."
+    },
+    {
+      "section": "sprechen",
+      "label": "Sprechen · Production orale",
+      "minutes": 15,
+      "maxPoints": 20,
+      "passPercent": 60,
+      "strategies": "• Écoutez toute la consigne enregistrée avant d’enregistrer votre réponse.\n• Partie 1 : répondez par des phrases complètes, puis posez vos quatre questions avec les cartes.\n• Partie 2 : parlez une à deux minutes ; suivez les mots-clés de la carte et donnez un exemple pour chacun.\n• Partie 3 : réagissez à chaque proposition (« Das passt mir gut », « Da kann ich leider nicht »), proposez une autre solution, puis mettez-vous d’accord.\n• Parlez sans lire un texte préparé : quelques mots-clés suffisent."
+    }
+  ],
+  "parts": [
+    {
+      "id": "a2-e2-lesen-1",
+      "section": "lesen",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 1 · Ein Zeitungsartikel",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez l’article, puis répondez aux questions 1 à 5 : choisissez a, b ou c.\n\nNIE ZU ALT ZUM SCHWIMMEN\nNeustadt.\n\nAm Dienstagabend ist es im Hallenbad von Neustadt ganz ruhig. Dann gehört das kleine Becken zehn Erwachsenen: Sie lernen schwimmen. „Viele Erwachsene möchten nicht, dass andere ihnen dabei zusehen“, sagt Trainerin Birgit Lorenz (45). Deshalb gibt es keine Zuschauer, und das Wasser ist nur einen Meter zwanzig tief. Der Kurs dauert zehn Wochen und kostet 90 Euro.\n\nKemal Arslan (52) ist zum ersten Mal dabei. „Meine Enkel fahren jeden Sommer an den See. Ich habe immer nur am Ufer gesessen“, erzählt er. „Am Anfang hatte ich große Angst, aber Frau Lorenz ist sehr geduldig.“ Nach vier Wochen kann er schon fünf Meter allein schwimmen. Im Juli möchte er zusammen mit seinen Enkeln ins Wasser gehen. Der nächste Kurs beginnt im September. Anmelden kann man sich an der Kasse des Hallenbads.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wer ist am Dienstagabend im kleinen Becken?",
+          "explanation": "Le mardi soir, le petit bassin « gehört … zehn Erwachsenen: Sie lernen schwimmen ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Kinder, die einen Schwimmkurs machen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Erwachsene, die schwimmen lernen",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Die Mitglieder eines Vereins",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Warum gibt es im Kurs keine Zuschauer?",
+          "explanation": "La monitrice explique que beaucoup d’adultes ne veulent pas qu’on les regarde ; « Deshalb gibt es keine Zuschauer ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Becken ist sehr klein.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das Bad ist abends für Gäste geschlossen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Die Teilnehmer möchten das so.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Warum lernt Kemal Arslan schwimmen?",
+          "explanation": "Ses petits-enfants vont au lac chaque été ; en juillet, il veut entrer dans l’eau avec eux. Il ne parle ni de médecin ni de compétition.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er möchte mit seinen Enkeln baden.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Er möchte im See Wettkämpfe schwimmen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sein Arzt hat es ihm geraten.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie war es für Kemal Arslan am Anfang?",
+          "explanation": "« Am Anfang hatte ich große Angst. » Ni le froid ni le prix ne sont un problème pour lui.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Das Wasser war ihm viel zu kalt.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er hatte Angst vor dem Wasser.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Der Kurs war ihm zu teuer.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wo kann man sich für den nächsten Kurs anmelden?",
+          "explanation": "« Anmelden kann man sich an der Kasse des Hallenbads. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bei Frau Lorenz",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Auf der Internetseite der Stadt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "An der Kasse des Bads",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e2-lesen-1-schwimmen",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e2-lesen-2",
+      "section": "lesen",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 2 · Im Sportzentrum",
+      "estimatedMinutes": 7,
+      "instructions": "Lisez le panneau d’orientation et les situations 1 à 5. Où allez-vous ? Choisissez a, b ou c.\n\nSPORT- UND GESUNDHEITSZENTRUM AM SEE · WEGWEISER\n3. Stock: Physiotherapie · Massage · Ernährungsberatung · Ruheraum\n2. Stock: Kursräume: Yoga, Rückengymnastik, Tanzen · Kletterwand für Kinder und Erwachsene\n1. Stock: Fitnessraum mit Geräten · Umkleiden und Duschen · Kinderbetreuung\nErdgeschoss: Empfang und Anmeldung · Café mit frischen Säften · Sportgeschäft\nUntergeschoss: Schwimmbad · Sauna · Fahrradkeller mit Ladestation",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Ihr Rücken tut oft weh. Ihr Arzt sagt: Sie brauchen sechs Behandlungen bei einem Physiotherapeuten.",
+          "explanation": "La kinésithérapie (« Physiotherapie ») est au 3e étage. Au 2e, la gymnastique du dos est un cours collectif, pas un soin prescrit.",
+          "options": [
+            {
+              "id": "a",
+              "label": "2. Stock",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "3. Stock",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "1. Stock",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Sie sind mit dem Fahrrad gekommen und suchen einen Platz für Ihr Rad.",
+          "explanation": "Le local à vélos (« Fahrradkeller ») est au sous-sol.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Untergeschoss",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Erdgeschoss",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "1. Stock",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Sie haben nach dem Training Durst und möchten etwas trinken.",
+          "explanation": "Le café aux jus de fruits frais est au rez-de-chaussée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "1. Stock",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Erdgeschoss",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "3. Stock",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Sie möchten wissen, wie Sie gesünder essen können.",
+          "explanation": "Les conseils en nutrition (« Ernährungsberatung ») sont au 3e étage. Le café du rez-de-chaussée vend des boissons.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Erdgeschoss",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "2. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "3. Stock",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Sie möchten an den Fitnessgeräten trainieren. Ihre kleine Tochter braucht so lange eine Betreuung.",
+          "explanation": "Au 1er étage, il y a à la fois la salle de fitness avec appareils et la garde d’enfants (« Kinderbetreuung »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "1. Stock",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "2. Stock",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Untergeschoss",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e2-lesen-2-wegweiser",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e2-lesen-3",
+      "section": "lesen",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 3 · Eine E-Mail",
+      "estimatedMinutes": 8,
+      "instructions": "Lisez le courriel, puis répondez aux questions 1 à 5 : choisissez a, b ou c.\n\nLiebe Steffi,\ndanke für deine Karte! Entschuldige, dass ich erst jetzt antworte. Im Winter ging es mir nicht so gut. Bei der Arbeit hatte ich sehr viel Stress, und nachts habe ich schlecht geschlafen. Oft hatte ich auch Kopfschmerzen. Eine Kollegin hat mir dann einen Tipp gegeben: jeden Tag eine richtige Mittagspause, ohne Computer und ohne Handy. Jetzt gehen wir beide jeden Mittag eine halbe Stunde im Park spazieren. Am Abend lasse ich mein Handy in der Küche. Und stell dir vor: Ich schlafe viel besser!\nAm 18. Mai macht unsere Firma beim Stadtlauf mit, fünf Kilometer rund um den See. Wir sind schon sieben Leute, aber für zwei Gruppen fehlt noch eine Person. Läufst du mit? Du bist doch so sportlich!\nViele Grüße\nMiriam",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was war im Winter Miriams Problem?",
+          "explanation": "« Bei der Arbeit hatte ich sehr viel Stress, und nachts habe ich schlecht geschlafen. » La collègue l’a aidée, elle ne l’a pas fâchée.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie war lange erkältet und lag im Bett.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie hatte Ärger mit einer Kollegin.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Sie hatte Stress und schlief schlecht.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wer hat Miriam einen Tipp gegeben?",
+          "explanation": "« Eine Kollegin hat mir dann einen Tipp gegeben. » Aucun médecin n’est mentionné.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine Kollegin",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Ihr Arzt",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steffi",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was macht Miriam jetzt in der Mittagspause?",
+          "explanation": "« Jetzt gehen wir beide jeden Mittag eine halbe Stunde im Park spazieren. » La pause se fait sans ordinateur ni téléphone.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie isst im Park.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie geht spazieren.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie liest ihre E-Mails.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wo ist Miriams Handy am Abend?",
+          "explanation": "« Am Abend lasse ich mein Handy in der Küche. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Im Schlafzimmer",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Im Büro",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "In der Küche",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was möchte Miriam von Steffi?",
+          "explanation": "Il manque une personne dans le groupe de l’entreprise : « Läufst du mit? »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Steffi soll beim Lauf mitmachen.",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Steffi soll beim Lauf zuschauen.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Steffi soll eine Gruppe suchen.",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a2-e2-lesen-4",
+      "section": "lesen",
+      "teil": 4,
+      "maxPoints": 5,
+      "competence": "lecture",
+      "mode": "closed",
+      "title": "Teil 4 · Anzeigen",
+      "estimatedMinutes": 7,
+      "instructions": "Lisez les six annonces A à F et les besoins des personnes 1 à 5. Quelle annonce convient ? Si aucune ne convient, choisissez « Keine Anzeige ».\n\nANZEIGE A\nGesund kochen für Berufstätige: schnelle Rezepte mit viel Gemüse. Vier Abende, mittwochs von 18 bis 21 Uhr in der Volkshochschule. 60 Euro.\n\nANZEIGE B\nLaufschuhe, Größe 42, nur zweimal getragen, wie neu. Für 35 Euro abzugeben. Abholung in der Uhlandstraße, gern auch am Abend.\n\nANZEIGE C\nYoga am Morgen im Stadtpark: jeden Samstag um 8 Uhr, bei jedem Wetter. Die Teilnahme ist kostenlos. Bitte eine Decke mitbringen.\n\nANZEIGE D\nRückenschule für Büroangestellte: Übungen für den Arbeitsplatz und gegen Stress. Dienstags von 12.15 bis 12.45 Uhr, in der Mittagspause.\n\nANZEIGE E\nFahrradwerkstatt am Bahnhof: Inspektion und kleine Reparaturen, auch am Samstag. Leihräder ab 8 Euro am Tag.\n\nANZEIGE F\nTischtennisverein sucht neue Mitglieder! Training für Erwachsene montags und freitags ab 19 Uhr in der Turnhalle der Gesamtschule.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Herr Becker arbeitet im Büro und hat oft Rückenschmerzen. Er hat nur in der Mittagspause Zeit.",
+          "explanation": "Annonce D : exercices pour le dos des employés de bureau, le mardi de 12 h 15 à 12 h 45, pendant la pause de midi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige A",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige C",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige D",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Frau Yıldız möchte lernen, wie man schnell und gesund kocht. Sie arbeitet jeden Tag bis 17 Uhr.",
+          "explanation": "Annonce A : cuisine saine et rapide, le mercredi de 18 h à 21 h, donc après son travail.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige A",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Anzeige D",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Lars möchte am Samstag mit Freunden eine Radtour machen. Er braucht dafür ein Fahrrad.",
+          "explanation": "Annonce E : l’atelier loue des vélos (« Leihräder ») et ouvre aussi le samedi.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige B",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige E",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Frau Hahn sucht einen Sportkurs am Sonntagvormittag.",
+          "explanation": "Le yoga du parc (C) a lieu le samedi, le tennis de table (F) le lundi et le vendredi soir : aucune annonce ne propose le dimanche.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige C",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige D",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Henrik möchte in einem Verein Sport machen, am liebsten abends nach der Arbeit.",
+          "explanation": "Annonce F : le club de tennis de table cherche des membres ; entraînement des adultes à partir de 19 h.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Anzeige C",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Anzeige E",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Anzeige F",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Keine Anzeige",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": []
+    },
+    {
+      "id": "a2-e2-hoeren-1",
+      "section": "hoeren",
+      "teil": 1,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 1 · Ansagen und Nachrichten",
+      "estimatedMinutes": 8,
+      "instructions": "Vous entendez cinq textes courts, chacun deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nDurchsagen, Nachrichten auf dem Anrufbeantworter und Informationen im Radio.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was ist heute ab 16 Uhr geschlossen?",
+          "explanation": "Le grand bassin ferme à seize heures pour l’entraînement ; le petit bassin et le sauna restent ouverts jusqu’à vingt-deux heures.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Die Sauna",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Das große Becken",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Das kleine Becken",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Was soll Anja zum Kochkurs mitbringen?",
+          "explanation": "« Messer gibt es dort, aber bring bitte eine Schürze mit. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ein Messer",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Einen Kuchen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Eine Schürze",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was sollen Autofahrer am Sonntag machen?",
+          "explanation": "La Seestraße est fermée : « Autofahrer fahren bitte über die Ringstraße. » Neuf heures, c’est le départ de la course.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Über die Ringstraße fahren",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Erst ab neun Uhr losfahren",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Stadtsee parken",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wann ist das Probetraining?",
+          "explanation": "« nicht am Mittwoch, sondern am Donnerstag um siebzehn Uhr ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Am Mittwoch um 17 Uhr",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Am Donnerstag um 7 Uhr",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Am Donnerstag um 17 Uhr",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was rät die Sprecherin?",
+          "explanation": "Il faut boire au moins un litre et demi d’eau ou de thé par jour. Le café et le jus ne comptent pas, mais elle ne les interdit pas.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mehr Saft trinken",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Wasser oder Tee trinken",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Keinen Kaffee trinken",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e2-hoeren-1-hallenbad",
+          "questionId": "q1",
+          "caption": "Text 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e2-hoeren-1-kochkurs",
+          "questionId": "q2",
+          "caption": "Text 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e2-hoeren-1-volkslauf",
+          "questionId": "q3",
+          "caption": "Text 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e2-hoeren-1-probetraining",
+          "questionId": "q4",
+          "caption": "Text 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e2-hoeren-1-gesundheitstipp",
+          "questionId": "q5",
+          "caption": "Text 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e2-hoeren-2",
+      "section": "hoeren",
+      "teil": 2,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 2 · Eine Woche ohne Auto",
+      "estimatedMinutes": 7,
+      "instructions": "Vous entendez une conversation, deux fois. Lisez d’abord les questions 1 à 5, puis écoutez et choisissez a, b, c ou d.\n\nNiklas und seine Mutter planen die Woche. Wer fährt womit?",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Wie kommt Niklas zur Schule?",
+          "explanation": "Niklas : « mit dem Fahrrad, wie immer ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mit dem Bus",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mit dem Fahrrad",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Zu Fuß",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Mit der Straßenbahn",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie kommt der Vater zur Arbeit?",
+          "explanation": "Il voulait d’abord prendre le vélo, mais son entreprise est à trente kilomètres : « Er nimmt lieber den Zug. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mit dem Fahrrad",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Mit dem Bus",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Mit dem Zug",
+              "correct": true
+            },
+            {
+              "id": "d",
+              "label": "Mit dem Taxi",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Wie fährt die Oma am Mittwoch zum Arzt?",
+          "explanation": "Elle voulait appeler un taxi, « Aber jetzt fährt sie mit dem Bus ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mit dem Bus",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Mit dem Taxi",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Mit dem Zug",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Zu Fuß",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Wie kommt die Mutter ins Büro?",
+          "explanation": "« Ich fahre mit der Straßenbahn. Mit dem Fahrrad brauche ich zu lange. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mit dem Fahrrad",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Zu Fuß",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Mit dem Bus",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Mit der Straßenbahn",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Wie kommt Onkel Theo zur Arbeit?",
+          "explanation": "« Theo geht zu Fuß. Seine Arbeit ist nur zwei Straßen weiter. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Mit dem Zug",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Zu Fuß",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Mit der Straßenbahn",
+              "correct": false
+            },
+            {
+              "id": "d",
+              "label": "Mit dem Taxi",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e2-hoeren-2-ohne-auto",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e2-hoeren-3",
+      "section": "hoeren",
+      "teil": 3,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 3 · Kurze Gespräche",
+      "estimatedMinutes": 8,
+      "instructions": "Vous entendez cinq petites conversations, chacune deux fois. Lisez la question, écoutez, puis choisissez a, b ou c.\n\nGespräche in der Arztpraxis, im Büro, unter Freunden und im Sportzentrum.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Was soll der Mann machen?",
+          "explanation": "Simple rhume : « Sie brauchen keine Tabletten. Trinken Sie viel heißen Tee … »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Tabletten nehmen",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Fieber messen",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Viel Tee trinken",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Wie viel bezahlt die Frau?",
+          "explanation": "Dix-neuf euros par personne, pour elle et son mari : « achtunddreißig Euro ».",
+          "options": [
+            {
+              "id": "a",
+              "label": "19 Euro",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "38 Euro",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "48 Euro",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Was macht die Frau am Sonntag?",
+          "explanation": "Son genou lui fait encore mal : « Ich komme lieber nur zum Picknick am Ende. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Sie wandert fünfzehn Kilometer.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Sie kommt nur zum Picknick.",
+              "correct": true
+            },
+            {
+              "id": "c",
+              "label": "Sie geht wegen ihres Knies zum Arzt.",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "Was macht der Mann in der Mittagspause?",
+          "explanation": "Il doit finir un rapport avant deux heures ; c’est sa collègue qui lui rapporte une pomme.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Er geht um den See.",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Er kauft Obst.",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Er arbeitet weiter.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Was kauft der Mann?",
+          "explanation": "Il ne veut pas devenir membre tout de suite : « Dann nehme ich erst einmal die Zehnerkarte. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Eine Zehnerkarte",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Eine Tageskarte",
+              "correct": false
+            },
+            {
+              "id": "c",
+              "label": "Eine Mitgliedschaft",
+              "correct": false
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e2-hoeren-3-erkaeltung",
+          "questionId": "q1",
+          "caption": "Gespräch 1",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e2-hoeren-3-yogakurs",
+          "questionId": "q2",
+          "caption": "Gespräch 2",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e2-hoeren-3-wanderung",
+          "questionId": "q3",
+          "caption": "Gespräch 3",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e2-hoeren-3-mittagspause",
+          "questionId": "q4",
+          "caption": "Gespräch 4",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e2-hoeren-3-zehnerkarte",
+          "questionId": "q5",
+          "caption": "Gespräch 5",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e2-hoeren-4",
+      "section": "hoeren",
+      "teil": 4,
+      "maxPoints": 5,
+      "competence": "ecoute",
+      "mode": "closed",
+      "title": "Teil 4 · Ein Interview im Radio",
+      "estimatedMinutes": 7,
+      "instructions": "Vous entendez une interview à la radio, deux fois. Lisez d’abord les affirmations 1 à 5, puis choisissez Richtig (vrai) ou Falsch (faux).\n\nDie Sendung „Gesund durch den Tag“ stellt Andrea Kessler vor.",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "choice",
+          "prompt": "Frau Kessler arbeitet in einem Krankenhaus.",
+          "explanation": "Elle est kinésithérapeute et va dans les entreprises (« besuchen Firmen »).",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q2",
+          "type": "choice",
+          "prompt": "Für die Übungen braucht man keine Sportkleidung.",
+          "explanation": "« Man braucht keine Sportkleidung und keine Matte. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q3",
+          "type": "choice",
+          "prompt": "Am Anfang machen alle Mitarbeiter gern mit.",
+          "explanation": "« Am Anfang lachen viele » : c’est seulement après deux ou trois semaines qu’ils ne veulent plus manquer la pause.",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "id": "q4",
+          "type": "choice",
+          "prompt": "In einer Firma machen die Mitarbeiter jetzt jeden Morgen Gymnastik.",
+          "explanation": "« Eine Firma macht jetzt sogar jeden Morgen zusammen Gymnastik. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": true
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": false
+            }
+          ]
+        },
+        {
+          "id": "q5",
+          "type": "choice",
+          "prompt": "Frau Kessler sagt: Man soll lieber den Aufzug nehmen.",
+          "explanation": "C’est l’inverse : « Nehmen Sie die Treppe, nicht den Aufzug. »",
+          "options": [
+            {
+              "id": "a",
+              "label": "Richtig",
+              "correct": false
+            },
+            {
+              "id": "b",
+              "label": "Falsch",
+              "correct": true
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "placements": [
+        {
+          "media": "a2-e2-hoeren-4-interview",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ]
+    },
+    {
+      "id": "a2-e2-schreiben-1",
+      "section": "schreiben",
+      "teil": 1,
+      "maxPoints": 10,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 1 · Eine Nachricht an Jule",
+      "estimatedMinutes": 12,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre message (20 à 30 mots) dans le champ ci-dessous.\n\nSamedi matin, vous avez entraînement de volley avec votre équipe. Mais depuis hier, vous avez de la fièvre et vous ne pouvez pas venir. Vous écrivez à Jule, une joueuse de votre équipe.\n\nEnvoyez à Jule un message amical (du) sur ces trois points : 1) vous ne venez pas samedi, et pour quelle raison ; 2) elle peut prévenir l’entraîneur pour vous ? 3) à quelle date a lieu le prochain entraînement ?\n\nLongueur : au moins 20 mots, 500 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : absence et raison, service demandé, question sur le prochain entraînement ; registre du, salutation et fin",
+          "maxPoints": 3
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+          "maxPoints": 3
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+          "maxPoints": 2
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 20,
+        "maxChars": 500
+      }
+    },
+    {
+      "id": "a2-e2-schreiben-2",
+      "section": "schreiben",
+      "teil": 2,
+      "maxPoints": 10,
+      "competence": "expression-ecrite",
+      "mode": "written",
+      "title": "Teil 2 · Eine E-Mail an die Arztpraxis",
+      "estimatedMinutes": 18,
+      "instructions": "Lisez la situation et les trois points. Écrivez votre courriel (environ 40 mots, registre poli) dans le champ ci-dessous.\n\nVous prenez chaque jour un médicament contre l’hypertension, et il ne vous en reste que pour une semaine. Il vous faut une nouvelle ordonnance. Vous écrivez au cabinet de votre médecin, la docteure Albrecht.\n\nRédigez pour le cabinet un courriel poli (Sie) d’une quarantaine de mots, sur ces trois points : 1) qui vous êtes et ce dont vous avez besoin ; 2) quand vous pouvez passer prendre l’ordonnance ; 3) un rendez-vous de contrôle, avec vos disponibilités.\n\nLongueur : au moins 30 mots, 800 caractères au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : ordonnance demandée, question sur le retrait, rendez-vous de contrôle et disponibilités ; registre Sie et formules du courriel",
+          "maxPoints": 3
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : idées reliées (und, aber, denn, weil, dann), début et fin du message",
+          "maxPoints": 3
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : assez varié pour la situation, formules d’usage",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, Perfekt et subordonnées simples ; erreurs sans gêne",
+          "maxPoints": 2
+        }
+      ],
+      "placements": [],
+      "production": {
+        "minWords": 30,
+        "maxChars": 800
+      }
+    },
+    {
+      "id": "a2-e2-sprechen-1",
+      "section": "sprechen",
+      "teil": 1,
+      "maxPoints": 4,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 1 · Fragen zur Person",
+      "estimatedMinutes": 4,
+      "instructions": "Écoutez votre interlocuteur. Répondez à ses questions, puis posez-lui une question avec chacune de vos cartes.\n\nVotre interlocuteur s’appelle Malte. Il vous pose quatre questions sur la santé et le sport.\n\nVOS CARTES · GESUNDHEIT UND SPORT\nVerein? · Kochen? · Fahrrad? · Wandern?\n\nRépondez aux questions de Malte. Ensuite, c’est votre tour : formulez une question à partir de chaque carte.\n\nEnregistrement : 150 secondes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : quatre questions posées avec les mots des cartes, réponses aux questions entendues",
+          "maxPoints": 1
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : adapté au thème, formules d’usage",
+          "maxPoints": 1
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : questions bien formées (verbe en tête ou mot interrogatif), verbe à la bonne place",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : claires, intonation de la question",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-e2-sprechen-1-malte",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e2-sprechen-1-karten",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 150
+      }
+    },
+    {
+      "id": "a2-e2-sprechen-2",
+      "section": "sprechen",
+      "teil": 2,
+      "maxPoints": 8,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 2 · Über sich sprechen",
+      "estimatedMinutes": 5,
+      "instructions": "Écoutez l’examinatrice. Parlez ensuite une à deux minutes à l’aide des quatre mots-clés, puis répondez à sa dernière question.\n\nVOTRE CARTE · BEWEGUNG IM ALLTAG\nWelcher Sport? · Wie oft? · Allein oder in der Gruppe? · Ihr Weg zur Arbeit?\n\nRacontez comment vous bougez au quotidien en reprenant chaque mot-clé ; à la fin, l’examinatrice vous demande ce que vous faites quand vous êtes très stressé(e).\n\nEnregistrement : 3 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : les quatre mots-clés traités avec des détails, réponse à la question finale",
+          "maxPoints": 2
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : phrases reliées, peu d’hésitations",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : adapté au sujet, formules d’usage",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, temps du passé justes",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : claires et compréhensibles",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-e2-sprechen-2-pruefung",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e2-sprechen-2-karte",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 180
+      }
+    },
+    {
+      "id": "a2-e2-sprechen-3",
+      "section": "sprechen",
+      "teil": 3,
+      "maxPoints": 8,
+      "competence": "expression-orale",
+      "mode": "oral",
+      "title": "Teil 3 · Einen Besuch planen",
+      "estimatedMinutes": 6,
+      "instructions": "Écoutez votre interlocutrice. Regardez votre agenda, réagissez à ses propositions et trouvez ensemble un moment qui convient à tous les deux.\n\nVotre amie Clara est à l’hôpital après une opération du genou. Ronja et vous voulez aller la voir dimanche, pendant environ une heure. Visites : de 10 h à 12 h et de 14 h à 18 h.\n\nVOTRE AGENDA · SONNTAG\n8.30–10.00 Uhr: Schwimmen\n10.00–11.30 Uhr: frei\n11.30–14.00 Uhr: Mittagessen bei den Eltern\n14.00–15.30 Uhr: frei\n15.30–17.00 Uhr: Yoga im Park\nab 18.00 Uhr: Grillen mit den Nachbarn\n\nComparez les propositions de Ronja avec votre agenda, choisissez ensemble l’heure de la visite, puis décidez ce que vous apportez à Clara.\n\nEnregistrement : 3 minutes au plus.",
+      "questions": [],
+      "criteria": [
+        {
+          "id": "aufgabe",
+          "label": "Tâche : réactions aux propositions, heure de visite commune, accord sur ce que l’on apporte",
+          "maxPoints": 2
+        },
+        {
+          "id": "kohaerenz",
+          "label": "Cohérence : phrases reliées, peu d’hésitations",
+          "maxPoints": 2
+        },
+        {
+          "id": "wortschatz",
+          "label": "Vocabulaire : adapté au sujet, formules d’usage",
+          "maxPoints": 2
+        },
+        {
+          "id": "strukturen",
+          "label": "Structures : verbe à la bonne place, temps du passé justes",
+          "maxPoints": 1
+        },
+        {
+          "id": "aussprache",
+          "label": "Prononciation et intonation : claires et compréhensibles",
+          "maxPoints": 1
+        }
+      ],
+      "placements": [
+        {
+          "media": "a2-e2-sprechen-3-ronja",
+          "usage": "audio",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        },
+        {
+          "media": "a2-e2-sprechen-3-kalender",
+          "usage": "illustration",
+          "transcriptVisibility": "hidden",
+          "decorative": false
+        }
+      ],
+      "production": {
+        "maxSeconds": 180
+      }
+    }
+  ]
+}
