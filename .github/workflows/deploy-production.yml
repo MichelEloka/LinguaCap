@@ -149,6 +149,10 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://dvfjorbapyxsitbvnoww.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          # Inscription publique (EVO-016) : clé de site Turnstile (publique) et ouverture côté interface. Un build reste
+          # fermé tant que les textes juridiques ne sont pas validés (LEGAL_TEXTS_VALIDATED), même avec SIGNUP_OPEN=true.
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          VITE_SIGNUP_OPEN: ${{ vars.SIGNUP_OPEN }}
       - env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

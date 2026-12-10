@@ -5,8 +5,8 @@ Ce backlog prolonge le [backlog du MVP](PLAN_FONCTIONNALITES.md). Il rassemble l
 Règle de priorité fixée par le responsable produit : **l’interface passe avant tout, puis les correctifs, puis les fonctionnalités.**
 
 **Périmètre du MVP** (décision du responsable produit, 9 décembre 2026) : le MVP s’arrête à **EVO-023** (fiches numérotées
-jusqu’à EVO-023). Il est **en production depuis le 10 décembre 2026** ; les contenus (V4 A1 et A2, B1, B2, Ciné-club,
-espace exercices, examens de passage et examens blancs) arrivent avec l’import de l’administration. Hors MVP : la monétisation (EVO-024), EVO-050 (après la monétisation),
+jusqu’à EVO-023). Il est **en production depuis le 10 décembre 2026**, contenus compris (V4 A1 et A2, B1, B2, Ciné-club,
+espace exercices, examens de passage et examens blancs). Hors MVP : la monétisation (EVO-024), EVO-050 (après la monétisation),
 EVO-025 à 032 et EVO-052 à 054.
 
 ## Légende
@@ -284,14 +284,16 @@ Correctif livré ensuite : publication des médias d’un parcours en deux requ�
 
 **Mise à jour « MVP complet »** (EVO-011 à EVO-023, EVO-038 à EVO-049, EVO-051, EVO-055), en production le 10 décembre
 2026 : publication de `f93ed2b` (34 migrations et droits SQL, sept services, Worker et site).
-- **Contenus** : arrivent avec l’import de l’administration (`publier-production.ps1`) : V4 A1 et A2, B1, B2, test de
-  niveau, Ciné-club, espace exercices, examens de passage et examens blancs.
+- **Contenus** : publiés le 10 décembre 2026 par l’administration (`publier-production.ps1`) : cours A1 (23 modules),
+  A2 (20), B1 (24) et B2 (24), test de niveau, Ciné-club, espace exercices (entraînement et épreuves de type
+  certification), examens de passage et examens blancs ; relecture par un germanophone toujours à faire.
 - **Réglages faits le 10 décembre** : adresses et autorisations d’appel d’Identités vers Médias, Apprentissage,
   Évaluations et Suivi, et de Suivi vers le Catalogue ; délai de 300 s d’Identités ; `SIGNUP_OPEN=false` et compte du
   planificateur sur Identités ; tâche Cloud Scheduler `linguacap-identity-daily` (3 h, Paris). Synchronisation du Suivi
   suspendue pendant la migration du curseur puis relancée.
 - **Restent à faire** : réglages Supabase Auth du projet hébergé (redirection `/espace/profil`, changement de mot de passe
-  sécurisé, règle de 10 caractères, gabarit d’invitation commun) ; clés Turnstile et Resend avant l’ouverture de
+  sécurisé, règle de 10 caractères, gabarit d’invitation commun) ; clés Turnstile et Resend (la publication du site lit
+  les variables GitHub `TURNSTILE_SITE_KEY` et `SIGNUP_OPEN`) ; textes juridiques à compléter avant l’ouverture de
   l’inscription (fermée).
 
 **Contenus V4 et pédagogie** (EVO-040, 041, 043, 044, 046), sur `develop` depuis le 23 novembre 2026 :
