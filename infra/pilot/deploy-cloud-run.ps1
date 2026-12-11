@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidatePattern('^[a-z][a-z0-9-]+$')][string]$Project,
     [Parameter(Mandatory)][ValidatePattern('^[a-z]+-[a-z]+[0-9]+$')][string]$Region
@@ -211,8 +211,9 @@ foreach ($module in $modules) {
     if ($module -in @('identity', 'tracking')) { $variables += "LINGUACAP_SCHEDULER_ACCOUNT=$schedulerAccount" }
     $invocation = '--no-allow-unauthenticated'
     # Traitement quotidien d'Identités : jusqu'à 50 suppressions par passage, chacune appelant quatre services (démarrage à
-    # froid compris) ; les autres services gardent 20 s.
-    $timeout = if ($module -eq 'identity') { '300s' } else { '20s' }
+    # froid compris) ; synchronisation de Suivi (toutes les 15 minutes) : 120 s ; les autres services : 60 s, au-delà des
+    # 25 s d'attente entre services et des 30 s du Worker (une action lourde n'est jamais coupée par Cloud Run).
+    $timeout = switch ($module) { 'identity' { '300s' } 'tracking' { '120s' } default { '60s' } }
     if ($module -eq 'api-gateway') {
         $secrets += 'API_ORIGIN_SECRET=linguacap-edge-secret:latest'
         $invocation = '--allow-unauthenticated'

@@ -16,7 +16,7 @@ import org.jboss.resteasy.reactive.server.ServerResponseFilter;
  */
 public class RequestLog {
     public static final String HEADER = "X-Request-Id";
-    private static final String KEY = "requestId";
+    static final String KEY = "requestId";
     private static final String STARTED = "linguacap.started";
     private static final Logger LOG = Logger.getLogger("org.linguacap.requests");
 

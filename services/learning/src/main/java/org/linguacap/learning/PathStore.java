@@ -877,15 +877,16 @@ class PathStore {
 
     void writeAvailability(Connection connection, UUID pathId, List<Day> days) throws SQLException {
         execute(connection, "delete from learning.path_availabilities where path_id = ?", pathId);
-        for (Day day : days) {
-            try (var insert = connection.prepareStatement(
-                    "insert into learning.path_availabilities (path_id, weekday, sessions, minutes) values (?, ?, ?, ?)")) {
+        try (var insert = connection.prepareStatement(
+                "insert into learning.path_availabilities (path_id, weekday, sessions, minutes) values (?, ?, ?, ?)")) {
+            for (Day day : days) {
                 insert.setObject(1, pathId);
                 insert.setInt(2, day.weekday());
                 insert.setInt(3, day.sessions());
                 insert.setInt(4, day.minutes());
-                insert.executeUpdate();
+                insert.addBatch();
             }
+            insert.executeBatch();
         }
     }
 

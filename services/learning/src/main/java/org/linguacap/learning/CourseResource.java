@@ -62,6 +62,14 @@ public class CourseResource {
         Map<String, CourseStore.ProgressRow> progress = store.progress(session.enrollmentId());
         Map<String, TeacherNote> notes = teacherNotes(callerId, session);
         Map<UUID, ResourceResource.TeacherResourceView> placed = resources.views(callerId, session.resources().values(), true);
+        // Contenus des activités au catalogue, lus en parallèle plutôt que l'un après l'autre.
+        List<String> contentPaths = session.summary().activities().stream()
+                .filter(summary -> !CourseRules.isResource(summary.kind()) && !CourseRules.isMock(summary.kind())
+                        && !isPlanned(summary))
+                .map(summary -> contentPath(session, summary)).distinct().toList();
+        List<JsonNode> fetched = services.requestAll(catalogueUrl, contentPaths, callerId);
+        Map<String, JsonNode> contents = new LinkedHashMap<>();
+        for (int index = 0; index < contentPaths.size(); index++) contents.put(contentPaths.get(index), fetched.get(index));
 
         List<ActivityDetail> activities = new ArrayList<>();
         for (ActivitySummary summary : session.summary().activities()) {
@@ -101,8 +109,7 @@ public class CourseResource {
             CourseStore.Source source = session.sources().get(summary.id());
             UUID contentVersion = source == null ? session.trackVersionId() : source.versionId();
             String contentActivity = source == null ? summary.id() : source.activityId();
-            JsonNode content = services.request(catalogueUrl, "/v1/internal/tracks/" + contentVersion
-                    + "/activities/" + contentActivity, "GET", callerId, null);
+            JsonNode content = contents.get(contentPath(session, summary));
             List<PlacementView> placements = new ArrayList<>();
             boolean transcriptAllowed = false;
             for (JsonNode placement : content.path("placements")) {
@@ -254,6 +261,14 @@ public class CourseResource {
             }
         }
         return store.record(sessionId, session.enrollmentId(), activityId, learnerId, request.state(), complete, attemptId);
+    }
+
+    /** Contenu d'une activité au catalogue ; une activité ajoutée par le professeur se lit dans sa version source. */
+    private static String contentPath(CourseStore.SessionRow session, ActivitySummary summary) {
+        CourseStore.Source source = session.sources().get(summary.id());
+        UUID contentVersion = source == null ? session.trackVersionId() : source.versionId();
+        String contentActivity = source == null ? summary.id() : source.activityId();
+        return "/v1/internal/tracks/" + contentVersion + "/activities/" + contentActivity;
     }
 
     /** Révisions et créneaux d'évaluation réservés par le planning : ils n'ont pas de contenu dans le catalogue. */

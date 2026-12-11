@@ -164,6 +164,8 @@ class ForwardingTest {
                     Map.entry("lingua.services.identity", base), Map.entry("lingua.services.catalogue", base),
                     Map.entry("lingua.services.media", Stub.mediaBase()), Map.entry("lingua.services.learning", base),
                     Map.entry("lingua.services.assessment", base), Map.entry("lingua.services.tracking", base),
+                    // Les tests changent l'état d'accès du compte d'une requête à l'autre : la garde relit chaque profil.
+                    Map.entry("lingua.gateway.open-profile-seconds", "0"),
                     Map.entry("quarkus.http.test-port", "0"));
         }
     }

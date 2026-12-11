@@ -200,7 +200,10 @@ Les traces d’exception Java des journaux Cloud Run sont regroupées par Cloud 
 | Instances Cloud Run | 1 instance au plus par service, 20 requêtes simultanées | révision Cloud Run (`deploy-service.sh`) |
 | Connexions PostgreSQL | 3 par service (18 au total), attente de 4 s au plus | `quarkus.datasource.jdbc.*` |
 | Corps de requête | 64 Ko par service, 1 Mo pour la passerelle et le Catalogue (versions complètes de niveau) | `quarkus.http.limits.max-body-size` |
-| Appels entre services | 3 s de connexion, 7 s de réponse ; 10 s entre le Worker et la passerelle | `ServiceClient`, Worker |
+| Appels entre services | 3 s de connexion, 25 s de réponse (une lecture refusée par le frontal ou dont la connexion casse est retentée une fois) ; 30 s entre le Worker et la passerelle ; 35 s dans le navigateur, où une lecture passagèrement indisponible (réseau, 502, 503, 504) est retentée deux fois | `ServiceClient`, Worker, `requestApi` |
+| Durée d’une requête Cloud Run | 60 s ; Suivi 120 s (synchronisation) ; Identités 300 s (traitement quotidien) | `deploy-cloud-run.ps1`, réglée à la main sur un projet existant |
+| Sessions | une session vérifiée par Supabase Auth est retenue 60 s par la passerelle, et reste reconnue jusqu’à l’expiration de son jeton si Supabase Auth ne répond pas ; l’accès ouvert d’un compte est retenu 15 s (effacé par toute écriture chez Identités) | `SupabaseAuth`, `OpenProfiles` |
+| Démarrages à froid | le Worker interroge `/api/v1/health` toutes les 5 minutes (déclencheur cron) : la passerelle et les six services restent chauds | `wrangler.jsonc`, `keepWarm` |
 | Fichiers | images 5 Mo, sons 15 Mo, productions orales 25 Mo ; 20 dépôts en attente par auteur | Médias |
 | Supports d’une séance | 150 adresses temporaires par lecture ; 1 000 médias par publication | Médias |
 | Site | HTTPS imposé (redirection 301), HSTS, `nosniff`, pas d’intégration dans un cadre tiers | Worker |

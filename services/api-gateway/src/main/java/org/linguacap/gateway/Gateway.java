@@ -120,6 +120,7 @@ public class Gateway {
 
     @Inject ServiceClient services;
     @Inject SupabaseAuth auth;
+    @Inject OpenProfiles openProfiles;
     @ConfigProperty(name = "lingua.services.identity") String identity;
     @ConfigProperty(name = "lingua.services.catalogue") String catalogue;
     @ConfigProperty(name = "lingua.services.media") String media;
@@ -212,7 +213,7 @@ public class Gateway {
         String base = destination(path, method);
         String requestId = RequestLog.current();
         var user = auth.verify(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
-        if (!path.equals("me")) {
+        if (!path.equals("me") && !openProfiles.recentlyOpen(user.id())) {
             var profile = call(identity, "/v1/me", "GET", user, null, requestId);
             if (profile.status() != 200) return response(profile.status(), profile.body(), requestId);
             // Garde centrale des comptes restreints (vague 3) : avant tout relais, et même pour une requête mal formée.
@@ -220,6 +221,7 @@ public class Gateway {
             if (state != null && !RESTRICTED_ROUTES.contains(method + " " + path)) {
                 return response(403, HttpError.restricted(state, restrictedMessage(state)).getResponse().getEntity(), requestId);
             }
+            if (state == null) openProfiles.remember(user.id());
         }
         String learnerQuery = "";
         var params = uri.getQueryParameters();
@@ -252,7 +254,13 @@ public class Gateway {
         if (!method.equals("GET") && !method.equals("DELETE") && (body == null || !body.isObject())) {
             throw HttpError.badRequest("Un objet JSON est attendu.");
         }
-        var result = call(base, "/v1/" + path + learnerQuery, method, user, body, requestId);
+        ServiceClient.Result result;
+        try {
+            result = call(base, "/v1/" + path + learnerQuery, method, user, body, requestId);
+        } finally {
+            // Une écriture chez Identités peut changer l'accès d'un compte : la garde relit alors chaque profil.
+            if (!method.equals("GET") && base.equals(identity)) openProfiles.forgetAll();
+        }
         if (result.status() == 200 && method.equals("GET") && path.equals("me/export")) {
             // Export des données (EVO-049) : téléchargé comme un fichier, nommé d'après le jour du pilote.
             return Response.status(200).type(MediaType.APPLICATION_JSON_TYPE)

@@ -5,7 +5,7 @@
  */
 import { apiBase, isApiMode } from '../app/config';
 import { LEGAL_TEXTS_VALIDATED } from '../features/legal/legal-texts';
-import { isMockMode, requestApi, sessionExpiredEvent, type AccountRole } from './api';
+import { currentToken, isMockMode, requestApi, sessionExpiredEvent, type AccountRole } from './api';
 
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -309,7 +309,7 @@ export async function downloadMyData(token: string): Promise<string> {
     blob = new Blob([JSON.stringify(document, null, 2)], { type: 'application/json' });
   } else {
     const response = await fetch(`${apiBase}/me/export`, {
-      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      headers: { Accept: 'application/json', Authorization: `Bearer ${await currentToken(token)}` },
       credentials: 'same-origin', cache: 'no-store', signal: AbortSignal.timeout(30_000),
     });
     if (response.status === 401) window.dispatchEvent(new Event(sessionExpiredEvent));

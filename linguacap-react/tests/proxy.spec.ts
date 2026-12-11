@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import worker from '../../workers/web-proxy/src/index';
+import worker, { keepWarm, upstreamTimeoutMs } from '../../workers/web-proxy/src/index';
 
 const site = 'https://app.example.test';
 const assets = { fetch: async () => new Response('asset') };
@@ -42,6 +42,31 @@ test('le proxy contrôle les en-têtes internes et désactive le cache de l’AP
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test('le réveil périodique interroge la santé de la passerelle avec le secret de liaison, rien sans configuration', async () => {
+  const originalFetch = globalThis.fetch;
+  const requests: { url: string; headers: Headers; method?: string }[] = [];
+  globalThis.fetch = async (url, init) => {
+    requests.push({ url: String(url), headers: new Headers(init?.headers), method: init?.method });
+    return Response.json({ status: 'ok' });
+  };
+  try {
+    expect(await keepWarm({ ASSETS: assets })).toBe(0);
+    expect(requests).toHaveLength(0);
+
+    const status = await keepWarm({ ASSETS: assets, API_UPSTREAM: 'https://api.example.test/autre?x=1', API_ORIGIN_SECRET: 'exemple-normalise' });
+    expect(status).toBe(200);
+    expect(requests).toHaveLength(1);
+    expect(requests[0].url).toBe('https://api.example.test/api/v1/health');
+    expect(requests[0].method ?? 'GET').toBe('GET');
+    expect(requests[0].headers.get('x-linguacap-origin')).toBe('exemple-normalise');
+    expect(requests[0].headers.get('authorization')).toBeNull();
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+  // Une action lourde (planning entier) ou un service qui démarre ne doit pas être coupée avant la passerelle (25 s).
+  expect(upstreamTimeoutMs).toBeGreaterThanOrEqual(30000);
 });
 
 test('le proxy impose HTTPS et ajoute les en-têtes de sécurité au site comme à l’API', async () => {

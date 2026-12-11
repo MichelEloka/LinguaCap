@@ -31,6 +31,44 @@ function errorResponse(status: number, code: string, message: string): Response 
   return Response.json({ code, message }, { status, headers: { 'cache-control': 'no-store' } });
 }
 
+/**
+ * Attente de la passerelle : assez longue pour un service qui démarre ou une écriture lourde (un planning entier), pour
+ * qu'une action réussie ne soit jamais annoncée « inaccessible » parce que la réponse a tardé.
+ */
+export const upstreamTimeoutMs = 30000;
+
+/** Adresse de la passerelle, ou null si l'environnement n'est pas configuré. */
+function upstream(env: Environment): URL | null {
+  try {
+    if (!env.API_UPSTREAM || !env.API_ORIGIN_SECRET) return null;
+    const target = new URL(env.API_UPSTREAM);
+    return target.protocol === 'https:' && !target.username && !target.password ? target : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Réveil périodique (déclencheur cron du Worker, toutes les 5 minutes) : la sonde de santé de la passerelle interroge
+ * chaque service, ce qui garde les instances Cloud Run chaudes et épargne aux élèves l'attente d'un démarrage à froid.
+ */
+export async function keepWarm(env: Environment): Promise<number> {
+  const target = upstream(env);
+  if (!target || !env.API_ORIGIN_SECRET) return 0;
+  target.pathname = '/api/v1/health';
+  target.search = '';
+  try {
+    const response = await fetch(target, {
+      headers: { 'x-linguacap-origin': env.API_ORIGIN_SECRET, accept: 'application/json' },
+      redirect: 'manual',
+      signal: AbortSignal.timeout(upstreamTimeoutMs),
+    });
+    return response.status;
+  } catch {
+    return 0;
+  }
+}
+
 export default {
   async fetch(request: Request, env: Environment): Promise<Response> {
     const incoming = new URL(request.url);
@@ -41,6 +79,9 @@ export default {
     }
     return secured(await handle(request, incoming, env));
   },
+  async scheduled(_controller: unknown, env: Environment, context: { waitUntil(promise: Promise<unknown>): void }): Promise<void> {
+    context.waitUntil(keepWarm(env));
+  },
 };
 
 async function handle(request: Request, incoming: URL, env: Environment): Promise<Response> {
@@ -50,14 +91,8 @@ async function handle(request: Request, incoming: URL, env: Environment): Promis
     return errorResponse(404, 'API_ROUTE_NOT_FOUND', 'Cette route API est inconnue.');
   }
 
-  let target: URL;
-  try {
-    if (!env.API_UPSTREAM || !env.API_ORIGIN_SECRET) throw new Error('Missing origin configuration');
-    target = new URL(env.API_UPSTREAM);
-    if (target.protocol !== 'https:' || target.username || target.password) {
-      throw new Error('Invalid origin');
-    }
-  } catch {
+  const target = upstream(env);
+  if (!target || !env.API_ORIGIN_SECRET) {
     return errorResponse(503, 'API_UNCONFIGURED', 'La passerelle API est à configurer pour cet environnement.');
   }
 
@@ -76,7 +111,7 @@ async function handle(request: Request, incoming: URL, env: Environment): Promis
       headers,
       body: request.body,
       redirect: 'manual',
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(upstreamTimeoutMs),
     });
     if (response.status >= 300 && response.status < 400) {
       return errorResponse(502, 'INVALID_UPSTREAM_REDIRECT', 'La passerelle API a renvoyé une redirection inattendue.');

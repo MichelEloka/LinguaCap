@@ -282,6 +282,54 @@ export function canEditCatalogue(profile: Profile) {
   return profile.role === 'admin' || profile.permissions.includes('catalogue');
 }
 
+/** Sujet (`sub`) d'un jeton de session Supabase, ou null s'il est illisible. */
+function tokenSubject(token: string): string | null {
+  const payload = token.split('.')[1];
+  if (!payload) return null;
+  try {
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const claims: unknown = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '=')));
+    return typeof claims === 'object' && claims !== null && 'sub' in claims && typeof claims.sub === 'string' ? claims.sub : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Jeton à envoyer : le plus récent de la session Supabase s'il appartient au même compte que celui reçu de l'écran.
+ * L'espace garde un jeton stable pendant toute la session (aucun écran ne se recharge quand Supabase le renouvelle,
+ * environ toutes les heures) ; chaque appel part avec le jeton valide du moment, renouvelé au besoin.
+ */
+export async function currentToken(token: string): Promise<string> {
+  if (isMockMode || !supabase || !token) return token;
+  try {
+    const { data } = await supabase.auth.getSession();
+    const latest = data.session?.access_token;
+    if (!latest || latest === token) return token;
+    const subject = tokenSubject(token);
+    return subject !== null && subject === tokenSubject(latest) ? latest : token;
+  } catch {
+    return token;
+  }
+}
+
+/**
+ * Attente d'une réponse : au-delà de celle du proxy (30 s) et de la passerelle (25 s), pour lire leur message plutôt
+ * qu'un délai dépassé ; une action lourde (un planning entier) n'est jamais annoncée en échec alors qu'elle aboutit.
+ */
+export const requestTimeoutMs = 35_000;
+/** Réponses passagères (service qui redémarre, passerelle momentanément injoignable) : une lecture est retentée. */
+const transientStatuses = new Set([502, 503, 504]);
+/** Pauses avant chaque nouvelle tentative d'une lecture (GET), en millisecondes. */
+export const readRetryDelaysMs = [700, 2000];
+
+const pause = (milliseconds: number) => new Promise<void>((resolve) => { setTimeout(resolve, milliseconds); });
+
+/** Échec réseau d'une lecture qui mérite une nouvelle tentative (jamais un délai dépassé ni un abandon volontaire). */
+function retryableFailure(error: unknown): boolean {
+  return !(error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError'));
+}
+
 export async function requestApi<T = unknown>(
   path: string,
   token?: string,
@@ -300,21 +348,43 @@ export async function requestApi<T = unknown>(
   }
   // Une suppression part sans corps (sauf corps fourni) ; les autres écritures envoient toujours un objet JSON.
   const hasBody = Boolean(options) && (options?.method !== 'DELETE' || options.body !== undefined);
-  const response = await fetch(`${apiBase}${path}`, {
-    method: options?.method ?? 'GET',
-    headers: {
-      Accept: 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
-      ...(options?.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}),
-    },
-    body: hasBody ? JSON.stringify(options?.body ?? {}) : undefined,
-    credentials: 'same-origin',
-    cache: 'no-store',
-    // `keepalive` : la requête survit à la fermeture ou au rechargement de la page (sauvegardes de dernière seconde).
-    keepalive: options?.keepalive ?? false,
-    signal: AbortSignal.timeout(8000),
-  });
+  const method = options?.method ?? 'GET';
+  let response: Response;
+  // Une lecture (GET) qui échoue un instant (réseau, 502, 503, 504) est retentée deux fois avant d'afficher une erreur ;
+  // une écriture n'est jamais rejouée ici (elle a pu aboutir).
+  for (let attempt = 0; ; attempt += 1) {
+    const mayRetry = method === 'GET' && attempt < readRetryDelaysMs.length;
+    const sent = token ? await currentToken(token) : undefined;
+    try {
+      response = await fetch(`${apiBase}${path}`, {
+        method,
+        headers: {
+          Accept: 'application/json',
+          ...(sent ? { Authorization: `Bearer ${sent}` } : {}),
+          ...(hasBody ? { 'Content-Type': 'application/json' } : {}),
+          ...(options?.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}),
+        },
+        body: hasBody ? JSON.stringify(options?.body ?? {}) : undefined,
+        credentials: 'same-origin',
+        cache: 'no-store',
+        // `keepalive` : la requête survit à la fermeture ou au rechargement de la page (sauvegardes de dernière seconde).
+        keepalive: options?.keepalive ?? false,
+        signal: AbortSignal.timeout(requestTimeoutMs),
+      });
+    } catch (error) {
+      if (mayRetry && retryableFailure(error)) {
+        await pause(readRetryDelaysMs[attempt]);
+        continue;
+      }
+      throw error;
+    }
+    if (mayRetry && transientStatuses.has(response.status)) {
+      void response.body?.cancel().catch(() => undefined);
+      await pause(readRetryDelaysMs[attempt]);
+      continue;
+    }
+    break;
+  }
   const isJson = response.headers.get('content-type')?.includes('application/json');
   if (response.status === 401 && token) window.dispatchEvent(new Event(sessionExpiredEvent));
   if (!response.ok) {
@@ -395,12 +465,15 @@ export async function mockProfilePhotoUpload(id: string, file: Blob): Promise<vo
  * Envoie un fichier directement dans Supabase Storage, au chemin réservé par Médias, avec la progression.
  * La politique de stockage n'accepte que l'auteur du dépôt, avant son expiration.
  */
-export function uploadToStorage(url: string, file: File, contentType: string, token: string,
+export async function uploadToStorage(url: string, file: File, contentType: string, token: string,
   onProgress: (percent: number) => void, signal: AbortSignal): Promise<void> {
+  const sent = await currentToken(token);
+  // Annulé pendant la lecture du jeton : rien ne part.
+  if (signal.aborted) throw new DOMException('Envoi annulé.', 'AbortError');
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     request.open('POST', url);
-    request.setRequestHeader('Authorization', `Bearer ${token}`);
+    request.setRequestHeader('Authorization', `Bearer ${sent}`);
     if (supabaseKey) request.setRequestHeader('apikey', supabaseKey);
     request.setRequestHeader('Content-Type', contentType);
     request.setRequestHeader('x-upsert', 'false');

@@ -103,6 +103,60 @@ class MediaStore {
         });
     }
 
+    /**
+     * Versions publiées des références données, en une seule lecture (supports d'une séance) ; une référence inconnue ou
+     * non publiée est absente du résultat.
+     */
+    Map<Ref, FileRow> publishedFiles(List<Ref> refs) {
+        if (refs.isEmpty()) return Map.of();
+        return read("read files", connection -> {
+            try (var query = connection.prepareStatement("""
+                    select v.asset_id, a.kind, a.title, v.version, v.mime_type, v.bucket, v.object_path, v.alt,
+                           v.transcript, v.credit, v.status
+                    from media.asset_versions v join media.assets a on a.id = v.asset_id
+                    join unnest(?::text[], ?::integer[]) as wanted(asset_id, version)
+                      on wanted.asset_id = v.asset_id and wanted.version = v.version
+                    where v.status = 'published'
+                    """)) {
+                query.setArray(1, connection.createArrayOf("text", refs.stream().map(Ref::assetId).toArray()));
+                query.setArray(2, connection.createArrayOf("integer", refs.stream().map(Ref::version).toArray()));
+                Map<Ref, FileRow> files = new LinkedHashMap<>();
+                try (var rows = query.executeQuery()) {
+                    while (rows.next()) {
+                        FileRow file = new FileRow(rows.getString("asset_id"), rows.getString("kind"), rows.getString("title"),
+                                rows.getInt("version"), rows.getString("mime_type"), rows.getString("bucket"),
+                                rows.getString("object_path"), rows.getString("alt"), rows.getString("transcript"),
+                                rows.getString("credit"), rows.getString("status"));
+                        files.put(new Ref(file.assetId(), file.version()), file);
+                    }
+                }
+                return files;
+            }
+        });
+    }
+
+    /** Autorisations de lecture de 60 secondes pour plusieurs fichiers, en une seule écriture. */
+    void grantAll(UUID actorId, List<FileRow> files) {
+        if (files.isEmpty()) return;
+        // Un même fichier n'est écrit qu'une fois (une instruction ON CONFLICT ne touche pas deux fois la même ligne).
+        Map<String, FileRow> distinct = new LinkedHashMap<>();
+        for (FileRow file : files) distinct.putIfAbsent(file.bucket() + "/" + file.path(), file);
+        read("grant reads", connection -> {
+            try (var grant = connection.prepareStatement("""
+                    insert into media.storage_read_grants (actor_id, bucket, object_path, expires_at)
+                    select ?, wanted.bucket, wanted.object_path, now() + interval '60 seconds'
+                    from unnest(?::text[], ?::text[]) as wanted(bucket, object_path)
+                    on conflict (actor_id, bucket, object_path) do update set expires_at = excluded.expires_at
+                    """)) {
+                grant.setObject(1, actorId);
+                grant.setArray(2, connection.createArrayOf("text", distinct.values().stream().map(FileRow::bucket).toArray()));
+                grant.setArray(3, connection.createArrayOf("text", distinct.values().stream().map(FileRow::path).toArray()));
+                grant.executeUpdate();
+            }
+            return null;
+        });
+    }
+
     /** Autorisation de lecture de 60 secondes : le temps de signer l'adresse temporaire du fichier. */
     void grant(UUID actorId, FileRow file) {
         read("grant read", connection -> {

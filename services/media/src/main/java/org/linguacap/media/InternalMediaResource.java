@@ -6,14 +6,15 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
-import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.linguacap.common.Actor;
 import org.linguacap.common.HttpError;
 import org.linguacap.common.IdentityClient;
+import org.linguacap.common.Parallel;
 import org.linguacap.common.Permissions;
 
 /** Routes internes (non exposées par la passerelle) pour Apprentissage et Catalogue. */
@@ -24,6 +25,8 @@ public class InternalMediaResource {
     // Une séance ou une évaluation lit quelques dizaines de supports ; un parcours publié en référence plusieurs centaines.
     private static final int MAX_GRANTS = 150;
     private static final int MAX_PUBLISHED = 1000;
+    /** Adresses signées demandées à Supabase Storage en même temps, au plus. */
+    private static final int PARALLEL_SIGNATURES = 6;
 
     @Inject Actor actor;
     @Inject IdentityClient identities;
@@ -41,15 +44,14 @@ public class InternalMediaResource {
         UUID actorId = actor.id();
         String token = actor.token();
         if (token.isEmpty()) throw HttpError.unauthorized("Le jeton de l’utilisateur est requis.");
-        List<ReadGrant> grants = new ArrayList<>();
-        for (MediaStore.Ref ref : refs(request, MAX_GRANTS)) {
-            MediaStore.FileRow file = store.file(ref.assetId(), ref.version(), false);
-            if (file == null) continue;
-            store.grant(actorId, file);
-            grants.add(new ReadGrant(file.assetId(), file.version(), file.mimeType(),
-                    storage.sign(file.bucket(), file.path(), token)));
-        }
-        return grants;
+        // Une lecture et une écriture pour tous les supports, puis les adresses signées en parallèle : une séance riche
+        // en sons et en images ne fait plus trois allers-retours par fichier.
+        List<MediaStore.Ref> refs = refs(request, MAX_GRANTS);
+        Map<MediaStore.Ref, MediaStore.FileRow> published = store.publishedFiles(refs);
+        List<MediaStore.FileRow> files = refs.stream().map(published::get).filter(Objects::nonNull).toList();
+        store.grantAll(actorId, files);
+        return Parallel.map(files, file -> new ReadGrant(file.assetId(), file.version(), file.mimeType(),
+                storage.sign(file.bucket(), file.path(), token)), PARALLEL_SIGNATURES);
     }
 
     /** Publie les versions de médias d'un parcours au moment de sa publication par un éditeur du catalogue. */

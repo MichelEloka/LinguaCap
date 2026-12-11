@@ -348,7 +348,13 @@ export function ConnectedPage() {
   const [signOutError, setSignOutError] = useState('');
   /** Écran signalé (modèle de route, sans identifiant) pendant que le formulaire de signalement est ouvert. */
   const [reporting, setReporting] = useState<string | null>(null);
-  const token = session?.access_token;
+  // Jeton stable pour un même compte : le renouvellement du jeton par Supabase (environ toutes les heures) ne recharge ni
+  // le profil ni l'espace, et un exercice en cours n'est jamais perdu. Chaque appel envoie le jeton valide du moment
+  // (`currentToken`, dans requestApi).
+  const [stable, setStable] = useState<{ userId: string; token: string } | null>(null);
+  const userId = session?.user.id ?? null;
+  if ((stable?.userId ?? null) !== userId) setStable(session ? { userId: session.user.id, token: session.access_token } : null);
+  const token = stable && stable.userId === userId ? stable.token : session?.access_token;
 
   useEffect(() => {
     let active = true;

@@ -445,56 +445,57 @@ class GoalStore {
                 position = rows.getInt(2);
             }
         }
-        for (JsonNode session : sessions) {
-            UUID sessionId;
-            try (var insert = connection.prepareStatement("""
-                    insert into learning.sessions (enrollment_id, learner_id, position, module_id, title, due_at,
-                        scheduled_date, slot, revision_number)
-                    values (?, ?, ?, ?, ?, ?::timestamptz, ?::date, ?, ?) returning id
-                    """)) {
-                insert.setObject(1, enrollmentId);
-                insert.setObject(2, learnerId);
-                insert.setInt(3, ++position);
-                insert.setString(4, session.path("moduleId").asText());
-                insert.setString(5, session.path("title").asText());
-                insert.setString(6, session.path("dueAt").asText());
-                insert.setString(7, session.path("date").asText());
-                insert.setInt(8, session.path("slot").asInt());
-                insert.setInt(9, revision);
-                try (var rows = insert.executeQuery()) {
-                    rows.next();
-                    sessionId = rows.getObject(1, UUID.class);
-                }
-            }
-            int index = 0;
-            for (JsonNode item : session.path("items")) {
-                // Une activité ajoutée par le professeur porte sa version source : le contenu y est lu. Une ressource
-                // du professeur (EVO-014) porte sa ressource, lue dans learning.teacher_resources.
-                String sourceVersion = text(item.path("sourceVersionId"));
-                String sourceActivity = text(item.path("sourceActivityId"));
-                boolean sourced = sourceVersion != null && sourceActivity != null;
-                String resource = PathPlanner.RESOURCE.equals(item.path("kind").asText()) ? text(item.path("resourceId")) : null;
-                try (var insert = connection.prepareStatement("""
-                        insert into learning.session_activities (session_id, activity_id, position, kind, title,
-                            estimated_minutes, source_version_id, source_activity_id, addition_id, resource_id, mock_family)
-                        values (?, ?, ?, ?, ?, ?, ?::uuid, ?, ?::uuid, ?::uuid, ?)
-                        """)) {
-                    insert.setObject(1, sessionId);
-                    insert.setString(2, item.path("id").asText());
-                    insert.setInt(3, ++index);
-                    insert.setString(4, item.path("kind").asText());
-                    insert.setString(5, item.path("title").asText());
-                    insert.setInt(6, Math.max(1, item.path("minutes").asInt()));
-                    insert.setString(7, sourced ? sourceVersion : null);
-                    insert.setString(8, sourced ? sourceActivity : null);
-                    insert.setString(9, text(item.path("additionId")));
-                    insert.setString(10, resource);
+        // Séances et activités envoyées en deux lots (identifiants des séances tirés ici) : un planning de plusieurs
+        // centaines de lignes ne fait plus un aller-retour par ligne vers la base.
+        try (var sessionInsert = connection.prepareStatement("""
+                insert into learning.sessions (id, enrollment_id, learner_id, position, module_id, title, due_at,
+                    scheduled_date, slot, revision_number)
+                values (?, ?, ?, ?, ?, ?, ?::timestamptz, ?::date, ?, ?)
+                """);
+             var activityInsert = connection.prepareStatement("""
+                insert into learning.session_activities (session_id, activity_id, position, kind, title,
+                    estimated_minutes, source_version_id, source_activity_id, addition_id, resource_id, mock_family)
+                values (?, ?, ?, ?, ?, ?, ?::uuid, ?, ?::uuid, ?::uuid, ?)
+                """)) {
+            for (JsonNode session : sessions) {
+                UUID sessionId = UUID.randomUUID();
+                sessionInsert.setObject(1, sessionId);
+                sessionInsert.setObject(2, enrollmentId);
+                sessionInsert.setObject(3, learnerId);
+                sessionInsert.setInt(4, ++position);
+                sessionInsert.setString(5, session.path("moduleId").asText());
+                sessionInsert.setString(6, session.path("title").asText());
+                sessionInsert.setString(7, session.path("dueAt").asText());
+                sessionInsert.setString(8, session.path("date").asText());
+                sessionInsert.setInt(9, session.path("slot").asInt());
+                sessionInsert.setInt(10, revision);
+                sessionInsert.addBatch();
+                int index = 0;
+                for (JsonNode item : session.path("items")) {
+                    // Une activité ajoutée par le professeur porte sa version source : le contenu y est lu. Une ressource
+                    // du professeur (EVO-014) porte sa ressource, lue dans learning.teacher_resources.
+                    String sourceVersion = text(item.path("sourceVersionId"));
+                    String sourceActivity = text(item.path("sourceActivityId"));
+                    boolean sourced = sourceVersion != null && sourceActivity != null;
+                    String resource = PathPlanner.RESOURCE.equals(item.path("kind").asText()) ? text(item.path("resourceId")) : null;
+                    activityInsert.setObject(1, sessionId);
+                    activityInsert.setString(2, item.path("id").asText());
+                    activityInsert.setInt(3, ++index);
+                    activityInsert.setString(4, item.path("kind").asText());
+                    activityInsert.setString(5, item.path("title").asText());
+                    activityInsert.setInt(6, Math.max(1, item.path("minutes").asInt()));
+                    activityInsert.setString(7, sourced ? sourceVersion : null);
+                    activityInsert.setString(8, sourced ? sourceActivity : null);
+                    activityInsert.setString(9, text(item.path("additionId")));
+                    activityInsert.setString(10, resource);
                     // Examen blanc au format (EVO-021) : sa famille d'examens blancs, nulle pour tout autre genre.
-                    insert.setString(11, CertificateRules.MOCK.equals(item.path("kind").asText())
+                    activityInsert.setString(11, CertificateRules.MOCK.equals(item.path("kind").asText())
                             ? text(item.path("mockFamily")) : null);
-                    insert.executeUpdate();
+                    activityInsert.addBatch();
                 }
             }
+            sessionInsert.executeBatch();
+            activityInsert.executeBatch();
         }
     }
 
@@ -503,16 +504,17 @@ class GoalStore {
             delete.setObject(1, enrollmentId);
             delete.executeUpdate();
         }
-        for (Day day : days) {
-            try (var insert = connection.prepareStatement("""
-                    insert into learning.availabilities (enrollment_id, weekday, sessions, minutes) values (?, ?, ?, ?)
-                    """)) {
+        try (var insert = connection.prepareStatement("""
+                insert into learning.availabilities (enrollment_id, weekday, sessions, minutes) values (?, ?, ?, ?)
+                """)) {
+            for (Day day : days) {
                 insert.setObject(1, enrollmentId);
                 insert.setInt(2, day.weekday());
                 insert.setInt(3, day.sessions());
                 insert.setInt(4, day.minutes());
-                insert.executeUpdate();
+                insert.addBatch();
             }
+            insert.executeBatch();
         }
     }
 
