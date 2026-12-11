@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.function.Executable;
@@ -226,7 +227,8 @@ class ExchangeDatabaseTest {
     /** Producteur simulé : un lot d'événements par producteur, servi après n'importe quel curseur. */
     private static final class Pages implements NotificationFeed.Source {
         final Map<String, List<ObjectNode>> events = new HashMap<>();
-        final Map<String, Outbox.Cursor> asked = new HashMap<>();
+        /** Lots demandés : les producteurs sont lus en parallèle. */
+        final Map<String, Outbox.Cursor> asked = new ConcurrentHashMap<>();
         long tx = 900_000;
 
         void add(String producer, String type, UUID learnerId, OffsetDateTime at, ObjectNode data) {

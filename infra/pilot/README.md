@@ -206,7 +206,8 @@ Les traces d’exception Java des journaux Cloud Run sont regroupées par Cloud 
 | Démarrages à froid | le Worker interroge `/api/v1/health` toutes les 5 minutes (déclencheur cron) : la passerelle et les six services restent chauds | `wrangler.jsonc`, `keepWarm` |
 | Fichiers | images 5 Mo, sons 15 Mo, productions orales 25 Mo ; 20 dépôts en attente par auteur | Médias |
 | Supports d’une séance | 150 adresses temporaires par lecture ; 1 000 médias par publication | Médias |
-| Site | HTTPS imposé (redirection 301), HSTS, `nosniff`, pas d’intégration dans un cadre tiers | Worker |
+| Site | HTTPS imposé (redirection 301), HSTS, `nosniff`, pas d’intégration dans un cadre tiers ; fichiers hachés de `/assets/` gardés un an par le navigateur (`immutable`), la page revalidée à chaque visite | Worker |
+| Lectures en parallèle | au plus 4 lectures simultanées vers un même service par requête (séance, vue d’ensemble du suivi) ; avis importés pendant la lecture du résumé des notifications, producteurs lus ensemble | `Parallel`, `ServiceClient.requestAll`, `NotificationFeed` |
 
 ### Indisponibilité temporaire d’un service
 

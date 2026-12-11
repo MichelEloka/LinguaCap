@@ -84,9 +84,27 @@ export default {
   },
 };
 
+/** Cache des fichiers produits par la construction (nom haché) : leur contenu ne change jamais. */
+export const hashedAssetCache = 'public, max-age=31536000, immutable';
+
+/**
+ * Fichiers du site. Ceux de /assets/ portent l'empreinte de leur contenu dans leur nom : le navigateur les garde un an
+ * sans revalider (une nouvelle version du site change leur nom). La page elle-même reste revalidée à chaque visite, et
+ * une adresse /assets/ inconnue (servie par la page de l'application) n'est jamais gardée.
+ */
+async function siteFile(request: Request, incoming: URL, env: Environment): Promise<Response> {
+  const response = await env.ASSETS.fetch(request);
+  const hashed = incoming.pathname.startsWith('/assets/') && (response.status === 304
+    || (response.status === 200 && !(response.headers.get('content-type') ?? '').includes('text/html')));
+  if (!hashed) return response;
+  const result = new Response(response.body, response);
+  result.headers.set('cache-control', hashedAssetCache);
+  return result;
+}
+
 async function handle(request: Request, incoming: URL, env: Environment): Promise<Response> {
   const isApi = incoming.pathname === '/api' || incoming.pathname.startsWith('/api/');
-  if (!isApi) return env.ASSETS.fetch(request);
+  if (!isApi) return siteFile(request, incoming, env);
   if (incoming.pathname !== '/api/v1' && !incoming.pathname.startsWith('/api/v1/')) {
     return errorResponse(404, 'API_ROUTE_NOT_FOUND', 'Cette route API est inconnue.');
   }

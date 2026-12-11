@@ -8,6 +8,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import org.jboss.logging.MDC;
 
 /**
@@ -19,6 +20,33 @@ public final class Parallel {
     private static final ExecutorService WORKERS = Executors.newVirtualThreadPerTaskExecutor();
 
     private Parallel() {}
+
+    /**
+     * Lance {@code work} tout de suite sur un fil virtuel (identifiant de la requête transmis) : la requête fait autre
+     * chose pendant ce temps, puis attend le résultat avec {@link #join}.
+     */
+    public static <R> CompletableFuture<R> start(Supplier<R> work) {
+        String requestId = RequestLog.active();
+        return CompletableFuture.supplyAsync(() -> {
+            if (!requestId.isEmpty()) MDC.put(RequestLog.KEY, requestId);
+            try {
+                return work.get();
+            } finally {
+                MDC.remove(RequestLog.KEY);
+            }
+        }, WORKERS);
+    }
+
+    /** Résultat d'un travail lancé par {@link #start} ; son erreur est relancée telle quelle. */
+    public static <R> R join(CompletableFuture<R> task) {
+        try {
+            return task.join();
+        } catch (CompletionException failure) {
+            if (failure.getCause() instanceof RuntimeException cause) throw cause;
+            if (failure.getCause() instanceof Error error) throw error;
+            throw failure;
+        }
+    }
 
     /**
      * Applique {@code work} à chaque élément, au plus {@code max} à la fois : résultats dans l'ordre des éléments. La
@@ -44,15 +72,7 @@ public final class Parallel {
         }, WORKERS)).toList();
         CompletableFuture.allOf(tasks.toArray(CompletableFuture[]::new)).exceptionally(failure -> null).join();
         List<R> results = new ArrayList<>(items.size());
-        for (CompletableFuture<R> task : tasks) {
-            try {
-                results.add(task.join());
-            } catch (CompletionException failure) {
-                if (failure.getCause() instanceof RuntimeException cause) throw cause;
-                if (failure.getCause() instanceof Error error) throw error;
-                throw failure;
-            }
-        }
+        for (CompletableFuture<R> task : tasks) results.add(join(task));
         return results;
     }
 }

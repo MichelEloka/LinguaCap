@@ -67,7 +67,7 @@ class CourseStore {
     /** Séances du planning en vigueur (et terminées), et nombre de séances remplacées par une replanification. */
     EnrollmentSessions sessions(UUID enrollmentId) {
         return read("read sessions", connection -> {
-            List<SessionSummary> all = sessions(connection, enrollmentId);
+            List<SessionSummary> all = sessions(connection, enrollmentId, null);
             List<SessionSummary> current = all.stream().filter(session -> !"superseded".equals(session.status())).toList();
             return new EnrollmentSessions(current, all.size() - current.size());
         });
@@ -171,7 +171,7 @@ class CourseStore {
         });
     }
 
-    private SessionRow session(Connection connection, UUID sessionId) throws SQLException {
+    SessionRow session(Connection connection, UUID sessionId) throws SQLException {
         try (var query = connection.prepareStatement("""
                 select s.id, s.enrollment_id, s.learner_id, s.superseded_at, e.status, e.goal_status, e.track_version_id,
                        e.level_code
@@ -182,46 +182,44 @@ class CourseStore {
             try (var rows = query.executeQuery()) {
                 if (!rows.next()) return null;
                 UUID enrollmentId = rows.getObject("enrollment_id", UUID.class);
-                SessionSummary summary = sessions(connection, enrollmentId).stream()
+                // Seule cette séance est relue (activités et avancement), pas tout le planning de l'inscription.
+                SessionSummary summary = sessions(connection, enrollmentId, sessionId).stream()
                         .filter(item -> item.id().equals(sessionId)).findFirst().orElseThrow();
+                Map<String, Source> sources = new LinkedHashMap<>();
+                Map<String, UUID> resources = new LinkedHashMap<>();
+                origins(connection, sessionId, sources, resources);
                 return new SessionRow(sessionId, enrollmentId, rows.getObject("learner_id", UUID.class),
                         rows.getString("status"), rows.getString("goal_status"),
                         rows.getObject("track_version_id", UUID.class), rows.getString("level_code"),
-                        rows.getObject("superseded_at") != null, summary, sources(connection, sessionId),
-                        resources(connection, sessionId));
+                        rows.getObject("superseded_at") != null, summary, sources, resources);
             }
         }
     }
 
-    private static Map<String, Source> sources(Connection connection, UUID sessionId) throws SQLException {
-        Map<String, Source> sources = new LinkedHashMap<>();
+    /**
+     * Origine des activités de la séance, en une lecture : version source d'une activité ajoutée par le professeur
+     * ({@code sources}) et ressource d'une activité de ressource ({@code resources}).
+     */
+    private static void origins(Connection connection, UUID sessionId, Map<String, Source> sources,
+                                Map<String, UUID> resources) throws SQLException {
         try (var query = connection.prepareStatement("""
-                select activity_id, source_version_id, source_activity_id from learning.session_activities
-                where session_id = ? and source_version_id is not null
+                select activity_id, source_version_id, source_activity_id, resource_id from learning.session_activities
+                where session_id = ? and (source_version_id is not null or resource_id is not null)
+                order by position
                 """)) {
             query.setObject(1, sessionId);
             try (var rows = query.executeQuery()) {
                 while (rows.next()) {
-                    sources.put(rows.getString("activity_id"), new Source(rows.getObject("source_version_id", UUID.class),
-                            rows.getString("source_activity_id")));
+                    String activityId = rows.getString("activity_id");
+                    UUID sourceVersion = rows.getObject("source_version_id", UUID.class);
+                    UUID resourceId = rows.getObject("resource_id", UUID.class);
+                    if (sourceVersion != null) {
+                        sources.put(activityId, new Source(sourceVersion, rows.getString("source_activity_id")));
+                    }
+                    if (resourceId != null) resources.put(activityId, resourceId);
                 }
             }
         }
-        return sources;
-    }
-
-    private static Map<String, UUID> resources(Connection connection, UUID sessionId) throws SQLException {
-        Map<String, UUID> resources = new LinkedHashMap<>();
-        try (var query = connection.prepareStatement("""
-                select activity_id, resource_id from learning.session_activities
-                where session_id = ? and resource_id is not null
-                """)) {
-            query.setObject(1, sessionId);
-            try (var rows = query.executeQuery()) {
-                while (rows.next()) resources.put(rows.getString("activity_id"), rows.getObject("resource_id", UUID.class));
-            }
-        }
-        return resources;
     }
 
     private static Touches touches(Connection connection, UUID enrollmentId) throws SQLException {
@@ -256,7 +254,8 @@ class CourseStore {
         return new Touches(days, activities, modules, additions);
     }
 
-    private List<SessionSummary> sessions(Connection connection, UUID enrollmentId) throws SQLException {
+    /** Séances de l'inscription (toutes, ou seulement {@code onlySession} si elle est donnée). */
+    List<SessionSummary> sessions(Connection connection, UUID enrollmentId, UUID onlySession) throws SQLException {
         Map<UUID, List<ActivitySummary>> activities = new LinkedHashMap<>();
         Map<UUID, List<ActivityRef>> refs = new LinkedHashMap<>();
         try (var query = connection.prepareStatement("""
@@ -266,9 +265,11 @@ class CourseStore {
                 join learning.sessions s on s.id = sa.session_id
                 left join learning.activity_progress p on p.enrollment_id = s.enrollment_id and p.activity_id = sa.activity_id
                 where s.enrollment_id = ?
+                """ + (onlySession == null ? "" : " and s.id = ?\n") + """
                 order by s.position, sa.position
                 """)) {
             query.setObject(1, enrollmentId);
+            if (onlySession != null) query.setObject(2, onlySession);
             try (var rows = query.executeQuery()) {
                 while (rows.next()) {
                     OffsetDateTime completedAt = rows.getObject("completed_at", OffsetDateTime.class);
@@ -290,9 +291,12 @@ class CourseStore {
         OffsetDateTime now = OffsetDateTime.now();
         try (var query = connection.prepareStatement("""
                 select id, position, module_id, title, due_at, started_at, completed_at, superseded_at, slot
-                from learning.sessions where enrollment_id = ? order by due_at, slot, position
+                from learning.sessions where enrollment_id = ?
+                """ + (onlySession == null ? "" : " and id = ?\n") + """
+                order by due_at, slot, position
                 """)) {
             query.setObject(1, enrollmentId);
+            if (onlySession != null) query.setObject(2, onlySession);
             try (var rows = query.executeQuery()) {
                 while (rows.next()) {
                     UUID id = rows.getObject("id", UUID.class);

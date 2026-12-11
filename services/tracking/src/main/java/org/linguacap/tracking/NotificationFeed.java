@@ -34,6 +34,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 import org.linguacap.common.HttpError;
 import org.linguacap.common.Outbox;
+import org.linguacap.common.Parallel;
 import org.linguacap.common.ServiceClient;
 import org.linguacap.tracking.TrackingSync.Event;
 
@@ -83,10 +84,17 @@ class NotificationFeed {
 
     private final ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
     private final AtomicReference<CompletableFuture<Result>> running = new AtomicReference<>();
+    /**
+     * Jusqu'à quand (horloge {@code System.nanoTime}) les producteurs sont tenus pour lus : posé après un passage ou une
+     * vérification en base, il évite une requête à chaque lecture du résumé.
+     */
+    private volatile long freshUntil = System.nanoTime();
 
     /** Passage : busy (un autre import tenait le verrou), événements lus, avis créés, lot plein (suite au passage suivant). */
     public record Result(boolean busy, int imported, int created, boolean more, Map<String, String> errors) {
         static final Result BUSY = new Result(true, 0, 0, false, Map.of());
+        /** Rien à faire : chaque producteur avait été lu il y a moins de 10 s. */
+        static final Result FRESH = new Result(false, 0, 0, false, Map.of());
     }
 
     /** Lot d'événements d'un producteur après un curseur (forme de {@code $defs.page} du schéma des événements). */
@@ -144,25 +152,37 @@ class NotificationFeed {
      * dans l'instance, et entre instances par le verrou consultatif), attendu au plus {@code wait}.
      */
     void refresh(Duration wait) {
+        await(start(), wait);
+    }
+
+    /**
+     * Lance l'import à la lecture sans l'attendre (la lecture fait son propre travail pendant ce temps) : null si les
+     * producteurs ont été lus il y a moins de 10 s, d'après la mémoire de l'instance sans appel à la base.
+     */
+    CompletableFuture<Result> start() {
         CompletableFuture<Result> task = running.get();
-        if (task == null || task.isDone()) {
-            if (fresh()) return;
-            CompletableFuture<Result> next = new CompletableFuture<>();
-            if (running.compareAndSet(task, next)) {
-                executor.execute(() -> {
-                    try {
-                        next.complete(pass(true));
-                    } catch (RuntimeException error) {
-                        next.completeExceptionally(error);
-                    }
-                });
-                task = next;
-            } else {
-                task = running.get();
+        if (task != null && !task.isDone()) return task;
+        if (System.nanoTime() - freshUntil < 0) return null;
+        CompletableFuture<Result> next = new CompletableFuture<>();
+        if (!running.compareAndSet(task, next)) return running.get();
+        executor.execute(() -> {
+            try {
+                Result result = fresh() ? Result.FRESH : pass(true);
+                next.complete(result);
+                // Après un passage, la fraîcheur réelle (un producteur sauté peut être lu plus tôt) est relue et retenue.
+                if (result != Result.FRESH && !result.busy()) fresh();
+            } catch (RuntimeException error) {
+                next.completeExceptionally(error);
             }
-        }
+        });
+        return next;
+    }
+
+    /** Attend l'import lancé par {@link #start()} au plus {@code wait} ; au-delà, il continue en arrière-plan. */
+    static void await(CompletableFuture<Result> task, Duration wait) {
+        if (task == null) return;
         try {
-            if (task != null) task.get(wait.toMillis(), TimeUnit.MILLISECONDS);
+            task.get(wait.toMillis(), TimeUnit.MILLISECONDS);
         } catch (TimeoutException | ExecutionException error) {
             // La lecture sert les avis déjà importés ; le passage continue ou sera relancé à la lecture suivante.
         } catch (InterruptedException error) {
@@ -295,16 +315,25 @@ class NotificationFeed {
         }
     }
 
-    /** Chaque producteur a-t-il été lu il y a moins de 10 s ? (en cas de doute : oui, la lecture n'attend rien) */
+    /**
+     * Chaque producteur a-t-il été lu il y a moins de 10 s ? (en cas de doute : oui, la lecture n'attend rien) Si oui,
+     * l'instance retient jusqu'à quand, sans redemander à la base.
+     */
     private boolean fresh() {
         try (Connection connection = dataSource.getConnection();
              var query = connection.prepareStatement("""
-                     select coalesce(bool_and(pulled_at is not null and pulled_at > now() - interval '10 seconds'), true)
+                     select count(*) as cursors, count(*) filter (where pulled_at is null) as never,
+                            coalesce(floor(extract(epoch from min(pulled_at) + interval '10 seconds' - now()) * 1000), 0)::bigint
+                                as remaining_ms
                      from tracking.notification_cursors
                      """);
              var rows = query.executeQuery()) {
             rows.next();
-            return rows.getBoolean(1);
+            long remaining = rows.getLong("cursors") == 0 ? FRESH.toMillis()
+                    : rows.getLong("never") > 0 ? 0 : rows.getLong("remaining_ms");
+            if (remaining <= 0) return false;
+            freshUntil = System.nanoTime() + Math.min(remaining, FRESH.toMillis()) * 1_000_000;
+            return true;
         } catch (SQLException error) {
             return true;
         }
@@ -370,6 +399,9 @@ class NotificationFeed {
      * création des avis des événements postérieurs à la mise en service, avance du curseur. Un producteur en échec est
      * annulé seul (point de sauvegarde) et noté. Si Identités a encore des événements à lire ou ne répond pas, Apprentissage et
      * Évaluations attendent le passage suivant (un destinataire n'est jamais choisi sur une équipe en retard).
+     *
+     * <p>Les lots des producteurs sont lus en parallèle (lectures sans effet chez eux), puis traités dans l'ordre : un
+     * lot d'Apprentissage ou d'Évaluations lu pendant qu'Identités est en retard est simplement relu au passage suivant.
      */
     static Result pass(Connection connection, Source source, Tracks tracks, boolean onlyStale) throws SQLException {
         int imported = 0;
@@ -378,10 +410,8 @@ class NotificationFeed {
         boolean contactsBehind = false;
         Map<String, String> errors = new LinkedHashMap<>();
         DbLookup lookup = new DbLookup(connection, tracks);
+        List<Due> due = new ArrayList<>();
         for (String producer : PRODUCERS) {
-            Outbox.Cursor from;
-            OffsetDateTime since;
-            boolean fresh;
             try (var query = connection.prepareStatement("""
                     select last_tx, last_sequence, created_at,
                            pulled_at is not null and pulled_at > now() - interval '10 seconds' as fresh
@@ -390,19 +420,31 @@ class NotificationFeed {
                 query.setString(1, producer);
                 try (var rows = query.executeQuery()) {
                     if (!rows.next()) continue;
-                    from = new Outbox.Cursor(rows.getLong("last_tx"), rows.getLong("last_sequence"));
-                    since = rows.getObject("created_at", OffsetDateTime.class);
-                    fresh = rows.getBoolean("fresh");
+                    if (onlyStale && rows.getBoolean("fresh")) continue;
+                    due.add(new Due(producer, new Outbox.Cursor(rows.getLong("last_tx"), rows.getLong("last_sequence")),
+                            rows.getObject("created_at", OffsetDateTime.class)));
                 }
             }
-            if (onlyStale && fresh) continue;
+        }
+        List<Fetched> fetched = Parallel.map(due, item -> {
+            try {
+                return new Fetched(source.page(item.producer(), item.from(), PAGE), null);
+            } catch (RuntimeException error) {
+                return new Fetched(null, error);
+            }
+        }, PRODUCERS.size());
+        for (int index = 0; index < due.size(); index++) {
+            String producer = due.get(index).producer();
+            Outbox.Cursor from = due.get(index).from();
+            OffsetDateTime since = due.get(index).since();
             if (contactsBehind) {
                 more = true;
                 continue;
             }
             Savepoint savepoint = connection.setSavepoint();
             try {
-                JsonNode page = source.page(producer, from, PAGE);
+                if (fetched.get(index).error() != null) throw fetched.get(index).error();
+                JsonNode page = fetched.get(index).page();
                 JsonNode items = page == null ? null : page.path("items");
                 if (items == null || !items.isArray()) throw new IllegalStateException("Lot d’événements illisible");
                 Outbox.Cursor next = TrackingSync.nextCursor(from, page);
@@ -450,6 +492,12 @@ class NotificationFeed {
         }
         return new Result(false, imported, created, more, errors);
     }
+
+    /** Producteur à lire dans ce passage : curseur et mise en service (pas d'avis pour un événement antérieur). */
+    private record Due(String producer, Outbox.Cursor from, OffsetDateTime since) {}
+
+    /** Lot lu chez un producteur, ou l'erreur de sa lecture (traitée à son tour, comme si elle venait d'arriver). */
+    private record Fetched(JsonNode page, RuntimeException error) {}
 
     static Event event(JsonNode envelope) {
         UUID id = UUID.fromString(envelope.path("eventId").asText());

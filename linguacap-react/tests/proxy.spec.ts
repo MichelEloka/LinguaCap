@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import worker, { keepWarm, upstreamTimeoutMs } from '../../workers/web-proxy/src/index';
+import worker, { hashedAssetCache, keepWarm, upstreamTimeoutMs } from '../../workers/web-proxy/src/index';
 
 const site = 'https://app.example.test';
 const assets = { fetch: async () => new Response('asset') };
@@ -14,6 +14,28 @@ test('le proxy distingue le site, une route inconnue et une API non configurée'
   const missing = await worker.fetch(new Request(`${site}/api/v1/health`), { ASSETS: assets });
   expect(missing.status).toBe(503);
   expect(await missing.json()).toMatchObject({ code: 'API_UNCONFIGURED' });
+});
+
+test('les fichiers hachés du site sont gardés un an, la page et une adresse inconnue jamais', async () => {
+  const files = {
+    fetch: async (request: Request) => {
+      const path = new URL(request.url).pathname;
+      if (path === '/assets/index-CnCzNUiv.js') {
+        return new Response('code', { headers: { 'content-type': 'text/javascript', 'cache-control': 'public, max-age=0, must-revalidate' } });
+      }
+      // Application monopage : toute autre adresse reçoit la page.
+      return new Response('<!doctype html>', { headers: { 'content-type': 'text/html', 'cache-control': 'public, max-age=0, must-revalidate' } });
+    },
+  };
+  const script = await worker.fetch(new Request(`${site}/assets/index-CnCzNUiv.js`), { ASSETS: files });
+  expect(script.headers.get('cache-control')).toBe(hashedAssetCache);
+  expect(await script.text()).toBe('code');
+  expect(script.headers.get('x-content-type-options')).toBe('nosniff');
+
+  for (const path of ['/', '/espace', '/assets/ancien-AbCdEfGh.js']) {
+    const response = await worker.fetch(new Request(`${site}${path}`), { ASSETS: files });
+    expect(response.headers.get('cache-control'), path).toBe('public, max-age=0, must-revalidate');
+  }
 });
 
 test('le proxy contrôle les en-têtes internes et désactive le cache de l’API', async () => {

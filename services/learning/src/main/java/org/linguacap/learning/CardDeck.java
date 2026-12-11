@@ -15,12 +15,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 import org.linguacap.common.Cefr;
+import org.linguacap.common.Parallel;
 import org.linguacap.common.ServiceClient;
 import org.linguacap.learning.CardRules.AudioRef;
 import org.linguacap.learning.CardRules.CardRow;
@@ -99,14 +101,19 @@ class CardDeck {
      * la lecture ; sinon (réponse à une révision), seuls les contenus des cartes existantes sont lus.
      */
     Deck deck(UUID learnerId, String languageId, Instant now, boolean discover) {
+        // Versions publiées (catalogue) et exercices remis (Évaluations) : lus pendant les lectures en base.
+        CompletableFuture<JsonNode> tracksRead = Parallel.start(() ->
+                services.request(catalogueUrl, "/v1/tracks", "GET", learnerId, null));
+        CompletableFuture<JsonNode> gradesRead = discover ? Parallel.start(() -> grades(learnerId)) : null;
         CardStore.Snapshot snapshot = store.snapshot(learnerId, languageId, now);
         Settings settings = effective(snapshot);
-        Map<String, List<UUID>> candidates = candidates(learnerId, languageId, snapshot.enrollments());
+        List<CardStore.StartedActivity> activities = discover ? store.started(learnerId) : List.of();
+        Map<String, List<UUID>> candidates = candidates(Parallel.join(tracksRead), languageId, snapshot.enrollments());
 
         Set<ModuleKey> started = new LinkedHashSet<>();
         if (discover) {
-            started.addAll(pathModules(learnerId, store.started(learnerId)));
-            started.addAll(libraryModules(learnerId, candidates));
+            started.addAll(pathModules(learnerId, activities));
+            started.addAll(libraryModules(learnerId, Parallel.join(gradesRead), candidates));
         }
         Set<ModuleKey> wanted = new LinkedHashSet<>(started);
         for (CardRow card : snapshot.cards()) {
@@ -178,9 +185,9 @@ class CardDeck {
      * Versions où lire le lexique de chaque niveau : la version publiée de la langue d'abord, puis les versions des
      * inscriptions de l'élève (la plus récente d'abord).
      */
-    private Map<String, List<UUID>> candidates(UUID callerId, String languageId, List<CardStore.Enrollment> enrollments) {
+    private static Map<String, List<UUID>> candidates(JsonNode tracks, String languageId,
+                                                      List<CardStore.Enrollment> enrollments) {
         Map<String, List<UUID>> candidates = new LinkedHashMap<>();
-        JsonNode tracks = services.request(catalogueUrl, "/v1/tracks", "GET", callerId, null);
         for (JsonNode track : tracks == null || !tracks.isArray() ? List.<JsonNode>of() : iterable(tracks)) {
             String level = track.path("levelCode").asText();
             if (!languageId.equals(LibraryContent.languageOf(track)) || !Cefr.isLevel(level)) continue;
@@ -258,18 +265,21 @@ class CardDeck {
         return null;
     }
 
+    /** Résultats remis de l'élève chez Évaluations, ou null s'il ne répond pas (aucun module de plus cette fois). */
+    private JsonNode grades(UUID learnerId) {
+        try {
+            return services.request(assessmentUrl, "/v1/assessments/results", "GET", learnerId, null);
+        } catch (WebApplicationException error) {
+            LOG.warnf("Assessment results unavailable for the review cards (HTTP %d)", error.getResponse().getStatus());
+            return null;
+        }
+    }
+
     /**
      * Modules des exercices remis (bibliothèque ou séance), d'après les leçons de leurs résultats, dans les versions
      * publiées et celles des inscriptions. Évaluations indisponible : aucun module de plus cette fois.
      */
-    private Set<ModuleKey> libraryModules(UUID learnerId, Map<String, List<UUID>> candidates) {
-        JsonNode grades;
-        try {
-            grades = services.request(assessmentUrl, "/v1/assessments/results", "GET", learnerId, null);
-        } catch (WebApplicationException error) {
-            LOG.warnf("Assessment results unavailable for the review cards (HTTP %d)", error.getResponse().getStatus());
-            return Set.of();
-        }
+    private Set<ModuleKey> libraryModules(UUID learnerId, JsonNode grades, Map<String, List<UUID>> candidates) {
         Set<String> lessons = submittedLessons(grades);
         if (lessons.isEmpty()) return Set.of();
         Set<ModuleKey> modules = new LinkedHashSet<>();

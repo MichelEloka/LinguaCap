@@ -24,12 +24,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
 import org.linguacap.common.Actor;
 import org.linguacap.common.HttpError;
 import org.linguacap.common.IdentityClient;
+import org.linguacap.common.Parallel;
 import org.linguacap.common.ServiceClient;
 
 @Path("/v1/tracking")
@@ -75,14 +77,24 @@ public class TrackingResource {
         // Accueil et parcours en direct (EVO-039) ; sans réponse d'Apprentissage, la vue reste servie (learning null)
         // et les lectures suivantes d'Apprentissage ne sont pas tentées.
         Map<String, JsonNode> live = learningStates(callerId, learnerIds);
+        // Avancement de chaque élève lu chez Apprentissage en parallèle (4 à la fois) pendant que les synthèses du Suivi
+        // sont lues en base, au lieu d'un appel après l'autre.
+        CompletableFuture<List<JsonNode>> progressReads = live == null ? null : Parallel.start(() -> Parallel.map(
+                learnerIds, learnerId -> optional(() -> services.request(learningUrl,
+                        "/v1/learning/progress?learnerId=" + learnerId, "GET", callerId, null), "progress"),
+                ServiceClient.PARALLEL_READS));
+        List<ObjectNode> summaries = new ArrayList<>();
+        for (String learnerId : learnerIds) summaries.add(summary(UUID.fromString(learnerId), false));
+        List<JsonNode> progresses = progressReads == null ? null : Parallel.join(progressReads);
         ArrayNode entries = mapper.createArrayNode();
         int goals = 0;
         int withResults = 0;
+        int index = 0;
         for (JsonNode profile : roster) {
             String learnerId = profile.path("id").asText();
-            JsonNode progress = live == null ? null
-                    : optional(() -> services.request(learningUrl, "/v1/learning/progress?learnerId=" + learnerId,
-                            "GET", callerId, null), "progress");
+            JsonNode progress = progresses == null ? null : progresses.get(index);
+            ObjectNode tracking = summaries.get(index);
+            index++;
             JsonNode results = progress == null ? mapper.createArrayNode() : progress.path("results");
             if (!results.isArray()) {
                 throw HttpError.unavailable("Les résultats d’un élève sont indisponibles.");
@@ -93,7 +105,7 @@ public class TrackingResource {
             entry.set("progress", progress == null ? NullNode.getInstance() : progress);
             entry.set("results", results);
             UUID id = UUID.fromString(learnerId);
-            entry.set("tracking", summary(id, false));
+            entry.set("tracking", tracking);
             entry.set("learning", LearningStates.of(live, id.toString()));
             if (progress != null && progress.path("goal").isObject()) {
                 goals++;
@@ -167,20 +179,28 @@ public class TrackingResource {
         UUID learnerId = readLearnerId(requestedLearnerId);
         JsonNode profile = identities.learner(callerId, learnerId);
         Map<String, JsonNode> live = learningStates(callerId, List.of(learnerId.toString()));
-        JsonNode enrollment = live == null ? null : optional(() -> services.request(learningUrl,
-                "/v1/learning/enrollment?learnerId=" + learnerId, "GET", callerId, null), "enrollment");
-        JsonNode progress = live == null ? null : optional(() -> services.request(learningUrl,
-                "/v1/learning/progress?learnerId=" + learnerId, "GET", callerId, null), "progress");
+        // Inscription et avancement lus ensemble chez Apprentissage pendant que les données du Suivi sont lues en base.
+        CompletableFuture<JsonNode> enrollmentRead = live == null ? null : Parallel.start(() -> optional(() ->
+                services.request(learningUrl, "/v1/learning/enrollment?learnerId=" + learnerId, "GET", callerId, null),
+                "enrollment"));
+        CompletableFuture<JsonNode> progressRead = live == null ? null : Parallel.start(() -> optional(() ->
+                services.request(learningUrl, "/v1/learning/progress?learnerId=" + learnerId, "GET", callerId, null),
+                "progress"));
+        List<Message> messages = messagesFor(learnerId, "admin".equals(role));
+        ObjectNode tracking = summary(learnerId, true);
+        ObjectNode freshness = freshness();
+        JsonNode enrollment = enrollmentRead == null ? null : Parallel.join(enrollmentRead);
+        JsonNode progress = progressRead == null ? null : Parallel.join(progressRead);
         ObjectNode sheet = mapper.createObjectNode();
         sheet.set("profile", profile);
         sheet.set("enrollment", enrollment == null ? NullNode.getInstance() : enrollment);
         sheet.set("goal", progress == null ? NullNode.getInstance() : progress.path("goal"));
         sheet.set("results", progress == null ? mapper.createArrayNode() : progress.path("results"));
         sheet.put("completedCount", progress == null ? 0 : progress.path("completedCount").asInt());
-        sheet.set("messages", mapper.valueToTree(messagesFor(learnerId, "admin".equals(role))));
-        sheet.set("tracking", summary(learnerId, true));
+        sheet.set("messages", mapper.valueToTree(messages));
+        sheet.set("tracking", tracking);
         sheet.set("learning", LearningStates.of(live, learnerId.toString()));
-        sheet.set("freshness", freshness());
+        sheet.set("freshness", freshness);
         return sheet;
     }
 

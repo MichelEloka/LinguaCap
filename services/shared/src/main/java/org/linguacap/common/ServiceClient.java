@@ -34,7 +34,7 @@ public class ServiceClient {
      */
     static final Duration TIMEOUT = Duration.ofSeconds(25);
     /** Lectures parallèles d'une même requête : au plus quatre à la fois (chaque service n'a que trois connexions à la base). */
-    static final int PARALLEL_READS = 4;
+    public static final int PARALLEL_READS = 4;
     /** Pause avant la seconde tentative d'une lecture dont la connexion a échoué. */
     private static final long RETRY_PAUSE_MS = 200;
 

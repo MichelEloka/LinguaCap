@@ -56,6 +56,8 @@ public class NotificationResource {
     @GET
     @Path("/summary")
     public Summary summary() {
+        // L'import des avis (s'il est dû) avance pendant que les comptes sont lus ; il est attendu avant les avis non lus.
+        CompletableFuture<NotificationFeed.Result> imported = feed.start();
         Caller caller = directory.caller();
         long deadline = System.nanoTime() + AttentionClient.TIMEOUT.toNanos();
         String requestId = RequestLog.active();
@@ -78,7 +80,7 @@ public class NotificationResource {
             else if (caller.follower()) unavailable.add("messages");
             else unavailable.addAll(List.of("questions", "messages"));
         }
-        feed.refresh(FEED_WAIT);
+        NotificationFeed.await(imported, FEED_WAIT);
         List<String> muted = store.muted(caller.id());
         int unreadUpdates = store.unreadAvis(caller.id(), muted);
 

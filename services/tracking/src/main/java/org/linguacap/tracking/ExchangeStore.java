@@ -7,6 +7,7 @@ import java.sql.Array;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import org.jboss.logging.Logger;
 import org.linguacap.common.HttpError;
 
@@ -38,7 +40,16 @@ class ExchangeStore {
             anchor_index, excerpt, context, session_id, status, created_at, updated_at, learner_seen_at, staff_seen_at
             """;
 
+    /** Une personne retenue par l'instance n'est pas réécrite pendant ce délai tant que son nom, son rôle et sa photo restent les mêmes. */
+    static final long REMEMBERED_NANOS = Duration.ofMinutes(10).toNanos();
+    private static final int REMEMBERED_MAX = 20_000;
+
     @Inject AgroalDataSource dataSource;
+
+    /** Personnes écrites par l'instance (valeurs et moment, horloge {@code System.nanoTime}). */
+    private final Map<UUID, Remembered> remembered = new ConcurrentHashMap<>();
+
+    private record Remembered(Person person, long at) {}
 
     @FunctionalInterface
     interface Work<T> {
@@ -52,13 +63,22 @@ class ExchangeStore {
 
     /**
      * Retient le nom, le rôle et la photo de personnes lues chez Identités. Une ligne inchangée n'est pas réécrite (la
-     * date de passage est rafraîchie au plus une fois par heure).
+     * date de passage est rafraîchie au plus une fois par heure) ; une personne déjà écrite par l'instance avec les mêmes
+     * valeurs il y a moins de 10 min n'est pas renvoyée à la base (le résumé des notifications, relu toutes les 30 s, ne
+     * coûte plus d'écriture).
      */
     void remember(Collection<Person> people) {
         List<Person> valid = people.stream().filter(person -> person != null && person.id() != null
                 && person.name() != null && !person.name().isBlank() && ExchangeDirectory.ROLES.contains(person.role()))
                 .toList();
-        if (valid.isEmpty()) return;
+        long now = System.nanoTime();
+        Map<UUID, Person> unique = new LinkedHashMap<>();
+        for (Person person : valid) {
+            Remembered known = remembered.get(person.id());
+            if (known != null && known.person().equals(person) && now - known.at() < REMEMBERED_NANOS) continue;
+            unique.put(person.id(), person);
+        }
+        if (unique.isEmpty()) return;
         try {
             transaction("remember people", connection -> {
                 try (var upsert = connection.prepareStatement("""
@@ -71,8 +91,6 @@ class ExchangeStore {
                            or people.photo_url is distinct from excluded.photo_url
                            or people.seen_at < now() - interval '1 hour'
                         """)) {
-                    Map<UUID, Person> unique = new LinkedHashMap<>();
-                    for (Person person : valid) unique.put(person.id(), person);
                     upsert.setArray(1, connection.createArrayOf("uuid", unique.keySet().toArray()));
                     upsert.setArray(2, connection.createArrayOf("text",
                             unique.values().stream().map(p -> ExchangeRules.clip(p.name().strip(), 160)).toArray()));
@@ -83,6 +101,8 @@ class ExchangeStore {
                 }
                 return null;
             });
+            if (remembered.size() > REMEMBERED_MAX) remembered.clear();
+            for (Person person : unique.values()) remembered.put(person.id(), new Remembered(person, now));
         } catch (RuntimeException error) {
             // Les noms servent à l'affichage : une écriture manquée ne bloque pas l'échange.
             LOG.warn("People cache not updated");
