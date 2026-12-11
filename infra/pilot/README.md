@@ -197,8 +197,8 @@ Les traces d’exception Java des journaux Cloud Run sont regroupées par Cloud 
 
 | Ressource | Limite | Où |
 | --- | --- | --- |
-| Instances Cloud Run | 1 instance au plus par service, 20 requêtes simultanées | révision Cloud Run (`deploy-service.sh`) |
-| Connexions PostgreSQL | 3 par service (18 au total), attente de 4 s au plus | `quarkus.datasource.jdbc.*` |
+| Instances Cloud Run | passerelle : 3 instances au plus ; chaque service : 2 ; 20 requêtes simultanées par instance, aucune instance à vide | `deploy-cloud-run.ps1`, réglé à la main sur un projet existant (le déploiement continu garde le réglage) |
+| Connexions PostgreSQL | 3 par instance, soit 6 au plus par service (36 au total), attente de 4 s au plus | `quarkus.datasource.jdbc.*` |
 | Corps de requête | 64 Ko par service, 1 Mo pour la passerelle et le Catalogue (versions complètes de niveau) | `quarkus.http.limits.max-body-size` |
 | Appels entre services | 3 s de connexion, 25 s de réponse (une lecture refusée par le frontal ou dont la connexion casse est retentée une fois) ; 30 s entre le Worker et la passerelle ; 35 s dans le navigateur, où une lecture passagèrement indisponible (réseau, 502, 503, 504) est retentée deux fois | `ServiceClient`, Worker, `requestApi` |
 | Durée d’une requête Cloud Run | 60 s ; Suivi 120 s (synchronisation) ; Identités 300 s (traitement quotidien) | `deploy-cloud-run.ps1`, réglée à la main sur un projet existant |

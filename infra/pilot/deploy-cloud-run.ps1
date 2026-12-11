@@ -214,6 +214,9 @@ foreach ($module in $modules) {
     # froid compris) ; synchronisation de Suivi (toutes les 15 minutes) : 120 s ; les autres services : 60 s, au-delà des
     # 25 s d'attente entre services et des 30 s du Worker (une action lourde n'est jamais coupée par Cloud Run).
     $timeout = switch ($module) { 'identity' { '300s' } 'tracking' { '120s' } default { '60s' } }
+    # Plusieurs instances sous forte charge : la passerelle (sans base) jusqu'à 3, chaque service jusqu'à 2 (6 connexions
+    # PostgreSQL au plus par service).
+    $maxInstances = if ($module -eq 'api-gateway') { 3 } else { 2 }
     if ($module -eq 'api-gateway') {
         $secrets += 'API_ORIGIN_SECRET=linguacap-edge-secret:latest'
         $invocation = '--allow-unauthenticated'
@@ -231,7 +234,7 @@ foreach ($module in $modules) {
         }
         [IO.File]::WriteAllText($envFile, ($variableMap | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
         $deploy = @('run','deploy',$service,"--region=$Region","--image=$image","--service-account=$($roles[$module])",
-            '--min-instances=0','--max-instances=1','--cpu=1','--memory=512Mi','--concurrency=20',"--timeout=$timeout",
+            '--min-instances=0',"--max-instances=$maxInstances",'--cpu=1','--memory=512Mi','--concurrency=20',"--timeout=$timeout",
             "--env-vars-file=$envFile","--set-secrets=$($secrets -join ',')",$invocation,'--format=none')
         Cloud @deploy | Out-Null
     } finally {
