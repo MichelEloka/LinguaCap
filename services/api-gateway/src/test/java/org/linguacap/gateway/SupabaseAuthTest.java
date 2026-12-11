@@ -33,6 +33,7 @@ class SupabaseAuthTest {
     HttpServer server;
     final AtomicInteger calls = new AtomicInteger();
     volatile int status = 200;
+    volatile String email = "eleve@example.test";
     final MutableClock clock = new MutableClock();
     SupabaseAuth auth;
 
@@ -42,7 +43,7 @@ class SupabaseAuthTest {
         server.createContext("/auth/v1/user", exchange -> {
             calls.incrementAndGet();
             byte[] body = (status == 200
-                    ? "{\"id\":\"" + USER_ID + "\",\"aud\":\"authenticated\",\"email\":\"eleve@example.test\","
+                    ? "{\"id\":\"" + USER_ID + "\",\"aud\":\"authenticated\",\"email\":\"" + email + "\","
                     + "\"email_confirmed_at\":\"2026-11-24T08:00:00Z\"}"
                     : "{\"msg\":\"refus\"}").getBytes(StandardCharsets.UTF_8);
             exchange.sendResponseHeaders(status, body.length);
@@ -141,6 +142,19 @@ class SupabaseAuthTest {
         auth.verify(bearer);
         clock.advance(Duration.ofSeconds(31));
         assertEquals(503, assertThrows(WebApplicationException.class, () -> auth.verify(bearer)).getResponse().getStatus());
+    }
+
+    @Test
+    void uneVerificationFraicheInterrogeToujoursSupabaseEtRetientLaNouvelleAdresse() {
+        String bearer = "Bearer " + token(START.plus(Duration.ofHours(1)));
+        assertEquals("eleve@example.test", auth.verify(bearer).email());
+        email = "nouvelle@example.test";
+        assertEquals("eleve@example.test", auth.verify(bearer).email(), "lecture ordinaire : session retenue");
+        assertEquals("nouvelle@example.test", auth.verify(bearer, true).email(), "profil : adresse relue chez Supabase");
+        assertEquals("nouvelle@example.test", auth.verify(bearer).email(), "la session retenue suit la nouvelle adresse");
+        assertEquals(2, calls.get());
+        status = 503;
+        assertEquals("nouvelle@example.test", auth.verify(bearer, true).email(), "Supabase indisponible : repli");
     }
 
     @Test

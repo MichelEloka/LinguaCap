@@ -51,6 +51,15 @@ public class SupabaseAuth {
     @ConfigProperty(name = "lingua.cloud-run") boolean cloudRun;
 
     public Account verify(String authorization) {
+        return verify(authorization, false);
+    }
+
+    /**
+     * {@code fresh} : vérifiée chez Supabase même si elle vient de l'être (lecture du profil, qui recopie l'adresse
+     * vérifiée chez Identités : une adresse changée dans Supabase Auth y arrive au /me suivant). Le repli sur la session
+     * déjà vérifiée vaut aussi dans ce cas si Supabase Auth ne répond pas.
+     */
+    public Account verify(String authorization, boolean fresh) {
         if (authorization == null || !authorization.matches("(?i)Bearer [A-Za-z0-9_.-]{20,8192}")) {
             throw HttpError.unauthorized("Connectez-vous pour accéder à cet espace.");
         }
@@ -58,7 +67,7 @@ public class SupabaseAuth {
         String fingerprint = fingerprint(token);
         Instant now = clock.instant();
         Verified known = sessions.get(fingerprint);
-        if (known != null && known.freshUntil().isAfter(now)) return known.account();
+        if (!fresh && known != null && known.freshUntil().isAfter(now)) return known.account();
         try {
             Account account = fetch(authorization, token);
             remember(fingerprint, account, now, expiry(token, now));

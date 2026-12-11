@@ -212,7 +212,8 @@ public class Gateway {
         verifyOrigin();
         String base = destination(path, method);
         String requestId = RequestLog.current();
-        var user = auth.verify(headers.getHeaderString(HttpHeaders.AUTHORIZATION));
+        // Le profil (GET me) revérifie toujours la session : il recopie chez Identités l'adresse vérifiée par Supabase.
+        var user = auth.verify(headers.getHeaderString(HttpHeaders.AUTHORIZATION), method.equals("GET") && path.equals("me"));
         if (!path.equals("me") && !openProfiles.recentlyOpen(user.id())) {
             var profile = call(identity, "/v1/me", "GET", user, null, requestId);
             if (profile.status() != 200) return response(profile.status(), profile.body(), requestId);
