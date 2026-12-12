@@ -7,15 +7,26 @@
  *   ce qui accélère l'ouverture de l'appli. Les plus anciens sont retirés au-delà de MAX_ASSETS.
  * - API, médias signés, Supabase, YouTube et tout autre domaine : jamais interceptés ni gardés.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `linguacap-shell-${VERSION}`;
 const ASSETS = `linguacap-assets-${VERSION}`;
 const OFFLINE = '/offline.html';
 const MAX_ASSETS = 160;
 
+/**
+ * Page hors connexion gardée sous forme de copie : l'hébergeur redirige /offline.html vers /offline, et une réponse
+ * redirigée ne peut pas répondre à une navigation (Chrome afficherait une erreur au lieu de la page).
+ */
+async function keepOfflinePage(cache) {
+  const response = await fetch(OFFLINE, { cache: 'reload' });
+  if (!response.ok) throw new Error(`Page hors connexion indisponible (${response.status}).`);
+  const body = await response.blob();
+  await cache.put(OFFLINE, new Response(body, { headers: { 'content-type': response.headers.get('content-type') ?? 'text/html; charset=utf-8' } }));
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(SHELL)
-    .then((cache) => cache.addAll([OFFLINE, '/icons/icon-192.png', '/favicon.svg']))
+    .then((cache) => Promise.all([keepOfflinePage(cache), cache.addAll(['/icons/icon-192.png', '/favicon.svg'])]))
     .then(() => self.skipWaiting()));
 });
 
