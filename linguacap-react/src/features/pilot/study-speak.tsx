@@ -19,9 +19,9 @@ import './study-exercise.css';
 // ---------------------------------------------------------------------------------------------------------------------
 
 interface RecognitionAlternative { transcript: string }
-interface RecognitionResult { readonly length: number; readonly isFinal: boolean; [index: number]: RecognitionAlternative }
+export interface RecognitionResult { readonly length: number; readonly isFinal: boolean; [index: number]: RecognitionAlternative }
 interface RecognitionEvent { readonly resultIndex: number; readonly results: { readonly length: number; [index: number]: RecognitionResult } }
-interface Recognition {
+export interface Recognition {
   lang: string; interimResults: boolean; maxAlternatives: number; continuous: boolean;
   onresult: ((event: RecognitionEvent) => void) | null;
   onerror: ((event: { error: string }) => void) | null;
@@ -37,7 +37,7 @@ export function speechRecognition(): RecognitionConstructor | null {
   return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null;
 }
 
-const recognitionErrors: Record<string, { text: string; fallback: boolean }> = {
+export const recognitionErrors: Record<string, { text: string; fallback: boolean }> = {
   'no-speech': { text: 'Nous n’avons rien entendu. Approchez-vous du micro et parlez distinctement.', fallback: false },
   aborted: { text: 'L’écoute a été interrompue. Réessayez.', fallback: false },
   'audio-capture': { text: 'Aucun micro n’a été trouvé. Branchez-en un ou enregistrez-vous avec votre téléphone.', fallback: true },

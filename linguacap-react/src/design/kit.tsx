@@ -5,7 +5,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
-import type { KeyboardEvent, ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode, RefObject } from 'react';
 import { AlertTriangle, CheckCircle2, Info, Lightbulb, Pause, Play, RotateCcw, Search, X } from 'lucide-react';
 
 type Tone = 'info' | 'tip' | 'warning' | 'success';
@@ -365,10 +365,14 @@ const clock = (seconds: number) => Number.isFinite(seconds) ? `${Math.floor(seco
 
 /**
  * Lecteur audio pour l'apprentissage : lecture, reprise de 5 secondes, vitesse (1, 0,75, 1,25) et position.
- * L'élément <audio> reste dans la page (préchargement des métadonnées, erreurs de lecture remontées).
+ * L'élément <audio> reste dans la page (préchargement des métadonnées, erreurs de lecture remontées). `audioRef` le
+ * partage avec l'appelant (écoute suivie : lecture d'un passage, position pour la surbrillance).
  */
-export function AudioPlayer({ src, title, compact = false, onError }: { src: string; title?: string; compact?: boolean; onError?: () => void }) {
-  const audio = useRef<HTMLAudioElement>(null);
+export function AudioPlayer({ src, title, compact = false, onError, audioRef }: {
+  src: string; title?: string; compact?: boolean; onError?: () => void; audioRef?: RefObject<HTMLAudioElement | null>;
+}) {
+  const own = useRef<HTMLAudioElement>(null);
+  const audio = audioRef ?? own;
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);

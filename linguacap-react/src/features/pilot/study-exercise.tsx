@@ -19,6 +19,7 @@ import { FrenchHelpSwitch, hasFoldedHelp } from './bilingual';
 import { LessonContent } from './LessonContent';
 import type { ActivityDetail, Grade } from './LearnerSession';
 import { MediaPlacement, MediaSequence, Transcript } from './study-media';
+import { useActivityFollow } from './study-follow';
 import { cleanAnswer, DictationField, FillField, isAnswered, MatchField, missingTexts, OrderField } from './study-items';
 import { QuestionCard, QuestionFrame } from './study-question';
 import { ExerciseReview } from './study-review';
@@ -118,6 +119,8 @@ export function ExerciseActivity({ activity, sessionId, token, grade, onRenew, o
   const key = useRef<string | null>(null);
   const cards = useRef<Record<string, HTMLFieldSetElement | null>>({});
   const scoreRef = useRef<HTMLDivElement>(null);
+  // Compréhension orale : transcription repliée sous chaque son, qui suit la lecture une fois ouverte.
+  const follow = useActivityFollow(activity, { onRenew, practice: 'off', reveal: 'collapsed' });
   const completed = activity.status === 'completed';
   const total = questions.length;
   const answered = questions.filter((question) => isAnswered(question, answers[question.id])).length;
@@ -282,10 +285,11 @@ export function ExerciseActivity({ activity, sessionId, token, grade, onRenew, o
     <form className="study-body sx-exercise" onSubmit={submit} noValidate>
       {activity.lesson?.description && <LessonContent text={activity.lesson.description} anchors />}
       {helpSwitch && <FrenchHelpSwitch />}
-      <MediaSequence placements={activityPlacements(activity)} onRenew={onRenew} after={!showResult && activity.transcript ? <Transcript text={activity.transcript} /> : undefined} />
+      <MediaSequence placements={activityPlacements(activity)} onRenew={onRenew} renderAudio={follow.renderAudio}
+        after={!showResult && activity.transcript && !follow.transcript ? <Transcript text={activity.transcript} /> : undefined} />
       {reviewReady && result && (
         <>
-          <div ref={scoreRef} className="sx-score-anchor"><ExerciseScore grade={shownGrade} transcript={activity.transcript} /></div>
+          <div ref={scoreRef} className="sx-score-anchor"><ExerciseScore grade={shownGrade} transcript={follow.transcript ? null : activity.transcript} /></div>
           <ExerciseReview result={result} questions={questions} media={reviewMedia} />
         </>
       )}

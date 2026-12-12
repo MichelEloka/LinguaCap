@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, Award, BookOpen, CalendarClock, Check, ClipboardCheck, Flag, MessageSquareText, Paperclip, PencilLine, RotateCcw, Target, Trophy,
+  ArrowLeft, ArrowRight, Award, BookOpen, CalendarClock, Check, ClipboardCheck, Flag, MessageSquareText, Mic, Paperclip, PencilLine, RotateCcw, Target, Trophy,
 } from 'lucide-react';
 import { Badge, ProgressBar } from '../../components/ui';
 import { Facts, ListItem, ProgressRing, SkeletonCard } from '../../design/kit';
@@ -11,6 +11,7 @@ import type {
 } from '../../integration/v4';
 import { LessonContent } from './LessonContent';
 import { MediaSequence, Transcript } from './study-media';
+import { useActivityFollow } from './study-follow';
 import { activityPlacements, ExerciseActivity } from './study-exercise';
 import { LexiconButton } from './study-lexicon';
 import { MissionActivity } from './study-mission';
@@ -168,11 +169,13 @@ export function LessonActivity({ activity, onRenew, onComplete, busy, preview = 
   activity: ActivityDetail; onRenew: () => void; onComplete: () => void; busy: boolean; preview?: boolean; intro?: ReactNode;
 }) {
   const review = activity.kind === 'review';
+  // Écoute suivie ; l'entraînement oral conditionne la fin d'une leçon à faire (jamais dans l'aperçu ni une fois terminée).
+  const follow = useActivityFollow(activity, { onRenew, practice: activity.kind === 'lesson' && !preview && activity.status !== 'completed' ? 'lesson' : 'optional' });
   return (
     <div className="study-body">
       {intro}
-      <MediaSequence placements={activityPlacements(activity)} onRenew={onRenew}
-        after={activity.transcript ? <Transcript text={activity.transcript} /> : undefined} />
+      <MediaSequence placements={activityPlacements(activity)} onRenew={onRenew} renderAudio={follow.renderAudio}
+        after={activity.transcript && !follow.transcript ? <Transcript text={activity.transcript} /> : undefined} />
       {activity.lesson?.description && <LessonContent text={activity.lesson.description} anchors />}
       {review && activity.reviewItems && activity.reviewItems.length > 0 && <ReviewItems items={activity.reviewItems} />}
       <div className={`study-finish${activity.status === 'completed' ? ' is-done' : ''}`}>
@@ -183,10 +186,21 @@ export function LessonActivity({ activity, onRenew, onComplete, busy, preview = 
           </p>
         ) : (
           <>
-            <p className="study-finish-hint">{review ? 'Vous avez tout revu ? Validez pour avancer.' : 'Vous avez tout lu et écouté ? Validez pour passer à la suite.'}</p>
-            <button className="btn btn-primary btn-lg" type="button" onClick={onComplete} disabled={busy || preview}>
+            {follow.gate.blocked ? (
+              <p className="study-finish-gate" role="status">
+                <Mic size={17} aria-hidden="true" />
+                <span>{follow.gate.letters && !follow.gate.others ? 'Prononcez chaque lettre de l’alphabet (« À vous ») pour terminer la leçon.'
+                  : `${follow.gate.letters ? 'Prononcez chaque lettre et répétez' : 'Répétez'} chaque élément après le modèle (« À vous ») pour terminer la leçon : encore ${follow.gate.left}.`}</span>
+              </p>
+            ) : (
+              <p className="study-finish-hint">{review ? 'Vous avez tout revu ? Validez pour avancer.' : 'Vous avez tout lu et écouté ? Validez pour passer à la suite.'}</p>
+            )}
+            <button className="btn btn-primary btn-lg" type="button" onClick={onComplete} disabled={busy || preview || follow.gate.blocked}>
               <Check size={18} strokeWidth={2.6} aria-hidden="true" />{review ? 'J’ai terminé la révision' : 'J’ai terminé la leçon'}
             </button>
+            {follow.gate.blocked && (
+              <button type="button" className="study-finish-skip" onClick={follow.gate.waive}>Je ne peux pas utiliser de micro : terminer sans m’entraîner</button>
+            )}
           </>
         )}
       </div>

@@ -28,6 +28,7 @@ import { BilingualText, FrenchHelpSwitch, GlossNote, glossUnits, hasFoldedHelp, 
 import { LessonContent } from './LessonContent';
 import type { Placement } from './LearnerSession';
 import { MediaSequence } from './study-media';
+import { useActivityFollow } from './study-follow';
 import { AudioCapture } from './study-recorder';
 import { GermanKeys } from './german-keys';
 import './study-mission.css';
@@ -65,11 +66,14 @@ export interface MissionActivityInput {
   lesson: { id?: string; title?: string; description: string } | null;
   mission?: MissionDefinition | null;
   placements?: Placement[];
+  /** Transcription des sons de la mission (à la demande, repliée sous chaque son). */
+  transcript?: string | null;
   contentVersionId?: string | null;
   contentActivityId?: string | null;
   trackVersionId?: string | null;
 }
 
+const noRenew = () => undefined;
 const dayTime = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const thousands = new Intl.NumberFormat('fr-FR');
 
@@ -588,6 +592,7 @@ export function MissionActivity({ activity, token, sessionId, preview = false, o
   const definition = activity.mission ?? null;
   const versionId = activity.contentVersionId ?? activity.trackVersionId ?? null;
   const contentActivityId = activity.contentActivityId ?? activity.id;
+  const follow = useActivityFollow(activity, { onRenew: onRenew ?? noRenew, practice: 'off', reveal: 'collapsed' });
   const [mission, setMission] = useState<MissionView | null>(() => (preview && definition ? previewMission(activity, definition) : null));
   const [text, setText] = useState(mission?.text ?? '');
   const [checked, setChecked] = useState<number[]>(mission?.checklist ?? []);
@@ -783,7 +788,7 @@ export function MissionActivity({ activity, token, sessionId, preview = false, o
     <>
       {activity.lesson?.description && <LessonContent text={activity.lesson.description} />}
       {helpSwitch && <FrenchHelpSwitch />}
-      {placements.length > 0 && <MediaSequence placements={placements} onRenew={onRenew ?? (() => undefined)} />}
+      {placements.length > 0 && <MediaSequence placements={placements} onRenew={onRenew ?? noRenew} renderAudio={follow.renderAudio} />}
     </>
   );
 

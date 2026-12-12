@@ -16,6 +16,9 @@
  * - Contenus V4 d'exemple : modules « a1-hallo », « a1-zahlen » et « a2-gesundheit » (questions de chaque type, répétition
  *   orale, missions, lexique) ; Léa (élève suivie) a un exercice « à revoir » et une mission à reprendre, Yanis une mission
  *   et une répétition enregistrée en attente chez Marie Weber.
+ * - Sons de leçon (écoute suivie) : les leçons « a1-hallo-aussprache » (alphabet et cinq lettres, 6 sons), « a1-hallo-dialog »
+ *   (1 son) et « a1-hallo-begruessungen » (2 sons) servent, en séance comme en bibliothèque, des sons synthétiques « parlés »
+ *   à partir de leur transcription (`LESSON_SOUNDS`, `spokenAudioUrl`) : une rafale par lettre, élément ou réplique.
  * - Niveaux dynamiques (cours B1 et B2) : les niveaux du catalogue (`LEVELS_META` : titre, position, prérequis) et leurs
  *   versions publiées (`VERSIONS`) alimentent toutes les routes de niveaux (/languages, /public/languages sans session,
  *   /tracks, /levels, /catalogue/levels, modèles de rythme). B1 est publié (24 modules du gabarit « thème + atelier »),
@@ -68,6 +71,7 @@ import type {
 import { cineLessonId, cineLimits, filmCompletenessIssues, filmStructureIssues, moduleWordSource } from './cine';
 import type { LevelCertificate } from './languages';
 import { pilotToday } from './pilot-day';
+import { followScript } from '../features/pilot/follow-timing';
 
 /**
  * Langues du catalogue (`catalogue.languages`, migration 20261128000100) : le simulateur a sa propre table, comme le serveur,
@@ -143,6 +147,19 @@ function shuffle<T>(items: T[]): T[] {
 const percentOf = (correct: number, total: number) => (total ? Math.round((correct * 100) / total) : 0);
 const roundUp5 = (minutes: number) => Math.ceil(minutes / 5) * 5;
 
+const canMakeBlobUrl = () => typeof URL !== 'undefined' && typeof Blob !== 'undefined' && 'createObjectURL' in URL;
+/** Fichier WAV PCM mono de `size` octets de données (après l'en-tête de 44 octets, à remplir par l'appelant). */
+function wavBytes(rate: number, bits: 8 | 16, size: number): { bytes: Uint8Array<ArrayBuffer>; view: DataView } {
+  const bytes = new Uint8Array(44 + size);
+  const view = new DataView(bytes.buffer);
+  const text = (offset: number, value: string) => [...value].forEach((char, index) => view.setUint8(offset + index, char.charCodeAt(0)));
+  text(0, 'RIFF'); view.setUint32(4, 36 + size, true); text(8, 'WAVE'); text(12, 'fmt ');
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, rate, true);
+  view.setUint32(28, (rate * bits) / 8, true); view.setUint16(32, bits / 8, true); view.setUint16(34, bits, true);
+  text(36, 'data'); view.setUint32(40, size, true);
+  return { bytes, view };
+}
+
 /**
  * Son muet (une seconde par défaut) : les sons du test, des examens, des dictées, des répétitions et du lexique ne sont
  * pas servis par le simulateur. Le lexique utilise un son plus long, pour que ses segments (start/end) existent.
@@ -150,18 +167,99 @@ const roundUp5 = (minutes: number) => Math.ceil(minutes / 5) * 5;
 const silentAudio = new Map<number, string | null>();
 function silentAudioUrl(seconds = 1): string | null {
   if (silentAudio.has(seconds)) return silentAudio.get(seconds) ?? null;
-  if (typeof URL === 'undefined' || typeof Blob === 'undefined' || !('createObjectURL' in URL)) { silentAudio.set(seconds, null); return null; }
+  if (!canMakeBlobUrl()) { silentAudio.set(seconds, null); return null; }
   const rate = 8000;
-  const size = rate * seconds;
-  const bytes = new Uint8Array(44 + size);
-  const view = new DataView(bytes.buffer);
-  const text = (offset: number, value: string) => [...value].forEach((char, index) => view.setUint8(offset + index, char.charCodeAt(0)));
-  text(0, 'RIFF'); view.setUint32(4, 36 + size, true); text(8, 'WAVE'); text(12, 'fmt ');
-  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true); view.setUint32(24, rate, true);
-  view.setUint32(28, rate, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true); text(36, 'data'); view.setUint32(40, size, true);
+  const { bytes } = wavBytes(rate, 8, rate * seconds);
   bytes.fill(128, 44);
   const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
   silentAudio.set(seconds, url);
+  return url;
+}
+
+/** Fréquence des sons de leçon synthétiques (Hz). */
+export const SPOKEN_RATE = 16000;
+/**
+ * Rythme des sons de leçon synthétiques (secondes, amplitudes de 0 à 1) : durée par lettre d'une unité, pauses entre deux
+ * unités d'une ligne, entre deux lignes et entre les groupes d'une réplique (à chaque signe de ponctuation), silence du
+ * début et de la fin, niveau de la « voix » et du souffle de fond.
+ */
+const SPOKEN = { letter: 0.07, unitGap: 0.45, rowGap: 0.9, phraseGap: 0.2, lead: 0.3, tail: 0.6, level: 0.3, floor: 0.003 };
+const lettersOf = (text: string) => (text.match(/\p{L}/gu) ?? []).length;
+
+/** Suite pseudo-aléatoire déterministe (mulberry32) : une même transcription donne toujours le même son. */
+function seededRandom(seed: number) {
+  let value = seed >>> 0;
+  return () => {
+    value = (value + 0x6d2b79f5) >>> 0;
+    let mixed = Math.imul(value ^ (value >>> 15), value | 1);
+    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Échantillons (SPOKEN_RATE Hz, mono, de -1 à 1) d'un son « parlé » synthétique pour une transcription : une rafale par
+ * unité de `followScript` (lettre, élément d'une liste, réplique), longue de (poids + 3) × 0,07 s comme la durée attendue
+ * par l'écoute suivie. Une rafale mêle des harmoniques d'une fondamentale qui ondule et un bruit adouci, modulés au
+ * rythme des syllabes (pas un bip pur) ; une réplique se coupe d'une pause de 0,2 s à chaque signe de ponctuation (la
+ * durée totale reste la même). 0,45 s de silence entre deux unités d'une ligne, 0,9 s entre deux lignes, 0,3 s au début,
+ * 0,6 s à la fin, un souffle de fond très faible partout. Sans unités suivables, une seule rafale pour tout le texte.
+ */
+export function spokenSamples(transcript: string): Float32Array {
+  const units: { text: string; row: number; weight: number }[] = followScript(transcript)?.units
+    ?? [{ text: transcript.trim(), row: 0, weight: Math.max(1, lettersOf(transcript)) }];
+  const random = seededRandom(Number.parseInt(hex6(transcript), 16));
+  const bursts: { start: number; length: number; pitch: number }[] = [];
+  let cursor = SPOKEN.lead;
+  units.forEach((unit, index) => {
+    if (index) cursor += unit.row === units[index - 1].row ? SPOKEN.unitGap : SPOKEN.rowGap;
+    const total = (unit.weight + 3) * SPOKEN.letter;
+    const phrases = unit.text.split(/(?<=[.!?,;:])\s+/).map((phrase) => Math.max(1, lettersOf(phrase)));
+    const letters = phrases.reduce((sum, value) => sum + value, 0);
+    const pitch = 110 + random() * 110;
+    phrases.forEach((count, part) => {
+      if (part) cursor += SPOKEN.phraseGap;
+      const length = (total * count) / letters;
+      bursts.push({ start: cursor, length, pitch });
+      cursor += length;
+    });
+  });
+  const rate = SPOKEN_RATE;
+  const samples = new Float32Array(Math.ceil((cursor + SPOKEN.tail) * rate));
+  for (let index = 0; index < samples.length; index++) samples[index] = (random() * 2 - 1) * SPOKEN.floor;
+  for (const burst of bursts) {
+    const from = Math.round(burst.start * rate);
+    const size = Math.min(samples.length - from, Math.round(burst.length * rate));
+    const ramp = Math.max(1, Math.min(size / 2, 0.015 * rate));
+    const wobble = random() * 2 * Math.PI;
+    let phase = 0;
+    let soft = 0;
+    for (let k = 0; k < size; k++) {
+      const time = k / rate;
+      phase += (2 * Math.PI * burst.pitch * (1 + 0.06 * Math.sin(2 * Math.PI * 2.3 * time + wobble))) / rate;
+      const voiced = (Math.sin(phase) + 0.5 * Math.sin(2 * phase) + 0.3 * Math.sin(3 * phase) + 0.2 * Math.sin(5 * phase)) / 2;
+      soft = 0.85 * soft + 0.15 * (random() * 2 - 1);
+      const syllables = 0.7 + 0.3 * Math.sin(2 * Math.PI * 4.5 * time + wobble);
+      const edge = Math.min(1, k / ramp, (size - 1 - k) / ramp);
+      samples[from + k] += SPOKEN.level * edge * syllables * (0.8 * voiced + 0.6 * soft);
+    }
+  }
+  return samples;
+}
+
+/**
+ * Son de leçon du simulateur : WAV 16 kHz mono 16 bits « parlé » à partir de sa transcription (`spokenSamples`), pour
+ * l'écoute suivie (la vraie API sert l'enregistrement). Adresse blob mémorisée par transcription ; null hors navigateur.
+ */
+const spokenAudio = new Map<string, string | null>();
+export function spokenAudioUrl(transcript: string): string | null {
+  if (spokenAudio.has(transcript)) return spokenAudio.get(transcript) ?? null;
+  if (!canMakeBlobUrl()) { spokenAudio.set(transcript, null); return null; }
+  const samples = spokenSamples(transcript);
+  const { bytes, view } = wavBytes(SPOKEN_RATE, 16, samples.length * 2);
+  samples.forEach((sample, index) => view.setInt16(44 + index * 2, Math.round(Math.max(-1, Math.min(1, sample)) * 32767), true));
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }));
+  spokenAudio.set(transcript, url);
   return url;
 }
 
@@ -1646,7 +1744,8 @@ function activityContent(level: MockLevelContent, activityId: string) {
     // Comme Apprentissage : la grille est toujours servie avec la mission ([] sans grille).
     mission: source?.mission ? { description: source.lesson?.description ?? '', ...source.mission, criteria: missionCriteriaOf(source.mission) } : null,
     lesson: source?.lesson ?? detail?.lesson ?? (kind === 'lesson' ? { title, description: summary } : null),
-    transcript: source?.transcript ?? detail?.transcript ?? null,
+    // Comme l'import : sans transcription rédigée, celles des sons de la leçon, séparées par une ligne vide.
+    transcript: source?.transcript ?? detail?.transcript ?? (LESSON_SOUNDS[id]?.map((sound) => sound.transcript).join('\n\n') || null),
   };
 }
 type MockContent = NonNullable<ReturnType<typeof activityContent>>;
@@ -1708,13 +1807,33 @@ function questionView(lessonId: string, question: DraftQuestionV4): QuestionView
     default: return { ...base, type: 'choice', options: question.options.map((option) => ({ id: option.id, text: option.label })) };
   }
 }
-/** Sons des dictées (transcription après la réponse) et des répétitions (à la demande), rattachés à leur question. */
-function questionPlacements(activityId: string, questions: DraftQuestionV4[], answered: boolean) {
+/**
+ * Sons des dictées (transcription après la réponse) et des répétitions (à la demande), rattachés à leur question, numérotés
+ * après les `after` supports de l'activité.
+ */
+function questionPlacements(activityId: string, questions: DraftQuestionV4[], answered: boolean, after = 0) {
   return questions.filter((question) => question.type === 'dictation' || question.type === 'speak').map((question, index) => ({
-    position: index + 1, assetId: `${activityId}-${question.id}`, assetVersion: 1, usage: 'audio' as const, alt: null, caption: null,
+    position: after + index + 1, assetId: `${activityId}-${question.id}`, assetVersion: 1, usage: 'audio' as const, alt: null, caption: null,
     transcriptAvailable: question.type === 'speak' || answered, decorative: false, questionId: question.id, optionId: null,
     url: silentAudioUrl(), mimeType: 'audio/wav',
   }));
+}
+/**
+ * Sons d'une leçon (supports de l'activité, `questionId` nul), dans l'ordre de sa transcription : ceux de `LESSON_SOUNDS`,
+ * sinon un seul son pour une leçon qui a une transcription. Chacun est « parlé » à partir de sa propre transcription.
+ */
+function lessonPlacements(content: MockContent) {
+  const sounds = LESSON_SOUNDS[content.id]
+    ?? (content.kind === 'lesson' && content.transcript ? [{ key: `${content.id}-audio`, caption: null, transcript: content.transcript }] : []);
+  return sounds.map((sound, index) => ({
+    position: index + 1, assetId: sound.key, assetVersion: 1, usage: 'audio' as const, alt: null, caption: sound.caption,
+    transcriptAvailable: true, decorative: false, questionId: null, optionId: null, url: spokenAudioUrl(sound.transcript), mimeType: 'audio/wav',
+  }));
+}
+/** Supports d'une activité servie (séance, bibliothèque) : sons de la leçon, puis sons des questions. */
+function activityPlacements(content: MockContent, answered: boolean) {
+  const lesson = lessonPlacements(content);
+  return [...lesson, ...questionPlacements(content.id, content.questions, answered, lesson.length)];
 }
 
 // --- Règles de correction (version simplifiée d'AnswerRules) -----------------------------------------------------------
@@ -2455,7 +2574,7 @@ function libraryActivity(actor: UserRec, versionId: string, activityId: string):
     // Comme l'API : la transcription d'un exercice attend la réponse (elle contient souvent la solution).
     lesson: content.lesson ? { id: lessonIdOf(content.id), ...content.lesson } : null, transcript: content.kind === 'exercise' ? null : content.transcript,
     questions: content.questions.map((question) => questionView(lessonIdOf(content.id), question)),
-    placements: questionPlacements(content.id, content.questions, false), trackVersionId: versionId, levelCode: level.code,
+    placements: activityPlacements(content, false), trackVersionId: versionId, levelCode: level.code,
     moduleId: content.module.id, moduleTitle: content.module.title, mission: content.mission,
   };
 }
@@ -2498,7 +2617,7 @@ function sessionDetail(actor: UserRec, sessionId: string) {
           : item.kind === 'review' ? { id: `lecon-${item.id}`, title: item.title, description: 'Reprenez le vocabulaire et les phrases clés du module, puis refaites les exercices où vous avez hésité.' } : null,
         transcript: content?.kind === 'exercise' && status !== 'completed' ? null : content?.transcript ?? null,
         questions: content ? content.questions.map((question) => questionView(lessonIdOf(content.id), question)) : [],
-        placements: content ? questionPlacements(content.id, content.questions, status === 'completed') : [],
+        placements: content ? activityPlacements(content, status === 'completed') : [],
         mission: content?.mission ?? null,
         contentVersionId: content ? item.sourceVersionId ?? VERSIONS[content.level.code].id : null,
         contentActivityId: content?.id ?? null,
@@ -4034,10 +4153,45 @@ const CONTENT: MockLevelContent[] = [
 
 const DETAILS: Record<string, MockActivityDetail> = {
   "a1-hallo-dialog": {"lesson":{"title":"Der erste Kurstag — Le premier jour du cours","description":"Anna et Jonas se rencontrent au cours d’allemand de Frau Weber, à Würzburg. Écoutez le dialogue une première fois sans lire, puis une deuxième fois en suivant le texte.\n\nDIALOGUE\nFrau Weber : Guten Morgen! Ich bin Frau Weber, Ihre Lehrerin. Wie heißen Sie?\nAnna : Guten Morgen! Ich heiße Anna Rossi.\nFrau Weber : Woher kommen Sie, Frau Rossi?\nAnna : Ich komme aus Italien, aus Mailand. Aber ich wohne jetzt hier in Würzburg.\nJonas : Hallo Anna! Ich bin Jonas. Ich komme aus Frankreich.\nAnna : Hallo Jonas! Freut mich. Wie geht's?\nJonas : Gut, danke! Und dir?\nAnna : Auch gut, danke.\n\nGRAMMAIRE : TROIS VERBES UTILES\n• heißen (s’appeler) : ich heiße — du heißt — Sie heißen\n• kommen (venir) : ich komme — du kommst — Sie kommen\n• sein (être) : ich bin — du bist — Sie sind — er/sie ist\n\nLES QUESTIONS EN W\n• Wie heißt du? / Wie heißen Sie? — Comment tu t’appelles ? / Comment vous appelez-vous ?\n• Woher kommst du? — D’où viens-tu ?\n• Wo wohnst du? — Où habites-tu ?\n• Wie geht's? — Comment ça va ? (familier) / Wie geht es Ihnen? (poli)\nDans une question en W, le verbe conjugué est en deuxième position, juste après le mot interrogatif."},"transcript":null,"questions":[]},
+  "a1-hallo-begruessungen": {"lesson":{"title":"Begrüßungen und Wie geht’s? — voix natives","description":"Écoutez deux enregistrements authentiques du manuel Deutsch im Blick, lus par des voix natives. Après chaque expression, une pause vous laisse le temps de répéter à voix haute. Imitez aussi la mélodie : la voix descend à la fin d’une salutation (Guten Tag!) et à la fin d’une question en W (Wie geht’s?).\n\n1. SALUER ET PRENDRE CONGÉ\n• Hallo! — Guten Morgen! — Guten Tag! — Guten Abend! — Gute Nacht!\n• Tschüss! (on écrit aussi Tschüs) — Auf Wiedersehen!\n• Mach’s gut! — Salut, prends soin de toi ! (familier, quand on part)\n• Bis bald! — À bientôt !   • Bis morgen! — À demain !\n• Bis nächste Woche! — À la semaine prochaine !   • Bis Samstag! — À samedi !\n• Bis dann! / Bis später! — À tout à l’heure ! À plus tard !\nRemarquez : Guten Morgen, Guten Tag, Guten Abend, mais Gute Nacht, sans n : die Nacht est un mot féminin.\n\n2. COMMENT ÇA VA ?\n• Wie geht’s? (familier) — Wie geht es Ihnen? (poli, avec Sie)\nRéponses positives (positive Reaktionen) :\n• Sehr gut, danke! — Très bien, merci !\n• Es geht mir gut. / Es geht mir prima. — Je vais bien. / Je vais très bien.\n• Ausgezeichnet! — Toll! — Wunderbar! — Excellent ! Super ! Merveilleux !\nRéponses négatives (negative Reaktionen) :\n• Was ist los? — Qu’est-ce qui ne va pas ?\n• Es geht mir nicht so gut. / Es geht mir schlecht. — Je ne vais pas très bien. / Je vais mal.\n• Ich fühle mich schlecht. — Je me sens mal.\n• Ich bin müde. / Ich bin krank. — Je suis fatigué(e). / Je suis malade.\n• Ich habe Kopfschmerzen. — J’ai mal à la tête.\nRemarquez : on dit « Es geht mir gut » (mot à mot : « ça va bien pour moi »), avec mir.\n\nPRONONCIATION\n• Le w de Wie et de Wiedersehen se dit [v] ; ie se dit « i » long.\n• Le ü de Tschüss et de müde se dit comme le « u » de « tu ».\n• Après a, le ch se prononce au fond de la gorge (Nacht) ; après e et i, c’est un souffle doux, la langue contre le palais (schlecht, ich, nicht).\n\nÀ VOUS\n1. Écoutez une première fois en lisant la transcription, puis une deuxième fois sans la regarder, en répétant pendant chaque pause.\n2. Quelle formule choisissez-vous ? Il est 8 heures et vous arrivez au cours. Vous quittez une amie que vous revoyez samedi. Vous allez vous coucher. (Solutions : Guten Morgen! — Tschüss! Bis Samstag! — Gute Nacht!)\n3. On vous demande « Wie geht’s? ». Répondez à voix haute de trois façons : une réponse positive, « Es geht mir nicht so gut », puis une réponse négative avec une raison (Ich bin müde. / Ich habe Kopfschmerzen.).\n\nEnregistrements et images : Deutsch im Blick (COERLL, Université du Texas à Austin), CC BY 4.0."},"transcript":null,"questions":[]},
+  "a1-hallo-aussprache": {"lesson":{"title":"Aussprache : das Alphabet — buchstabieren","description":"Écoutez l’alphabet allemand lu par une voix native, puis des mots qui commencent par cinq lettres pièges pour un francophone. Répétez chaque lettre et chaque mot pendant la pause.\n\nLE NOM DES LETTRES\nA [a] — B [bé] — C [tsé] — D [dé] — E [é] — F [èf] — G [gué] — H [ha] — I [i] — J [yot] — K [ka] — L [èl] — M [èm] — N [èn] — O [o] — P [pé] — Q [kou] — R [èr] — S [ès] — T [té] — U [ou] — V [faou] — W [vé] — X [iks] — Y [upsilon] — Z [tsèt]\nAttention : E se dit [é] (jamais « eu »), G se dit [gué], U se dit [ou], W se dit [vé] comme notre V, et V se dit [faou].\n\nCINQ LETTRES PIÈGES DANS LES MOTS\n• H — En début de mot, le h se prononce toujours : soufflez comme pour faire de la buée sur une vitre. das Heimweh (le mal du pays), historisch, die Hälfte (la moitié), das Haus. Sans souffle, « Haus » devient « aus » : c’est un autre mot !\n• J — se prononce comme le « y » de « yaourt » : jetzt (maintenant), das Jahr (l’année), joggen, die Jugendherberge (l’auberge de jeunesse).\n• V — se prononce le plus souvent [f], comme dans « fou » : die Verkehrsmittel (les moyens de transport), vierzig (40), vorstellen (présenter), verbringen (passer du temps). Dans quelques mots d’origine étrangère, il se dit [v] : die Universität, das Video.\n• W — se prononce [v], comme dans « vous » : wandern (faire de la randonnée), die Wolke (le nuage), wir (nous), Würzburg.\n• Z — se prononce [ts], comme dans « tsé-tsé » : der Zug (le train), das Zimmer (la chambre), zurück (en arrière, de retour), ziehen (tirer). Posez la langue comme pour un « t », puis laissez filer l’air en « s ».\n\nÉPELER\nOn épelle avec le nom des lettres : « Wie schreibt man das? — W – Ü – R – Z – B – U – R – G. » Pour une lettre double, on dit « Doppel- » ou « zwei » : Zimmer, Z – I – Doppel-M – E – R.\n\nÀ VOUS\n1. Écoutez l’alphabet et répétez chaque lettre pendant la pause.\n2. Écoutez les mots des cinq lettres pièges et répétez-les en exagérant le souffle du h et le [ts] du z.\n3. Lisez à voix haute : « Das Haus hat vierzig Zimmer. » — « Jetzt fahren wir mit dem Zug nach Würzburg. »\n4. Épelez à voix haute votre prénom, votre nom et le nom de votre ville.\n\nEnregistrements et images : Deutsch im Blick (COERLL, Université du Texas à Austin), CC BY 4.0."},"transcript":null,"questions":[]},
   "a1-hallo-herkunft": {"lesson":{"title":"Woher kommst du? — Länder","description":"Écoutez l’enregistrement authentique (voix native, manuel Deutsch im Blick) : deux questions pour demander l’origine, puis une liste de pays. Répondez ensuite aux questions ; certaines s’appuient sur une photo. Vous pouvez réécouter autant de fois que nécessaire ; la transcription s’affichera après votre réponse.\n\nMOTS UTILES\n• Woher kommst du? / Woher kommen Sie? — D’où viens-tu ? / D’où venez-vous ?\n• kommen aus — venir de : Ich komme aus Kanada.\n• das Land, die Länder — le pays, les pays\n\nPAYS AVEC OU SANS ARTICLE\nLa plupart des pays n’ont pas d’article : Ich komme aus Deutschland, aus Frankreich, aus Belgien. Quelques-uns en ont un : die Schweiz, die Türkei, die Niederlande et die USA (ces deux derniers sont au pluriel). Après aus, l’article change : aus der Schweiz, aus der Türkei, aus den Niederlanden, aus den USA.\n\nLES VILLES ONT AUSSI UN NOM ALLEMAND\nBeaucoup de villes étrangères ont un nom allemand : Lisbonne se dit Lissabon, Bruxelles se dit Brüssel, Copenhague se dit Kopenhagen. Cherchez-en d’autres sur la carte météo de la dernière question.\n\nEnregistrements et images : Deutsch im Blick (COERLL, Université du Texas à Austin), CC BY 4.0."},"transcript":null,"questions":[{"id":"q1","prompt":"Comment demande-t-on à une personne adulte qu’on ne connaît pas d’où elle vient ?","options":[{"id":"a","text":"Woher kommst du?"},{"id":"b","text":"Wo wohnen Sie?"},{"id":"c","text":"Woher kommen Sie?"},{"id":"d","text":"Wie heißen Sie?"}],"answer":"c"},{"id":"q2","prompt":"Voici le drapeau des États-Unis (die USA). Quelle phrase entend-on dans l’enregistrement ?","options":[{"id":"a","text":"Ich komme aus USA."},{"id":"b","text":"Ich komme aus den USA."},{"id":"c","text":"Ich komme aus die USA."},{"id":"d","text":"Ich komme von den USA."}],"answer":"b"},{"id":"q3","prompt":"Welches Land ist das? Le nom de ce pays est dans l’enregistrement.","options":[{"id":"a","text":"Österreich"},{"id":"b","text":"Belgien"},{"id":"c","text":"die Schweiz"},{"id":"d","text":"Deutschland"}],"answer":"d"},{"id":"q4","prompt":"Lesquels de ces pays entend-on avec l’article « die » ?","options":[{"id":"a","text":"die Schweiz und die Türkei"},{"id":"b","text":"die Spanien und die Polen"},{"id":"c","text":"die Österreich und die Ungarn"},{"id":"d","text":"die Frankreich und die Italien"}],"answer":"a"},{"id":"q5","prompt":"Quel autre nom entend-on juste après « die Niederlande » ?","options":[{"id":"a","text":"Belgien"},{"id":"b","text":"Holland"},{"id":"c","text":"Luxemburg"},{"id":"d","text":"Dänemark"}],"answer":"b"},{"id":"q6","prompt":"Sur cette carte météo, les villes portent leur nom allemand. Anna, du dialogue, vient de Milan, dans le nord de l’Italie. Comment dit-on « Milan » en allemand ?","options":[{"id":"a","text":"Rom"},{"id":"b","text":"Nizza"},{"id":"c","text":"Madrid"},{"id":"d","text":"Mailand"}],"answer":"d"}]},
   "a1-hallo-grammatik": {"lesson":{"title":"Ich heiße, du heißt, Sie heißen","description":"Choisissez la forme qui complète correctement chaque phrase. Rappel : ich -e, du -st, er/sie -t, Sie -en ; le verbe « sein » est irrégulier (ich bin, du bist, er ist, Sie sind)."},"transcript":null,"questions":[{"id":"q1","prompt":"Ich … Jonas.","options":[{"id":"a","text":"heißt"},{"id":"b","text":"heiße"},{"id":"c","text":"heißen"}],"answer":"b"},{"id":"q2","prompt":"Woher … du?","options":[{"id":"a","text":"kommst"},{"id":"b","text":"komme"},{"id":"c","text":"kommen"}],"answer":"a"},{"id":"q3","prompt":"Wie … Sie, bitte?","options":[{"id":"a","text":"heißt"},{"id":"b","text":"heiße"},{"id":"c","text":"heißen"}],"answer":"c"},{"id":"q4","prompt":"Das … Frau Weber, unsere Lehrerin.","options":[{"id":"a","text":"bin"},{"id":"b","text":"ist"},{"id":"c","text":"bist"},{"id":"d","text":"sind"}],"answer":"b"},{"id":"q5","prompt":"… wohnst du? — In Würzburg.","options":[{"id":"a","text":"Wie"},{"id":"b","text":"Woher"},{"id":"c","text":"Wo"}],"answer":"c"},{"id":"q6","prompt":"À la banque, vous saluez l’employé que vous ne connaissez pas. Que dites-vous ?","options":[{"id":"a","text":"Hallo! Wie geht's dir?"},{"id":"b","text":"Guten Tag! Wie geht es Ihnen?"},{"id":"c","text":"Tschüs! Bis bald!"}],"answer":"b"}]},
   "a2-reisen-dialog": {"lesson":{"title":"Wie war dein Urlaub? — Raconter ses vacances au passé","description":"Lundi matin, Julia et Tarek se retrouvent devant la machine à café du bureau. Ils rentrent tous les deux de vacances. Écoutez le dialogue une première fois sans lire, puis une deuxième fois en suivant le texte. Repérez les verbes au passé.\n\nDIALOGUE\nJulia : Hallo Tarek! Du bist ja ganz braun. Wie war dein Urlaub?\nTarek : Hallo Julia! Super, danke. Ich war mit meiner Familie zwei Wochen in Kroatien, am Meer.\nJulia : Toll! Seid ihr geflogen?\nTarek : Nein, wir sind mit dem Auto gefahren. Die Fahrt hat elf Stunden gedauert, das war ziemlich anstrengend.\nJulia : Elf Stunden! Und wo habt ihr übernachtet?\nTarek : Wir haben eine Ferienwohnung in Split gemietet, direkt am Strand. Ich bin jeden Morgen im Meer geschwommen.\nJulia : Und wie war das Wetter?\nTarek : Fantastisch. Die Sonne hat jeden Tag geschienen, und es waren über dreißig Grad. Und du? Du bist doch nach Wien gefahren, oder?\nJulia : Ja, mit dem Nachtzug. Ich bin am Samstagmorgen angekommen und habe gleich die Altstadt besichtigt. Am Nachmittag habe ich Schloss Schönbrunn gesehen, und im Café habe ich natürlich eine Sachertorte gegessen.\nTarek : Lecker! Hat dir Wien gefallen?\nJulia : Sehr! Nur am Sonntag hat es den ganzen Tag geregnet. Da bin ich ins Museum gegangen.\nTarek : Und hast du mir etwas mitgebracht?\nJulia : Na klar, Mozartkugeln! Hier, nimm eine!\n\nGRAMMAIRE : LE PASSÉ COMPOSÉ (PERFEKT)\nPour raconter au passé à l’oral et dans les messages, l’allemand emploie surtout le Perfekt : l’auxiliaire haben ou sein, conjugué, en 2e position, et le participe passé à la fin de la phrase.\n• Ich habe die Altstadt besichtigt.   • Wir sind mit dem Auto gefahren.   • Am Sonntag hat es geregnet.\nDans une question sans mot interrogatif, l’auxiliaire vient en 1re position : Seid ihr geflogen? Hat dir Wien gefallen?\n\nHABEN OU SEIN ?\n• La plupart des verbes se conjuguent avec haben : Ich habe ein Hotel gebucht. Sie hat eine Sachertorte gegessen.\n• On emploie sein avec les verbes de déplacement (fahren, fliegen, gehen, kommen, reisen, wandern, schwimmen), avec les verbes de changement d’état (aufstehen, einschlafen) et avec bleiben : Ich bin nach Wien gefahren. Wir sind zu Hause geblieben.\n\nLE PARTICIPE PASSÉ\n• Verbes réguliers : ge- + radical + -t : machen → gemacht, buchen → gebucht, mieten → gemietet, dauern → gedauert, regnen → geregnet\n• Verbes irréguliers : ge- + radical (souvent modifié) + -en : fahren → gefahren, sehen → gesehen, essen → gegessen, fliegen → geflogen, schwimmen → geschwommen, scheinen → geschienen, gehen → gegangen\n• Verbes à particule séparable : ge- se place entre la particule et le radical : ankommen → angekommen, einkaufen → eingekauft, mitbringen → mitgebracht\n• Pas de ge- pour les verbes en -ieren ni pour les verbes à préfixe inséparable (be-, ver-, er-, ge-, et über- dans übernachten) : reservieren → reserviert, besichtigen → besichtigt, besuchen → besucht, verpassen → verpasst, übernachten → übernachtet, gefallen → gefallen\n\nSEIN ET HABEN AU PASSÉ\nPour ces deux verbes, on emploie plutôt le prétérit : ich war, du warst, er/sie war, wir waren, ihr wart, sie/Sie waren ; ich hatte, du hattest, er/sie hatte, wir hatten.\n• Wie war dein Urlaub? — Comment se sont passées tes vacances ?   • Ich war zwei Wochen am Meer.   • Wir hatten Glück mit dem Wetter."},"transcript":null,"questions":[]},
   "a2-reisen-grammatik": {"lesson":{"title":"Ich bin gefahren, ich habe gebucht","description":"Choisissez la forme qui complète correctement chaque phrase.\n\nRAPPELS\n• Perfekt : haben ou sein en 2e position, participe passé à la fin. sein avec les verbes de déplacement et avec bleiben.\n• Participes : gemacht, gesehen, eingekauft ; pas de ge- pour les verbes en -ieren et à préfixe inséparable (reserviert, besucht).\n• Wohin? (accusatif) : nach + ville ou pays sans article ; in + pays avec article ou région (in die Türkei) ; an + eau (an den See). Wo? (datif) : am See, in der Türkei."},"transcript":null,"questions":[{"id":"q1","prompt":"Letzten Sommer … wir nach Portugal geflogen.","options":[{"id":"a","text":"haben"},{"id":"b","text":"sind"},{"id":"c","text":"waren"},{"id":"d","text":"hatten"}],"answer":"b"},{"id":"q2","prompt":"Ich habe das Hotel schon im Januar …","options":[{"id":"a","text":"gebucht"},{"id":"b","text":"gebuchen"},{"id":"c","text":"buchte"},{"id":"d","text":"bebucht"}],"answer":"a"},{"id":"q3","prompt":"Wann seid ihr in Hamburg …?","options":[{"id":"a","text":"angekommt"},{"id":"b","text":"geankommen"},{"id":"c","text":"ankommen"},{"id":"d","text":"angekommen"}],"answer":"d"},{"id":"q4","prompt":"Am Samstag haben wir das Schloss …","options":[{"id":"a","text":"gebesichtigt"},{"id":"b","text":"besichtigen"},{"id":"c","text":"besichtigt"},{"id":"d","text":"gesichtigt"}],"answer":"c"},{"id":"q5","prompt":"Im Juli fahren wir … Schweiz, nach Zürich.","options":[{"id":"a","text":"in die"},{"id":"b","text":"nach der"},{"id":"c","text":"in der"},{"id":"d","text":"zur"}],"answer":"a"},{"id":"q6","prompt":"Ich liebe den Strand! Nächste Woche fahre ich endlich …","options":[{"id":"a","text":"am Meer"},{"id":"b","text":"nach Meer"},{"id":"c","text":"ins Meer"},{"id":"d","text":"ans Meer"}],"answer":"d"},{"id":"q7","prompt":"Wo warst du im Urlaub? — Ich war zwei Wochen …","options":[{"id":"a","text":"in die Berge"},{"id":"b","text":"in den Bergen"},{"id":"c","text":"nach den Bergen"},{"id":"d","text":"an die Berge"}],"answer":"b"},{"id":"q8","prompt":"Au guichet, vous voulez savoir si vous devez changer de train. Que demandez-vous ?","options":[{"id":"a","text":"Hat der Zug Verspätung?"},{"id":"b","text":"Von welchem Gleis fährt der Zug ab?"},{"id":"c","text":"Muss ich umsteigen?"},{"id":"d","text":"Ist das Frühstück inklusive?"}],"answer":"c"}]},
+};
+
+/**
+ * Sons des leçons du module « a1-hallo » (médias du contenu réel, dans l'ordre des placements) : clé du média, légende et
+ * transcription (`transcriptOf` de l'import : celle d'un son natif, « Nom : texte » par réplique d'un son de synthèse). Le
+ * simulateur les « parle » (spokenAudioUrl) pour l'écoute suivie : alphabet en lettres, mots des cinq lettres pièges et
+ * expressions ligne par ligne, dialogue réplique par réplique.
+ */
+const LESSON_SOUNDS: Record<string, { key: string; caption: string | null; transcript: string }[]> = {
+  'a1-hallo-begruessungen': [
+    { key: 'a1-hallo-begruessungen-native', caption: 'Saluer et prendre congé (voix native)',
+      transcript: 'Hallo!\nGuten Morgen!\nGuten Tag!\nGuten Abend!\nGute Nacht!\nTschüss!\nAuf Wiedersehen!\nMach’s gut!\nBis bald!\nBis morgen!\nBis nächste Woche!\nBis Samstag!\nBis dann!\nBis später!' },
+    { key: 'a1-hallo-wiegehts-native', caption: 'Wie geht’s ? Réponses positives et négatives (voix native)',
+      transcript: 'Wie geht’s?\nWie geht es Ihnen?\nPositive Reaktionen\nSehr gut, danke!\nEs geht mir gut.\nEs geht mir prima.\nAusgezeichnet!\nToll!\nWunderbar!\nNegative Reaktionen\nWas ist los?\nEs geht mir nicht so gut.\nEs geht mir schlecht.\nIch fühle mich schlecht.\nIch bin müde.\nIch bin krank.\nIch habe Kopfschmerzen.' },
+  ],
+  'a1-hallo-dialog': [
+    { key: 'a1-hallo-dialog-audio-v3', caption: 'Dialogue : der erste Kurstag',
+      transcript: 'Frau Weber : Guten Morgen! Ich bin Frau Weber, Ihre Lehrerin. Wie heißen Sie?\nAnna : Guten Morgen! Ich heiße Anna Rossi.\nFrau Weber : Woher kommen Sie, Frau Rossi?\nAnna : Ich komme aus Italien, aus Mailand. Aber ich wohne jetzt hier in Würzburg.\nJonas : Hallo Anna! Ich bin Jonas. Ich komme aus Frankreich.\nAnna : Hallo Jonas! Freut mich. Wie geht\'s?\nJonas : Gut, danke! Und dir?\nAnna : Auch gut, danke.' },
+  ],
+  'a1-hallo-aussprache': [
+    { key: 'a1-hallo-abc-native', caption: 'Das Alphabet (voix native)',
+      transcript: 'A, B, C, D, E, F, G\nH, I, J, K, L, M, N\nO, P, Q, R, S, T, U\nV, W, X, Y, Z' },
+    { key: 'a1-hallo-buchstabe-h-native', caption: 'H : das Heimweh, historisch, die Hälfte, das Haus',
+      transcript: 'das Heimweh\nhistorisch\ndie Hälfte\ndas Haus' },
+    { key: 'a1-hallo-buchstabe-j-native', caption: 'J : jetzt, das Jahr, joggen, die Jugendherberge',
+      transcript: 'jetzt\ndas Jahr\njoggen\ndie Jugendherberge' },
+    { key: 'a1-hallo-buchstabe-v-native', caption: 'V : die Verkehrsmittel, vierzig, vorstellen, verbringen',
+      transcript: 'die Verkehrsmittel\nvierzig\nvorstellen\nverbringen' },
+    { key: 'a1-hallo-buchstabe-w-native', caption: 'W : wandern, die Wolke, wir, Würzburg',
+      transcript: 'wandern\ndie Wolke\nwir\nWürzburg' },
+    { key: 'a1-hallo-buchstabe-z-native', caption: 'Z : der Zug, das Zimmer, zurück, ziehen',
+      transcript: 'der Zug\ndas Zimmer\nzurück\nziehen' },
+  ],
 };
 
 // ---------------------------------------------------------------------------------------------------------------------

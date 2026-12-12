@@ -36,7 +36,7 @@ function Lightbox({ src, alt, caption, onClose }: { src: string; alt: string; ca
   );
 }
 
-function Unavailable({ usage, onRenew, inline = false }: { usage: Placement['usage']; onRenew?: () => void; inline?: boolean }) {
+export function Unavailable({ usage, onRenew, inline = false }: { usage: Placement['usage']; onRenew?: () => void; inline?: boolean }) {
   const Icon = usage === 'audio' ? VolumeX : ImageOff;
   return (
     <div className={`study-missing${inline ? ' is-inline' : ''}`}>
@@ -48,7 +48,7 @@ function Unavailable({ usage, onRenew, inline = false }: { usage: Placement['usa
 }
 
 /** Ancre d'un support : son identifiant, sa position et son texte alternatif, sa légende ou son genre. */
-const mediaAnchor = (placement: Placement): QuestionAnchor => ({
+export const mediaAnchor = (placement: Placement): QuestionAnchor => ({
   kind: 'media', ref: placement.assetId, index: placement.position,
   excerpt: clipExcerpt(placement.alt || placement.caption || (placement.usage === 'audio' ? 'Enregistrement audio' : 'Illustration')),
 });
@@ -108,9 +108,12 @@ export function Transcript({ text }: { text: string | null }) {
 
 /**
  * Supports d'une activité dans leur ordre : les illustrations consécutives forment une galerie,
- * chaque son garde sa place (une image suivie de son enregistrement restent ensemble).
+ * chaque son garde sa place (une image suivie de son enregistrement restent ensemble). `renderAudio` remplace le lecteur
+ * d'un son (écoute suivie avec sa transcription) quand il renvoie autre chose que null.
  */
-export function MediaSequence({ placements, onRenew, after }: { placements: Placement[]; onRenew: () => void; after?: ReactNode }) {
+export function MediaSequence({ placements, onRenew, after, renderAudio }: {
+  placements: Placement[]; onRenew: () => void; after?: ReactNode; renderAudio?: (placement: Placement) => ReactNode;
+}) {
   if (!placements.length && !after) return null;
   const groups: Placement[][] = [];
   for (const placement of placements) {
@@ -126,8 +129,13 @@ export function MediaSequence({ placements, onRenew, after }: { placements: Plac
             {group.map((placement) => <MediaPlacement key={placement.position} placement={placement} onRenew={onRenew} />)}
           </div>
         )
-        : <MediaPlacement key={group[0].position} placement={group[0]} onRenew={onRenew} />)}
+        : <AudioSlot key={group[0].position} placement={group[0]} onRenew={onRenew} renderAudio={renderAudio} />)}
       {after}
     </div>
   );
+}
+
+function AudioSlot({ placement, onRenew, renderAudio }: { placement: Placement; onRenew: () => void; renderAudio?: (placement: Placement) => ReactNode }) {
+  const custom = renderAudio?.(placement);
+  return custom ?? <MediaPlacement placement={placement} onRenew={onRenew} />;
 }
