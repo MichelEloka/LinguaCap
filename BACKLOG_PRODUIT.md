@@ -66,6 +66,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-053 | Ressources classées par niveau | P3 · ◐ en partie : bibliothèque et Ciné-club par niveau | S | — |
 | EVO-054 | Clés API : automatisation de l’administration et services tiers | P3 | L | — |
 | EVO-055 | Ciné-club : s’entraîner avec un film (Nicos Weg) et carnet de mots | P2 · ✅ livré | L | EVO-051 |
+| EVO-056 | Écoute suivie (surbrillance, réécoute au clic) et prononciation vérifiée dans les cours | P2 · ✅ fait, à déployer | L | EVO-043, EVO-046 |
 | EVO-018 | Séries d’examens blancs d’entraînement | P3 · ✅ livré | L | EVO-017 |
 | EVO-019 | Équivalences avec les certificats connus | P3 · ✅ livré | S | — |
 | EVO-020 | Préparation aux certificats au format réel | P3 · ✅ livré | XL | EVO-017, EVO-018 |
@@ -140,6 +141,19 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Pour la bibliothèque, la règle « aucun corrigé révélé » de l’entraînement est revue.
 - ✅ **EVO-045 Espace exercices.** Un espace dédié, indépendant des cours, organisé par niveau et par type : vocabulaire, grammaire, compréhension écrite, compréhension orale, prononciation. Il prolonge la bibliothèque.
 - ✅ **EVO-046 Alphabet et phonétique.** Pour un débutant total, le parcours commence par l’alphabet, les sons propres à la langue et la lecture à voix haute, avec répétition validée (EVO-043). *Fait avec la V4 : l’A1 commence par « Das Alphabet », « Voyelles » et « Consonnes et rythme », chacun avec six répétitions validées.*
+- ✅ **EVO-056 Écoute suivie et prononciation vérifiée dans les cours.** *Fait, à déployer (sur `develop` le 12 décembre
+  2026, commit 91d335c).* Demande du responsable produit : chaque élément pointé par le son est en surbrillance et se
+  réécoute ; l’élève prononce lui-même chaque lettre et fait réellement les répétitions, au lieu d’une simple consigne.
+  - Pendant la lecture d’un son de leçon, d’exercice ou de mission, la lettre, le mot ou la réplique prononcé s’allume ; un
+    clic le fait réécouter. Les repères sont calculés dans le navigateur à partir du son (zones de parole alignées sur la
+    transcription) : aucun son recoupé ni réimporté. Contrôle sur les 91 lexiques segmentés : 1 851 unités sur 1 851 justes.
+  - Alphabet en grille de lettres, listes de mots en pastilles, dialogues en bulles.
+  - « À vous » : prononcer chaque lettre, ou répéter chaque élément après le modèle (reconnaissance vocale du navigateur,
+    sinon détection de la voix) ; après deux échecs, l’élément peut être passé et noté « à revoir ».
+  - Dans une leçon qui demande de répéter, et toujours pour l’alphabet, « J’ai terminé la leçon » attend l’entraînement
+    (82 leçons sur 122 avec un son), avec un choix explicite « continuer sans micro ».
+  - Couverture (scan de tous les cours et exercices) : 122 leçons sur 122 suivies (2 en lettres, 32 en mots, 88 en
+    répliques) ; exercices et missions avec plusieurs unités : transcription repliée sous le son, qui suit la lecture.
 - ✅ **EVO-047 Cartes de révision.** Jeux de cartes sur les mots déjà appris (genre, sens, prononciation), insérés au fil du parcours. La répétition espacée sert à faire retenir.
 
 **Échanges**
@@ -240,7 +254,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 
 1. ✅ **« Accueil sublimé »** (P0) : EVO-033, 034, 035, 036, 037 — livré.
 2. ✅ **« Correctifs »** (P1) : EVO-038, 039, 040, 042, puis 041 — livré.
-3. ✅ **« Pédagogie »** : EVO-044, 045, 046, 043, 047 et EVO-055 (Ciné-club) — livré.
+3. ✅ **« Pédagogie »** : EVO-044, 045, 046, 043, 047 et EVO-055 (Ciné-club) — livré ; EVO-056 (écoute suivie) ✅ fait, à déployer.
 4. ✅ **« Échanges »** : EVO-011, 012, 013, 015, 014 — livré.
 5. **« Administration et confiance »** : EVO-048 ✅, 049 ✅, 016 ✅ — livré ; EVO-050 reporté après la monétisation (EVO-024).
 6. ✅ **« Examens »** : EVO-017, 019, 018 — livré.
