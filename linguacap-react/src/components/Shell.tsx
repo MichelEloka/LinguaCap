@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Activity, BookOpen, CalendarDays, ChartNoAxesCombined, ClipboardList, Files, LayoutDashboard, Menu, MessageSquare, Smartphone, Users, X } from 'lucide-react';
 import { isApiMode } from '../app/config';
+import { wordmarkSrc } from './brand';
 import type { Role } from '../domain/types';
 import { levelSeries, usePublicOffer } from '../integration/languages';
 
@@ -37,7 +38,7 @@ export const workspaceLinks = {
 export const workspaceNames = { learner: 'Espace élève', teacher: 'Espace professeur', admin: 'Administration' };
 
 export function Logo({ footer = false }: { footer?: boolean }) {
-  return <Link className={`brand${footer ? ' brand-footer' : ''}`} to="/" aria-label="LinguaCap, accueil"><img src="/linguacap-logo.png" alt="LinguaCap" /></Link>;
+  return <Link className={`brand${footer ? ' brand-footer' : ''}`} to="/" aria-label="LinguaCap, accueil"><img src={wordmarkSrc} alt="LinguaCap" width={560} height={144} /></Link>;
 }
 
 export function Header() {

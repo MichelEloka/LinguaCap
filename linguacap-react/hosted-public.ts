@@ -6,7 +6,7 @@ import { readdirSync } from 'node:fs';
  * worker, page hors connexion, icônes et captures de la fenêtre d'installation. Tout nouveau fichier cité par le
  * manifeste, le service worker ou index.html doit figurer ici (contrôlé par tests/install.spec.ts).
  */
-const folders = ['icons', 'screenshots'];
+const folders = ['brand', 'icons', 'screenshots'];
 
 export function hostedPublicFiles(publicDir = new URL('./public/', import.meta.url)): string[] {
   return [

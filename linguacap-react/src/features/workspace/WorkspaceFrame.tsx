@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { Bell, Ellipsis, Flag, Inbox, LogOut, PanelLeftClose, PanelLeftOpen, Smartphone, UserRound, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Avatar } from '../../design/kit';
+import { Avatar, Skeleton } from '../../design/kit';
+import { wordmarkSrc } from '../../components/brand';
 import { useWorkspaceBadges } from './badges';
 import { InstallBanner, InstallDrawer } from '../install/InstallGuide';
 import { useInstall } from '../install/install';
@@ -19,6 +20,12 @@ export interface WorkspaceLink {
 }
 
 const COLLAPSED_KEY = 'linguacap.sidebar.collapsed';
+
+/** Barre latérale pliable à volonté ; sans choix enregistré, elle démarre repliée sur tablette. */
+function initialCollapsed() {
+  const stored = localStorage.getItem(COLLAPSED_KEY);
+  return stored === null ? window.matchMedia('(max-width: 1100px)').matches : stored === '1';
+}
 
 /** Écrans hors de la barre latérale (séance, évaluation, profil…) : nommés quand même dans le fil d'Ariane. */
 const otherScreens: [RegExp, string][] = [
@@ -60,11 +67,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
     return count ? <b className="ws-badge">{count}<span className="sr-only"> en attente</span></b> : null;
   };
   const [moreAt, setMoreAt] = useState<string | null>(null);
-  // Barre latérale pliable à volonté ; sans choix enregistré, elle démarre repliée sur tablette.
-  const [collapsed, setCollapsed] = useState(() => {
-    const stored = localStorage.getItem(COLLAPSED_KEY);
-    return stored === null ? window.matchMedia('(max-width: 1100px)').matches : stored === '1';
-  });
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [menuOpen, setMenuOpen] = useState(false);
   const [installGuide, setInstallGuide] = useState(false);
   const install = useInstall();
@@ -134,7 +137,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
       <aside ref={navigation} className={`ws-sidebar${moreOpen ? ' is-open' : ''}`} id="workspace-navigation">
         <div className="ws-brand-row">
           <Link to={home} className="ws-brand" aria-label="LinguaCap, page principale" onClick={() => setMoreAt(null)}>
-            <img src="/linguacap-logo.png" alt="" className="ws-logo" />
+            <img src={wordmarkSrc} alt="" className="ws-logo" width={560} height={144} />
             <img src="/favicon.svg" alt="" className="ws-logo-mark" />
           </Link>
           <button className="ws-icon-button ws-close" type="button" onClick={() => setMoreAt(null)} aria-label="Fermer le menu"><X size={20} aria-hidden="true" /></button>
@@ -205,6 +208,65 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
             </button>
           )}
         </nav>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Contenu d'une page en blocs de chargement, le temps que son code arrive. `label` : annonce aux lecteurs d'écran
+ * (absente quand un cadre en chargement l'annonce déjà).
+ */
+export function PageSkeleton({ label }: { label?: string }) {
+  const card = (lines: number, className = '') => (
+    <div className={`kit-skeleton-card ${className}`.trim()}>
+      <span className="ws-skel-head"><Skeleton width={36} height={36} radius={10} /><Skeleton width="42%" height={16} /></span>
+      {Array.from({ length: lines }, (_, index) => <Skeleton key={index} width={`${90 - index * 15}%`} />)}
+    </div>
+  );
+  return (
+    <div className="ws-skel-page" role={label ? 'status' : undefined} aria-label={label}>
+      <div className="ws-skel-heading" aria-hidden="true"><Skeleton width="34%" height={26} radius={10} /><Skeleton width="56%" height={13} /></div>
+      <div className="ws-skel-grid" aria-hidden="true">{card(3, 'is-main')}{card(3)}{card(2, 'is-wide')}</div>
+    </div>
+  );
+}
+
+const skeletonLinks = [64, 50, 72, 56, 46, 60];
+
+/**
+ * Cadre de l'espace en blocs de chargement, pendant la lecture de la session et du profil : l'espace se dessine tout de
+ * suite (barre latérale, barre du haut, contenu) et se remplit ensuite, sans page intermédiaire.
+ */
+export function WorkspaceSkeleton() {
+  const [collapsed] = useState(initialCollapsed);
+  return (
+    <div className={`ws${collapsed ? ' is-collapsed' : ''}`} role="status" aria-label="Ouverture de votre espace…" aria-busy="true">
+      <aside className="ws-sidebar" aria-hidden="true">
+        <div className="ws-brand-row">
+          <span className="ws-brand"><img src={wordmarkSrc} alt="" className="ws-logo" width={560} height={144} /><img src="/favicon.svg" alt="" className="ws-logo-mark" /></span>
+        </div>
+        <div className="ws-context"><Skeleton width="46%" height={10} /></div>
+        <div className="ws-nav">
+          {skeletonLinks.map((width, index) => (
+            <div className="ws-skel-link" key={index}><i className="kit-skeleton" /><span><Skeleton width={`${width}%`} height={12} /></span></div>
+          ))}
+        </div>
+        <div className="ws-sidebar-foot">
+          <div className="ws-account"><i className="kit-skeleton ws-skel-avatar" /><span className="ws-account-text"><Skeleton width="72%" height={12} /><Skeleton width="44%" height={10} /></span></div>
+        </div>
+      </aside>
+      <div className="ws-main" aria-hidden="true">
+        <div className="ws-top">
+          <span className="ws-icon-button ws-toggle"><Skeleton width={20} height={20} radius={6} /></span>
+          <span className="ws-top-brand"><img src="/favicon.svg" alt="" /></span>
+          <div className="ws-crumb"><Skeleton width={150} height={12} /></div>
+          <div className="ws-top-actions"><Skeleton width={34} height={34} radius={17} /><Skeleton width={34} height={34} radius={17} /></div>
+        </div>
+        <div className="ws-content"><PageSkeleton /></div>
+        <div className="ws-tabbar">
+          {[0, 1, 2, 3].map((index) => <span className="ws-skel-tab" key={index}><i className="kit-skeleton" /><Skeleton width="58%" height={8} /></span>)}
+        </div>
       </div>
     </div>
   );

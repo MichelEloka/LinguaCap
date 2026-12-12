@@ -1,10 +1,10 @@
 import { createPortal } from 'react-dom';
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { SkeletonCard } from '../../design/kit';
 import { requestApi, type Profile, type ProfileV2 } from '../../integration/api';
 import type { OnboardingState, PathView } from '../../integration/v2';
 import { useWorkspaceBadge } from '../workspace/badges';
+import { PageSkeleton } from '../workspace/WorkspaceFrame';
 import { ExamPage } from './Exams';
 import { SessionPage } from './LearnerSession';
 import { LearnerDashboard } from './LearnerDashboard';
@@ -35,7 +35,7 @@ const DirectoryPage = lazy(() => import('../directory/DirectoryPage').then((modu
 type Onboarding = OnboardingState | 'unavailable' | null;
 
 function Waiting({ label }: { label: string }) {
-  return <div className="ld-page"><SkeletonCard lines={4} label={label} /></div>;
+  return <PageSkeleton label={label} />;
 }
 
 /**

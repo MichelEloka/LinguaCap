@@ -12,7 +12,7 @@ import type { Profile } from '../../integration/api';
 import { forgetPostponedTerms, screenPattern, signupOpen } from '../../integration/account';
 import { staffWorkspaceLinks } from '../pilot/staff-navigation';
 import { withDirectoryLink } from '../directory/directory-navigation';
-import { WorkspaceFrame } from '../workspace/WorkspaceFrame';
+import { PageSkeleton, WorkspaceFrame, WorkspaceSkeleton } from '../workspace/WorkspaceFrame';
 import { NotificationBell } from '../exchanges/NotificationBell';
 import { AccessGate } from '../account/AccessGate';
 import { TermsPrompt } from '../account/TermsPrompt';
@@ -431,7 +431,7 @@ export function ConnectedPage() {
           {/* Un professeur pas encore accueilli ne voit pas l'espace avant l'accueil : la toile nuit le recouvre pendant le chargement. */}
           <Suspense fallback={profile.role === 'teacher' && profile.teacherProfile && !profile.teacherProfile.onboardedAt
             ? createPortal(<div className="acc-journey-boot" role="status" aria-label="Préparation de votre accueil…" />, document.body)
-            : <p className="panel" role="status">Chargement de votre espace…</p>}>
+            : <PageSkeleton label="Chargement de votre espace…" />}>
             {profile.role === 'learner'
               ? <LearnerPilot key={profile.id} token={token} name={profile.displayName} profile={profile} onProfileChange={setProfile} />
               : profile.role === 'follower'
@@ -449,20 +449,19 @@ export function ConnectedPage() {
     );
   }
 
+  // Pas de page intermédiaire : pendant la lecture de la session et du profil, l'espace se dessine en blocs de chargement.
+  if (loading || (session && !failure)) return <WorkspaceSkeleton />;
+
   return (
     <div className="container workspace-body">
       <PageHeading title="Mon espace"
         action={session && <button className="btn btn-outline" type="button" onClick={signOut} disabled={signOutBusy}>Se déconnecter</button>} />
       {signOutError && <p className="inline-message warning" role="alert">{signOutError}</p>}
       <section className="panel connected-panel stack">
-        {loading ? <p role="status">Vérification de la session…</p> : !session ? (
+        {!session ? (
           <><h2>Ouvrir une session</h2><p className="muted">Connectez-vous pour retrouver votre espace LinguaCap.</p><Link className="btn btn-primary" to="/connexion">Se connecter</Link></>
         ) : (
-          <>
-            {failure ? (
-              <><p className="inline-message warning" role="alert">{failure}</p><button className="btn btn-outline" type="button" onClick={() => setRetry((value) => value + 1)}>Réessayer</button></>
-            ) : <p role="status">Lecture du profil…</p>}
-          </>
+          <><p className="inline-message warning" role="alert">{failure}</p><button className="btn btn-outline" type="button" onClick={() => setRetry((value) => value + 1)}>Réessayer</button></>
         )}
       </section>
     </div>

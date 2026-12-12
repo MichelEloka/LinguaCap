@@ -123,3 +123,24 @@
     background: var(--brand); animation: lc-scale-in var(--t-base) var(--ease) both; }
   .ws-tabbar a[aria-current="page"] svg { animation: lc-pop var(--t-slow) var(--ease-spring) both; }
 }
+
+/* Cadre et pages en blocs de chargement (WorkspaceSkeleton, PageSkeleton) : l'espace se dessine tout de suite, sans page
+   intermédiaire, et se remplit quand la session, le profil et le code de la page sont là. */
+.ws-skel-link { display: flex; align-items: center; gap: .75rem; min-height: 42px; padding: .55rem .7rem; }
+.ws-skel-link > i, .ws-skel-tab > i { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px; }
+.ws-skel-link > span { flex: 1; min-width: 0; }
+.ws.is-collapsed .ws-skel-link { justify-content: center; padding-inline: 0; }
+.ws-skel-avatar { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; }
+.ws-account-text:has(.kit-skeleton) { gap: .4rem; }
+.ws-skel-page { display: grid; gap: 1.25rem; min-width: 0; }
+.ws-skel-heading { display: grid; gap: .65rem; padding-block: .3rem .2rem; }
+.ws-skel-head { display: flex; align-items: center; gap: .75rem; margin-bottom: .2rem; }
+.ws-skel-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; }
+.ws-skel-grid > .kit-skeleton-card { align-content: start; }
+.ws-skel-grid > .is-main { min-height: 13rem; }
+.ws-skel-grid > .is-wide { grid-column: 1 / -1; }
+@media (max-width: 860px) { .ws-skel-grid { grid-template-columns: minmax(0, 1fr); } .ws-skel-grid > .is-main { min-height: 0; } }
+.ws-skel-tab { flex: 1; display: grid; justify-items: center; gap: .35rem; padding: .5rem .2rem; }
+.ws-skel-tab > i { width: 22px; height: 22px; border-radius: 7px; }
+/* Le contenu ne rejoue pas son entrée sur des blocs de chargement : il entre quand la page arrive. */
+.ws-content:has(> .ws-skel-page:first-child) { animation: none; }

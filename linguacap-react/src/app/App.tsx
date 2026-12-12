@@ -5,7 +5,7 @@ import { isApiMode } from './config';
 import { useSignedIn } from '../integration/api';
 import { ToastProvider } from '../design/kit';
 import { Header, Footer, workspaceLinks, workspaceNames } from '../components/Shell';
-import { WorkspaceFrame } from '../features/workspace/WorkspaceFrame';
+import { PageSkeleton, WorkspaceFrame, WorkspaceSkeleton } from '../features/workspace/WorkspaceFrame';
 import { DemoProvider } from '../demo/context';
 import type { Role } from '../domain/types';
 import HomePage from '../features/home/HomePage';
@@ -50,7 +50,7 @@ function Workspace({ role, children }: { role: Role; children: ReactNode }) {
   return (
     <WorkspaceFrame demo title={workspaceNames[role]}
       links={workspaceLinks[role].map(({ title, ...link }) => ({ ...link, label: title }))}>
-      <Suspense fallback={<p className="panel" role="status">Chargement de l’espace…</p>}>{children}</Suspense>
+      <Suspense fallback={<PageSkeleton label="Chargement de l’espace…" />}>{children}</Suspense>
     </WorkspaceFrame>
   );
 }
@@ -84,7 +84,8 @@ function AppLayout() {
       <a className="skip-link" href="#main-content">Aller au contenu</a>
       {!bare && <Header />}
       <main id="main-content" tabIndex={-1}>
-        <Suspense fallback={<p className="container workspace-body" role="status">Chargement…</p>}>
+        {/* Pas de page intermédiaire : l'espace se dessine en blocs de chargement ; ailleurs, la page arrive directement. */}
+        <Suspense fallback={workspace ? <WorkspaceSkeleton /> : null}>
           <Routes>
           <Route path="/" element={<PublicHome />} />
           <Route path="/connexion" element={<SignInPage />} />
