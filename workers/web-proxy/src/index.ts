@@ -2,6 +2,8 @@ interface Environment {
   ASSETS: { fetch(request: Request): Promise<Response> };
   API_UPSTREAM?: string;
   API_ORIGIN_SECRET?: string;
+  /** Empreintes SHA-256 supplémentaires des certificats de l'appli Android, séparées par des virgules. */
+  ANDROID_CERT_FINGERPRINTS?: string;
 }
 
 const forwardedHeaders = ['accept', 'authorization', 'content-type', 'idempotency-key'] as const;
@@ -94,15 +96,43 @@ export const hashedAssetCache = 'public, max-age=31536000, immutable';
  */
 async function siteFile(request: Request, incoming: URL, env: Environment): Promise<Response> {
   const response = await env.ASSETS.fetch(request);
-  const hashed = incoming.pathname.startsWith('/assets/') && (response.status === 304
-    || (response.status === 200 && !(response.headers.get('content-type') ?? '').includes('text/html')));
+  const html = (response.headers.get('content-type') ?? '').includes('text/html');
+  // Service worker relu à chaque ouverture (une nouvelle version s'installe aussitôt) ; manifeste au bon type.
+  if (response.status === 200 && !html && (incoming.pathname === '/sw.js' || incoming.pathname === '/manifest.webmanifest')) {
+    const result = new Response(response.body, response);
+    result.headers.set('cache-control', 'no-cache');
+    if (incoming.pathname === '/manifest.webmanifest') result.headers.set('content-type', 'application/manifest+json; charset=utf-8');
+    return result;
+  }
+  const hashed = incoming.pathname.startsWith('/assets/') && (response.status === 304 || (response.status === 200 && !html));
   if (!hashed) return response;
   const result = new Response(response.body, response);
   result.headers.set('cache-control', hashedAssetCache);
   return result;
 }
 
+/** Appli Android du Play Store (Trusted Web Activity) : paquet et empreintes des certificats qui la signent. */
+export const androidPackage = 'org.linguacap.app';
+/**
+ * Empreintes SHA-256 de la clé de signature Google Play (Intégrité de l'application) et de la clé d'envoi : publiques,
+ * elles prouvent que l'appli et le site vont ensemble (sans elles, l'appli affiche une barre d'adresse).
+ */
+export const androidFingerprints: string[] = [];
+const fingerprintFormat = /^(?:[0-9A-F]{2}:){31}[0-9A-F]{2}$/;
+
+/** Lien entre le site et l'appli Android (Digital Asset Links) ; 404 tant qu'aucune empreinte n'est connue. */
+function assetLinks(env: Environment): Response {
+  const fingerprints = [...new Set([...androidFingerprints, ...(env.ANDROID_CERT_FINGERPRINTS ?? '').split(',')]
+    .map((value) => value.trim().toUpperCase()).filter((value) => fingerprintFormat.test(value)))];
+  if (!fingerprints.length) return errorResponse(404, 'ASSET_LINKS_UNCONFIGURED', 'L’appli Android n’est pas encore publiée.');
+  return Response.json([{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: androidPackage, sha256_cert_fingerprints: fingerprints },
+  }], { headers: { 'cache-control': 'public, max-age=3600' } });
+}
+
 async function handle(request: Request, incoming: URL, env: Environment): Promise<Response> {
+  if (incoming.pathname === '/.well-known/assetlinks.json') return assetLinks(env);
   const isApi = incoming.pathname === '/api' || incoming.pathname.startsWith('/api/');
   if (!isApi) return siteFile(request, incoming, env);
   if (incoming.pathname !== '/api/v1' && !incoming.pathname.startsWith('/api/v1/')) {

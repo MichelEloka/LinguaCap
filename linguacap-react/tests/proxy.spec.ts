@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import worker, { hashedAssetCache, keepWarm, upstreamTimeoutMs } from '../../workers/web-proxy/src/index';
+import worker, { androidPackage, hashedAssetCache, keepWarm, upstreamTimeoutMs } from '../../workers/web-proxy/src/index';
 
 const site = 'https://app.example.test';
 const assets = { fetch: async () => new Response('asset') };
@@ -110,4 +110,39 @@ test('le proxy impose HTTPS et ajoute les en-têtes de sécurité au site comme 
     expect(policy).not.toMatch(/youtube\.com(?!-)|default-src|script-src/);
     expect(response.headers.get('permissions-policy')).toContain('microphone=(self)');
   }
+});
+
+test('appli Android : lien du site (assetlinks) absent sans empreinte, puis servi avec les seules empreintes valides', async () => {
+  const none = await worker.fetch(new Request(`${site}/.well-known/assetlinks.json`), { ASSETS: assets });
+  expect(none.status).toBe(404);
+  expect(await none.json()).toMatchObject({ code: 'ASSET_LINKS_UNCONFIGURED' });
+
+  const print = Array.from({ length: 32 }, (_, index) => index.toString(16).padStart(2, '0')).join(':');
+  const response = await worker.fetch(new Request(`${site}/.well-known/assetlinks.json`), {
+    ASSETS: assets, ANDROID_CERT_FINGERPRINTS: ` ${print} , pas-une-empreinte, ${print.toUpperCase()}`,
+  });
+  expect(response.status).toBe(200);
+  expect(response.headers.get('content-type')).toContain('application/json');
+  expect(response.headers.get('x-content-type-options')).toBe('nosniff');
+  expect(await response.json()).toEqual([{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: androidPackage, sha256_cert_fingerprints: [print.toUpperCase()] },
+  }]);
+});
+
+test('application installable : service worker toujours revalidé, manifeste servi avec son type', async () => {
+  const files = {
+    fetch: async (request: Request) => {
+      const path = new URL(request.url).pathname;
+      if (path === '/sw.js') return new Response('self.addEventListener', { headers: { 'content-type': 'text/javascript', 'cache-control': 'public, max-age=14400' } });
+      if (path === '/manifest.webmanifest') return new Response('{}', { headers: { 'content-type': 'application/octet-stream' } });
+      return new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } });
+    },
+  };
+  const script = await worker.fetch(new Request(`${site}/sw.js`), { ASSETS: files });
+  expect(script.headers.get('cache-control')).toBe('no-cache');
+  expect(await script.text()).toBe('self.addEventListener');
+  const manifest = await worker.fetch(new Request(`${site}/manifest.webmanifest`), { ASSETS: files });
+  expect(manifest.headers.get('content-type')).toBe('application/manifest+json; charset=utf-8');
+  expect(manifest.headers.get('cache-control')).toBe('no-cache');
 });
