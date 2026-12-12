@@ -79,7 +79,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-031 | Ouvrir une deuxième langue | P3 · ◐ en partie : langues « Bientôt », drapeaux, niveaux et test par langue, niveaux dynamiques | M | — |
 | EVO-032 | Calibrer le test de niveau et les seuils de difficulté | P3 · attend les données du pilote | S | — |
 | EVO-057 | Application mobile installable (Android et iPhone) ; Google Play plus tard | P3 · ✅ livré : installation depuis le navigateur ; publication Google Play reportée | M | EVO-016 |
-| EVO-058 | Testeurs et comptes de test : recette de toutes les fonctionnalités, avis sur les modules, retours à l’administration | P3 · ✅ fait, à déployer | L | EVO-048 |
+| EVO-058 | Testeurs et comptes de test : recette de toutes les fonctionnalités, avis sur les modules, retours à l’administration | P3 · ✅ livré | L | EVO-048 |
 | EVO-027 | Classement périodique entre classes | P4 | M | EVO-025, EVO-026 |
 | EVO-028 | Défis entre élèves, en direct et en différé | P4 | XL | EVO-026 |
 | EVO-029 | Écoles : directeur, professeurs, marque de l’école | P4 | XL | EVO-024, EVO-025 |
@@ -267,7 +267,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     `/.well-known/assetlinks.json` dès que les empreintes de signature sont connues. Il restera à créer la clé d’envoi et
     le compte développeur, à transmettre les deux empreintes SHA-256 et à faire le test fermé. Il faudra aussi avoir
     validé la politique de confidentialité et ouvert l’inscription publique.
-- **EVO-058 Testeurs et comptes de test.** *Fait, à déployer.* Demandes du responsable produit du 12 décembre 2026 : faire tester
+- **EVO-058 Testeurs et comptes de test.** *Livré en production le 12 décembre 2026.* Demandes du responsable produit du 12 décembre 2026 : faire tester
   la plateforme par de vrais utilisateurs, dans la plateforme, et tout faire remonter à l’administration.
   - L’administration marque n’importe quel compte **testeur**, quel que soit son rôle (un administrateur peut l’être).
   - Le testeur a un espace **« Tests »** en tableau (kanban) : **toutes** les fonctionnalités de son profil (communes, plus
