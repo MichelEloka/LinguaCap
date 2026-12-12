@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { expect as baseExpect, test, type Page } from '@playwright/test';
+import { hostedPublicFiles } from '../hosted-public';
 
 // Application installable sur le simulateur : bandeau des téléphones dans l'espace, guide (menu du compte, page publique
 // /application, vitrine, connexion), invite d'installation du navigateur simulée (`beforeinstallprompt`), appli déjà
@@ -154,4 +156,17 @@ test('ordinateur : pas de bandeau dans l’espace, le menu du compte propose le 
   await page.getByRole('menuitem', { name: 'Installer l’application' }).click();
   await expect(guide(page).getByRole('heading', { name: 'Android', level: 3 })).toBeVisible();
   await expect(guide(page).getByRole('heading', { name: 'iPhone et iPad', level: 3 })).toBeVisible();
+});
+
+test('version hébergée : le manifeste, le service worker et tout ce qu’ils citent sont publiés', () => {
+  const published = new Set(hostedPublicFiles());
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const manifest = JSON.parse(read('../public/manifest.webmanifest')) as { icons: { src: string }[]; screenshots: { src: string }[] };
+  const fromWorker = [...read('../public/sw.js').matchAll(/'(\/[\w./-]+\.\w+)'/g)].map((match) => match[1]);
+  const fromPage = [...read('../index.html').matchAll(/href="(\/[^"]+\.(?:png|svg|webmanifest))"/g)].map((match) => match[1]);
+  const cited = ['/manifest.webmanifest', '/sw.js', ...manifest.icons.map((icon) => icon.src), ...manifest.screenshots.map((shot) => shot.src),
+    ...fromWorker, ...fromPage];
+  expect(fromWorker).toContain('/offline.html');
+  expect(fromPage).toContain('/icons/apple-touch-icon.png');
+  for (const path of cited) expect(published.has(path.slice(1)), `${path} doit être publié par la version hébergée`).toBe(true);
 });

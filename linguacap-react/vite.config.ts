@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { hostedPublicFiles } from './hosted-public';
 
 const envDir = fileURLToPath(new URL('..', import.meta.url));
 // Comme le Worker (workers/web-proxy) : seuls le lecteur YouTube sans cookie du Ciné-club et la vérification anti-robot
@@ -23,7 +24,7 @@ export default defineConfig(({ mode }) => {
         apply: 'build',
         generateBundle() {
           if (!hosted) return;
-          for (const fileName of ['favicon.svg', 'linguacap-logo.png']) {
+          for (const fileName of hostedPublicFiles()) {
             this.emitFile({ type: 'asset', fileName, source: readFileSync(new URL(`./public/${fileName}`, import.meta.url)) });
           }
         },

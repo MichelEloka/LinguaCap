@@ -1,5 +1,5 @@
 /*
- * Service worker de LinguaCap (application installable, appli Android du Play Store).
+ * Service worker de LinguaCap (application installable sur Android et iPhone).
  *
  * - Pages : toujours demandées au réseau (jamais une version périmée de l'application) ; hors connexion, page
  *   « Vous êtes hors connexion ».

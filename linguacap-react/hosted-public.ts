@@ -1,0 +1,16 @@
+import { readdirSync } from 'node:fs';
+
+/**
+ * Fichiers du dossier public publiés par la version hébergée (`vite build --mode integration`, qui ne copie pas le dossier
+ * public : ses médias de démonstration restent hors ligne). La marque et l'application installable : manifeste, service
+ * worker, page hors connexion, icônes et captures de la fenêtre d'installation. Tout nouveau fichier cité par le
+ * manifeste, le service worker ou index.html doit figurer ici (contrôlé par tests/install.spec.ts).
+ */
+const folders = ['icons', 'screenshots'];
+
+export function hostedPublicFiles(publicDir = new URL('./public/', import.meta.url)): string[] {
+  return [
+    'favicon.svg', 'linguacap-logo.png', 'manifest.webmanifest', 'sw.js', 'offline.html',
+    ...folders.flatMap((folder) => readdirSync(new URL(`${folder}/`, publicDir)).map((name) => `${folder}/${name}`)),
+  ];
+}

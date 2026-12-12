@@ -12,5 +12,5 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["src", "tests", "vite.config.ts", "playwright.config.ts", "../workers/web-proxy/src"]
+  "include": ["src", "tests", "vite.config.ts", "hosted-public.ts", "playwright.config.ts", "../workers/web-proxy/src"]
 }
