@@ -78,6 +78,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-026 | Mini-jeux d’apprentissage | P3 | L | EVO-047 |
 | EVO-031 | Ouvrir une deuxième langue | P3 · ◐ en partie : langues « Bientôt », drapeaux, niveaux et test par langue, niveaux dynamiques | M | — |
 | EVO-032 | Calibrer le test de niveau et les seuils de difficulté | P3 · attend les données du pilote | S | — |
+| EVO-057 | Application Android sur Google Play (site installable et Trusted Web Activity) | P3 · (en cours) : site installable et projet Android faits, à déployer ; publication Google Play à faire | M | EVO-016 |
 | EVO-027 | Classement périodique entre classes | P4 | M | EVO-025, EVO-026 |
 | EVO-028 | Défis entre élèves, en direct et en différé | P4 | XL | EVO-026 |
 | EVO-029 | Écoles : directeur, professeurs, marque de l’école | P4 | XL | EVO-024, EVO-025 |
@@ -242,6 +243,24 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 - **EVO-026 Mini-jeux d’apprentissage** sur le contenu des cours.
 - **EVO-031 Deuxième langue** : ouverture d’une langue en un seul réglage (aujourd’hui le statut en base et une variable du service Identités) et éditeur du catalogue multi-langues ; les langues « Bientôt » et les niveaux dynamiques existent déjà.
 - **EVO-032 Calibrage** du test de niveau et des seuils de difficulté avec les données du pilote.
+- **EVO-057 Application Android sur Google Play** (en cours). Demande du responsable produit du 12 décembre 2026 : une
+  application Android publiée sur Google Play, construite à partir du site existant.
+  - Choix : une Trusted Web Activity, c’est-à-dire le site ouvert en plein écran dans Chrome. La reconnaissance vocale de
+    l’exercice « À vous » marche donc comme sur le Web, ce qu’une WebView ne permet pas. Une mise à jour du site ne
+    demande aucune nouvelle version sur Google Play.
+  - Fait, à déployer :
+    - le site est installable (manifeste, icônes, page hors connexion, service worker qui ne met jamais en cache
+      `/api`) ;
+    - le Worker sert `/.well-known/assetlinks.json` dès que les empreintes de signature sont connues ;
+    - le projet `android/` et le workflow « Application Android » (AAB et APK, signés avec la clé d’envoi si ses
+      secrets existent) sont prêts ;
+    - le script de clé, la marche à suivre, la fiche Play et les visuels sont dans `infra/android/`.
+  - Reste au responsable produit :
+    - créer la clé d’envoi et ouvrir le compte développeur ;
+    - transmettre les deux empreintes SHA-256 ;
+    - valider la politique de confidentialité ;
+    - ouvrir l’inscription publique ;
+    - faire le test fermé.
 
 ## P4 · Croissance
 

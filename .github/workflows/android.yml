@@ -1,0 +1,224 @@
+name: Application Android
+
+# Construit l'application Android (Trusted Web Activity du dossier android/) : AAB pour Google Play et APK.
+# Avec les secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS et ANDROID_KEY_PASSWORD
+# (créés par infra/android/creer-cle-android.ps1), les fichiers sont signés avec la clé d'envoi. Sans aucun
+# de ces secrets, ils sont signés avec une clé debug temporaire : APK d'essai seulement, AAB refusé par Google Play.
+# Marche à suivre : infra/android/README.md.
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: versionCode Google Play (entier croissant). Vide = valeur de android/gradle.properties.
+        required: false
+        type: string
+  push:
+    branches: [develop]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Construire l'AAB et l'APK
+    # Image figée : SDK Android préinstallé (ANDROID_HOME, sdkmanager, licences acceptées).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      # À garder en phase avec android/app/build.gradle.kts (compileSdk 36) et android/build.gradle.kts
+      # (AGP 8.13.0, qui utilise par défaut les build-tools 35.0.0 et exige Gradle 8.13 au minimum).
+      ANDROID_PLATFORM: platforms;android-36
+      ANDROID_BUILD_TOOLS: 35.0.0
+      GRADLE_VERSION: 8.14.3
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+
+      - name: Préparer le SDK Android
+        shell: bash
+        run: |
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [[ -z "$sdk" || ! -x "$sdkmanager" ]]; then
+            echo "::error::SDK Android introuvable sur le runner (ANDROID_HOME=${sdk:-vide}) ou sdkmanager absent."
+            exit 1
+          fi
+          "$sdkmanager" --install "$ANDROID_PLATFORM" "build-tools;$ANDROID_BUILD_TOOLS"
+          for tool in aapt2 apksigner; do
+            if [[ ! -x "$sdk/build-tools/$ANDROID_BUILD_TOOLS/$tool" ]]; then
+              echo "::error::$tool absent des build-tools $ANDROID_BUILD_TOOLS."
+              exit 1
+            fi
+          done
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+
+      # Pas de wrapper Gradle dans le dépôt : la version est installée ici.
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+
+      - name: Préparer la clé d'envoi
+        id: cle
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          present=()
+          missing=()
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -n "${!name}" ]]; then present+=("$name"); else missing+=("$name"); fi
+          done
+          if ((${#present[@]} == 0)); then
+            echo "signee=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Aucun secret de signature : AAB et APK signés avec une clé debug temporaire (essai seulement, refusés par Google Play)."
+            exit 0
+          fi
+          if ((${#missing[@]} > 0)); then
+            echo "::error::Secrets de signature incomplets, manquants : ${missing[*]}. Relancez infra/android/creer-cle-android.ps1 -SecretsSeulement."
+            exit 1
+          fi
+
+          keystore="$RUNNER_TEMP/linguacap-upload.jks"
+          if ! printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 n'est pas un contenu base64 valide."
+            exit 1
+          fi
+          chmod 600 "$keystore"
+          if ! keytool -list -keystore "$keystore" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" > /dev/null; then
+            echo "::error::La clé d'envoi ne s'ouvre pas : vérifiez les secrets ANDROID_KEYSTORE_PASSWORD et ANDROID_KEY_ALIAS."
+            exit 1
+          fi
+          {
+            echo "signee=true"
+            echo "keystore=$keystore"
+          } >> "$GITHUB_OUTPUT"
+          echo "Clé d'envoi décodée et vérifiée."
+
+      - name: Construire l'AAB et l'APK
+        working-directory: android
+        shell: bash
+        env:
+          VERSION_CODE: ${{ inputs.version_code }}
+          # Vide sans clé d'envoi : android/app/build.gradle.kts signe alors avec la clé debug.
+          ANDROID_KEYSTORE_PATH: ${{ steps.cle.outputs.keystore }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          args=(bundleRelease assembleRelease --stacktrace)
+          if [[ -n "$VERSION_CODE" ]]; then
+            if [[ ! "$VERSION_CODE" =~ ^[1-9][0-9]{0,9}$ ]] || ((VERSION_CODE > 2100000000)); then
+              echo "::error::versionCode invalide : « $VERSION_CODE » (entier de 1 à 2100000000 attendu)."
+              exit 1
+            fi
+            args+=("-Plinguacap.versionCode=$VERSION_CODE")
+          fi
+          gradle "${args[@]}"
+
+      - name: Vérifier les fichiers et résumer la construction
+        id: livraison
+        shell: bash
+        env:
+          SIGNEE: ${{ steps.cle.outputs.signee }}
+        run: |
+          build_tools="$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS"
+          aab=android/app/build/outputs/bundle/release/app-release.aab
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          for file in "$aab" "$apk"; do
+            if [[ ! -f "$file" ]]; then
+              echo "::error::Fichier attendu absent : $file"
+              exit 1
+            fi
+          done
+
+          badging=$("$build_tools/aapt2" dump badging "$apk")
+          pattern="package: name='([^']+)' versionCode='([0-9]+)' versionName='([^']*)'"
+          if [[ ! "$badging" =~ $pattern ]]; then
+            echo "::error::Identité de l'APK illisible (aapt2 dump badging)."
+            exit 1
+          fi
+          package="${BASH_REMATCH[1]}"
+          version_code="${BASH_REMATCH[2]}"
+          version_name="${BASH_REMATCH[3]}"
+          if [[ "$package" != "org.linguacap.app" ]]; then
+            echo "::error::Paquet inattendu : $package (org.linguacap.app attendu)."
+            exit 1
+          fi
+
+          "$build_tools/apksigner" verify "$apk"
+          certificate_sha256() {
+            keytool -printcert -rfc -jarfile "$1" | openssl x509 -noout -fingerprint -sha256 | cut -d= -f2
+          }
+          aab_fingerprint=$(certificate_sha256 "$aab") || aab_fingerprint=""
+          apk_fingerprint=$(certificate_sha256 "$apk") || apk_fingerprint=""
+          if [[ -z "$aab_fingerprint" || "$aab_fingerprint" != "$apk_fingerprint" ]]; then
+            echo "::error::Certificats de signature illisibles ou différents entre l'AAB et l'APK."
+            exit 1
+          fi
+
+          if [[ "$SIGNEE" == true ]]; then
+            name="linguacap-$version_name-$version_code"
+            signature="clé d'envoi (upload key)"
+          else
+            name="linguacap-$version_name-$version_code-essai-debug"
+            signature="clé debug temporaire (essai)"
+          fi
+          output="$RUNNER_TEMP/linguacap-android"
+          mkdir -p "$output"
+          cp "$aab" "$output/$name.aab"
+          cp "$apk" "$output/$name.apk"
+          printf 'SHA-256 du certificat de signature (%s) :\n%s\n' "$signature" "$aab_fingerprint" > "$output/empreinte-sha256.txt"
+          echo "nom=$name" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "## Application Android LinguaCap"
+            echo
+            echo "| Paquet | versionCode | versionName | Signature |"
+            echo "| --- | --- | --- | --- |"
+            echo "| \`$package\` | $version_code | $version_name | $signature |"
+            echo
+            echo "Empreinte SHA-256 du certificat qui signe l'AAB et l'APK :"
+            echo
+            echo "\`$aab_fingerprint\`"
+            echo
+            if [[ "$SIGNEE" == true ]]; then
+              echo "- Artefact \`$name\` : envoyer \`$name.aab\` dans la Play Console (test interne, fermé puis production)."
+              echo "- Cette empreinte est celle de la **clé d'envoi** : elle va dans \`assetlinks.json\` pour l'APK installé à la main."
+              echo "  Les installations depuis Google Play sont signées par la **clé de signature de l'application** :"
+              echo "  son empreinte se lit dans Play Console › Intégrité de l'application et doit aussi figurer dans \`assetlinks.json\`."
+            else
+              echo "> [!WARNING]"
+              echo "> Aucun secret de signature : AAB et APK signés avec une clé debug créée pour cette exécution."
+              echo "> L'APK s'installe pour un essai (désinstaller d'abord une version signée autrement) ; Google Play refuse cet AAB."
+              echo "> Sans cette empreinte dans \`assetlinks.json\`, Chrome affiche sa barre d'adresse."
+              echo "> Créer la clé d'envoi : \`infra/android/creer-cle-android.ps1\` (voir \`infra/android/README.md\`)."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: ${{ steps.livraison.outputs.nom }}
+          path: ${{ runner.temp }}/linguacap-android/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Effacer la clé décodée
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/linguacap-upload.jks"

@@ -1,0 +1,16 @@
+# Sorties de construction et caches Gradle
+build/
+.gradle/
+.kotlin/
+.cxx/
+captures/
+
+# Réglages propres au poste (chemin du SDK Android) et fichiers Android Studio
+local.properties
+.idea/
+*.iml
+
+# Clés de signature : jamais dans le dépôt (voir infra/android/README.md)
+*.jks
+*.keystore
+*.p12
