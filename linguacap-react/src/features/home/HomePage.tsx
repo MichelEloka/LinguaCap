@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ClipboardCheck, Clock3, FileText, Flame, GraduationCap, Headphones, LayoutDashboard, LogIn,
-  MessageSquare, Play, ShieldCheck, Sparkles, Target, UserPlus, Users,
+  ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ClipboardCheck, Clock3, Download, FileText, Flame, GraduationCap, Headphones, LayoutDashboard,
+  LogIn, MessageSquare, Play, ShieldCheck, Smartphone, Sparkles, Target, UserPlus, Users,
 } from 'lucide-react';
 import { isApiMode } from '../../app/config';
 import { CertificateCorrespondence } from '../../components/CertificateEquivalences';
@@ -10,6 +10,8 @@ import { availableLanguages, languages, languageStatusLabels } from '../../domai
 import { signupOpen } from '../../integration/account';
 import { countWord, levelRange, levelSeries, usePublicLanguages, usePublicOffer } from '../../integration/languages';
 import { levelLabel, type PublicLanguageLevel } from '../../integration/v2';
+import { useToast } from '../../design/kit';
+import { promptInstall, useInstall } from '../install/install';
 import './home.css';
 import '../legal/legal.css';
 
@@ -160,6 +162,46 @@ function LegalLinks() {
   );
 }
 
+/** Application mobile : installation depuis le navigateur (Android et iPhone), guide complet sur /application. */
+function MobileAppSection() {
+  const install = useInstall();
+  const toast = useToast();
+  const direct = install.canPrompt && !install.installed;
+  async function installNow() {
+    if (await promptInstall() === 'accepted') toast('LinguaCap est installée : retrouvez-la sur votre écran d’accueil.');
+  }
+  return (
+    <section className="home-section home-app" id="application" aria-labelledby="home-app-title">
+      <div className="container home-app-inner">
+        <div className="home-app-copy">
+          <p className="eyebrow"><span className="eyebrow-line" /> Application mobile</p>
+          <h2 id="home-app-title">LinguaCap dans votre poche, sur Android et iPhone.</h2>
+          <p className="home-app-intro">Installez l’application depuis votre navigateur, en quelques secondes : une icône sur l’écran d’accueil,
+            le plein écran, et une progression qui vous suit du téléphone à l’ordinateur.</p>
+          <div className="home-actions">
+            {direct && <button type="button" className="btn btn-primary btn-lg" onClick={() => void installNow()}><Download size={18} aria-hidden="true" /> Installer l’application</button>}
+            <Link className={`btn btn-lg ${direct ? 'btn-secondary' : 'btn-primary'}`} to="/application"><Smartphone size={18} aria-hidden="true" /> Comment l’installer</Link>
+          </div>
+          <ul className="home-app-platforms">
+            <li><Check size={16} aria-hidden="true" /> Android : Chrome, Samsung Internet, Edge</li>
+            <li><Check size={16} aria-hidden="true" /> iPhone et iPad : Safari</li>
+          </ul>
+        </div>
+        <div className="home-app-art" aria-hidden="true">
+          <div className="home-app-phone">
+            <span className="home-app-notch" />
+            <div className="home-app-grid">
+              {Array.from({ length: 11 }, (_, index) => <i key={index} style={{ animationDelay: `${index * 40}ms` }} />)}
+              <span className="home-app-icon"><img src="/icons/icon-192.png" alt="" /><small>LinguaCap</small></span>
+            </div>
+            <div className="home-app-dock">{Array.from({ length: 4 }, (_, index) => <i key={index} />)}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function HomePage() {
   const signup = isApiMode && signupOpen;
   const primary = !isApiMode
@@ -277,6 +319,8 @@ export default function HomePage() {
       </section>
 
       <LanguagesSection />
+
+      <MobileAppSection />
 
       <section className="home-cta">
         <div className="container home-cta-inner">

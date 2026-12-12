@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Bell, Ellipsis, Flag, Inbox, LogOut, PanelLeftClose, PanelLeftOpen, UserRound, X } from 'lucide-react';
+import { Bell, Ellipsis, Flag, Inbox, LogOut, PanelLeftClose, PanelLeftOpen, Smartphone, UserRound, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Avatar } from '../../design/kit';
 import { useWorkspaceBadges } from './badges';
+import { InstallBanner, InstallDrawer } from '../install/InstallGuide';
+import { useInstall } from '../install/install';
 import './workspace.css';
 
 export interface WorkspaceLink {
@@ -28,7 +30,7 @@ const otherScreens: [RegExp, string][] = [
 /**
  * Cadre de l'application connectée : barre latérale repliable (bureau), barre supérieure avec la cloche des notifications
  * (`bell`) et le menu du compte (« Mon profil », notifications, « Signaler un problème », « Mes signalements »,
- * déconnexion), barre de navigation en bas de l'écran (mobile) et panneau « Plus » pour les sections suivantes. La barre du
+ * déconnexion, « Installer l'application »), barre de navigation en bas de l'écran (mobile) et panneau « Plus » pour les sections suivantes. La barre du
  * bas montre les quatre premiers liens et met les suivants sous « Plus » (cinq liens au plus : tous). Le logo ramène à la
  * page principale de l'espace ; la page vitrine n'est accessible qu'après déconnexion. `photoUrl` : photo du compte (sinon
  * ses initiales).
@@ -64,6 +66,8 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
     return stored === null ? window.matchMedia('(max-width: 1100px)').matches : stored === '1';
   });
   const [menuOpen, setMenuOpen] = useState(false);
+  const [installGuide, setInstallGuide] = useState(false);
+  const install = useInstall();
   const moreButton = useRef<HTMLButtonElement>(null);
   const navigation = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -173,6 +177,8 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
                     <div className="ws-menu-head">{avatar(40)}<div><strong>{name}</strong><small>{title}</small></div></div>
                     {profileHref && <Link role="menuitem" to={profileHref}><UserRound size={17} aria-hidden="true" /> Mon profil</Link>}
                     {bell && <Link role="menuitem" to="/espace/notifications"><Bell size={17} aria-hidden="true" /> Notifications</Link>}
+                    {!install.installed && <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setInstallGuide(true); }}>
+                      <Smartphone size={17} aria-hidden="true" /> Installer l’application</button>}
                     {(onReportProblem || reportsHref) && <span className="ws-menu-separator" role="separator" />}
                     {onReportProblem && <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); onReportProblem(); }}>
                       <Flag size={17} aria-hidden="true" /> Signaler un problème</button>}
@@ -185,7 +191,10 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
             </div>
           )}
         </header>
+        {/* Téléphones : bandeau d'installation sur les pages principales, jamais pendant une séance ou un exercice. */}
+        {active && pathname === active.path && <InstallBanner onGuide={() => setInstallGuide(true)} />}
         <div className="ws-content" key={active?.path ?? pathname.split('/').slice(0, 3).join('/')}>{children}</div>
+        {installGuide && <InstallDrawer onClose={() => setInstallGuide(false)} />}
         <nav className="ws-tabbar" aria-label="Raccourcis mobiles">
           {links.slice(0, mobileCount).map(({ path, label, short, icon: Icon, end }) => (
             <NavLink to={path} end={end} key={path}><Icon size={21} strokeWidth={1.8} aria-hidden="true" /><span>{short ?? label}</span>{badge(path)}</NavLink>

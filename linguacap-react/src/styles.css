@@ -30,6 +30,10 @@ h4 { font-size: .95rem; font-weight: 700; }
 [tabindex="-1"]:focus { outline: none; }
 .container { width: min(1220px, calc(100% - 64px)); margin-inline: auto; }
 .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+/* Écran entier (viewport-fit=cover) : en paysage, le contenu reste hors de l'encoche de l'iPhone. */
+@supports (padding: env(safe-area-inset-left)) {
+  .app-shell { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+}
 .app-shell > main { flex: 1; }
 .skip-link {
   position: fixed; top: .75rem; left: .75rem; z-index: 100; transform: translateY(-160%);
@@ -199,6 +203,7 @@ a .stat-card:hover, a.stat-card:hover { transform: translateY(-2px); box-shadow:
 .footer-inner { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; padding-block: 1.1rem; color: var(--muted); font-size: var(--text-sm); }
 .footer-inner a:not(.brand) { display: inline-flex; gap: .4rem; align-items: center; color: var(--subtle); font-weight: 600; margin-left: auto; }
 .footer-inner a:not(.brand):hover { color: var(--brand-600); }
+.footer-inner a:not(.brand) + a:not(.brand) { margin-left: 0; }
 .brand-footer img { width: 120px; }
 
 @media (max-width: 900px) {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Activity, BookOpen, CalendarDays, ChartNoAxesCombined, ClipboardList, Files, LayoutDashboard, Menu, MessageSquare, Users, X } from 'lucide-react';
+import { Activity, BookOpen, CalendarDays, ChartNoAxesCombined, ClipboardList, Files, LayoutDashboard, Menu, MessageSquare, Smartphone, Users, X } from 'lucide-react';
 import { isApiMode } from '../app/config';
 import type { Role } from '../domain/types';
 import { levelSeries, usePublicOffer } from '../integration/languages';
@@ -53,6 +53,7 @@ export function Header() {
           {isApiMode
             ? sections.map((link) => <a key={link.href} href={link.href} onClick={() => setExpanded(false)}>{link.title}</a>)
             : primaryLinks.map((link) => <NavLink key={link.path} to={link.path} end={'end' in link && link.end} onClick={() => setExpanded(false)}>{link.title}</NavLink>)}
+          <NavLink to="/application" onClick={() => setExpanded(false)}>Application mobile</NavLink>
           {expanded && <Link className="mobile-access" to="/connexion" onClick={() => setExpanded(false)}>{isApiMode ? 'Se connecter' : 'Accès à la démo'}</Link>}
         </nav>
         <Link className="btn btn-primary header-cta" to="/connexion">{isApiMode ? 'Se connecter' : 'Mon espace'}</Link>
@@ -72,6 +73,7 @@ export function Footer() {
       <div className="container footer-inner">
         <Logo footer />
         <span>{offer.languages}{offer.codes.length ? ` · ${levelSeries(offer.codes)}` : ''} · Apprendre à son rythme</span>
+        <Link to="/application"><Smartphone size={15} aria-hidden="true" /> Application mobile</Link>
         <Link to="/integration"><Activity size={15} /> État du service</Link>
         {!isApiMode && <span className="footer-mode">Données de démonstration</span>}
       </div>

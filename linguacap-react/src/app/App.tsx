@@ -20,6 +20,7 @@ const ConnectedPage = lazy(() => import('../features/access/AccessPages').then((
 const SignupPage = lazy(() => import('../features/account/SignupPage').then((pages) => ({ default: pages.SignupPage })));
 const TermsPage = lazy(() => import('../features/legal/LegalPage').then((pages) => ({ default: pages.TermsPage })));
 const PrivacyPage = lazy(() => import('../features/legal/LegalPage').then((pages) => ({ default: pages.PrivacyPage })));
+const InstallPage = lazy(() => import('../features/install/InstallGuide'));
 
 function NavigationEffects() {
   const { pathname, hash } = useLocation();
@@ -37,7 +38,8 @@ function NavigationEffects() {
           : pathname === '/inscription' ? 'Créer un compte'
             : pathname === '/conditions' ? 'Conditions d’utilisation'
               : pathname === '/confidentialite' ? 'Politique de confidentialité'
-                : pathname === '/integration' ? 'Intégration' : 'Apprendre l’allemand';
+                : pathname === '/application' ? 'Application mobile'
+                  : pathname === '/integration' ? 'Intégration' : 'Apprendre l’allemand';
     document.title = `${title} · LinguaCap`;
   }, [pathname, hash, navigate]);
   return null;
@@ -89,6 +91,7 @@ function AppLayout() {
           <Route path="/inscription" element={<SignupPage />} />
           <Route path="/conditions" element={<TermsPage />} />
           <Route path="/confidentialite" element={<PrivacyPage />} />
+          <Route path="/application" element={<InstallPage />} />
           <Route path="/activer-compte" element={<SetPasswordPage invitation />} />
           <Route path="/reinitialiser" element={<SetPasswordPage />} />
           <Route path="/integration" element={<IntegrationPage />} />

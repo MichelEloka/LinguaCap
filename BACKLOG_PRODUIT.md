@@ -78,7 +78,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-026 | Mini-jeux d’apprentissage | P3 | L | EVO-047 |
 | EVO-031 | Ouvrir une deuxième langue | P3 · ◐ en partie : langues « Bientôt », drapeaux, niveaux et test par langue, niveaux dynamiques | M | — |
 | EVO-032 | Calibrer le test de niveau et les seuils de difficulté | P3 · attend les données du pilote | S | — |
-| EVO-057 | Application Android sur Google Play (site installable et Trusted Web Activity) | P3 · (en cours) : site installable et projet Android faits, à déployer ; publication Google Play à faire | M | EVO-016 |
+| EVO-057 | Application mobile installable (Android et iPhone) ; Google Play plus tard | P3 · ✅ fait, à déployer : installation depuis le navigateur ; publication Google Play reportée | M | EVO-016 |
 | EVO-027 | Classement périodique entre classes | P4 | M | EVO-025, EVO-026 |
 | EVO-028 | Défis entre élèves, en direct et en différé | P4 | XL | EVO-026 |
 | EVO-029 | Écoles : directeur, professeurs, marque de l’école | P4 | XL | EVO-024, EVO-025 |
@@ -243,24 +243,29 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 - **EVO-026 Mini-jeux d’apprentissage** sur le contenu des cours.
 - **EVO-031 Deuxième langue** : ouverture d’une langue en un seul réglage (aujourd’hui le statut en base et une variable du service Identités) et éditeur du catalogue multi-langues ; les langues « Bientôt » et les niveaux dynamiques existent déjà.
 - **EVO-032 Calibrage** du test de niveau et des seuils de difficulté avec les données du pilote.
-- **EVO-057 Application Android sur Google Play** (en cours). Demande du responsable produit du 12 décembre 2026 : une
-  application Android publiée sur Google Play, construite à partir du site existant.
-  - Choix : une Trusted Web Activity, c’est-à-dire le site ouvert en plein écran dans Chrome. La reconnaissance vocale de
-    l’exercice « À vous » marche donc comme sur le Web, ce qu’une WebView ne permet pas. Une mise à jour du site ne
-    demande aucune nouvelle version sur Google Play.
-  - Fait, à déployer :
-    - le site est installable (manifeste, icônes, page hors connexion, service worker qui ne met jamais en cache
-      `/api`) ;
-    - le Worker sert `/.well-known/assetlinks.json` dès que les empreintes de signature sont connues ;
-    - le projet `android/` et le workflow « Application Android » (AAB et APK, signés avec la clé d’envoi si ses
-      secrets existent) sont prêts ;
-    - le script de clé, la marche à suivre, la fiche Play et les visuels sont dans `infra/android/`.
-  - Reste au responsable produit :
-    - créer la clé d’envoi et ouvrir le compte développeur ;
-    - transmettre les deux empreintes SHA-256 ;
-    - valider la politique de confidentialité ;
-    - ouvrir l’inscription publique ;
-    - faire le test fermé.
+- ✅ **EVO-057 Application mobile installable, Google Play plus tard.** *Fait, à déployer.* Demandes du responsable produit du
+  12 décembre 2026 : une application Android, puis « laissons le Play Store pour plus tard », mais l’application doit
+  s’installer sur Android et sur iPhone, et la plateforme doit le dire aux utilisateurs.
+  - Le site s’installe depuis le navigateur. Android (Chrome, Samsung Internet, Edge) en fait une vraie application avec
+    icône et plein écran ; sur iPhone et iPad, l’installation passe par Safari, « Partager › Sur l’écran d’accueil ».
+    L’application installée est le site lui-même : toujours à jour, micro et reconnaissance vocale compris.
+  - Technique :
+    - manifeste avec icônes et captures ;
+    - page hors connexion ;
+    - service worker qui ne met jamais en cache `/api` ;
+    - balises Apple et `viewport-fit=cover`, avec les marges de l’encoche et de la barre d’accueil.
+  - Où l’installation est proposée :
+    - un bandeau sur téléphone, sur les pages principales de l’espace (jamais pendant une séance), avec « Installer »
+      (fenêtre du système sur Android) ou « Comment faire » (iPhone), et « Plus tard » qui le masque 30 jours ;
+    - « Installer l’application » dans le menu du compte ;
+    - la page publique `/application`, avec un guide pas à pas pour Android et pour iPhone ;
+    - la section « Application mobile » de la vitrine, l’en-tête, le pied de page et l’écran de connexion.
+    Rien n’est proposé quand l’application est déjà ouverte depuis l’écran d’accueil.
+  - Google Play, reporté : le projet `android/` (Trusted Web Activity), le workflow « Application Android », le script de
+    clé, la marche à suivre, la fiche Play et les visuels sont prêts dans `infra/android/`. Le Worker sert
+    `/.well-known/assetlinks.json` dès que les empreintes de signature sont connues. Il restera à créer la clé d’envoi et
+    le compte développeur, à transmettre les deux empreintes SHA-256 et à faire le test fermé. Il faudra aussi avoir
+    validé la politique de confidentialité et ouvert l’inscription publique.
 
 ## P4 · Croissance
 

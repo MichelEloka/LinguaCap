@@ -17,5 +17,10 @@
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
     { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/screenshots/alphabet.jpg", "sizes": "720x1280", "type": "image/jpeg", "form_factor": "narrow", "label": "L’alphabet : chaque lettre s’allume pendant l’écoute" },
+    { "src": "/screenshots/dialogue.jpg", "sizes": "720x1280", "type": "image/jpeg", "form_factor": "narrow", "label": "Dialogues en bulles, réécoute d’une réplique au toucher" },
+    { "src": "/screenshots/aujourdhui.jpg", "sizes": "720x1280", "type": "image/jpeg", "form_factor": "narrow", "label": "Votre prochaine séance et votre progression" }
   ]
 }

@@ -50,6 +50,9 @@
   .kit-drawer, .kit-drawer.is-wide { width: 100vw; height: auto; max-height: 92dvh; margin: auto 0 0; border-radius: var(--r-xl) var(--r-xl) 0 0;
     animation-name: lc-slide-up; }
   .kit-drawer-inner { max-height: 92dvh; }
+  /* Feuille du bas : le dernier bloc s'arrête au-dessus de la barre d'accueil de l'iPhone. */
+  .kit-drawer-body:last-child { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
+  .kit-drawer-foot { padding-bottom: calc(.9rem + env(safe-area-inset-bottom)); }
 }
 
 /* Notifications éphémères */
