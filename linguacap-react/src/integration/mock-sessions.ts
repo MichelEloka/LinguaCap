@@ -993,6 +993,14 @@ export const routes: Route[] = [
     });
     return detail;
   }],
+  // Comme le service, la séance renvoyée après une progression garde « modifiée » (sinon le badge disparaît à l'ouverture
+  // d'une activité).
+  ['PUT', new RegExp(`^/learning/sessions/${ANY}/activities/${ANY}/progress$`), async ({ params, next }) => {
+    const summary = await next() as SummaryLike;
+    const live = liveOf(decodeURIComponent(params[0]));
+    if (live) summary.modified = liveModified(live.path, live.session);
+    return summary;
+  }],
 
   // Ressources du professeur
   ['GET', /^\/learning\/resources$/, ({ actor, query }) => {
