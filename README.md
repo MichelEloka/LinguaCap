@@ -9,7 +9,7 @@ LinguaCap aide un élève à atteindre un objectif de langue à une date donnée
 | [Cahier des charges](CAHIER_DES_CHARGES.md) | Usages, règles métier et critères de recette du MVP |
 | [Architecture](ARCHITECTURE.md) | Services, données, médias et échanges |
 | [Backlog](PLAN_FONCTIONNALITES.md) | Incréments DEV-001 à DEV-109 et avancement |
-| [Backlog produit](BACKLOG_PRODUIT.md) | Évolutions après le MVP (EVO-001 à EVO-055), priorités et complexité |
+| [Backlog produit](BACKLOG_PRODUIT.md) | Évolutions après le MVP (EVO-001 à EVO-056), priorités et complexité |
 | [Plan de déploiement](PLAN_DEPLOIEMENT.md) | Environnements, CI et mise en ligne |
 | [Contrats](contracts/README.md) | API publique `/api/v1` et événements |
 | [Recette et livraison](infra/pilot/README.md) | Pile locale, recette, déploiement automatisé |
@@ -104,5 +104,6 @@ Le détail des étapes, des secrets GitHub et des droits Google Cloud se trouve 
 - **Incrément « Parcours » (après le MVP)** : livré en production le 21 novembre 2026. Langues (allemand ouvert, 13 autres « Bientôt »), accueil en questions du professeur, test de niveau à paliers A1, A2 et B1 (54 questions, 18 sons), objectif et durée avec difficulté calculée, parcours construit du niveau initial au niveau visé et réparti sur les jours choisis, contrat d’engagement négocié entre l’élève et son professeur, ajout de cours et passage forcé par le professeur, bibliothèque libre et entraînement au bilan intermédiaire. Test de niveau publié en production le 10 décembre 2026.
 
 - **Mise à jour « MVP complet » (EVO-011 à EVO-023, EVO-038 à EVO-049, EVO-051, EVO-055)** : livrée en production le 10 décembre 2026. Cours V4 A1 et A2, cours B1 et B2 et niveaux dynamiques, Ciné-club et carnet de mots, espace exercices et épreuves de type certification, cartes de révision, messagerie, questions sur le cours, notifications, profil, séances modifiées par le professeur et ses ressources, signalements, suppression et export d’un compte, inscription publique (fermée jusqu’à la validation des textes juridiques), examens de passage, équivalences, examens blancs au format de huit certificats, objectif « certificat », suiveurs et annuaire des professeurs. Contenus publiés le même jour : cours A1 (23 modules), A2 (20), B1 (24) et B2 (24), test de niveau, Ciné-club, espace exercices, examens de passage et examens blancs.
+- **Écoute suivie et prononciation vérifiée (EVO-056)** : livrée en production le 12 décembre 2026. Pendant la lecture d’un son de leçon, d’exercice ou de mission, la lettre, le mot ou la réplique prononcé s’allume et se réécoute au clic (repères calculés dans le navigateur à partir du son) ; alphabet en grille, « À vous » pour prononcer chaque lettre ou répéter chaque élément au micro, fin de leçon conditionnée à cet entraînement dans les leçons de répétition.
 
 La suite est décrite dans le [backlog produit](BACKLOG_PRODUIT.md) ; le MVP reste suivi dans le [backlog du MVP](PLAN_FONCTIONNALITES.md).
