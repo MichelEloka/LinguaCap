@@ -19,6 +19,11 @@ import org.linguacap.tracking.ReportRules.Viewer;
  * consultatif du signaleur), file et « Mes signalements », historique, prise en charge, réponse, note, résolution,
  * rejet, réouverture, masquage d'un message (administration) et avis au signaleur (catégorie « report »), écrits dans
  * la transaction de l'action. Les droits de lecture et de traitement sont décidés avant l'appel (ReportRules).
+ *
+ * <p>Retours des testeurs (EVO-058, cible {@code feature}) : débits propres (100 par jour, 3 ouverts par fonctionnalité,
+ * hors des 10 signalements du jour), exclus de la file, de « Mes signalements » et de la cloche « Signalements » sans le
+ * filtre {@code target=feature} ; avis au testeur vers l'espace « Tests » ; un retour « ne marche pas » clos comme
+ * corrigé remet son verdict à « à retester ».
  */
 @ApplicationScoped
 class ReportStore {
@@ -27,7 +32,7 @@ class ReportStore {
             select r.id, r.number, r.reporter_id, r.reporter_role, r.category, r.target_kind, r.language_id, r.level_code,
                    r.track_version_id, r.activity_id, r.activity_title, r.anchor_kind, r.anchor_ref, r.anchor_index,
                    r.excerpt, r.context, r.session_id, r.message_id, r.question_message_id, r.screen,
-                   r.technical::text as technical, r.text, r.status, r.resolution, r.duplicate_of,
+                   r.technical::text as technical, r.text, r.status, r.resolution, r.duplicate_of, r.feature_id,
                    d.number as duplicate_number, r.assignee_id, r.created_at, r.updated_at, r.reporter_seen_at,
                    coalesce(e.hidden_at, qm.hidden_at) as message_hidden_at,
                    (e.id is not null or qm.id is not null) as message_exists,
@@ -48,22 +53,51 @@ class ReportStore {
         T run(Connection connection) throws SQLException;
     }
 
-    /** Signalement lu en base, avec l'état du message cité (masqué, encore présent) et les réponses non vues. */
+    /**
+     * Signalement lu en base, avec l'état du message cité (masqué, encore présent), les réponses non vues et la
+     * fonctionnalité d'un retour de testeur (null ailleurs).
+     */
     record ReportRow(UUID id, long number, UUID reporterId, String reporterRole, String category, String targetKind,
                      String languageId, String levelCode, UUID trackVersionId, String activityId, String activityTitle,
                      ExchangeRules.Anchor anchor, String excerpt, String context, UUID sessionId, UUID messageId,
                      UUID questionMessageId, String screen, String technical, String text, String status,
                      String resolution, UUID duplicateOf, Long duplicateNumber, UUID assigneeId, OffsetDateTime createdAt,
-                     OffsetDateTime updatedAt, OffsetDateTime messageHiddenAt, boolean messageExists, boolean unseen) {}
+                     OffsetDateTime updatedAt, OffsetDateTime messageHiddenAt, boolean messageExists, boolean unseen,
+                     String featureId) {}
 
     record EventRow(UUID id, UUID authorId, String authorRole, String kind, String status, String resolution, String text,
                     boolean visibleToReporter, OffsetDateTime createdAt) {}
 
-    /** Signalement à enregistrer : cible vérifiée, extrait figé, contexte technique contrôlé (JSON). */
+    /**
+     * Signalement à enregistrer : cible vérifiée, extrait figé, contexte technique contrôlé (JSON) ; featureId : retour
+     * d'un testeur (cible feature, EVO-058), null ailleurs.
+     */
     record NewReport(UUID reporterId, String reporterRole, String category, String targetKind, String languageId,
                      String levelCode, UUID trackVersionId, String activityId, String activityTitle,
                      ExchangeRules.Anchor anchor, String excerpt, String context, UUID sessionId, UUID messageId,
-                     UUID questionMessageId, String screen, String technical, String text, UUID clientId) {}
+                     UUID questionMessageId, String screen, String technical, String text, UUID clientId,
+                     String featureId) {
+        /** Signalement d'un élément de la plateforme (activité, message, réponse, écran) : sans fonctionnalité. */
+        NewReport(UUID reporterId, String reporterRole, String category, String targetKind, String languageId,
+                  String levelCode, UUID trackVersionId, String activityId, String activityTitle,
+                  ExchangeRules.Anchor anchor, String excerpt, String context, UUID sessionId, UUID messageId,
+                  UUID questionMessageId, String screen, String technical, String text, UUID clientId) {
+            this(reporterId, reporterRole, category, targetKind, languageId, levelCode, trackVersionId, activityId,
+                    activityTitle, anchor, excerpt, context, sessionId, messageId, questionMessageId, screen, technical, text,
+                    clientId, null);
+        }
+
+        /** Retour d'un testeur sur une fonctionnalité : bogue (« ne marche pas ») ou idée, sans autre cible. */
+        static NewReport feature(UUID reporterId, String reporterRole, String category, String featureId, String screen,
+                                 String technical, String text, UUID clientId) {
+            return new NewReport(reporterId, reporterRole, category, ReportRules.FEATURE, null, null, null, null, null,
+                    null, "", null, null, null, null, screen, technical, text, clientId, featureId);
+        }
+
+        boolean feature() {
+            return ReportRules.FEATURE.equals(targetKind);
+        }
+    }
 
     record Created(ReportRow report, boolean replay) {}
 
@@ -88,6 +122,7 @@ class ReportStore {
     /**
      * Enregistre un signalement. Sous le verrou du signaleur : un clientId déjà vu renvoie le signalement enregistré
      * (replay, hors débit) ; 10 signalements par jour du pilote (le 11e : 409) et 3 ouverts au plus sur un même élément.
+     * Retours des testeurs (cible feature) : hors de ce débit, 100 par jour et 3 ouverts par fonctionnalité (409).
      */
     static Created create(Connection connection, NewReport report, OffsetDateTime now) throws SQLException {
         ExchangeStore.lock(connection, "tracking.reports:" + report.reporterId());
@@ -99,8 +134,13 @@ class ReportStore {
                 if (rows.next()) return new Created(report(connection, rows.getObject(1, UUID.class)), true);
             }
         }
-        try (var query = connection.prepareStatement(
-                "select count(*) from tracking.reports where reporter_id = ? and created_at >= ?")) {
+        if (report.feature()) {
+            checkFeatureRates(connection, report, now);
+            return new Created(report(connection, insert(connection, report)), false);
+        }
+        try (var query = connection.prepareStatement("""
+                select count(*) from tracking.reports where reporter_id = ? and created_at >= ? and target_kind <> 'feature'
+                """)) {
             query.setObject(1, report.reporterId());
             query.setObject(2, ExchangeRules.dayStart(now));
             ExchangeRules.checkRate(count(query), ReportRules.PER_DAY,
@@ -127,13 +167,38 @@ class ReportStore {
             ExchangeRules.checkRate(count(query), ReportRules.OPEN_PER_ELEMENT,
                     "Vous avez déjà 3 signalements en cours sur cet élément : l’équipe les examine.");
         }
-        UUID id;
+        return new Created(report(connection, insert(connection, report)), false);
+    }
+
+    /** Débits d'un retour de testeur : 100 par jour du pilote, 3 ouverts au plus sur une même fonctionnalité (409). */
+    private static void checkFeatureRates(Connection connection, NewReport report, OffsetDateTime now) throws SQLException {
+        try (var query = connection.prepareStatement("""
+                select count(*) from tracking.reports where reporter_id = ? and created_at >= ? and target_kind = 'feature'
+                """)) {
+            query.setObject(1, report.reporterId());
+            query.setObject(2, ExchangeRules.dayStart(now));
+            ExchangeRules.checkRate(count(query), ReportRules.FEATURE_PER_DAY,
+                    "Vous avez déjà envoyé 100 retours de test aujourd’hui : vous pourrez en envoyer d’autres demain.");
+        }
+        try (var query = connection.prepareStatement("""
+                select count(*) from tracking.reports
+                where reporter_id = ? and target_kind = 'feature' and feature_id = ? and status in ('new', 'in_progress')
+                """)) {
+            query.setObject(1, report.reporterId());
+            query.setString(2, report.featureId());
+            ExchangeRules.checkRate(count(query), ReportRules.OPEN_PER_FEATURE,
+                    "Vous avez déjà 3 retours en cours sur cette fonctionnalité : l’équipe les examine.");
+        }
+    }
+
+    private static UUID insert(Connection connection, NewReport report) throws SQLException {
+        ExchangeRules.Anchor anchor = report.anchor();
         try (var insert = connection.prepareStatement("""
                 insert into tracking.reports (reporter_id, reporter_role, category, target_kind, language_id, level_code,
                     track_version_id, activity_id, activity_title, anchor_kind, anchor_ref, anchor_index, excerpt, context,
-                    session_id, message_id, question_message_id, screen, technical, text, client_id, created_at, updated_at,
-                    reporter_seen_at)
-                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, clock_timestamp(),
+                    session_id, message_id, question_message_id, screen, technical, text, client_id, feature_id, created_at,
+                    updated_at, reporter_seen_at)
+                values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?, ?, ?, clock_timestamp(),
                     clock_timestamp(), clock_timestamp())
                 returning id
                 """)) {
@@ -160,13 +225,13 @@ class ReportStore {
             insert.setString(index++, report.screen());
             insert.setString(index++, report.technical() == null ? "{}" : report.technical());
             insert.setString(index++, report.text());
-            insert.setObject(index, report.clientId());
+            insert.setObject(index++, report.clientId());
+            insert.setString(index, report.featureId());
             try (var rows = insert.executeQuery()) {
                 rows.next();
-                id = rows.getObject(1, UUID.class);
+                return rows.getObject(1, UUID.class);
             }
         }
-        return new Created(report(connection, id), false);
     }
 
     // --- Lecture --------------------------------------------------------------------------------------------------
@@ -185,18 +250,24 @@ class ReportStore {
         }
     }
 
-    List<ReportRow> list(Viewer viewer, String scope, String status, String category, int limit) {
-        return read("list reports", connection -> list(connection, viewer, scope, status, category, limit));
+    List<ReportRow> list(Viewer viewer, String scope, boolean feature, String status, String category, int limit) {
+        return read("list reports", connection -> list(connection, viewer, scope, feature, status, category, limit));
+    }
+
+    static List<ReportRow> list(Connection connection, Viewer viewer, String scope, String status, String category,
+                                int limit) throws SQLException {
+        return list(connection, viewer, scope, false, status, category, limit);
     }
 
     /**
      * « Mes signalements » (les plus récemment actifs d'abord) ou file de l'équipe dans la portée de l'appelant
-     * (nouveaux, puis en cours, puis traités ; les plus récents d'abord).
+     * (nouveaux, puis en cours, puis traités ; les plus récents d'abord) ; {@code feature} : retours des testeurs
+     * seulement, sinon ils sont exclus.
      */
-    static List<ReportRow> list(Connection connection, Viewer viewer, String scope, String status, String category,
-                                int limit) throws SQLException {
+    static List<ReportRow> list(Connection connection, Viewer viewer, String scope, boolean feature, String status,
+                                String category, int limit) throws SQLException {
         boolean mine = "mine".equals(scope);
-        StringBuilder sql = new StringBuilder(REPORT_SELECT).append(" where ").append(scopeSql(viewer, mine));
+        StringBuilder sql = new StringBuilder(REPORT_SELECT).append(" where ").append(scopeSql(viewer, mine, feature));
         if (status != null) sql.append(" and r.status = ?");
         if (category != null) sql.append(" and r.category = ?");
         sql.append(mine ? " order by r.updated_at desc, r.id desc"
@@ -216,15 +287,19 @@ class ReportStore {
         return reports;
     }
 
-    Counts counts(Viewer viewer, String scope) {
-        return read("count reports", connection -> counts(connection, viewer, scope));
+    Counts counts(Viewer viewer, String scope, boolean feature) {
+        return read("count reports", connection -> counts(connection, viewer, scope, feature));
     }
 
     static Counts counts(Connection connection, Viewer viewer, String scope) throws SQLException {
+        return counts(connection, viewer, scope, false);
+    }
+
+    static Counts counts(Connection connection, Viewer viewer, String scope, boolean feature) throws SQLException {
         boolean mine = "mine".equals(scope);
         try (var query = connection.prepareStatement("""
                 select count(*) filter (where r.status = 'new'), count(*) filter (where r.status = 'in_progress')
-                from tracking.reports r where""" + " " + scopeSql(viewer, mine))) {
+                from tracking.reports r where""" + " " + scopeSql(viewer, mine, feature))) {
             if (mine) query.setObject(1, viewer.id());
             try (var rows = query.executeQuery()) {
                 rows.next();
@@ -235,7 +310,8 @@ class ReportStore {
 
     /**
      * « À traiter » de la cloche (genre reports) : signalements nouveaux dans la portée de l'appelant et ceux qu'il a
-     * pris en charge (administration : tous ; permission Catalogue : contenus et supports d'activité hors examen).
+     * pris en charge (administration : tous ; permission Catalogue : contenus et supports d'activité hors examen). Les
+     * retours des testeurs n'y sont pas : ils ont leur propre élément (tests).
      */
     int todo(Viewer viewer) {
         if (!viewer.handler()) return 0;
@@ -245,17 +321,23 @@ class ReportStore {
     static int todo(Connection connection, Viewer viewer) throws SQLException {
         if (!viewer.handler()) return 0;
         try (var query = connection.prepareStatement("select count(*) from tracking.reports r where "
-                + scopeSql(viewer, false) + " and (r.status = 'new' or r.status = 'in_progress' and r.assignee_id = ?)")) {
+                + scopeSql(viewer, false, false)
+                + " and (r.status = 'new' or r.status = 'in_progress' and r.assignee_id = ?)")) {
             query.setObject(1, viewer.id());
             return count(query);
         }
     }
 
-    /** Portée : les signalements de l'appelant (un paramètre), ou la file (administration : tout). */
-    private static String scopeSql(Viewer viewer, boolean mine) {
-        if (mine) return "r.reporter_id = ?";
-        if (viewer.admin()) return "true";
-        return viewer.handler() ? ReportRules.CATALOGUE_SCOPE_SQL : "false";
+    /**
+     * Portée : les signalements de l'appelant (un paramètre), ou la file (administration : tout ; permission Catalogue :
+     * contenus et supports d'activité, jamais un retour de testeur) ; retours des testeurs seulement ({@code feature}),
+     * sinon exclus.
+     */
+    private static String scopeSql(Viewer viewer, boolean mine, boolean feature) {
+        String target = feature ? "r.target_kind = 'feature'" : "r.target_kind <> 'feature'";
+        if (mine) return "r.reporter_id = ? and " + target;
+        if (viewer.admin()) return target;
+        return viewer.handler() && !feature ? ReportRules.CATALOGUE_SCOPE_SQL : "false";
     }
 
     List<EventRow> events(UUID reportId) {
@@ -365,8 +447,8 @@ class ReportStore {
         } else {
             touch(connection, id);
         }
-        avis(connection, report, eventId, actor.id(), "report_answered", ReportRules.answeredTitle(report.number()),
-                ExchangeRules.preview(text));
+        avis(connection, report, eventId, actor.id(), "report_answered",
+                ReportRules.answeredTitle(report.number(), report.targetKind()), ExchangeRules.preview(text));
         return new Replied(report(connection, id), false);
     }
 
@@ -489,15 +571,23 @@ class ReportStore {
 
     // --- Aides ----------------------------------------------------------------------------------------------------
 
-    /** Clôture : état, résolution, événement visible du signaleur, avis report_resolved. */
+    /**
+     * Clôture : état, résolution, événement visible du signaleur, avis report_resolved ; un retour « ne marche pas »
+     * corrigé remet le verdict du testeur à « à retester » (s'il existe encore).
+     */
     private static void close(Connection connection, ReportRow report, Viewer actor, String status, String resolution,
                               UUID duplicateOf, Long duplicateNumber, String text) throws SQLException {
         UUID assignee = report.assigneeId() == null ? actor.id() : report.assigneeId();
         update(connection, report.id(), status, resolution, duplicateOf, assignee);
         UUID eventId = event(connection, report.id(), actor, "status", status, resolution, text, true, null);
         boolean rejected = ReportRules.REJECTED.equals(status);
-        avis(connection, report, eventId, actor.id(), "report_resolved", ReportRules.closedTitle(report.number(), rejected),
-                ReportRules.closedBody(resolution, duplicateNumber, ReportRules.MODERATED.equals(resolution) ? null : text));
+        avis(connection, report, eventId, actor.id(), "report_resolved",
+                ReportRules.closedTitle(report.number(), rejected, report.targetKind(), resolution),
+                ReportRules.closedBody(resolution, duplicateNumber, ReportRules.MODERATED.equals(resolution) ? null : text,
+                        report.targetKind()));
+        if (ReportRules.retest(report.targetKind(), report.category(), status, resolution) && report.reporterId() != null) {
+            TestStore.retest(connection, report.reporterId(), report.featureId());
+        }
     }
 
     private static ReportRow locked(Connection connection, UUID id) throws SQLException {
@@ -560,7 +650,8 @@ class ReportStore {
 
     /**
      * Avis au signaleur (catégorie « report »), un par événement (rejeu sans doublon) ; aucun avis à l'auteur de
-     * l'action ni à un signaleur effacé.
+     * l'action ni à un signaleur effacé. Lien : « Mes signalements », ou la fonctionnalité dans l'espace « Tests » pour
+     * un retour de testeur.
      */
     static void avis(Connection connection, ReportRow report, UUID eventId, UUID actorId, String kind, String title,
                      String body) throws SQLException {
@@ -573,7 +664,7 @@ class ReportStore {
             insert.setString(2, kind);
             insert.setString(3, ExchangeRules.truncate(title, 120));
             insert.setString(4, ExchangeRules.truncate(body == null ? "" : body, 300));
-            insert.setString(5, ReportRules.link(report.id()));
+            insert.setString(5, ReportRules.avisLink(report.id(), report.targetKind(), report.featureId()));
             insert.setObject(6, eventId);
             insert.executeUpdate();
         }
@@ -595,7 +686,7 @@ class ReportStore {
                 rows.getObject("assignee_id", UUID.class), rows.getObject("created_at", OffsetDateTime.class),
                 rows.getObject("updated_at", OffsetDateTime.class),
                 rows.getObject("message_hidden_at", OffsetDateTime.class), rows.getBoolean("message_exists"),
-                rows.getBoolean("unseen"));
+                rows.getBoolean("unseen"), rows.getString("feature_id"));
     }
 
     private static int count(java.sql.PreparedStatement query) throws SQLException {

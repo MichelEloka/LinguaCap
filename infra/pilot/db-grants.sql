@@ -92,4 +92,7 @@ GRANT DELETE ON tracking.encouragements, tracking.message_reads, tracking.course
 -- Vague 4 (20261211000700) : accusés de lecture du canal follower et synthèses hebdomadaires des suiveurs (EVO-022,
 -- effacement : sort E) ; canal follower de tracking.encouragements et suiveurs de tracking.learner_contacts : droits existants.
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.follower_message_reads, tracking.follower_digests TO lingua_tracking;
+-- EVO-058 (20261212000200) : verdicts des testeurs et avis sur les modules (effacement : sort E) ; retours « feature »
+-- dans tracking.reports et colonnes testeur d'identity.profiles et identity.invitations : droits existants.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.test_results, tracking.module_reviews TO lingua_tracking;
 COMMIT;

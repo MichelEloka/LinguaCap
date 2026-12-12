@@ -78,7 +78,8 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-026 | Mini-jeux d’apprentissage | P3 | L | EVO-047 |
 | EVO-031 | Ouvrir une deuxième langue | P3 · ◐ en partie : langues « Bientôt », drapeaux, niveaux et test par langue, niveaux dynamiques | M | — |
 | EVO-032 | Calibrer le test de niveau et les seuils de difficulté | P3 · attend les données du pilote | S | — |
-| EVO-057 | Application mobile installable (Android et iPhone) ; Google Play plus tard | P3 · ✅ fait, à déployer : installation depuis le navigateur ; publication Google Play reportée | M | EVO-016 |
+| EVO-057 | Application mobile installable (Android et iPhone) ; Google Play plus tard | P3 · ✅ livré : installation depuis le navigateur ; publication Google Play reportée | M | EVO-016 |
+| EVO-058 | Testeurs et comptes de test : recette de toutes les fonctionnalités, avis sur les modules, retours à l’administration | P3 · ✅ fait, à déployer | L | EVO-048 |
 | EVO-027 | Classement périodique entre classes | P4 | M | EVO-025, EVO-026 |
 | EVO-028 | Défis entre élèves, en direct et en différé | P4 | XL | EVO-026 |
 | EVO-029 | Écoles : directeur, professeurs, marque de l’école | P4 | XL | EVO-024, EVO-025 |
@@ -243,7 +244,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 - **EVO-026 Mini-jeux d’apprentissage** sur le contenu des cours.
 - **EVO-031 Deuxième langue** : ouverture d’une langue en un seul réglage (aujourd’hui le statut en base et une variable du service Identités) et éditeur du catalogue multi-langues ; les langues « Bientôt » et les niveaux dynamiques existent déjà.
 - **EVO-032 Calibrage** du test de niveau et des seuils de difficulté avec les données du pilote.
-- ✅ **EVO-057 Application mobile installable, Google Play plus tard.** *Fait, à déployer.* Demandes du responsable produit du
+- ✅ **EVO-057 Application mobile installable, Google Play plus tard.** *Livré en production le 12 décembre 2026.* Demandes du responsable produit du
   12 décembre 2026 : une application Android, puis « laissons le Play Store pour plus tard », mais l’application doit
   s’installer sur Android et sur iPhone, et la plateforme doit le dire aux utilisateurs.
   - Le site s’installe depuis le navigateur. Android (Chrome, Samsung Internet, Edge) en fait une vraie application avec
@@ -266,6 +267,22 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     `/.well-known/assetlinks.json` dès que les empreintes de signature sont connues. Il restera à créer la clé d’envoi et
     le compte développeur, à transmettre les deux empreintes SHA-256 et à faire le test fermé. Il faudra aussi avoir
     validé la politique de confidentialité et ouvert l’inscription publique.
+- **EVO-058 Testeurs et comptes de test.** *Fait, à déployer.* Demandes du responsable produit du 12 décembre 2026 : faire tester
+  la plateforme par de vrais utilisateurs, dans la plateforme, et tout faire remonter à l’administration.
+  - L’administration marque n’importe quel compte **testeur**, quel que soit son rôle (un administrateur peut l’être).
+  - Le testeur a un espace **« Tests »** en tableau (kanban) : **toutes** les fonctionnalités de son profil (communes, plus
+    élève, professeur, suiveur ou administration), chacune avec son scénario et le résultat attendu. Il marque « Ça
+    marche » ou « Ne marche pas » (en disant ce qui ne va pas) et propose des améliorations.
+  - L’**élève testeur** donne aussi, **dans chaque module de cours**, son avis sur la qualité (note de 1 à 5), un avis et
+    des axes d’amélioration.
+  - Tout remonte à l’**administration** : synthèse par fonctionnalité, testeur et module ; réponse au testeur ; états
+    « Pris en compte », « Corrigé, à retester », « Refusé » ; le testeur est averti et re-teste.
+  - Un compte **invité par un testeur** est automatiquement **compte de test**, testeur lui aussi (un administrateur
+    testeur peut décocher « Compte de test »). Les comptes de test sont **masqués des vrais comptes** (annuaire) et
+    **exclus des indicateurs**, comptés à part.
+  - Le catalogue des fonctionnalités est fixe, dans le code, et s’enrichit de chaque nouvelle fonctionnalité livrée.
+  - Livré avec 732 fonctionnalités au catalogue (communes 106, élève 294, professeur 116, suiveur 51, administration 165),
+    dont celles de l’espace Tests lui-même.
 
 ## P4 · Croissance
 

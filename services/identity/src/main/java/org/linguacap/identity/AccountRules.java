@@ -201,6 +201,28 @@ final class AccountRules {
         }
     }
 
+    /**
+     * Marquage testeur et compte de test par l'administration (EVO-058) : les deux valeurs sont attendues (400) ; ni une
+     * pierre tombale ni une inscription en attente (409). Tout autre compte, administrateur compris, peut être testeur.
+     */
+    static void checkTestingChange(Account target, Boolean tester, Boolean testAccount) {
+        if (tester == null || testAccount == null) {
+            throw HttpError.badRequest("Indiquez tester et testAccount (vrai ou faux).");
+        }
+        checkManageable(target);
+    }
+
+    /**
+     * Compte de test créé par une invitation (EVO-058) : l'invitation d'un testeur crée un compte de test, lui-même
+     * testeur. Seule l'administration testeuse peut inviter un vrai compte (requested false ; vrai par défaut) ; pour
+     * tout autre inviteur la demande est ignorée et l'invitation suit son marquage (un non-testeur : jamais).
+     */
+    static boolean invitationTestAccount(boolean inviterTester, String inviterRole, Boolean requested) {
+        if (!inviterTester) return false;
+        if ("admin".equals(inviterRole)) return requested == null || requested;
+        return true;
+    }
+
     static Set<String> checkPermissions(Account target, Collection<String> requested) {
         if (requested == null) {
             throw HttpError.badRequest("La liste des permissions est requise.");

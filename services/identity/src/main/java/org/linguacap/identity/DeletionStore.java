@@ -510,11 +510,13 @@ class DeletionStore {
                     userId));
             counts.put("mails", update(connection, "delete from identity.mail_log where user_id = ?", userId));
             boolean first = !target.erased();
+            // Marquage testeur retiré ; test_account gardé (sans donnée personnelle, il sépare les chiffres, EVO-058).
             try (PreparedStatement erase = connection.prepareStatement("""
                     update identity.profiles
                     set status = 'erased', display_name = ?, email = null, photo_id = null, photo_url = null, bio = '',
                         teacher_id = null, last_seen_at = null, disabled_at = null, under_15 = false,
-                        adult_declared_at = null, erased_at = coalesce(erased_at, now()), updated_at = now()
+                        adult_declared_at = null, tester = false, tester_since = null,
+                        erased_at = coalesce(erased_at, now()), updated_at = now()
                     where id = ?
                     """)) {
                 erase.setString(1, AccountRules.ERASED_NAME);

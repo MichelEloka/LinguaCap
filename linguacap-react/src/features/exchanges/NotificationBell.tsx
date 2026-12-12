@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight, Bell, BellOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
-  MessageCircle, PartyPopper, Route as RouteIcon, Settings2, Sparkles, UserPlus, UserRoundCheck, UserRoundX, UsersRound, type LucideIcon,
+  FlaskConical, MessageCircle, PartyPopper, Route as RouteIcon, Settings2, Sparkles, UserPlus, UserRoundCheck, UserRoundX, UsersRound, type LucideIcon,
 } from 'lucide-react';
 import { EmptyState, PageHeading } from '../../components/ui';
 import { Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
@@ -42,11 +42,11 @@ export function bellViewerOf(role?: AccountRole, learner?: boolean): BellViewer 
 
 const todoIcons: Record<BellKind, LucideIcon> = {
   contracts: FileSignature, corrections: ClipboardCheck, questions: HelpCircle, answers: Sparkles, messages: MessageCircle, reports: Flag,
-  signups: UserPlus, deletions: UserRoundX, teacher_requests: UserPlus,
+  signups: UserPlus, deletions: UserRoundX, teacher_requests: UserPlus, tests: FlaskConical,
 };
 const todoTones: Record<BellKind, string> = {
   contracts: 'amber', corrections: 'violet', questions: 'brand', answers: 'green', messages: 'brand', reports: 'red',
-  signups: 'brand', deletions: 'red', teacher_requests: 'brand',
+  signups: 'brand', deletions: 'red', teacher_requests: 'brand', tests: 'violet',
 };
 /** Une demande d'inscription en attente depuis plus de 14 jours (`detail.overdue`, si le service le précise) passe en rouge. */
 const toneOf = (item: TodoItem) => ((item.kind as BellKind) === 'signups' && (item.detail?.overdue ?? 0) > 0 ? 'red' : todoTones[item.kind] ?? 'muted');
@@ -61,12 +61,14 @@ function linkOf(item: TodoItem) {
 }
 const noticeIcons: Record<string, LucideIcon> = {
   planning: CalendarClock, path: RouteIcon, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck, report: Flag,
-  follow: UsersRound, directory: UserRoundCheck,
+  follow: UsersRound, directory: UserRoundCheck, tester: FlaskConical,
 };
 
 const detailNames: Record<string, [string, string]> = {
   copies: ['copie', 'copies'], missions: ['mission', 'missions'], oral: ['répétition', 'répétitions'],
   overdue: ['en attente depuis plus de 14 jours', 'en attente depuis plus de 14 jours'],
+  // Retours des testeurs (EVO-058) : « ne marche pas » et idées nouveaux, avis sur les modules à lire.
+  feedback: ['retour nouveau', 'retours nouveaux'], reviews: ['avis sur un module', 'avis sur des modules'],
 };
 function detailText(item: TodoItem) {
   if (!item.detail) return null;
@@ -86,6 +88,7 @@ const todoTexts: Record<BellKind, { title: string; learnerTitle?: string; hint: 
   signups: { title: 'Demandes d’inscription', hint: 'À valider ou refuser' },
   deletions: { title: 'Suppressions en attente', hint: 'Élèves à confier ou exécution à reprendre' },
   teacher_requests: { title: 'Demandes de suivi', hint: 'Des élèves autonomes souhaitent votre accompagnement' },
+  tests: { title: 'Retours des testeurs', hint: 'Retours et avis sur les modules à lire' },
 };
 // Un genre inconnu de cette version de l'interface (ajout du service) reste affiché, sous un libellé neutre.
 const textsOf = (item: TodoItem) => todoTexts[item.kind] ?? { title: 'À consulter', hint: '' };

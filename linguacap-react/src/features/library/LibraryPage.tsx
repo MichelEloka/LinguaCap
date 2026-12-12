@@ -26,6 +26,7 @@ import { EmptyScene, LogoL, NightDecor } from '../pilot/learner-common';
 import { LexiconLoader } from '../pilot/study-lexicon';
 import { CineSection, useCine } from '../cine/CineLibrary';
 import { PracticeBanner } from '../practice/PracticeBanner';
+import { ModuleReviewCard, reviewedModule } from '../testing/module-reviews';
 import '../pilot/learner-dashboard.css';
 import './library.css';
 
@@ -138,7 +139,8 @@ function PracticeCard({ level, history, token }: { level: LibraryLevel; history:
   );
 }
 
-function ModuleDetail({ level, module, token, onBack }: { level: LibraryLevel; module: LibraryModule; token: string; onBack: () => void }) {
+/** `languageId` : langue de la bibliothèque, enregistrée avec l'avis d'un testeur (EVO-058). */
+function ModuleDetail({ level, module, token, languageId, onBack }: { level: LibraryLevel; module: LibraryModule; token: string; languageId: string | null; onBack: () => void }) {
   const progress = moduleProgress(module);
   const competences = [...new Set(module.activities.flatMap((activity) => activity.competences))];
   return (
@@ -164,6 +166,7 @@ function ModuleDetail({ level, module, token, onBack }: { level: LibraryLevel; m
           </div>
         )}
       </header>
+      <ModuleReviewCard token={token} module={reviewedModule(level, module, languageId)} />
       <ul className="kit-list lib-activities lc-stagger">
         {module.activities.map((activity) => <ActivityRow key={activity.id} level={level} activity={activity} />)}
       </ul>
@@ -379,7 +382,7 @@ export function LibraryPage({ token }: { token: string }) {
                   </ul>
                 </nav>
               )}
-              detail={<ModuleDetail level={level} module={module} token={token} onBack={() => select({ module: null })} />} />
+              detail={<ModuleDetail level={level} module={module} token={token} languageId={library.languageId} onBack={() => select({ module: null })} />} />
           ) : (
             <Card><EmptyScene art="books" title="Ce niveau n’a pas encore de module" description="Ses modules apparaîtront ici dès leur publication." /></Card>
           )}

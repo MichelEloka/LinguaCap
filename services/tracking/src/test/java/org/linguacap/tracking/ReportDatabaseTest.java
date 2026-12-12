@@ -286,4 +286,134 @@ class ReportDatabaseTest {
                     + " and hidden_by = ?", answer, admin.id()));
         });
     }
+
+    // --- Retours des testeurs (EVO-058) -------------------------------------------------------------------------------
+
+    private static NewReport feature(UUID tester, String category, String featureId) {
+        return NewReport.feature(tester, "learner", category, featureId, null, "{}",
+                "idea".equals(category) ? "Ajouter un filtre." : "Le bouton ne répond pas.", UUID.randomUUID());
+    }
+
+    private static String unique(String prefix) {
+        return prefix + UUID.randomUUID().toString().substring(0, 8);
+    }
+
+    @Test
+    void lesRetoursDesTesteursOntLeursDébitsEtSortentDeLaFileEtDeMesSignalements() throws Exception {
+        rolledBack(connection -> {
+            UUID tester = UUID.randomUUID();
+            Viewer testerView = new Viewer(tester, "learner", false);
+            Viewer admin = new Viewer(UUID.randomUUID(), "admin", false);
+            Viewer catalogue = new Viewer(UUID.randomUUID(), "staff", true);
+            OffsetDateTime now = OffsetDateTime.now();
+            int adminTodo = ReportStore.todo(connection, admin);
+            int feedbackTodo = TestStore.todo(connection).feedback();
+            String start = unique("learner.seances.f");
+            for (int index = 0; index < ReportRules.PER_DAY; index++) {
+                ReportStore.create(connection, screen(tester, "/espace/ecran-" + index), now);
+            }
+            ReportRow bug = ReportStore.create(connection, feature(tester, "bug", start), now).report();
+            assertEquals("feature", bug.targetKind());
+            assertEquals(start, bug.featureId());
+            assertEquals("new", bug.status());
+            ReportRow idea = ReportStore.create(connection, feature(tester, "idea", start), now).report();
+            ReportStore.create(connection, feature(tester, "idea", start), now);
+            assertEquals(409, status(() -> ReportStore.create(connection, feature(tester, "bug", start), now)),
+                    "4e retour ouvert (bogue et idées ensemble) sur la même fonctionnalité");
+            String other = unique("learner.seances.g");
+            ReportStore.create(connection, feature(tester, "bug", other), now);
+            assertEquals(409, status(() -> ReportStore.create(connection, screen(tester, "/espace/autre"), now)),
+                    "Les retours de test ne comptent pas dans les 10 signalements du jour, qui restent bornés");
+
+            List<UUID> mine = ReportStore.list(connection, testerView, "mine", null, null, 200).stream()
+                    .map(ReportRow::id).toList();
+            assertEquals(ReportRules.PER_DAY, mine.size(), "« Mes signalements » sans les retours de test");
+            assertFalse(mine.contains(bug.id()));
+            List<ReportRow> feedback = ReportStore.list(connection, testerView, "mine", true, null, null, 200);
+            assertEquals(4, feedback.size(), "target=feature : ses retours seulement");
+            assertEquals(new ReportStore.Counts(4, 0), ReportStore.counts(connection, testerView, "mine", true));
+            assertEquals(new ReportStore.Counts(ReportRules.PER_DAY, 0), ReportStore.counts(connection, testerView, "mine"));
+            assertEquals(2, ReportStore.list(connection, testerView, "mine", true, null, "idea", 200).size());
+
+            assertFalse(ReportStore.list(connection, admin, "queue", null, null, 200).stream()
+                    .anyMatch(row -> row.id().equals(bug.id())), "File des signalements sans les retours");
+            assertTrue(ReportStore.list(connection, admin, "queue", true, "new", null, 200).stream()
+                    .anyMatch(row -> row.id().equals(idea.id())), "File des retours : administration");
+            assertEquals(0, ReportStore.list(connection, catalogue, "queue", true, null, null, 200).size(),
+                    "Jamais la permission Catalogue");
+            assertEquals(adminTodo + ReportRules.PER_DAY, ReportStore.todo(connection, admin),
+                    "Cloche « Signalements » sans les retours de test");
+            assertEquals(feedbackTodo + 4, TestStore.todo(connection).feedback(), "Cloche « Tests » : les retours nouveaux");
+            ReportStore.take(connection, bug.id(), admin);
+            assertEquals(feedbackTodo + 3, TestStore.todo(connection).feedback(), "Pris en charge : plus nouveau");
+        });
+    }
+
+    @Test
+    void auPlusCentRetoursDeTestParJour() throws Exception {
+        rolledBack(connection -> {
+            UUID tester = UUID.randomUUID();
+            OffsetDateTime now = OffsetDateTime.now();
+            String prefix = unique("common.essai.f");
+            for (int index = 0; index < ReportRules.FEATURE_PER_DAY; index++) {
+                ReportStore.create(connection, feature(tester, "idea", prefix + "x" + index), now);
+            }
+            assertEquals(409, status(() -> ReportStore.create(connection, feature(tester, "idea", prefix + "y"), now)),
+                    "101e retour du jour");
+            ReportStore.create(connection, screen(tester, "/espace"), now);
+        });
+    }
+
+    @Test
+    void lesAvisDUnRetourMènentÀLEspaceTestsEtUnBogueCorrigéEstÀRetester() throws Exception {
+        rolledBack(connection -> {
+            UUID tester = UUID.randomUUID();
+            Viewer admin = new Viewer(UUID.randomUUID(), "admin", false);
+            OffsetDateTime now = OffsetDateTime.now();
+            String featureId = unique("learner.seances.f");
+            String link = ReportRules.featureLink(featureId);
+            NewReport failure = feature(tester, "bug", featureId);
+            TestStore.Verdict ko = TestStore.ko(connection, failure, now);
+            assertFalse(ko.report().replay());
+            assertEquals("ko", ko.result().verdict());
+            assertEquals(featureId, ko.result().featureId());
+            TestStore.Verdict again = TestStore.ko(connection, failure, now);
+            assertTrue(again.report().replay(), "clientId rejoué : le même retour");
+            assertEquals(ko.report().report().id(), again.report().report().id());
+            assertEquals(1, count(connection, "select count(*) from tracking.reports where reporter_id = ?", tester));
+            UUID reportId = ko.report().report().id();
+
+            ReportStore.reply(connection, reportId, admin, "Nous regardons.", UUID.randomUUID());
+            assertEquals(1, count(connection, """
+                    select count(*) from tracking.notifications where recipient_id = ? and kind = 'report_answered'
+                      and title = 'Réponse de l’équipe à votre retour de test' and link = ?
+                    """, tester, link));
+            ReportStore.resolve(connection, reportId, admin, "fixed", null, null);
+            assertEquals(1, count(connection, """
+                    select count(*) from tracking.notifications where recipient_id = ? and kind = 'report_resolved'
+                      and title = 'Corrigé : à retester' and link like '/espace/tests%'
+                    """, tester));
+            assertEquals(List.of("retest"), TestStore.results(connection, tester).stream()
+                    .map(TestStore.ResultRow::verdict).toList(), "Corrigé : à retester");
+
+            // Une idée corrigée ne change pas le verdict ; un bogue rejeté est « clos ».
+            TestStore.verdict(connection, tester, "learner", featureId, TestStore.OK);
+            ReportRow idea = ReportStore.create(connection, feature(tester, "idea", featureId), now).report();
+            ReportStore.resolve(connection, idea.id(), admin, "fixed", null, null);
+            assertEquals("ok", TestStore.results(connection, tester).get(0).verdict());
+            ReportRow other = ReportStore.create(connection, feature(tester, "bug", featureId), now).report();
+            ReportStore.reject(connection, other.id(), admin, null);
+            assertEquals(1, count(connection, """
+                    select count(*) from tracking.notifications where recipient_id = ? and kind = 'report_resolved'
+                      and title = 'Retour de test clos'
+                    """, tester));
+            assertEquals("ok", TestStore.results(connection, tester).get(0).verdict());
+
+            // Verdict d'un testeur effacé entre-temps : la clôture réussit sans rien remettre à retester.
+            UUID gone = UUID.randomUUID();
+            ReportRow orphan = ReportStore.create(connection, feature(gone, "bug", featureId), now).report();
+            ReportStore.resolve(connection, orphan.id(), admin, "fixed", null, null);
+            assertEquals(0, TestStore.results(connection, gone).size());
+        });
+    }
 }

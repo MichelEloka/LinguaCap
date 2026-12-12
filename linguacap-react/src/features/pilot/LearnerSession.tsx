@@ -20,6 +20,7 @@ import { ReviewCardsStep } from '../cards/ReviewCardsStep';
 import { ResourceView } from '../sessions/ResourceView';
 import type { TeacherNote, TeacherResourceView } from '../../integration/sessions';
 import { MockSessionItem } from '../practice/MockSessionItem';
+import { ModuleReviewButton } from '../testing/module-reviews';
 import './learner-session.css';
 import '../../components/certificate-goal.css';
 
@@ -583,6 +584,8 @@ function SessionReader({ sessionId, token }: { sessionId: string; token: string 
             </div>
             <h1 id="pilot-session-title">Séance {session.position} · {session.title}</h1>
             <p className="study-head-due"><CalendarClock size={15} aria-hidden="true" /> Avant le {formatDue(session.dueAt)} · environ {session.estimatedMinutes} min</p>
+            {/* Testeur (EVO-058) : avis sur le module de la séance, rien pour les autres élèves. */}
+            {session.moduleId && <ModuleReviewButton token={token} moduleId={session.moduleId} levelCode={detail.levelCode} />}
           </div>
           {(total > 0 || detail.lexicon) && (
             <div className="study-head-side">

@@ -11,6 +11,7 @@ import {
   type FollowerInviteRequest, type FollowerLink, type FollowerRelation,
 } from '../../integration/followers';
 import { errorText, PersonAvatar } from '../exchanges/common';
+import { TesterInviteNote, useTester } from '../testing/tester-context';
 
 const longDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 /** « 3 novembre 2026 » ; vide sans date. */
@@ -89,6 +90,8 @@ export function InviteFollowerForm({ onSubmit, onCancel, intro, submitLabel = 'E
   const nameId = useId();
   const emailId = useId();
   const relationId = useId();
+  // Recette (EVO-058) : l'invitation d'un testeur crée un compte de test, testeur lui aussi.
+  const { tester } = useTester();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [relation, setRelation] = useState<FollowerRelation>('parent');
@@ -143,6 +146,7 @@ export function InviteFollowerForm({ onSubmit, onCancel, intro, submitLabel = 'E
           ))}
         </div>
       </fieldset>
+      {tester && <TesterInviteNote />}
       {error && <p className="inline-message warning" role="alert">{error}</p>}
       <div className="fl-form-actions">
         {onCancel && <button type="button" className="btn btn-ghost" onClick={onCancel} disabled={busy}>Annuler</button>}

@@ -1,17 +1,18 @@
 /** Briques communes des listes et du détail des signalements : titre de l'élément, tuile de catégorie, extrait, état. */
 import { useEffect, useState } from 'react';
-import { MonitorSmartphone } from 'lucide-react';
+import { FlaskConical, MonitorSmartphone } from 'lucide-react';
 import { Badge } from '../../components/ui';
 import { anchorKindLabels } from '../../integration/exchanges';
 import {
-  reportContextLabels, reportResolutionLabels, reportStatusLabels, type Report, type ReportEvent,
+  featureTitleOf, reportContextLabels, reportResolutionLabels, reportStatusLabels, type Report, type ReportEvent,
 } from '../../integration/reports';
 import { BilingualText } from '../pilot/bilingual';
 import { categoryIcons } from './ReportDialog';
 
-/** Titre de l'élément signalé : activité (partie d'examen, séquence du Ciné-club), message, réponse, écran. */
+/** Titre de l'élément signalé : activité (partie d'examen, séquence du Ciné-club), message, réponse, écran, fonctionnalité. */
 export function targetTitle(report: Report) {
   const { target } = report;
+  if (target.kind === 'feature') return featureTitleOf(target.featureId);
   if (target.kind === 'activity') {
     return target.activityTitle ?? (target.context === 'exam' ? 'Examen de passage' : target.context === 'cine' ? 'Séquence du Ciné-club' : 'Activité');
   }
@@ -27,6 +28,7 @@ export function targetMeta(report: Report) {
       target.anchor ? target.anchor.kind === 'activity' ? 'Toute l’activité' : anchorKindLabels[target.anchor.kind] : null].filter(Boolean).join(' · ');
   }
   if (target.kind === 'screen') return target.context === 'exam' ? 'Écran d’examen' : 'Écran de l’application';
+  if (target.kind === 'feature') return 'Retour de testeur';
   if (target.kind === 'message') return 'Fil de messages';
   return ['Question sur le cours', target.levelCode, target.activityTitle].filter(Boolean).join(' · ');
 }
@@ -36,9 +38,13 @@ export function CategoryTile({ report, size = 40 }: { report: Pick<Report, 'cate
   return <span className={`rp-tile is-${report.category}`} style={{ width: size, height: size }} aria-hidden="true"><Icon size={Math.round(size * .48)} /></span>;
 }
 
-export function StatusBadge({ report, side }: { report: Pick<Report, 'status' | 'resolution'>; side: 'reporter' | 'staff' }) {
+export function StatusBadge({ report, side }: { report: Pick<Report, 'status' | 'resolution'> & { target?: Pick<Report['target'], 'kind'> }; side: 'reporter' | 'staff' }) {
   const status = reportStatusLabels[report.status];
-  const label = side === 'staff' && report.status === 'resolved' && report.resolution ? `Résolu · ${reportResolutionLabels[report.resolution]}` : status[side];
+  // Retour de testeur (EVO-058) : « Pris en compte », et « Corrigé, à retester » pour une correction.
+  const feature = report.target?.kind === 'feature';
+  const resolution = report.resolution ? feature && report.resolution === 'fixed' ? 'Corrigé, à retester' : reportResolutionLabels[report.resolution] : '';
+  const label = side === 'staff' && report.status === 'resolved' && resolution ? `Résolu · ${resolution}`
+    : feature && report.status === 'in_progress' ? 'Pris en compte' : status[side];
   return <Badge tone={status.tone}>{label}</Badge>;
 }
 
@@ -50,6 +56,15 @@ export const hasQuote = (report: Report) => Boolean(report.target.excerpt)
 export function ReportQuote({ report, compact = false }: { report: Report; compact?: boolean }) {
   const { target } = report;
   const className = `ex-quote rp-quote${compact ? ' is-compact' : ''}${target.messageHidden ? ' is-hidden' : ''}`;
+  if (target.kind === 'feature') {
+    return (
+      <figure className={className}>
+        <figcaption>Fonctionnalité testée</figcaption>
+        <p className="rp-screen"><FlaskConical size={15} aria-hidden="true" /> <strong>{featureTitleOf(target.featureId)}</strong></p>
+        {target.featureId && <p><code className="rp-path">{target.featureId}</code></p>}
+      </figure>
+    );
+  }
   if (target.kind === 'screen') {
     return (
       <figure className={className}>

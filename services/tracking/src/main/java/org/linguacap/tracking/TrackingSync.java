@@ -127,7 +127,15 @@ class TrackingSync {
 
     private record Producer(String name, String base, String path) {}
 
-    record Event(UUID id, String type, OffsetDateTime occurredAt, UUID learnerId, JsonNode data) {}
+    /**
+     * Événement d'un producteur ; subjectId : identifiant du sujet quand c'est un UUID (compte d'un événement
+     * d'Identités, ex. {@code identity.tester_granted}), null sinon ou s'il n'a pas été lu.
+     */
+    record Event(UUID id, String type, OffsetDateTime occurredAt, UUID learnerId, JsonNode data, UUID subjectId) {
+        Event(UUID id, String type, OffsetDateTime occurredAt, UUID learnerId, JsonNode data) {
+            this(id, type, occurredAt, learnerId, data, null);
+        }
+    }
 
     private int pull(Producer producer) {
         int imported = 0;

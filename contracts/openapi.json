@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.16.0",
+    "version": "1.17.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -8166,6 +8166,9 @@
           },
           {
             "$ref": "#/components/parameters/ReportCategoryQuery"
+          },
+          {
+            "$ref": "#/components/parameters/ReportTargetQuery"
           }
         ],
         "responses": {
@@ -10389,6 +10392,311 @@
           }
         }
       }
+    },
+    "/admin/users/{userId}/testing": {
+      "put": {
+        "operationId": "setUserTesting",
+        "summary": "Marquer un compte testeur ou compte de test (administration)",
+        "description": "Passer testeur avertit le compte (avis « Vous êtes testeur »). 409 : compte effacé.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestingChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fiche mise à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tests/me": {
+      "get": {
+        "operationId": "getMyTests",
+        "summary": "Verdicts et avis du testeur (testeur seulement)",
+        "responses": {
+          "200": {
+            "description": "Verdicts et avis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyTests"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tests/results": {
+      "put": {
+        "operationId": "setTestResult",
+        "summary": "Verdict sur une fonctionnalité : ça marche, ne marche pas (testeur seulement)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestResultRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verdict enregistré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestResultResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tests/ideas": {
+      "post": {
+        "operationId": "createTestIdea",
+        "summary": "Proposer une amélioration sur une fonctionnalité (testeur seulement)",
+        "description": "201 à la création, 200 si clientId est rejoué.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestIdeaRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "clientId rejoué : même retour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Idée reçue",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tests/module-reviews/{moduleId}": {
+      "put": {
+        "operationId": "saveModuleReview",
+        "summary": "Avis du testeur sur un module de cours (qualité, avis, axes d’amélioration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ModuleIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModuleReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avis enregistré",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleReview"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tests/overview": {
+      "get": {
+        "operationId": "getTestOverview",
+        "summary": "Synthèse de la recette (administration)",
+        "responses": {
+          "200": {
+            "description": "Synthèse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestOverview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tests/module-reviews": {
+      "get": {
+        "operationId": "listModuleReviews",
+        "summary": "Avis des testeurs sur les modules, plus récents d’abord (administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ModuleIdQuery"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Avis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleReviewList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/tests/module-reviews/{reviewId}/handle": {
+      "post": {
+        "operationId": "handleModuleReview",
+        "summary": "Marquer un avis sur un module « pris en compte » (administration)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ModuleReviewIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avis pris en compte",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModuleReview"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11098,6 +11406,37 @@
           "$ref": "#/components/schemas/TeacherRequestStatus"
         },
         "example": "pending"
+      },
+      "ReportTargetQuery": {
+        "name": "target",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "feature"
+          ]
+        },
+        "example": "feature",
+        "description": "feature : retours des testeurs seulement ; sans ce filtre, mine et queue les excluent (1.17.0)."
+      },
+      "ModuleReviewIdPath": {
+        "name": "reviewId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "7a6b5c4d-3e2f-4a1b-9c8d-7e6f5a4b3c2d"
+      },
+      "ModuleIdQuery": {
+        "name": "moduleId",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "$ref": "#/components/schemas/Slug"
+        },
+        "example": "a1-hallo"
       }
     },
     "responses": {
@@ -11190,7 +11529,9 @@
           "photoId",
           "photoUrl",
           "access",
-          "termsPending"
+          "termsPending",
+          "tester",
+          "testAccount"
         ],
         "properties": {
           "id": {
@@ -11278,6 +11619,14 @@
           "termsPending": {
             "type": "boolean",
             "description": "Textes juridiques courants pas encore acceptés par ce compte (§7.6) : l’interface les présente (POST /me/terms) ; le compte reste ouvert (1.15.0)."
+          },
+          "tester": {
+            "type": "boolean",
+            "description": "Testeur (EVO-058, 1.17.0) : espace « Tests » (verdict sur les fonctionnalités de son profil, idées d’amélioration, avis sur les modules) ; indépendant du rôle."
+          },
+          "testAccount": {
+            "type": "boolean",
+            "description": "Compte de test, créé par l’invitation d’un testeur (1.17.0) : masqué des vrais comptes."
           }
         }
       },
@@ -11387,6 +11736,10 @@
             "type": "boolean",
             "default": false,
             "description": "Élève invité de moins de 15 ans (professeur référent, administration ; refusé pour un autre rôle) : un suiveur invité ensuite par eux est rattaché sans son accord (1.16.0)."
+          },
+          "testAccount": {
+            "type": "boolean",
+            "description": "Administration testeuse seulement (1.17.0) : false pour inviter un vrai compte (true par défaut) ; ignoré pour les autres, dont l’invitation suit leur marquage testeur."
           }
         },
         "description": "Une adresse a une seule invitation : inviter de nouveau une adresse non activée réémet son invitation."
@@ -12246,7 +12599,8 @@
           "sendCount",
           "createdAt",
           "expiresAt",
-          "languageId"
+          "languageId",
+          "testAccount"
         ],
         "properties": {
           "id": {
@@ -12360,6 +12714,10 @@
                 "type": "null"
               }
             ]
+          },
+          "testAccount": {
+            "type": "boolean",
+            "description": "L’invitation crée un compte de test, lui-même testeur (invitation d’un testeur, 1.17.0)."
           }
         }
       },
@@ -12375,7 +12733,10 @@
           "reviewerId",
           "createdAt",
           "bio",
-          "photoUrl"
+          "photoUrl",
+          "tester",
+          "testAccount",
+          "testerSince"
         ],
         "properties": {
           "id": {
@@ -12484,6 +12845,22 @@
               "null"
             ],
             "description": "Adresse publique de la photo de profil (espace linguacap-avatars, nom aléatoire) ; null sans photo."
+          },
+          "tester": {
+            "type": "boolean",
+            "description": "Testeur (1.17.0)."
+          },
+          "testAccount": {
+            "type": "boolean",
+            "description": "Compte de test (1.17.0) : masqué des vrais comptes, compté à part dans les indicateurs."
+          },
+          "testerSince": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Date du marquage testeur (1.17.0) ; null sinon."
           }
         }
       },
@@ -15724,7 +16101,8 @@
           "goals",
           "filters",
           "freshness",
-          "teacherOnboarding"
+          "teacherOnboarding",
+          "testAccountsExcluded"
         ],
         "properties": {
           "activation": {
@@ -15800,6 +16178,11 @@
           },
           "teacherOnboarding": {
             "$ref": "#/components/schemas/TeacherOnboardingDashboard"
+          },
+          "testAccountsExcluded": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Comptes de test exclus de tous les indicateurs (EVO-058, 1.17.0)."
           }
         }
       },
@@ -23798,7 +24181,8 @@
           "reports",
           "signups",
           "deletions",
-          "teacher_requests"
+          "teacher_requests",
+          "tests"
         ]
       },
       "AttentionItem": {
@@ -23829,7 +24213,7 @@
               "type": "integer",
               "minimum": 0
             },
-            "description": "corrections : { copies, missions, oral } ; signups : { overdue } (demandes vérifiées sans décision depuis plus de 14 jours, facultatif) ; teacher_requests : { overdue } (demandes de suivi de plus de 5 jours, facultatif, 1.16.0) ; null ailleurs."
+            "description": "corrections : { copies, missions, oral } ; signups : { overdue } (demandes vérifiées sans décision depuis plus de 14 jours, facultatif) ; teacher_requests : { overdue } (demandes de suivi de plus de 5 jours, facultatif, 1.16.0) ; null ailleurs. ; tests : { feedback, reviews } (retours des testeurs et avis sur les modules à lire, administration, 1.17.0)."
           }
         }
       },
@@ -26886,9 +27270,10 @@
           "content",
           "media",
           "inappropriate",
-          "other"
+          "other",
+          "idea"
         ],
-        "description": "Bogue, erreur dans le contenu, son ou image défectueux, contenu inapproprié, autre."
+        "description": "Bogue, erreur dans le contenu, son ou image défectueux, contenu inapproprié, autre ; idea : proposition d’amélioration d’un testeur (cible feature seulement, 1.17.0)."
       },
       "ReportStatus": {
         "type": "string",
@@ -26916,7 +27301,8 @@
           "activity",
           "message",
           "question_message",
-          "screen"
+          "screen",
+          "feature"
         ]
       },
       "ReportContext": {
@@ -27009,6 +27395,10 @@
             "type": "string",
             "pattern": "^/[A-Za-z0-9/:._-]{0,119}$",
             "description": "screen : modèle de route, accepté ici ou à la racine de la requête."
+          },
+          "featureId": {
+            "$ref": "#/components/schemas/FeatureId",
+            "description": "feature : fonctionnalité du catalogue des testeurs (testeur seulement, 403 sinon ; 1.17.0)."
           }
         }
       },
@@ -27064,7 +27454,8 @@
           "messageId",
           "questionMessageId",
           "messageHidden",
-          "link"
+          "link",
+          "featureId"
         ],
         "properties": {
           "kind": {
@@ -27180,6 +27571,17 @@
               "null"
             ],
             "description": "Écran utile au lecteur (« Voir dans l’activité » pour son auteur, messages, questions), ou null."
+          },
+          "featureId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FeatureId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "feature : fonctionnalité testée (1.17.0)."
           }
         }
       },
@@ -27213,6 +27615,7 @@
             "enum": [
               "learner",
               "teacher",
+              "follower",
               "staff",
               "admin",
               null
@@ -29905,7 +30308,8 @@
           "gradingDelayHours",
           "courseCreationMode",
           "availability",
-          "since"
+          "since",
+          "testAccount"
         ],
         "properties": {
           "id": {
@@ -29975,6 +30379,10 @@
             "type": "string",
             "format": "date-time",
             "description": "Sur LinguaCap depuis (activation du compte)."
+          },
+          "testAccount": {
+            "type": "boolean",
+            "description": "Compte de test (1.17.0) : listé seulement pour un testeur, un compte de test ou l’administration, jamais pour un vrai compte."
           }
         },
         "description": "Fiche factuelle d’un professeur dans l’annuaire (1.16.0) : sans avis, sans tarif, sans adresse ni contact."
@@ -30325,6 +30733,484 @@
             "maxLength": 300
           }
         }
+      },
+      "FeatureId": {
+        "type": "string",
+        "maxLength": 120,
+        "pattern": "^(learner|teacher|follower|admin|common)(\\.[a-z0-9]+(-[a-z0-9]+)*){2}$",
+        "description": "Fonctionnalité du catalogue des testeurs : « <profil>.<rubrique>.<fonction> » (catalogue fixe de l’interface)."
+      },
+      "TestVerdict": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "ko",
+          "retest"
+        ],
+        "description": "ok : ça marche ; ko : ne marche pas ; retest : corrigé, à retester (posé par l’administration en clôturant un retour « ne marche pas » comme corrigé)."
+      },
+      "TestingChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tester",
+          "testAccount"
+        ],
+        "properties": {
+          "tester": {
+            "type": "boolean"
+          },
+          "testAccount": {
+            "type": "boolean"
+          }
+        },
+        "description": "Marquage testeur et compte de test d’un compte (administration). Un compte effacé : 409."
+      },
+      "TestResult": {
+        "type": "object",
+        "required": [
+          "featureId",
+          "verdict",
+          "updatedAt"
+        ],
+        "properties": {
+          "featureId": {
+            "$ref": "#/components/schemas/FeatureId"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/TestVerdict"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "TestResultRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "featureId",
+          "verdict",
+          "clientId"
+        ],
+        "properties": {
+          "featureId": {
+            "$ref": "#/components/schemas/FeatureId"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "ko"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "ko : ce qui ne va pas, obligatoire (400 sinon) ; ignoré pour ok."
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid",
+            "description": "Rend l’envoi idempotent (le retour « ne marche pas » n’est créé qu’une fois)."
+          }
+        },
+        "description": "Testeur seulement (403). ko crée un retour (signalement de catégorie bug, cible feature) traité par l’administration. Retours des testeurs (ne marche pas, idées) : hors du débit des signalements, 100 par jour au plus (409)."
+      },
+      "TestResultResponse": {
+        "type": "object",
+        "required": [
+          "result",
+          "report"
+        ],
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/TestResult"
+          },
+          "report": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Report"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Retour créé pour ko ; null pour ok."
+          }
+        }
+      },
+      "TestIdeaRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "featureId",
+          "text",
+          "clientId"
+        ],
+        "properties": {
+          "featureId": {
+            "$ref": "#/components/schemas/FeatureId"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "clientId": {
+            "$ref": "#/components/schemas/Uuid"
+          }
+        },
+        "description": "Proposition d’amélioration d’un testeur sur une fonctionnalité (signalement de catégorie idea, cible feature)."
+      },
+      "ModuleReviewRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "moduleTitle",
+          "rating"
+        ],
+        "properties": {
+          "moduleTitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "levelCode": {
+            "$ref": "#/components/schemas/LevelCode"
+          },
+          "languageId": {
+            "$ref": "#/components/schemas/LanguageId"
+          },
+          "trackVersionId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Qualité du module : 1 (à revoir) à 5 (excellent)."
+          },
+          "opinion": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Avis sur le module ; vide si absent."
+          },
+          "improvements": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Axes d’amélioration ; vide si absents."
+          }
+        },
+        "description": "Avis d’un testeur sur un module de cours : un par testeur et par module, remplacé à chaque envoi (et remis à lire pour l’administration)."
+      },
+      "ModuleReview": {
+        "type": "object",
+        "required": [
+          "id",
+          "moduleId",
+          "moduleTitle",
+          "levelCode",
+          "languageId",
+          "trackVersionId",
+          "rating",
+          "opinion",
+          "improvements",
+          "createdAt",
+          "updatedAt",
+          "handledAt",
+          "reviewer"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "moduleId": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "moduleTitle": {
+            "type": "string"
+          },
+          "levelCode": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LevelCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "languageId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/LanguageId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trackVersionId": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "opinion": {
+            "type": "string"
+          },
+          "improvements": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "handledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "« Pris en compte » par l’administration ; null à lire."
+          },
+          "reviewer": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ReportPerson"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Administration seulement ; null pour le testeur."
+          }
+        }
+      },
+      "MyTests": {
+        "type": "object",
+        "required": [
+          "results",
+          "reviews"
+        ],
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestResult"
+            }
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModuleReview"
+            }
+          }
+        },
+        "description": "Verdicts et avis du testeur ; ses retours (ne marche pas, idées) : GET /reports?scope=mine&target=feature."
+      },
+      "ModuleReviewList": {
+        "type": "object",
+        "required": [
+          "reviews"
+        ],
+        "properties": {
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModuleReview"
+            }
+          }
+        }
+      },
+      "TestOverview": {
+        "type": "object",
+        "required": [
+          "features",
+          "testers",
+          "modules",
+          "todo"
+        ],
+        "properties": {
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "featureId",
+                "ok",
+                "ko",
+                "retest",
+                "feedbackOpen",
+                "ideasOpen",
+                "lastAt"
+              ],
+              "properties": {
+                "featureId": {
+                  "$ref": "#/components/schemas/FeatureId"
+                },
+                "ok": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ko": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "retest": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "feedbackOpen": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Retours « ne marche pas » nouveaux ou en cours."
+                },
+                "ideasOpen": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Idées nouvelles ou en cours."
+                },
+                "lastAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "testers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "testerId",
+                "role",
+                "ok",
+                "ko",
+                "retest",
+                "ideas",
+                "reviews",
+                "lastActivityAt"
+              ],
+              "properties": {
+                "testerId": {
+                  "$ref": "#/components/schemas/Uuid"
+                },
+                "role": {
+                  "$ref": "#/components/schemas/Role"
+                },
+                "ok": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ko": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "retest": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "ideas": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "reviews": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "lastActivityAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "moduleId",
+                "moduleTitle",
+                "levelCode",
+                "reviews",
+                "average",
+                "unhandled"
+              ],
+              "properties": {
+                "moduleId": {
+                  "$ref": "#/components/schemas/Slug"
+                },
+                "moduleTitle": {
+                  "type": "string"
+                },
+                "levelCode": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/LevelCode"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reviews": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "average": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 5
+                },
+                "unhandled": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "todo": {
+            "type": "object",
+            "required": [
+              "feedback",
+              "reviews"
+            ],
+            "properties": {
+              "feedback": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reviews": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "description": "Synthèse de la recette (administration) : verdicts par fonctionnalité, activité par testeur (noms : /admin/users), notes des modules."
       }
     }
   }

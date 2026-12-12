@@ -23,6 +23,8 @@ interface Dashboard {
   filters: { from: string; to: string };
   freshness: { syncedAt: string | null; lastStatus: string | null };
   teacherOnboarding?: TeacherStats;
+  /** Comptes de test exclus de tous les calculs (EVO-058, contrat 1.17.0) ; absent d'un service antérieur. */
+  testAccountsExcluded?: number;
 }
 
 type Filters = Record<'from' | 'to' | 'startLevel' | 'level' | 'template' | 'kind', string>;
@@ -206,7 +208,9 @@ export function KpiPanel({ token }: { token: string }) {
         <>
           <div className="admin-kpi-meta">
             <p>Du <strong>{periodFormat.format(localDate(data.filters.from))}</strong> au <strong>{periodFormat.format(localDate(data.filters.to))}</strong>
-              <span aria-hidden="true"> · </span>{data.goals} parcours retenu{data.goals > 1 ? 's' : ''}</p>
+              <span aria-hidden="true"> · </span>{data.goals} parcours retenu{data.goals > 1 ? 's' : ''}
+              {(data.testAccountsExcluded ?? 0) > 0 && <><span aria-hidden="true"> · </span><span className="admin-kpi-tests">
+                {data.testAccountsExcluded} compte{(data.testAccountsExcluded ?? 0) > 1 ? 's' : ''} de test exclu{(data.testAccountsExcluded ?? 0) > 1 ? 's' : ''} des indicateurs</span></>}</p>
             <span className="admin-kpi-meta-end">
               <Freshness freshness={data.freshness} />
               <button type="button" className="icon-button" onClick={() => setRefresh((value) => value + 1)} aria-label="Actualiser les indicateurs" title="Actualiser">

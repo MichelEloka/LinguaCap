@@ -3,9 +3,10 @@
  * rattachements, historique, accès. La photo d'un compte peut être retirée (modération, EVO-015). Suppression du compte
  * (EVO-049) : programmer, annuler, état des étapes. Vague 4 : suiveurs d'un élève (EVO-022, lecture des fils sans écriture),
  * élèves suivis par un suiveur (rôle fixe, sans permission) et panneau « Annuaire » d'un professeur (EVO-023, lot F12).
+ * Recette (EVO-058) : « Testeur » (espace Tests) et « Compte de test » (masqué des vrais comptes, exclu des indicateurs).
  */
 import { useEffect, useState, type FormEvent } from 'react';
-import { BookOpen, Camera, CircleCheck, GraduationCap, HeartHandshake, History, KeyRound, PenLine, Power, Quote, ShieldCheck, Trash2, UserRoundCheck, UsersRound } from 'lucide-react';
+import { BookOpen, Camera, CircleCheck, EyeOff, FlaskConical, GraduationCap, HeartHandshake, History, KeyRound, PenLine, Power, Quote, ShieldCheck, Trash2, UserRoundCheck, UsersRound } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Callout, Drawer, Facts, Segmented, SkeletonCard, Timeline, useToast } from '../../design/kit';
@@ -19,7 +20,7 @@ import { FollowersManager } from '../follower/FollowersManager';
 import { FollowedLinks } from '../follower/FollowedLinks';
 import { parseFollowerLink } from '../../integration/followers';
 import type { AdminUser } from './AccountsPilot';
-import { formatDate, formatRelative, getError, RoleBadge, SheetSection, StateBadge, SwitchRow } from './admin-common';
+import { formatDate, formatRelative, getError, RoleBadge, SheetSection, StateBadge, SwitchRow, TestingBadges } from './admin-common';
 import '../profile/profile.css';
 
 interface Assignment {
@@ -150,6 +151,7 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
     teacher: (body: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/teacher`, token, { method: 'PUT', body }),
     reviewer: (body: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/reviewer`, token, { method: 'PUT', body }),
     photo: (_body?: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/photo`, token, { method: 'DELETE' }),
+    testing: (body: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/testing`, token, { method: 'PUT', body }),
   };
 
   async function change(path: keyof typeof requests, body: unknown, message: string) {
@@ -197,7 +199,7 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
               <div>
                 <strong>{user.displayName}</strong>
                 <small>{user.email ?? 'Adresse inconnue'}</small>
-                <span className="admin-identity-badges"><RoleBadge role={user.role} /><StateBadge active={active} /></span>
+                <span className="admin-identity-badges"><RoleBadge role={user.role} /><StateBadge active={active} /><TestingBadges tester={user.tester} testAccount={user.testAccount} /></span>
               </div>
             </div>
             <Facts items={[
@@ -279,6 +281,19 @@ export function UserSheet({ userId, token, users, currentUserId, onClose, onChan
                 </div>
               </SheetSection>
             )}
+
+            <SheetSection icon={<FlaskConical size={18} />} title="Recette"
+              description={user.tester && user.testerSince ? `Testeur depuis le ${formatDate(user.testerSince)}. Ses retours arrivent dans l’espace « Tests ».`
+                : 'Un testeur vérifie chaque fonctionnalité et donne son avis depuis l’espace « Tests ».'}>
+              <div className="admin-switches" role="group" aria-label="Recette">
+                <SwitchRow icon={<FlaskConical size={18} />} title="Testeur" description="Accède à l’espace Tests" checked={user.tester === true} disabled={busy}
+                  onChange={(enabled) => void change('testing', { tester: enabled, testAccount: user.testAccount === true },
+                    enabled ? `${user.displayName} est maintenant testeur.` : `${user.displayName} n’est plus testeur.`)} />
+                <SwitchRow icon={<EyeOff size={18} />} title="Compte de test" description="Masqué des vrais comptes, exclu des indicateurs" checked={user.testAccount === true} disabled={busy}
+                  onChange={(enabled) => void change('testing', { tester: user.tester === true, testAccount: enabled },
+                    enabled ? 'Compte marqué comme compte de test.' : 'Ce compte redevient un vrai compte.')} />
+              </div>
+            </SheetSection>
 
             <SheetSection icon={active ? <KeyRound size={18} /> : <UserRoundCheck size={18} />} title="Accès au compte" tone={active ? 'danger' : undefined}
               description={active ? 'Le compte peut se connecter et utiliser LinguaCap.' : 'Toutes les actions de ce compte sont refusées.'}>

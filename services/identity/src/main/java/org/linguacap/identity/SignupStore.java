@@ -167,7 +167,8 @@ class SignupStore {
                     insert.executeUpdate();
                 }
             } else {
-                // Invitation expirée ou annulée (ou lien d'une inscription close) : reprise par la nouvelle demande.
+                // Invitation expirée ou annulée (ou lien d'une inscription close) : reprise par la nouvelle demande,
+                // jamais comme compte de test (EVO-058).
                 try (PreparedStatement detach = connection.prepareStatement(
                         "update identity.signup_requests set invitation_id = null, updated_at = now() where invitation_id = ?")) {
                     detach.setObject(1, invitationId);
@@ -176,7 +177,8 @@ class SignupStore {
                 try (PreparedStatement update = connection.prepareStatement("""
                         update identity.invitations
                         set display_name = ?, role = ?, teacher_id = null, invited_by = null, language_id = ?,
-                            signup_request_id = ?, cancelled_at = null, expires_at = now() + interval '7 days'
+                            signup_request_id = ?, cancelled_at = null, expires_at = now() + interval '7 days',
+                            test_account = false
                         where id = ?
                         """)) {
                     update.setString(1, form.displayName());

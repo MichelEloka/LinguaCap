@@ -39,6 +39,9 @@ import org.linguacap.tracking.ExchangeStore.AvisRow;
  * <p>Suiveur (EVO-022) : jamais du personnel ; son seul « À traiter » est celui des messages non lus de ses fils avec
  * les élèves qu'il suit (liens actifs lus chez Identités). Professeur (EVO-023) : demandes de suivi reçues, comptées
  * chez Identités ({@code teacherRequests}, absent avant son déploiement : rien n'est affiché).
+ *
+ * <p>Administration (EVO-058) : retours des testeurs à l'état « nouveau » et avis sur les modules non pris en compte
+ * ({@code tests}, détail { feedback, reviews }), hors de l'élément des signalements.
  */
 @Path("/v1/notifications")
 @Produces(MediaType.APPLICATION_JSON)
@@ -52,6 +55,7 @@ public class NotificationResource {
     @Inject AttentionClient attention;
     @Inject NotificationFeed feed;
     @Inject ReportStore reports;
+    @Inject TestStore tests;
 
     @GET
     @Path("/summary")
@@ -118,6 +122,18 @@ public class NotificationResource {
                 add(todo, "reports", reports.todo(viewer), "/espace/signalements", null);
             } catch (WebApplicationException error) {
                 unavailable.add("reports");
+            }
+        }
+        // Recette (EVO-058) : retours des testeurs nouveaux et avis sur les modules à lire, pour l'administration.
+        if (caller.admin()) {
+            try {
+                TestStore.Todo pending = tests.todo();
+                Map<String, Integer> detail = new LinkedHashMap<>();
+                detail.put("feedback", pending.feedback());
+                detail.put("reviews", pending.reviews());
+                add(todo, "tests", pending.feedback() + pending.reviews(), "/espace/tests?onglet=retours", detail);
+            } catch (WebApplicationException error) {
+                unavailable.add("tests");
             }
         }
         if (accounts != null) {

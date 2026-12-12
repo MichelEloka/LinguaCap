@@ -4331,6 +4331,149 @@ const v4AssertResult = (attempt, format) => {
     + 'rejoué sans doublon), avenant en attente du professeur, refus avec motif, expiration et avis.');
 }
 
+// Testeurs et comptes de test (EVO-058) : marquage par l'administration, verdicts « Ça marche » / « Ne marche pas », retours
+// et idées hors du débit des signalements, file de l'administration, « Corrigé, à retester », avis sur les modules, synthèse,
+// cloche, invitation d'un testeur (compte de test et testeur), masquage dans l'annuaire, indicateurs comptés à part.
+{
+  const kpis = () => api('/tracking/kpis' + horizon, admin.token);
+  const excludedBefore = (await kpis()).testAccountsExcluded;
+  assert.equal(typeof excludedBefore, 'number', 'Indicateurs : nombre de comptes de test exclus');
+  const tester = await v4Learner('v5-testeur');
+  const plain = await v4Learner('v5-non-testeur');
+  const feature = 'common.vitrine.menu-telephone';
+  const working = 'common.vitrine.langues';
+
+  // 1. Marquage par l'administration seulement ; /me ; inconnu (404) ; corps incomplet (400).
+  const testing = (account, body, token = admin.token, status = 200) => put(`/admin/users/${account}/testing`, token, body, status);
+  await testing(tester.id, { tester: true, testAccount: false }, tester.token, 403);
+  await testing(randomUUID(), { tester: true, testAccount: false }, admin.token, 404);
+  await testing(tester.id, { tester: true }, admin.token, 400);
+  const marked = await testing(tester.id, { tester: true, testAccount: false });
+  assert.deepEqual([marked.user.tester, marked.user.testAccount, Boolean(marked.user.testerSince)], [true, false, true]);
+  const since = marked.user.testerSince;
+  assert.equal((await testing(tester.id, { tester: true, testAccount: false })).user.testerSince, since, 'Testeur depuis : gardé');
+  assert.deepEqual(await api('/me', tester.token).then((me) => [me.tester, me.testAccount]), [true, false]);
+  assert.deepEqual(await api('/me', plain.token).then((me) => [me.tester, me.testAccount]), [false, false]);
+
+  // 2. Verdicts : non-testeur 403 ; fonctionnalité hors motif 400 ; « Ne marche pas » sans texte 400 ; rejeu sans doublon.
+  const verdict = (token, body, status = 200) => put('/tests/results', token, { clientId: randomUUID(), ...body }, status);
+  await verdict(plain.token, { featureId: working, verdict: 'ok' }, 403);
+  await api('/tests/me', plain.token, { status: 403 });
+  await verdict(tester.token, { featureId: 'vitrine.langues', verdict: 'ok' }, 400);
+  await verdict(tester.token, { featureId: feature, verdict: 'ko' }, 400);
+  const ok = await verdict(tester.token, { featureId: working, verdict: 'ok' });
+  assert.deepEqual([ok.result.featureId, ok.result.verdict, ok.report], [working, 'ok', null]);
+  const koBody = { featureId: feature, verdict: 'ko', text: 'Le menu ne s’ouvre pas sur téléphone.', clientId: randomUUID() };
+  const ko = await put('/tests/results', tester.token, koBody);
+  assert.deepEqual([ko.result.verdict, ko.report?.category, ko.report?.target.kind, ko.report?.target.featureId, ko.report?.status],
+    ['ko', 'bug', 'feature', feature, 'new'], '« Ne marche pas » : retour créé pour l’administration');
+  assert.equal((await put('/tests/results', tester.token, koBody)).report?.id, ko.report.id, 'Retour rejoué : le même');
+
+  // 3. Idées : 201 puis 200 au rejeu ; non-testeur 403 ; idée hors d'une fonctionnalité 400 ; cible feature réservée (403).
+  const ideaBody = { featureId: feature, text: 'Garder le menu ouvert après un changement de langue.', clientId: randomUUID() };
+  const idea = await post('/tests/ideas', tester.token, ideaBody, 201);
+  assert.deepEqual([idea.category, idea.target.kind, idea.target.featureId], ['idea', 'feature', feature]);
+  assert.equal((await post('/tests/ideas', tester.token, ideaBody, 200)).id, idea.id, 'Idée rejouée : la même');
+  await post('/tests/ideas', plain.token, { ...ideaBody, clientId: randomUUID() }, 403);
+  await post('/reports', tester.token, { category: 'idea', text: 'Une idée sur l’accueil.', target: { kind: 'screen' }, screen: '/espace',
+    technical: v3Technical, clientId: randomUUID() }, 400);
+  await post('/reports', plain.token, { category: 'bug', text: 'Le menu ne s’ouvre pas.', target: { kind: 'feature', featureId: feature },
+    technical: v3Technical, clientId: randomUUID() }, 403);
+  // Trois retours ouverts au plus par testeur et par fonctionnalité.
+  await post('/tests/ideas', tester.token, { featureId: feature, text: 'Agrandir les liens du menu.', clientId: randomUUID() }, 201);
+  await post('/tests/ideas', tester.token, { featureId: feature, text: 'Une idée de trop.', clientId: randomUUID() }, 409);
+
+  // 4. Listes : « Mes signalements » et la file sans les retours de test ; target=feature les sert ; l'équipe n'y a pas accès.
+  assert.ok(!(await api('/reports?scope=mine', tester.token)).reports.some((item) => item.target.kind === 'feature'),
+    '« Mes signalements » sans les retours de test');
+  const mineFeature = (await api('/reports?scope=mine&target=feature', tester.token)).reports.map((item) => item.id);
+  assert.ok(mineFeature.includes(ko.report.id) && mineFeature.includes(idea.id), 'Retours du testeur');
+  assert.ok((await api('/reports?scope=queue&target=feature', admin.token)).reports.some((item) => item.id === ko.report.id));
+  assert.ok(!(await api('/reports?scope=queue', admin.token)).reports.some((item) => item.target.kind === 'feature'),
+    'File des signalements sans les retours de test');
+  await v4Hidden(`/reports/${ko.report.id}`, staffToken, { statuses: [403, 404] });
+  await v4Hidden('/reports?scope=queue&target=feature', staffToken, { statuses: [403] });
+  await v4Hidden('/reports?scope=mine&target=feature', plain.token, { statuses: [403] });
+  let mine = await api('/tests/me', tester.token);
+  assert.deepEqual(Object.fromEntries(mine.results.map((item) => [item.featureId, item.verdict])), { [working]: 'ok', [feature]: 'ko' });
+
+  // 5. Administration : prise en charge, réponse, « Corrigé » : la fonctionnalité repasse « à retester » chez le testeur.
+  await post(`/reports/${ko.report.id}/take`, admin.token, {});
+  await post(`/reports/${ko.report.id}/reply`, admin.token, { text: 'Merci, nous regardons le menu sur téléphone.', clientId: randomUUID() });
+  const fixed = await post(`/reports/${ko.report.id}/resolve`, admin.token, { resolution: 'fixed', text: 'Corrigé, merci de retester.' });
+  assert.deepEqual([fixed.status, fixed.resolution], ['resolved', 'fixed']);
+  mine = await api('/tests/me', tester.token);
+  assert.equal(mine.results.find((item) => item.featureId === feature)?.verdict, 'retest', 'Corrigé : à retester');
+  assert.equal(mine.results.find((item) => item.featureId === working)?.verdict, 'ok', 'Les autres verdicts restent');
+
+  // 6. Avis sur un module (élève testeur) : non-testeur 403 ; note hors bornes 400 ; pris en compte ; remplacé, remis à lire.
+  const module = contentA1.modules[0];
+  const reviewBody = { moduleTitle: module.title, levelCode: 'A1', languageId: 'de', trackVersionId: trackA1.versionId, rating: 4,
+    opinion: 'Module clair et progressif.', improvements: 'Plus d’exemples audio dans les dialogues.' };
+  await put(`/tests/module-reviews/${module.id}`, plain.token, reviewBody, 403);
+  await put(`/tests/module-reviews/${module.id}`, tester.token, { ...reviewBody, rating: 6 }, 400);
+  const review = await put(`/tests/module-reviews/${module.id}`, tester.token, reviewBody);
+  assert.deepEqual([review.moduleId, review.rating, review.improvements, review.handledAt], [module.id, 4, reviewBody.improvements, null]);
+  await post(`/tests/module-reviews/${review.id}/handle`, tester.token, {}, 403);
+  await post(`/tests/module-reviews/${randomUUID()}/handle`, admin.token, {}, 404);
+  assert.ok((await post(`/tests/module-reviews/${review.id}/handle`, admin.token, {})).handledAt, 'Avis pris en compte');
+  const replaced = await put(`/tests/module-reviews/${module.id}`, tester.token, { ...reviewBody, rating: 3 });
+  assert.deepEqual([replaced.id, replaced.rating, replaced.handledAt], [review.id, 3, null], 'Avis remplacé et remis à lire');
+  assert.equal((await api('/tests/me', tester.token)).reviews.find((item) => item.moduleId === module.id)?.rating, 3);
+  const reviews = (await api(`/tests/module-reviews?moduleId=${module.id}`, admin.token)).reviews;
+  assert.ok(reviews.some((item) => item.id === review.id && item.reviewer?.id === tester.id), 'Avis lus par l’administration');
+  await api('/tests/module-reviews', tester.token, { status: 403 });
+
+  // 7. Synthèse et cloche de l'administration.
+  const overview = await api('/tests/overview', admin.token);
+  const row = overview.features.find((item) => item.featureId === feature);
+  assert.ok(row && row.retest >= 1 && row.ideasOpen >= 2, 'Synthèse par fonctionnalité');
+  assert.ok(overview.testers.some((item) => item.testerId === tester.id && item.ok >= 1 && item.retest >= 1 && item.reviews >= 1),
+    'Synthèse par testeur');
+  assert.ok(overview.modules.some((item) => item.moduleId === module.id && item.unhandled >= 1), 'Synthèse par module');
+  await api('/tests/overview', tester.token, { status: 403 });
+  assert.ok(todoCount(await bell(admin.token), 'tests') >= 1, 'Compte « tests » dans la cloche de l’administration');
+
+  // 8. Invitation d'un professeur testeur : compte de test et testeur ; inviteur non testeur : vrai compte.
+  const testerTeacher = await createStaff('v5-prof-testeur', 'teacher');
+  await put('/me/teacher-profile', testerTeacher.token, { languages: ['de'], levels: ['A1', 'A2'], gradingDelayHours: 48, maxLearners: 10,
+    bio: 'Professeur de recette pour les testeurs, attentif aux débutants et aux séances courtes et régulières.',
+    acceptingNewStudents: true, courseCreationMode: 'self' });
+  await testing(testerTeacher.id, { tester: true, testAccount: false });
+  const inviteeEmail = `v5-invite-${suffix}@example.org`;
+  const invitation = await post('/invitations', testerTeacher.token, { email: inviteeEmail, displayName: 'Recette v5-invité', role: 'learner' }, 201);
+  assert.equal(invitation.testAccount, true, 'Invitation d’un testeur : compte de test');
+  const invitee = await api('/me', await followInvitation(inviteeEmail));
+  assert.deepEqual([invitee.tester, invitee.testAccount], [true, true], 'Invité d’un testeur : compte de test et testeur');
+  assert.equal((await api('/invitations', testerTeacher.token)).find((item) => item.email === inviteeEmail)?.testAccount, true);
+
+  // 9. Professeur compte de test : absent de l'annuaire des vrais comptes, listé pour un testeur ; indicateurs à part.
+  await runJob();
+  const onboardedBefore = (await kpis()).teacherOnboarding.teachers;
+  const ids = async (token) => (await api('/teachers', token)).teachers;
+  assert.ok((await ids(plain.token)).some((item) => item.id === testerTeacher.id && item.testAccount === false), 'Vrai compte : listé');
+  await testing(testerTeacher.id, { tester: true, testAccount: true });
+  assert.ok(!(await ids(plain.token)).some((item) => item.id === testerTeacher.id), 'Compte de test : masqué des vrais comptes');
+  assert.ok((await ids(tester.token)).some((item) => item.id === testerTeacher.id && item.testAccount === true), 'Listé pour un testeur');
+  await post('/teacher-requests', plain.token, { teacherId: testerTeacher.id }, 409);
+  const after = await kpis();
+  assert.equal(after.testAccountsExcluded, excludedBefore + 2, 'Deux comptes de test exclus des indicateurs');
+  assert.equal(after.teacherOnboarding.teachers, onboardedBefore - 1, 'Le professeur de test sort des indicateurs');
+
+  // 10. Avis : « Vous êtes testeur », réponse et « à retester » vers l'espace Tests ; retrait du testeur.
+  await runJob();
+  await runJob('notifications');
+  const notices = await v3Notices(tester.token);
+  assert.ok(notices.some((item) => item.kind === 'tester_granted' && item.link === '/espace/tests'), 'Avis « Vous êtes testeur »');
+  assert.ok(notices.some((item) => item.kind === 'report_resolved' && item.link?.startsWith('/espace/tests')), 'Avis « à retester »');
+  const removed = await testing(tester.id, { tester: false, testAccount: false });
+  assert.deepEqual([removed.user.tester, removed.user.testerSince ?? null], [false, null]);
+  await api('/tests/me', tester.token, { status: 403 });
+  console.log('Recette des testeurs réussie · marquage par l’administration, verdicts, retours et idées hors débit (rejeu, plafond), '
+    + 'listes séparées, « Corrigé » à retester, avis sur un module (remplacé, remis à lire), synthèse, cloche, invitation d’un '
+    + 'testeur en compte de test, masquage dans l’annuaire, indicateurs à part, avis et retrait.');
+}
+
 // --- Indisponibilité temporaire d'un service et rattrapage du suivi (DEV-101) ------------------------------
 
 async function control(action, service) {

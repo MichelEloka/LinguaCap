@@ -28,6 +28,8 @@ export interface DirectoryTeacher {
   availability: DirectoryAvailability;
   /** Arrivée sur LinguaCap (date ISO). */
   since: string | null;
+  /** Compte de test (EVO-058, contrat 1.17.0) : servi aux comptes de test et à l'administration seulement. */
+  testAccount: boolean;
 }
 
 /** Raisons pour lesquelles une fiche n'est pas proposée aux élèves. */
@@ -134,6 +136,7 @@ export function parseDirectoryTeacher(value: unknown): DirectoryTeacher {
     courseCreationMode: data.courseCreationMode === 'self' || data.courseCreationMode === 'linguacap' ? data.courseCreationMode : null,
     availability: data.availability === 'few' ? 'few' : 'open',
     since: stringOrNull(data.since),
+    testAccount: data.testAccount === true,
   };
 }
 

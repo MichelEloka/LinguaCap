@@ -25,8 +25,9 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
  * Inscription et suppression contre une vraie base (toutes les migrations appliquées), dans une transaction annulée
  * à la fin : demande publique puis lien ouvert (compte « pending »), adresse connue ignorée, validation sans
  * teacher_assigned, refus effacé aussitôt ; suppression programmée puis annulée (deletion_scheduled → open), dernier
- * administrateur (409), professeur avec élèves (waiting), exécution rejouée sans erreur ni doublon. Lancé seulement si
- * LINGUACAP_TEST_JDBC_URL désigne une base jetable ; jamais la base de la pile locale.
+ * administrateur (409), professeur avec élèves (waiting), exécution rejouée sans erreur ni doublon ; testeurs et
+ * comptes de test (EVO-058) : marquage, invitation d'un testeur puis réémission, activation, pierre tombale. Lancé
+ * seulement si LINGUACAP_TEST_JDBC_URL désigne une base jetable ; jamais la base de la pile locale.
  */
 @EnabledIfEnvironmentVariable(named = "LINGUACAP_TEST_JDBC_URL", matches = "jdbc:postgresql://.+")
 class IdentityDatabaseTest {
@@ -78,6 +79,7 @@ class IdentityDatabaseTest {
     private IdentityStore identities;
     private SignupStore signups;
     private DeletionStore deletions;
+    private InvitationStore invitations;
     private final ObjectMapper json = new ObjectMapper();
 
     @BeforeEach
@@ -87,7 +89,7 @@ class IdentityDatabaseTest {
         OneConnection db = new OneConnection(connection);
         identities = new IdentityStore();
         identities.db = db;
-        InvitationStore invitations = new InvitationStore();
+        invitations = new InvitationStore();
         invitations.db = db;
         deletions = new DeletionStore();
         deletions.db = db;
@@ -319,5 +321,150 @@ class IdentityDatabaseTest {
         assertEquals(1, events("identity.account_erased", teacher));
         assertEquals(1, auth[0]);
         assertEquals(409, status(() -> deletions.requestByAdmin(admin, teacher, "grace", "", "")));
+    }
+
+    // ---- Testeurs et comptes de test (EVO-058) ----
+
+    private String testerSince(UUID id) throws SQLException {
+        return text("select tester_since::text from identity.profiles where id = ?", id);
+    }
+
+    @Test
+    void leMarquageTesteurPoseSaDateEtNAvertitQuAuPassageATesteur() throws SQLException {
+        UUID admin = admin();
+        UUID teacher = profile("teacher", "active", null);
+        identities.updateTesting(admin, teacher, true, false, "");
+        Account marked = identities.findAccount(teacher);
+        assertTrue(marked.tester());
+        assertFalse(marked.testAccount());
+        assertNotNull(testerSince(teacher));
+        // Marquage plus ancien que la transaction du test (now() y est constant) : la date gardée se voit.
+        execute("update identity.profiles set tester_since = now() - interval '3 days' where id = ?", teacher);
+        String since = testerSince(teacher);
+        assertEquals(1, events("identity.tester_granted", teacher));
+        assertEquals("account", text("""
+                select subject_kind from identity.outbox_events where type = 'identity.tester_granted' and subject_id = ?
+                """, teacher.toString()));
+        // Données sans nom ni adresse : { by: "admin" } seulement.
+        assertEquals("{\"by\": \"admin\"}", text("""
+                select data::text from identity.outbox_events where type = 'identity.tester_granted' and subject_id = ?
+                """, teacher.toString()));
+        assertEquals(1, events("identity.testing_changed", teacher));
+        assertEquals("true", text("""
+                select data->>'tester' from identity.outbox_events where type = 'identity.testing_changed' and subject_id = ?
+                """, teacher.toString()));
+
+        // Envoi identique : rien ne change, aucun événement.
+        identities.updateTesting(admin, teacher, true, false, "");
+        assertEquals(1, events("identity.testing_changed", teacher));
+        // Compte de test en plus : la date du marquage est gardée, pas de second avis.
+        identities.updateTesting(admin, teacher, true, true, "");
+        assertEquals(since, testerSince(teacher));
+        assertEquals(1, events("identity.tester_granted", teacher));
+        assertEquals(2, events("identity.testing_changed", teacher));
+        AdminUserResource.AdminUser view = identities.user(teacher).user();
+        assertTrue(view.tester());
+        assertTrue(view.testAccount());
+        assertNotNull(view.testerSince());
+        assertTrue(identities.users(null).stream().anyMatch(user -> user.id().equals(teacher) && user.testAccount()));
+        assertTrue(identities.testAccounts().contains(teacher));
+        // Indicateurs : le questionnaire d'un professeur compte de test n'est pas servi.
+        int teachersWithTest = identities.teacherKpiProfiles().size();
+        identities.updateTesting(admin, teacher, true, false, "");
+        assertEquals(teachersWithTest + 1, identities.teacherKpiProfiles().size());
+        identities.updateTesting(admin, teacher, true, true, "");
+        assertEquals(4, events("identity.testing_changed", teacher));
+        assertEquals(1, events("identity.tester_granted", teacher));
+
+        // Retrait : la date s'efface ; un nouveau marquage avertit de nouveau.
+        identities.updateTesting(admin, teacher, false, true, "");
+        assertNull(testerSince(teacher));
+        assertNull(identities.user(teacher).user().testerSince());
+        assertFalse(identities.findAccount(teacher).tester());
+        identities.updateTesting(admin, teacher, true, true, "");
+        assertEquals(2, events("identity.tester_granted", teacher));
+
+        // Un administrateur peut être testeur, y compris lui-même ; compte inconnu : 404 ; valeur manquante : 400.
+        identities.updateTesting(admin, admin, true, false, "");
+        assertTrue(identities.findAccount(admin).tester());
+        assertEquals(404, status(() -> identities.updateTesting(admin, UUID.randomUUID(), true, false, "")));
+        assertEquals(400, status(() -> identities.updateTesting(admin, teacher, null, false, "")));
+    }
+
+    @Test
+    void lInvitationDUnTesteurOuvreUnCompteDeTestEtLaReemissionSuitLInviteurCourant() throws SQLException {
+        UUID adminId = admin();
+        identities.updateTesting(adminId, adminId, true, false, "");
+        Account testerAdmin = identities.findAccount(adminId);
+        Account realAdmin = identities.findAccount(admin());
+        String email = "testeur-" + UUID.randomUUID().toString().substring(0, 8) + "@test.example.org";
+
+        InvitationStore.Row first = invitations.reserve(testerAdmin, email, "Élève de test", "learner", null, "de");
+        assertTrue(first.testAccount());
+        // Réémission par un administrateur qui n'est pas testeur : l'invitation devient celle d'un vrai compte.
+        InvitationStore.Row reissued = invitations.reserve(realAdmin, email, "Élève", "learner", null, "de");
+        assertEquals(first.id(), reissued.id());
+        assertFalse(reissued.testAccount());
+        // De nouveau par l'administration testeuse, case « Compte de test » cochée : compte de test, servi dans la liste.
+        InvitationStore.Row again = invitations.reserve(testerAdmin, email, "Élève de test", "learner", null, "de",
+                false, AccountRules.invitationTestAccount(true, "admin", true));
+        assertTrue(again.testAccount());
+        assertTrue(invitations.list(null).stream().anyMatch(item -> item.id().equals(first.id()) && item.testAccount()));
+
+        UUID userId = UUID.randomUUID();
+        Account account = identities.activate(userId, email, "");
+        assertTrue(account.tester());
+        assertTrue(account.testAccount());
+        assertNotNull(testerSince(userId));
+        assertEquals(1, events("identity.account_activated", userId));
+        // Avis « Vous êtes testeur » dès l'activation, par l'invitation.
+        assertEquals(1, events("identity.tester_granted", userId));
+        assertEquals("invitation", text("""
+                select data->>'by' from identity.outbox_events where type = 'identity.tester_granted' and subject_id = ?
+                """, userId.toString()));
+        assertTrue(identities.testAccounts().contains(userId));
+
+        // L'administration testeuse décoche la case : vrai compte, ni testeur ni compte de test.
+        String realEmail = "vrai-" + UUID.randomUUID().toString().substring(0, 8) + "@test.example.org";
+        InvitationStore.Row real = invitations.reserve(testerAdmin, realEmail, "Vrai professeur", "teacher", null, null,
+                false, AccountRules.invitationTestAccount(true, "admin", false));
+        assertFalse(real.view().testAccount());
+        UUID realId = UUID.randomUUID();
+        Account realAccount = identities.activate(realId, realEmail, "");
+        assertFalse(realAccount.tester());
+        assertFalse(realAccount.testAccount());
+        assertNull(testerSince(realId));
+        assertEquals(0, events("identity.tester_granted", realId));
+        assertFalse(identities.testAccounts().contains(realId));
+    }
+
+    @Test
+    void uneInscriptionPubliqueQuiReprendUneInvitationDeTestOuvreUnVraiCompte() throws SQLException {
+        UUID adminId = admin();
+        identities.updateTesting(adminId, adminId, true, false, "");
+        String email = "reprise-" + UUID.randomUUID().toString().substring(0, 8) + "@test.example.org";
+        InvitationStore.Row invitation = invitations.reserve(identities.findAccount(adminId), email, "Élève de test",
+                "learner", null, "de");
+        assertTrue(invitation.testAccount());
+        execute("update identity.invitations set expires_at = now() - interval '1 minute' where id = ?", invitation.id());
+        SignupStore.Prepared prepared = signups.prepare(form("learner", email), "");
+        assertNotNull(prepared);
+        assertEquals(invitation.id(), prepared.invitationId());
+        assertEquals("false", text("select test_account::text from identity.invitations where id = ?", invitation.id()));
+    }
+
+    @Test
+    void laPierreTombaleRetireLeMarquageTesteurEtGardeLeCompteDeTest() throws SQLException {
+        UUID admin = admin();
+        UUID learner = profile("learner", "active", null);
+        identities.updateTesting(admin, learner, true, true, "");
+        assertTrue(identities.testAccounts().contains(learner));
+        deletions.anonymize(learner, admin, "");
+        assertEquals("false", text("select tester::text from identity.profiles where id = ?", learner));
+        assertNull(testerSince(learner));
+        assertEquals("true", text("select test_account::text from identity.profiles where id = ?", learner));
+        // Effacé : plus dans la liste des comptes de test, plus de marquage possible.
+        assertFalse(identities.testAccounts().contains(learner));
+        assertEquals(409, status(() -> identities.updateTesting(admin, learner, true, true, "")));
     }
 }

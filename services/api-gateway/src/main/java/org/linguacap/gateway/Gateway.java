@@ -105,7 +105,8 @@ public class Gateway {
             Map.entry("learning/cards", Map.of("context", "deck|session", "sessionId", UUID_PATH, "limit", PAGE_LIMIT)),
             Map.entry("learning/resources", Map.of("ownerId", UUID_PATH)),
             Map.entry("reports", Map.of("scope", "mine|queue", "status", "new|in_progress|resolved|rejected",
-                    "category", "bug|content|media|inappropriate|other")),
+                    "category", "bug|content|media|inappropriate|other|idea", "target", "feature")),
+            Map.entry("tests/module-reviews", Map.of("moduleId", "[a-z0-9][a-z0-9-]{0,79}")),
             Map.entry("admin/signups", Map.of("status", "email_pending|awaiting_approval|approved|rejected|expired|withdrawn")),
             Map.entry("admin/deletions", Map.of("status", "scheduled|cancelled|waiting|processing|failed|done")),
             Map.entry("admin/users", Map.of("status", "active|disabled|pending|erased")),
@@ -357,6 +358,8 @@ public class Gateway {
             if (path.matches("learning/paths/" + UUID_PATH + "/adjustments") || path.equals("learning/resources")
                     || path.matches(RESOURCE) || path.equals("learning/course-recommendations")) return learning;
             if (path.equals("reports") || path.matches("reports/" + UUID_PATH)) return tracking;
+            // EVO-058 : testeurs (verdicts, avis sur les modules) et synthèse de la recette.
+            if (path.equals("tests/me") || path.equals("tests/overview") || path.equals("tests/module-reviews")) return tracking;
             // Vague 4 : examens blancs et réglage d'auto-évaluation (EVO-018), suiveurs (EVO-022), annuaire et demandes (EVO-023).
             if (path.equals("assessments/mock-exams") || path.matches(MOCK_EXAM)
                     || path.matches("assessments/grading-settings/" + UUID_PATH)) return assessment;
@@ -424,6 +427,7 @@ public class Gateway {
                     || path.matches("learning/course-recommendations/" + UUID_PATH + "/(dismiss|done)")) return learning;
             if (path.equals(RESOURCE_FILES) || path.matches(RESOURCE_FILES + "/" + UUID_PATH + "/finalize")) return media;
             // EVO-048 : signalements et leur traitement.
+            if (path.equals("tests/ideas") || path.matches("tests/module-reviews/" + UUID_PATH + "/handle")) return tracking;
             if (path.equals("reports")
                     || path.matches("reports/" + UUID_PATH + "/(take|reply|note|resolve|reject|reopen|hide-message|read)")) {
                 return tracking;
@@ -451,7 +455,8 @@ public class Gateway {
                     && !path.equals(RESOURCE_FILES)) return media;
             if (path.matches("learning/sessions/" + UUID_PATH + "/activities/" + SLUG + "/progress")
                     || path.matches("learning/enrollments/" + UUID_PATH + "/(availability|starting-point)")) return learning;
-            if (path.matches("admin/users/" + UUID_PATH + "/(status|role|permissions|teacher|reviewer)")) return identity;
+            if (path.matches("admin/users/" + UUID_PATH + "/(status|role|permissions|teacher|reviewer|testing)")) return identity;
+            if (path.equals("tests/results") || path.matches("tests/module-reviews/" + SLUG)) return tracking;
             if (path.equals("me/language") || path.equals("me/teacher-profile")) return identity;
             if (path.matches("catalogue/placement-tests/" + UUID_PATH)) return catalogue;
             if (path.matches("assessments/(placements|practice)/" + UUID_PATH + "/answers")) return assessment;

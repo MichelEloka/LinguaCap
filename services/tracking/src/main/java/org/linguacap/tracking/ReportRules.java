@@ -17,10 +17,15 @@ import org.linguacap.common.HttpError;
  * Catalogue traite les signalements de contenu et de support (son, image) portant sur une activité, hors examen. Un
  * signalement fait pendant un examen n'est servi qu'à l'administration (aucune fuite d'un sujet). Un signalement n'est
  * jamais visible d'un autre utilisateur que son auteur et l'équipe qui le traite.
+ *
+ * <p>Retours des testeurs (EVO-058) : la cible {@code feature} (fonctionnalité du catalogue des testeurs) est réservée
+ * aux testeurs, porte un bogue (« ne marche pas ») ou une idée ({@code idea}, cette cible seulement), hors du débit des
+ * signalements (100 par jour, 3 ouverts par fonctionnalité) ; elle est traitée par l'administration seule, hors de la
+ * file « Signalements » et de « Mes signalements » (servis par le filtre {@code target=feature}).
  */
 final class ReportRules {
-    static final List<String> CATEGORIES = List.of("bug", "content", "media", "inappropriate", "other");
-    static final List<String> TARGET_KINDS = List.of("activity", "message", "question_message", "screen");
+    static final List<String> CATEGORIES = List.of("bug", "content", "media", "inappropriate", "other", "idea");
+    static final List<String> TARGET_KINDS = List.of("activity", "message", "question_message", "screen", "feature");
     static final List<String> STATUSES = List.of("new", "in_progress", "resolved", "rejected");
     /** Résolutions choisies par l'équipe ; « moderated » est posée par le masquage du message. */
     static final List<String> RESOLUTIONS = List.of("fixed", "duplicate", "not_reproducible", "not_an_issue", "other");
@@ -30,6 +35,11 @@ final class ReportRules {
     static final String MESSAGE = "message";
     static final String QUESTION_MESSAGE = "question_message";
     static final String SCREEN = "screen";
+    /** Fonctionnalité du catalogue des testeurs (EVO-058). */
+    static final String FEATURE = "feature";
+    static final String BUG = "bug";
+    /** Proposition d'amélioration d'un testeur : cible feature seulement. */
+    static final String IDEA = "idea";
     static final String NEW = "new";
     static final String IN_PROGRESS = "in_progress";
     static final String RESOLVED = "resolved";
@@ -53,6 +63,9 @@ final class ReportRules {
     static final int PER_DAY = 10;
     static final int OPEN_PER_ELEMENT = 3;
     static final int LIST_LIMIT = 200;
+    /** Retours des testeurs : hors des 10 signalements du jour, 100 par testeur et par jour, 3 ouverts par fonctionnalité. */
+    static final int FEATURE_PER_DAY = 100;
+    static final int OPEN_PER_FEATURE = 3;
 
     static final String DELETED_ACCOUNT = "Compte supprimé";
 
@@ -65,6 +78,10 @@ final class ReportRules {
     /** Nom et version courts (« Chrome 131 », « Android 15 ») : une chaîne User-Agent complète est refusée. */
     private static final Pattern SHORT_NAME = Pattern.compile("[\\p{L}\\p{N}][\\p{L}\\p{N} ._()-]{0,39}");
     private static final int LAST_ERROR_MAX = 300;
+    /** Fonctionnalité du catalogue des testeurs : « <profil>.<rubrique>.<fonction> », 120 caractères au plus. */
+    static final Pattern FEATURE_ID =
+            Pattern.compile("(learner|teacher|follower|admin|common)(\\.[a-z0-9]+(-[a-z0-9]+)*){2}");
+    static final int FEATURE_ID_MAX = 120;
 
     private ReportRules() {}
 
@@ -92,26 +109,50 @@ final class ReportRules {
     // --- Saisie ---------------------------------------------------------------------------------------------------
 
     /**
-     * Ce qu'un compte peut signaler : un suiveur (EVO-022) ne signale qu'un message de ses fils ou un écran, jamais une
-     * activité ni une réponse à une question (403).
+     * Ce qu'un compte peut signaler : un suiveur (EVO-022) ne signale qu'un message de ses fils ou un écran (et, s'il est
+     * testeur, une fonctionnalité), jamais une activité ni une réponse à une question (403).
      */
     static void checkReporter(String role, String targetKind) {
-        if (ExchangeRules.FOLLOWER.equals(role) && !MESSAGE.equals(targetKind) && !SCREEN.equals(targetKind)) {
+        if (ExchangeRules.FOLLOWER.equals(role) && !MESSAGE.equals(targetKind) && !SCREEN.equals(targetKind)
+                && !FEATURE.equals(targetKind)) {
             throw HttpError.forbidden("Un suiveur signale un message de ses échanges ou un écran.");
+        }
+    }
+
+    /** Retour sur une fonctionnalité (EVO-058) : testeurs seulement, comptes de test compris (403 sinon). */
+    static void checkTester(boolean tester, String targetKind) {
+        if (FEATURE.equals(targetKind) && !tester) {
+            throw HttpError.forbidden("Les retours sur les fonctionnalités sont réservés aux testeurs.");
+        }
+    }
+
+    /** Idée d'amélioration : sur une fonctionnalité seulement (400 sinon). */
+    static void checkCategory(String category, String targetKind) {
+        if (IDEA.equals(category) && !FEATURE.equals(targetKind)) {
+            throw HttpError.badRequest("Une idée d’amélioration porte sur une fonctionnalité testée.");
         }
     }
 
     static String category(String value) {
         if (value == null || !CATEGORIES.contains(value)) {
             throw HttpError.badRequest("Catégorie inconnue : bogue, erreur dans le contenu, son ou image défectueux,"
-                    + " contenu inapproprié ou autre.");
+                    + " contenu inapproprié, autre ou idée d’amélioration.");
         }
         return value;
     }
 
     static String targetKind(String value) {
         if (value == null || !TARGET_KINDS.contains(value)) {
-            throw HttpError.badRequest("Élément signalé inconnu : activité, message, réponse à une question ou écran.");
+            throw HttpError.badRequest("Élément signalé inconnu : activité, message, réponse à une question, écran ou"
+                    + " fonctionnalité.");
+        }
+        return value;
+    }
+
+    /** Fonctionnalité du catalogue des testeurs (« learner.seances.demarrer ») : 400 si absente ou mal formée. */
+    static String featureId(String value) {
+        if (value == null || value.length() > FEATURE_ID_MAX || !FEATURE_ID.matcher(value).matches()) {
+            throw HttpError.badRequest("Fonctionnalité inconnue : indiquez « <profil>.<rubrique>.<fonction> ».");
         }
         return value;
     }
@@ -276,6 +317,22 @@ final class ReportRules {
         return value == null || value.isBlank() ? null : category(value);
     }
 
+    /**
+     * Filtre de cible (EVO-058) : {@code feature} sert les retours des testeurs seulement (file : administration ; les
+     * siens : testeurs ; 403 sinon) ; sans filtre, « Mes signalements » et la file les excluent.
+     */
+    static boolean featureFilter(String value, String scope, Viewer viewer, boolean tester) {
+        if (value == null || value.isBlank()) return false;
+        if (!FEATURE.equals(value)) throw HttpError.badRequest("Cible inconnue : feature (retours des testeurs).");
+        if ("queue".equals(scope) && !viewer.admin()) {
+            throw HttpError.forbidden("Les retours des testeurs sont traités par l’administration.");
+        }
+        if (!"queue".equals(scope) && !tester) {
+            throw HttpError.forbidden("Les retours sur les fonctionnalités sont réservés aux testeurs.");
+        }
+        return true;
+    }
+
     // --- Qui traite -----------------------------------------------------------------------------------------------
 
     /** Signalement traité par la permission Catalogue : contenu ou support d'une activité, hors examen. */
@@ -283,8 +340,10 @@ final class ReportRules {
         return ACTIVITY.equals(targetKind) && CATALOGUE_CATEGORIES.contains(category) && !ExchangeRules.EXAM.equals(context);
     }
 
+    /** Retour d'un testeur (cible feature) : administration seule. */
     static boolean canHandle(Viewer viewer, String targetKind, String category, String context) {
         if (viewer.admin()) return true;
+        if (FEATURE.equals(targetKind)) return false;
         return viewer.handler() && catalogueScope(targetKind, category, context);
     }
 
@@ -322,12 +381,45 @@ final class ReportRules {
         return "/espace/signalements?report=" + reportId;
     }
 
+    /** Lien d'un retour de testeur (EVO-058) : la fonctionnalité dans l'espace « Tests ». */
+    static String featureLink(String featureId) {
+        return "/espace/tests?fonction=" + featureId;
+    }
+
+    /** Lien d'un avis au signaleur : l'espace « Tests » pour un retour de testeur, sinon « Mes signalements ». */
+    static String avisLink(UUID reportId, String targetKind, String featureId) {
+        return FEATURE.equals(targetKind) && featureId != null ? featureLink(featureId) : link(reportId);
+    }
+
     static String answeredTitle(long number) {
         return "L’équipe LinguaCap a répondu à votre signalement n° " + number;
     }
 
+    static String answeredTitle(long number, String targetKind) {
+        return FEATURE.equals(targetKind) ? "Réponse de l’équipe à votre retour de test" : answeredTitle(number);
+    }
+
     static String closedTitle(long number, boolean rejected) {
         return rejected ? "Votre signalement n° " + number + " a été clos" : "Votre signalement n° " + number + " est traité";
+    }
+
+    /** Clôture d'un retour de testeur : « Corrigé : à retester » si la résolution est « corrigé », sinon « clos ». */
+    static String closedTitle(long number, boolean rejected, String targetKind, String resolution) {
+        if (!FEATURE.equals(targetKind)) return closedTitle(number, rejected);
+        return !rejected && "fixed".equals(resolution) ? "Corrigé : à retester" : "Retour de test clos";
+    }
+
+    /** Corps d'un avis de clôture d'un retour de testeur corrigé, sans message de l'équipe : l'invitation à retester. */
+    static String closedBody(String resolution, Long duplicateNumber, String text, String targetKind) {
+        if (FEATURE.equals(targetKind) && "fixed".equals(resolution) && (text == null || text.isBlank())) {
+            return "La fonctionnalité est corrigée : testez-la de nouveau et donnez votre verdict.";
+        }
+        return closedBody(resolution, duplicateNumber, text);
+    }
+
+    /** Un retour « ne marche pas » clos comme corrigé remet le verdict du testeur à « à retester ». */
+    static boolean retest(String targetKind, String category, String status, String resolution) {
+        return FEATURE.equals(targetKind) && BUG.equals(category) && RESOLVED.equals(status) && "fixed".equals(resolution);
     }
 
     /** Corps d'un avis de clôture : le message de l'équipe s'il y en a un, sinon une phrase selon la résolution. */

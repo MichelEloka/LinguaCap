@@ -503,7 +503,7 @@ class NotificationFeed {
         UUID id = UUID.fromString(envelope.path("eventId").asText());
         UUID learnerId = envelope.hasNonNull("learnerId") ? UUID.fromString(envelope.path("learnerId").asText()) : null;
         return new Event(id, envelope.path("type").asText(), OffsetDateTime.parse(envelope.path("occurredAt").asText()),
-                learnerId, envelope.path("data"));
+                learnerId, envelope.path("data"), uuid(envelope.path("subject").path("id")));
     }
 
     /** Équipe d'un élève d'après les événements d'Identités : activation, professeur référent, correcteur désigné. */
@@ -708,11 +708,15 @@ class NotificationFeed {
      *   jamais pour un effacement) : l'élève et le suiveur ; suiveur proposé ({@code follower_invited}) par l'équipe :
      *   l'élève, et le suiveur s'il a déjà un compte ; jalons (niveau validé, objectif atteint, examen blanc fait) : les
      *   suiveurs actifs de l'élève ;</li>
-     *   <li>directory (EVO-023, {@code teacher_request_accepted|declined|expired|withdrawn}) : l'élève.</li>
+     *   <li>directory (EVO-023, {@code teacher_request_accepted|declined|expired|withdrawn}) : l'élève ;</li>
+     *   <li>tester (EVO-058, {@code tester_granted}, compte marqué testeur par l'administration ou activé depuis
+     *   l'invitation d'un testeur) : le compte, quel que soit son rôle (sujet de l'événement) ; {@code testing_changed}
+     *   (audit) : aucun avis.</li>
      * </ul>
      * Un avis n'est jamais adressé à l'auteur de l'action ({@code actorId}).
      */
     static List<Avis> avis(Event event, Contacts contacts, Lookup lookup) {
+        if (TESTER_GRANTED.equals(event.type())) return testerGranted(event);
         UUID learner = event.learnerId();
         JsonNode data = event.data();
         if (learner == null || data == null) return List.of();
@@ -817,6 +821,25 @@ class NotificationFeed {
         UUID actor = actor(data);
         if (actor != null) avis.removeIf(item -> actor.equals(item.recipientId()));
         return avis;
+    }
+
+    // --- Testeurs (EVO-058) -------------------------------------------------------------------------------------------
+
+    static final String TESTER_GRANTED = "identity.tester_granted";
+
+    /**
+     * Compte devenu testeur ({@code by} « admin » : marqué par l'administration ; « invitation » : activé depuis
+     * l'invitation d'un testeur) : avis au compte, sujet de l'événement (l'élève de l'événement à défaut) ; jamais à
+     * l'auteur de l'action.
+     */
+    private static List<Avis> testerGranted(Event event) {
+        UUID account = event.subjectId() != null ? event.subjectId() : event.learnerId();
+        if (account == null) return List.of();
+        UUID actor = event.data() == null ? null : actor(event.data());
+        if (account.equals(actor)) return List.of();
+        return List.of(new Avis(account, "tester_granted", "Vous êtes testeur de LinguaCap",
+                "Un espace « Tests » s’ajoute à votre menu : vérifiez chaque fonctionnalité et donnez votre avis.",
+                "/espace/tests", null));
     }
 
     // --- Suiveurs (EVO-022), certificat (EVO-021), annuaire (EVO-023) -----------------------------------------------

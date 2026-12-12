@@ -31,7 +31,7 @@ class IdentityStore {
     /** Compte et sa demande de suppression ouverte (au plus une, account_deletions_open_idx) : lu à chaque /v1/me. */
     private static final String ACCOUNT = """
             select p.id, p.display_name, p.role, p.teacher_id, p.status, p.last_seen_at, p.language_id,
-                   p.email, p.bio, p.photo_id, p.photo_url,
+                   p.email, p.bio, p.photo_id, p.photo_url, p.tester, p.test_account,
                    d.id as deletion_id, d.status as deletion_status, d.scheduled_for as deletion_scheduled_for,
                    d.requested_by_role as deletion_requested_by,
                    coalesce((select array_agg(t.document || ':' || t.version) from identity.terms_acceptances t
@@ -49,7 +49,7 @@ class IdentityStore {
     private static final String ADMIN_USERS = """
             select p.id, p.display_name, p.role, p.status, p.teacher_id, t.display_name as teacher_name, p.language_id,
                    r.reviewer_id, rp.display_name as reviewer_name, p.created_at, p.last_seen_at, p.disabled_at,
-                   coalesce(p.email, i.email) as email, p.bio, p.photo_url,
+                   coalesce(p.email, i.email) as email, p.bio, p.photo_url, p.tester, p.test_account, p.tester_since,
                    i.created_at as invited_at, i.accepted_at as activated_at,
                    coalesce(array_agg(pe.permission order by pe.permission)
                             filter (where pe.permission is not null), '{}') as permissions
@@ -88,6 +88,7 @@ class IdentityStore {
      * de son invitation, à défaut la première langue de son professeur référent ; sinon il la choisira lui-même.
      * Une invitation née d'une inscription publique (EVO-016) crée un compte « pending » : la demande passe à
      * awaiting_approval, les textes acceptés sont recopiés, et l'événement account_activated attend la validation.
+     * L'invitation d'un testeur (EVO-058) crée un compte de test, lui-même testeur depuis son activation.
      */
     Account activate(UUID id, String verifiedEmail, String requestId) {
         return db.transaction("activate invitation", connection -> {
@@ -99,9 +100,10 @@ class IdentityStore {
             String languageId;
             UUID signupRequestId;
             boolean under15;
+            boolean testAccount;
             try (PreparedStatement statement = connection.prepareStatement("""
                     select i.id, i.display_name, i.role, i.teacher_id, i.invited_by, i.language_id, i.signup_request_id,
-                           i.under_15, s.status as signup_status
+                           i.under_15, i.test_account, s.status as signup_status
                     from identity.invitations i
                     left join identity.signup_requests s on s.id = i.signup_request_id
                     where i.email = ? and i.accepted_at is null and i.cancelled_at is null and i.expires_at > now()
@@ -120,6 +122,7 @@ class IdentityStore {
                     languageId = rows.getString("language_id");
                     signupRequestId = rows.getObject("signup_request_id", UUID.class);
                     under15 = rows.getBoolean("under_15");
+                    testAccount = rows.getBoolean("test_account");
                     // Inscription close (expirée, retirée, refusée) : le lien ne crée plus de compte.
                     if (signupRequestId != null && !"email_pending".equals(rows.getString("signup_status"))) {
                         return findAccount(connection, id);
@@ -135,8 +138,9 @@ class IdentityStore {
             }
             db.setActor(connection, invitedBy);
             try (PreparedStatement insert = connection.prepareStatement("""
-                    insert into identity.profiles (id, display_name, role, teacher_id, language_id, email, status, under_15)
-                    values (?, ?, ?, ?, ?, ?, ?, ?)
+                    insert into identity.profiles (id, display_name, role, teacher_id, language_id, email, status, under_15,
+                                                   tester, test_account, tester_since)
+                    values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, case when ? then now() end)
                     on conflict (id) do nothing
                     """)) {
                 insert.setObject(1, id);
@@ -147,6 +151,9 @@ class IdentityStore {
                 insert.setString(6, verifiedEmail);
                 insert.setString(7, signup ? "pending" : "active");
                 insert.setBoolean(8, under15 && "learner".equals(role));
+                insert.setBoolean(9, testAccount);
+                insert.setBoolean(10, testAccount);
+                insert.setBoolean(11, testAccount);
                 insert.executeUpdate();
             }
             // Suiveur (EVO-022) : les liens invités par cette invitation lui sont rattachés ; son accord reste attendu.
@@ -171,6 +178,10 @@ class IdentityStore {
             data.put("languageId", languageId);
             db.record(connection, "identity.account_activated", "account", id,
                     "learner".equals(role) ? id : null, requestId, data);
+            // Invité d'un testeur (EVO-058) : compte de test et testeur dès l'activation, avec l'avis « Vous êtes testeur ».
+            if (testAccount) {
+                db.record(connection, "identity.tester_granted", "account", id, null, requestId, Map.of("by", "invitation"));
+            }
             return findAccount(connection, id);
         });
     }
@@ -322,6 +333,55 @@ class IdentityStore {
             db.record(connection, "identity.permissions_changed", "account", targetId, null, requestId,
                     Map.of("permissions", List.copyOf(wanted), "by", callerId.toString()));
             return null;
+        });
+    }
+
+    /**
+     * Marquage testeur et compte de test par l'administration (EVO-058) : tester_since posé au passage à testeur (gardé
+     * s'il l'était déjà), effacé au retrait. Le passage à testeur émet identity.tester_granted { by: "admin" } (l'avis
+     * « Vous êtes testeur » de Suivi) ; tout changement émet identity.testing_changed { tester, testAccount, by } pour
+     * l'historique. Rien ne change : aucun événement.
+     */
+    void updateTesting(UUID callerId, UUID targetId, Boolean requestedTester, Boolean requestedTestAccount,
+                       String requestId) {
+        db.transaction("update testing", connection -> {
+            Account target = lock(connection, targetId);
+            AccountRules.checkTestingChange(target, requestedTester, requestedTestAccount);
+            boolean tester = requestedTester;
+            boolean testAccount = requestedTestAccount;
+            if (tester == target.tester() && testAccount == target.testAccount()) return null;
+            try (PreparedStatement update = connection.prepareStatement("""
+                    update identity.profiles
+                    set tester = ?, tester_since = case when ? then coalesce(tester_since, now()) end,
+                        test_account = ?, updated_at = now()
+                    where id = ?
+                    """)) {
+                update.setBoolean(1, tester);
+                update.setBoolean(2, tester);
+                update.setBoolean(3, testAccount);
+                update.setObject(4, targetId);
+                update.executeUpdate();
+            }
+            if (tester && !target.tester()) {
+                db.record(connection, "identity.tester_granted", "account", targetId, null, requestId,
+                        Map.of("by", "admin"));
+            }
+            db.record(connection, "identity.testing_changed", "account", targetId, null, requestId,
+                    Map.of("tester", tester, "testAccount", testAccount, "by", callerId.toString()));
+            return null;
+        });
+    }
+
+    /** Comptes de test non effacés (EVO-058) : exclus des indicateurs de l'administration par Suivi. */
+    List<UUID> testAccounts() {
+        return db.read("list test accounts", connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "select id from identity.profiles where test_account and status <> 'erased' order by id");
+                 ResultSet rows = statement.executeQuery()) {
+                List<UUID> ids = new ArrayList<>();
+                while (rows.next()) ids.add(rows.getObject(1, UUID.class));
+                return ids;
+            }
         });
     }
 
@@ -585,6 +645,10 @@ class IdentityStore {
         }
     }
 
+    /**
+     * Questionnaires des professeurs actifs pour les indicateurs (sans identifiant) : les comptes de test en sont exclus
+     * ici, Suivi ne pouvant pas les retirer lui-même (EVO-058).
+     */
     List<TeacherKpiProfile> teacherKpiProfiles() {
         return db.read("read teacher KPI profiles", connection -> {
             try (PreparedStatement statement = connection.prepareStatement("""
@@ -592,7 +656,7 @@ class IdentityStore {
                            tp.accepting_new_students, tp.course_creation_mode
                     from identity.profiles p
                     left join identity.teacher_profiles tp on tp.profile_id = p.id
-                    where p.role = 'teacher' and p.status = 'active'
+                    where p.role = 'teacher' and p.status = 'active' and not p.test_account
                     """); ResultSet rows = statement.executeQuery()) {
                 List<TeacherKpiProfile> data = new ArrayList<>();
                 while (rows.next()) {
@@ -707,7 +771,8 @@ class IdentityStore {
                         rows.getObject("last_seen_at", OffsetDateTime.class), Set.copyOf(texts(rows.getArray("permissions"))),
                         rows.getString("language_id"), rows.getString("email"), rows.getString("bio"),
                         rows.getObject("photo_id", UUID.class), rows.getString("photo_url"), deletion,
-                        Set.copyOf(texts(rows.getArray("acceptances"))));
+                        Set.copyOf(texts(rows.getArray("acceptances"))), rows.getBoolean("tester"),
+                        rows.getBoolean("test_account"));
             }
         }
     }
@@ -830,7 +895,8 @@ class IdentityStore {
                 text(rows.getObject("last_seen_at", OffsetDateTime.class)),
                 text(rows.getObject("created_at", OffsetDateTime.class)),
                 text(rows.getObject("disabled_at", OffsetDateTime.class)),
-                rows.getString("bio"), rows.getString("photo_url"));
+                rows.getString("bio"), rows.getString("photo_url"), rows.getBoolean("tester"),
+                rows.getBoolean("test_account"), text(rows.getObject("tester_since", OffsetDateTime.class)));
     }
 
     static List<String> texts(Array array) throws SQLException {

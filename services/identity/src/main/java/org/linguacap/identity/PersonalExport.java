@@ -128,7 +128,8 @@ class PersonalExport {
         ObjectNode profile = document.putObject("account");
         try (PreparedStatement query = connection.prepareStatement("""
                 select p.id, p.display_name, p.role, p.status, p.email, p.language_id, p.bio, p.photo_url, p.created_at,
-                       p.last_seen_at, p.teacher_id, t.display_name as teacher_name, p.under_15, p.adult_declared_at
+                       p.last_seen_at, p.teacher_id, t.display_name as teacher_name, p.under_15, p.adult_declared_at,
+                       p.tester, p.tester_since, p.test_account
                 from identity.profiles p left join identity.profiles t on t.id = p.teacher_id
                 where p.id = ?
                 """)) {
@@ -149,6 +150,10 @@ class PersonalExport {
                     profile.put("teacherName", rows.getString("teacher_name"));
                     if (account.is("learner")) profile.put("under15", rows.getBoolean("under_15"));
                     if (account.is("follower")) profile.put("adultDeclaredAt", text(rows, "adult_declared_at"));
+                    // Testeur et compte de test (EVO-058).
+                    profile.put("tester", rows.getBoolean("tester"));
+                    profile.put("testerSince", text(rows, "tester_since"));
+                    profile.put("testAccount", rows.getBoolean("test_account"));
                 }
             }
         }

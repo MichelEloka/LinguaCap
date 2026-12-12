@@ -162,6 +162,8 @@ class FollowerStore {
      * lien dans son espace ; une adresse inconnue reçoit une invitation (partagée si un autre élève l'a déjà invitée) ;
      * une adresse d'un autre rôle, ou d'une invitation d'un autre rôle en cours, donne un lien qui expire à 7 jours.
      * Une même adresse ne crée jamais deux liens ouverts pour un élève. Renvoie le lien d'activation à envoyer, ou null.
+     * L'invitation créée ou reprise par un testeur crée un compte de test (EVO-058) ; une invitation de suiveur en cours
+     * garde celui de son premier auteur, et une liaison à un compte suiveur existant ne change aucun drapeau.
      */
     Delivery invite(Caller caller, UUID learnerId, String email, String displayName, String relation, String requestId) {
         return db.transaction("invite follower", connection -> {
@@ -183,6 +185,7 @@ class FollowerStore {
                     """, learnerId, hash);
             if (sameAddress != null) return unsent(connection, (UUID) sameAddress.get("invitation_id"));
             boolean imposed = FollowerRules.imposed(inviterRole, under15(connection, learnerId));
+            boolean testAccount = AccountRules.invitationTestAccount(caller.tester(), caller.role(), null);
             UUID followerId = null;
             UUID invitationId = null;
             boolean send = false;
@@ -202,9 +205,9 @@ class FollowerStore {
                     invitationId = UUID.randomUUID();
                     execute(connection, """
                             insert into identity.invitations
-                                (id, email, display_name, role, invited_by, expires_at, follow_learner_id)
-                            values (?, ?, ?, 'follower', ?, now() + interval '7 days', ?)
-                            """, invitationId, email, displayName, caller.id(), learnerId);
+                                (id, email, display_name, role, invited_by, expires_at, follow_learner_id, test_account)
+                            values (?, ?, ?, 'follower', ?, now() + interval '7 days', ?, ?)
+                            """, invitationId, email, displayName, caller.id(), learnerId, testAccount);
                     send = true;
                 } else {
                     boolean accepted = (Boolean) invitation.get("accepted");
@@ -226,9 +229,9 @@ class FollowerStore {
                                     update identity.invitations
                                     set role = 'follower', follow_learner_id = ?, display_name = ?, teacher_id = null,
                                         language_id = null, under_15 = false, invited_by = ?, cancelled_at = null,
-                                        expires_at = now() + interval '7 days'
+                                        expires_at = now() + interval '7 days', test_account = ?
                                     where id = ?
-                                    """, learnerId, displayName, caller.id(), invitationId);
+                                    """, learnerId, displayName, caller.id(), testAccount, invitationId);
                         }
                         send = true;
                         reissued = ((Number) invitation.get("send_count")).intValue() > 0;

@@ -213,6 +213,26 @@ Examens blancs au format des certificats (EVO-018, EVO-020), certificat visé au
 
 **Ordre de mise en production** : vague 3 déployée (ou avec) ; migrations `20261211000100` à `20261211000700` (droits dans `infra/pilot/db-grants.sql`) ; services Catalogue, Évaluations, Apprentissage, Identités, Suivi, puis passerelle, Worker et interface (Suivi avant l’interface : l’ancien service refuse le canal `follower`) ; aucun secret ni tâche Cloud Scheduler nouveaux ; import des examens blancs (`--bank blancs`) en brouillon, relecture, publication par niveau (`infra/pilot/README.md`).
 
+## Testeurs et comptes de test (contrat 1.17.0, EVO-058)
+
+Recette dans la plateforme : l’administration marque des comptes testeurs ; le testeur vérifie chaque fonctionnalité de son profil (catalogue fixe de l’interface, `src/features/testing/catalogue/`), dit ce qui ne va pas, propose des améliorations et, élève, note chaque module de cours ; tout remonte à l’administration. Plan : `.travail/testeurs/SPEC.md`.
+
+**Identités**
+- `CurrentProfile.tester` et `.testAccount` ; `AdminUser.tester`, `.testAccount`, `.testerSince`. `PUT /admin/users/{userId}/testing` `TestingChange` `{ tester, testAccount }` → `AdminUserDetail` (administration ; 409 pour un compte effacé ou une inscription en attente).
+- Un compte invité par un testeur est compte de test et testeur (`Invitation.testAccount`, aussi pour les suiveurs) ; un administrateur testeur peut inviter un vrai compte avec `InvitationRequest.testAccount: false`. Inscription publique : jamais.
+- Annuaire : un professeur compte de test n’est listé que pour un testeur, un compte de test ou l’administration (`DirectoryTeacher.testAccount`). Indicateurs : comptes de test exclus de tous les calculs, `KpiDashboard.testAccountsExcluded`.
+
+**Suivi**
+- Retours des testeurs dans les signalements : cible `feature` (`featureId` « <profil>.<rubrique>.<fonction> », testeur seulement, 403 sinon), catégorie `idea` (cible `feature` seulement). Hors de la file « Signalements » et de « Mes signalements » sans `target=feature` ; traités par l’administration seulement ; hors du débit de 10 par jour (100 retours par jour, 3 ouverts par testeur et par fonctionnalité). Une clôture `fixed` d’un retour « ne marche pas » remet la fonctionnalité « à retester » pour son testeur.
+- `GET /tests/me` → `MyTests` ; `PUT /tests/results` `{ featureId, verdict: ok|ko, text?, clientId }` (ko : texte obligatoire, retour créé) ; `POST /tests/ideas` ; `PUT /tests/module-reviews/{moduleId}` (note 1 à 5, avis, axes d’amélioration ; un avis par testeur et par module, remis à lire à chaque envoi). Administration : `GET /tests/overview`, `GET /tests/module-reviews?moduleId=`, `POST /tests/module-reviews/{reviewId}/handle`.
+- Cloche de l’administration : élément `tests` `{ feedback, reviews }`. Avis `tester_granted` au compte marqué testeur.
+
+**Passerelle** : filtres `reports` `target=feature` et `category=idea`, `tests/module-reviews` `moduleId`.
+
+**Événements** : Identités `identity.tester_granted` (sujet `account`, sans `learnerId`, données `{ by: "admin" }` au marquage ou `{ by: "invitation" }` à l’activation d’un invité de testeur ; sans nom ni adresse) et `identity.testing_changed` (`{ tester, testAccount, by }`, audit de chaque changement). La route interne `/v1/internal/identity/teacher-profiles` omet les professeurs comptes de test.
+
+**Ordre de mise en production** : migrations `20261212000100` (Identités) et `20261212000200` (Suivi), droits dans `infra/pilot/db-grants.sql` ; services Identités puis Suivi (Suivi lit `tester` sur `/v1/me` et appelle `GET /v1/internal/identity/test-accounts`), passerelle, interface ; aucun secret ni tâche nouveaux.
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.

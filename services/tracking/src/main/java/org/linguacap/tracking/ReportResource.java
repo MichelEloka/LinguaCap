@@ -24,6 +24,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.linguacap.common.HttpError;
+import org.linguacap.common.IdentityClient;
 import org.linguacap.common.Permissions;
 import org.linguacap.common.ServiceClient;
 import org.linguacap.tracking.ExchangeDirectory.Learner;
@@ -38,6 +39,10 @@ import org.linguacap.tracking.ReportStore.ReportRow;
  * cours, vérifiée au catalogue sans corrigé), un message d'un fil qu'il lit, une réponse à une question qu'il lit ou un
  * écran ; l'équipe traite la file (Q7) ; le signaleur suit ses signalements et reçoit un avis à la réponse et à la
  * clôture. Pendant un examen, le signalement reste permis et n'est servi qu'à l'administration.
+ *
+ * <p>Retours des testeurs (EVO-058) : un testeur signale aussi une fonctionnalité de son catalogue (cible
+ * {@code feature}, bogue ou idée), traitée par l'administration seule ; ces retours sont servis par le filtre
+ * {@code target=feature} et exclus sans lui de « Mes signalements » et de la file.
  */
 @Path("/v1/reports")
 @Produces(MediaType.APPLICATION_JSON)
@@ -65,6 +70,8 @@ public class ReportResource {
         TargetInput target = request.target();
         String kind = ReportRules.targetKind(target.kind());
         ReportRules.checkReporter(caller.role(), kind);
+        ReportRules.checkTester(IdentityClient.tester(me), kind);
+        ReportRules.checkCategory(category, kind);
         String text = ReportRules.text(request.text());
         UUID clientId = ExchangeRules.clientId(request.clientId());
         String screenValue = request.screen() != null ? request.screen() : target.screen();
@@ -74,6 +81,8 @@ public class ReportResource {
             case ReportRules.ACTIVITY -> activity(caller, me, category, target, screen, technical, text, clientId);
             case ReportRules.MESSAGE -> message(caller, category, target, screen, technical, text, clientId);
             case ReportRules.QUESTION_MESSAGE -> questionMessage(caller, category, target, screen, technical, text, clientId);
+            case ReportRules.FEATURE -> ReportStore.NewReport.feature(caller.id(), caller.role(), category,
+                    ReportRules.featureId(target.featureId()), screen, technical, text, clientId);
             default -> screen(caller, me, category, target, screen, technical, text, clientId);
         };
         ReportStore.Created created = store.create(report, OffsetDateTime.now());
@@ -85,17 +94,19 @@ public class ReportResource {
     /**
      * « Mes signalements » ({@code scope=mine}, par défaut) ou file de l'équipe ({@code scope=queue} : administration,
      * ou permission Catalogue pour les contenus et supports d'activité hors examen), 200 au plus ; filtres d'état et de
-     * catégorie ; nombres de nouveaux et d'en cours dans la même portée.
+     * catégorie ; nombres de nouveaux et d'en cours dans la même portée. {@code target=feature} : retours des testeurs
+     * seulement (file : administration ; les siens : testeurs) ; sans ce filtre, ils sont exclus.
      */
     @GET
     public ReportList list(@QueryParam("scope") String scopeValue, @QueryParam("status") String statusValue,
-                           @QueryParam("category") String categoryValue) {
+                           @QueryParam("category") String categoryValue, @QueryParam("target") String targetValue) {
         Viewer viewer = viewer();
         String scope = ReportRules.scope(scopeValue, viewer);
+        boolean feature = ReportRules.featureFilter(targetValue, scope, viewer, IdentityClient.tester(directory.me()));
         String status = ReportRules.statusFilter(statusValue);
         String category = ReportRules.categoryFilter(categoryValue);
-        List<ReportRow> rows = store.list(viewer, scope, status, category, ReportRules.LIST_LIMIT);
-        ReportStore.Counts counts = store.counts(viewer, scope);
+        List<ReportRow> rows = store.list(viewer, scope, feature, status, category, ReportRules.LIST_LIMIT);
+        ReportStore.Counts counts = store.counts(viewer, scope, feature);
         Map<UUID, Person> people = people(rows, List.of());
         List<Report> reports = new ArrayList<>();
         for (ReportRow row : rows) reports.add(view(viewer, row, List.of(), people));
@@ -340,7 +351,8 @@ public class ReportResource {
         return view(viewer, row, events, people(List.of(row), events));
     }
 
-    private Report view(Viewer viewer, ReportRow row, List<EventRow> events) {
+    /** Signalement vu par l'appelant, sans historique (création, retour d'un testeur). */
+    Report view(Viewer viewer, ReportRow row, List<EventRow> events) {
         return view(viewer, row, events, people(List.of(row), events));
     }
 
@@ -368,7 +380,7 @@ public class ReportResource {
                 : new AnchorView(anchor.kind(), anchor.ref(), anchor.index(), excerpt);
         Target target = new Target(row.targetKind(), row.languageId(), row.levelCode(), row.trackVersionId(),
                 row.activityId(), row.activityTitle(), anchorView, excerpt, row.context(), row.sessionId(), row.messageId(),
-                row.questionMessageId(), hidden, link(viewer, row, mine));
+                row.questionMessageId(), hidden, link(viewer, row, mine), row.featureId());
         PersonView reporter = staff ? person(row.reporterId(), row.reporterRole(), people) : null;
         PersonView assignee = staff && row.assigneeId() != null ? person(row.assigneeId(), null, people) : null;
         List<Event> views = new ArrayList<>();
@@ -397,9 +409,13 @@ public class ReportResource {
                 MessageResource.instant(row.updatedAt()), views);
     }
 
-    /** Lien utile au lecteur : l'activité pour l'élève qui l'a signalée, sinon les messages ou les questions. */
+    /**
+     * Lien utile au lecteur : l'activité pour l'élève qui l'a signalée, sinon les messages ou les questions ; la
+     * fonctionnalité dans l'espace « Tests » pour un retour de testeur.
+     */
     private static String link(Viewer viewer, ReportRow row, boolean mine) {
         return switch (row.targetKind()) {
+            case ReportRules.FEATURE -> row.featureId() == null ? null : ReportRules.featureLink(row.featureId());
             case ReportRules.ACTIVITY -> mine && viewer.learner() && row.trackVersionId() != null
                     && ("session".equals(row.context()) || "library".equals(row.context()))
                     ? ExchangeRules.link(row.context(), row.sessionId(), row.trackVersionId(), row.activityId()) : null;
@@ -409,7 +425,8 @@ public class ReportResource {
         };
     }
 
-    private static PersonView person(UUID id, String role, Map<UUID, Person> people) {
+    /** Personne citée (signaleur, responsable, auteur d'un avis sur un module) : nom retenu, ou mention d'effacement. */
+    static PersonView person(UUID id, String role, Map<UUID, Person> people) {
         if (id == null) return new PersonView(null, ReportRules.DELETED_ACCOUNT, role);
         Person person = people.get(id);
         if (person == null) {
@@ -431,9 +448,13 @@ public class ReportResource {
 
     public record AnchorInput(String kind, String ref, Integer index, String excerpt) {}
 
-    /** Élément signalé ; screen accepté ici aussi (la forme du contrat le porte à la racine de la requête). */
+    /**
+     * Élément signalé ; screen accepté ici aussi (la forme du contrat le porte à la racine de la requête) ; featureId :
+     * fonctionnalité du catalogue des testeurs (cible feature).
+     */
     public record TargetInput(String kind, String trackVersionId, String activityId, AnchorInput anchor, String context,
-                              String sessionId, String messageId, String questionMessageId, String screen) {}
+                              String sessionId, String messageId, String questionMessageId, String screen,
+                              String featureId) {}
 
     public record CreateRequest(String category, TargetInput target, String screen, JsonNode technical, String text,
                                 String clientId) {}
@@ -448,10 +469,13 @@ public class ReportResource {
 
     public record AnchorView(String kind, String ref, Integer index, String excerpt) {}
 
-    /** messageHidden : message cité masqué par la modération ; link : écran utile au lecteur, ou null. */
+    /**
+     * messageHidden : message cité masqué par la modération ; link : écran utile au lecteur, ou null ; featureId :
+     * fonctionnalité testée (cible feature), null ailleurs.
+     */
     public record Target(String kind, String languageId, String levelCode, UUID trackVersionId, String activityId,
                          String activityTitle, AnchorView anchor, String excerpt, String context, UUID sessionId,
-                         UUID messageId, UUID questionMessageId, boolean messageHidden, String link) {}
+                         UUID messageId, UUID questionMessageId, boolean messageHidden, String link, String featureId) {}
 
     /** Personne citée : null id pour un compte supprimé (« Compte supprimé »). */
     public record PersonView(UUID id, String name, String role) {}

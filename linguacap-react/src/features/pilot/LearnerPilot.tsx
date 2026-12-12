@@ -11,6 +11,7 @@ import { LearnerDashboard } from './LearnerDashboard';
 import { DiagnosticPage } from './study-diagnostic';
 import { useAttention } from '../exchanges/attention';
 import { CardsBadge } from '../cards/CardsBadge';
+import { seesTests } from '../testing/testing-navigation';
 
 const LearnerOnboarding = lazy(() => import('../onboarding/LearnerOnboarding').then((module) => ({ default: module.LearnerOnboarding })));
 const LearnerContractPage = lazy(() => import('./learner-contract').then((module) => ({ default: module.LearnerContractPage })));
@@ -30,6 +31,8 @@ const ProfilePage = lazy(() => import('../profile/ProfilePage').then((module) =>
 const ReportsPage = lazy(() => import('../reports/ReportsPage').then((module) => ({ default: module.ReportsPage })));
 // Vague 4 : annuaire des professeurs et demande de suivi (EVO-023, lot F12), pour l'élève autonome.
 const DirectoryPage = lazy(() => import('../directory/DirectoryPage').then((module) => ({ default: module.DirectoryPage })));
+// Recette (EVO-058) : espace « Tests » du testeur (fonctionnalités à vérifier, retours, avis sur les modules).
+const TestsPage = lazy(() => import('../testing/TestsPage').then((module) => ({ default: module.TestsPage })));
 
 /** `unavailable` : la route d'accueil ne répond pas (service antérieur à l'incrément) ; l'espace reste alors ouvert. */
 type Onboarding = OnboardingState | 'unavailable' | null;
@@ -128,6 +131,7 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
       {/* Annuaire : ouvert dès la langue choisie (l'écran le demande sinon) ; un élève accompagné y lit son professeur. */}
       <Route path="professeurs" element={lazyPage(<DirectoryPage token={token} profile={profile} onProfileChange={onProfileChange} />)} />
       {profile && <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />}
+      {profile && seesTests(profile) && <Route path="tests" element={lazyPage(<TestsPage token={token} profile={profile} />)} />}
       <Route path="seance/:sessionId" element={<SessionPage token={token} />} />
       <Route path="diagnostic" element={<DiagnosticPage token={token} />} />
       <Route path="evaluation/:enrollmentId/:kind" element={<ExamPage token={token} />} />

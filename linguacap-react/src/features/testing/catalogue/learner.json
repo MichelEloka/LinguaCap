@@ -1,0 +1,3609 @@
+{
+  "profile": "learner",
+  "areas": [
+    {
+      "id": "aujourdhui",
+      "title": "Aujourd’hui"
+    },
+    {
+      "id": "planning",
+      "title": "Mon planning"
+    },
+    {
+      "id": "bibliotheque",
+      "title": "Bibliothèque"
+    },
+    {
+      "id": "messages",
+      "title": "Mes messages"
+    },
+    {
+      "id": "exercices",
+      "title": "Exercices"
+    },
+    {
+      "id": "cartes",
+      "title": "Mes cartes"
+    },
+    {
+      "id": "contrat",
+      "title": "Mon contrat"
+    },
+    {
+      "id": "professeurs",
+      "title": "Professeurs (élève autonome)"
+    },
+    {
+      "id": "resultats",
+      "title": "Mes résultats"
+    },
+    {
+      "id": "mots",
+      "title": "Mon carnet de mots"
+    },
+    {
+      "id": "accueil",
+      "title": "Accueil de départ (premiers pas)"
+    },
+    {
+      "id": "seance",
+      "title": "Séance"
+    },
+    {
+      "id": "activites",
+      "title": "Leçons et exercices des cours"
+    },
+    {
+      "id": "missions",
+      "title": "Missions (productions écrites et orales)"
+    },
+    {
+      "id": "evaluations",
+      "title": "Diagnostic, bilans et examen de passage"
+    },
+    {
+      "id": "cine",
+      "title": "Ciné-club"
+    },
+    {
+      "id": "questions",
+      "title": "Questions sur le cours"
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications de l’élève"
+    },
+    {
+      "id": "profil",
+      "title": "Profil de l’élève et suiveurs"
+    },
+    {
+      "id": "telephone",
+      "title": "Sur téléphone"
+    },
+    {
+      "id": "avis-modules",
+      "title": "Avis de testeur sur les modules"
+    }
+  ],
+  "features": [
+    {
+      "id": "learner.aujourdhui.salutation",
+      "area": "aujourdhui",
+      "title": "Voir l’accueil du jour avec mon prénom et la date",
+      "where": "/espace",
+      "steps": [
+        "Se connecter avec un compte élève dont le planning est validé.",
+        "Ouvrir « Aujourd’hui » dans le menu."
+      ],
+      "expected": "La page affiche « Bonjour » suivi de votre prénom, la date du jour et « N séance(s) prévue(s) aujourd’hui » ou « Aucune séance prévue aujourd’hui »."
+    },
+    {
+      "id": "learner.aujourdhui.prochaine-seance",
+      "area": "aujourdhui",
+      "title": "Lancer ma prochaine séance depuis l’accueil",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui ».",
+        "Lire la carte « Ma prochaine séance » (« Séance N sur M », objectif, anneau « x/y activités »).",
+        "Cliquer « Commencer la séance »."
+      ],
+      "expected": "La séance s’ouvre sur sa première activité."
+    },
+    {
+      "id": "learner.aujourdhui.reprendre-seance",
+      "area": "aujourdhui",
+      "title": "Reprendre une séance déjà commencée",
+      "where": "/espace",
+      "steps": [
+        "Commencer une séance et terminer une activité.",
+        "Revenir sur « Aujourd’hui ».",
+        "Cliquer « Reprendre la séance »."
+      ],
+      "expected": "La séance se rouvre sur l’activité suivante ; l’anneau compte les activités déjà faites.",
+      "condition": "Séance commencée et non terminée"
+    },
+    {
+      "id": "learner.aujourdhui.seance-en-retard",
+      "area": "aujourdhui",
+      "title": "Voir qu’une séance est en retard ou modifiée par mon professeur",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui » alors qu’une séance a dépassé son échéance.",
+        "Regarder les étiquettes de la carte « Ma prochaine séance »."
+      ],
+      "expected": "La carte porte « En retard » ; si le professeur a modifié la séance, elle porte aussi « Modifiée par votre professeur ».",
+      "condition": "Séance en retard ou modifiée par le professeur"
+    },
+    {
+      "id": "learner.aujourdhui.sans-seance",
+      "area": "aujourdhui",
+      "title": "Voir l’accueil quand aucune séance n’est à faire",
+      "where": "/espace",
+      "steps": [
+        "Terminer toutes les séances ouvertes (ou utiliser un compte sans parcours).",
+        "Ouvrir « Aujourd’hui »."
+      ],
+      "expected": "La carte « Ma prochaine séance » propose à la place « Voir mes résultats », « Voir mon planning » ou « Construire mon parcours », selon la situation.",
+      "condition": "Aucune séance restante"
+    },
+    {
+      "id": "learner.aujourdhui.bandeau-contrat",
+      "area": "aujourdhui",
+      "title": "Ouvrir la proposition de contrat depuis l’accueil",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui » quand le professeur a envoyé une proposition de contrat.",
+        "Lire le bandeau « Votre professeur vous propose un nouveau contrat ».",
+        "Cliquer « Voir la proposition »."
+      ],
+      "expected": "« Mon contrat » s’ouvre sur la proposition ; le bandeau indiquait « Proposition n° N · votre réponse est attendue ».",
+      "condition": "Élève suivi, proposition du professeur en attente",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.aujourdhui.etre-accompagne",
+      "area": "aujourdhui",
+      "title": "Trouver un professeur depuis l’accueil",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui » avec un compte sans professeur.",
+        "Repérer la carte « Être accompagné par un professeur ».",
+        "Cliquer « Voir les professeurs »."
+      ],
+      "expected": "L’annuaire des professeurs s’ouvre. Si une demande est en cours, la carte affiche « Demande envoyée à … » et le bouton « Voir ma demande ».",
+      "condition": "Élève autonome (sans professeur référent)",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.aujourdhui.diagnostic",
+      "area": "aujourdhui",
+      "title": "Ouvrir le diagnostic initial proposé sur l’accueil",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui » quand un diagnostic est à faire.",
+        "Lire l’encadré « Diagnostic initial à passer ».",
+        "Cliquer « Passer le diagnostic »."
+      ],
+      "expected": "Le diagnostic s’ouvre. Un élève qui a déclaré débuter ne voit jamais cet encadré.",
+      "condition": "Diagnostic à passer (élève non débutant)"
+    },
+    {
+      "id": "learner.aujourdhui.mon-objectif",
+      "area": "aujourdhui",
+      "title": "Suivre mon objectif sur la carte « Mon objectif »",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui ».",
+        "Lire la carte « Mon objectif ».",
+        "Cliquer « Voir mon objectif »."
+      ],
+      "expected": "La carte montre le statut, la frise Départ, Validé, En cours, À venir, Objectif, les séances faites, les jours restants et la date cible ; le lien ouvre « Mon planning »."
+    },
+    {
+      "id": "learner.aujourdhui.prochain-jalon",
+      "area": "aujourdhui",
+      "title": "Ouvrir le prochain bilan ou examen blanc depuis l’objectif",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui ».",
+        "Dans « Mon objectif », cliquer « Prochain bilan » ou « Prochain examen blanc »."
+      ],
+      "expected": "Le bilan ou l’examen blanc concerné s’ouvre."
+    },
+    {
+      "id": "learner.aujourdhui.objectif-certificat",
+      "area": "aujourdhui",
+      "title": "Voir mon certificat visé et sa session sur l’accueil",
+      "where": "/espace",
+      "steps": [
+        "Choisir un certificat comme objectif (accueil de départ ou contrat).",
+        "Ouvrir « Aujourd’hui » et lire « Ma prochaine séance » et « Mon objectif »."
+      ],
+      "expected": "L’étiquette « Objectif : » suivie du certificat s’affiche, ainsi que la ligne du certificat avec la date de session.",
+      "condition": "Objectif « certificat »"
+    },
+    {
+      "id": "learner.aujourdhui.cartes-du-jour",
+      "area": "aujourdhui",
+      "title": "Réviser les cartes du jour depuis l’accueil",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui ».",
+        "Lire la carte « Cartes du jour » (« N cartes à réviser », « à revoir », « nouvelles », série de jours).",
+        "Cliquer « Réviser mes cartes »."
+      ],
+      "expected": "La révision des cartes démarre. Sans carte due, la carte affiche « Tout est à jour. » ou « Vos cartes arrivent bientôt » avec « Voir mes cartes »."
+    },
+    {
+      "id": "learner.aujourdhui.exercices-pour-vous",
+      "area": "aujourdhui",
+      "title": "Ouvrir un exercice de « Exercices pour vous »",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui ».",
+        "Dans « Exercices pour vous », lire la raison de chaque proposition (« À revoir », « Point à renforcer », « Avec votre séance »…).",
+        "Cliquer une proposition.",
+        "Revenir et cliquer « Ouvrir l’espace exercices »."
+      ],
+      "expected": "La série ou l’examen blanc proposé s’ouvre ; le lien mène à « Exercices ». La carte indique « x/y séries faites »."
+    },
+    {
+      "id": "learner.aujourdhui.cours-propose-commencer",
+      "area": "aujourdhui",
+      "title": "Commencer un cours proposé par mon professeur",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui » quand le professeur a proposé un cours ou une ressource.",
+        "Dans « Proposé par votre professeur », cliquer « Commencer »."
+      ],
+      "expected": "Le cours s’ouvre dans la bibliothèque, ou un panneau montre la « Note de votre professeur » et la ressource.",
+      "condition": "Élève suivi, cours proposé par le professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.aujourdhui.cours-propose-fait",
+      "area": "aujourdhui",
+      "title": "Marquer « C’est fait » un cours proposé",
+      "where": "/espace",
+      "steps": [
+        "Dans « Proposé par votre professeur », repérer un cours.",
+        "Cliquer « C’est fait »."
+      ],
+      "expected": "« Bravo : « … » est fait. Votre professeur le verra. » s’affiche et le cours quitte la carte.",
+      "condition": "Élève suivi, cours proposé par le professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.aujourdhui.cours-propose-plus-tard",
+      "area": "aujourdhui",
+      "title": "Repousser un cours proposé avec « Plus tard »",
+      "where": "/espace",
+      "steps": [
+        "Dans « Proposé par votre professeur », repérer un cours.",
+        "Cliquer « Plus tard »."
+      ],
+      "expected": "« « … » reviendra demain. » s’affiche et le cours disparaît de la carte jusqu’au lendemain.",
+      "condition": "Élève suivi, cours proposé par le professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.aujourdhui.a-faire",
+      "area": "aujourdhui",
+      "title": "Consulter la liste « À faire »",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui ».",
+        "Lire la carte « À faire » (« À rattraper », « Aujourd’hui », « Prochainement »).",
+        "Cliquer une séance de la liste.",
+        "Revenir et cliquer « Tout mon planning »."
+      ],
+      "expected": "La séance choisie s’ouvre ; le lien ouvre « Mon planning »."
+    },
+    {
+      "id": "learner.aujourdhui.ma-semaine",
+      "area": "aujourdhui",
+      "title": "Parcourir les semaines dans « Ma semaine »",
+      "where": "/espace",
+      "steps": [
+        "Dans « Ma semaine », cliquer la flèche « Semaine suivante ».",
+        "Cliquer deux fois « Semaine précédente ».",
+        "Cliquer « Aujourd’hui »."
+      ],
+      "expected": "Le titre passe à « Semaine prochaine », « Semaine dernière », puis revient à « Cette semaine » ; chaque jour montre ses séances (Terminée, En cours, À venir, En retard)."
+    },
+    {
+      "id": "learner.aujourdhui.derniers-resultats",
+      "area": "aujourdhui",
+      "title": "Voir mes derniers résultats sur l’accueil",
+      "where": "/espace",
+      "steps": [
+        "Faire au moins un exercice corrigé.",
+        "Ouvrir « Aujourd’hui » et lire « Derniers résultats ».",
+        "Cliquer « Tous les résultats »."
+      ],
+      "expected": "La carte montre le score moyen et une courbe des derniers scores ; le lien ouvre « Mes résultats »."
+    },
+    {
+      "id": "learner.aujourdhui.derniers-messages",
+      "area": "aujourdhui",
+      "title": "Répondre à un message depuis l’accueil",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui ».",
+        "Dans « Derniers messages », lire le nombre de non lus.",
+        "Cliquer « Répondre » (ou « Écrire un message »)."
+      ],
+      "expected": "La conversation s’ouvre dans « Mes messages ». Dans l’aperçu, vos propres messages commencent par « Vous : »."
+    },
+    {
+      "id": "learner.aujourdhui.encart-bibliotheque",
+      "area": "aujourdhui",
+      "title": "Ouvrir la bibliothèque depuis l’accueil",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui ».",
+        "Dans l’encart « Bibliothèque », cliquer « Ouvrir la bibliothèque ».",
+        "Revenir et essayer les raccourcis Revoir une leçon, Refaire un exercice, S’entraîner au bilan."
+      ],
+      "expected": "La bibliothèque s’ouvre à l’endroit choisi."
+    },
+    {
+      "id": "learner.aujourdhui.film-propose",
+      "area": "aujourdhui",
+      "title": "Ouvrir la séquence de film proposée par mon professeur",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Aujourd’hui » quand le professeur a proposé une séquence du Ciné-club.",
+        "Cliquer le bandeau « Proposée par … : « titre » »."
+      ],
+      "expected": "La séquence du film s’ouvre dans le Ciné-club.",
+      "condition": "Élève suivi, séquence proposée par le professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.planning.vue-ensemble",
+      "area": "planning",
+      "title": "Voir l’en-tête de mon parcours",
+      "where": "/espace/planning",
+      "steps": [
+        "Ouvrir « Mon planning ».",
+        "Lire l’en-tête du parcours."
+      ],
+      "expected": "L’en-tête affiche la langue et « Parcours en cours » (ou « En pause »), « De … à … », la date d’objectif, la difficulté et les repères Date cible, Temps prévu, Nécessaire, Engagement."
+    },
+    {
+      "id": "learner.planning.frise-niveaux",
+      "area": "planning",
+      "title": "Suivre ma progression niveau par niveau",
+      "where": "/espace/planning",
+      "steps": [
+        "Ouvrir « Mon planning ».",
+        "Lire la frise des niveaux sous l’en-tête."
+      ],
+      "expected": "Chaque niveau du parcours affiche « x/y séances » ; un niveau qui s’ouvre après un examen porte « Après l’examen … »."
+    },
+    {
+      "id": "learner.planning.equivalences",
+      "area": "planning",
+      "title": "Voir les certificats équivalents à mon niveau visé",
+      "where": "/espace/planning",
+      "steps": [
+        "Ouvrir « Mon planning ».",
+        "Lire le bloc des certificats sous la frise."
+      ],
+      "expected": "Les certificats correspondant au niveau visé s’affichent ; avec un objectif certificat, la ligne du certificat choisi et sa session apparaît à la place."
+    },
+    {
+      "id": "learner.planning.jours-etude",
+      "area": "planning",
+      "title": "Voir mes jours d’étude et la jauge Prévu / Nécessaire",
+      "where": "/espace/planning",
+      "steps": [
+        "Ouvrir « Mon planning ».",
+        "Lire la carte « Mes jours d’étude »."
+      ],
+      "expected": "Les jours, durées et nombres de séances choisis s’affichent ; la jauge compare le temps « Prévu » au temps « Nécessaire »."
+    },
+    {
+      "id": "learner.planning.modifier-jours",
+      "area": "planning",
+      "title": "Modifier mes jours d’étude et recalculer le planning",
+      "where": "/espace/planning",
+      "steps": [
+        "Dans « Mes jours d’étude », cliquer « Modifier mes jours ».",
+        "Passer un jour de « Repos » à « Étude ».",
+        "Régler sa durée (10 à 240 min) et son nombre de séances (1 à 6).",
+        "Cliquer « Recalculer mon planning »."
+      ],
+      "expected": "« Vos jours sont enregistrés : le planning est à jour. » s’affiche et les séances se placent sur les nouveaux jours."
+    },
+    {
+      "id": "learner.planning.modeles-semaine",
+      "area": "planning",
+      "title": "Choisir un modèle de semaine d’étude",
+      "where": "/espace/planning",
+      "steps": [
+        "Cliquer « Modifier mes jours ».",
+        "Cliquer tour à tour « Du lundi au vendredi », « Tous les jours », « Un jour sur deux » et « Soirs et week-end »."
+      ],
+      "expected": "Chaque modèle coche les jours correspondants ; la jauge se met à jour."
+    },
+    {
+      "id": "learner.planning.bandeau-proposition",
+      "area": "planning",
+      "title": "Voir qu’un nouveau planning attend ma validation",
+      "where": "/espace/planning",
+      "steps": [
+        "Ouvrir « Mon planning » après un changement (contrat, reprise, modification du professeur).",
+        "Lire l’encadré « Un nouveau planning attend votre validation ».",
+        "Cliquer « Voir la proposition »."
+      ],
+      "expected": "Un panneau « Proposition n° N » s’ouvre sur le nouveau planning.",
+      "condition": "Nouveau planning proposé"
+    },
+    {
+      "id": "learner.planning.detail-proposition",
+      "area": "planning",
+      "title": "Lire le détail d’une proposition de planning",
+      "where": "/espace/planning",
+      "steps": [
+        "Ouvrir la proposition de planning.",
+        "Lire Période, Programme, Temps disponible, Séances et Charge.",
+        "Dans « Les niveaux du parcours », cliquer un niveau."
+      ],
+      "expected": "Le calendrier saute au niveau choisi ; le graphique de charge s’affiche, avec un avertissement si le temps ne suffit pas.",
+      "condition": "Nouveau planning proposé"
+    },
+    {
+      "id": "learner.planning.ajustements",
+      "area": "planning",
+      "title": "Lire les « Ajustements possibles » d’un planning trop chargé",
+      "where": "/espace/planning",
+      "steps": [
+        "Ouvrir une proposition dont le temps prévu ne suffit pas.",
+        "Lire le bloc « Ajustements possibles »."
+      ],
+      "expected": "Les pistes « Séances plus longues », « Plus de séances », « Plus de jours » et « Nouvelle date cible » s’affichent ; « Demande un avenant au contrat » est grisé.",
+      "condition": "Planning trop chargé pour la date cible"
+    },
+    {
+      "id": "learner.planning.seance-proposition",
+      "area": "planning",
+      "title": "Ouvrir une séance dans le calendrier d’une proposition",
+      "where": "/espace/planning",
+      "steps": [
+        "Dans la proposition, changer de semaine avec les flèches du calendrier.",
+        "Cliquer une séance."
+      ],
+      "expected": "Un panneau montre Niveau, Échéance, Durée et Activités ; un cours ajouté par le professeur porte « Cours ajouté ».",
+      "condition": "Nouveau planning proposé"
+    },
+    {
+      "id": "learner.planning.valider-proposition",
+      "area": "planning",
+      "title": "Valider le nouveau planning proposé",
+      "where": "/espace/planning",
+      "steps": [
+        "Ouvrir la proposition.",
+        "Cliquer « Valider ce planning »."
+      ],
+      "expected": "« Nouveau planning validé : vos séances sont à jour. » s’affiche et l’encadré de proposition disparaît.",
+      "condition": "Nouveau planning proposé"
+    },
+    {
+      "id": "learner.planning.pause",
+      "area": "planning",
+      "title": "Mettre mon parcours en pause",
+      "where": "/espace/planning",
+      "steps": [
+        "Ouvrir « Mon planning ».",
+        "Cliquer « Mettre en pause ».",
+        "Dans « Mettre votre parcours en pause ? », cliquer d’abord « Continuer mon parcours ».",
+        "Recommencer et confirmer avec « Mettre en pause »."
+      ],
+      "expected": "« Continuer mon parcours » ne change rien ; la confirmation affiche « Parcours en pause. Reprenez quand vous voulez. » et l’en-tête indique « En pause »."
+    },
+    {
+      "id": "learner.planning.reprendre",
+      "area": "planning",
+      "title": "Reprendre mon parcours après une pause",
+      "where": "/espace/planning",
+      "steps": [
+        "Ouvrir « Mon planning » avec un parcours en pause.",
+        "Cliquer « Reprendre aujourd’hui ».",
+        "Valider le planning recalculé."
+      ],
+      "expected": "« Bon retour ! Validez le planning recalculé pour reprendre. » s’affiche ; après validation, le parcours est de nouveau en cours.",
+      "condition": "Parcours en pause"
+    },
+    {
+      "id": "learner.planning.carte-contrat",
+      "area": "planning",
+      "title": "Voir le résumé de mon contrat depuis le planning",
+      "where": "/espace/planning",
+      "steps": [
+        "Ouvrir « Mon planning ».",
+        "Lire la carte « Mon contrat ».",
+        "Cliquer « Voir mon contrat » (ou « Répondre à la proposition »)."
+      ],
+      "expected": "La carte résume les conditions du contrat ; le lien ouvre « Mon contrat »."
+    },
+    {
+      "id": "learner.planning.seances-semaines",
+      "area": "planning",
+      "title": "Parcourir mes séances semaine par semaine",
+      "where": "/espace/planning",
+      "steps": [
+        "Dans « Mes séances », repérer « Semaine du … · cette semaine ».",
+        "Cliquer « Afficher N semaines de plus ».",
+        "Cliquer « Voir les semaines précédentes (N) »."
+      ],
+      "expected": "Les semaines suivantes puis précédentes s’ajoutent à la liste, chaque séance avec son état."
+    },
+    {
+      "id": "learner.planning.filtre-niveau",
+      "area": "planning",
+      "title": "Filtrer mes séances par niveau",
+      "where": "/espace/planning",
+      "steps": [
+        "Dans « Mes séances », utiliser « Niveau affiché ».",
+        "Choisir un autre niveau, puis « Tous »."
+      ],
+      "expected": "Seules les séances du niveau choisi s’affichent ; « Tous » les montre toutes."
+    },
+    {
+      "id": "learner.planning.ouvrir-seance",
+      "area": "planning",
+      "title": "Ouvrir une séance depuis le planning (séances verrouillées)",
+      "where": "/espace/planning",
+      "steps": [
+        "Dans « Mes séances », cliquer une séance accessible.",
+        "Revenir et essayer une séance verrouillée d’un niveau pas encore ouvert."
+      ],
+      "expected": "La séance accessible s’ouvre ; la séance verrouillée ne s’ouvre pas et l’indique."
+    },
+    {
+      "id": "learner.planning.badges-seance",
+      "area": "planning",
+      "title": "Repérer les séances modifiées et les examens blancs",
+      "where": "/espace/planning",
+      "steps": [
+        "Ouvrir « Mon planning ».",
+        "Repérer les badges dans « Mes séances »."
+      ],
+      "expected": "Une séance modifiée par le professeur porte « Modifiée » ; une séance d’examen blanc porte « Examen blanc ».",
+      "condition": "Séance modifiée par le professeur ou objectif « certificat »"
+    },
+    {
+      "id": "learner.planning.examen-passage",
+      "area": "planning",
+      "title": "Ouvrir l’examen de passage depuis le planning",
+      "where": "/espace/planning",
+      "steps": [
+        "Ouvrir « Mon planning » quand l’examen de passage du niveau est ouvert.",
+        "Lire l’encadré « Examen de passage … : épreuve … à passer ».",
+        "Cliquer « Ouvrir l’examen » (ou « Reprendre l’épreuve »)."
+      ],
+      "expected": "L’examen de passage s’ouvre ; ensuite l’encadré indique l’examen remis, puis propose « Voir mon résultat » ou « Repasser l’examen ».",
+      "condition": "Niveau en cours avec examen de passage"
+    },
+    {
+      "id": "learner.planning.niveau-suivant",
+      "area": "planning",
+      "title": "Ouvrir le niveau suivant après réussite",
+      "where": "/espace/planning",
+      "steps": [
+        "Réussir l’examen du niveau en cours.",
+        "Ouvrir « Mon planning ».",
+        "Cliquer « Ouvrir le niveau … »."
+      ],
+      "expected": "« Niveau suivant ouvert : bonne continuation ! » s’affiche et les séances du niveau suivant deviennent accessibles.",
+      "condition": "Examen du niveau réussi"
+    },
+    {
+      "id": "learner.planning.parcours-termine",
+      "area": "planning",
+      "title": "Voir le bilan d’un parcours terminé",
+      "where": "/espace/planning",
+      "steps": [
+        "Terminer toutes les séances du parcours.",
+        "Ouvrir « Mon planning »."
+      ],
+      "expected": "L’encadré « Parcours terminé » s’affiche ; avec un certificat, il rappelle le niveau validé, le dernier examen blanc en % et la date de session.",
+      "condition": "Parcours terminé"
+    },
+    {
+      "id": "learner.bibliotheque.niveaux",
+      "area": "bibliotheque",
+      "title": "Choisir un niveau dans la bibliothèque",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Ouvrir « Bibliothèque ».",
+        "Cliquer un autre niveau en haut de la page."
+      ],
+      "expected": "Les modules du niveau s’affichent. Votre niveau porte « Votre niveau en cours » ou « Dans votre parcours » ; un niveau pas encore publié porte « Bientôt »."
+    },
+    {
+      "id": "learner.bibliotheque.progression",
+      "area": "bibliotheque",
+      "title": "Voir la part d’exercices déjà faits dans le niveau",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Faire quelques exercices d’un niveau.",
+        "Ouvrir « Bibliothèque » sur ce niveau."
+      ],
+      "expected": "Le bandeau du niveau indique « x % des exercices déjà faits »."
+    },
+    {
+      "id": "learner.bibliotheque.recherche",
+      "area": "bibliotheque",
+      "title": "Rechercher une leçon ou un exercice",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Taper un mot dans « Rechercher une leçon, un exercice… ».",
+        "Lire les résultats.",
+        "Cliquer « Effacer la recherche »."
+      ],
+      "expected": "Les leçons et exercices correspondants s’affichent ; effacer rétablit la liste des modules."
+    },
+    {
+      "id": "learner.bibliotheque.module",
+      "area": "bibliotheque",
+      "title": "Ouvrir un module et voir son contenu",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Cliquer « Explorer le niveau … » ou un module de la liste.",
+        "Lire le détail du module (leçons, exercices, marques de ce qui est fait).",
+        "Cliquer « Modules » pour revenir."
+      ],
+      "expected": "Le module affiche ses activités avec vos scores ou « À revoir » ; le retour ramène à la liste."
+    },
+    {
+      "id": "learner.bibliotheque.lexique",
+      "area": "bibliotheque",
+      "title": "Consulter le lexique d’un module",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Ouvrir un module.",
+        "Ouvrir son lexique.",
+        "Cliquer « Noter ce mot » sur un mot."
+      ],
+      "expected": "Les mots du module s’affichent avec leur traduction ; le mot noté rejoint « Mon carnet de mots »."
+    },
+    {
+      "id": "learner.bibliotheque.activite",
+      "area": "bibliotheque",
+      "title": "Ouvrir une activité et passer à la suivante",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Dans un module, cliquer une activité.",
+        "Cliquer « Suivant », puis « Précédent ».",
+        "Cliquer « Retour au module »."
+      ],
+      "expected": "L’activité s’ouvre avec le rail « Module N » ; on passe d’une activité à l’autre puis on revient au module."
+    },
+    {
+      "id": "learner.bibliotheque.terminer-lecon",
+      "area": "bibliotheque",
+      "title": "Terminer une leçon dans la bibliothèque",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Ouvrir une leçon d’un module.",
+        "Cliquer « J’ai terminé la leçon »."
+      ],
+      "expected": "« Leçon terminée. Place à la suite ! » s’affiche et l’activité suivante s’ouvre."
+    },
+    {
+      "id": "learner.bibliotheque.refaire-exercice",
+      "area": "bibliotheque",
+      "title": "Refaire un exercice déjà fait",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Ouvrir un exercice déjà corrigé.",
+        "Cliquer « Refaire l’exercice ».",
+        "Répondre et valider."
+      ],
+      "expected": "L’exercice se vide ; le nouveau score est enregistré et visible dans « Mes résultats »."
+    },
+    {
+      "id": "learner.bibliotheque.entrainement-commencer",
+      "area": "bibliotheque",
+      "title": "Commencer un entraînement au bilan",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Dans la bibliothèque, repérer la carte « S’entraîner au bilan ».",
+        "Cliquer « Commencer l’entraînement »."
+      ],
+      "expected": "L’entraînement s’ouvre avec le badge « Ne compte pas pour votre parcours », ses parties et les conseils « Auto-entraînement »."
+    },
+    {
+      "id": "learner.bibliotheque.entrainement-reprendre",
+      "area": "bibliotheque",
+      "title": "Reprendre un entraînement au bilan interrompu",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Répondre à quelques questions d’un entraînement, puis quitter la page.",
+        "Revenir à la bibliothèque et cliquer « Reprendre mon entraînement »."
+      ],
+      "expected": "L’entraînement se rouvre avec les réponses déjà saisies.",
+      "condition": "Entraînement au bilan commencé"
+    },
+    {
+      "id": "learner.bibliotheque.entrainement-remettre",
+      "area": "bibliotheque",
+      "title": "Remettre mon entraînement et lire le corrigé",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Répondre aux questions de l’entraînement.",
+        "Cliquer « Remettre mon entraînement », puis « Remettre » dans la fenêtre.",
+        "Lire les scores « Par partie » et « Par compétence ».",
+        "Dans « Corrigé question par question », passer de « Toutes » à « À corriger »."
+      ],
+      "expected": "Le résultat affiche « Seuil atteint, bravo ! » ou « Encore un peu d’entraînement » ; le filtre ne garde que les questions ratées."
+    },
+    {
+      "id": "learner.bibliotheque.entrainement-nouvel",
+      "area": "bibliotheque",
+      "title": "Revoir mon dernier entraînement ou en lancer un nouveau",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Après un entraînement remis, revenir à la carte « S’entraîner au bilan ».",
+        "Cliquer « Dernier essai · Revoir ».",
+        "Cliquer « Nouvel entraînement » ou lire la date d’un nouvel essai."
+      ],
+      "expected": "Le dernier résultat se rouvre ; un nouvel entraînement démarre, ou « Nouvel essai possible le … » indique quand recommencer. « Revoir les cours » ramène aux modules."
+    },
+    {
+      "id": "learner.bibliotheque.onglets",
+      "area": "bibliotheque",
+      "title": "Passer de l’onglet « Cours » à l’onglet « Ciné-club »",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Ouvrir « Bibliothèque ».",
+        "Cliquer l’onglet « Ciné-club », puis « Cours »."
+      ],
+      "expected": "« Ciné-club » affiche les films ; « Cours » revient aux modules."
+    },
+    {
+      "id": "learner.bibliotheque.vers-exercices",
+      "area": "bibliotheque",
+      "title": "Aller vers l’espace exercices depuis la bibliothèque",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Ouvrir « Bibliothèque ».",
+        "Cliquer le bandeau « S’entraîner »."
+      ],
+      "expected": "L’espace « Exercices » s’ouvre."
+    },
+    {
+      "id": "learner.messages.liste",
+      "area": "messages",
+      "title": "Voir mes conversations et les messages non lus",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « Mes messages ».",
+        "Lire la liste des conversations."
+      ],
+      "expected": "La liste montre selon le cas « Votre professeur référent », « Votre correcteur », l’équipe (« Compte, parcours, application ») et vos suiveurs, avec le nombre de non lus."
+    },
+    {
+      "id": "learner.messages.ecrire-professeur",
+      "area": "messages",
+      "title": "Écrire à mon professeur",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir la conversation avec votre professeur.",
+        "Écrire un message dans « Écrire à … ».",
+        "Cliquer « Envoyer »."
+      ],
+      "expected": "Le message apparaît aussitôt dans le fil.",
+      "condition": "Élève suivi par un professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.messages.ctrl-entree",
+      "area": "messages",
+      "title": "Envoyer un message avec Ctrl + Entrée",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir une conversation.",
+        "Écrire un message.",
+        "Appuyer sur Ctrl + Entrée."
+      ],
+      "expected": "Le message part comme avec le bouton « Envoyer »."
+    },
+    {
+      "id": "learner.messages.ecrire-equipe",
+      "area": "messages",
+      "title": "Écrire à l’équipe LinguaCap",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir la conversation de l’équipe (« Compte, parcours, application »).",
+        "Écrire dans « Écrire à l’équipe LinguaCap… » et envoyer."
+      ],
+      "expected": "Le message part vers l’équipe ; la réponse arrive dans le même fil."
+    },
+    {
+      "id": "learner.messages.correcteur",
+      "area": "messages",
+      "title": "Écrire à mon correcteur",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir la conversation « Votre correcteur ».",
+        "Écrire un message et l’envoyer."
+      ],
+      "expected": "Le message part vers le correcteur désigné.",
+      "condition": "Correcteur désigné pour l’élève"
+    },
+    {
+      "id": "learner.messages.precedents",
+      "area": "messages",
+      "title": "Afficher les messages plus anciens d’un fil",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir une conversation longue.",
+        "Cliquer « Afficher les messages précédents »."
+      ],
+      "expected": "Les messages plus anciens s’ajoutent au-dessus, sans perdre la position de lecture.",
+      "condition": "Conversation avec de nombreux messages"
+    },
+    {
+      "id": "learner.messages.accuse-lu",
+      "area": "messages",
+      "title": "Voir qu’un message envoyé a été lu",
+      "where": "/espace/messages",
+      "steps": [
+        "Envoyer un message à votre professeur ou à l’équipe.",
+        "Attendre que le destinataire l’ouvre, puis rouvrir le fil."
+      ],
+      "expected": "La mention « Lu » apparaît sous votre message."
+    },
+    {
+      "id": "learner.messages.non-envoye",
+      "area": "messages",
+      "title": "Réessayer ou annuler un message non envoyé",
+      "where": "/espace/messages",
+      "steps": [
+        "Couper la connexion internet.",
+        "Envoyer un message.",
+        "Rétablir la connexion, puis cliquer « Réessayer » (ou « Annuler »)."
+      ],
+      "expected": "Le message marqué « Non envoyé » part au nouvel essai, ou disparaît avec « Annuler »."
+    },
+    {
+      "id": "learner.messages.fil-suiveur",
+      "area": "messages",
+      "title": "Échanger avec un suiveur dans un fil privé",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir la conversation avec un suiveur.",
+        "Lire la mention en tête du fil.",
+        "Écrire et envoyer un message."
+      ],
+      "expected": "Le fil indique « Fil privé : ni le professeur ni le correcteur ne le lisent » ; le message part normalement.",
+      "condition": "Élève avec un suiveur actif"
+    },
+    {
+      "id": "learner.messages.fil-ferme",
+      "area": "messages",
+      "title": "Relire un fil fermé",
+      "where": "/espace/messages",
+      "steps": [
+        "Retirer un suiveur avec qui vous avez échangé (onglet « Mes suiveurs »).",
+        "Rouvrir son fil dans « Mes messages »."
+      ],
+      "expected": "Le bandeau « Ce fil est fermé » s’affiche ; les messages restent lisibles mais on ne peut plus écrire.",
+      "condition": "Suiveur retiré ou lien fermé"
+    },
+    {
+      "id": "learner.messages.signaler",
+      "area": "messages",
+      "title": "Signaler un message reçu",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir une conversation.",
+        "Ouvrir le menu d’un message reçu et choisir « Signaler ce message ».",
+        "Choisir le problème, le décrire et cliquer « Envoyer »."
+      ],
+      "expected": "« Signalement envoyé » confirme l’envoi. Si la modération retient le message, il s’affiche « Message masqué par la modération »."
+    },
+    {
+      "id": "learner.messages.questions-cours",
+      "area": "messages",
+      "title": "Ouvrir mes questions sur le cours depuis les messages",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « Mes messages ».",
+        "Cliquer « Mes questions sur le cours »."
+      ],
+      "expected": "La page « Mes questions » s’ouvre."
+    },
+    {
+      "id": "learner.exercices.niveau",
+      "area": "exercices",
+      "title": "Choisir le niveau dans l’espace exercices",
+      "where": "/espace/exercices",
+      "steps": [
+        "Ouvrir « Exercices ».",
+        "Cliquer un autre niveau en haut de la page."
+      ],
+      "expected": "La page « Entraînement libre » se met à jour pour le niveau choisi."
+    },
+    {
+      "id": "learner.exercices.recommande",
+      "area": "exercices",
+      "title": "Lancer une proposition « Recommandé pour vous »",
+      "where": "/espace/exercices",
+      "steps": [
+        "Ouvrir « Exercices ».",
+        "Dans « Recommandé pour vous », cliquer « Commencer », « Refaire », « Choisir un sujet » ou « Voir le sujet »."
+      ],
+      "expected": "La série ou l’examen blanc proposé s’ouvre."
+    },
+    {
+      "id": "learner.exercices.competence",
+      "area": "exercices",
+      "title": "Choisir une compétence à travailler",
+      "where": "/espace/exercices",
+      "steps": [
+        "Dans « S’entraîner par compétence », repérer les groupes Comprendre, Connaître la langue et S’exprimer.",
+        "Cliquer une compétence (par exemple « Compréhension orale »)."
+      ],
+      "expected": "La page de la compétence s’ouvre avec les repères Séries, Moyenne et À revoir."
+    },
+    {
+      "id": "learner.exercices.filtres",
+      "area": "exercices",
+      "title": "Filtrer les séries d’une compétence",
+      "where": "/espace/exercices",
+      "steps": [
+        "Ouvrir une compétence.",
+        "Cliquer « À revoir », « À faire », « Réussies », puis « Toutes ».",
+        "Cliquer une étiquette de thème."
+      ],
+      "expected": "La liste ne garde que les séries correspondantes ; une série suggérée par le professeur porte « Proposée »."
+    },
+    {
+      "id": "learner.exercices.serie",
+      "area": "exercices",
+      "title": "Faire une série et voir sa correction",
+      "where": "/espace/exercices",
+      "steps": [
+        "Ouvrir une série.",
+        "Répondre aux questions et valider."
+      ],
+      "expected": "« Série corrigée : x sur y… » s’affiche avec « Très bonne série ! », « Série réussie » ou « Cette série passe dans « À revoir » »."
+    },
+    {
+      "id": "learner.exercices.serie-suite",
+      "area": "exercices",
+      "title": "Refaire une série ou passer à la suivante",
+      "where": "/espace/exercices",
+      "steps": [
+        "Après une série corrigée, cliquer « Refaire ».",
+        "Cliquer « Série suivante ».",
+        "Utiliser « Précédente » et « Suivante »."
+      ],
+      "expected": "« Refaire » vide la série ; les autres boutons passent d’une série à l’autre."
+    },
+    {
+      "id": "learner.exercices.production-grille",
+      "area": "exercices",
+      "title": "Envoyer une production corrigée sur grille",
+      "where": "/espace/exercices",
+      "steps": [
+        "Ouvrir « Production écrite » ou « Production orale ».",
+        "Lire l’encadré « Corrigé sur grille ».",
+        "Faire une série et l’envoyer."
+      ],
+      "expected": "La série affiche « Production envoyée » ; la note arrive après correction."
+    },
+    {
+      "id": "learner.exercices.certification",
+      "area": "exercices",
+      "title": "S’entraîner sur un modèle de certification",
+      "where": "/espace/exercices",
+      "steps": [
+        "Dans « Préparer une certification », cliquer un modèle.",
+        "Lire Durée totale, Épreuves, Parties faites et Seuil indicatif.",
+        "Ouvrir une partie « Teil N » et la faire."
+      ],
+      "expected": "La partie s’ouvre au format de l’examen ; son résultat indique « Seuil atteint » ou « À renforcer »."
+    },
+    {
+      "id": "learner.exercices.chronometre",
+      "area": "exercices",
+      "title": "Utiliser le chronomètre facultatif du mode examen",
+      "where": "/espace/exercices",
+      "steps": [
+        "Dans un modèle de certification, ouvrir « Mode examen ».",
+        "Cliquer « Lancer le chronomètre ».",
+        "Cliquer « Arrêter », puis « Effacer »."
+      ],
+      "expected": "Le temps défile ; un avertissement apparaît 5 minutes avant la fin, puis « Temps écoulé ». « Arrêter » et « Effacer » le stoppent et le remettent à zéro."
+    },
+    {
+      "id": "learner.exercices.exercices-des-cours",
+      "area": "exercices",
+      "title": "Retrouver les exercices de mes cours",
+      "where": "/espace/exercices",
+      "steps": [
+        "Ouvrir « Exercices ».",
+        "Cliquer « Les exercices de vos cours »."
+      ],
+      "expected": "La bibliothèque s’ouvre sur les exercices des modules."
+    },
+    {
+      "id": "learner.exercices.blancs-liste",
+      "area": "exercices",
+      "title": "Voir la liste des examens blancs",
+      "where": "/espace/exercices",
+      "steps": [
+        "Ouvrir « Exercices ».",
+        "Ouvrir le bloc « Examens blancs ».",
+        "Filtrer par famille de certificat."
+      ],
+      "expected": "Les sujets du niveau s’affichent, dont les « Modèles LinguaCap » ; un examen commencé apparaît comme « Examen blanc en cours »."
+    },
+    {
+      "id": "learner.exercices.blanc-presentation",
+      "area": "exercices",
+      "title": "Lire la présentation d’un examen blanc",
+      "where": "/espace/exercices",
+      "steps": [
+        "Ouvrir un examen blanc.",
+        "Lire « Les épreuves, dans l’ordre », « Conditions de l’examen » et « Vos tentatives »."
+      ],
+      "expected": "Les conditions annoncent une pause de 10 minutes au plus, l’oral sous 24 h, deux écoutes, le corrigé à la fin et un nouvel essai 12 h après."
+    },
+    {
+      "id": "learner.exercices.blanc-commencer",
+      "area": "exercices",
+      "title": "Commencer un examen blanc en conditions réelles",
+      "where": "/espace/exercices",
+      "steps": [
+        "Ouvrir un examen blanc.",
+        "Cliquer « Commencer Lesen · N min ».",
+        "Confirmer avec « Démarrer le chronomètre »."
+      ],
+      "expected": "L’épreuve démarre avec son chronomètre. Si un autre examen blanc est en cours, « Un autre examen blanc est en cours » empêche d’en ouvrir un second."
+    },
+    {
+      "id": "learner.exercices.blanc-epreuve",
+      "area": "exercices",
+      "title": "Passer une épreuve d’examen blanc (écoutes et temps limités)",
+      "where": "/espace/exercices",
+      "steps": [
+        "Pendant l’épreuve d’écoute, lancer un document audio deux fois.",
+        "Laisser le temps s’écouler sur une épreuve."
+      ],
+      "expected": "Le document ne se relance pas une troisième fois ; à la fin du temps, l’épreuve est remise automatiquement."
+    },
+    {
+      "id": "learner.exercices.blanc-pause",
+      "area": "exercices",
+      "title": "Faire la pause entre deux épreuves d’examen blanc",
+      "where": "/espace/exercices",
+      "steps": [
+        "Terminer une épreuve.",
+        "Sur l’écran « Pause », cliquer « Plus tard ».",
+        "Revenir à l’examen et cliquer « Commencer … maintenant »."
+      ],
+      "expected": "L’examen attend pendant la pause, puis l’épreuve suivante démarre."
+    },
+    {
+      "id": "learner.exercices.blanc-oral",
+      "area": "exercices",
+      "title": "Préparer et enregistrer l’oral d’un examen blanc",
+      "where": "/espace/exercices",
+      "steps": [
+        "Arriver à l’épreuve orale.",
+        "Lire « Préparez l’oral » et écrire dans « Vos notes ».",
+        "Cliquer « Je suis prêt : commencer l’enregistrement »."
+      ],
+      "expected": "L’enregistrement démarre et rejoint l’examen blanc."
+    },
+    {
+      "id": "learner.exercices.blanc-abandonner",
+      "area": "exercices",
+      "title": "Abandonner un examen blanc",
+      "where": "/espace/exercices",
+      "steps": [
+        "Pendant un examen blanc, cliquer « Abandonner l’examen blanc ».",
+        "Cliquer d’abord « Continuer l’examen ».",
+        "Recommencer et confirmer l’abandon."
+      ],
+      "expected": "« Continuer l’examen » ne change rien ; la confirmation affiche « Examen blanc abandonné… » et l’examen n’est plus en cours."
+    },
+    {
+      "id": "learner.exercices.blanc-resultat",
+      "area": "exercices",
+      "title": "Lire le résultat et le corrigé d’un examen blanc",
+      "where": "/espace/exercices",
+      "steps": [
+        "Terminer toutes les épreuves d’un examen blanc.",
+        "Lire le résultat et le « Corrigé question par question »."
+      ],
+      "expected": "La page indique « Réussi selon la règle du format » ou « Seuil non atteint : à retravailler » ; les productions apparaissent « en attente de correction », puis dans « Retour sur vos productions »."
+    },
+    {
+      "id": "learner.exercices.blanc-auto-evaluation",
+      "area": "exercices",
+      "title": "Auto-évaluer mes productions d’examen blanc",
+      "where": "/espace/exercices",
+      "steps": [
+        "Remettre un examen blanc avec des productions.",
+        "Dans « Auto-évaluez vos productions », noter chaque critère.",
+        "Cliquer « Enregistrer mon estimation »."
+      ],
+      "expected": "« Auto-évaluation enregistrée : estimation personnelle. » s’affiche et le résultat porte le badge « Estimation personnelle ».",
+      "condition": "Élève sans professeur ni correcteur, ou auto-évaluation proposée par le professeur"
+    },
+    {
+      "id": "learner.exercices.blanc-refaire",
+      "area": "exercices",
+      "title": "Refaire un sujet d’examen blanc",
+      "where": "/espace/exercices",
+      "steps": [
+        "Ouvrir le résultat d’un examen blanc.",
+        "Lire « Refaire plus tard · à partir du … », puis revenir après le délai.",
+        "Cliquer « Refaire ce sujet »."
+      ],
+      "expected": "Un nouvel essai démarre 12 h après le précédent ; « Voir les exercices à revoir » et « Autres examens blancs » mènent plus loin."
+    },
+    {
+      "id": "learner.cartes.vue",
+      "area": "cartes",
+      "title": "Voir mes cartes et mes statistiques",
+      "where": "/espace/cartes",
+      "steps": [
+        "Ouvrir « Mes cartes ».",
+        "Lire les repères et la répartition « Par niveau ».",
+        "Déplier « Comment fonctionnent vos cartes »."
+      ],
+      "expected": "La page montre « N cartes à réviser », « Cartes dans le jeu », « Apprises », « Réussite sur 30 jours » et « Série »."
+    },
+    {
+      "id": "learner.cartes.reviser",
+      "area": "cartes",
+      "title": "Réviser mes cartes du jour",
+      "where": "/espace/cartes",
+      "steps": [
+        "Cliquer « Commencer la révision ».",
+        "Cliquer « Voir la réponse ».",
+        "Noter avec « À revoir », « Difficile », « Bien » ou « Facile »."
+      ],
+      "expected": "La carte suivante s’affiche et le nombre de cartes restantes diminue.",
+      "condition": "Cartes à réviser"
+    },
+    {
+      "id": "learner.cartes.clavier",
+      "area": "cartes",
+      "title": "Réviser mes cartes au clavier",
+      "where": "/espace/cartes",
+      "steps": [
+        "Commencer la révision.",
+        "Appuyer sur Espace pour retourner la carte.",
+        "Appuyer sur 1, 2, 3 ou 4 pour noter."
+      ],
+      "expected": "La carte se retourne puis passe à la suivante, comme avec les boutons (« Espace : retourner · 1 à 4 : noter »)."
+    },
+    {
+      "id": "learner.cartes.faces-sens-rappel",
+      "area": "cartes",
+      "title": "Répondre aux cartes « Sens » et « Rappel »",
+      "where": "/espace/cartes",
+      "steps": [
+        "Pendant la révision, répondre à une carte « Que veut dire ce mot ? ».",
+        "Répondre à une carte « Comment dit-on en allemand ? »."
+      ],
+      "expected": "La première montre le mot allemand et dévoile le sens ; la seconde montre le français et dévoile le mot allemand."
+    },
+    {
+      "id": "learner.cartes.face-genre",
+      "area": "cartes",
+      "title": "Répondre à une carte « Der, die ou das ? »",
+      "where": "/espace/cartes",
+      "steps": [
+        "Pendant la révision, sur une carte « Der, die ou das ? », choisir un article.",
+        "Cliquer « Carte suivante »."
+      ],
+      "expected": "Le bon choix affiche « Richtig ! », sinon « Pas tout à fait : c’est … » ; la révision continue."
+    },
+    {
+      "id": "learner.cartes.face-prononciation",
+      "area": "cartes",
+      "title": "Répéter un mot sur une carte « Prononciation »",
+      "where": "/espace/cartes",
+      "steps": [
+        "Pendant la révision, sur une carte « Écoutez, puis répétez à voix haute », écouter le mot.",
+        "Cliquer « Répéter au micro » (facultatif) et prononcer le mot."
+      ],
+      "expected": "Le mot est lu à voix haute ; le micro indique si la répétition est reconnue. La carte se note aussi sans micro."
+    },
+    {
+      "id": "learner.cartes.ne-plus-montrer",
+      "area": "cartes",
+      "title": "Écarter une carte avec « Ne plus montrer »",
+      "where": "/espace/cartes",
+      "steps": [
+        "Pendant la révision, cliquer « Ne plus montrer ».",
+        "Cliquer aussitôt « Annuler »."
+      ],
+      "expected": "La carte sort du jeu, puis « Annuler » la remet."
+    },
+    {
+      "id": "learner.cartes.terminer",
+      "area": "cartes",
+      "title": "Arrêter une révision et voir le bilan",
+      "where": "/espace/cartes",
+      "steps": [
+        "Pendant la révision, cliquer « Terminer » (ou finir toutes les cartes).",
+        "Lire le bilan.",
+        "Cliquer « Continuer : N cartes de plus » ou « Revenir à mes cartes »."
+      ],
+      "expected": "Le bilan affiche « Séance terminée, bravo ! » ou « Séance interrompue » ; la révision reprend ou la page « Mes cartes » revient."
+    },
+    {
+      "id": "learner.cartes.reglages",
+      "area": "cartes",
+      "title": "Régler le nombre de cartes et les faces",
+      "where": "/espace/cartes",
+      "steps": [
+        "Cliquer « Réglages ».",
+        "Changer « Nouvelles cartes par jour » et « Révisions par jour, au plus ».",
+        "Décocher toutes les « Faces des cartes » et cliquer « Enregistrer ».",
+        "Recocher une face et enregistrer."
+      ],
+      "expected": "Sans face, l’erreur « Gardez au moins une face active. » bloque l’envoi ; ensuite « Réglages des cartes enregistrés. » s’affiche."
+    },
+    {
+      "id": "learner.cartes.a-jour",
+      "area": "cartes",
+      "title": "Voir mes cartes quand tout est révisé",
+      "where": "/espace/cartes",
+      "steps": [
+        "Réviser toutes les cartes du jour.",
+        "Revenir sur « Mes cartes »."
+      ],
+      "expected": "« Tout est à jour, bravo ! » s’affiche avec la proposition « Plus de nouvelles cartes par jour »."
+    },
+    {
+      "id": "learner.cartes.jeu-vide",
+      "area": "cartes",
+      "title": "Voir un jeu de cartes encore vide",
+      "where": "/espace/cartes",
+      "steps": [
+        "Se connecter avec un élève qui n’a encore fait aucun cours.",
+        "Ouvrir « Mes cartes »."
+      ],
+      "expected": "« Votre jeu de cartes se prépare » explique que les cartes viendront avec les cours.",
+      "condition": "Aucune carte encore"
+    },
+    {
+      "id": "learner.cartes.pastille",
+      "area": "cartes",
+      "title": "Voir le nombre de cartes dues dans le menu",
+      "where": "/espace",
+      "steps": [
+        "Avoir des cartes à réviser.",
+        "Regarder l’entrée « Mes cartes » du menu."
+      ],
+      "expected": "Une pastille indique le nombre de cartes à réviser ; elle disparaît quand tout est révisé."
+    },
+    {
+      "id": "learner.contrat.en-vigueur",
+      "area": "contrat",
+      "title": "Lire mon contrat en vigueur",
+      "where": "/espace/contrat",
+      "steps": [
+        "Ouvrir « Mon contrat ».",
+        "Lire l’en-tête et la grille des conditions."
+      ],
+      "expected": "La page affiche « Contrat n° N · en vigueur depuis le … », « N jours avant la date cible » et Niveau visé, Certificat visé, Session d’examen, Date cible, Temps minimal, Rythme, Jours d’étude."
+    },
+    {
+      "id": "learner.contrat.comprendre",
+      "area": "contrat",
+      "title": "Lire « Comprendre mon contrat »",
+      "where": "/espace/contrat",
+      "steps": [
+        "Ouvrir « Mon contrat ».",
+        "Lire le bloc « Comprendre mon contrat »."
+      ],
+      "expected": "Le bloc explique « Ce qui est fixé », « Ce qui reste libre » et « Pour changer d’objectif »."
+    },
+    {
+      "id": "learner.contrat.historique",
+      "area": "contrat",
+      "title": "Consulter l’historique de mes contrats",
+      "where": "/espace/contrat",
+      "steps": [
+        "Ouvrir « Mon contrat » après au moins un changement de contrat.",
+        "Ouvrir « Historique »."
+      ],
+      "expected": "Les versions et propositions successives s’affichent dans l’ordre."
+    },
+    {
+      "id": "learner.contrat.votre-professeur",
+      "area": "contrat",
+      "title": "Voir la carte « Votre professeur »",
+      "where": "/espace/contrat",
+      "steps": [
+        "Ouvrir « Mon contrat ».",
+        "Lire la carte « Votre professeur »."
+      ],
+      "expected": "La carte présente le professeur, sa présentation et ce qu’il corrige (« Corrige … »).",
+      "condition": "Élève suivi par un professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.contrat.accepter",
+      "area": "contrat",
+      "title": "Accepter une proposition de contrat",
+      "where": "/espace/contrat",
+      "steps": [
+        "Ouvrir « Mon contrat » quand une proposition attend.",
+        "Lire les conditions (les changements portent « Modifié », l’ancienne valeur barrée).",
+        "Cliquer « Accepter »."
+      ],
+      "expected": "« Contrat accepté : vos nouvelles conditions s’appliquent. » s’affiche et le contrat en vigueur change.",
+      "condition": "Élève suivi, proposition du professeur en attente",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.contrat.refuser",
+      "area": "contrat",
+      "title": "Refuser une proposition de contrat",
+      "where": "/espace/contrat",
+      "steps": [
+        "Sur une proposition en attente, cliquer « Refuser ».",
+        "Écrire un mot dans « Votre message (facultatif) ».",
+        "Cliquer « Refuser la proposition »."
+      ],
+      "expected": "« Proposition refusée : votre contrat actuel reste en vigueur. » s’affiche.",
+      "condition": "Élève suivi, proposition du professeur en attente",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.contrat.contre-proposer",
+      "area": "contrat",
+      "title": "Faire une contre-proposition à mon professeur",
+      "where": "/espace/contrat",
+      "steps": [
+        "Sur une proposition en attente, cliquer « Contre-proposer ».",
+        "Modifier une condition dans le formulaire.",
+        "Cliquer « Envoyer à mon professeur »."
+      ],
+      "expected": "« Proposition envoyée à votre professeur. » s’affiche et la carte « Proposition n° N envoyée » apparaît.",
+      "condition": "Élève suivi, proposition du professeur en attente",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.contrat.avenant-suivi",
+      "area": "contrat",
+      "title": "Proposer un avenant à mon professeur",
+      "where": "/espace/contrat",
+      "steps": [
+        "Ouvrir « Mon contrat » et cliquer « Proposer un avenant ».",
+        "Changer le niveau visé ou la date cible.",
+        "Écrire un mot dans « Un mot pour expliquer (facultatif) ».",
+        "Cliquer « Envoyer à mon professeur »."
+      ],
+      "expected": "« Proposition envoyée à votre professeur. » s’affiche ; la carte « Proposition n° N envoyée » attend sa réponse, le contrat actuel reste en vigueur.",
+      "condition": "Élève suivi par un professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.contrat.modifier-proposition",
+      "area": "contrat",
+      "title": "Modifier ma proposition déjà envoyée",
+      "where": "/espace/contrat",
+      "steps": [
+        "Ouvrir « Mon contrat » avec une proposition envoyée en attente.",
+        "Cliquer « Modifier ma proposition ».",
+        "Changer une condition et renvoyer."
+      ],
+      "expected": "Le formulaire s’ouvre prérempli ; la nouvelle version remplace la proposition en attente.",
+      "condition": "Élève suivi, proposition envoyée en attente",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.contrat.avenant-autonome",
+      "area": "contrat",
+      "title": "Changer moi-même les conditions de mon contrat",
+      "where": "/espace/contrat",
+      "steps": [
+        "Ouvrir « Mon contrat » et cliquer « Proposer un avenant ».",
+        "Modifier le niveau visé, la date cible ou l’engagement.",
+        "Cliquer « Appliquer ces conditions »."
+      ],
+      "expected": "« Avenant appliqué : vos nouvelles conditions sont en vigueur. » s’affiche et le contrat en vigueur change aussitôt.",
+      "condition": "Élève autonome (sans professeur référent)",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.contrat.objectif-certificat",
+      "area": "contrat",
+      "title": "Viser un certificat et sa session d’examen au contrat",
+      "where": "/espace/contrat",
+      "steps": [
+        "Dans le formulaire, choisir un certificat dans « Mon objectif ».",
+        "Saisir une date passée dans « Date de votre session d’examen », puis une date à venir.",
+        "Cliquer « Viser le … »."
+      ],
+      "expected": "Une date passée affiche « La date de session doit être à venir. » ; la date cible s’aligne ensuite sur la session. « Un niveau (sans certificat) » revient à un objectif de niveau."
+    },
+    {
+      "id": "learner.contrat.niveau-date",
+      "area": "contrat",
+      "title": "Choisir le niveau visé et la date cible au contrat",
+      "where": "/espace/contrat",
+      "steps": [
+        "Dans le formulaire, cliquer un « Niveau visé ».",
+        "Choisir une durée en mois ou une date dans « Date cible ».",
+        "Lire l’estimation « Nécessaire »."
+      ],
+      "expected": "L’estimation du temps nécessaire se met à jour à chaque changement."
+    },
+    {
+      "id": "learner.contrat.engagement",
+      "area": "contrat",
+      "title": "Ajuster mon engagement et voir l’alerte « Rythme irréaliste »",
+      "where": "/espace/contrat",
+      "steps": [
+        "Dans « Mon engagement », baisser fortement la valeur (pas de 15 min).",
+        "Lire l’alerte.",
+        "Cliquer « Ajuster à … »."
+      ],
+      "expected": "Un engagement trop faible affiche « Rythme irréaliste » ; « Ajuster à … » remet la valeur nécessaire."
+    },
+    {
+      "id": "learner.contrat.transmis",
+      "area": "contrat",
+      "title": "Voir mon contrat transmis à mon nouveau professeur",
+      "where": "/espace/contrat",
+      "steps": [
+        "Faire accepter une demande de suivi par un professeur de l’annuaire.",
+        "Ouvrir « Mon contrat »."
+      ],
+      "expected": "La carte « Contrat transmis à votre nouveau professeur » s’affiche ; le contrat actuel s’applique jusqu’à sa réponse.",
+      "condition": "Demande de suivi acceptée récemment"
+    },
+    {
+      "id": "learner.contrat.etre-accompagne",
+      "area": "contrat",
+      "title": "Chercher un professeur depuis mon contrat",
+      "where": "/espace/contrat",
+      "steps": [
+        "Ouvrir « Mon contrat » sans professeur.",
+        "Dans « Être accompagné par un professeur », cliquer « Voir les professeurs »."
+      ],
+      "expected": "L’annuaire des professeurs s’ouvre.",
+      "condition": "Élève autonome (sans professeur référent)",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.professeurs.menu",
+      "area": "professeurs",
+      "title": "Voir l’entrée « Professeurs » dans le menu",
+      "where": "/espace",
+      "steps": [
+        "Se connecter avec un élève sans professeur.",
+        "Regarder le menu."
+      ],
+      "expected": "« Professeurs » apparaît juste après « Mon contrat » ; un élève suivi ne la voit pas.",
+      "condition": "Élève autonome (sans professeur référent)",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.professeurs.annuaire",
+      "area": "professeurs",
+      "title": "Parcourir l’annuaire des professeurs",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Ouvrir « Professeurs ».",
+        "Lire les trois étapes et la liste."
+      ],
+      "expected": "« Trouver un professeur » explique « Choisissez un professeur », « Envoyez votre demande », « Réponse sous 7 jours » et liste les professeurs, sans avis ni tarif.",
+      "condition": "Élève autonome (sans professeur référent)",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.professeurs.filtre",
+      "area": "professeurs",
+      "title": "Filtrer les professeurs par niveau",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Ouvrir « Professeurs ».",
+        "Choisir un niveau, puis « Tous niveaux »."
+      ],
+      "expected": "Seuls les professeurs de ce niveau restent ; « Tous niveaux » les montre tous.",
+      "condition": "Élève autonome (sans professeur référent)",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.professeurs.fiche",
+      "area": "professeurs",
+      "title": "Lire la fiche d’un professeur",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Cliquer « Voir la fiche de … ».",
+        "Lire la fiche."
+      ],
+      "expected": "La fiche montre « Correction des productions », « Construction des cours », « Ancienneté » et « Présentation ».",
+      "condition": "Élève autonome (sans professeur référent)",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.professeurs.demander",
+      "area": "professeurs",
+      "title": "Demander un suivi à un professeur",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Dans la fiche, cliquer « Demander un suivi ».",
+        "Lire « Ce que … verra » et écrire dans « Votre message facultatif ».",
+        "Cliquer « Envoyer la demande »."
+      ],
+      "expected": "« Demande envoyée à … » s’affiche et un bandeau signale la demande en cours.",
+      "condition": "Élève autonome (sans professeur référent)",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.professeurs.annuler",
+      "area": "professeurs",
+      "title": "Annuler ma demande de suivi en cours",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Dans le bandeau de la demande, cliquer « Annuler ma demande ».",
+        "Cliquer d’abord « Garder ma demande ».",
+        "Recommencer et confirmer avec « Annuler la demande »."
+      ],
+      "expected": "« Garder ma demande » ne change rien ; ensuite « Votre demande à … est annulée. » s’affiche et une nouvelle demande est possible.",
+      "condition": "Élève autonome, demande en cours",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.professeurs.refus",
+      "area": "professeurs",
+      "title": "Voir la réponse quand un professeur refuse",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Faire refuser la demande par le professeur.",
+        "Ouvrir « Professeurs »."
+      ],
+      "expected": "« … ne peut pas vous accompagner » s’affiche avec son message éventuel ; un autre professeur peut être choisi.",
+      "condition": "Élève autonome, demande refusée",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.professeurs.expiree",
+      "area": "professeurs",
+      "title": "Voir une demande expirée ou retirée",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Laisser une demande sans réponse 7 jours (ou l’annuler).",
+        "Ouvrir « Professeurs »."
+      ],
+      "expected": "Le bandeau indique que la demande a expiré ou a été retirée ; une nouvelle demande est possible.",
+      "condition": "Élève autonome, demande expirée ou annulée",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.professeurs.acceptee",
+      "area": "professeurs",
+      "title": "Voir « Mon professeur » après une demande acceptée",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Faire accepter la demande par le professeur.",
+        "Ouvrir « Professeurs » (ou l’adresse /espace/professeurs).",
+        "Cliquer « Voir mon contrat », puis « Écrire à … »."
+      ],
+      "expected": "La page « Mon professeur » indique « … vous accompagne désormais » ; les boutons ouvrent « Mon contrat » et « Mes messages ». L’entrée « Professeurs » quitte le menu.",
+      "condition": "Demande de suivi acceptée"
+    },
+    {
+      "id": "learner.professeurs.sans-langue",
+      "area": "professeurs",
+      "title": "Ouvrir l’annuaire sans avoir choisi de langue",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Avec un nouveau compte, ne pas finir l’étape « Langue » de l’accueil.",
+        "Ouvrir l’adresse /espace/professeurs."
+      ],
+      "expected": "La page demande « Choisissez d’abord la langue que vous apprenez ».",
+      "condition": "Élève autonome, langue pas encore choisie",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.resultats.synthese",
+      "area": "resultats",
+      "title": "Lire la synthèse de mes résultats",
+      "where": "/espace/resultats",
+      "steps": [
+        "Ouvrir « Mes résultats ».",
+        "Lire la carte « Synthèse »."
+      ],
+      "expected": "L’anneau « Score moyen » et « Seuil de réussite : 70 % » s’affichent avec « Exercices corrigés », « Réussis », « Meilleur score » et « Dernier score » (avec son écart)."
+    },
+    {
+      "id": "learner.resultats.evolution",
+      "area": "resultats",
+      "title": "Voir l’évolution de mes derniers scores",
+      "where": "/espace/resultats",
+      "steps": [
+        "Ouvrir « Mes résultats ».",
+        "Lire la carte « Évolution »."
+      ],
+      "expected": "Les 12 derniers scores s’affichent en barres, distinguées « Réussi » ou « À reprendre (moins de 70 %) »."
+    },
+    {
+      "id": "learner.resultats.corrige",
+      "area": "resultats",
+      "title": "Ouvrir le corrigé d’un exercice depuis mes résultats",
+      "where": "/espace/resultats",
+      "steps": [
+        "Dans « Tous mes résultats », cliquer une ligne.",
+        "Lire le panneau « Corrigé de l’exercice »."
+      ],
+      "expected": "Le corrigé montre vos réponses, les bonnes réponses et les explications."
+    },
+    {
+      "id": "learner.resultats.a-revoir",
+      "area": "resultats",
+      "title": "Repérer les exercices à revoir ou en attente",
+      "where": "/espace/resultats",
+      "steps": [
+        "Ouvrir « Tous mes résultats ».",
+        "Repérer les badges « À revoir » et « En attente de validation ».",
+        "Cliquer le lien « bibliothèque » de l’encadré des répétitions à revoir."
+      ],
+      "expected": "Les badges marquent les lignes concernées ; le lien ouvre la bibliothèque pour refaire ces activités."
+    },
+    {
+      "id": "learner.resultats.missions",
+      "area": "resultats",
+      "title": "Suivre mes missions dans « Mes missions »",
+      "where": "/espace/resultats",
+      "steps": [
+        "Ouvrir « Mes résultats ».",
+        "Dans « Mes missions », lire l’état de chaque mission (Brouillon, Envoyée, Validée, À reprendre).",
+        "Cliquer « Ouvrir la mission … »."
+      ],
+      "expected": "Un panneau détaille la mission, avec « Reprendre », « Continuer » ou « Ouvrir la mission » selon l’état."
+    },
+    {
+      "id": "learner.resultats.criteres",
+      "area": "resultats",
+      "title": "Voir mes moyennes par critère de grille",
+      "where": "/espace/resultats",
+      "steps": [
+        "Avoir au moins une mission corrigée sur grille.",
+        "Lire « Mes critères sur la grille »."
+      ],
+      "expected": "Chaque critère montre sa moyenne, avec « Point fort » ou « À travailler ».",
+      "condition": "Mission corrigée sur grille"
+    },
+    {
+      "id": "learner.resultats.vide",
+      "area": "resultats",
+      "title": "Voir « Mes résultats » sans aucun exercice fait",
+      "where": "/espace/resultats",
+      "steps": [
+        "Se connecter avec un élève qui n’a fait aucun exercice.",
+        "Ouvrir « Mes résultats » et cliquer « Aller à mes séances »."
+      ],
+      "expected": "Un message explique que les résultats viendront ; le bouton ouvre les séances.",
+      "condition": "Aucun exercice corrigé"
+    },
+    {
+      "id": "learner.mots.vue",
+      "area": "mots",
+      "title": "Voir mon carnet de mots",
+      "where": "/espace/mots",
+      "steps": [
+        "Ouvrir « Mon carnet de mots ».",
+        "Lire les repères et la liste."
+      ],
+      "expected": "« Mots notés », « Dans les films » et « Dans les cours » s’affichent, puis les mots avec leur traduction et leur origine."
+    },
+    {
+      "id": "learner.mots.ajouter",
+      "area": "mots",
+      "title": "Ajouter un mot à mon carnet",
+      "where": "/espace/mots",
+      "steps": [
+        "Cliquer « Ajouter un mot ».",
+        "Remplir le mot et sa traduction.",
+        "Cliquer « Ajouter au carnet »."
+      ],
+      "expected": "Le mot apparaît dans la liste, avec l’origine « Saisie libre »."
+    },
+    {
+      "id": "learner.mots.modifier",
+      "area": "mots",
+      "title": "Modifier un mot de mon carnet",
+      "where": "/espace/mots",
+      "steps": [
+        "Cliquer « Modifier » sur un mot.",
+        "Changer la traduction dans « Modifier le mot ».",
+        "Cliquer « Enregistrer »."
+      ],
+      "expected": "« Mot modifié. » s’affiche et la liste montre la nouvelle traduction."
+    },
+    {
+      "id": "learner.mots.supprimer",
+      "area": "mots",
+      "title": "Supprimer un mot de mon carnet",
+      "where": "/espace/mots",
+      "steps": [
+        "Cliquer « Supprimer » sur un mot.",
+        "Confirmer dans « Supprimer ce mot ? »."
+      ],
+      "expected": "Le mot disparaît du carnet."
+    },
+    {
+      "id": "learner.mots.chercher-trier",
+      "area": "mots",
+      "title": "Chercher et trier les mots du carnet",
+      "where": "/espace/mots",
+      "steps": [
+        "Taper dans « Chercher un mot ou une traduction ».",
+        "Passer le tri de « Plus récents » à « De A à Z »."
+      ],
+      "expected": "La liste ne garde que les mots trouvés, puis se range par ordre alphabétique."
+    },
+    {
+      "id": "learner.mots.filtrer",
+      "area": "mots",
+      "title": "Filtrer les mots par origine",
+      "where": "/espace/mots",
+      "steps": [
+        "Cliquer « Ciné-club », puis « Cours », puis « Saisie libre ».",
+        "Cliquer « Tous » (ou « Tout afficher »)."
+      ],
+      "expected": "Seuls les mots de l’origine choisie restent ; « Tous » rétablit la liste."
+    },
+    {
+      "id": "learner.mots.vide",
+      "area": "mots",
+      "title": "Voir le carnet vide",
+      "where": "/espace/mots",
+      "steps": [
+        "Ouvrir « Mon carnet de mots » sans aucun mot noté.",
+        "Cliquer « Découvrir le Ciné-club »."
+      ],
+      "expected": "Un message explique comment noter des mots ; le bouton ouvre le Ciné-club.",
+      "condition": "Aucun mot noté"
+    },
+    {
+      "id": "learner.accueil.redirection",
+      "area": "accueil",
+      "title": "Être guidé vers l’accueil de départ tant qu’il n’est pas fini",
+      "where": "/espace/accueil",
+      "steps": [
+        "Se connecter avec un nouveau compte élève.",
+        "Essayer d’ouvrir « Aujourd’hui », « Mon planning » puis « Mon contrat »."
+      ],
+      "expected": "L’application ramène à l’étape en cours de l’accueil ; bibliothèque, exercices, cartes, messages et profil restent ouverts.",
+      "condition": "Accueil de départ pas encore terminé"
+    },
+    {
+      "id": "learner.accueil.langue",
+      "area": "accueil",
+      "title": "Choisir la langue à apprendre",
+      "where": "/espace/accueil/langue",
+      "steps": [
+        "Sur l’étape « Langue », regarder les langues proposées.",
+        "Cliquer « Choisir cette langue » sous l’allemand."
+      ],
+      "expected": "L’étape « Test » s’ouvre ; les autres langues portent « Bientôt » et ne se choisissent pas.",
+      "condition": "Élève autonome, nouveau compte",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.accueil.langue-professeur",
+      "area": "accueil",
+      "title": "Voir la langue déjà choisie par mon professeur",
+      "where": "/espace/accueil/langue",
+      "steps": [
+        "Activer un compte invité par un professeur.",
+        "Sur l’étape « Langue », cliquer « Continuer »."
+      ],
+      "expected": "La langue porte « Choisie par votre professeur » et ne peut pas être changée ; l’étape suivante s’ouvre.",
+      "condition": "Élève suivi, nouveau compte",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.accueil.test-commencer",
+      "area": "accueil",
+      "title": "Commencer le test de niveau",
+      "where": "/espace/accueil/test",
+      "steps": [
+        "Sur l’étape « Test », lire « Situons votre niveau d’… ».",
+        "Cliquer « Commencer le test »."
+      ],
+      "expected": "La première question du palier A1 s’affiche avec la barre des questions."
+    },
+    {
+      "id": "learner.accueil.test-repondre",
+      "area": "accueil",
+      "title": "Répondre au test (souris, touches, « Je ne sais pas »)",
+      "where": "/espace/accueil/test",
+      "steps": [
+        "Répondre à une question en cliquant une option.",
+        "Répondre à la suivante avec les touches 1 à N.",
+        "Choisir « Je ne sais pas » pour une question.",
+        "Cliquer « Valider le palier A1 »."
+      ],
+      "expected": "« Réponses enregistrées » s’affiche au fil des réponses ; la validation corrige le palier."
+    },
+    {
+      "id": "learner.accueil.test-palier-suivant",
+      "area": "accueil",
+      "title": "Passer au palier suivant du test",
+      "where": "/espace/accueil/test",
+      "steps": [
+        "Réussir le palier A1.",
+        "Cliquer « Commencer le palier A2 »."
+      ],
+      "expected": "« Bravo, vous passez au palier A2 » s’affiche, puis les questions du palier A2.",
+      "condition": "Palier réussi"
+    },
+    {
+      "id": "learner.accueil.test-reprise",
+      "area": "accueil",
+      "title": "Retrouver mes réponses au test après rechargement",
+      "where": "/espace/accueil/test",
+      "steps": [
+        "Répondre à quelques questions.",
+        "Recharger la page."
+      ],
+      "expected": "Le test reprend avec les réponses déjà données."
+    },
+    {
+      "id": "learner.accueil.debutant",
+      "area": "accueil",
+      "title": "Déclarer que je n’ai jamais étudié l’allemand",
+      "where": "/espace/accueil/test",
+      "steps": [
+        "Sur l’étape « Test », cliquer « Je n’ai jamais étudié l’allemand ».",
+        "Cliquer « Commencer au début du parcours »."
+      ],
+      "expected": "Le test est sauté ; l’étape « Votre niveau » affiche « Tout commence ici » et aucun diagnostic ne sera demandé."
+    },
+    {
+      "id": "learner.accueil.repasser-test",
+      "area": "accueil",
+      "title": "Repasser le test de niveau",
+      "where": "/espace/accueil/test",
+      "steps": [
+        "Après un premier test, revenir à l’étape « Test ».",
+        "Cliquer « Repasser le test »."
+      ],
+      "expected": "Un nouveau test commence ; son résultat remplace le précédent."
+    },
+    {
+      "id": "learner.accueil.niveau",
+      "area": "accueil",
+      "title": "Lire mon niveau et le détail par palier",
+      "where": "/espace/accueil/niveau",
+      "steps": [
+        "Terminer le test.",
+        "Lire « Voici votre niveau » et « Le détail, palier par palier ».",
+        "Cliquer « Choisir mon objectif »."
+      ],
+      "expected": "Le niveau atteint et les résultats de chaque palier s’affichent ; l’étape « Objectif et durée » s’ouvre. « Ouvrir la bibliothèque » mène aux cours."
+    },
+    {
+      "id": "learner.accueil.objectif-niveau",
+      "area": "accueil",
+      "title": "Fixer un niveau visé et une durée",
+      "where": "/espace/accueil/objectif",
+      "steps": [
+        "Sur « Objectif et durée », vérifier le « Point de départ ».",
+        "Choisir « Viser un niveau », puis un « Niveau visé ».",
+        "Choisir une durée dans « En combien de temps ? ».",
+        "Lire « Votre rythme » et cliquer « Valider mon objectif »."
+      ],
+      "expected": "Le rythme nécessaire se calcule ; l’étape « Mes jours » s’ouvre."
+    },
+    {
+      "id": "learner.accueil.objectif-dates",
+      "area": "accueil",
+      "title": "Choisir des dates précises de début et de fin",
+      "where": "/espace/accueil/objectif",
+      "steps": [
+        "Cliquer « Choisir des dates précises ».",
+        "Remplir « Je commence le » et « J’atteins mon objectif le » avec une date très proche."
+      ],
+      "expected": "Le rythme se recalcule ; une date trop proche change le bouton en « Choisissez une date plus lointaine » et empêche de valider."
+    },
+    {
+      "id": "learner.accueil.objectif-certificat",
+      "area": "accueil",
+      "title": "Viser un certificat dès l’accueil de départ",
+      "where": "/espace/accueil/objectif",
+      "steps": [
+        "Choisir « Viser un certificat ».",
+        "Choisir le certificat et la date de session.",
+        "Mettre une date d’objectif après la session, puis la corriger.",
+        "Cliquer « Valider mon objectif »."
+      ],
+      "expected": "Une date après la session change le bouton en « Avancez la date visée » ; une fois corrigée, l’objectif est validé et une note annonce les examens blancs."
+    },
+    {
+      "id": "learner.accueil.jours",
+      "area": "accueil",
+      "title": "Choisir mes jours d’étude",
+      "where": "/espace/accueil/jours",
+      "steps": [
+        "Sur « Quels jours voulez-vous étudier ? », choisir les jours.",
+        "Régler la durée et le nombre de séances.",
+        "Cliquer « Voir mon planning »."
+      ],
+      "expected": "L’étape « Mon planning » s’ouvre avec le planning calculé."
+    },
+    {
+      "id": "learner.accueil.planning",
+      "area": "accueil",
+      "title": "Valider mon premier planning",
+      "where": "/espace/accueil/planning",
+      "steps": [
+        "Sur « Voici votre planning », parcourir la proposition.",
+        "Cliquer « Modifier mes jours », changer un jour, revenir.",
+        "Cliquer « Valider mon planning »."
+      ],
+      "expected": "« Planning validé. Votre parcours commence ! » s’affiche (élève suivi : « … Votre contrat est envoyé à votre professeur. »)."
+    },
+    {
+      "id": "learner.accueil.depart",
+      "area": "accueil",
+      "title": "Démarrer ma première séance",
+      "where": "/espace/accueil/depart",
+      "steps": [
+        "Sur « C’est parti », lire « Bravo …, votre parcours est prêt ».",
+        "Cliquer « Commencer ma première séance » (ou « Aller à mon accueil »)."
+      ],
+      "expected": "La première séance s’ouvre, ou la page « Aujourd’hui » ; l’écran rappelle que « Tous les cours restent ouverts dans la bibliothèque »."
+    },
+    {
+      "id": "learner.accueil.revenir-etape",
+      "area": "accueil",
+      "title": "Revenir à une étape précédente de l’accueil",
+      "where": "/espace/accueil",
+      "steps": [
+        "Dans « Votre carnet de route », cliquer une étape déjà faite.",
+        "Vérifier les choix affichés."
+      ],
+      "expected": "L’étape se rouvre avec les choix déjà faits ; on peut les modifier et repartir."
+    },
+    {
+      "id": "learner.accueil.liens",
+      "area": "accueil",
+      "title": "Explorer la bibliothèque ou les messages pendant l’accueil",
+      "where": "/espace/accueil",
+      "steps": [
+        "Cliquer « Explorer la bibliothèque en attendant ».",
+        "Revenir à l’accueil et cliquer « Mes messages »."
+      ],
+      "expected": "Les pages s’ouvrent ; en revenant, l’accueil reprend à l’étape en cours."
+    },
+    {
+      "id": "learner.accueil.reprise",
+      "area": "accueil",
+      "title": "Retrouver mon étape après déconnexion",
+      "where": "/espace/accueil",
+      "steps": [
+        "S’arrêter à une étape (par exemple « Mes jours »).",
+        "Cliquer « Se déconnecter », puis se reconnecter."
+      ],
+      "expected": "L’accueil reprend à l’étape où vous étiez, avec vos choix."
+    },
+    {
+      "id": "learner.seance.en-tete",
+      "area": "seance",
+      "title": "Lire l’en-tête d’une séance",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une séance.",
+        "Lire l’en-tête.",
+        "Cliquer « Retour à mon espace »."
+      ],
+      "expected": "L’en-tête montre « Séance N · titre », « Avant le … · environ N min », le statut et « x / y activités » ; le retour ouvre « Aujourd’hui »."
+    },
+    {
+      "id": "learner.seance.au-programme",
+      "area": "seance",
+      "title": "Aller à une activité depuis « Au programme »",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Dans le rail « Au programme », cliquer la troisième activité.",
+        "Cliquer « Bilan de la séance »."
+      ],
+      "expected": "L’activité choisie s’ouvre, puis le bilan de la séance."
+    },
+    {
+      "id": "learner.seance.navigation",
+      "area": "seance",
+      "title": "Passer d’une activité à l’autre dans une séance",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Cliquer « Suivant », puis « Précédent ».",
+        "Cliquer « Activité restante »."
+      ],
+      "expected": "On change d’activité ; « Activité restante » mène à ce qui reste à faire."
+    },
+    {
+      "id": "learner.seance.enchainement",
+      "area": "seance",
+      "title": "Enchaîner sur l’activité suivante après un exercice",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Terminer une activité d’une séance.",
+        "Lire le message affiché."
+      ],
+      "expected": "Un message « … Place à l’activité suivante. » s’affiche et l’activité suivante est proposée ; l’activité faite porte « Terminée »."
+    },
+    {
+      "id": "learner.seance.bilan",
+      "area": "seance",
+      "title": "Voir le bilan de fin de séance",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Terminer toutes les activités d’une séance.",
+        "Cliquer « Voir le bilan ».",
+        "Cliquer « Séance suivante : … » (ou « Retour à l’accueil »)."
+      ],
+      "expected": "« Séance terminée. Bravo ! » s’affiche avec Activités, Temps prévu, Bonnes réponses, Terminée le et « Vos exercices » ; la séance suivante s’ouvre."
+    },
+    {
+      "id": "learner.seance.note-professeur",
+      "area": "seance",
+      "title": "Lire la note de mon professeur sur une activité",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une séance où le professeur a laissé une note.",
+        "Ouvrir l’activité concernée."
+      ],
+      "expected": "L’encadré « Note de … » s’affiche au-dessus de l’activité.",
+      "condition": "Élève suivi, note du professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.seance.activite-ajoutee",
+      "area": "seance",
+      "title": "Repérer une activité ajoutée par mon professeur",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une séance modifiée par le professeur.",
+        "Repérer les badges dans l’en-tête et sur l’activité."
+      ],
+      "expected": "La séance porte « Modifiée par votre professeur » et l’activité « Ajoutée par votre professeur ».",
+      "condition": "Élève suivi, séance modifiée par le professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.seance.ressource",
+      "area": "seance",
+      "title": "Consulter une ressource du professeur et la marquer faite",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une ressource ajoutée (document, image, son, lien ou consigne).",
+        "Cliquer « Ouvrir le document » ou « Ouvrir le lien » selon le cas.",
+        "Cliquer « C’est fait »."
+      ],
+      "expected": "La ressource passe à « Ressource terminée ». Une ressource supprimée entre-temps affiche « Ressource retirée ».",
+      "condition": "Élève suivi, ressource ajoutée à une séance",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.seance.lexique-ouvrir",
+      "area": "seance",
+      "title": "Chercher dans le lexique du module pendant une séance",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Cliquer « Lexique du module ».",
+        "Taper un mot dans « Chercher un mot ou une traduction ».",
+        "Cliquer « Noms », « Verbes », « Adjectifs et adverbes », « Expressions » puis « Tous »."
+      ],
+      "expected": "La liste se réduit aux mots trouvés puis à la catégorie choisie."
+    },
+    {
+      "id": "learner.seance.lexique-tester",
+      "area": "seance",
+      "title": "Écouter les mots du lexique et me tester",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Dans le lexique, cliquer le bouton « Écouter » d’un mot.",
+        "Cliquer « Me tester : masquer les traductions ».",
+        "Cliquer « Voir la traduction » sur un mot."
+      ],
+      "expected": "Le mot est prononcé ; les traductions se masquent (« Traductions masquées ») puis se dévoilent une à une."
+    },
+    {
+      "id": "learner.seance.lexique-noter",
+      "area": "seance",
+      "title": "Noter un mot du lexique dans mon carnet",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Dans le lexique, cliquer « Noter ce mot ».",
+        "Ouvrir « Mon carnet de mots »."
+      ],
+      "expected": "« « … » est noté dans votre carnet de mots. » s’affiche ; le mot apparaît dans le carnet avec l’origine « Cours »."
+    },
+    {
+      "id": "learner.seance.revision",
+      "area": "seance",
+      "title": "Faire une révision et revoir les points « À reprendre »",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une activité de révision.",
+        "Lire la liste « À reprendre ».",
+        "Cliquer « J’ai terminé la révision »."
+      ],
+      "expected": "Les points ratés auparavant sont listés ; la révision passe à « Terminée »."
+    },
+    {
+      "id": "learner.seance.etape-cartes",
+      "area": "seance",
+      "title": "Faire ou passer l’étape « Cartes du jour » d’une révision",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une révision de module.",
+        "Sur « Étape 1 de la révision · facultative », cliquer « Passer cette étape ».",
+        "Cliquer « Reprendre », puis « Commencer les cartes »."
+      ],
+      "expected": "« Cartes du jour passées » s’affiche, puis les cartes se révisent dans la séance. Sans carte due : « Cartes du jour : tout est à jour »."
+    },
+    {
+      "id": "learner.seance.examen-blanc",
+      "area": "seance",
+      "title": "Faire l’examen blanc prévu dans une séance",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir la séance marquée « Examen blanc ».",
+        "Cliquer « Voir le sujet et commencer » (ou « Reprendre l’examen blanc »).",
+        "Après l’examen, revenir et cliquer « Valider avec l’examen blanc du … »."
+      ],
+      "expected": "« Examen blanc validé pour cette séance. » s’affiche et l’élément porte « Élément validé ».",
+      "condition": "Objectif « certificat », séance d’examen blanc au planning"
+    },
+    {
+      "id": "learner.seance.lien-evaluation",
+      "area": "seance",
+      "title": "Ouvrir un bilan ou un examen depuis une séance",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une séance qui contient un bilan ou un examen.",
+        "Cliquer « Passer le bilan intermédiaire », « Passer l’examen de passage » ou « Passer l’examen de fin de niveau »."
+      ],
+      "expected": "L’évaluation s’ouvre ; après remise, le bouton devient « Voir ma tentative et mon résultat ».",
+      "condition": "Séance avec bilan ou examen"
+    },
+    {
+      "id": "learner.activites.lecon",
+      "area": "activites",
+      "title": "Lire une leçon et la terminer",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une leçon.",
+        "Lire le contenu et écouter les audios.",
+        "Cliquer « J’ai terminé la leçon »."
+      ],
+      "expected": "La leçon porte « Terminée » et la séance avance."
+    },
+    {
+      "id": "learner.activites.agrandir-image",
+      "area": "activites",
+      "title": "Agrandir une image d’une activité",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Cliquer « Agrandir l’image » sur une image.",
+        "Cliquer « Fermer l’image agrandie »."
+      ],
+      "expected": "L’image s’affiche en grand puis se referme."
+    },
+    {
+      "id": "learner.activites.ecoute-suivie",
+      "area": "activites",
+      "title": "Suivre le texte qui s’allume pendant l’écoute",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir la leçon de l’alphabet (A1) ou une leçon avec écoute suivie.",
+        "Lancer l’audio."
+      ],
+      "expected": "Chaque lettre, mot ou ligne s’allume au moment où il est prononcé."
+    },
+    {
+      "id": "learner.activites.reecoute",
+      "area": "activites",
+      "title": "Réécouter une lettre, un mot ou une ligne en la touchant",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Dans une écoute suivie, toucher une lettre, un mot ou une ligne.",
+        "Écouter."
+      ],
+      "expected": "Seul l’élément touché est rejoué, et il s’allume."
+    },
+    {
+      "id": "learner.activites.transcription",
+      "area": "activites",
+      "title": "Lire la transcription qui suit le son",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir « Lire la transcription » (étiquette « suit le son »).",
+        "Lancer l’audio."
+      ],
+      "expected": "La transcription s’affiche et la ligne en cours s’allume au fil du son."
+    },
+    {
+      "id": "learner.activites.prononcer-lettres",
+      "area": "activites",
+      "title": "Prononcer chaque lettre de l’alphabet au micro",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Sous « À vous : prononcez chaque lettre », cliquer « Commencer ».",
+        "Écouter le modèle, puis dire la lettre à « À vous ! Dites la lettre. ».",
+        "Cliquer « Pause », puis « Reprendre »."
+      ],
+      "expected": "Une bonne lettre affiche « Bien prononcé ! » et passe à la suivante ; sinon « J’entends : … » et « Réessayer »."
+    },
+    {
+      "id": "learner.activites.repeter-modele",
+      "area": "activites",
+      "title": "Répéter après le modèle",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Sous « À vous : répétez après le modèle » (ou « S’entraîner à répéter après le modèle »), cliquer « Commencer ».",
+        "Répéter quand « À vous ! Répétez. » s’affiche."
+      ],
+      "expected": "« Bien répété ! » s’affiche quand la phrase est reconnue ; « Entendu : … » montre ce qui a été compris."
+    },
+    {
+      "id": "learner.activites.passer-a-revoir",
+      "area": "activites",
+      "title": "Passer un élément difficile et le reprendre à la fin",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Rater deux fois le même élément.",
+        "Cliquer « Passer, à revoir ».",
+        "À la fin, cliquer « Reprendre les N à revoir » (ou « Tout recommencer »)."
+      ],
+      "expected": "La fin indique « Terminé : … à revoir » ; seuls les éléments passés sont repris."
+    },
+    {
+      "id": "learner.activites.sans-micro",
+      "area": "activites",
+      "title": "Terminer une leçon orale sans micro",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une leçon avec entraînement oral, sur un appareil sans micro.",
+        "Lire le message près de « J’ai terminé la leçon ».",
+        "Cliquer « Je ne peux pas utiliser de micro : terminer sans m’entraîner »."
+      ],
+      "expected": "La leçon se termine sans l’entraînement oral."
+    },
+    {
+      "id": "learner.activites.micro-refuse",
+      "area": "activites",
+      "title": "Continuer quand l’accès au micro est refusé",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Refuser l’accès au micro dans le navigateur.",
+        "Lancer un entraînement oral."
+      ],
+      "expected": "Un message propose « Réessayer avec le micro » ou « Continuer sans micro » ; l’activité reste utilisable."
+    },
+    {
+      "id": "learner.activites.choix",
+      "area": "activites",
+      "title": "Répondre à une question à choix (texte, image ou son)",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir un exercice à choix.",
+        "Écouter un son ou regarder une image d’option.",
+        "Choisir une réponse."
+      ],
+      "expected": "La réponse choisie est mise en évidence ; une seule réponse reste choisie par question."
+    },
+    {
+      "id": "learner.activites.trous",
+      "area": "activites",
+      "title": "Remplir un texte à trous",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir un exercice à trous.",
+        "Écrire dans chaque « Trou N »."
+      ],
+      "expected": "Le texte se remplit ; la correction compte chaque trou."
+    },
+    {
+      "id": "learner.activites.lettres-allemandes",
+      "area": "activites",
+      "title": "Taper ä, ö, ü, ß avec les touches allemandes",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Placer le curseur dans un champ de réponse.",
+        "Cliquer « ä », puis « ß » et « Ü »."
+      ],
+      "expected": "Chaque caractère s’insère à la place du curseur, sans quitter le champ."
+    },
+    {
+      "id": "learner.activites.ordre",
+      "area": "activites",
+      "title": "Remettre des mots dans l’ordre (toucher ou glisser)",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Toucher les mots dans l’ordre, ou les faire glisser dans la zone.",
+        "Lire « x / y mots placés ».",
+        "Cliquer « Tout retirer »."
+      ],
+      "expected": "Les mots se placent dans l’ordre choisi ; « Tout retirer » vide la phrase."
+    },
+    {
+      "id": "learner.activites.ordre-clavier",
+      "area": "activites",
+      "title": "Ordonner les mots au clavier",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Atteindre un mot avec Tab et appuyer sur Entrée.",
+        "Déplacer un mot placé avec les flèches."
+      ],
+      "expected": "Entrée place ou retire le mot ; les flèches le déplacent dans la phrase."
+    },
+    {
+      "id": "learner.activites.associer",
+      "area": "activites",
+      "title": "Associer des éléments deux à deux",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir un exercice d’association.",
+        "Choisir un élément dans « Éléments à associer », puis son partenaire dans « Partenaires possibles »."
+      ],
+      "expected": "Les deux éléments restent reliés ; on peut défaire une association."
+    },
+    {
+      "id": "learner.activites.dictee",
+      "area": "activites",
+      "title": "Faire une dictée",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Écouter « Ce que vous entendez ».",
+        "Écrire dans « Écrivez la phrase entendue… ».",
+        "Valider."
+      ],
+      "expected": "L’aide « La phrase compte N mots. » s’affiche ; le corrigé compare la phrase mot par mot."
+    },
+    {
+      "id": "learner.activites.repetition-micro",
+      "area": "activites",
+      "title": "Répéter une phrase au micro (score sur 100)",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Dans une question orale, cliquer « Parler ».",
+        "Prononcer la phrase pendant « Je vous écoute… »."
+      ],
+      "expected": "« Reconnu : … » s’affiche ; un score trop bas affiche « Pas encore : N / 100 (il faut N) »."
+    },
+    {
+      "id": "learner.activites.repetition-echecs",
+      "area": "activites",
+      "title": "Continuer après trois essais oraux ratés",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Rater trois fois une répétition au micro.",
+        "Cliquer « Continuer, à revoir »."
+      ],
+      "expected": "La question est passée et marquée à revoir ; l’exercice continue."
+    },
+    {
+      "id": "learner.activites.enregistrement",
+      "area": "activites",
+      "title": "Enregistrer ma réponse orale pour le professeur",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Cliquer « Enregistrer ma réponse » (ou « Enregistrer pour mon professeur »), parler, puis arrêter.",
+        "Cliquer « Écouter avant l’envoi ».",
+        "Cliquer « Envoyer cet enregistrement »."
+      ],
+      "expected": "« Enregistrement envoyé » s’affiche ; « Réenregistrer ma réponse » permet de le remplacer."
+    },
+    {
+      "id": "learner.activites.deposer-fichier",
+      "area": "activites",
+      "title": "Déposer un fichier audio au lieu d’enregistrer",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Sur une réponse orale, cliquer « Déposer un fichier ».",
+        "Choisir un fichier audio."
+      ],
+      "expected": "Le fichier est envoyé comme un enregistrement et peut être réécouté (« Mon enregistrement »)."
+    },
+    {
+      "id": "learner.activites.valider",
+      "area": "activites",
+      "title": "Valider mes réponses (réponses manquantes)",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Laisser une question sans réponse.",
+        "Cliquer « Valider mes réponses ».",
+        "Compléter et valider de nouveau."
+      ],
+      "expected": "« Il reste N questions sans réponse complète. » prévient d’abord ; ensuite « Correction… » puis le résultat s’affichent."
+    },
+    {
+      "id": "learner.activites.resultat",
+      "area": "activites",
+      "title": "Lire mon score et le corrigé avec « Pourquoi ? »",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Valider un exercice.",
+        "Lire le résultat.",
+        "Ouvrir « Pourquoi ? » sur une question."
+      ],
+      "expected": "« Excellent ! », « Très bien ! », « Bon travail » ou « Ne lâchez rien » s’affiche avec « Résultat enregistré · x / y » ; « Pourquoi ? » explique la réponse."
+    },
+    {
+      "id": "learner.activites.attente-professeur",
+      "area": "activites",
+      "title": "Voir une réponse orale en attente d’écoute du professeur",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Envoyer un enregistrement dans un exercice.",
+        "Valider et lire le résultat."
+      ],
+      "expected": "« Votre professeur écoutera votre enregistrement… » s’affiche pour cette question ; le résultat la porte « En attente de validation »."
+    },
+    {
+      "id": "learner.activites.b1-traduction",
+      "area": "activites",
+      "title": "Lire la traduction des consignes au niveau B1",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Ouvrir une activité du niveau B1.",
+        "Lire les consignes."
+      ],
+      "expected": "La consigne est en allemand, avec sa traduction en français juste en dessous.",
+      "condition": "Activité de niveau B1"
+    },
+    {
+      "id": "learner.activites.b2-aide",
+      "area": "activites",
+      "title": "Déplier l’« Aide en français » au niveau B2",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Ouvrir une activité du niveau B2.",
+        "Cliquer « Aide en français » sous une consigne."
+      ],
+      "expected": "La consigne est en allemand seul ; l’aide repliée se déplie et montre la traduction.",
+      "condition": "Activité de niveau B2"
+    },
+    {
+      "id": "learner.activites.toujours-aide",
+      "area": "activites",
+      "title": "Toujours afficher l’aide en français",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Dans une activité B2, activer « Toujours afficher l’aide en français ».",
+        "Ouvrir une autre activité B2, puis recharger la page."
+      ],
+      "expected": "Les aides restent dépliées partout, même après rechargement.",
+      "condition": "Activité de niveau B2"
+    },
+    {
+      "id": "learner.activites.signaler",
+      "area": "activites",
+      "title": "Signaler un problème sur un élément d’une activité",
+      "where": "/espace/seance/…",
+      "steps": [
+        "En tête d’activité, cliquer « Signaler ».",
+        "Toucher le drapeau à côté de l’élément en cause (ou choisir toute l’activité).",
+        "Choisir le problème, le décrire et cliquer « Envoyer »."
+      ],
+      "expected": "« Signalement envoyé » confirme l’envoi ; « Terminer » quitte le mode signalement."
+    },
+    {
+      "id": "learner.missions.lire",
+      "area": "missions",
+      "title": "Lire la situation et la consigne d’une mission",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une mission dans une séance ou la bibliothèque.",
+        "Lire la situation, la consigne et « Parlez, écrivez, vérifiez, puis envoyez. »."
+      ],
+      "expected": "La mission présente ses étapes dans l’ordre : Parler, Écrire, Vérifier."
+    },
+    {
+      "id": "learner.missions.grille",
+      "area": "missions",
+      "title": "Voir comment ma production sera évaluée",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une mission de niveau B.",
+        "Déplier « Comment votre production sera évaluée »."
+      ],
+      "expected": "La grille d’évaluation et ses critères s’affichent avant de commencer.",
+      "condition": "Mission de niveau B1 ou B2"
+    },
+    {
+      "id": "learner.missions.parler",
+      "area": "missions",
+      "title": "Enregistrer la partie orale d’une mission",
+      "where": "/espace/seance/…",
+      "steps": [
+        "À « Étape 1 · Parler », enregistrer « Votre réponse orale ».",
+        "Écouter avant l’envoi, puis envoyer."
+      ],
+      "expected": "« Enregistrement envoyé. Vous pouvez le réécouter ou le remplacer. » s’affiche."
+    },
+    {
+      "id": "learner.missions.ecrire",
+      "area": "missions",
+      "title": "Écrire mon texte en allemand",
+      "where": "/espace/seance/…",
+      "steps": [
+        "À l’étape « Écrire », taper dans « Votre texte en allemand ».",
+        "Utiliser les touches ä, ö, ü, ß."
+      ],
+      "expected": "Le texte se saisit normalement avec les caractères allemands."
+    },
+    {
+      "id": "learner.missions.brouillon",
+      "area": "missions",
+      "title": "Retrouver mon brouillon enregistré automatiquement",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Écrire quelques lignes.",
+        "Attendre « Brouillon enregistré à HH:MM ».",
+        "Quitter la mission puis la rouvrir."
+      ],
+      "expected": "Le texte écrit est retrouvé tel quel."
+    },
+    {
+      "id": "learner.missions.verifier",
+      "area": "missions",
+      "title": "Cocher la liste « Avant d’envoyer, je vérifie »",
+      "where": "/espace/seance/…",
+      "steps": [
+        "À l’étape « Vérifier », cocher les points de la liste.",
+        "Essayer d’envoyer avec une étape manquante."
+      ],
+      "expected": "Les points se cochent ; une étape manquante est signalée par « Il reste une étape »."
+    },
+    {
+      "id": "learner.missions.envoyer",
+      "area": "missions",
+      "title": "Envoyer ma mission à mon professeur",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Terminer toutes les étapes.",
+        "Cliquer « Envoyer à mon professeur »."
+      ],
+      "expected": "« Mission envoyée à votre professeur. » s’affiche, puis l’écran « Mission envoyée à votre professeur » avec « Ce que vous avez envoyé ».",
+      "condition": "Élève suivi par un professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.missions.enregistrer-autonome",
+      "area": "missions",
+      "title": "Enregistrer ma mission sans professeur",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Terminer toutes les étapes.",
+        "Cliquer « Envoyer »."
+      ],
+      "expected": "« Mission enregistrée. » s’affiche, puis l’écran « Mission enregistrée ».",
+      "condition": "Élève autonome (sans professeur référent)",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.missions.auto-evaluation",
+      "area": "missions",
+      "title": "M’auto-évaluer avec la grille de la mission",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Après l’enregistrement, ouvrir « Évaluez-vous avec la grille ».",
+        "Noter chaque critère."
+      ],
+      "expected": "Le score se calcule ; la mention « Pour vous seul : cette auto-évaluation n’est pas enregistrée. » s’affiche. Aux niveaux B, l’encadré « Un correcteur pour les niveaux B » explique l’option.",
+      "condition": "Élève autonome (sans professeur référent)",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.missions.retour",
+      "area": "missions",
+      "title": "Lire le retour sur ma mission corrigée",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une mission corrigée.",
+        "Lire « Score sur la grille » et le retour.",
+        "Déplier « Codes utilisés dans le retour »."
+      ],
+      "expected": "L’écran « Mission validée, bravo ! » ou « Mission à reprendre » montre le score, le « Retour de votre professeur » (ou du correcteur) et l’explication des codes.",
+      "condition": "Mission corrigée"
+    },
+    {
+      "id": "learner.missions.reprendre",
+      "area": "missions",
+      "title": "Reprendre ou refaire une mission",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une mission « à reprendre » ou validée.",
+        "Cliquer « Reprendre la mission » (ou « Refaire la mission »)."
+      ],
+      "expected": "« Nouveau brouillon ouvert : votre texte précédent est repris. » s’affiche ; « Revoir la situation et la consigne » reste accessible.",
+      "condition": "Mission corrigée"
+    },
+    {
+      "id": "learner.evaluations.diagnostic",
+      "area": "evaluations",
+      "title": "Passer le diagnostic initial",
+      "where": "/espace/diagnostic",
+      "steps": [
+        "Ouvrir le diagnostic et cliquer « Commencer le test ».",
+        "Répondre en passant d’une question à l’autre (« Question N sur M », « Précédent », « Suivant »).",
+        "Cliquer « Envoyer mes réponses ».",
+        "Cliquer « Voir mon parcours »."
+      ],
+      "expected": "« Test terminé, merci ! » s’affiche, puis « Mon planning » s’ouvre.",
+      "condition": "Diagnostic à passer (élève non débutant)"
+    },
+    {
+      "id": "learner.evaluations.diagnostic-debutant",
+      "area": "evaluations",
+      "title": "Voir qu’aucun diagnostic n’est demandé aux débutants",
+      "where": "/espace/diagnostic",
+      "steps": [
+        "Se connecter avec un élève qui a choisi « Je n’ai jamais étudié l’allemand ».",
+        "Ouvrir « Aujourd’hui », puis l’adresse /espace/diagnostic."
+      ],
+      "expected": "La page indique « Pas de diagnostic pour vous » ; aucun encadré de diagnostic n’apparaît sur l’accueil.",
+      "condition": "Élève débutant (« Je n’ai jamais étudié l’allemand »)"
+    },
+    {
+      "id": "learner.evaluations.bilan-commencer",
+      "area": "evaluations",
+      "title": "Commencer le bilan intermédiaire",
+      "where": "/espace/evaluation/…/midterm",
+      "steps": [
+        "Ouvrir le bilan depuis sa séance.",
+        "Lire « Avant de commencer ».",
+        "Cliquer « Commencer le bilan intermédiaire »."
+      ],
+      "expected": "La première partie s’ouvre (« Partie N sur M ») avec la progression sur le côté.",
+      "condition": "Bilan intermédiaire au planning"
+    },
+    {
+      "id": "learner.evaluations.bilan-parties",
+      "area": "evaluations",
+      "title": "Naviguer entre les parties du bilan (enregistrement auto)",
+      "where": "/espace/evaluation/…/midterm",
+      "steps": [
+        "Répondre à quelques questions.",
+        "Passer à une autre partie avec la navigation.",
+        "Recharger la page."
+      ],
+      "expected": "« Enregistré à HH:MM » s’affiche ; après rechargement, les réponses sont toujours là.",
+      "condition": "Bilan intermédiaire commencé"
+    },
+    {
+      "id": "learner.evaluations.bilan-productions",
+      "area": "evaluations",
+      "title": "Écrire et enregistrer mes productions du bilan",
+      "where": "/espace/evaluation/…/midterm",
+      "steps": [
+        "Dans « Votre texte », écrire avec « Caractères allemands ».",
+        "Dans la partie orale, enregistrer ou déposer un fichier (WebM, Ogg, MP4, MP3 ou WAV · 25 Mo au plus)."
+      ],
+      "expected": "Le texte s’enregistre ; l’enregistrement est joint à la copie.",
+      "condition": "Bilan intermédiaire commencé"
+    },
+    {
+      "id": "learner.evaluations.bilan-remettre",
+      "area": "evaluations",
+      "title": "Remettre ma tentative de bilan",
+      "where": "/espace/evaluation/…/midterm",
+      "steps": [
+        "Cliquer « Remettre ma tentative ».",
+        "Cliquer d’abord « Continuer à répondre ».",
+        "Recommencer et confirmer dans « Remettre votre tentative ? »."
+      ],
+      "expected": "« Copie remise, correction en cours » s’affiche avec les étapes de la correction et « Votre copie ».",
+      "condition": "Bilan intermédiaire commencé"
+    },
+    {
+      "id": "learner.evaluations.bilan-resultat",
+      "area": "evaluations",
+      "title": "Lire le résultat de mon bilan et revoir les activités",
+      "where": "/espace/evaluation/…/midterm",
+      "steps": [
+        "Ouvrir un bilan corrigé.",
+        "Lire les scores par compétence et le « Retour du correcteur ».",
+        "Cliquer une activité dans « Activités à revoir »."
+      ],
+      "expected": "Les scores et le retour s’affichent ; l’activité à revoir s’ouvre dans sa séance.",
+      "condition": "Bilan corrigé"
+    },
+    {
+      "id": "learner.evaluations.bilan-nouvelle",
+      "area": "evaluations",
+      "title": "Commencer une nouvelle tentative de bilan",
+      "where": "/espace/evaluation/…/midterm",
+      "steps": [
+        "Sur un bilan corrigé, cliquer « Commencer une nouvelle tentative ».",
+        "Ouvrir « Historique des tentatives »."
+      ],
+      "expected": "Une nouvelle copie vide s’ouvre ; l’historique liste les tentatives précédentes et leurs scores.",
+      "condition": "Bilan corrigé"
+    },
+    {
+      "id": "learner.evaluations.passage-presentation",
+      "area": "evaluations",
+      "title": "Lire la présentation de l’examen de passage",
+      "where": "/espace/evaluation/…/final",
+      "steps": [
+        "Ouvrir l’examen de passage.",
+        "Lire « Avant d’ouvrir l’examen », « Les quatre épreuves » et « Règles de l’examen ».",
+        "Cliquer « Ouvrir l’examen »."
+      ],
+      "expected": "Chaque épreuve affiche Durée, Points et Réussite ; l’examen s’ouvre sur la première épreuve.",
+      "condition": "Niveau en cours avec examen de passage"
+    },
+    {
+      "id": "learner.evaluations.passage-demarrer",
+      "area": "evaluations",
+      "title": "Démarrer une épreuve de l’examen de passage",
+      "where": "/espace/evaluation/…/final",
+      "steps": [
+        "Cliquer « Commencer l’épreuve Lesen · N min ».",
+        "Cliquer d’abord « Pas maintenant ».",
+        "Recommencer et cliquer « Démarrer le chronomètre »."
+      ],
+      "expected": "« Pas maintenant » ne lance rien ; ensuite l’épreuve démarre avec « Temps restant ».",
+      "condition": "Niveau en cours avec examen de passage"
+    },
+    {
+      "id": "learner.evaluations.passage-ecoute",
+      "area": "evaluations",
+      "title": "Écouter un document deux fois au plus pendant l’épreuve",
+      "where": "/espace/evaluation/…/final",
+      "steps": [
+        "Dans l’épreuve d’écoute, cliquer « Écouter le document ».",
+        "Cliquer « Écouter à nouveau »."
+      ],
+      "expected": "« Écoute N sur M » s’affiche, puis « Dernière écoute » et « Écoutes terminées » : le document ne se relance plus.",
+      "condition": "Épreuve d’écoute en cours"
+    },
+    {
+      "id": "learner.evaluations.passage-parties",
+      "area": "evaluations",
+      "title": "Passer d’une partie à l’autre pendant l’épreuve",
+      "where": "/espace/evaluation/…/final",
+      "steps": [
+        "Pendant une épreuve, cliquer « Partie suivante ».",
+        "Cliquer « Partie précédente »."
+      ],
+      "expected": "Les parties changent sans perdre les réponses ; le chronomètre continue.",
+      "condition": "Épreuve en cours"
+    },
+    {
+      "id": "learner.evaluations.passage-terminer",
+      "area": "evaluations",
+      "title": "Terminer et remettre une épreuve",
+      "where": "/espace/evaluation/…/final",
+      "steps": [
+        "Cliquer « Terminer l’épreuve … ».",
+        "Cliquer d’abord « Continuer l’épreuve ».",
+        "Recommencer et cliquer « Remettre l’épreuve »."
+      ],
+      "expected": "L’épreuve est remise et l’épreuve suivante devient disponible.",
+      "condition": "Épreuve en cours"
+    },
+    {
+      "id": "learner.evaluations.passage-temps-ecoule",
+      "area": "evaluations",
+      "title": "Voir l’épreuve remise automatiquement à la fin du temps",
+      "where": "/espace/evaluation/…/final",
+      "steps": [
+        "Commencer une épreuve.",
+        "Laisser le temps s’écouler."
+      ],
+      "expected": "L’épreuve est remise d’elle-même avec les réponses données.",
+      "condition": "Épreuve en cours"
+    },
+    {
+      "id": "learner.evaluations.passage-sprechen",
+      "area": "evaluations",
+      "title": "Passer l’épreuve orale dans les 7 jours",
+      "where": "/espace/evaluation/…/final",
+      "steps": [
+        "Après les épreuves écrites, ouvrir l’épreuve Sprechen.",
+        "Enregistrer et remettre l’épreuve."
+      ],
+      "expected": "L’épreuve orale reste ouverte 7 jours ; une fois remise, l’examen est complet.",
+      "condition": "Épreuves écrites remises"
+    },
+    {
+      "id": "learner.evaluations.passage-signaler",
+      "area": "evaluations",
+      "title": "Signaler un problème pendant une épreuve",
+      "where": "/espace/evaluation/…/final",
+      "steps": [
+        "Pendant une épreuve, cliquer « Signaler un problème » dans l’en-tête de la partie.",
+        "Décrire le problème et cliquer « Envoyer »."
+      ],
+      "expected": "« Signalement envoyé » s’affiche ; le chronomètre et les réponses ne sont pas touchés.",
+      "condition": "Épreuve en cours"
+    },
+    {
+      "id": "learner.evaluations.passage-remis",
+      "area": "evaluations",
+      "title": "Suivre l’examen de passage remis",
+      "where": "/espace/evaluation/…/final",
+      "steps": [
+        "Remettre toutes les épreuves.",
+        "Lire l’écran de l’examen."
+      ],
+      "expected": "« Examen remis, correction en cours » s’affiche avec « Après la correction ».",
+      "condition": "Examen de passage remis"
+    },
+    {
+      "id": "learner.evaluations.passage-resultat",
+      "area": "evaluations",
+      "title": "Lire mon résultat et repasser l’examen après 7 jours",
+      "where": "/espace/evaluation/…/final",
+      "steps": [
+        "Ouvrir l’examen corrigé avec « Voir mon résultat ».",
+        "Lire les « épreuves réussies ».",
+        "En cas d’échec, cliquer « Repasser l’examen avec un autre sujet » après la date indiquée."
+      ],
+      "expected": "Le résultat détaille chaque épreuve ; un nouvel essai, sur un autre sujet, n’est possible qu’après 7 jours.",
+      "condition": "Examen de passage corrigé"
+    },
+    {
+      "id": "learner.evaluations.passage-rouverte",
+      "area": "evaluations",
+      "title": "Reprendre une épreuve rouverte par mon professeur",
+      "where": "/espace/evaluation/…/final",
+      "steps": [
+        "Faire rouvrir une épreuve par le professeur (après un signalement, par exemple).",
+        "Ouvrir l’examen."
+      ],
+      "expected": "L’épreuve porte « Rouverte · N min » et se repasse avec ce temps.",
+      "condition": "Épreuve rouverte par le professeur"
+    },
+    {
+      "id": "learner.cine.films",
+      "area": "cine",
+      "title": "Découvrir les films du Ciné-club",
+      "where": "/espace/bibliotheque?vue=cine",
+      "steps": [
+        "Ouvrir « Bibliothèque », onglet « Ciné-club ».",
+        "Lire « Comment ça marche ? ».",
+        "Repérer les crédits « Voir sur YouTube » et « Cours gratuit de la DW »."
+      ],
+      "expected": "Les films s’affichent avec leurs séquences ; les liens de crédit ouvrent les sources."
+    },
+    {
+      "id": "learner.cine.proposees",
+      "area": "cine",
+      "title": "Regarder ou masquer une séquence proposée par mon professeur",
+      "where": "/espace/bibliotheque?vue=cine",
+      "steps": [
+        "Dans « Proposées par votre professeur », cliquer « Regarder ».",
+        "Revenir et cliquer « Masquer » sur une autre proposition."
+      ],
+      "expected": "La séquence s’ouvre ; le masquage affiche « Proposition masquée. Elle reste accessible dans le Ciné-club. ».",
+      "condition": "Élève suivi, séquence proposée par le professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.cine.commencer-film",
+      "area": "cine",
+      "title": "Commencer ou continuer un film",
+      "where": "/espace/bibliotheque?vue=cine",
+      "steps": [
+        "Sur un film, cliquer « Commencer la séquence 1 ».",
+        "Revenir au Ciné-club après une séquence."
+      ],
+      "expected": "La séquence s’ouvre ; ensuite le film propose « Continuer : séquence N », puis « Revoir une séquence » une fois fini."
+    },
+    {
+      "id": "learner.cine.avant",
+      "area": "cine",
+      "title": "Préparer une séquence avec « Avant de regarder »",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Ouvrir une séquence (badge « Facultatif »).",
+        "Lire « Avant de regarder » et les « Mots-clés ».",
+        "Cliquer « Noter « … » dans mon carnet » sur un mot-clé."
+      ],
+      "expected": "Le mot-clé rejoint le carnet, avec l’origine « Ciné-club »."
+    },
+    {
+      "id": "learner.cine.accord-youtube",
+      "area": "cine",
+      "title": "Donner mon accord pour charger la vidéo YouTube",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Cliquer « Regarder la séquence ».",
+        "Lire « La vidéo est hébergée par YouTube ».",
+        "Cliquer « Charger la vidéo YouTube »."
+      ],
+      "expected": "Rien ne se charge avant l’accord ; ensuite la vidéo s’affiche, calée sur la séquence."
+    },
+    {
+      "id": "learner.cine.se-souvenir",
+      "area": "cine",
+      "title": "Mémoriser mon accord YouTube sur cet appareil",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Cocher « Se souvenir de mon choix sur cet appareil » avant de charger la vidéo.",
+        "Ouvrir une autre séquence."
+      ],
+      "expected": "La vidéo se charge directement, sans redemander l’accord."
+    },
+    {
+      "id": "learner.cine.retirer-accord",
+      "area": "cine",
+      "title": "Retirer mon accord YouTube ou fermer le lecteur",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Avec la vidéo chargée, cliquer « Retirer mon accord » (ou « Fermer le lecteur »).",
+        "Ouvrir une autre séquence."
+      ],
+      "expected": "Le lecteur disparaît et l’accord est redemandé."
+    },
+    {
+      "id": "learner.cine.youtube-direct",
+      "area": "cine",
+      "title": "Regarder la séquence directement sur YouTube",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Ouvrir une séquence et cliquer « Regarder la séquence ».",
+        "Sur l’écran d’accord, cliquer « Ou regarder directement sur YouTube »."
+      ],
+      "expected": "YouTube s’ouvre dans un nouvel onglet ; la page LinguaCap reste en place."
+    },
+    {
+      "id": "learner.cine.lecteur",
+      "area": "cine",
+      "title": "Regarder puis revoir une séquence",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Regarder la séquence jusqu’au bout.",
+        "Cliquer « Revoir la séquence »."
+      ],
+      "expected": "« Fin de la séquence : place aux questions quand vous êtes prêt. » s’affiche ; la séquence repart du début."
+    },
+    {
+      "id": "learner.cine.carnet",
+      "area": "cine",
+      "title": "Noter un mot dans « Mon carnet » pendant la vidéo",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Dans « Mon carnet », remplir « Mot ou expression » et « Traduction ou remarque ».",
+        "Cliquer « Noter ».",
+        "Cliquer « Retirer « … » du carnet » sur le mot ajouté."
+      ],
+      "expected": "Le mot s’ajoute puis disparaît ; « Ouvrir mon carnet de mots » mène au carnet complet."
+    },
+    {
+      "id": "learner.cine.questions",
+      "area": "cine",
+      "title": "Répondre aux questions de compréhension",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Cliquer « Répondre aux questions » (ou « Revoir le contexte » d’abord).",
+        "Répondre à « Avez-vous bien compris ? » et valider."
+      ],
+      "expected": "« Questions corrigées : x sur y… » s’affiche ; la séquence garde « Votre dernier essai : x/y »."
+    },
+    {
+      "id": "learner.cine.refaire",
+      "area": "cine",
+      "title": "Refaire les questions d’une séquence",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Sur une séquence déjà faite, cliquer « Refaire les questions ».",
+        "Répondre et valider."
+      ],
+      "expected": "Les réponses se vident ; le nouveau score remplace le dernier essai."
+    },
+    {
+      "id": "learner.cine.navigation",
+      "area": "cine",
+      "title": "Passer d’une séquence à l’autre",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Cliquer « Séquence suivante », puis « Séquence précédente ».",
+        "Cliquer « Retour au film »."
+      ],
+      "expected": "Les séquences du film s’enchaînent ; le retour ramène au Ciné-club."
+    },
+    {
+      "id": "learner.questions.poser",
+      "area": "questions",
+      "title": "Poser une question sur un passage d’une activité",
+      "where": "/espace/seance/…",
+      "steps": [
+        "En tête d’activité, cliquer « Poser une question ».",
+        "Dans « Mode question », toucher « ? » à côté d’un passage.",
+        "Écrire dans « Votre question » et cliquer « Envoyer »."
+      ],
+      "expected": "« Question envoyée à … » s’affiche ; la question apparaît « Votre question · en attente » près du passage."
+    },
+    {
+      "id": "learner.questions.toute-activite",
+      "area": "questions",
+      "title": "Poser une question sur toute l’activité",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Cliquer « Poser une question ».",
+        "Choisir « Toute l’activité ».",
+        "Écrire la question et l’envoyer."
+      ],
+      "expected": "La question part, rattachée à l’activité entière ; « Terminer » quitte le mode question."
+    },
+    {
+      "id": "learner.questions.lire-reponse",
+      "area": "questions",
+      "title": "Lire la réponse à ma question dans l’activité",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Attendre la réponse du professeur ou de l’équipe.",
+        "Rouvrir l’activité et ouvrir la question."
+      ],
+      "expected": "« Réponse de … » s’affiche avec l’étiquette « Nouveau » tant qu’elle n’est pas lue.",
+      "condition": "Question répondue"
+    },
+    {
+      "id": "learner.questions.pas-compris",
+      "area": "questions",
+      "title": "Relancer avec « Je n’ai pas compris »",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Sous une réponse, cliquer « Je n’ai pas compris ».",
+        "Répondre à « Qu’est-ce qui reste flou ? » et envoyer."
+      ],
+      "expected": "« Relance envoyée. » s’affiche et la question repasse en attente.",
+      "condition": "Question répondue"
+    },
+    {
+      "id": "learner.questions.resolu",
+      "area": "questions",
+      "title": "Marquer ma question résolue",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une question répondue dans l’activité.",
+        "Sous la réponse, cliquer « Résolu »."
+      ],
+      "expected": "« Question marquée résolue. » s’affiche et la question passe dans « Résolues ».",
+      "condition": "Question répondue"
+    },
+    {
+      "id": "learner.questions.mes-questions",
+      "area": "questions",
+      "title": "Retrouver et filtrer toutes mes questions",
+      "where": "/espace/questions",
+      "steps": [
+        "Ouvrir « Mes questions » (depuis « Mes messages »).",
+        "Filtrer « En attente », « Répondues », « Résolues », puis « Toutes ».",
+        "Cliquer « Voir dans l’activité » sur une question."
+      ],
+      "expected": "Les questions se filtrent ; une réponse non lue porte « Nouvelle réponse » ; l’activité s’ouvre sur la question."
+    },
+    {
+      "id": "learner.questions.version-precedente",
+      "area": "questions",
+      "title": "Voir une question posée sur une ancienne version",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une activité modifiée depuis votre question.",
+        "Ouvrir la question."
+      ],
+      "expected": "La question porte « Sur une version précédente de cette activité » et reste lisible.",
+      "condition": "Activité modifiée après la question"
+    },
+    {
+      "id": "learner.questions.signaler-reponse",
+      "area": "questions",
+      "title": "Signaler une réponse reçue",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Ouvrir une question répondue.",
+        "Cliquer « Signaler » à côté du nom de l’auteur de la réponse.",
+        "Décrire le problème et envoyer."
+      ],
+      "expected": "« Signalement envoyé » s’affiche.",
+      "condition": "Question répondue"
+    },
+    {
+      "id": "learner.notifications.a-traiter",
+      "area": "notifications",
+      "title": "Voir ce qui m’attend dans « À traiter »",
+      "where": "/espace/notifications",
+      "steps": [
+        "Ouvrir la page des notifications.",
+        "Lire « À traiter ».",
+        "Cliquer un élément."
+      ],
+      "expected": "Selon le cas : « Votre contrat attend votre réponse », « Messages non lus », « Réponses à vos questions » ; le clic ouvre la page concernée."
+    },
+    {
+      "id": "learner.notifications.activite-recente",
+      "area": "notifications",
+      "title": "Parcourir l’activité récente",
+      "where": "/espace/notifications",
+      "steps": [
+        "Dans « Activité récente », passer de « Tout » à « Non lus ».",
+        "Cliquer « Tout marquer comme lu ».",
+        "Cliquer « Afficher plus »."
+      ],
+      "expected": "Le filtre ne garde que les avis non lus ; tout passe en lu ; les avis plus anciens s’ajoutent."
+    },
+    {
+      "id": "learner.notifications.ouvrir-avis",
+      "area": "notifications",
+      "title": "Ouvrir la page concernée depuis un avis",
+      "where": "/espace/notifications",
+      "steps": [
+        "Ouvrir la page des notifications.",
+        "Cliquer un avis non lu de l’activité récente (par exemple un planning mis à jour)."
+      ],
+      "expected": "La page concernée s’ouvre et l’avis est marqué lu."
+    },
+    {
+      "id": "learner.notifications.avis-planning",
+      "area": "notifications",
+      "title": "Être averti d’un planning mis à jour, d’une pause ou reprise",
+      "where": "/espace/notifications",
+      "steps": [
+        "Mettre le parcours en pause ou faire changer le planning.",
+        "Ouvrir les notifications."
+      ],
+      "expected": "Un avis de la catégorie « Planning et pauses » décrit le changement."
+    },
+    {
+      "id": "learner.notifications.avis-parcours",
+      "area": "notifications",
+      "title": "Être averti d’un cours ou d’une ressource ajoutés",
+      "where": "/espace/notifications",
+      "steps": [
+        "Faire ajouter un cours ou une ressource par le professeur.",
+        "Ouvrir les notifications."
+      ],
+      "expected": "Un avis « Parcours » annonce l’ajout ou le cours proposé et mène à la séance.",
+      "condition": "Élève suivi par un professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.notifications.avis-contrat",
+      "area": "notifications",
+      "title": "Être averti de la réponse à ma proposition de contrat",
+      "where": "/espace/notifications",
+      "steps": [
+        "Envoyer une proposition de contrat au professeur.",
+        "Faire accepter ou refuser la proposition, puis ouvrir les notifications."
+      ],
+      "expected": "Un avis « Contrats » indique que la proposition est acceptée, refusée ou retirée.",
+      "condition": "Élève suivi par un professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.notifications.avis-correction",
+      "area": "notifications",
+      "title": "Être averti quand ma mission ou ma copie est corrigée",
+      "where": "/espace/notifications",
+      "steps": [
+        "Envoyer une mission ou une copie de bilan.",
+        "Après correction, ouvrir les notifications."
+      ],
+      "expected": "Un avis « Corrections » annonce la correction et mène au résultat.",
+      "condition": "Production envoyée à un professeur ou correcteur"
+    },
+    {
+      "id": "learner.notifications.avis-accompagnement",
+      "area": "notifications",
+      "title": "Être averti d’un nouveau professeur ou correcteur",
+      "where": "/espace/notifications",
+      "steps": [
+        "Faire changer le professeur ou désigner un correcteur.",
+        "Ouvrir les notifications."
+      ],
+      "expected": "Un avis « Accompagnement » annonce la personne qui vous accompagne désormais.",
+      "condition": "Professeur ou correcteur changé"
+    },
+    {
+      "id": "learner.notifications.avis-annuaire",
+      "area": "notifications",
+      "title": "Être averti de la réponse à ma demande de suivi",
+      "where": "/espace/notifications",
+      "steps": [
+        "Envoyer une demande de suivi depuis l’annuaire.",
+        "Faire accepter, refuser ou expirer la demande, puis ouvrir les notifications."
+      ],
+      "expected": "Un avis « Annuaire des professeurs » indique la réponse et mène à « Professeurs ».",
+      "condition": "Élève autonome, demande de suivi envoyée",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.notifications.avis-suiveurs",
+      "area": "notifications",
+      "title": "Être averti d’un nouveau suiveur ou d’un suivi arrêté",
+      "where": "/espace/notifications",
+      "steps": [
+        "Faire accepter une invitation de suiveur (ou faire arrêter un suivi).",
+        "Ouvrir les notifications."
+      ],
+      "expected": "Un avis « Suiveurs » annonce le nouveau suiveur ou la fin du suivi.",
+      "condition": "Invitation de suiveur envoyée"
+    },
+    {
+      "id": "learner.notifications.categories",
+      "area": "notifications",
+      "title": "Masquer ou afficher une catégorie d’avis",
+      "where": "/espace/profil?onglet=notifications",
+      "steps": [
+        "Dans les notifications, cliquer « Réglages ».",
+        "Lire la liste des catégories et la carte « Toujours affichés ».",
+        "Désactiver « Planning et pauses », puis le réactiver."
+      ],
+      "expected": "L’élève voit Planning et pauses, Parcours, Contrats, Corrections, Accompagnement, Signalements, Suiveurs et Annuaire des professeurs ; « « Planning et pauses » est masquée. » s’affiche, puis l’inverse."
+    },
+    {
+      "id": "learner.notifications.pastilles-menu",
+      "area": "notifications",
+      "title": "Voir les pastilles du menu de l’élève",
+      "where": "/espace",
+      "steps": [
+        "Avoir un message non lu et une proposition de contrat en attente.",
+        "Regarder « Mes messages » et « Mon contrat » dans le menu.",
+        "Lire le message et répondre à la proposition."
+      ],
+      "expected": "Les entrées concernées portent une pastille, qui disparaît une fois la chose traitée."
+    },
+    {
+      "id": "learner.profil.presentation",
+      "area": "profil",
+      "title": "Rédiger ma présentation d’élève",
+      "where": "/espace/profil",
+      "steps": [
+        "Ouvrir « Mon profil ».",
+        "Dans « Présentation », écrire pourquoi vous apprenez l’allemand.",
+        "Cliquer « Enregistrer »."
+      ],
+      "expected": "« Votre profil est enregistré. » s’affiche ; l’aperçu « Ainsi vous voient votre professeur et votre correcteur » montre le texte."
+    },
+    {
+      "id": "learner.profil.suiveurs-onglet",
+      "area": "profil",
+      "title": "Ouvrir l’onglet « Mes suiveurs »",
+      "where": "/espace/profil?onglet=suiveurs",
+      "steps": [
+        "Ouvrir « Mon profil ».",
+        "Cliquer l’onglet « Mes suiveurs »."
+      ],
+      "expected": "La liste des suiveurs s’affiche (3 au plus), avec le bouton « Inviter »."
+    },
+    {
+      "id": "learner.profil.inviter",
+      "area": "profil",
+      "title": "Inviter un suiveur",
+      "where": "/espace/profil?onglet=suiveurs",
+      "steps": [
+        "Cliquer « Inviter ».",
+        "Remplir « Prénom et nom », « Adresse électronique » et « Son lien avec vous » (Parent, Tuteur ou tutrice, Autre proche).",
+        "Cliquer « Envoyer l’invitation »."
+      ],
+      "expected": "« Invitation envoyée. » s’affiche et l’invitation apparaît en attente dans la liste."
+    },
+    {
+      "id": "learner.profil.limite",
+      "area": "profil",
+      "title": "Atteindre la limite de 3 suiveurs",
+      "where": "/espace/profil?onglet=suiveurs",
+      "steps": [
+        "Avoir 3 suiveurs ou invitations en cours.",
+        "Essayer d’inviter un quatrième suiveur."
+      ],
+      "expected": "L’invitation n’est plus possible et la page l’explique.",
+      "condition": "3 suiveurs ou invitations en cours"
+    },
+    {
+      "id": "learner.profil.proposition-professeur",
+      "area": "profil",
+      "title": "Accepter ou refuser un suiveur proposé par mon professeur",
+      "where": "/espace/profil?onglet=suiveurs",
+      "steps": [
+        "Ouvrir « Mes suiveurs » quand le professeur propose un suiveur.",
+        "Lire « … vous propose … comme suiveur ».",
+        "Cliquer « Accepter » (ou « Refuser »)."
+      ],
+      "expected": "Le suiveur rejoint la liste, ou la proposition disparaît.",
+      "condition": "Élève suivi, suiveur proposé par le professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.profil.retirer",
+      "area": "profil",
+      "title": "Retirer un suiveur",
+      "where": "/espace/profil?onglet=suiveurs",
+      "steps": [
+        "Cliquer « Retirer » sur un suiveur.",
+        "Cliquer d’abord « Garder ».",
+        "Recommencer et confirmer."
+      ],
+      "expected": "« Garder » ne change rien ; ensuite le suiveur quitte la liste et son fil de messages se ferme.",
+      "condition": "Suiveur actif"
+    },
+    {
+      "id": "learner.profil.annuler-invitation",
+      "area": "profil",
+      "title": "Annuler une invitation de suiveur",
+      "where": "/espace/profil?onglet=suiveurs",
+      "steps": [
+        "Cliquer « Annuler l’invitation » sur une invitation en attente.",
+        "Confirmer."
+      ],
+      "expected": "L’invitation disparaît et le lien reçu par la personne ne fonctionne plus.",
+      "condition": "Invitation de suiveur en attente"
+    },
+    {
+      "id": "learner.profil.suivi-impose",
+      "area": "profil",
+      "title": "Voir un suivi mis en place par mon professeur",
+      "where": "/espace/profil?onglet=suiveurs",
+      "steps": [
+        "Ouvrir « Mes suiveurs » quand le professeur a rattaché un suiveur.",
+        "Lire la mention sous ce suiveur."
+      ],
+      "expected": "La mention « Ce suivi a été mis en place par votre professeur… » s’affiche et explique qui peut l’arrêter.",
+      "condition": "Élève suivi, suivi mis en place par le professeur",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.profil.ecrire-suiveur",
+      "area": "profil",
+      "title": "Écrire à un suiveur depuis mon profil",
+      "where": "/espace/profil?onglet=suiveurs",
+      "steps": [
+        "Ouvrir « Mes suiveurs ».",
+        "Cliquer « Écrire à … » (ou « Voir le fil ») sur un suiveur."
+      ],
+      "expected": "Le fil privé avec ce suiveur s’ouvre dans « Mes messages ».",
+      "condition": "Suiveur actif"
+    },
+    {
+      "id": "learner.profil.historique",
+      "area": "profil",
+      "title": "Consulter l’historique des suiveurs",
+      "where": "/espace/profil?onglet=suiveurs",
+      "steps": [
+        "Ouvrir « Mes suiveurs ».",
+        "Ouvrir « Historique »."
+      ],
+      "expected": "Les invitations, acceptations et retraits passés s’affichent avec leur date."
+    },
+    {
+      "id": "learner.profil.ce-que-voit",
+      "area": "profil",
+      "title": "Lire ce que voit un suiveur",
+      "where": "/espace/profil?onglet=suiveurs",
+      "steps": [
+        "Ouvrir « Mes suiveurs ».",
+        "Lire « Ce que voit un suiveur »."
+      ],
+      "expected": "La liste distingue ce que le suiveur voit et ce qu’il ne voit « Jamais »."
+    },
+    {
+      "id": "learner.telephone.barre",
+      "area": "telephone",
+      "title": "Naviguer avec la barre du bas",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir l’espace sur un téléphone.",
+        "Toucher tour à tour les 4 raccourcis de la barre du bas."
+      ],
+      "expected": "Aujourd’hui, Mon planning, Bibliothèque et Mes messages s’ouvrent ; le raccourci actif est mis en évidence et les pastilles restent visibles."
+    },
+    {
+      "id": "learner.telephone.plus",
+      "area": "telephone",
+      "title": "Ouvrir le reste du menu avec « Plus »",
+      "where": "/espace",
+      "steps": [
+        "Sur téléphone, toucher « Plus ».",
+        "Toucher « Mes cartes »."
+      ],
+      "expected": "Le menu complet s’ouvre (Exercices, Mes cartes, Mon contrat, Mes résultats, Mon carnet de mots…), puis se referme sur la page choisie."
+    },
+    {
+      "id": "learner.telephone.pages",
+      "area": "telephone",
+      "title": "Lire accueil, planning et bibliothèque sans défilement de côté",
+      "where": "/espace",
+      "steps": [
+        "Sur téléphone, ouvrir « Aujourd’hui », « Mon planning » et « Bibliothèque ».",
+        "Faire défiler chaque page."
+      ],
+      "expected": "Les cartes s’empilent sur une colonne ; rien ne dépasse sur le côté."
+    },
+    {
+      "id": "learner.telephone.seance",
+      "area": "telephone",
+      "title": "Faire une séance et ses exercices sur téléphone",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Sur téléphone, ouvrir une séance.",
+        "Faire un exercice à trous et un exercice d’ordre (toucher les mots)."
+      ],
+      "expected": "Les activités tiennent dans l’écran ; les boutons restent touchables."
+    },
+    {
+      "id": "learner.telephone.lettres",
+      "area": "telephone",
+      "title": "Taper les lettres allemandes sans fermer le clavier",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Sur téléphone, toucher un champ de réponse.",
+        "Toucher « ä » sous le champ."
+      ],
+      "expected": "La lettre s’insère et le clavier du téléphone reste ouvert."
+    },
+    {
+      "id": "learner.telephone.messagerie",
+      "area": "telephone",
+      "title": "Utiliser la messagerie en plein écran",
+      "where": "/espace/messages",
+      "steps": [
+        "Sur téléphone, ouvrir « Mes messages », puis une conversation.",
+        "Toucher « Retour aux conversations »."
+      ],
+      "expected": "La conversation occupe tout l’écran ; le retour ramène à la liste."
+    },
+    {
+      "id": "learner.telephone.cartes",
+      "area": "telephone",
+      "title": "Réviser les cartes au doigt",
+      "where": "/espace/cartes",
+      "steps": [
+        "Sur téléphone, commencer la révision.",
+        "Toucher « Voir la réponse », puis une note."
+      ],
+      "expected": "Les boutons de note occupent toute la largeur et restent faciles à toucher."
+    },
+    {
+      "id": "learner.telephone.examen",
+      "area": "telephone",
+      "title": "Voir le temps restant pendant un examen sur téléphone",
+      "where": "/espace/evaluation/…/final",
+      "steps": [
+        "Sur téléphone, commencer une épreuve d’examen ou d’examen blanc.",
+        "Faire défiler l’épreuve."
+      ],
+      "expected": "Le bandeau du temps restant reste visible pendant le défilement."
+    },
+    {
+      "id": "learner.telephone.exercices",
+      "area": "telephone",
+      "title": "Utiliser l’espace exercices et le chronomètre sur téléphone",
+      "where": "/espace/exercices",
+      "steps": [
+        "Sur téléphone, ouvrir « Exercices », puis un modèle de certification.",
+        "Lancer le chronomètre du « Mode examen »."
+      ],
+      "expected": "La page tient dans l’écran et le chronomètre reste lisible."
+    },
+    {
+      "id": "learner.telephone.fiche-professeur",
+      "area": "telephone",
+      "title": "Ouvrir une fiche de professeur en panneau du bas",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Sur téléphone, ouvrir « Professeurs ».",
+        "Toucher « Voir la fiche de … »."
+      ],
+      "expected": "La fiche monte depuis le bas de l’écran et se ferme d’un geste.",
+      "condition": "Élève autonome (sans professeur référent)",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.telephone.cine",
+      "area": "telephone",
+      "title": "Noter un mot sous la vidéo du Ciné-club",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Sur téléphone, ouvrir une séquence et charger la vidéo.",
+        "Noter un mot dans « Mon carnet »."
+      ],
+      "expected": "Le carnet s’affiche sous la vidéo, qui reste visible."
+    },
+    {
+      "id": "learner.telephone.objectif",
+      "area": "telephone",
+      "title": "Lire l’étape objectif de l’accueil sur téléphone",
+      "where": "/espace/accueil/objectif",
+      "steps": [
+        "Sur téléphone, ouvrir l’étape « Objectif et durée ».",
+        "Déplier les examens du niveau visé."
+      ],
+      "expected": "Les examens du niveau visé sont repliés par défaut et se déplient au toucher.",
+      "condition": "Accueil de départ pas encore terminé"
+    },
+    {
+      "id": "learner.telephone.suiveurs",
+      "area": "telephone",
+      "title": "Déplier « Ce que voit un suiveur » sur téléphone",
+      "where": "/espace/profil?onglet=suiveurs",
+      "steps": [
+        "Sur téléphone, ouvrir « Mes suiveurs ».",
+        "Toucher « Ce que voit un suiveur »."
+      ],
+      "expected": "Le bloc, replié par défaut, se déplie."
+    },
+    {
+      "id": "learner.avis-modules.bibliotheque",
+      "area": "avis-modules",
+      "title": "Donner son avis sur un module depuis la bibliothèque",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Ouvrir un module de la bibliothèque.",
+        "Dans « Votre avis de testeur sur ce module », cliquer « Donner mon avis ».",
+        "Choisir une note, écrire l’avis et les axes d’amélioration, puis « Enregistrer mon avis »."
+      ],
+      "expected": "La note (1 À revoir à 5 Excellent), « Votre avis sur la qualité » et « Axes d’amélioration » sont enregistrés ; la carte affiche la note et propose « Modifier mon avis ».",
+      "condition": "Élève testeur"
+    },
+    {
+      "id": "learner.avis-modules.seance",
+      "area": "avis-modules",
+      "title": "Donner son avis pendant une séance",
+      "where": "/espace/seance/…",
+      "steps": [
+        "Commencer une séance.",
+        "Cliquer « Avis de testeur sur ce module ».",
+        "Remplir et enregistrer."
+      ],
+      "expected": "Le même panneau s’ouvre pour le module de l’activité en cours ; la séance reprend où elle en était après l’enregistrement.",
+      "condition": "Élève testeur"
+    },
+    {
+      "id": "learner.avis-modules.note-obligatoire",
+      "area": "avis-modules",
+      "title": "Note obligatoire et textes limités",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Ouvrir « Donner mon avis » sans choisir de note.",
+        "Tenter d’enregistrer."
+      ],
+      "expected": "L’enregistrement demande une note ; l’avis et les axes d’amélioration sont facultatifs (2 000 caractères au plus chacun).",
+      "condition": "Élève testeur"
+    },
+    {
+      "id": "learner.avis-modules.modifier",
+      "area": "avis-modules",
+      "title": "Modifier son avis sur un module",
+      "where": "/espace/bibliotheque",
+      "steps": [
+        "Rouvrir un module déjà noté, cliquer « Modifier mon avis ».",
+        "Changer la note et enregistrer."
+      ],
+      "expected": "L’avis est remplacé (un seul avis par module) et redevient « à lire » pour l’équipe ; « Pris en compte par l’équipe » disparaît jusqu’à la prochaine lecture.",
+      "condition": "Élève testeur"
+    },
+    {
+      "id": "learner.avis-modules.onglet-modules",
+      "area": "avis-modules",
+      "title": "Retrouver ses avis dans l’onglet « Modules »",
+      "where": "/espace/tests",
+      "steps": [
+        "Ouvrir l’espace Tests, onglet « Modules »."
+      ],
+      "expected": "Chaque module du parcours apparaît avec sa note ou « Pas encore noté », et « Modifier » ouvre l’avis ; un avis lu par l’équipe porte « Pris en compte par l’équipe ».",
+      "condition": "Élève testeur"
+    }
+  ]
+}

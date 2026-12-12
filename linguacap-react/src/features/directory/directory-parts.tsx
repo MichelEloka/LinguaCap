@@ -72,6 +72,7 @@ export function DirectoryTeacherCard({ teacher, onOpen, highlight, requested, as
       <div className="dir-card-body">
         <span className="dir-card-avatar"><Avatar name={teacher.displayName} src={teacher.photoUrl} size={64} /></span>
         <Heading className="dir-card-name">{teacher.displayName}</Heading>
+        {teacher.testAccount && <span className="badge badge-neutral dir-test-account">Compte de test</span>}
         <span className="dir-card-title">
           {teacher.languages.length > 0 && <span className="dir-flags">{teacher.languages.slice(0, 3).map((id) => <LanguageFlag key={id} languageId={id} />)}</span>}
           {teacherTitle(teacher.languages)}

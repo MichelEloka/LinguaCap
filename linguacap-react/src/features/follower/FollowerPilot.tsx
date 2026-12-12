@@ -8,6 +8,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { SkeletonCard } from '../../design/kit';
 import type { Profile, ProfileV2 } from '../../integration/api';
 import { FollowerHome } from './FollowerHome';
+import { seesTests } from '../testing/testing-navigation';
 import './follower.css';
 
 const FollowerSummaryPage = lazy(() => import('./FollowerSummary').then((module) => ({ default: module.FollowerSummaryPage })));
@@ -15,6 +16,8 @@ const MessagesPage = lazy(() => import('../exchanges/MessagesPage').then((module
 const NotificationsPage = lazy(() => import('../exchanges/NotificationBell').then((module) => ({ default: module.NotificationsPage })));
 const ProfilePage = lazy(() => import('../profile/ProfilePage').then((module) => ({ default: module.ProfilePage })));
 const ReportsPage = lazy(() => import('../reports/ReportsPage').then((module) => ({ default: module.ReportsPage })));
+// Recette (EVO-058) : espace « Tests » d'un suiveur testeur.
+const TestsPage = lazy(() => import('../testing/TestsPage').then((module) => ({ default: module.TestsPage })));
 
 function Waiting() {
   return <div className="fl-page"><SkeletonCard lines={4} label="Chargement…" /></div>;
@@ -33,6 +36,7 @@ export function FollowerPilot({ token, profile, onProfileChange }: {
       <Route path="notifications" element={lazyPage(<NotificationsPage token={token} role="follower" />)} />
       <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />
       <Route path="signalements/*" element={lazyPage(<ReportsPage token={token} side="reporter" />)} />
+      {seesTests(profile) && <Route path="tests" element={lazyPage(<TestsPage token={token} profile={profile} />)} />}
       <Route path="*" element={<Navigate to="/espace" replace />} />
     </Routes>
   );

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Ban, ChevronRight, Clock3, Languages, MailCheck, RefreshCw, Send, TimerOff, UserPlus, UserRound, UserRoundX, UsersRound, X } from 'lucide-react';
+import { Ban, ChevronRight, Clock3, FlaskConical, Languages, MailCheck, RefreshCw, Send, TimerOff, UserPlus, UserRound, UserRoundX, UsersRound, X } from 'lucide-react';
 import { Badge, Dialog, EmptyState } from '../../components/ui';
 import { Avatar, Callout, Chip, Drawer, SearchField, Segmented, SkeletonCard, TabPanel, Tabs, Toolbar, useToast } from '../../design/kit';
 import { fetchDeletions, fetchSignups, openDeletion, type AccountDeletion, type SignupRequest } from '../../integration/account';
@@ -9,8 +9,9 @@ import { DeletionsPanel } from '../account/DeletionsPanel';
 import { requestApi, type AccountRole, type Permission, type Profile } from '../../integration/api';
 import { LanguagePicker } from '../../components/LanguagePicker';
 import { availableLanguages, languageName, languages as allLanguages } from '../../domain/languages';
-import { formatDate, formatRelative, getError, RoleBadge, StateBadge } from './admin-common';
+import { formatDate, formatRelative, getError, RoleBadge, StateBadge, TestingBadges } from './admin-common';
 import { UserSheet } from './admin-user-sheet';
+import { TesterInviteNote } from '../testing/tester-context';
 import './admin.css';
 import '../follower/follower.css';
 
@@ -32,6 +33,8 @@ export interface Invitation {
   acceptedAt: string | null;
   /** Langue apprise par l'élève invité (absente d'une passerelle antérieure aux parcours). */
   languageId?: string | null;
+  /** Invitation d'un testeur (EVO-058, contrat 1.17.0) : le compte activé sera un compte de test, testeur lui aussi. */
+  testAccount?: boolean;
 }
 
 export interface AdminUser {
@@ -52,6 +55,10 @@ export interface AdminUser {
   createdAt: string;
   /** Langue apprise par un élève (null pour l'équipe ou un élève autonome qui ne l'a pas choisie). */
   languageId?: string | null;
+  /** Recette (EVO-058, contrat 1.17.0) : testeur depuis `testerSince` ; compte de test masqué et exclu des indicateurs. */
+  tester?: boolean;
+  testAccount?: boolean;
+  testerSince?: string | null;
 }
 
 const permissionNames: Record<Permission, string> = { catalogue: 'Catalogue', correction: 'Correction' };
@@ -111,6 +118,9 @@ export function InviteDialog({ profile, token, teacherLanguages, onClose, onDone
   const teachers = (users ?? []).filter((user) => user.role === 'teacher' && user.status === 'active');
   const [role, setRole] = useState<InviteRole>('learner');
   const [under15, setUnder15] = useState(false);
+  // Administration testeuse : compte de test par défaut, décochable (un vrai compte invité par un testeur).
+  const [testAccount, setTestAccount] = useState(true);
+  const tester = profile.tester === true;
   const selectable = invitationLanguages(admin ? undefined : teacherLanguages);
   const [languageId, setLanguageId] = useState<string | null>(selectable[0] ?? null);
   const learnerInvite = !admin || role === 'learner';
@@ -138,6 +148,8 @@ export function InviteDialog({ profile, token, teacherLanguages, onClose, onDone
           ...(learnerInvite && languageId ? { languageId } : {}),
           // Élève de moins de 15 ans (1.16.0) : un suiveur invité ensuite par le référent ou l'administration est rattaché sans son accord.
           ...(learnerInvite && under15 ? { under15: true } : {}),
+          // Recette (1.17.0) : seule l'administration testeuse choisit ; les autres invitations d'un testeur sont des comptes de test.
+          ...(admin && tester ? { testAccount } : {}),
         },
       }));
     } catch (requestError) {
@@ -190,6 +202,16 @@ export function InviteDialog({ profile, token, teacherLanguages, onClose, onDone
             <input type="checkbox" role="switch" className="fl-switch" checked={under15} onChange={(event) => setUnder15(event.target.checked)} />
           </label>
         )}
+        {tester && admin && (
+          <label className="fl-under15 is-compact">
+            <span className="fl-under15-text">
+              <strong>Compte de test</strong>
+              <small>Masqué des vrais comptes et exclu des indicateurs ; la personne sera testeuse elle aussi.</small>
+            </span>
+            <input type="checkbox" className="fl-switch" checked={testAccount} onChange={(event) => setTestAccount(event.target.checked)} />
+          </label>
+        )}
+        {tester && !admin && <TesterInviteNote />}
         <Callout tone="info" title="Valable sept jours">Inviter de nouveau la même adresse renvoie l’invitation existante.</Callout>
         {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
       </form>
@@ -289,7 +311,8 @@ export function InvitationsPanel({ token, refresh, learnersOnly = false }: { tok
                         <span className="admin-person">
                           <Avatar name={invitation.displayName} size={36} />
                           <span><strong>{invitation.displayName}</strong><small>{invitation.email}</small>
-                            {invitation.role === 'learner' && invitation.languageId && <span className="staff-language"><Languages size={12} aria-hidden="true" />{languageName(invitation.languageId)}</span>}</span>
+                            {invitation.role === 'learner' && invitation.languageId && <span className="staff-language"><Languages size={12} aria-hidden="true" />{languageName(invitation.languageId)}</span>}
+                            {invitation.testAccount && <TestingBadges testAccount />}</span>
                         </span>
                       </th>
                       {!learnersOnly && <td className="admin-cell-role">
@@ -397,12 +420,14 @@ export function UsersPanel({ profile, token, initialSelected = null, onChanged }
   const users = useMemo(() => listed?.filter((user) => user.status === 'active' || user.status === 'disabled') ?? null, [listed]);
   const [role, setRole] = useState<AccountRole | null>(null);
   const [state, setState] = useState<'all' | 'active' | 'disabled'>('all');
+  const [testers, setTesters] = useState(false);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string | null>(initialSelected);
   const search = normalize(query.trim());
   const visible = useMemo(() => (users ?? []).filter((user) => (!role || user.role === role)
-    && (state === 'all' || user.status === state)
-    && (!search || normalize(`${user.displayName} ${user.email ?? ''}`).includes(search))), [users, role, state, search]);
+    && (state === 'all' || user.status === state) && (!testers || user.tester === true)
+    && (!search || normalize(`${user.displayName} ${user.email ?? ''}`).includes(search))), [users, role, state, testers, search]);
+  const testerCount = (users ?? []).filter((user) => user.tester === true).length;
   const roleCount = (value: AccountRole) => (users ?? []).filter((user) => user.role === value).length;
   const disabledCount = (users ?? []).filter((user) => user.status === 'disabled').length;
   const activeCount = (users ?? []).filter((user) => user.status === 'active').length;
@@ -444,12 +469,17 @@ export function UsersPanel({ profile, token, initialSelected = null, onChanged }
               </Chip>
             ))}
           </div>
+          <div className="admin-chips" role="group" aria-label="Filtrer la recette">
+            <Chip selected={testers} onClick={() => setTesters(!testers)}>
+              <FlaskConical size={14} aria-hidden="true" /> Testeurs <span className="admin-chip-count">{testerCount}</span>
+            </Chip>
+          </div>
         </div>
       </div>
       {error ? <div className="admin-panel-message" role="alert"><Callout tone="warning">{error}</Callout></div>
         : users === null ? <div className="admin-panel-message"><SkeletonCard lines={5} label="Chargement des comptes…" /></div>
         : visible.length === 0 ? <EmptyState icon={<UsersRound size={26} />} title="Aucun compte pour ce filtre" description="Modifiez la recherche ou les filtres."
-          action={<button type="button" className="btn btn-soft btn-sm" onClick={() => { setRole(null); setState('all'); setQuery(''); }}>Tout afficher</button>} />
+          action={<button type="button" className="btn btn-soft btn-sm" onClick={() => { setRole(null); setState('all'); setTesters(false); setQuery(''); }}>Tout afficher</button>} />
         : (
           <div className="admin-table-wrap">
             <table className="admin-table admin-users-table">
@@ -465,7 +495,8 @@ export function UsersPanel({ profile, token, initialSelected = null, onChanged }
                       <span className="admin-person">
                         <Avatar name={user.displayName} size={38} />
                         <span><strong>{user.displayName}{user.id === profile.id && <em className="admin-you">vous</em>}</strong>
-                          <small>{user.email ?? 'Adresse non liée à une invitation'}</small></span>
+                          <small>{user.email ?? 'Adresse non liée à une invitation'}</small>
+                          <TestingBadges tester={user.tester} testAccount={user.testAccount} /></span>
                       </span>
                     </th>
                     <td className="admin-cell-role"><RoleBadge role={user.role} /></td>
@@ -503,7 +534,7 @@ const usersTabs: readonly UsersTab[] = ['comptes', 'demandes', 'suppressions'];
 /**
  * Page Utilisateurs de l'administration : comptes, demandes d'inscription (EVO-016) et suppressions (EVO-049). L'onglet
  * est dans l'adresse (`?onglet=demandes`, `?onglet=suppressions`) : la cloche y mène directement ; l'onglet Comptes garde
- * l'adresse `/espace/utilisateurs`.
+ * l'adresse `/espace/utilisateurs`. `?fiche=<id>` ouvre la fiche d'un compte (lien de l'onglet « Testeurs » des Tests).
  */
 export function UsersWorkspace({ profile, token }: { profile: Profile; token: string }) {
   const [params, setParams] = useSearchParams();
@@ -514,7 +545,13 @@ export function UsersWorkspace({ profile, token }: { profile: Profile; token: st
   const [deletions, setDeletions] = useState<AccountDeletion[] | null>(null);
   const [deletionsError, setDeletionsError] = useState('');
   const [reload, setReload] = useState({ signups: 0, deletions: 0 });
-  const [focusUser, setFocusUser] = useState<string | null>(null);
+  const [focusUser, setFocusUser] = useState<string | null>(() => params.get('fiche'));
+
+  // La fiche demandée par l'adresse s'ouvre une fois ; l'adresse redevient celle de l'onglet.
+  useEffect(() => {
+    if (!params.get('fiche')) return;
+    setParams((current) => { const updated = new URLSearchParams(current); updated.delete('fiche'); return updated; }, { replace: true });
+  }, [params, setParams]);
 
   useEffect(() => {
     let active = true;

@@ -10,6 +10,7 @@
 .rp-tile.is-media { background: var(--violet-50); color: var(--violet); }
 .rp-tile.is-inappropriate { background: var(--accent-50); color: #b86e00; }
 .rp-tile.is-other { background: var(--canvas); color: var(--muted); }
+.rp-tile.is-idea { background: var(--accent-50); color: #b86e00; }
 
 /* ---------------------------------------------------------------------------------------------------------------- */
 /* En-tête d'activité : « Poser une question » et « Signaler »                                                      */

@@ -29,8 +29,12 @@ function createAuthClient(): AuthClient | null {
  * Vague 3 (mock-account.ts) : `inscription-attente` (Camille Martin, inscription publique d'élève en attente de validation)
  * et `suppression-programmee` (Théo Garnier, élève dont la suppression est programmée).
  */
+/**
+ * EVO-058 (mock-testing.ts) : `eleve-testeur` (Awa Diallo, élève suivie par Marie Weber, marquée testeuse par
+ * l'administration) et `admin-testeur` (Sarah Lemoine, administratrice testeuse) ; `admin` (Inès Morel) n'est pas testeuse.
+ */
 export const mockRoles = ['eleve-autonome', 'eleve-suivi', 'eleve-parcours', 'professeur', 'professeur-nouveau', 'admin', 'equipe',
-  'inscription-attente', 'suppression-programmee', 'suiveur', 'suiveur-tutrice'] as const;
+  'inscription-attente', 'suppression-programmee', 'suiveur', 'suiveur-tutrice', 'eleve-testeur', 'admin-testeur'] as const;
 const mockRoleKey = 'linguacap-mock-role';
 const mockSignedOutKey = 'linguacap-mock-sortie';
 
@@ -41,6 +45,9 @@ function mockRoleFromEmail(email: string): (typeof mockRoles)[number] {
   // Suiveurs (EVO-022) : Claire Durand suit Léa ; Anne Rousseau, tutrice, suit Hugo et Nora.
   if (value.includes('tutrice') || value.includes('anne')) return 'suiveur-tutrice';
   if (value.includes('suiveur') || value.includes('claire')) return 'suiveur';
+  // Testeurs (EVO-058) : Sarah Lemoine, administratrice testeuse ; Awa Diallo, élève testeuse.
+  if (value.includes('sarah') || (value.includes('testeur') && value.includes('admin'))) return 'admin-testeur';
+  if (value.includes('testeur') || value.includes('awa')) return 'eleve-testeur';
   if (value.includes('nouveau')) return 'professeur-nouveau';
   if (value.includes('prof')) return 'professeur';
   if (value.includes('admin')) return 'admin';
@@ -226,6 +233,12 @@ export interface Profile {
    * bloquer le compte. Absent d'une passerelle antérieure : false.
    */
   termsPending?: boolean;
+  /**
+   * Testeur (EVO-058, contrat 1.17.0) : espace « Tests » en plus, indépendant du rôle ; compte de test : créé par
+   * l'invitation d'un testeur, masqué des vrais comptes. Absents d'une passerelle antérieure : false.
+   */
+  tester?: boolean;
+  testAccount?: boolean;
 }
 
 /**
@@ -566,6 +579,7 @@ export function parseProfile(result: unknown): ProfileV2 {
       email: nullableString(data.email), bio: typeof data.bio === 'string' ? data.bio : '',
       photoId: nullableString(data.photoId), photoUrl: safePhotoUrl(data.photoUrl),
       access: parseAccess(data.access), termsPending: data.termsPending === true,
+      tester: data.tester === true, testAccount: data.testAccount === true,
     };
   }
   throw new Error('Le profil renvoyé par Identités ne correspond pas au contrat attendu.');

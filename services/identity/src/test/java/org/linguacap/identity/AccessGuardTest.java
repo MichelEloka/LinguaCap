@@ -182,6 +182,18 @@ class AccessGuardTest {
     }
 
     @Test
+    void meServLeMarquageTesteurEtCompteDeTest() {
+        JsonNode real = json.valueToTree(resource(account("learner", "active", null)).me());
+        assertFalse(real.path("tester").asBoolean(true));
+        assertFalse(real.path("testAccount").asBoolean(true));
+        Account tester = new Account(UUID.randomUUID(), "Léa Martin", "teacher", null, "active", OffsetDateTime.now(),
+                Set.of(), null, "lea@example.org", "", null, null, null, Set.of(), true, true);
+        JsonNode profile = json.valueToTree(resource(tester).me());
+        assertTrue(profile.path("tester").asBoolean());
+        assertTrue(profile.path("testAccount").asBoolean());
+    }
+
+    @Test
     void lAnnulationRendLEtatOuvert() {
         Account scheduled = account("learner", "active", deletion("scheduled", "self"));
         assertEquals("deletion_scheduled", AccountRules.accessState(scheduled));

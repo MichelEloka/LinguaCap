@@ -27,7 +27,7 @@ class InvitationStore {
             select i.id, i.email, i.display_name, i.role, i.teacher_id, t.display_name as teacher_name, i.language_id,
                    i.invited_by, ib.display_name as invited_by_name, i.invited_user_id, i.created_at, i.sent_at,
                    i.last_sent_at, i.send_count, i.expires_at, i.cancelled_at, i.accepted_at, i.signup_request_id,
-                   s.status as signup_status, now() as checked_at
+                   i.test_account, s.status as signup_status, now() as checked_at
             from identity.invitations i
             left join identity.signup_requests s on s.id = i.signup_request_id
             left join identity.profiles t on t.id = i.teacher_id
@@ -36,12 +36,15 @@ class InvitationStore {
 
     @Inject Database db;
 
-    /** Ligne d'invitation avec son statut calculé au moment de la lecture. */
+    /**
+     * Ligne d'invitation avec son statut calculé au moment de la lecture ; testAccount : l'invitation d'un testeur crée
+     * un compte de test, lui-même testeur (EVO-058).
+     */
     record Row(UUID id, String email, String displayName, String role, UUID teacherId, String teacherName,
                String languageId, UUID invitedBy, String invitedByName, UUID invitedUserId, OffsetDateTime createdAt,
                OffsetDateTime sentAt, OffsetDateTime lastSentAt, int sendCount, OffsetDateTime expiresAt,
                OffsetDateTime cancelledAt, OffsetDateTime acceptedAt, String status, UUID signupRequestId,
-               String signupStatus) {
+               String signupStatus, boolean testAccount) {
 
         /** Invitation née d'une inscription publique. */
         boolean signup() {
@@ -52,7 +55,7 @@ class InvitationStore {
             return new Invitation(id, email, displayName, role, teacherId, teacherName, languageId, invitedBy, invitedByName,
                     status, sendCount, IdentityStore.text(createdAt), IdentityStore.text(sentAt),
                     IdentityStore.text(lastSentAt), IdentityStore.text(expiresAt),
-                    IdentityStore.text(cancelledAt), IdentityStore.text(acceptedAt));
+                    IdentityStore.text(cancelledAt), IdentityStore.text(acceptedAt), testAccount);
         }
     }
 
@@ -97,22 +100,29 @@ class InvitationStore {
 
     /**
      * Crée l'invitation, ou met à jour l'invitation existante de cette adresse (réémission) :
-     * nouveaux nom, rôle, référent et langue, annulation levée et validité repartant pour sept jours.
+     * nouveaux nom, rôle, référent et langue, annulation levée et validité repartant pour sept jours. Compte de test
+     * selon le marquage de l'inviteur (EVO-058).
      */
     Row reserve(Account caller, String email, String displayName, String role, UUID teacherId, String languageId) {
-        return reserve(caller, email, displayName, role, teacherId, languageId, false);
+        return reserve(caller, email, displayName, role, teacherId, languageId, false,
+                AccountRules.invitationTestAccount(caller.tester(), caller.role(), null));
     }
 
-    /** under15 : invitation d'un élève de moins de 15 ans (EVO-022), recopiée sur son profil à l'activation. */
+    /**
+     * under15 : invitation d'un élève de moins de 15 ans (EVO-022), recopiée sur son profil à l'activation ;
+     * testAccount : compte de test (AccountRules.invitationTestAccount), recalculé à chaque réémission avec l'inviteur
+     * courant (EVO-058).
+     */
     Row reserve(Account caller, String email, String displayName, String role, UUID teacherId, String languageId,
-                boolean under15) {
+                boolean under15, boolean testAccount) {
         return db.transaction("reserve invitation", connection -> {
             Row existing = find(connection, "i.email = ?", email, true);
             if (existing == null) {
                 try (PreparedStatement insert = connection.prepareStatement("""
                         insert into identity.invitations
-                            (id, email, display_name, role, teacher_id, invited_by, expires_at, language_id, under_15)
-                        values (?, ?, ?, ?, ?, ?, now() + interval '7 days', ?, ?)
+                            (id, email, display_name, role, teacher_id, invited_by, expires_at, language_id, under_15,
+                             test_account)
+                        values (?, ?, ?, ?, ?, ?, now() + interval '7 days', ?, ?, ?)
                         """)) {
                     insert.setObject(1, UUID.randomUUID());
                     insert.setString(2, email);
@@ -122,6 +132,7 @@ class InvitationStore {
                     insert.setObject(6, caller.id());
                     insert.setString(7, languageId);
                     insert.setBoolean(8, under15);
+                    insert.setBoolean(9, testAccount);
                     insert.executeUpdate();
                 }
                 return find(connection, "i.email = ?", email, false);
@@ -173,7 +184,7 @@ class InvitationStore {
                     update identity.invitations
                     set display_name = ?, role = ?, teacher_id = ?, language_id = ?, cancelled_at = null,
                         expires_at = now() + interval '7 days', invited_by = ?, signup_request_id = null,
-                        follow_learner_id = null, under_15 = ?
+                        follow_learner_id = null, under_15 = ?, test_account = ?
                     where id = ?
                     """)) {
                 update.setString(1, displayName);
@@ -183,7 +194,8 @@ class InvitationStore {
                 update.setObject(5, existing.signup() || "follower".equals(existing.role()) ? caller.id()
                         : existing.invitedBy(), java.sql.Types.OTHER);
                 update.setBoolean(6, under15);
-                update.setObject(7, existing.id());
+                update.setBoolean(7, testAccount);
+                update.setObject(8, existing.id());
                 update.executeUpdate();
             }
             return find(connection, "i.id = ?", existing.id(), false);
@@ -239,6 +251,8 @@ class InvitationStore {
             data.put("by", actorId == null ? null : actorId.toString());
             data.put("expiresAt", IdentityStore.text(row.expiresAt()));
             data.put("source", signup ? "signup" : "invitation");
+            // Compte de test (EVO-058) : Suivi l'écarte des indicateurs d'activation avant même son acceptation.
+            data.put("testAccount", row.testAccount());
             db.record(connection, "identity.invitation_sent", "invitation", id, null, requestId, data);
             return row;
         });
@@ -289,6 +303,7 @@ class InvitationStore {
                 rows.getObject("sent_at", OffsetDateTime.class), rows.getObject("last_sent_at", OffsetDateTime.class),
                 rows.getInt("send_count"), expiresAt, cancelledAt, acceptedAt,
                 AccountRules.invitationStatus(acceptedAt, cancelledAt, expiresAt, now),
-                rows.getObject("signup_request_id", UUID.class), rows.getString("signup_status"));
+                rows.getObject("signup_request_id", UUID.class), rows.getString("signup_status"),
+                rows.getBoolean("test_account"));
     }
 }

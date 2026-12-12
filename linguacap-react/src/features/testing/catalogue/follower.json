@@ -1,0 +1,640 @@
+{
+  "profile": "follower",
+  "areas": [
+    {
+      "id": "acces",
+      "title": "Activation et accès à l’espace suiveur"
+    },
+    {
+      "id": "invitations",
+      "title": "Invitations à suivre un élève"
+    },
+    {
+      "id": "suivi",
+      "title": "Page « Suivi » : élèves suivis"
+    },
+    {
+      "id": "synthese",
+      "title": "Synthèse d’un élève suivi"
+    },
+    {
+      "id": "messages",
+      "title": "Messages avec les élèves suivis"
+    },
+    {
+      "id": "notifications",
+      "title": "Cloche et avis du suivi"
+    },
+    {
+      "id": "profil",
+      "title": "Profil du suiveur"
+    }
+  ],
+  "features": [
+    {
+      "id": "follower.acces.activer-compte-invitation",
+      "area": "acces",
+      "title": "Activer mon compte de suiveur depuis l’e-mail d’invitation",
+      "where": "/activer-compte",
+      "steps": [
+        "Ouvrir l’e-mail d’invitation reçu après l’invitation d’un élève (ou de son professeur).",
+        "Cliquer sur le lien : la page « Activer mon compte » s’ouvre.",
+        "Saisir un mot de passe (10 caractères au moins, lettres et chiffres) dans « Nouveau mot de passe » et « Confirmer le mot de passe ».",
+        "Cliquer « Enregistrer »."
+      ],
+      "expected": "L’espace s’ouvre sur « Suivi » avec la carte d’invitation de l’élève ; la barre latérale indique le rôle « Suiveur ».",
+      "condition": "Adresse sans compte LinguaCap, invitée comme suiveur depuis moins de 7 jours"
+    },
+    {
+      "id": "follower.acces.connexion-espace-suiveur",
+      "area": "acces",
+      "title": "Se connecter et arriver sur l’espace de suivi",
+      "where": "/connexion",
+      "steps": [
+        "Ouvrir « Se connecter ».",
+        "Saisir l’adresse et le mot de passe du compte suiveur.",
+        "Cliquer « Se connecter »."
+      ],
+      "expected": "L’espace s’ouvre sur « Suivi » ; le nom du compte et la mention « Suiveur » figurent en bas de la barre latérale et dans le menu du compte."
+    },
+    {
+      "id": "follower.acces.navigation-trois-entrees",
+      "area": "acces",
+      "title": "Navigation limitée à « Suivi », « Messages » et « Mon profil »",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir l’espace sur ordinateur.",
+        "Regarder les entrées de la barre latérale.",
+        "Cliquer successivement « Suivi », « Messages » et « Mon profil »."
+      ],
+      "expected": "Seules ces trois entrées existent (ni planning, ni élèves, ni corrections, ni catalogue) ; chaque clic ouvre la bonne page et le fil d’Ariane affiche « Suiveur » puis le nom de la page."
+    },
+    {
+      "id": "follower.acces.barre-mobile-sans-plus",
+      "area": "acces",
+      "title": "Barre du bas sur téléphone : trois entrées, sans « Plus »",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir l’espace sur un téléphone (ou une fenêtre de 390 px de large).",
+        "Regarder la barre en bas de l’écran.",
+        "Toucher « Messages », puis « Mon profil », puis « Suivi »."
+      ],
+      "expected": "La barre montre « Suivi », « Messages » et « Mon profil », sans bouton « Plus » ; aucune de ces pages ne défile horizontalement."
+    },
+    {
+      "id": "follower.acces.adresses-autres-espaces",
+      "area": "acces",
+      "title": "Adresses des autres espaces ramenées au suivi",
+      "where": "/espace/eleves",
+      "steps": [
+        "Saisir dans la barre d’adresse /espace/eleves, puis /espace/utilisateurs, puis /espace/planning.",
+        "Valider chaque adresse."
+      ],
+      "expected": "Chaque adresse ramène à /espace (page « Suivi ») ; aucun écran d’élève, de professeur ou d’administration ne s’affiche."
+    },
+    {
+      "id": "follower.invitations.invitation-par-eleve",
+      "area": "invitations",
+      "title": "Lire une invitation envoyée par un élève",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Suivi ».",
+        "Repérer la carte « <Prénom Nom> vous invite à suivre ses progrès »."
+      ],
+      "expected": "La carte montre la photo ou les initiales de l’élève, le lien déclaré (« En tant que parent. », tuteur ou tutrice, proche), « Invitation valable jusqu’au … » et ce que vous verrez, jamais ses copies ni ses échanges avec ses professeurs.",
+      "condition": "Un élève vous a invité"
+    },
+    {
+      "id": "follower.invitations.proposition-professeur",
+      "area": "invitations",
+      "title": "Lire une proposition du professeur ou de l’équipe",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Suivi ».",
+        "Repérer la carte « Suivre les progrès de <Prénom Nom> »."
+      ],
+      "expected": "La carte précise « Le professeur de <Prénom> vous propose comme … » ou « L’équipe LinguaCap vous propose comme … », avec la date limite de l’invitation.",
+      "condition": "Le professeur référent de l’élève ou l’administration vous a proposé comme suiveur"
+    },
+    {
+      "id": "follower.invitations.accepter-majorite",
+      "area": "invitations",
+      "title": "Accepter une invitation en déclarant avoir 18 ans ou plus",
+      "where": "/espace",
+      "steps": [
+        "Sur la carte d’invitation, vérifier que « Suivre <Prénom> » est grisé.",
+        "Cocher « J’ai 18 ans ou plus ».",
+        "Cliquer « Suivre <Prénom> »."
+      ],
+      "expected": "« Vous suivez désormais les progrès de <Prénom>. » s’affiche, la carte disparaît et l’élève apparaît dans le suivi (sa synthèse directement s’il est le seul).",
+      "condition": "Invitation envoyée par l’élève, ou suivi mis en place par le professeur d’un élève de moins de 15 ans"
+    },
+    {
+      "id": "follower.invitations.attente-accord-eleve",
+      "area": "invitations",
+      "title": "Proposition du professeur : attendre l’accord de l’élève",
+      "where": "/espace",
+      "steps": [
+        "Accepter la proposition du professeur (« J’ai 18 ans ou plus », puis « Suivre <Prénom> »).",
+        "Demander à l’élève d’accepter la proposition dans « Mon profil », onglet « Mes suiveurs ».",
+        "Recharger « Suivi » et ouvrir la cloche."
+      ],
+      "expected": "L’élève n’apparaît parmi les élèves suivis qu’après son propre accord ; la cloche annonce alors « Vous suivez désormais les progrès de … ».",
+      "condition": "Proposition du professeur ou de l’équipe pour un élève de 15 ans ou plus"
+    },
+    {
+      "id": "follower.invitations.limite-cinq-eleves",
+      "area": "invitations",
+      "title": "Limite de cinq élèves suivis",
+      "where": "/espace",
+      "steps": [
+        "Avec un compte qui suit déjà cinq élèves, recevoir une nouvelle invitation.",
+        "Ouvrir « Suivi » et regarder la carte d’invitation."
+      ],
+      "expected": "« Vous suivez déjà 5 élèves : arrêtez un suivi pour accepter celui-ci. » s’affiche et « Suivre <Prénom> » reste grisé, même case cochée.",
+      "condition": "Compte qui suit déjà 5 élèves"
+    },
+    {
+      "id": "follower.invitations.expiration",
+      "area": "invitations",
+      "title": "Invitation sans réponse qui expire",
+      "where": "/espace",
+      "steps": [
+        "Lire la mention « Sans réponse, l’invitation expire d’elle-même. » sous le bouton.",
+        "Laisser passer la date « Invitation valable jusqu’au … » sans répondre.",
+        "Ouvrir de nouveau « Suivi »."
+      ],
+      "expected": "La carte d’invitation n’apparaît plus ; l’élève doit envoyer une nouvelle invitation.",
+      "condition": "Invitation de plus de 7 jours"
+    },
+    {
+      "id": "follower.invitations.compte-existant",
+      "area": "invitations",
+      "title": "Recevoir une nouvelle invitation avec un compte déjà actif",
+      "where": "/espace",
+      "steps": [
+        "Demander à un autre élève de vous inviter avec l’adresse de votre compte suiveur.",
+        "Ouvrir la cloche, puis « Suivi »."
+      ],
+      "expected": "Aucune activation n’est redemandée : l’avis « Invitation à suivre les progrès de … » apparaît dans la cloche et la nouvelle carte d’invitation dans « Suivi »."
+    },
+    {
+      "id": "follower.suivi.un-seul-eleve",
+      "area": "suivi",
+      "title": "Un seul élève suivi : sa synthèse s’affiche directement",
+      "where": "/espace",
+      "steps": [
+        "Se connecter avec un compte qui suit un seul élève.",
+        "Cliquer « Suivi »."
+      ],
+      "expected": "La synthèse de l’élève (son nom en titre) s’affiche sans liste intermédiaire ni lien « Tous les élèves suivis » ; une invitation en cours reste affichée au-dessus.",
+      "condition": "Un seul élève suivi"
+    },
+    {
+      "id": "follower.suivi.cartes-eleves",
+      "area": "suivi",
+      "title": "Plusieurs élèves suivis : une carte par élève",
+      "where": "/espace",
+      "steps": [
+        "Se connecter avec un compte qui suit au moins deux élèves.",
+        "Cliquer « Suivi »."
+      ],
+      "expected": "Le titre « Suivi » annonce le nombre d’élèves ; chaque carte montre photo ou initiales, nom, lien (« Parent »…), un badge (« À jour », « En retard », « N séances en retard »…) et un anneau avec le niveau et le pourcentage.",
+      "condition": "Au moins deux élèves suivis"
+    },
+    {
+      "id": "follower.suivi.ouvrir-synthese",
+      "area": "suivi",
+      "title": "Ouvrir la synthèse d’un élève, puis revenir à la liste",
+      "where": "/espace",
+      "steps": [
+        "Cliquer la carte d’un élève.",
+        "Vérifier l’adresse /espace/suivi/… et le fil d’Ariane « Suivi ».",
+        "Cliquer « Tous les élèves suivis »."
+      ],
+      "expected": "La synthèse de l’élève s’ouvre ; le lien « Tous les élèves suivis » ramène à la liste des cartes.",
+      "condition": "Au moins deux élèves suivis"
+    },
+    {
+      "id": "follower.suivi.messages-non-lus-carte",
+      "area": "suivi",
+      "title": "Messages non lus signalés sur la carte d’un élève",
+      "where": "/espace",
+      "steps": [
+        "Demander à un élève suivi de vous écrire.",
+        "Ouvrir « Suivi ».",
+        "Cliquer « N message(s) non lu(s) de <Prénom> » sous sa carte."
+      ],
+      "expected": "Un point apparaît sur la photo de l’élève ; le lien ouvre directement le fil avec cet élève dans « Messages ».",
+      "condition": "Au moins deux élèves suivis"
+    },
+    {
+      "id": "follower.suivi.lien-impose-carte",
+      "area": "suivi",
+      "title": "Suivi mis en place par le professeur signalé sur la carte",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Suivi ».",
+        "Regarder la carte de l’élève concerné."
+      ],
+      "expected": "La carte porte la mention « Suivi mis en place par son professeur » avec un cadenas.",
+      "condition": "Lien imposé par le professeur d’un élève de moins de 15 ans, plusieurs élèves suivis"
+    },
+    {
+      "id": "follower.suivi.aucun-eleve",
+      "area": "suivi",
+      "title": "Aucun élève suivi : pages vides",
+      "where": "/espace",
+      "steps": [
+        "Se connecter avec un compte qui ne suit aucun élève et n’a aucune invitation.",
+        "Regarder « Suivi », puis ouvrir « Messages »."
+      ],
+      "expected": "« Aucun élève suivi pour l’instant » s’affiche avec l’explication sur les invitations ; « Messages » indique « Aucune conversation » et « Le fil avec un élève s’ouvre dès que vous suivez ses progrès. ».",
+      "condition": "Aucun suivi ni invitation en cours"
+    },
+    {
+      "id": "follower.synthese.en-tete",
+      "area": "synthese",
+      "title": "En-tête de la synthèse : élève, lien, objectif et professeur",
+      "where": "/espace/suivi/<élève>",
+      "steps": [
+        "Ouvrir la synthèse d’un élève.",
+        "Lire l’en-tête."
+      ],
+      "expected": "L’en-tête montre photo ou initiales, nom, « Parent · suivi depuis le … », « Niveau visé … d’ici le … » si un objectif existe, et « Professeur : … » ou « Apprend en autonomie »."
+    },
+    {
+      "id": "follower.synthese.certificat-vise",
+      "area": "synthese",
+      "title": "Certificat visé par l’élève",
+      "where": "/espace/suivi/<élève>",
+      "steps": [
+        "Ouvrir la synthèse d’un élève qui vise un certificat.",
+        "Lire la ligne « Objectif : … » sous l’en-tête."
+      ],
+      "expected": "Le certificat s’affiche (avec « session le … » si la date est connue) et la mention « LinguaCap prépare à cet examen sans le délivrer… ».",
+      "condition": "L’élève vise un certificat"
+    },
+    {
+      "id": "follower.synthese.niveau-en-cours",
+      "area": "synthese",
+      "title": "Carte « Niveau en cours » : anneau, état et séances",
+      "where": "/espace/suivi/<élève>",
+      "steps": [
+        "Ouvrir la synthèse d’un élève.",
+        "Lire la carte « Niveau en cours »."
+      ],
+      "expected": "Un anneau montre le niveau et le pourcentage parcouru, avec un badge d’état, « Cette semaine : x / y séances », les séances en retard (ou « Aucune séance en retard ») et la « Prochaine échéance » ; sans parcours commencé, un message l’explique."
+    },
+    {
+      "id": "follower.synthese.temps-de-travail",
+      "area": "synthese",
+      "title": "Carte « Temps de travail » : 7 jours et 4 semaines",
+      "where": "/espace/suivi/<élève>",
+      "steps": [
+        "Ouvrir la synthèse d’un élève.",
+        "Lire la carte « Temps de travail »."
+      ],
+      "expected": "Le total des 7 derniers jours s’affiche avec deux histogrammes : « 7 derniers jours » (dernière barre « auj. ») et « 4 dernières semaines » (dernière barre « Cette sem. ») ; sans activité, « Aucune activité enregistrée pour l’instant. »."
+    },
+    {
+      "id": "follower.synthese.competences",
+      "area": "synthese",
+      "title": "Carte « Compétences » : pourcentage par compétence",
+      "where": "/espace/suivi/<élève>",
+      "steps": [
+        "Ouvrir la synthèse d’un élève.",
+        "Lire la carte « Compétences »."
+      ],
+      "expected": "Une pastille par compétence notée (ex. « Expression orale ») porte son pourcentage moyen ; sans exercice noté, « Les pourcentages apparaîtront après les premiers exercices notés. »."
+    },
+    {
+      "id": "follower.synthese.examens-blancs",
+      "area": "synthese",
+      "title": "Carte « Examens blancs » : nombre et dernier résultat",
+      "where": "/espace/suivi/<élève>",
+      "steps": [
+        "Ouvrir la synthèse d’un élève.",
+        "Lire la carte « Examens blancs »."
+      ],
+      "expected": "Le nombre d’examens blancs passés s’affiche ; le dernier (ex. « Dernier examen : telc B1 ») est détaillé par épreuve (Lesen, Hören, Schreiben, Sprechen) avec un pourcentage, ou un message s’il n’y en a aucun."
+    },
+    {
+      "id": "follower.synthese.etapes-franchies",
+      "area": "synthese",
+      "title": "Carte « Étapes franchies » : frise des jalons",
+      "where": "/espace/suivi/<élève>",
+      "steps": [
+        "Ouvrir la synthèse d’un élève.",
+        "Lire la carte « Étapes franchies »."
+      ],
+      "expected": "Les jalons (ex. « Niveau A1 validé », examen blanc remis, parcours commencé) s’affichent en frise datée ; sans jalon, un message l’annonce."
+    },
+    {
+      "id": "follower.synthese.ce-que-vous-voyez",
+      "area": "synthese",
+      "title": "« Ce que vous voyez » : ce que le suivi montre ou non",
+      "where": "/espace/suivi/<élève>",
+      "steps": [
+        "Cliquer « Ce que vous voyez ».",
+        "Lire les listes « Vous voyez » et « Vous ne voyez jamais ».",
+        "Cliquer « Fermer »."
+      ],
+      "expected": "Le panneau liste ce qui est visible (progrès, temps, compétences, examens blancs, votre fil…) et ce qui ne l’est jamais (réponses, copies, notes des professeurs, autres échanges, contrat, adresse) ; il se ferme sans rien changer."
+    },
+    {
+      "id": "follower.synthese.ecrire-a-eleve",
+      "area": "synthese",
+      "title": "« Écrire à <Prénom> » ouvre le fil de messages",
+      "where": "/espace/suivi/<élève>",
+      "steps": [
+        "Ouvrir la synthèse d’un élève.",
+        "Cliquer « Écrire à <Prénom> »."
+      ],
+      "expected": "« Messages » s’ouvre sur le fil avec cet élève ; le bouton portait le nombre de messages non lus s’il y en avait."
+    },
+    {
+      "id": "follower.synthese.fraicheur-donnees",
+      "area": "synthese",
+      "title": "Date de mise à jour des données",
+      "where": "/espace/suivi/<élève>",
+      "steps": [
+        "Ouvrir la synthèse d’un élève.",
+        "Lire le bas de la page."
+      ],
+      "expected": "« Données mises à jour il y a … » (ou « Données mises à jour régulièrement ») s’affiche."
+    },
+    {
+      "id": "follower.synthese.ne-plus-suivre",
+      "area": "synthese",
+      "title": "Arrêter de suivre un élève (« Ne plus suivre »)",
+      "where": "/espace/suivi/<élève>",
+      "steps": [
+        "En bas de la synthèse, cliquer « Ne plus suivre <Prénom> ».",
+        "Dans « Ne plus suivre <Prénom> ? », cliquer « Continuer à suivre ».",
+        "Recommencer et cliquer « Ne plus suivre »."
+      ],
+      "expected": "« Continuer à suivre » ferme la fenêtre sans rien changer ; « Ne plus suivre » affiche « Vous ne suivez plus <Prénom Nom>. » et retire l’élève du suivi et de « Messages ».",
+      "condition": "Suivi non imposé par le professeur"
+    },
+    {
+      "id": "follower.synthese.lien-impose",
+      "area": "synthese",
+      "title": "Suivi imposé : arrêt réservé à l’équipe",
+      "where": "/espace/suivi/<élève>",
+      "steps": [
+        "Ouvrir la synthèse de l’élève concerné.",
+        "Regarder le bas de la page."
+      ],
+      "expected": "À la place de « Ne plus suivre », la phrase « Ce suivi a été mis en place par le professeur de <Prénom> : pour l’arrêter, écrivez à l’équipe LinguaCap. » s’affiche.",
+      "condition": "Lien imposé par le professeur d’un élève de moins de 15 ans"
+    },
+    {
+      "id": "follower.synthese.suivi-termine",
+      "area": "synthese",
+      "title": "Synthèse d’un suivi qui a pris fin",
+      "where": "/espace/suivi/<élève>",
+      "steps": [
+        "Noter l’adresse /espace/suivi/… d’un élève suivi.",
+        "Demander à l’élève de retirer le suivi dans « Mes suiveurs ».",
+        "Rouvrir l’adresse notée."
+      ],
+      "expected": "« Ce suivi n’est plus actif » s’affiche avec « Retour au suivi » ; la synthèse n’est plus lisible.",
+      "condition": "Un élève suivi accepte de retirer le lien"
+    },
+    {
+      "id": "follower.messages.liste-conversations",
+      "area": "messages",
+      "title": "Liste des conversations : un fil par élève suivi",
+      "where": "/espace/messages",
+      "steps": [
+        "Cliquer « Messages » sur ordinateur.",
+        "Lire la liste « Conversations »."
+      ],
+      "expected": "Seuls les fils avec les élèves suivis apparaissent, chacun avec « Vous suivez ses progrès · parent », l’aperçu du dernier message (« Vous : … ») et ses non-lus ; le premier fil s’ouvre à droite et l’adresse contient « ?fil= »."
+    },
+    {
+      "id": "follower.messages.fil-vide",
+      "area": "messages",
+      "title": "Fil encore vide : invitation à écrire",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « Messages ».",
+        "Ouvrir le fil d’un élève à qui vous n’avez jamais écrit."
+      ],
+      "expected": "La ligne indique « Écrivez le premier message » ; le fil affiche « Écrivez à <Prénom> » et « Un encouragement, une question, une bonne nouvelle : … »."
+    },
+    {
+      "id": "follower.messages.envoyer-message",
+      "area": "messages",
+      "title": "Écrire à un élève suivi",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir le fil d’un élève.",
+        "Taper un message dans le champ « Écrire à <Prénom>… ».",
+        "Cliquer « Envoyer » (ou Ctrl + Entrée)."
+      ],
+      "expected": "Le message apparaît à droite avec « Envoi… », puis son heure ; « Fil privé : ni le professeur ni le correcteur ne le lisent » figure sous le champ."
+    },
+    {
+      "id": "follower.messages.reponse-et-lu",
+      "area": "messages",
+      "title": "Recevoir la réponse de l’élève et voir « Lu »",
+      "where": "/espace/messages",
+      "steps": [
+        "Envoyer un message à l’élève.",
+        "Demander à l’élève d’ouvrir le fil et de répondre.",
+        "Garder le fil ouvert une vingtaine de secondes."
+      ],
+      "expected": "La réponse apparaît à gauche avec la photo de l’élève, sans recharger la page ; « Lu » s’affiche sous votre dernier message."
+    },
+    {
+      "id": "follower.messages.non-lus-marques-lus",
+      "area": "messages",
+      "title": "Messages non lus marqués lus à l’ouverture du fil",
+      "where": "/espace/messages",
+      "steps": [
+        "Recevoir un message d’un élève suivi.",
+        "Noter les compteurs de la ligne, de « Messages » et de la cloche.",
+        "Ouvrir le fil."
+      ],
+      "expected": "Les trois compteurs baissent dès l’ouverture du fil et l’en-tête de la liste indique « Tout est lu »."
+    },
+    {
+      "id": "follower.messages.limite-caracteres",
+      "area": "messages",
+      "title": "Compteur et limite de 2 000 caractères",
+      "where": "/espace/messages",
+      "steps": [
+        "Coller un texte de plus de 1 800 caractères dans le champ.",
+        "Continuer jusqu’à 2 000 caractères."
+      ],
+      "expected": "Un compteur « x / 2 000 » apparaît à partir de 1 800 caractères ; la saisie s’arrête à 2 000 caractères."
+    },
+    {
+      "id": "follower.messages.echec-envoi",
+      "area": "messages",
+      "title": "Message non envoyé : « Réessayer » ou « Annuler »",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir un fil, puis couper la connexion Internet.",
+        "Envoyer un message.",
+        "Rétablir la connexion et cliquer « Réessayer » (ou « Annuler »)."
+      ],
+      "expected": "La bulle indique « Non envoyé » ; « Réessayer » l’envoie et elle prend son heure, « Annuler » la retire."
+    },
+    {
+      "id": "follower.messages.messages-precedents",
+      "area": "messages",
+      "title": "Afficher les messages plus anciens",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir un long fil.",
+        "Remonter en haut et cliquer « Afficher les messages précédents »."
+      ],
+      "expected": "Les messages plus anciens s’ajoutent au-dessus, regroupés par jour, sans perdre la position de lecture.",
+      "condition": "Fil de plus de 30 messages"
+    },
+    {
+      "id": "follower.messages.telephone",
+      "area": "messages",
+      "title": "Messages sur téléphone : liste puis fil plein écran",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « Messages » sur un téléphone.",
+        "Toucher un élève.",
+        "Toucher la flèche « Retour aux conversations »."
+      ],
+      "expected": "La liste s’affiche d’abord ; le fil s’ouvre en plein écran avec le champ de saisie visible ; la flèche ramène à la liste, sans défilement horizontal."
+    },
+    {
+      "id": "follower.messages.signaler-message",
+      "area": "messages",
+      "title": "Signaler un message d’un élève",
+      "where": "/espace/messages",
+      "steps": [
+        "Survoler (ou toucher) un message de l’élève et cliquer « ⋯ ».",
+        "Cliquer « Signaler ce message ».",
+        "Choisir une catégorie, décrire le problème et cliquer « Envoyer »."
+      ],
+      "expected": "Le panneau cite « Message de <Nom> » et précise que l’auteur n’est pas prévenu ; après l’envoi, « Merci, l’équipe va regarder. » s’affiche. Vos propres messages n’ont pas de menu « ⋯ »."
+    },
+    {
+      "id": "follower.messages.message-masque",
+      "area": "messages",
+      "title": "Message masqué par la modération",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir le fil contenant un message signalé puis masqué par l’administration.",
+        "Lire la bulle concernée."
+      ],
+      "expected": "Le texte est remplacé par « Message masqué par la modération ».",
+      "condition": "L’administration a masqué un message du fil"
+    },
+    {
+      "id": "follower.notifications.a-traiter-messages",
+      "area": "notifications",
+      "title": "« À traiter » : seulement les messages non lus",
+      "where": "/espace",
+      "steps": [
+        "Demander à un élève suivi de vous écrire.",
+        "Cliquer la cloche « Notifications ».",
+        "Cliquer « Messages non lus »."
+      ],
+      "expected": "La cloche et l’entrée « Messages » portent un compteur ; « À traiter » ne montre que « Messages non lus » (« Un élève que vous suivez vous a écrit »), jamais de contrat, copie ou question, et mène à « Messages »."
+    },
+    {
+      "id": "follower.notifications.avis-invitation",
+      "area": "notifications",
+      "title": "Avis « Invitation à suivre les progrès de … »",
+      "where": "/espace",
+      "steps": [
+        "Recevoir une invitation d’un élève alors que le compte est déjà actif.",
+        "Ouvrir la cloche et cliquer l’avis."
+      ],
+      "expected": "L’avis figure dans « Activité récente » ; le cliquer ouvre « Suivi », où se trouve la carte d’invitation, et le marque lu."
+    },
+    {
+      "id": "follower.notifications.avis-etape",
+      "area": "notifications",
+      "title": "Avis d’étape franchie par un élève suivi",
+      "where": "/espace",
+      "steps": [
+        "Attendre qu’un élève suivi valide un niveau, atteigne son objectif ou remette un examen blanc.",
+        "Ouvrir la cloche et cliquer l’avis."
+      ],
+      "expected": "Un avis « <Prénom Nom> a validé le niveau … » (ou « a atteint son objectif », « a passé un examen blanc ») apparaît et mène à « Suivi ».",
+      "condition": "Un élève suivi franchit une étape"
+    },
+    {
+      "id": "follower.notifications.synthese-du-lundi",
+      "area": "notifications",
+      "title": "Synthèse de la semaine chaque lundi",
+      "where": "/espace/notifications",
+      "steps": [
+        "Ouvrir la cloche un lundi.",
+        "Lire l’avis « La semaine de <Prénom Nom> »."
+      ],
+      "expected": "L’avis résume les minutes de pratique et les séances faites la semaine précédente, ou propose un mot d’encouragement s’il n’y a eu aucune activité.",
+      "condition": "Un lundi, avec au moins un élève suivi"
+    },
+    {
+      "id": "follower.notifications.avis-fin-suivi",
+      "area": "notifications",
+      "title": "Avis quand l’élève met fin au suivi",
+      "where": "/espace",
+      "steps": [
+        "Demander à l’élève de retirer le suivi dans « Mes suiveurs ».",
+        "Ouvrir la cloche, puis « Suivi »."
+      ],
+      "expected": "L’avis « Vous ne suivez plus les progrès de … » (« Ce suivi a pris fin. ») apparaît et l’élève a disparu de « Suivi » et de « Messages ».",
+      "condition": "Un élève suivi accepte de retirer le lien"
+    },
+    {
+      "id": "follower.notifications.textes-suiveur",
+      "area": "notifications",
+      "title": "Textes de la cloche adaptés au suiveur",
+      "where": "/espace/notifications",
+      "steps": [
+        "Avec un compte sans avis, ouvrir la cloche.",
+        "Cliquer « Voir tout »."
+      ],
+      "expected": "Le panneau indique « Aucune activité récente. Les étapes franchies par les élèves que vous suivez apparaîtront ici. » et la page « Niveau validé, examen blanc terminé, synthèse du lundi : … ».",
+      "condition": "Compte sans avis"
+    },
+    {
+      "id": "follower.profil.onglets-suiveur",
+      "area": "profil",
+      "title": "« Mon profil » : onglets Profil, Sécurité, Notifications",
+      "where": "/espace/profil",
+      "steps": [
+        "Cliquer « Mon profil ».",
+        "Saisir l’adresse /espace/profil?onglet=suiveurs."
+      ],
+      "expected": "La page propose « Profil », « Sécurité » et « Notifications », sans onglet « Mes suiveurs » ; l’adresse ?onglet=suiveurs ouvre l’onglet « Profil »."
+    },
+    {
+      "id": "follower.profil.presentation-suiveur",
+      "area": "profil",
+      "title": "Présentation et photo visibles par les élèves suivis",
+      "where": "/espace/profil",
+      "steps": [
+        "Dans l’onglet « Profil », écrire quelques mots dans « Présentation » (500 caractères au plus).",
+        "Cliquer « Enregistrer »."
+      ],
+      "expected": "L’aide indique « Visible par les élèves que vous suivez. », l’aperçu « Ainsi vous voient les élèves que vous suivez » se met à jour et « Votre profil est enregistré. » s’affiche."
+    },
+    {
+      "id": "follower.profil.categories-notifications",
+      "area": "profil",
+      "title": "Réglages : catégories « Suiveurs » et « Signalements »",
+      "where": "/espace/profil?onglet=notifications",
+      "steps": [
+        "Ouvrir l’onglet « Notifications » de « Mon profil ».",
+        "Désactiver « Suiveurs », puis ouvrir la cloche.",
+        "Réactiver « Suiveurs »."
+      ],
+      "expected": "Seules « Suiveurs » et « Signalements » sont proposées ; « Suiveurs » masquée, les avis d’invitation, d’étape et du lundi disparaissent de la cloche, les messages non lus restent dans « À traiter »."
+    }
+  ]
+}

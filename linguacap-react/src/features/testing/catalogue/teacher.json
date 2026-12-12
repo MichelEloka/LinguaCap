@@ -1,0 +1,1551 @@
+{
+  "profile": "teacher",
+  "areas": [
+    {
+      "id": "vue-ensemble",
+      "title": "Vue d’ensemble"
+    },
+    {
+      "id": "eleves",
+      "title": "Mes élèves"
+    },
+    {
+      "id": "fiche-eleve",
+      "title": "Fiche d’un élève"
+    },
+    {
+      "id": "seances",
+      "title": "Séances de l’élève"
+    },
+    {
+      "id": "parcours",
+      "title": "Parcours, contrat et examen de passage de l’élève"
+    },
+    {
+      "id": "resultats",
+      "title": "Résultats, entraînement et révisions de l’élève"
+    },
+    {
+      "id": "demandes",
+      "title": "Demandes de suivi"
+    },
+    {
+      "id": "messages",
+      "title": "Messages"
+    },
+    {
+      "id": "questions",
+      "title": "Questions"
+    },
+    {
+      "id": "contrats",
+      "title": "Contrats"
+    },
+    {
+      "id": "alertes",
+      "title": "Alertes"
+    },
+    {
+      "id": "invitations",
+      "title": "Invitations"
+    },
+    {
+      "id": "corrections",
+      "title": "Corrections"
+    },
+    {
+      "id": "ressources",
+      "title": "Mes ressources"
+    },
+    {
+      "id": "accueil-professeur",
+      "title": "Accueil du professeur (première connexion)"
+    },
+    {
+      "id": "profil-enseignant",
+      "title": "Profil d’enseignant et fiche d’annuaire"
+    },
+    {
+      "id": "notifications",
+      "title": "Notifications du professeur"
+    },
+    {
+      "id": "telephone",
+      "title": "Sur téléphone"
+    }
+  ],
+  "features": [
+    {
+      "id": "teacher.vue-ensemble.en-tete",
+      "area": "vue-ensemble",
+      "title": "Afficher la vue d’ensemble du jour",
+      "where": "/espace",
+      "steps": [
+        "Se connecter avec un compte professeur.",
+        "Ouvrir « Vue d’ensemble » dans le menu.",
+        "Cliquer sur « Inviter un élève » dans l’en-tête."
+      ],
+      "expected": "La page affiche la date du jour, le titre « Vue d’ensemble », « Bonjour …, voici où en sont vos élèves aujourd’hui. » et la mention « Suivi actualisé … ». Le bouton « Inviter un élève » ouvre la page « Invitations »."
+    },
+    {
+      "id": "teacher.vue-ensemble.menu-pastilles",
+      "area": "vue-ensemble",
+      "title": "Parcourir le menu du professeur et ses pastilles",
+      "where": "/espace",
+      "steps": [
+        "Regarder le menu latéral.",
+        "Cliquer tour à tour sur chaque section du menu."
+      ],
+      "expected": "Le menu propose Vue d’ensemble, Mes élèves, Messages, Questions, Contrats, Alertes, Invitations, Corrections et Mes ressources, et chaque lien ouvre sa page. Des pastilles comptent les demandes de suivi (Mes élèves), les messages non lus, les questions, les contrats à valider et les remises à corriger.",
+      "condition": "Pastilles visibles seulement quand il y a quelque chose à traiter"
+    },
+    {
+      "id": "teacher.vue-ensemble.indicateurs",
+      "area": "vue-ensemble",
+      "title": "Ouvrir une liste depuis les indicateurs du haut",
+      "where": "/espace",
+      "steps": [
+        "Cliquer sur l’indicateur « Mes élèves ».",
+        "Revenir et cliquer sur « À relancer ».",
+        "Revenir et cliquer sur « À corriger ».",
+        "Revenir et cliquer sur « Cette semaine » (« Échéances sous 7 jours »)."
+      ],
+      "expected": "Chaque indicateur ouvre la bonne page : Mes élèves, Alertes, Corrections, puis Mes élèves filtrés sur « Échéance sous 7 jours »."
+    },
+    {
+      "id": "teacher.vue-ensemble.contrats-a-valider",
+      "area": "vue-ensemble",
+      "title": "Examiner un contrat depuis la carte « Contrats à valider »",
+      "where": "/espace",
+      "steps": [
+        "Repérer la carte « Contrats à valider ».",
+        "Cliquer sur la ligne d’un élève.",
+        "Revenir et cliquer sur « Tout voir »."
+      ],
+      "expected": "La carte montre trois contrats au plus. La ligne ouvre la page « Contrats » sur le panneau « Contrat de … » ; « Tout voir » ouvre la page « Contrats ».",
+      "condition": "Au moins un contrat proposé par un élève"
+    },
+    {
+      "id": "teacher.vue-ensemble.questions",
+      "area": "vue-ensemble",
+      "title": "Répondre à une question depuis la vue d’ensemble",
+      "where": "/espace",
+      "steps": [
+        "Repérer la carte « Questions des élèves ».",
+        "Cliquer sur une question.",
+        "Revenir et cliquer sur « Tout voir »."
+      ],
+      "expected": "La carte indique le nombre de questions en attente (ou « Aucune question en attente »). La question ouvre son panneau de réponse dans « Questions des élèves » ; « Tout voir » ouvre cette page.",
+      "condition": "Au moins une question ouverte"
+    },
+    {
+      "id": "teacher.vue-ensemble.encourager",
+      "area": "vue-ensemble",
+      "title": "Encourager un élève depuis la carte « À relancer »",
+      "where": "/espace",
+      "steps": [
+        "Dans la carte « À relancer », cliquer sur « Encourager » à côté d’un élève.",
+        "Cliquer sur une suggestion : « Féliciter », « Relancer » ou « Proposer de l’aide ».",
+        "Ajuster le texte puis cliquer sur « Envoyer »."
+      ],
+      "expected": "Le panneau « Encourager … » s’ouvre avec la mention « Rattaché à l’alerte en cours » ; la suggestion remplit le champ et le compteur de caractères évolue. L’envoi affiche « Message envoyé à … ». Sans élève à relancer, la carte affiche « Tout le monde est à jour ».",
+      "condition": "Au moins un élève avec une alerte ouverte"
+    },
+    {
+      "id": "teacher.vue-ensemble.echeances-repartition",
+      "area": "vue-ensemble",
+      "title": "Lire « Prochaines échéances » et « Élèves à jour »",
+      "where": "/espace",
+      "steps": [
+        "Lire la carte « Prochaines échéances ».",
+        "Lire la carte « Élèves à jour »."
+      ],
+      "expected": "La première liste les prochaines séances (« Prochaine séance … ») ou affiche « Aucune échéance planifiée ». La seconde montre un anneau en pourcentage et la légende À jour, À relancer, En pause, Parcours en préparation, Accueil en cours, Sans parcours.",
+      "condition": "Au moins un élève"
+    },
+    {
+      "id": "teacher.vue-ensemble.activite-raccourcis",
+      "area": "vue-ensemble",
+      "title": "Suivre l’activité récente et utiliser les raccourcis",
+      "where": "/espace",
+      "steps": [
+        "Lire la carte « Activité récente ».",
+        "Dans « Raccourcis », cliquer sur chaque lien en revenant à la vue d’ensemble entre deux."
+      ],
+      "expected": "L’activité affiche des lignes comme « … a travaillé », « Alerte ouverte pour … » ou « Encouragement envoyé à … ». Les raccourcis Lire les messages, Répondre aux questions, Valider les contrats, Inviter un élève, Corriger les remises, Traiter les alertes et Voir mes élèves ouvrent chacun la bonne page."
+    },
+    {
+      "id": "teacher.vue-ensemble.sans-eleve",
+      "area": "vue-ensemble",
+      "title": "Voir la vue d’ensemble d’un professeur sans élève",
+      "where": "/espace",
+      "steps": [
+        "Se connecter avec un professeur qui n’a encore aucun élève.",
+        "Ouvrir « Vue d’ensemble »."
+      ],
+      "expected": "La page affiche « Aucun élève pour le moment » et un bouton « Inviter un élève » qui ouvre « Invitations ».",
+      "condition": "Professeur sans élève"
+    },
+    {
+      "id": "teacher.eleves.liste",
+      "area": "eleves",
+      "title": "Afficher la liste de ses élèves",
+      "where": "/espace/eleves",
+      "steps": [
+        "Ouvrir « Mes élèves ».",
+        "Parcourir le tableau.",
+        "Cliquer sur « Actualiser ».",
+        "Cliquer sur « Inviter »."
+      ],
+      "expected": "Le tableau affiche Élève, Niveau, État, Progression (réussite, séances terminées) et Prochaine échéance, avec les badges « Alerte », « Contrat à valider » ou « … à corriger » selon le cas. « Actualiser » recharge la liste ; « Inviter » ouvre « Invitations ».",
+      "condition": "Au moins un élève"
+    },
+    {
+      "id": "teacher.eleves.recherche-filtres",
+      "area": "eleves",
+      "title": "Rechercher et filtrer ses élèves",
+      "where": "/espace/eleves",
+      "steps": [
+        "Saisir une partie d’un nom dans « Rechercher un élève ».",
+        "Choisir un niveau dans « Tous niveaux ».",
+        "Cliquer sur « Alerte ouverte », « Contrat à valider », « En retard », « Échéance sous 7 jours » puis « À corriger ».",
+        "Recharger la page avec un filtre actif.",
+        "Choisir un filtre sans résultat puis cliquer sur « Effacer les filtres »."
+      ],
+      "expected": "Chaque puce affiche son compteur et filtre la liste ; le filtre reste après rechargement (paramètre « filtre » dans l’adresse). Sans résultat, « Aucun élève ne correspond à ces filtres » s’affiche et « Effacer les filtres » rétablit la liste complète.",
+      "condition": "Le choix du niveau n’apparaît qu’avec des élèves de plusieurs niveaux"
+    },
+    {
+      "id": "teacher.eleves.encourager",
+      "area": "eleves",
+      "title": "Encourager un élève depuis sa ligne",
+      "where": "/espace/eleves",
+      "steps": [
+        "Ouvrir « Mes élèves ».",
+        "Cliquer sur l’icône « Encourager » d’un élève.",
+        "Écrire un message puis cliquer sur « Envoyer »."
+      ],
+      "expected": "Le panneau « Encourager … » s’ouvre ; après l’envoi, « Message envoyé à … » s’affiche et le message figure dans le fil de l’élève."
+    },
+    {
+      "id": "teacher.eleves.voir-suivi",
+      "area": "eleves",
+      "title": "Ouvrir la fiche d’un élève depuis la liste",
+      "where": "/espace/eleves",
+      "steps": [
+        "Ouvrir « Mes élèves ».",
+        "Cliquer sur l’icône « Voir le suivi » d’un élève."
+      ],
+      "expected": "La fiche de l’élève s’ouvre à l’adresse /espace/eleves/… avec ses onglets."
+    },
+    {
+      "id": "teacher.eleves.sans-eleve",
+      "area": "eleves",
+      "title": "Voir « Mes élèves » sans élève actif",
+      "where": "/espace/eleves",
+      "steps": [
+        "Se connecter avec un professeur sans élève.",
+        "Ouvrir « Mes élèves »."
+      ],
+      "expected": "La page affiche « Aucun élève actif » et un bouton « Invitations » qui ouvre la page des invitations.",
+      "condition": "Professeur sans élève"
+    },
+    {
+      "id": "teacher.fiche-eleve.en-tete",
+      "area": "fiche-eleve",
+      "title": "Lire l’en-tête et les chiffres de la fiche d’un élève",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir « Mes élèves ».",
+        "Cliquer sur « Voir le suivi » d’un élève.",
+        "Lire l’en-tête et la rangée de chiffres.",
+        "Cliquer sur « Actualiser »."
+      ],
+      "expected": "L’en-tête montre le nom, la langue et le niveau, l’état, l’objectif certificat ou les équivalences de certificats, et « Alerte ouverte » s’il y a lieu. Les chiffres indiquent les séances terminées, Séances à temps, Retard, Pratique estimée, Dernière activité et À corriger."
+    },
+    {
+      "id": "teacher.fiche-eleve.onglets",
+      "area": "fiche-eleve",
+      "title": "Parcourir les onglets de la fiche élève",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir la fiche d’un élève.",
+        "Cliquer tour à tour sur Séances, Parcours, Résultats, Entraînement, Mots et cartes, Questions et Messages.",
+        "Recharger la page sur un onglet.",
+        "Cliquer sur « Retour aux élèves »."
+      ],
+      "expected": "Chaque onglet affiche son contenu ; après rechargement le même onglet reste ouvert (paramètre « onglet » dans l’adresse). « Retour aux élèves » ramène à la liste."
+    },
+    {
+      "id": "teacher.fiche-eleve.badge-contrat",
+      "area": "fiche-eleve",
+      "title": "Ouvrir le contrat à valider depuis l’en-tête de la fiche",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir la fiche d’un élève dont le contrat attend votre validation.",
+        "Cliquer sur le badge « Contrat à valider »."
+      ],
+      "expected": "L’onglet « Parcours » s’ouvre et la carte « Contrat » affiche « Contrat n° … à valider » avec « Examiner le contrat ».",
+      "condition": "Contrat proposé par l’élève, en attente du professeur"
+    },
+    {
+      "id": "teacher.fiche-eleve.messages",
+      "area": "fiche-eleve",
+      "title": "Écrire à l’élève depuis l’onglet « Messages »",
+      "where": "/espace/eleves/:learnerId?onglet=messages",
+      "steps": [
+        "Ouvrir la fiche d’un élève.",
+        "Cliquer sur « Encourager » dans l’en-tête.",
+        "Écrire dans « Écrire à … » ou choisir une suggestion.",
+        "Cliquer sur « Envoyer »."
+      ],
+      "expected": "L’onglet « Messages » s’ouvre avec le curseur dans le champ ; le message envoyé apparaît dans le fil de l’élève. Si une alerte est ouverte, le message y est rattaché."
+    },
+    {
+      "id": "teacher.fiche-eleve.questions",
+      "area": "fiche-eleve",
+      "title": "Lire les questions de l’élève dans sa fiche",
+      "where": "/espace/eleves/:learnerId?onglet=questions",
+      "steps": [
+        "Ouvrir la fiche d’un élève.",
+        "Cliquer sur l’onglet « Questions ».",
+        "Cliquer sur « Répondre » sous une question."
+      ],
+      "expected": "Seules les questions de cet élève s’affichent, sans choix d’élève ; le panneau « Répondre à … » s’ouvre.",
+      "condition": "L’élève a posé au moins une question"
+    },
+    {
+      "id": "teacher.fiche-eleve.suiveurs-moins-15",
+      "area": "fiche-eleve",
+      "title": "Voir les suiveurs et marquer un élève de moins de 15 ans",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir la fiche d’un élève.",
+        "Sur la ligne « Suiveurs », cliquer sur « Gérer ».",
+        "Activer l’interrupteur « Élève de moins de 15 ans ».",
+        "Désactiver l’interrupteur."
+      ],
+      "expected": "Le panneau « Suiveurs » s’ouvre. « Élève marqué « moins de 15 ans ». » puis « Mention « moins de 15 ans » retirée. » s’affichent ; le badge « Moins de 15 ans » apparaît puis disparaît sur la ligne « Suiveurs »."
+    },
+    {
+      "id": "teacher.fiche-eleve.inviter-suiveur",
+      "area": "fiche-eleve",
+      "title": "Inviter ou proposer un suiveur pour l’élève",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir le panneau « Suiveurs » avec « Gérer ».",
+        "Cliquer sur « Inviter ».",
+        "Remplir « Prénom et nom », « Adresse électronique » et « Lien avec l’élève ».",
+        "Cliquer sur « Proposer ce suiveur » (ou « Inviter le suiveur » pour un élève de moins de 15 ans)."
+      ],
+      "expected": "Un message confirme l’envoi et l’invitation apparaît dans les suiveurs en cours (« … / 3 »). Un élève de 15 ans ou plus accepte ou refuse la proposition ; pour un moins de 15 ans, l’encadré « Lien imposé » s’affiche."
+    },
+    {
+      "id": "teacher.fiche-eleve.retirer-suiveur",
+      "area": "fiche-eleve",
+      "title": "Retirer un suiveur imposé ou annuler son invitation",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir le panneau « Suiveurs » d’un élève de moins de 15 ans.",
+        "Cliquer sur « Retirer » ou « Annuler l’invitation » à côté d’un suiveur.",
+        "Cliquer sur « Garder », puis recommencer et confirmer."
+      ],
+      "expected": "« Garder » ferme la boîte sans rien changer. La confirmation affiche « … ne suit plus … » ou « Invitation retirée. » et le suiveur quitte la liste en cours.",
+      "condition": "Élève de moins de 15 ans avec un suiveur invité par le professeur"
+    },
+    {
+      "id": "teacher.seances.liste",
+      "area": "seances",
+      "title": "Parcourir et filtrer les séances de l’élève",
+      "where": "/espace/eleves/:learnerId?onglet=seances",
+      "steps": [
+        "Ouvrir la fiche d’un élève.",
+        "Dans l’onglet « Séances », lire la carte « Séances ».",
+        "Cliquer sur « À faire », « En retard », « Terminées » puis « Toutes »."
+      ],
+      "expected": "Chaque ligne affiche « Séance … · titre », l’état, « Échéance le … » et « … / … activités terminées », avec le badge « Modifiée » si besoin ; le filtre restreint la liste. Les cartes « Prochaine séance » et « Alertes de suivi » complètent la vue.",
+      "condition": "Élève avec un parcours démarré"
+    },
+    {
+      "id": "teacher.seances.accueil-eleve",
+      "area": "seances",
+      "title": "Suivre l’accueil d’un élève au parcours en préparation",
+      "where": "/espace/eleves/:learnerId?onglet=seances",
+      "steps": [
+        "Ouvrir la fiche d’un élève qui n’a pas fini son accueil.",
+        "Lire la carte « Accueil ».",
+        "Cliquer sur « Voir le parcours »."
+      ],
+      "expected": "La carte montre les étapes Langue, Test de niveau, Objectif, Jours d’étude et Planning ; « Parcours en préparation », « Pas encore de séances » ou « Séances bientôt publiées » remplace la liste. « Voir le parcours » ouvre l’onglet « Parcours ».",
+      "condition": "Élève en cours d’accueil ou parcours pas encore validé"
+    },
+    {
+      "id": "teacher.seances.ouvrir-seance",
+      "area": "seances",
+      "title": "Ouvrir une séance à venir",
+      "where": "/espace/eleves/:learnerId?onglet=seances",
+      "steps": [
+        "Ouvrir l’onglet « Séances » de la fiche d’un élève.",
+        "Cliquer sur une séance non terminée."
+      ],
+      "expected": "Le panneau « Séance du … » s’ouvre avec Prévu, Activités et Séance, la liste des activités et les boutons « Changer la date » et « Ajouter à cette séance ». Pour une séance commencée, l’avis « Séance commencée » précise qu’on peut encore ajouter un cours ou écrire une note."
+    },
+    {
+      "id": "teacher.seances.changer-date",
+      "area": "seances",
+      "title": "Déplacer une séance à une autre date",
+      "where": "/espace/eleves/:learnerId?onglet=seances",
+      "steps": [
+        "Ouvrir une séance à venir.",
+        "Cliquer sur « Changer la date ».",
+        "Choisir un jour proche ou un autre jour, puis cliquer sur « Voir l’aperçu ».",
+        "Comparer Avant et Après, puis ouvrir « Voir tout le planning proposé ».",
+        "Cliquer sur « Valider le nouveau planning »."
+      ],
+      "expected": "L’aperçu signale « Créneau retiré », « Nouveau créneau » ou « Contenu décalé ». La validation affiche « Séance déplacée au … : le planning de … est à jour. » et la séance porte sa nouvelle date."
+    },
+    {
+      "id": "teacher.seances.annuler-modification",
+      "area": "seances",
+      "title": "Annuler une modification de séance avant de la valider",
+      "where": "/espace/eleves/:learnerId?onglet=seances",
+      "steps": [
+        "Ouvrir une séance et préparer un changement de date jusqu’à l’aperçu.",
+        "Cliquer sur « Annuler la modification »."
+      ],
+      "expected": "« Modification annulée : le planning reste celui en vigueur. » s’affiche et la séance garde sa date."
+    },
+    {
+      "id": "teacher.seances.deplacer-activite",
+      "area": "seances",
+      "title": "Avancer, reporter, placer avant ou retirer une activité",
+      "where": "/espace/eleves/:learnerId?onglet=seances",
+      "steps": [
+        "Ouvrir une séance à venir.",
+        "Ouvrir le menu ⋯ d’une activité.",
+        "Choisir « Avancer », « Reporter », « Placer avant… » ou « Retirer de la séance ».",
+        "Pour « Placer avant… », choisir « Cette activité » ou « Tout le module », puis la « Nouvelle place ».",
+        "Vérifier l’aperçu puis cliquer sur « Valider le nouveau planning »."
+      ],
+      "expected": "L’aperçu compare Avant et Après semaine par semaine ; la validation affiche « Planning validé : les séances de … sont à jour. » et la modification apparaît dans « Modifications du professeur » (onglet « Parcours »)."
+    },
+    {
+      "id": "teacher.seances.note",
+      "area": "seances",
+      "title": "Écrire, modifier ou retirer une note pour l’élève",
+      "where": "/espace/eleves/:learnerId?onglet=seances",
+      "steps": [
+        "Ouvrir une séance à venir.",
+        "Dans le menu ⋯ d’une activité, choisir « Note pour l’élève ».",
+        "Écrire dans « Votre note » puis cliquer sur « Enregistrer la note ».",
+        "Rouvrir le menu, choisir « Modifier la note », puis cliquer sur « Retirer la note »."
+      ],
+      "expected": "« Note enregistrée : … la verra au-dessus de l’activité. » s’affiche ; la note est limitée à 500 caractères et l’élève la voit dans sa séance. Une fois retirée, elle disparaît."
+    },
+    {
+      "id": "teacher.seances.ajouter-a-seance",
+      "area": "seances",
+      "title": "Ajouter un cours ou une ressource à une séance",
+      "where": "/espace/eleves/:learnerId?onglet=seances",
+      "steps": [
+        "Ouvrir une séance à venir.",
+        "Cliquer sur « Ajouter à cette séance ».",
+        "Choisir « Bibliothèque » ou « Mes ressources », puis un module, une activité ou une ressource.",
+        "Cliquer sur « Ajouter à la séance », puis sur « Valider le nouveau planning »."
+      ],
+      "expected": "Le panneau « Ajouter à cette séance » montre l’impact Avant / Après ; après validation, l’élément figure dans la séance et l’élève le voit."
+    },
+    {
+      "id": "teacher.parcours.en-tete",
+      "area": "parcours",
+      "title": "Lire le parcours, sa frise et le test de niveau",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Ouvrir la fiche d’un élève.",
+        "Cliquer sur l’onglet « Parcours ».",
+        "Lire l’en-tête, la frise des niveaux et la carte « Test de niveau »."
+      ],
+      "expected": "L’en-tête affiche « Langue · départ → cible », l’état, la difficulté, la ligne de certificat et les faits Date cible, Engagement, Programme restant, Charge nécessaire. La frise va du départ à « Objectif … ». Sans parcours : « Pas encore de parcours »."
+    },
+    {
+      "id": "teacher.parcours.modifier-jours",
+      "area": "parcours",
+      "title": "Modifier les jours d’étude de l’élève",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Ouvrir l’onglet « Parcours ».",
+        "Dans la carte « Planning », cliquer sur « Modifier les jours ».",
+        "Changer les jours dans le panneau « Jours de l’élève » et enregistrer."
+      ],
+      "expected": "« Jours enregistrés : un nouveau planning est proposé. » s’affiche et la carte « Planning » passe à « Proposition à valider »."
+    },
+    {
+      "id": "teacher.parcours.valider-planning",
+      "area": "parcours",
+      "title": "Valider un planning proposé",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Ouvrir l’onglet « Parcours » d’un élève dont le planning est « Proposition à valider ».",
+        "Cliquer sur « Valider ce planning »."
+      ],
+      "expected": "« Planning validé : les séances de l’élève sont à jour. » s’affiche et la carte indique « Planning en vigueur ».",
+      "condition": "Une proposition de planning en attente"
+    },
+    {
+      "id": "teacher.parcours.ajouter-cours",
+      "area": "parcours",
+      "title": "Ajouter un cours de la bibliothèque au parcours",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans l’onglet « Parcours », cliquer sur « Ajouter des cours ».",
+        "Garder « Bibliothèque », choisir un niveau et chercher dans « Rechercher un module ou une activité ».",
+        "Choisir « Tout le module » ou une activité, puis « Dès la prochaine séance » ou « Avant l’examen de fin de niveau ».",
+        "Lire l’impact Avant / Après et cliquer sur « Ajouter au parcours ».",
+        "Sur l’écran de revue, cliquer sur « Valider le nouveau planning »."
+      ],
+      "expected": "Le cours figure dans « Cours ajoutés » et les séances concernées sont mises à jour. « Plus tard » laisse la proposition à valider dans la carte « Planning »."
+    },
+    {
+      "id": "teacher.parcours.ajouter-ressource",
+      "area": "parcours",
+      "title": "Ajouter une de ses ressources au parcours",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Cliquer sur « Ajouter des cours ».",
+        "Choisir « Mes ressources » et chercher dans « Rechercher une ressource ».",
+        "Choisir une ressource et remplir « Note pour l’élève (facultative) ».",
+        "Cliquer sur « Ajouter au parcours » puis valider le nouveau planning."
+      ],
+      "expected": "La ressource rejoint « Cours ajoutés ». Sans ressource active, le panneau affiche « Aucune ressource active » avec « Ouvrir « Mes ressources » »."
+    },
+    {
+      "id": "teacher.parcours.retirer-annuler",
+      "area": "parcours",
+      "title": "Retirer un cours ajouté ou annuler une modification",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans « Cours ajoutés », cliquer sur l’icône « Retirer » d’un cours encore prévu.",
+        "Dans « Modifications du professeur », cliquer sur « Annuler » sur une ligne.",
+        "Valider le nouveau planning dans la carte « Planning »."
+      ],
+      "expected": "« « … » est retiré : validez le nouveau planning. » puis « Modification annulée : validez le nouveau planning dans la carte « Planning ». » s’affichent ; après validation, les séances sont à jour.",
+      "condition": "Au moins un cours ajouté ou une séance modifiée"
+    },
+    {
+      "id": "teacher.parcours.proposer-cours",
+      "area": "parcours",
+      "title": "Proposer un cours hors planning",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans la carte « Cours proposés », cliquer sur « Proposer un cours ».",
+        "Choisir un module ou une activité et écrire une note si besoin.",
+        "Cliquer sur « Proposer à l’élève »."
+      ],
+      "expected": "« « … » est proposé à …, hors planning. » s’affiche ; la proposition apparaît avec le badge « Ouverte », puis « Faite » ou « Écartée » selon la réponse de l’élève."
+    },
+    {
+      "id": "teacher.parcours.pause-reprise",
+      "area": "parcours",
+      "title": "Mettre le parcours en pause puis préparer la reprise",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Cliquer sur « Mettre en pause ».",
+        "Confirmer avec « Mettre en pause » dans la boîte « Mettre le parcours en pause ? ».",
+        "Saisir une « Date de reprise » et cliquer sur « Préparer la reprise ».",
+        "Valider le nouveau planning."
+      ],
+      "expected": "« Parcours de … mis en pause. » s’affiche et la carte « Parcours en pause » apparaît. La reprise affiche « Reprise préparée : validez le nouveau planning pour republier les séances. »",
+      "condition": "Parcours actif"
+    },
+    {
+      "id": "teacher.parcours.niveau-suivant",
+      "area": "parcours",
+      "title": "Passer l’élève au niveau suivant",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans l’onglet « Parcours », cliquer sur « Passer au niveau suivant ».",
+        "Confirmer avec « Ouvrir le niveau … »."
+      ],
+      "expected": "« Niveau … ouvert pour … » s’affiche et la frise marque le nouveau niveau comme en cours.",
+      "condition": "Parcours de plusieurs niveaux ; bouton présent selon les droits"
+    },
+    {
+      "id": "teacher.parcours.contrat",
+      "area": "parcours",
+      "title": "Consulter le contrat de l’élève et son historique",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans l’onglet « Parcours », lire la carte « Contrat ».",
+        "Cliquer sur « Voir les … contrats », puis sur « Réduire l’historique »."
+      ],
+      "expected": "La carte indique « Engagé » ou « Non engagé » et l’état du contrat en cours (« Contrat n° … à valider » avec « Examiner le contrat », ou « Contrat n° … envoyé »). L’historique se déplie puis se replie.",
+      "condition": "Historique présent à partir de plusieurs contrats"
+    },
+    {
+      "id": "teacher.parcours.avenant",
+      "area": "parcours",
+      "title": "Proposer un avenant au contrat",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans la carte « Contrat », cliquer sur « Proposer un avenant ».",
+        "Modifier au moins une condition.",
+        "Écrire un « Message à … (conseillé) ».",
+        "Cliquer sur « Envoyer l’avenant »."
+      ],
+      "expected": "« Avenant envoyé à … (contrat n° …). » s’affiche et la carte indique « Contrat n° … envoyé », en attente de l’élève.",
+      "condition": "Contrat engagé"
+    },
+    {
+      "id": "teacher.parcours.examen-passage",
+      "area": "parcours",
+      "title": "Suivre l’examen de passage de l’élève",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Ouvrir l’onglet « Parcours » d’un élève arrivé à l’examen de passage.",
+        "Lire la carte « Examen de passage ».",
+        "Cliquer sur « Corriger la copie »."
+      ],
+      "expected": "La carte affiche « Tentative … · sujet », l’état de chaque épreuve (Pas encore ouverte, À passer, En cours, Terminée, Non passée) et « Sujets déjà passés ». « Corriger la copie » ouvre la copie dans « Corrections ».",
+      "condition": "Examen de passage ouvert ; copie remise pour le dernier bouton"
+    },
+    {
+      "id": "teacher.parcours.rouvrir-epreuve",
+      "area": "parcours",
+      "title": "Rouvrir une épreuve de l’examen après un incident",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans la carte « Examen de passage », cliquer sur « Rouvrir » à côté d’une épreuve.",
+        "Régler « Temps ajouté (minutes) » et décrire l’« Incident constaté ».",
+        "Cliquer sur « Rouvrir pour … min »."
+      ],
+      "expected": "« Épreuve … rouverte : l’élève peut la reprendre. » s’affiche et l’épreuve redevient accessible à l’élève.",
+      "condition": "Épreuve d’examen de passage interrompue ou non passée"
+    },
+    {
+      "id": "teacher.parcours.niveau-suivant-echec",
+      "area": "parcours",
+      "title": "Ouvrir le niveau suivant après un examen échoué",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Ouvrir l’onglet « Parcours » d’un élève dont l’examen de passage est échoué.",
+        "Cliquer sur « Ouvrir le niveau suivant » et confirmer."
+      ],
+      "expected": "La carte indique d’abord « Nouvel essai possible à partir du … » ; après confirmation, « Niveau suivant ouvert. » s’affiche.",
+      "condition": "Examen de passage échoué"
+    },
+    {
+      "id": "teacher.resultats.resultats",
+      "area": "resultats",
+      "title": "Consulter les résultats et les examens de l’élève",
+      "where": "/espace/eleves/:learnerId?onglet=resultats",
+      "steps": [
+        "Ouvrir la fiche d’un élève.",
+        "Cliquer sur l’onglet « Résultats »."
+      ],
+      "expected": "La page affiche Réussite moyenne, Exercices remis, Meilleur score, les « Scores des exercices » et les cartes « Examen de fin de niveau » ou « Bilan intermédiaire » avec leur décision (« Validé », « À consolider », « Bilan corrigé ») et les barres par compétence. Sans remise : « Aucun exercice remis »."
+    },
+    {
+      "id": "teacher.resultats.points-attention",
+      "area": "resultats",
+      "title": "Traiter les points d’attention depuis « Résultats »",
+      "where": "/espace/eleves/:learnerId?onglet=resultats",
+      "steps": [
+        "Ouvrir l’onglet « Résultats ».",
+        "Dans « Points d’attention », cliquer sur « Corriger » à côté d’une mission.",
+        "Revenir et cliquer sur « Écouter » à côté d’une répétition."
+      ],
+      "expected": "« Corriger » ouvre la mission dans « Corrections » ; « Écouter » ouvre l’onglet « Répétitions orales ».",
+      "condition": "Mission ou répétition remise et non corrigée"
+    },
+    {
+      "id": "teacher.resultats.corrige",
+      "area": "resultats",
+      "title": "Voir le corrigé d’un exercice remis",
+      "where": "/espace/eleves/:learnerId?onglet=resultats",
+      "steps": [
+        "Ouvrir l’onglet « Résultats ».",
+        "Dans « Derniers exercices », cliquer sur l’œil « Voir le corrigé »."
+      ],
+      "expected": "Un panneau montre les réponses de l’élève et le corrigé de l’exercice.",
+      "condition": "Au moins un exercice remis"
+    },
+    {
+      "id": "teacher.resultats.missions",
+      "area": "resultats",
+      "title": "Consulter les missions de l’élève et leurs moyennes",
+      "where": "/espace/eleves/:learnerId?onglet=resultats",
+      "steps": [
+        "Ouvrir l’onglet « Résultats ».",
+        "Lire la carte « Missions ».",
+        "Cliquer sur une mission."
+      ],
+      "expected": "La carte affiche la moyenne par critère des missions notées sur grille ; la mission s’ouvre dans un panneau de détail avec le travail de l’élève et le retour.",
+      "condition": "Au moins une mission envoyée"
+    },
+    {
+      "id": "teacher.resultats.entrainement",
+      "area": "resultats",
+      "title": "Consulter l’entraînement de l’élève",
+      "where": "/espace/eleves/:learnerId?onglet=entrainement",
+      "steps": [
+        "Ouvrir l’onglet « Entraînement » de la fiche.",
+        "Changer le « Niveau consulté »."
+      ],
+      "expected": "La page affiche Séries faites, Moyenne, À revoir et Productions, la « Progression par type », la carte « Certification » et les « Dernières séries » du niveau choisi."
+    },
+    {
+      "id": "teacher.resultats.proposer-serie",
+      "area": "resultats",
+      "title": "Proposer une série d’entraînement",
+      "where": "/espace/eleves/:learnerId?onglet=entrainement",
+      "steps": [
+        "Dans l’onglet « Entraînement », cliquer sur « Proposer une série ».",
+        "Choisir un type d’exercices et une série.",
+        "Remplir « Un mot pour l’élève (facultatif) » puis cliquer sur « Proposer »."
+      ],
+      "expected": "« Série proposée à … » s’affiche et la proposition apparaît « En attente » dans la carte « Propositions »."
+    },
+    {
+      "id": "teacher.resultats.examens-blancs",
+      "area": "resultats",
+      "title": "Consulter les examens blancs et ouvrir une copie",
+      "where": "/espace/eleves/:learnerId?onglet=entrainement",
+      "steps": [
+        "Dans l’onglet « Entraînement », lire la carte « Examens blancs ».",
+        "Cliquer sur « Ouvrir la copie » d’une tentative."
+      ],
+      "expected": "Les tentatives s’affichent, avec « Estimation personnelle » si l’élève s’est auto-évalué ; la copie s’ouvre dans « Corrections » avec le badge « Entraînement ».",
+      "condition": "Examen blanc passé par l’élève"
+    },
+    {
+      "id": "teacher.resultats.proposer-examen-blanc",
+      "area": "resultats",
+      "title": "Proposer un examen blanc à l’élève",
+      "where": "/espace/eleves/:learnerId?onglet=entrainement",
+      "steps": [
+        "Dans la carte « Examens blancs », cliquer sur « Proposer un examen blanc ».",
+        "Choisir un sujet puis cliquer sur « Proposer »."
+      ],
+      "expected": "« Examen blanc proposé à … » s’affiche ; l’élève retrouve le sujet dans ses recommandations."
+    },
+    {
+      "id": "teacher.resultats.auto-evaluation",
+      "area": "resultats",
+      "title": "Activer ou couper l’auto-évaluation des productions",
+      "where": "/espace/eleves/:learnerId?onglet=entrainement",
+      "steps": [
+        "Dans la carte « Examens blancs », activer « Productions d’entraînement en auto-évaluation ».",
+        "Désactiver l’interrupteur."
+      ],
+      "expected": "« … évaluera ses productions d’entraînement. » puis « Les productions d’entraînement de … reviennent dans la file des corrections. » s’affichent."
+    },
+    {
+      "id": "teacher.resultats.cartes-cine",
+      "area": "resultats",
+      "title": "Consulter les cartes de révision et le Ciné-club de l’élève",
+      "where": "/espace/eleves/:learnerId?onglet=cine",
+      "steps": [
+        "Ouvrir l’onglet « Mots et cartes » de la fiche.",
+        "Lire « Cartes de révision », puis « Ciné-club et mots ».",
+        "Cliquer sur « Voir le corrigé » d’une séquence faite."
+      ],
+      "expected": "Les cartes sont en lecture seule : Cartes, Apprises, Dues aujourd’hui, Réussite sur 30 jours, « Par niveau » et « Aujourd’hui ». Le Ciné-club montre Séquences faites, Score moyen, Mots notés, Propositions en cours et les « Mots notés » ; le corrigé de la séquence s’ouvre."
+    },
+    {
+      "id": "teacher.resultats.proposer-sequence",
+      "area": "resultats",
+      "title": "Proposer une séquence de Ciné-club",
+      "where": "/espace/eleves/:learnerId?onglet=cine",
+      "steps": [
+        "Dans l’onglet « Mots et cartes », cliquer sur « Proposer une séquence ».",
+        "Choisir un film et une séquence « Pas encore vue ».",
+        "Écrire un « Mot pour l’élève » puis cliquer sur « Proposer »."
+      ],
+      "expected": "« Séquence proposée à … » s’affiche ; la séquence apparaît « En cours » dans « Propositions » et en tête du Ciné-club de l’élève."
+    },
+    {
+      "id": "teacher.demandes.liste",
+      "area": "demandes",
+      "title": "Lire les demandes de suivi reçues",
+      "where": "/espace/eleves/demandes",
+      "steps": [
+        "Ouvrir « Mes élèves ».",
+        "Cliquer sur l’onglet « Demandes de suivi ».",
+        "Lire « En attente de votre réponse », puis « Demandes traitées »."
+      ],
+      "expected": "La page indique si « Votre fiche est proposée dans l’annuaire » (bouton « Ma fiche »). Chaque demande montre Niveau en cours, Objectif, Rythme, le message et « Réponse attendue d’ici le … » ; les demandes traitées portent Acceptée, Refusée, Annulée par l’élève, Expirée ou Retirée par l’administration. Sans demande : « Aucune demande en attente ».",
+      "condition": "Fiche proposée dans l’annuaire et demande d’un élève autonome"
+    },
+    {
+      "id": "teacher.demandes.accepter",
+      "area": "demandes",
+      "title": "Accepter une demande de suivi",
+      "where": "/espace/eleves/demandes",
+      "steps": [
+        "Ouvrir « Demandes de suivi ».",
+        "Cliquer sur « Accepter » sur une demande.",
+        "Confirmer avec « Accepter la demande »."
+      ],
+      "expected": "« … est maintenant votre élève. » s’affiche avec les liens « Voir son suivi » et « Contrats » ; l’élève rejoint « Mes élèves ».",
+      "condition": "Une demande en attente"
+    },
+    {
+      "id": "teacher.demandes.refuser",
+      "area": "demandes",
+      "title": "Refuser une demande de suivi avec un motif",
+      "where": "/espace/eleves/demandes",
+      "steps": [
+        "Cliquer sur « Refuser » sur une demande.",
+        "Choisir un motif, par exemple « Je n’ai plus de place ».",
+        "Écrire « Un mot pour … » (300 caractères au plus).",
+        "Cliquer sur « Refuser la demande »."
+      ],
+      "expected": "« Demande refusée : … en est informé. » s’affiche ; la demande passe dans « Demandes traitées » avec l’état « Refusée ».",
+      "condition": "Une demande en attente"
+    },
+    {
+      "id": "teacher.messages.boite",
+      "area": "messages",
+      "title": "Parcourir la boîte de réception des messages",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « Messages ».",
+        "Cliquer sur « Non lus (…) » puis « Tous ».",
+        "Chercher un élève avec « Rechercher un élève ».",
+        "Ouvrir un fil, recharger la page, puis cliquer sur « Afficher les messages précédents »."
+      ],
+      "expected": "La boîte indique « … messages non lus » ou « Tout est lu », les non-lus en premier ; sur ordinateur, le premier fil s’ouvre seul. Le fil choisi reste ouvert après rechargement et les anciens messages se chargent.",
+      "condition": "« Afficher les messages précédents » seulement pour un long fil"
+    },
+    {
+      "id": "teacher.messages.envoyer",
+      "area": "messages",
+      "title": "Répondre à un élève dans son fil",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir le fil d’un élève.",
+        "Écrire dans « Écrire à … ».",
+        "Cliquer sur « Envoyer » (ou Ctrl + Entrée)."
+      ],
+      "expected": "Le message apparaît dans le fil ; « Lu » s’affiche dessous quand l’élève l’a lu. Un compteur de caractères apparaît au-delà de 1 800 caractères."
+    },
+    {
+      "id": "teacher.messages.reception",
+      "area": "messages",
+      "title": "Recevoir le message d’un élève sans recharger",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir le fil d’un élève.",
+        "Depuis le compte de l’élève, envoyer un message au professeur.",
+        "Attendre une vingtaine de secondes sans recharger."
+      ],
+      "expected": "Le message de l’élève apparaît dans le fil ; la pastille de « Messages » et le nombre de non-lus se mettent à jour.",
+      "condition": "Accès à un compte élève suivi"
+    },
+    {
+      "id": "teacher.messages.echec-envoi",
+      "area": "messages",
+      "title": "Réessayer ou annuler un message non envoyé",
+      "where": "/espace/messages",
+      "steps": [
+        "Couper la connexion réseau.",
+        "Envoyer un message dans un fil.",
+        "Rétablir la connexion puis cliquer sur « Réessayer » (ou « Annuler »)."
+      ],
+      "expected": "Le message est marqué « Non envoyé » ; « Réessayer » l’envoie et « Annuler » le retire du fil."
+    },
+    {
+      "id": "teacher.messages.signaler",
+      "area": "messages",
+      "title": "Signaler un message d’élève",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir le fil d’un élève.",
+        "Ouvrir le menu ⋯ d’un message de l’élève.",
+        "Cliquer sur « Signaler ce message », remplir puis envoyer."
+      ],
+      "expected": "Le panneau « Signaler un problème » s’ouvre sur ce message ; après l’envoi, « Signalement envoyé » s’affiche avec son numéro."
+    },
+    {
+      "id": "teacher.questions.liste",
+      "area": "questions",
+      "title": "Lire et filtrer les questions des élèves",
+      "where": "/espace/questions",
+      "steps": [
+        "Ouvrir « Questions ».",
+        "Cliquer sur « Ouvertes (…) », « Répondues » puis « Closes ».",
+        "Choisir un élève dans « Tous les élèves »."
+      ],
+      "expected": "La page « Questions des élèves » liste les questions les plus récentes d’abord, avec le badge « Nouvelle » et un extrait ; les filtres restreignent la liste. Sans question : « Aucune question en attente »."
+    },
+    {
+      "id": "teacher.questions.voir-activite",
+      "area": "questions",
+      "title": "Voir une question dans l’activité concernée",
+      "where": "/espace/questions",
+      "steps": [
+        "Ouvrir « Questions ».",
+        "Cliquer sur « Voir dans l’activité » sur une question."
+      ],
+      "expected": "Un panneau montre l’activité avec le passage, la question ou le support concerné mis en évidence.",
+      "condition": "Au moins une question"
+    },
+    {
+      "id": "teacher.questions.repondre",
+      "area": "questions",
+      "title": "Répondre à une question ou compléter sa réponse",
+      "where": "/espace/questions",
+      "steps": [
+        "Cliquer sur « Répondre » sur une question ouverte.",
+        "Écrire dans « Votre réponse » et cliquer sur « Envoyer ».",
+        "Choisir « Répondues » et cliquer sur « Compléter la réponse »."
+      ],
+      "expected": "« Réponse envoyée à … » s’affiche ; la question passe dans « Répondues » et l’élève voit la réponse sous l’élément cité. La réponse peut ensuite être complétée.",
+      "condition": "Au moins une question ouverte"
+    },
+    {
+      "id": "teacher.questions.clore",
+      "area": "questions",
+      "title": "Clore une question",
+      "where": "/espace/questions",
+      "steps": [
+        "Cliquer sur « Répondre » sur une question.",
+        "Cliquer sur « Clore »."
+      ],
+      "expected": "« Question close. » s’affiche et la question passe dans « Closes »."
+    },
+    {
+      "id": "teacher.questions.signaler",
+      "area": "questions",
+      "title": "Signaler le message d’un élève dans une question",
+      "where": "/espace/questions",
+      "steps": [
+        "Ouvrir « Questions ».",
+        "Cliquer sur le lien de signalement sous la question d’un élève.",
+        "Remplir puis envoyer le signalement."
+      ],
+      "expected": "Le panneau « Signaler un problème » s’ouvre sur ce message ; l’envoi affiche « Signalement envoyé »."
+    },
+    {
+      "id": "teacher.contrats.page",
+      "area": "contrats",
+      "title": "Consulter les contrats à valider et en attente",
+      "where": "/espace/contrats",
+      "steps": [
+        "Ouvrir « Contrats ».",
+        "Lire les indicateurs et les cartes.",
+        "Cliquer sur « Actualiser »."
+      ],
+      "expected": "La page affiche À valider, En attente de l’élève et Plus ancien, les cartes « À valider » (du plus ancien au plus récent) et « En attente de l’élève », et l’encadré « Comment ça marche ». Sans contrat : « Aucun contrat à valider »."
+    },
+    {
+      "id": "teacher.contrats.examiner",
+      "area": "contrats",
+      "title": "Examiner un contrat proposé par un élève",
+      "where": "/espace/contrats",
+      "steps": [
+        "Ouvrir « Contrats ».",
+        "Cliquer sur « Examiner » sur un contrat à valider.",
+        "Parcourir « Conditions proposées », « Difficulté », « Test de niveau », « Planning » et « Historique ».",
+        "Cliquer sur « Fiche »."
+      ],
+      "expected": "Le panneau « Contrat de … » détaille niveaux, certificat visé, date cible, engagement minimal, programme restant et message de l’élève ; un avis signale un avenant ou un contrat « transmis à la reprise du suivi ». « Fiche » ouvre la fiche de l’élève.",
+      "condition": "Au moins un contrat à valider"
+    },
+    {
+      "id": "teacher.contrats.valider",
+      "area": "contrats",
+      "title": "Valider le contrat d’un élève",
+      "where": "/espace/contrats",
+      "steps": [
+        "Ouvrir un contrat avec « Examiner ».",
+        "Remplir « Un mot pour … (facultatif) ».",
+        "Cliquer sur « Valider le contrat »."
+      ],
+      "expected": "« Contrat de … validé : ses conditions sont désormais engagées. » s’affiche ; le contrat quitte « À valider » et la carte « Contrat » du parcours indique « Engagé ».",
+      "condition": "Au moins un contrat à valider"
+    },
+    {
+      "id": "teacher.contrats.contre-proposition",
+      "area": "contrats",
+      "title": "Proposer un autre contrat à l’élève",
+      "where": "/espace/contrats",
+      "steps": [
+        "Ouvrir un contrat avec « Examiner ».",
+        "Cliquer sur « Proposer un autre contrat ».",
+        "Cliquer sur « Envoyer la contre-proposition » sans rien changer.",
+        "Modifier au moins une condition et écrire un « Message à … (conseillé) ».",
+        "Cliquer sur « Envoyer la contre-proposition »."
+      ],
+      "expected": "Sans changement, « Modifiez au moins une condition pour proposer un autre contrat. » s’affiche. Ensuite « Contre-proposition envoyée à … (contrat n° …). » s’affiche et le contrat passe dans « En attente de l’élève ».",
+      "condition": "Au moins un contrat à valider"
+    },
+    {
+      "id": "teacher.contrats.objectif-certificat",
+      "area": "contrats",
+      "title": "Viser un certificat dans le formulaire de contrat",
+      "where": "/espace/contrats",
+      "steps": [
+        "Ouvrir le formulaire « Proposer un autre contrat » ou « Proposer un avenant ».",
+        "Choisir un certificat dans « Objectif ».",
+        "Renseigner la « Date de la session d’examen ».",
+        "Cliquer sur « Fixer la date cible au … »."
+      ],
+      "expected": "La date cible prend la date proposée et l’estimation de difficulté se met à jour ; le contrat envoyé porte le certificat visé."
+    },
+    {
+      "id": "teacher.contrats.duree-engagement",
+      "area": "contrats",
+      "title": "Régler niveau visé, durée et engagement d’un contrat",
+      "where": "/espace/contrats",
+      "steps": [
+        "Ouvrir le formulaire d’un autre contrat ou d’un avenant.",
+        "Choisir le « Niveau visé » et une durée de 1 à 12 mois.",
+        "Régler l’« Engagement hebdomadaire minimal » ou cliquer sur « Aligner sur … ».",
+        "Comparer « Jours actuels de … » et « Jours proposés ».",
+        "Cliquer sur « Revenir au contrat »."
+      ],
+      "expected": "La jauge de difficulté se met à jour et un objectif trop serré affiche « Objectif irréaliste » ; les niveaux « Non publié » ou « Indisponible » ne se choisissent pas. « Revenir au contrat » ferme le formulaire sans rien envoyer."
+    },
+    {
+      "id": "teacher.alertes.consulter",
+      "area": "alertes",
+      "title": "Consulter une alerte ouverte",
+      "where": "/espace/alertes",
+      "steps": [
+        "Ouvrir « Alertes ».",
+        "Cliquer sur une alerte de la liste.",
+        "Cliquer sur « Actualiser »."
+      ],
+      "expected": "Le titre indique « … alertes ouvertes ». Le détail montre le « Motif de l’alerte » et les faits Séances en retard, Prochain jalon, Échéance du jalon, Dernier encouragement, ou « Le bilan intermédiaire n’a pas été remis à temps. ».",
+      "condition": "Au moins une alerte ouverte"
+    },
+    {
+      "id": "teacher.alertes.encourager",
+      "area": "alertes",
+      "title": "Encourager l’élève depuis une alerte",
+      "where": "/espace/alertes",
+      "steps": [
+        "Ouvrir une alerte.",
+        "Dans la carte « Encourager », choisir une suggestion ou écrire un message.",
+        "Cliquer sur « Envoyer »."
+      ],
+      "expected": "« Message envoyé à … » s’affiche ; le message, rattaché à l’alerte, arrive dans le fil de l’élève et « Dernier encouragement » se met à jour.",
+      "condition": "Au moins une alerte ouverte"
+    },
+    {
+      "id": "teacher.alertes.liens",
+      "area": "alertes",
+      "title": "Ouvrir le suivi ou le planning depuis une alerte",
+      "where": "/espace/alertes",
+      "steps": [
+        "Ouvrir une alerte.",
+        "Cliquer sur « Voir le suivi ».",
+        "Revenir et cliquer sur « Revoir le planning »."
+      ],
+      "expected": "« Voir le suivi » ouvre la fiche de l’élève ; « Revoir le planning » l’ouvre sur l’onglet « Parcours ».",
+      "condition": "Au moins une alerte ouverte"
+    },
+    {
+      "id": "teacher.alertes.vide",
+      "area": "alertes",
+      "title": "Voir la page « Alertes » sans alerte ouverte",
+      "where": "/espace/alertes",
+      "steps": [
+        "Ouvrir « Alertes » quand aucun élève n’est en retard.",
+        "Cliquer sur « Voir mes élèves »."
+      ],
+      "expected": "La page affiche « Aucune alerte ouverte » et le bouton ouvre « Mes élèves ».",
+      "condition": "Aucune alerte ouverte"
+    },
+    {
+      "id": "teacher.invitations.inviter",
+      "area": "invitations",
+      "title": "Inviter un élève par e-mail",
+      "where": "/espace/invitations",
+      "steps": [
+        "Ouvrir « Invitations ».",
+        "Cliquer sur « Inviter un élève ».",
+        "Remplir « Nom complet » et « Adresse e-mail », puis choisir la « Langue apprise ».",
+        "Cliquer sur « Envoyer l’invitation »."
+      ],
+      "expected": "La page présente les étapes « Invitez par e-mail », « Relancez si besoin », « Suivez l’élève ». L’envoi affiche « Invitation envoyée à … » et l’invitation apparaît « En attente », valable sept jours. La langue proposée fait partie des langues enseignées."
+    },
+    {
+      "id": "teacher.invitations.moins-15",
+      "area": "invitations",
+      "title": "Inviter un élève de moins de 15 ans",
+      "where": "/espace/invitations",
+      "steps": [
+        "Cliquer sur « Inviter un élève ».",
+        "Remplir le formulaire et activer « Élève de moins de 15 ans ».",
+        "Cliquer sur « Envoyer l’invitation »."
+      ],
+      "expected": "L’invitation part ; une fois l’élève inscrit, sa fiche porte le badge « Moins de 15 ans » et un parent invité ensuite le suit sans attendre l’accord de l’élève.",
+      "condition": "Vérification complète après l’inscription de l’élève"
+    },
+    {
+      "id": "teacher.invitations.filtrer",
+      "area": "invitations",
+      "title": "Rechercher et filtrer les invitations",
+      "where": "/espace/invitations",
+      "steps": [
+        "Ouvrir « Invitations ».",
+        "Saisir un nom dans « Nom ou adresse e-mail ».",
+        "Cliquer sur « En attente », « Acceptées », « Expirées », « Annulées » puis « Toutes »."
+      ],
+      "expected": "Le tableau (Personne, État, Dernier envoi) ne garde que les invitations correspondantes ; le pied indique « … invitations affichées sur … »."
+    },
+    {
+      "id": "teacher.invitations.renvoyer",
+      "area": "invitations",
+      "title": "Renvoyer une invitation",
+      "where": "/espace/invitations",
+      "steps": [
+        "Ouvrir « Invitations ».",
+        "Cliquer sur « Renvoyer » sur une invitation en attente."
+      ],
+      "expected": "« Invitation renvoyée à … » s’affiche et la colonne « Dernier envoi » se met à jour.",
+      "condition": "Une invitation en attente"
+    },
+    {
+      "id": "teacher.invitations.annuler",
+      "area": "invitations",
+      "title": "Annuler une invitation",
+      "where": "/espace/invitations",
+      "steps": [
+        "Cliquer sur « Annuler » sur une invitation en attente.",
+        "Cliquer sur « Garder l’invitation ».",
+        "Recommencer et cliquer sur « Annuler l’invitation »."
+      ],
+      "expected": "« Garder l’invitation » ne change rien ; la confirmation affiche « Invitation de … annulée. » et l’invitation passe dans « Annulées ».",
+      "condition": "Une invitation en attente"
+    },
+    {
+      "id": "teacher.corrections.files",
+      "area": "corrections",
+      "title": "Parcourir les files de correction",
+      "where": "/espace/corrections",
+      "steps": [
+        "Ouvrir « Corrections ».",
+        "Cliquer sur les onglets Copies, Missions et Répétitions orales.",
+        "Dans « Copies », chercher un élève puis filtrer sur « En retard »."
+      ],
+      "expected": "Chaque onglet affiche son compteur et sa file, les plus anciennes d’abord ; « Copies à corriger » indique « … copies · … en retard » et les badges « Dans les délais » ou « En retard ». Sans remise : « Aucune correction en attente »."
+    },
+    {
+      "id": "teacher.corrections.copie-ouvrir",
+      "area": "corrections",
+      "title": "Ouvrir une copie et parcourir ses parties",
+      "where": "/espace/corrections",
+      "steps": [
+        "Dans « Copies », cliquer sur une copie.",
+        "Lire Remise, Délai, Échéance et Évaluation.",
+        "Cliquer sur les onglets de partie (Lecture, Écoute, Écrit, Oral) puis « Synthèse ».",
+        "Cliquer sur « Retour aux corrections »."
+      ],
+      "expected": "La copie s’ouvre avec les réponses de l’élève par partie ; « Retour aux corrections » ramène à la file.",
+      "condition": "Une copie d’évaluation remise"
+    },
+    {
+      "id": "teacher.corrections.copie-noter",
+      "area": "corrections",
+      "title": "Noter une copie sur la grille et l’enregistrer",
+      "where": "/espace/corrections",
+      "steps": [
+        "Ouvrir une copie.",
+        "Cliquer sur « Enregistrer la correction » sans tout noter.",
+        "Noter chaque critère de la « Grille de correction » avec −, + ou le curseur, et ajouter un « Commentaire ».",
+        "Dans « Synthèse », écrire l’appréciation générale.",
+        "Cliquer sur « Enregistrer la correction »."
+      ],
+      "expected": "Le premier essai affiche « Notez chaque critère avant d’enregistrer (…) ». Ensuite « Correction enregistrée pour … » s’affiche, l’onglet « Résultat » apparaît et « Copie suivante : … » propose la suivante.",
+      "condition": "Une copie d’évaluation remise"
+    },
+    {
+      "id": "teacher.corrections.examen-passage",
+      "area": "corrections",
+      "title": "Corriger une copie d’examen de passage par épreuve",
+      "where": "/espace/corrections",
+      "steps": [
+        "Ouvrir une copie d’examen de passage dans « Copies ».",
+        "Lire Sujet, Épreuves passées et Réussite.",
+        "Noter chaque épreuve puis enregistrer la correction."
+      ],
+      "expected": "Les onglets suivent les épreuves de l’examen ; une partie sans production affiche « Aucune production remise » (0 point). Après enregistrement, la carte « Examen de passage » du parcours montre le résultat.",
+      "condition": "Examen de passage remis"
+    },
+    {
+      "id": "teacher.corrections.examen-blanc",
+      "area": "corrections",
+      "title": "Corriger une copie d’examen blanc",
+      "where": "/espace/corrections/:submissionId?blanc=1",
+      "steps": [
+        "Dans « Copies », ouvrir une copie marquée « Entraînement ».",
+        "Lire le Format, noter puis enregistrer la correction."
+      ],
+      "expected": "La copie d’examen blanc s’ouvre ; après correction, l’élève voit son résultat d’examen blanc.",
+      "condition": "Examen blanc passé sans auto-évaluation"
+    },
+    {
+      "id": "teacher.corrections.mission-valider",
+      "area": "corrections",
+      "title": "Valider une mission",
+      "where": "/espace/corrections/missions",
+      "steps": [
+        "Ouvrir l’onglet « Missions ».",
+        "Cliquer sur une mission de « Missions à corriger ».",
+        "Lire Envoyée, Contexte, Destinataire, Parties et déplier « Situation et consigne données à l’élève ».",
+        "Choisir « Valider la mission » dans « Votre décision », puis cliquer sur « Valider la mission »."
+      ],
+      "expected": "Les badges Séance, Entraînement ou Bibliothèque indiquent le contexte. « Mission validée pour … » s’affiche, la mission quitte la file et « Mission suivante : … » propose la suivante.",
+      "condition": "Mission envoyée par un élève"
+    },
+    {
+      "id": "teacher.corrections.mission-reprise",
+      "area": "corrections",
+      "title": "Demander la reprise d’une mission",
+      "where": "/espace/corrections/missions",
+      "steps": [
+        "Ouvrir une mission à corriger.",
+        "Choisir « À reprendre ».",
+        "Écrire le « Retour à l’élève », au besoin avec « + Modèle » ou un code de correction.",
+        "Cliquer sur « Demander une reprise »."
+      ],
+      "expected": "Le retour est obligatoire. « Retour envoyé à … : la mission est à reprendre. » s’affiche et la mission indique « Retour envoyé ».",
+      "condition": "Mission envoyée par un élève"
+    },
+    {
+      "id": "teacher.corrections.mission-grille",
+      "area": "corrections",
+      "title": "Corriger une mission de niveau B sur la grille",
+      "where": "/espace/corrections/missions",
+      "steps": [
+        "Ouvrir une mission de niveau B1 ou B2.",
+        "Noter chaque critère de la « Grille de correction ».",
+        "Vérifier le « Total » et la « Présélection d’après le score ».",
+        "Écrire le retour et envoyer la décision."
+      ],
+      "expected": "La décision n’est enregistrée que si chaque critère est noté ; l’élève voit ensuite son score et le commentaire, et la fiche de l’élève affiche la moyenne par critère.",
+      "condition": "Mission de niveau B remise"
+    },
+    {
+      "id": "teacher.corrections.oral",
+      "area": "corrections",
+      "title": "Valider ou faire reprendre une répétition orale",
+      "where": "/espace/corrections/oral",
+      "steps": [
+        "Ouvrir l’onglet « Répétitions orales ».",
+        "Cliquer sur une répétition de « Répétitions à valider ».",
+        "Écouter l’« Enregistrement de l’élève » face à la « Phrase à répéter ».",
+        "Remplir « Conseil pour l’élève (facultatif) », puis cliquer sur « Valider la répétition » ou « À reprendre »."
+      ],
+      "expected": "La répétition quitte la file et la suivante s’ouvre automatiquement.",
+      "condition": "Répétition orale envoyée par un élève"
+    },
+    {
+      "id": "teacher.ressources.liste",
+      "area": "ressources",
+      "title": "Parcourir et filtrer ses ressources",
+      "where": "/espace/ressources",
+      "steps": [
+        "Ouvrir « Mes ressources ».",
+        "Chercher dans « Rechercher une ressource ».",
+        "Choisir un niveau dans « Tous niveaux ».",
+        "Cliquer sur Documents, Images, Sons, Liens, Consignes, Archivées puis Toutes."
+      ],
+      "expected": "Le titre indique « … ressources actives » ; la liste ne garde que les ressources correspondantes, avec « Modifiée le … » ou le badge « Archivée ». Sans ressource : « Aucune ressource pour le moment »."
+    },
+    {
+      "id": "teacher.ressources.creer-fichier",
+      "area": "ressources",
+      "title": "Créer une ressource avec un fichier",
+      "where": "/espace/ressources",
+      "steps": [
+        "Cliquer sur « Nouvelle ressource ».",
+        "Choisir le genre Document, Image ou Son, puis saisir le « Titre ».",
+        "Cliquer sur « Choisir un fichier » et choisir un fichier accepté.",
+        "Renseigner la durée, le niveau et la langue.",
+        "Cliquer sur « Créer la ressource »."
+      ],
+      "expected": "Le dépôt passe par l’envoi et la vérification jusqu’à « Fichier vérifié et déposé » ; « « … » rejoint vos ressources. » s’affiche."
+    },
+    {
+      "id": "teacher.ressources.fichier-refuse",
+      "area": "ressources",
+      "title": "Refuser un fichier hors format ou trop lourd",
+      "where": "/espace/ressources",
+      "steps": [
+        "Ouvrir « Nouvelle ressource » et choisir le genre Document.",
+        "Choisir un fichier qui n’est pas un PDF.",
+        "Choisir un PDF de plus de 10 Mo.",
+        "Lancer un dépôt valide puis cliquer sur « Annuler le dépôt »."
+      ],
+      "expected": "« Format non accepté » puis « Fichier trop lourd » s’affichent ; « Annuler le dépôt » arrête l’envoi en cours. Limites : PDF 10 Mo, images 5 Mo, sons 15 Mo."
+    },
+    {
+      "id": "teacher.ressources.creer-lien-consigne",
+      "area": "ressources",
+      "title": "Créer une ressource lien ou consigne",
+      "where": "/espace/ressources",
+      "steps": [
+        "Cliquer sur « Nouvelle ressource ».",
+        "Choisir « Lien », saisir le titre et une « Adresse du lien » en https, puis créer.",
+        "Recommencer avec le genre « Consigne » et rédiger la consigne."
+      ],
+      "expected": "Pour un lien, « S’ouvrira sur … » indique le domaine et une adresse non https est refusée. Les deux ressources rejoignent la liste."
+    },
+    {
+      "id": "teacher.ressources.apercu-modifier",
+      "area": "ressources",
+      "title": "Voir l’aperçu d’une ressource et la modifier",
+      "where": "/espace/ressources",
+      "steps": [
+        "Cliquer sur une ressource de la liste.",
+        "Lire l’« Aperçu côté élève ».",
+        "Cliquer sur « Modifier », changer le titre puis cliquer sur « Enregistrer »."
+      ],
+      "expected": "L’aperçu montre la ressource telle que l’élève la verra ; après modification, « « … » est enregistrée. » s’affiche."
+    },
+    {
+      "id": "teacher.ressources.archiver",
+      "area": "ressources",
+      "title": "Archiver une ressource",
+      "where": "/espace/ressources",
+      "steps": [
+        "Ouvrir une ressource.",
+        "Cliquer sur « Archiver », puis confirmer avec « Archiver »."
+      ],
+      "expected": "« « … » est archivée : elle reste visible dans les séances où elle est déjà placée. » s’affiche et la ressource passe sous « Archivées »."
+    },
+    {
+      "id": "teacher.ressources.proposer",
+      "area": "ressources",
+      "title": "Proposer une ressource à un élève",
+      "where": "/espace/ressources",
+      "steps": [
+        "Ouvrir une ressource.",
+        "Cliquer sur « Proposer à un élève ».",
+        "Choisir l’élève dans « Choisir un élève » et écrire une note si besoin.",
+        "Cliquer sur « Proposer »."
+      ],
+      "expected": "« « … » est proposée à …, hors planning. » s’affiche ; la proposition figure dans « Cours proposés » sur le parcours de l’élève.",
+      "condition": "Élève de la langue de la ressource, avec un parcours démarré"
+    },
+    {
+      "id": "teacher.ressources.ajouter-parcours",
+      "area": "ressources",
+      "title": "Ajouter une ressource au parcours d’un élève",
+      "where": "/espace/ressources",
+      "steps": [
+        "Ouvrir une ressource.",
+        "Cliquer sur « Ajouter au parcours d’un élève ».",
+        "Choisir l’élève et le « Placement ».",
+        "Cliquer sur « Ajouter au parcours », puis sur « Valider le nouveau planning »."
+      ],
+      "expected": "« « … » est ajoutée au parcours de … » puis « Planning validé : la ressource est dans les séances de … » s’affichent. Sans élève dans cette langue, l’encadré « Aucun élève dans cette langue » s’affiche.",
+      "condition": "Élève de la langue de la ressource, avec un parcours démarré"
+    },
+    {
+      "id": "teacher.accueil-professeur.bienvenue",
+      "area": "accueil-professeur",
+      "title": "Démarrer l’accueil du professeur",
+      "where": "/espace",
+      "steps": [
+        "Se connecter avec un compte professeur neuf.",
+        "Lire l’écran « Bienvenue … ! ».",
+        "Cliquer sur « Commencer »."
+      ],
+      "expected": "L’écran plein « Accueil professeur » annonce « Environ deux minutes » et propose « Se déconnecter » ; « Commencer » ouvre « Question 1 sur … ».",
+      "condition": "Professeur qui n’a jamais fait l’accueil"
+    },
+    {
+      "id": "teacher.accueil-professeur.questions",
+      "area": "accueil-professeur",
+      "title": "Répondre aux questions de l’accueil",
+      "where": "/espace",
+      "steps": [
+        "Choisir les langues enseignées.",
+        "Choisir « Je souhaite accueillir de nouveaux élèves ».",
+        "Répondre sur la construction des cours, les niveaux, le nombre d’élèves et le délai de correction.",
+        "Écrire la présentation sous « Présentez-vous en quelques mots ».",
+        "Essayer « Retour », les touches chiffrées et Entrée, puis cliquer sur une étape."
+      ],
+      "expected": "Chaque réponse mène à la question suivante ; les niveaux portent « Parcours prêt » ou « Bientôt » et 48 h est marqué « Conseillé ». La présentation (500 caractères au plus) et les réponses apparaissent dans l’aperçu « Visible par les élèves ».",
+      "condition": "Professeur qui n’a jamais fait l’accueil"
+    },
+    {
+      "id": "teacher.accueil-professeur.recapitulatif",
+      "area": "accueil-professeur",
+      "title": "Corriger une réponse depuis le récapitulatif",
+      "where": "/espace",
+      "steps": [
+        "Arriver à l’écran « Tout est prêt ? ».",
+        "Cliquer sur un crayon « Modifier … ».",
+        "Changer la réponse puis cliquer sur « Revenir au récapitulatif »."
+      ],
+      "expected": "Le récapitulatif affiche la nouvelle réponse sans repasser par les autres questions.",
+      "condition": "Professeur qui n’a jamais fait l’accueil"
+    },
+    {
+      "id": "teacher.accueil-professeur.valider",
+      "area": "accueil-professeur",
+      "title": "Valider son profil et ouvrir son espace",
+      "where": "/espace",
+      "steps": [
+        "Sur le récapitulatif, cliquer sur « Valider mon profil ».",
+        "Cliquer sur « Ouvrir mon espace »."
+      ],
+      "expected": "L’écran « Votre espace est prêt, … ! » s’affiche, puis la « Vue d’ensemble » s’ouvre ; l’accueil ne revient pas à la connexion suivante.",
+      "condition": "Professeur qui n’a jamais fait l’accueil"
+    },
+    {
+      "id": "teacher.accueil-professeur.deja-mes-eleves",
+      "area": "accueil-professeur",
+      "title": "Terminer l’accueil avec « J’ai déjà mes élèves »",
+      "where": "/espace",
+      "steps": [
+        "Pendant l’accueil, choisir « J’ai déjà mes élèves ».",
+        "Répondre aux autres questions.",
+        "Sur le récapitulatif, cliquer sur « Valider et ouvrir les invitations »."
+      ],
+      "expected": "La présentation n’est pas demandée et l’aperçu indique « Profil réservé à votre espace ». Après l’écran de célébration, la page « Invitations » s’ouvre.",
+      "condition": "Professeur qui n’a jamais fait l’accueil"
+    },
+    {
+      "id": "teacher.accueil-professeur.mise-a-jour",
+      "area": "accueil-professeur",
+      "title": "Compléter les préférences manquantes d’un ancien profil",
+      "where": "/espace",
+      "steps": [
+        "Se connecter avec un professeur au profil incomplet.",
+        "Répondre aux questions proposées puis valider."
+      ],
+      "expected": "L’écran titre « Complétez vos préférences, … » et ne pose que les questions manquantes.",
+      "condition": "Profil de professeur créé avant l’accueil actuel"
+    },
+    {
+      "id": "teacher.profil-enseignant.enseignement",
+      "area": "profil-enseignant",
+      "title": "Modifier ses préférences d’enseignement",
+      "where": "/espace/profil",
+      "steps": [
+        "Ouvrir son profil.",
+        "Dans la carte « Enseignement », changer langues, niveaux, nouveaux élèves, construction des cours, nombre d’élèves ou délai de correction.",
+        "Cliquer sur « Annuler les modifications ».",
+        "Refaire un changement puis cliquer sur « Enregistrer mes préférences »."
+      ],
+      "expected": "L’annulation rétablit les valeurs enregistrées ; l’enregistrement affiche « Vos préférences d’enseignement sont enregistrées. »"
+    },
+    {
+      "id": "teacher.profil-enseignant.apercu-carte",
+      "area": "profil-enseignant",
+      "title": "Voir l’aperçu de sa carte de professeur",
+      "where": "/espace/profil",
+      "steps": [
+        "Ouvrir son profil.",
+        "Modifier la présentation ou le délai de correction sans enregistrer."
+      ],
+      "expected": "L’aide indique « Elle figure sur votre carte de professeur, vue par vos élèves. » et l’aperçu « Ainsi vous voient vos élèves » se met à jour : « Professeur de … », niveaux, « Corrige sous … », « Accueille de nouveaux élèves »."
+    },
+    {
+      "id": "teacher.profil-enseignant.fiche-annuaire",
+      "area": "profil-enseignant",
+      "title": "Vérifier sa fiche dans l’annuaire",
+      "where": "/espace/profil",
+      "steps": [
+        "Ouvrir son profil.",
+        "Lire « Ma fiche dans l’annuaire ».",
+        "Cliquer sur « … demandes de suivi en attente » s’il apparaît."
+      ],
+      "expected": "La carte montre la fiche telle que la voient les élèves, avec « Proposée aux élèves » ; le bouton ouvre « Demandes de suivi »."
+    },
+    {
+      "id": "teacher.profil-enseignant.raisons-absence",
+      "area": "profil-enseignant",
+      "title": "Comprendre pourquoi sa fiche n’est pas proposée",
+      "where": "/espace/profil",
+      "steps": [
+        "Dans « Enseignement », choisir « J’ai déjà mes élèves » et enregistrer.",
+        "Lire « Ma fiche dans l’annuaire ».",
+        "Revenir à « J’accueille de nouveaux élèves » et enregistrer."
+      ],
+      "expected": "La fiche passe à « Non proposée » avec la raison « Vous avez indiqué avoir déjà vos élèves », puis redevient « Proposée aux élèves ».",
+      "condition": "Présentation renseignée"
+    },
+    {
+      "id": "teacher.notifications.a-traiter",
+      "area": "notifications",
+      "title": "Ouvrir l’écran concerné depuis « À traiter »",
+      "where": "/espace",
+      "steps": [
+        "Cliquer sur la cloche.",
+        "Lire la rubrique « À traiter ».",
+        "Cliquer tour à tour sur chaque ligne."
+      ],
+      "expected": "Selon le cas : contrats à décider, remises à corriger (« Copies, missions et répétitions »), questions d’élèves, messages non lus (« Vos élèves vous ont écrit ») et demandes de suivi ; chaque ligne ouvre Contrats, Corrections, Questions, Messages ou Demandes de suivi. Sans rien : « Rien à traiter »."
+    },
+    {
+      "id": "teacher.notifications.avis",
+      "area": "notifications",
+      "title": "Recevoir un avis quand un élève agit",
+      "where": "/espace",
+      "steps": [
+        "Depuis un compte élève suivi, modifier ses jours d’étude ou répondre à une proposition de contrat.",
+        "Côté professeur, ouvrir la cloche.",
+        "Cliquer sur l’avis dans « Activité récente »."
+      ],
+      "expected": "L’avis apparaît avec le compteur de la cloche, mène à l’écran concerné et passe à l’état lu.",
+      "condition": "Accès à un compte élève suivi"
+    },
+    {
+      "id": "teacher.notifications.preferences",
+      "area": "notifications",
+      "title": "Choisir les notifications propres au professeur",
+      "where": "/espace/profil",
+      "steps": [
+        "Ouvrir son profil.",
+        "Dans les notifications, lire les catégories proposées.",
+        "Désactiver « Planning et pauses », puis le réactiver."
+      ],
+      "expected": "Le professeur voit Planning et pauses, Contrats, Accompagnement et Signalements, et la carte « Toujours affichés ». « « Planning et pauses » est masquée. » puis « « Planning et pauses » s’affichera dans vos notifications. » s’affichent."
+    },
+    {
+      "id": "teacher.telephone.navigation",
+      "area": "telephone",
+      "title": "Naviguer avec la barre du bas et « Plus »",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir l’espace sur un téléphone.",
+        "Utiliser la barre du bas : Accueil, Mes élèves, Messages, Questions.",
+        "Toucher « Plus ».",
+        "Ouvrir « Contrats », puis rouvrir « Plus » et le fermer en touchant le fond."
+      ],
+      "expected": "La barre du bas porte les mêmes pastilles que le menu ; « Plus » ouvre le menu avec Contrats, Alertes, Invitations, Corrections et Mes ressources, qui se referme en touchant le fond."
+    },
+    {
+      "id": "teacher.telephone.liste-detail",
+      "area": "telephone",
+      "title": "Passer de la liste au détail des messages et des alertes",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « Messages » sur téléphone et toucher un fil.",
+        "Toucher « Retour aux conversations ».",
+        "Ouvrir « Alertes », toucher une alerte, puis « Toutes les alertes »."
+      ],
+      "expected": "La liste et le détail s’affichent l’un après l’autre ; les boutons de retour ramènent à la liste."
+    },
+    {
+      "id": "teacher.telephone.ecrans",
+      "area": "telephone",
+      "title": "Utiliser la fiche élève et les demandes sans défilement horizontal",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Sur un téléphone d’environ 390 px de large, ouvrir la fiche d’un élève.",
+        "Parcourir chaque onglet et ouvrir une séance.",
+        "Ouvrir « Demandes de suivi »."
+      ],
+      "expected": "Tout le contenu tient dans la largeur de l’écran, sans défilement horizontal, et les panneaux restent utilisables."
+    }
+  ]
+}

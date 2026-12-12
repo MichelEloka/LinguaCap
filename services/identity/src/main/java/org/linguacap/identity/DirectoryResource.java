@@ -33,7 +33,8 @@ public class DirectoryResource {
 
     /**
      * Professeurs listés pour la langue de l'élève (l'administration peut filtrer une langue), et pour un niveau s'il
-     * est demandé : « Disponible » avant « Peu de places », ordre aléatoire stable pour la journée.
+     * est demandé : « Disponible » avant « Peu de places », ordre aléatoire stable pour la journée. Les professeurs
+     * comptes de test ne sont listés que pour un testeur, un compte de test ou l'administration (EVO-058).
      */
     @GET
     @Path("/teachers")
@@ -44,7 +45,7 @@ public class DirectoryResource {
         String language = caller.is("learner") ? TeacherRequestRules.learnerLanguage(caller) : language(languageId);
         String levelCode = TeacherRequestRules.checkLevel(level);
         List<TeacherFacts> listed = TeacherRequestRules.directory(store.activeTeachers(), language, levelCode,
-                LocalDate.now(PARIS), caller.id());
+                LocalDate.now(PARIS), caller.id(), caller.seesTestAccounts());
         return Map.of("teachers", listed.stream().map(TeacherRequestRules::card).toList());
     }
 
@@ -94,11 +95,12 @@ public class DirectoryResource {
 
     /**
      * Fiche de l'annuaire : availability open ou few (2 places ou moins) ; since : arrivée sur LinguaCap ;
-     * gradingDelayHours et courseCreationMode : réponses du questionnaire, ou null.
+     * gradingDelayHours et courseCreationMode : réponses du questionnaire, ou null ; testAccount : compte de test
+     * (EVO-058), jamais servi à un vrai compte.
      */
     public record DirectoryTeacher(UUID id, String displayName, String photoUrl, String bio, List<String> languages,
                                    List<String> levels, Integer gradingDelayHours, String courseCreationMode,
-                                   String availability, String since) {}
+                                   String availability, String since, boolean testAccount) {}
 
     /** reasons : raisons d'absence (DirectoryReason), vide quand la fiche est listée ; hidden : masquage, ou null. */
     public record DirectoryCard(boolean listed, List<String> reasons, DirectoryTeacher card, Hidden hidden) {}

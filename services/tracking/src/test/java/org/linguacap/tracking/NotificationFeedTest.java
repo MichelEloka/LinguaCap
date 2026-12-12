@@ -588,4 +588,54 @@ class NotificationFeedTest {
                 NotificationFeed.digest(AWA, "Awa", 1, 1).body());
         wellFormed(List.of(new Avis(CLAIRE, digest.kind(), digest.title(), digest.body(), digest.link(), AWA)));
     }
+
+    // --- Testeurs (EVO-058) ---------------------------------------------------------------------------------------------
+
+    @Test
+    void unCompteMarquéTesteurEstPrévenuQuelQueSoitSonRôle() throws Exception {
+        UUID teacher = WEBER;
+        ObjectNode envelope = JSON.createObjectNode().put("eventId", UUID.randomUUID().toString())
+                .put("type", "identity.tester_granted").put("occurredAt", "2026-12-12T09:00:00Z");
+        envelope.putObject("subject").put("kind", "account").put("id", teacher.toString());
+        envelope.putObject("data").put("by", "admin");
+        TrackingSync.Event event = NotificationFeed.event(envelope);
+        assertNull(event.learnerId(), "Aucun élève : le sujet est le compte");
+        assertEquals(teacher, event.subjectId());
+        List<Avis> avis = NotificationFeed.avis(event, Contacts.NONE, LOOKUP);
+        assertEquals(1, avis.size());
+        Avis granted = avis.get(0);
+        assertEquals(teacher, granted.recipientId());
+        assertEquals("tester_granted", granted.kind());
+        assertEquals("Vous êtes testeur de LinguaCap", granted.title());
+        assertEquals("Un espace « Tests » s’ajoute à votre menu : vérifiez chaque fonctionnalité et donnez votre avis.",
+                granted.body());
+        assertEquals("/espace/tests", granted.link());
+        assertNull(granted.learnerId());
+        assertTrue(granted.kind().matches("^[a-z_]{3,40}$") && LINK.matcher(granted.link()).matches());
+        assertTrue(granted.body().length() <= 300 && granted.title().length() <= 120);
+
+        // Compte activé depuis l'invitation d'un testeur : même avis.
+        ObjectNode invited = envelope.deepCopy().put("eventId", UUID.randomUUID().toString());
+        invited.putObject("data").put("by", "invitation");
+        invited.putObject("subject").put("kind", "account").put("id", AWA.toString());
+        assertEquals(AWA, NotificationFeed.avis(NotificationFeed.event(invited), Contacts.NONE, LOOKUP).get(0).recipientId());
+    }
+
+    @Test
+    void unMarquageSansCompteLisibleOuUnChangementDAuditNeCréeAucunAvis() throws Exception {
+        TrackingSync.Event noSubject = new TrackingSync.Event(UUID.randomUUID(), "identity.tester_granted",
+                OffsetDateTime.parse("2026-12-12T09:00:00Z"), null, JSON.createObjectNode().put("by", "admin"));
+        assertEquals(List.of(), NotificationFeed.avis(noSubject, Contacts.NONE, LOOKUP));
+        ObjectNode envelope = JSON.createObjectNode().put("eventId", UUID.randomUUID().toString())
+                .put("type", "identity.testing_changed").put("occurredAt", "2026-12-12T09:00:00Z");
+        envelope.putObject("subject").put("kind", "account").put("id", AWA.toString());
+        envelope.putObject("data").put("tester", true).put("testAccount", false).put("by", "admin");
+        assertEquals(List.of(), NotificationFeed.avis(NotificationFeed.event(envelope), Contacts.NONE, LOOKUP),
+                "Événement d’audit ignoré sans erreur");
+        ObjectNode other = JSON.createObjectNode().put("eventId", UUID.randomUUID().toString())
+                .put("type", "learning.plan_validated").put("occurredAt", "2026-12-12T09:00:00Z");
+        other.putObject("subject").put("kind", "enrollment").put("id", "pas-un-uuid");
+        other.putObject("data");
+        assertNull(NotificationFeed.event(other).subjectId(), "Sujet qui n’est pas un UUID : ignoré");
+    }
 }

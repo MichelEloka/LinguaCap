@@ -298,7 +298,9 @@ function ReportQueue({ token }: { token: string }) {
           <label className="ex-select"><span className="sr-only">Élément</span>
             <select value={kind} onChange={(event) => setKind(event.target.value as '' | ReportTargetKind)}>
               <option value="">Tous éléments</option>
-              {(Object.keys(reportTargetLabels) as ReportTargetKind[]).map((value) => <option key={value} value={value}>{reportTargetLabels[value]}</option>)}
+              {/* Les retours des testeurs (`feature`) vivent dans l'espace « Tests », jamais dans cette file. */}
+              {(Object.keys(reportTargetLabels) as ReportTargetKind[]).filter((value) => value !== 'feature')
+                .map((value) => <option key={value} value={value}>{reportTargetLabels[value]}</option>)}
             </select>
           </label>
           {levels.length > 0 && (

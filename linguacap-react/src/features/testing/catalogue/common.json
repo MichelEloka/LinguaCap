@@ -1,0 +1,1329 @@
+{
+  "profile": "common",
+  "areas": [
+    {
+      "id": "vitrine",
+      "title": "Page d’accueil publique et pages ouvertes à tous"
+    },
+    {
+      "id": "application",
+      "title": "Application mobile et installation"
+    },
+    {
+      "id": "connexion",
+      "title": "Connexion et mot de passe"
+    },
+    {
+      "id": "inscription",
+      "title": "Activation de compte et inscription"
+    },
+    {
+      "id": "juridique",
+      "title": "Textes juridiques"
+    },
+    {
+      "id": "cadre",
+      "title": "Cadre de l’espace et navigation"
+    },
+    {
+      "id": "menu",
+      "title": "Menu du compte"
+    },
+    {
+      "id": "notifications",
+      "title": "Cloche et notifications"
+    },
+    {
+      "id": "profil",
+      "title": "Mon profil : identité et photo"
+    },
+    {
+      "id": "securite",
+      "title": "Mon profil : sécurité et données"
+    },
+    {
+      "id": "etat-compte",
+      "title": "Pages d’état du compte"
+    },
+    {
+      "id": "signalements",
+      "title": "Signalements"
+    },
+    {
+      "id": "erreurs",
+      "title": "Erreurs et hors connexion"
+    },
+    {
+      "id": "espace-testeur",
+      "title": "Espace testeur"
+    }
+  ],
+  "features": [
+    {
+      "id": "common.vitrine.en-tete-sections",
+      "area": "vitrine",
+      "title": "Naviguer dans l’accueil avec les liens de l’en-tête",
+      "where": "/",
+      "steps": [
+        "Ouvrir la page d’accueil sans être connecté.",
+        "Cliquer « Le parcours », puis « La méthode », puis « Pour qui ».",
+        "Cliquer le logo LinguaCap."
+      ],
+      "expected": "La page descend à la section choisie à chaque clic ; le logo ramène en haut de l’accueil.",
+      "condition": "Non connecté"
+    },
+    {
+      "id": "common.vitrine.menu-telephone",
+      "area": "vitrine",
+      "title": "Menu de l’en-tête sur téléphone",
+      "where": "/",
+      "steps": [
+        "Ouvrir l’accueil sur un téléphone.",
+        "Toucher « Ouvrir le menu ».",
+        "Toucher un lien, puis rouvrir le menu et toucher « Fermer le menu »."
+      ],
+      "expected": "Le menu montre « Le parcours », « La méthode », « Pour qui », « Application mobile » et « Se connecter » ; il se referme après un choix ou avec « Fermer le menu ».",
+      "condition": "Non connecté"
+    },
+    {
+      "id": "common.vitrine.boutons-se-connecter",
+      "area": "vitrine",
+      "title": "Boutons « Se connecter » de l’accueil",
+      "where": "/",
+      "steps": [
+        "Cliquer « Se connecter » en haut à droite.",
+        "Revenir à l’accueil et cliquer « Se connecter » dans le bloc principal."
+      ],
+      "expected": "Les deux boutons ouvrent la page de connexion /connexion.",
+      "condition": "Non connecté"
+    },
+    {
+      "id": "common.vitrine.bloc-principal-sections",
+      "area": "vitrine",
+      "title": "Bloc principal et sections de présentation",
+      "where": "/",
+      "steps": [
+        "Lire la pastille, le titre et les repères du haut de page.",
+        "Cliquer « Découvrir le parcours ».",
+        "Faire défiler « Le parcours », « La méthode » et « Pour qui »."
+      ],
+      "expected": "La pastille annonce le pilote d’allemand et ses niveaux (« … sur invitation » tant que l’inscription est fermée) ; la page descend sur les trois étapes, puis présente la méthode et les espaces « Apprendre », « Accompagner », « Organiser ».",
+      "condition": "Non connecté, inscription fermée"
+    },
+    {
+      "id": "common.vitrine.langues",
+      "area": "vitrine",
+      "title": "Section « Les langues » : allemand ouvert, autres bientôt",
+      "where": "/#langues",
+      "steps": [
+        "Faire défiler jusqu’à « L’allemand aujourd’hui, d’autres langues bientôt. ».",
+        "Lire la carte de l’allemand et la liste des autres langues."
+      ],
+      "expected": "La carte « Allemand » (« Deutsch ») porte « Disponible » et la liste des niveaux proposés ; les autres langues sont listées sous « Bientôt sur LinguaCap ».",
+      "condition": "Non connecté"
+    },
+    {
+      "id": "common.vitrine.correspondance-certificats",
+      "area": "vitrine",
+      "title": "Correspondance des niveaux avec les certificats",
+      "where": "/#langues",
+      "steps": [
+        "Dans la carte de l’allemand, repérer « Correspondance avec les certificats » (fermé).",
+        "Cliquer pour l’ouvrir, puis pour le refermer."
+      ],
+      "expected": "Le bloc s’ouvre sur un tableau par niveau (Goethe-Zertifikat, telc, ÖSD, TestDaF « couvre plusieurs niveaux ») avec « Équivalence indicative. LinguaCap n’est affilié à aucun organisme certificateur… ».",
+      "condition": "Non connecté"
+    },
+    {
+      "id": "common.vitrine.section-application",
+      "area": "vitrine",
+      "title": "Section « Application mobile » de l’accueil",
+      "where": "/#application",
+      "steps": [
+        "Faire défiler jusqu’à « LinguaCap dans votre poche, sur Android et iPhone. ».",
+        "Cliquer « Comment l’installer »."
+      ],
+      "expected": "La page /application « LinguaCap sur votre téléphone » s’ouvre ; si le navigateur le permet, un bouton « Installer l’application » est aussi proposé dans la section.",
+      "condition": "Non connecté"
+    },
+    {
+      "id": "common.vitrine.bas-de-page-accueil",
+      "area": "vitrine",
+      "title": "Bas de l’accueil : invitation reçue et textes juridiques",
+      "where": "/",
+      "steps": [
+        "Faire défiler jusqu’à « Vous avez reçu une invitation ? » et cliquer « Se connecter ».",
+        "Revenir et cliquer « Conditions d’utilisation », puis « Politique de confidentialité » sous ce bandeau."
+      ],
+      "expected": "« Se connecter » ouvre /connexion ; les deux liens ouvrent /conditions et /confidentialite.",
+      "condition": "Non connecté, inscription fermée"
+    },
+    {
+      "id": "common.vitrine.pied-de-page",
+      "area": "vitrine",
+      "title": "Pied de page : offre, application et état du service",
+      "where": "/",
+      "steps": [
+        "Lire le pied de page de l’accueil.",
+        "Cliquer « Application mobile », revenir, puis cliquer « État du service »."
+      ],
+      "expected": "Le pied de page rappelle la langue et les niveaux (« Allemand · … · Apprendre à son rythme ») ; les liens ouvrent /application et /integration.",
+      "condition": "Non connecté"
+    },
+    {
+      "id": "common.vitrine.redirection-si-connecte",
+      "area": "vitrine",
+      "title": "Accueil, connexion et inscription renvoient vers l’espace",
+      "where": "/",
+      "steps": [
+        "Se connecter.",
+        "Saisir dans la barre d’adresse l’adresse du site, puis /connexion, puis /inscription."
+      ],
+      "expected": "Chaque adresse ouvre directement l’espace (/espace) ; la vitrine n’est visible qu’après déconnexion."
+    },
+    {
+      "id": "common.vitrine.aller-au-contenu",
+      "area": "vitrine",
+      "title": "Lien d’évitement « Aller au contenu » au clavier",
+      "where": "/",
+      "steps": [
+        "Ouvrir une page de LinguaCap.",
+        "Appuyer une fois sur Tab.",
+        "Appuyer sur Entrée."
+      ],
+      "expected": "Le lien « Aller au contenu » apparaît en haut de la page ; Entrée place le focus sur le contenu principal."
+    },
+    {
+      "id": "common.vitrine.etat-du-service",
+      "area": "vitrine",
+      "title": "Page « État du service » : tester la passerelle",
+      "where": "/integration",
+      "steps": [
+        "Cliquer « État du service » dans le pied de page.",
+        "Cliquer « Tester la connexion ».",
+        "Cliquer « Ouvrir la connexion » (ou « Vérifier mon profil » si connecté)."
+      ],
+      "expected": "« Vérifier l’intégration » affiche « Mode API » ; le test annonce « La passerelle API répond au contrat de santé. » avec « Disponible » ; le dernier bouton mène à la connexion ou à l’espace."
+    },
+    {
+      "id": "common.application.page-guide",
+      "area": "application",
+      "title": "Page /application : guide Android et iPhone",
+      "where": "/application",
+      "steps": [
+        "Ouvrir /application sur ordinateur, puis sur un téléphone Android et sur un iPhone.",
+        "Lire les deux guides et la liste des avantages."
+      ],
+      "expected": "« LinguaCap sur votre téléphone » décrit les gestes pour « Android » et « iPhone et iPad » ; le guide de l’appareil utilisé passe en premier avec « Votre appareil » ; sur ordinateur, une note cite Chrome et Edge. L’onglet s’intitule « Application mobile · LinguaCap »."
+    },
+    {
+      "id": "common.application.installer-direct",
+      "area": "application",
+      "title": "Installation directe avec « Installer LinguaCap »",
+      "where": "/application",
+      "steps": [
+        "Ouvrir /application dans Chrome sur Android (ou Chrome ou Edge sur ordinateur).",
+        "Cliquer « Installer LinguaCap ».",
+        "Confirmer dans la fenêtre du système."
+      ],
+      "expected": "La fenêtre d’installation du système s’ouvre ; après confirmation, « LinguaCap est installée : retrouvez-la sur votre écran d’accueil. » s’affiche. En cas de refus, le bouton disparaît sans message.",
+      "condition": "Navigateur qui propose l’installation (Chrome, Edge, Samsung Internet)"
+    },
+    {
+      "id": "common.application.ouverture-installee",
+      "area": "application",
+      "title": "Application installée : plein écran depuis l’icône",
+      "where": "Écran d’accueil du téléphone",
+      "steps": [
+        "Installer LinguaCap sur un téléphone (Android ou iPhone).",
+        "Toucher l’icône « LinguaCap » de l’écran d’accueil."
+      ],
+      "expected": "L’application s’ouvre en plein écran, sans barre d’adresse, sur l’espace (ou la connexion) ; l’encoche et la barre d’accueil ne masquent aucun bouton."
+    },
+    {
+      "id": "common.application.deja-installee",
+      "area": "application",
+      "title": "Application déjà installée : rien n’est proposé",
+      "where": "/application",
+      "steps": [
+        "Ouvrir LinguaCap depuis son icône sur l’écran d’accueil et se connecter.",
+        "Ouvrir le menu du compte, puis l’adresse /application."
+      ],
+      "expected": "Ni bandeau ni « Installer l’application » dans le menu ; /application affiche « LinguaCap est installée sur cet appareil ».",
+      "condition": "Application installée"
+    },
+    {
+      "id": "common.application.navigateur-integre",
+      "area": "application",
+      "title": "Lien ouvert dans le navigateur d’une autre application",
+      "where": "/application",
+      "steps": [
+        "Ouvrir le lien /application depuis une application comme Facebook, Instagram ou LinkedIn.",
+        "Lire le haut du guide."
+      ],
+      "expected": "L’avertissement « Ouvrez d’abord LinguaCap dans votre navigateur » demande d’ouvrir le site dans Chrome (Android) ou Safari (iPhone)."
+    },
+    {
+      "id": "common.application.bandeau-espace",
+      "area": "application",
+      "title": "Bandeau d’installation dans l’espace sur téléphone",
+      "where": "/espace",
+      "steps": [
+        "Se connecter sur un téléphone, dans le navigateur.",
+        "Ouvrir une page principale de l’espace (entrée de la navigation).",
+        "Toucher « Installer » (Android) ou « Comment faire » (iPhone)."
+      ],
+      "expected": "Le bandeau « Installez LinguaCap sur votre téléphone » s’affiche ; « Installer » ouvre la fenêtre du système, « Comment faire » le guide « Installer l’application ». Il n’apparaît ni sur ordinateur ni pendant une séance ou un exercice.",
+      "condition": "Téléphone, application non installée"
+    },
+    {
+      "id": "common.application.bandeau-plus-tard",
+      "area": "application",
+      "title": "« Plus tard » masque le bandeau pendant 30 jours",
+      "where": "/espace",
+      "steps": [
+        "Sur le bandeau d’installation, toucher « Plus tard ».",
+        "Recharger la page, puis changer de page."
+      ],
+      "expected": "Le bandeau disparaît et ne revient pas, même après rechargement ; le menu du compte garde « Installer l’application ».",
+      "condition": "Téléphone, application non installée"
+    },
+    {
+      "id": "common.connexion.se-connecter",
+      "area": "connexion",
+      "title": "Se connecter avec son adresse et son mot de passe",
+      "where": "/connexion",
+      "steps": [
+        "Ouvrir « Se connecter ».",
+        "Saisir « Adresse e-mail » et « Mot de passe ».",
+        "Cliquer « Se connecter »."
+      ],
+      "expected": "Le bouton affiche « Connexion en cours… », puis l’espace /espace s’ouvre."
+    },
+    {
+      "id": "common.connexion.identifiants-errones",
+      "area": "connexion",
+      "title": "Connexion refusée avec un mauvais mot de passe",
+      "where": "/connexion",
+      "steps": [
+        "Saisir une adresse et un mot de passe erroné.",
+        "Cliquer « Se connecter »."
+      ],
+      "expected": "« Connexion impossible. Vérifiez votre adresse, votre mot de passe et l’activation de votre compte. » s’affiche, sans dire si l’adresse existe."
+    },
+    {
+      "id": "common.connexion.afficher-mot-de-passe",
+      "area": "connexion",
+      "title": "Afficher ou masquer le mot de passe saisi",
+      "where": "/connexion",
+      "steps": [
+        "Saisir un mot de passe.",
+        "Cliquer l’œil « Afficher le mot de passe », puis « Masquer le mot de passe »."
+      ],
+      "expected": "Le mot de passe devient lisible, puis est de nouveau masqué."
+    },
+    {
+      "id": "common.connexion.ecran-connexion",
+      "area": "connexion",
+      "title": "Écran de connexion : présentation et lien d’installation",
+      "where": "/connexion",
+      "steps": [
+        "Ouvrir /connexion sur ordinateur, puis sur téléphone.",
+        "Cliquer « Installer l’application sur votre téléphone ».",
+        "Revenir et cliquer le logo du panneau de présentation."
+      ],
+      "expected": "L’écran, sans en-tête ni pied de page de l’accueil, présente LinguaCap et ses niveaux à côté du formulaire (au-dessus sur téléphone) ; le lien ouvre /application et le logo l’accueil."
+    },
+    {
+      "id": "common.connexion.mot-de-passe-oublie",
+      "area": "connexion",
+      "title": "Demander un lien de réinitialisation du mot de passe",
+      "where": "/connexion",
+      "steps": [
+        "Ouvrir « Se connecter ».",
+        "Cliquer « Mot de passe oublié ».",
+        "Saisir l’adresse e-mail et cliquer « Demander un lien »."
+      ],
+      "expected": "« Réinitialiser le mot de passe » affiche « Si cette adresse correspond à un compte, un e-mail de récupération vous sera envoyé. » ; « Revenir à la connexion » ramène au formulaire."
+    },
+    {
+      "id": "common.connexion.nouveau-mot-de-passe",
+      "area": "connexion",
+      "title": "Choisir un nouveau mot de passe depuis le lien reçu",
+      "where": "/reinitialiser",
+      "steps": [
+        "Ouvrir le lien de l’e-mail de récupération.",
+        "Saisir « Nouveau mot de passe » et « Confirmer le mot de passe » en observant les règles.",
+        "Essayer 10 lettres sans chiffre, puis un mot de passe valide, et cliquer « Enregistrer »."
+      ],
+      "expected": "« Au moins 10 caractères », « Des lettres et des chiffres » et « Les deux saisies correspondent » se cochent en direct ; un mot de passe sans chiffre affiche « Ce mot de passe est trop faible : … » ; le valide ouvre l’espace."
+    },
+    {
+      "id": "common.connexion.lien-recuperation-invalide",
+      "area": "connexion",
+      "title": "Lien de récupération expiré, utilisé ou absent",
+      "where": "/reinitialiser",
+      "steps": [
+        "Rouvrir un lien de récupération déjà utilisé.",
+        "Cliquer « Demander un nouveau lien ».",
+        "Ouvrir /reinitialiser directement, sans lien."
+      ],
+      "expected": "« Ce lien a expiré ou a déjà été utilisé. » s’affiche et « Demander un nouveau lien » ouvre le formulaire de récupération ; sans lien, « Ouvrez un lien d’invitation ou de récupération valide pour continuer. » s’affiche."
+    },
+    {
+      "id": "common.connexion.session-expiree",
+      "area": "connexion",
+      "title": "Session expirée : retour à la connexion",
+      "where": "/espace",
+      "steps": [
+        "Rester connecté jusqu’à ce que la session soit refusée par le service (expirée ou fermée).",
+        "Changer de page dans l’espace."
+      ],
+      "expected": "La page de connexion s’ouvre avec « Votre session a expiré. Reconnectez-vous pour continuer. ».",
+      "condition": "Session refusée par le service"
+    },
+    {
+      "id": "common.connexion.espace-sans-session",
+      "area": "connexion",
+      "title": "Ouvrir /espace sans être connecté",
+      "where": "/espace",
+      "steps": [
+        "Se déconnecter.",
+        "Saisir l’adresse /espace."
+      ],
+      "expected": "La page « Mon espace » affiche « Ouvrir une session » et un bouton « Se connecter » qui mène à /connexion."
+    },
+    {
+      "id": "common.inscription.activer-compte",
+      "area": "inscription",
+      "title": "Activer son compte depuis l’e-mail d’invitation",
+      "where": "/activer-compte",
+      "steps": [
+        "Ouvrir le lien de l’e-mail d’invitation.",
+        "Sur « Activer mon compte », saisir et confirmer un mot de passe (10 caractères, lettres et chiffres).",
+        "Cliquer « Enregistrer »."
+      ],
+      "expected": "La page souhaite « Bienvenue ! » et affiche les règles en direct ; l’enregistrement ouvre l’espace prévu par l’invitation, et le mot de passe sert ensuite à la connexion.",
+      "condition": "Invitation reçue depuis moins de 7 jours"
+    },
+    {
+      "id": "common.inscription.lien-invitation-expire",
+      "area": "inscription",
+      "title": "Lien d’invitation expiré ou déjà utilisé",
+      "where": "/activer-compte",
+      "steps": [
+        "Rouvrir un lien d’invitation déjà utilisé (ou trop ancien).",
+        "Cliquer « Revenir à la connexion »."
+      ],
+      "expected": "« Ce lien a expiré ou a déjà été utilisé. » s’affiche avec le conseil de demander une nouvelle invitation, ou de se connecter si un mot de passe a déjà été choisi ; le lien mène à /connexion."
+    },
+    {
+      "id": "common.inscription.inscriptions-fermees",
+      "area": "inscription",
+      "title": "Inscription publique fermée",
+      "where": "/inscription",
+      "steps": [
+        "Sans être connecté, ouvrir /inscription.",
+        "Cliquer « Se connecter », revenir, puis cliquer « Retour à l’accueil »."
+      ],
+      "expected": "« Les inscriptions ouvriront bientôt » s’affiche avec « Vous avez reçu une invitation ? » ; aucun « Créer un compte » n’apparaît sur l’accueil ni sur la connexion.",
+      "condition": "Inscriptions fermées (état actuel tant que les textes juridiques sont provisoires)"
+    },
+    {
+      "id": "common.inscription.compte-eleve",
+      "area": "inscription",
+      "title": "Créer un compte élève en quatre étapes",
+      "where": "/inscription",
+      "steps": [
+        "Cliquer « Créer un compte » (accueil ou connexion).",
+        "Choisir « J’apprends une langue », puis « Continuer ».",
+        "Choisir la langue, puis remplir « Nom affiché » et « Adresse e-mail ».",
+        "Cocher les trois accords, attendre la vérification anti-robot et cliquer « Envoyer ma demande »."
+      ],
+      "expected": "« Vérifiez votre boîte mail » s’affiche avec l’adresse saisie et les étapes suivantes (lien valable 7 jours, mot de passe, validation par l’équipe).",
+      "condition": "Inscriptions ouvertes"
+    },
+    {
+      "id": "common.inscription.compte-professeur",
+      "area": "inscription",
+      "title": "Créer un compte professeur",
+      "where": "/inscription",
+      "steps": [
+        "Choisir « J’enseigne », puis « Continuer ».",
+        "Choisir une à cinq langues enseignées.",
+        "Remplir « Présentation » (30 caractères au moins) et, si besoin, « Lien professionnel (facultatif) ».",
+        "Terminer les accords et envoyer la demande."
+      ],
+      "expected": "Le compteur indique les caractères manquants ; un lien qui ne commence pas par https:// est refusé ; l’envoi aboutit à « Vérifiez votre boîte mail ».",
+      "condition": "Inscriptions ouvertes"
+    },
+    {
+      "id": "common.inscription.controles-recapitulatif",
+      "area": "inscription",
+      "title": "Contrôles, « Retour » et récapitulatif de l’inscription",
+      "where": "/inscription",
+      "steps": [
+        "Cliquer « Continuer » sans rien choisir.",
+        "Avancer jusqu’à l’étape 4, cliquer « Modifier » sur une ligne, puis revenir.",
+        "Cliquer « Envoyer ma demande » sans cocher les accords."
+      ],
+      "expected": "Chaque étape affiche son erreur (« Choisissez votre profil. »…) ; « Modifier » et « Retour » gardent les réponses ; sans accords, « Acceptez les conditions d’utilisation pour continuer. » et les deux autres messages s’affichent.",
+      "condition": "Inscriptions ouvertes"
+    },
+    {
+      "id": "common.inscription.demande-en-attente",
+      "area": "inscription",
+      "title": "Compte en attente de validation par l’équipe",
+      "where": "/espace",
+      "steps": [
+        "Activer le compte depuis l’e-mail reçu après l’inscription.",
+        "Se connecter, puis saisir une autre adresse de l’espace (ex. /espace/planning)."
+      ],
+      "expected": "Seule la page « Votre demande est entre les mains de l’équipe » s’affiche (profil, langue, adresse, date, « Délai indicatif : quelques jours ouvrés. »), sans barre latérale ni cloche, quelle que soit l’adresse.",
+      "condition": "Inscriptions ouvertes, demande non encore validée"
+    },
+    {
+      "id": "common.inscription.retirer-demande",
+      "area": "inscription",
+      "title": "Retirer sa demande d’inscription",
+      "where": "/espace",
+      "steps": [
+        "Sur la page d’attente, cliquer « Retirer ma demande ».",
+        "Dans la fenêtre, cliquer « Garder ma demande », puis recommencer.",
+        "Confirmer avec « Retirer ma demande »."
+      ],
+      "expected": "« Garder ma demande » ne change rien ; la confirmation affiche « Votre demande est retirée et vos informations effacées. » et ramène à l’accueil.",
+      "condition": "Inscriptions ouvertes, demande non encore validée"
+    },
+    {
+      "id": "common.juridique.conditions",
+      "area": "juridique",
+      "title": "Lire les conditions d’utilisation",
+      "where": "/conditions",
+      "steps": [
+        "Ouvrir /conditions.",
+        "Cliquer un titre du « Sommaire ».",
+        "Sur téléphone, ouvrir le « Sommaire » repliable en tête du texte."
+      ],
+      "expected": "La page affiche le titre, « Version de décembre 2026 · 2026-12 », le bandeau « Texte provisoire, à valider par le responsable produit. » et des sections numérotées ; le sommaire mène à la section choisie."
+    },
+    {
+      "id": "common.juridique.confidentialite",
+      "area": "juridique",
+      "title": "Lire la politique de confidentialité et passer d’un texte à l’autre",
+      "where": "/confidentialite",
+      "steps": [
+        "Ouvrir /confidentialite.",
+        "Cliquer « Lire les conditions d’utilisation » en bas du texte.",
+        "Cliquer le lien de l’autre texte sous le sommaire."
+      ],
+      "expected": "La politique s’affiche avec sa version et son sommaire (onglet « Politique de confidentialité · LinguaCap ») ; les liens mènent d’un texte à l’autre."
+    },
+    {
+      "id": "common.juridique.accepter-textes",
+      "area": "juridique",
+      "title": "Accepter les nouveaux textes juridiques",
+      "where": "/espace",
+      "steps": [
+        "Se connecter.",
+        "Dans « Nos textes juridiques évoluent », ouvrir les deux liens.",
+        "Cliquer « J’accepte »."
+      ],
+      "expected": "Les liens s’ouvrent dans un nouvel onglet ; « Merci : les textes en vigueur sont acceptés. » s’affiche et la fenêtre ne revient plus. Tant que les textes sont provisoires (état actuel), aucune fenêtre ne s’affiche.",
+      "condition": "Textes juridiques validés et pas encore acceptés par le compte"
+    },
+    {
+      "id": "common.juridique.plus-tard",
+      "area": "juridique",
+      "title": "Reporter l’acceptation avec « Plus tard »",
+      "where": "/espace",
+      "steps": [
+        "Dans la fenêtre des textes, cliquer « Plus tard » (ou appuyer sur Échap).",
+        "Recharger la page.",
+        "Se déconnecter puis se reconnecter."
+      ],
+      "expected": "L’espace reste utilisable ; la fenêtre ne revient pas au rechargement mais réapparaît à la connexion suivante.",
+      "condition": "Textes juridiques validés et pas encore acceptés par le compte"
+    },
+    {
+      "id": "common.cadre.barre-laterale",
+      "area": "cadre",
+      "title": "Barre latérale : entrées de l’espace et page active",
+      "where": "/espace",
+      "steps": [
+        "Se connecter sur ordinateur.",
+        "Cliquer chaque entrée de la barre latérale."
+      ],
+      "expected": "Chaque entrée ouvre sa page et reste surlignée ; le haut de la barre rappelle le nom de l’espace."
+    },
+    {
+      "id": "common.cadre.replier-barre",
+      "area": "cadre",
+      "title": "Replier et déplier la barre latérale",
+      "where": "/espace",
+      "steps": [
+        "Survoler le bouton en haut à gauche du contenu.",
+        "Cliquer « Replier la barre latérale », recharger la page.",
+        "Cliquer « Déplier la barre latérale »."
+      ],
+      "expected": "L’info-bulle montre le libellé et le raccourci Ctrl B ; repliée, la barre ne garde que les icônes (nom au survol) et le reste après rechargement ; dépliée, elle retrouve les libellés."
+    },
+    {
+      "id": "common.cadre.raccourci-ctrl-b",
+      "area": "cadre",
+      "title": "Raccourci Ctrl + B (Cmd + B sur Mac)",
+      "where": "/espace",
+      "steps": [
+        "Appuyer sur Ctrl + B hors d’un champ de saisie, deux fois.",
+        "Cliquer dans un champ de texte et appuyer sur Ctrl + B."
+      ],
+      "expected": "Hors saisie, la barre se replie puis se déplie ; dans un champ, la barre ne bouge pas."
+    },
+    {
+      "id": "common.cadre.logo-page-principale",
+      "area": "cadre",
+      "title": "Logo : retour à la page principale de l’espace",
+      "where": "/espace/profil",
+      "steps": [
+        "Ouvrir une page secondaire, par exemple « Mon profil ».",
+        "Cliquer le logo de la barre latérale (ou l’icône de la barre du haut sur téléphone)."
+      ],
+      "expected": "La page principale de l’espace s’ouvre, jamais la vitrine."
+    },
+    {
+      "id": "common.cadre.fil-ariane",
+      "area": "cadre",
+      "title": "Fil d’Ariane de la barre du haut",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir une entrée de la navigation.",
+        "Ouvrir « Mon profil », « Notifications », puis « Mes signalements »."
+      ],
+      "expected": "Le fil d’Ariane affiche le nom de l’espace puis celui de la page (« Mon profil », « Notifications », « Mes signalements »)."
+    },
+    {
+      "id": "common.cadre.bloc-compte",
+      "area": "cadre",
+      "title": "Bloc du compte en bas de la barre latérale",
+      "where": "/espace",
+      "steps": [
+        "Regarder le bas de la barre latérale dépliée.",
+        "Cliquer la photo (ou les initiales).",
+        "Revenir et cliquer l’icône « Se déconnecter »."
+      ],
+      "expected": "Le bloc montre photo ou initiales, nom et rôle ; la photo ouvre « Mon profil » ; l’icône ferme la session et affiche l’accueil public."
+    },
+    {
+      "id": "common.cadre.barre-du-bas",
+      "area": "cadre",
+      "title": "Barre de navigation en bas de l’écran sur téléphone",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir l’espace sur un téléphone (ou une fenêtre de 390 px).",
+        "Toucher chaque raccourci de la barre du bas."
+      ],
+      "expected": "La barre montre les quatre premières entrées (toutes s’il y en a cinq au plus) ; chaque raccourci ouvre sa page, sans défilement horizontal."
+    },
+    {
+      "id": "common.cadre.panneau-plus",
+      "area": "cadre",
+      "title": "Panneau « Plus » sur téléphone",
+      "where": "/espace",
+      "steps": [
+        "Toucher « Plus » dans la barre du bas, puis une entrée du panneau.",
+        "Rouvrir le panneau et le fermer avec la croix « Fermer le menu ».",
+        "Le rouvrir et le fermer en touchant le fond assombri."
+      ],
+      "expected": "Le panneau s’ouvre avec toutes les entrées de l’espace ; il se ferme après un choix, avec la croix, le fond assombri ou Échap.",
+      "condition": "Espace de plus de cinq entrées (élève, professeur, équipe, administration)"
+    },
+    {
+      "id": "common.cadre.pastilles-compteurs",
+      "area": "cadre",
+      "title": "Pastilles de compteur sur les entrées de navigation",
+      "where": "/espace",
+      "steps": [
+        "Faire en sorte qu’une entrée attende une action (ex. recevoir un message).",
+        "Regarder la barre latérale et la barre du bas, puis traiter l’élément."
+      ],
+      "expected": "L’entrée concernée porte un nombre, qui baisse ou disparaît après l’action."
+    },
+    {
+      "id": "common.cadre.rechargement-en-blocs",
+      "area": "cadre",
+      "title": "Rechargement de l’espace sans page intermédiaire",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir une page de l’espace.",
+        "Recharger la page (F5)."
+      ],
+      "expected": "Le cadre de l’espace se dessine aussitôt en blocs de chargement gris, puis se remplit ; aucune page blanche ni écran intermédiaire."
+    },
+    {
+      "id": "common.cadre.adresse-inconnue-espace",
+      "area": "cadre",
+      "title": "Adresse inconnue dans l’espace",
+      "where": "/espace/adresse-inexistante",
+      "steps": [
+        "Saisir /espace/adresse-inexistante dans la barre d’adresse.",
+        "Valider."
+      ],
+      "expected": "La page principale de l’espace s’ouvre à la place."
+    },
+    {
+      "id": "common.menu.ouvrir-fermer",
+      "area": "menu",
+      "title": "Ouvrir et fermer le menu du compte",
+      "where": "/espace",
+      "steps": [
+        "Cliquer sa photo en haut à droite (« Compte de <nom> »).",
+        "Fermer avec Échap, rouvrir et fermer par un clic ailleurs."
+      ],
+      "expected": "Le menu montre photo, nom et rôle, puis « Mon profil », « Notifications », « Installer l’application », « Signaler un problème », « Mes signalements » (sauf pour qui traite les signalements) et « Se déconnecter » ; il se referme."
+    },
+    {
+      "id": "common.menu.profil-et-notifications",
+      "area": "menu",
+      "title": "« Mon profil » et « Notifications » depuis le menu",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir le menu du compte et cliquer « Mon profil ».",
+        "Rouvrir le menu et cliquer « Notifications »."
+      ],
+      "expected": "Les pages /espace/profil puis /espace/notifications s’ouvrent et le menu se ferme."
+    },
+    {
+      "id": "common.menu.installer-application",
+      "area": "menu",
+      "title": "« Installer l’application » depuis le menu",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir le menu du compte.",
+        "Cliquer « Installer l’application ».",
+        "Cliquer « Fermer »."
+      ],
+      "expected": "Le panneau « Installer l’application » montre les guides Android et iPhone (avec « Installer LinguaCap » si le navigateur le permet), puis se ferme.",
+      "condition": "Application non installée"
+    },
+    {
+      "id": "common.menu.se-deconnecter",
+      "area": "menu",
+      "title": "Se déconnecter",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir le menu du compte.",
+        "Cliquer « Se déconnecter ».",
+        "Saisir de nouveau l’adresse /espace."
+      ],
+      "expected": "La page d’accueil publique s’affiche ; /espace propose alors de se connecter."
+    },
+    {
+      "id": "common.notifications.cloche-compteur",
+      "area": "notifications",
+      "title": "Cloche et compteur des nouveautés",
+      "where": "/espace",
+      "steps": [
+        "Faire en sorte qu’un élément attende (message reçu, avis nouveau).",
+        "Regarder la cloche en haut à droite."
+      ],
+      "expected": "La cloche porte le nombre de nouveautés (« 9+ » au-delà de 9) ; sans nouveauté, aucun nombre."
+    },
+    {
+      "id": "common.notifications.panneau",
+      "area": "notifications",
+      "title": "Panneau de la cloche : « À traiter » et « Activité récente »",
+      "where": "/espace",
+      "steps": [
+        "Cliquer la cloche.",
+        "Cliquer une ligne de « À traiter ».",
+        "Rouvrir la cloche et fermer le panneau avec « Fermer » ou Échap."
+      ],
+      "expected": "Le panneau « Notifications » annonce le nombre de nouveautés ou « Vous êtes à jour » ; « À traiter » liste les éléments en attente avec leur nombre (ou « Rien à traiter ») et chaque ligne ouvre la page concernée."
+    },
+    {
+      "id": "common.notifications.lire-avis",
+      "area": "notifications",
+      "title": "Ouvrir un avis et « Tout marquer comme lu »",
+      "where": "/espace",
+      "steps": [
+        "Dans le panneau, cliquer un avis non lu de « Activité récente ».",
+        "Rouvrir le panneau et cliquer « Tout marquer comme lu »."
+      ],
+      "expected": "L’avis ouvre sa page et perd son point de non-lu ; « Tout marquer comme lu » retire tous les points et fait baisser le compteur de la cloche."
+    },
+    {
+      "id": "common.notifications.page",
+      "area": "notifications",
+      "title": "Page « Notifications » : filtre et avis plus anciens",
+      "where": "/espace/notifications",
+      "steps": [
+        "Dans le panneau de la cloche, cliquer « Voir tout ».",
+        "Basculer entre « Tout » et « Non lus ».",
+        "Cliquer « Afficher plus » en bas de la liste."
+      ],
+      "expected": "La page montre « À traiter » et « Activité récente » ; « Non lus » ne garde que les avis non lus (ou « Tout est lu ») ; « Afficher plus » ajoute les avis plus anciens."
+    },
+    {
+      "id": "common.notifications.reglages",
+      "area": "notifications",
+      "title": "Lien « Réglages » vers les préférences de notification",
+      "where": "/espace/notifications",
+      "steps": [
+        "Cliquer « Réglages » en haut de la page « Notifications ».",
+        "Revenir, ouvrir la cloche et cliquer « Réglages » dans le panneau."
+      ],
+      "expected": "Les deux liens ouvrent « Mon profil » sur l’onglet « Notifications »."
+    },
+    {
+      "id": "common.notifications.actualisation",
+      "area": "notifications",
+      "title": "Mise à jour automatique de la cloche",
+      "where": "/espace",
+      "steps": [
+        "Garder l’espace ouvert sans recharger.",
+        "Demander à quelqu’un de vous écrire.",
+        "Attendre une trentaine de secondes, ou revenir sur l’onglet après en avoir changé."
+      ],
+      "expected": "Le compteur de la cloche se met à jour seul, sans recharger la page."
+    },
+    {
+      "id": "common.notifications.masquer-categorie",
+      "area": "notifications",
+      "title": "Masquer ou afficher une catégorie d’avis",
+      "where": "/espace/profil?onglet=notifications",
+      "steps": [
+        "Ouvrir « Mon profil », onglet « Notifications ».",
+        "Désactiver l’interrupteur d’une catégorie, puis recharger la page.",
+        "Réactiver l’interrupteur."
+      ],
+      "expected": "« « <Catégorie> » est masquée. » s’affiche et le réglage reste après rechargement ; la réactivation affiche « « <Catégorie> » s’affichera dans vos notifications. » ; « Toujours affichés » rappelle que les éléments à traiter restent visibles."
+    },
+    {
+      "id": "common.profil.page-et-onglets",
+      "area": "profil",
+      "title": "Page « Mon profil » : carte d’identité et onglets",
+      "where": "/espace/profil",
+      "steps": [
+        "Ouvrir « Mon profil ».",
+        "Cliquer chaque onglet, puis recharger la page."
+      ],
+      "expected": "La carte montre photo ou initiales, nom, badge du rôle et adresse e-mail ; l’onglet choisi apparaît dans l’adresse (?onglet=…) et reste ouvert après rechargement."
+    },
+    {
+      "id": "common.profil.modifier-nom-presentation",
+      "area": "profil",
+      "title": "Modifier son nom affiché et sa présentation",
+      "where": "/espace/profil",
+      "steps": [
+        "Dans l’onglet « Profil », modifier « Nom affiché » et « Présentation ».",
+        "Cliquer « Annuler les modifications », puis refaire les changements.",
+        "Cliquer « Enregistrer » et recharger la page."
+      ],
+      "expected": "« Annuler les modifications » rétablit les valeurs ; « Votre profil est enregistré. » s’affiche et le nouveau nom apparaît dans la carte, la barre latérale et le menu du compte, après rechargement compris."
+    },
+    {
+      "id": "common.profil.regles-nom-presentation",
+      "area": "profil",
+      "title": "Règles du nom et de la présentation",
+      "where": "/espace/profil",
+      "steps": [
+        "Vider « Nom affiché », puis saisir une seule lettre.",
+        "Dépasser la limite de « Présentation » (300 caractères pour un élève, 500 pour les autres)."
+      ],
+      "expected": "« Indiquez le nom que les autres verront. » puis « Le nom doit compter au moins 2 caractères. » s’affichent ; le compteur de la présentation passe en alerte avec un message ; rien n’est enregistré."
+    },
+    {
+      "id": "common.profil.apercu-direct",
+      "area": "profil",
+      "title": "Aperçu en direct de son profil",
+      "where": "/espace/profil",
+      "steps": [
+        "Modifier le nom ou la présentation sans enregistrer.",
+        "Regarder la carte « Aperçu en direct »."
+      ],
+      "expected": "L’aperçu reprend la saisie à chaque frappe, avec la mention de qui voit ce profil (« Ainsi vous voient … »)."
+    },
+    {
+      "id": "common.profil.ajouter-photo",
+      "area": "profil",
+      "title": "Ajouter ou changer sa photo de profil",
+      "where": "/espace/profil",
+      "steps": [
+        "Cliquer « Ajouter une photo » (ou « Changer la photo »).",
+        "Glisser une image dans la zone ou cliquer « Choisir une image » (JPEG, PNG ou WebP).",
+        "Cadrer, puis cliquer « Enregistrer la photo »."
+      ],
+      "expected": "La progression s’affiche puis « Votre photo est enregistrée. » ; la photo remplace les initiales dans la carte, la barre latérale et le menu du compte."
+    },
+    {
+      "id": "common.profil.image-trop-petite",
+      "area": "profil",
+      "title": "Image trop petite refusée",
+      "where": "/espace/profil",
+      "steps": [
+        "Cliquer « Ajouter une photo ».",
+        "Choisir une image de moins de 128 pixels de côté."
+      ],
+      "expected": "« Cette image est trop petite : 128 pixels de côté au minimum. » s’affiche et l’image n’est pas proposée au cadrage."
+    },
+    {
+      "id": "common.profil.recadrer-photo",
+      "area": "profil",
+      "title": "Recadrer et zoomer la photo avant l’envoi",
+      "where": "/espace/profil",
+      "steps": [
+        "Dans « Cadrer votre photo », faire glisser l’image (pincer pour zoomer sur téléphone).",
+        "Utiliser le curseur « Zoom », « Zoomer », « Dézoomer », la molette ou les flèches et + / −.",
+        "Cliquer « Recentrer », puis « Choisir une autre image »."
+      ],
+      "expected": "Le cadrage suit chaque geste et les aperçus « Profil », « Messages » et « Listes » se mettent à jour ; « Recentrer » recentre l’image, « Choisir une autre image » en charge une nouvelle."
+    },
+    {
+      "id": "common.profil.retirer-photo",
+      "area": "profil",
+      "title": "Retirer sa photo",
+      "where": "/espace/profil",
+      "steps": [
+        "Cliquer « Retirer » sous la photo.",
+        "Cliquer « Annuler », puis recommencer et cliquer « Retirer la photo »."
+      ],
+      "expected": "« Annuler » ne change rien ; « Votre photo est retirée. » s’affiche et les initiales réapparaissent partout.",
+      "condition": "Une photo est enregistrée"
+    },
+    {
+      "id": "common.securite.changer-adresse",
+      "area": "securite",
+      "title": "Demander le changement de son adresse e-mail",
+      "where": "/espace/profil?onglet=securite",
+      "steps": [
+        "Dans « Sécurité », cliquer « Changer d’adresse ».",
+        "Essayer une adresse invalide, puis l’adresse actuelle, puis deux saisies différentes.",
+        "Saisir une nouvelle adresse dans les deux champs et cliquer « Envoyer les deux liens »."
+      ],
+      "expected": "Chaque erreur a son message et le champ de confirmation refuse le collage ; l’envoi affiche « Deux liens de confirmation vous ont été envoyés. » et le bloc « En attente de confirmation : … »."
+    },
+    {
+      "id": "common.securite.confirmer-adresse",
+      "area": "securite",
+      "title": "Confirmer la nouvelle adresse par les deux liens",
+      "where": "/espace/profil?onglet=securite",
+      "steps": [
+        "Cliquer « Renvoyer les liens » dans le bloc d’attente.",
+        "Ouvrir le lien reçu sur l’une des adresses.",
+        "Ouvrir le lien reçu sur l’autre adresse."
+      ],
+      "expected": "« Les deux liens de confirmation ont été renvoyés. » s’affiche ; le premier lien annonce « Première confirmation enregistrée », le second « Adresse confirmée » ; la nouvelle adresse sert ensuite à la connexion.",
+      "condition": "Accès aux deux boîtes e-mail"
+    },
+    {
+      "id": "common.securite.changer-mot-de-passe",
+      "area": "securite",
+      "title": "Changer de mot de passe",
+      "where": "/espace/profil?onglet=securite",
+      "steps": [
+        "Cliquer « Changer de mot de passe ».",
+        "Saisir « Mot de passe actuel », « Nouveau mot de passe » et « Confirmer le nouveau mot de passe ».",
+        "Cliquer « Changer le mot de passe »."
+      ],
+      "expected": "Les quatre règles se cochent en direct ; « Votre mot de passe est changé. » et l’encart « Mot de passe changé » s’affichent ; la session reste ouverte et le nouveau mot de passe sert à la connexion suivante."
+    },
+    {
+      "id": "common.securite.mot-de-passe-actuel-faux",
+      "area": "securite",
+      "title": "Changement de mot de passe avec un mot de passe actuel faux",
+      "where": "/espace/profil?onglet=securite",
+      "steps": [
+        "Ouvrir « Changer de mot de passe ».",
+        "Saisir un mot de passe actuel erroné et un nouveau mot de passe valide.",
+        "Cliquer « Changer le mot de passe »."
+      ],
+      "expected": "« Le mot de passe actuel est incorrect. » s’affiche et l’ancien mot de passe reste valable."
+    },
+    {
+      "id": "common.securite.code-par-e-mail",
+      "area": "securite",
+      "title": "Confirmer le changement de mot de passe par un code",
+      "where": "/espace/profil?onglet=securite",
+      "steps": [
+        "Changer de mot de passe longtemps après la dernière connexion.",
+        "Saisir le code reçu dans « Code reçu par e-mail ».",
+        "Cliquer « Confirmer avec le code »."
+      ],
+      "expected": "L’encart « Confirmez avec le code reçu » apparaît ; un bon code change le mot de passe, un code faux affiche « Ce code n’est pas valide ou a expiré. ».",
+      "condition": "Le service exige une connexion récente"
+    },
+    {
+      "id": "common.securite.deconnecter-autres-appareils",
+      "area": "securite",
+      "title": "Se déconnecter des autres appareils",
+      "where": "/espace/profil?onglet=securite",
+      "steps": [
+        "Se connecter sur deux appareils.",
+        "Sur le premier, cliquer « Se déconnecter des autres appareils ».",
+        "Confirmer avec « Déconnecter les autres appareils »."
+      ],
+      "expected": "« Vos autres appareils sont déconnectés. » s’affiche ; le second appareil devra se reconnecter, le premier reste connecté ; « Annuler » ne fait rien."
+    },
+    {
+      "id": "common.securite.telecharger-donnees",
+      "area": "securite",
+      "title": "Télécharger mes données",
+      "where": "/espace/profil?onglet=securite",
+      "steps": [
+        "Dans la carte « Vos données », cliquer « Télécharger mes données ».",
+        "Ouvrir le fichier téléchargé."
+      ],
+      "expected": "Le bouton affiche « Préparation du fichier… », puis un fichier « linguacap-mes-donnees-AAAA-MM-JJ.json » est téléchargé et « Vos données sont téléchargées (…) » s’affiche."
+    },
+    {
+      "id": "common.securite.demander-suppression",
+      "area": "securite",
+      "title": "Demander la suppression de son compte",
+      "where": "/espace/profil?onglet=securite",
+      "steps": [
+        "Cliquer « Supprimer mon compte… » et lire « Ce qui sera effacé » et « Ce qui est gardé ».",
+        "Taper son adresse e-mail dans le champ de confirmation, puis son mot de passe.",
+        "Cliquer « Supprimer mon compte »."
+      ],
+      "expected": "Le bouton reste grisé tant que les champs ne sont pas remplis ; ensuite « Suppression programmée. Vous pouvez encore l’annuler. » s’affiche et la page « Votre compte sera supprimé le … » remplace l’espace.",
+      "condition": "Compte de test (annuler la suppression ensuite)"
+    },
+    {
+      "id": "common.securite.suppression-controles",
+      "area": "securite",
+      "title": "Suppression refusée : adresse ou mot de passe erronés",
+      "where": "/espace/profil?onglet=securite",
+      "steps": [
+        "Ouvrir « Supprimer mon compte… ».",
+        "Essayer de coller l’adresse, puis taper une autre adresse et un mot de passe.",
+        "Taper la bonne adresse avec un mot de passe faux et valider."
+      ],
+      "expected": "Le collage est refusé ; une autre adresse laisse le bouton grisé ; un mot de passe faux affiche « Le mot de passe actuel est incorrect. » et rien n’est programmé."
+    },
+    {
+      "id": "common.etat-compte.suppression-programmee",
+      "area": "etat-compte",
+      "title": "Page « Votre compte sera supprimé le … »",
+      "where": "/espace",
+      "steps": [
+        "Programmer la suppression de son compte.",
+        "Saisir une autre adresse de l’espace (ex. /espace/profil).",
+        "Cliquer « Télécharger mes données »."
+      ],
+      "expected": "La page montre le compte à rebours en jours, ce qui sera effacé et gardé, et les boutons d’annulation, de téléchargement et de déconnexion, sans barre latérale ni cloche ; le fichier de données se télécharge.",
+      "condition": "Suppression programmée"
+    },
+    {
+      "id": "common.etat-compte.annuler-suppression",
+      "area": "etat-compte",
+      "title": "Annuler la suppression programmée",
+      "where": "/espace",
+      "steps": [
+        "Se connecter avec le compte dont la suppression est programmée.",
+        "Sur la page de suppression programmée, cliquer « Annuler la suppression »."
+      ],
+      "expected": "« Suppression annulée : votre compte est de nouveau ouvert. » s’affiche et l’espace habituel revient.",
+      "condition": "Suppression programmée et encore annulable"
+    },
+    {
+      "id": "common.etat-compte.suppression-par-administration",
+      "area": "etat-compte",
+      "title": "Suppression programmée par l’administration",
+      "where": "/espace",
+      "steps": [
+        "Demander à un administrateur de programmer la suppression du compte.",
+        "Se connecter avec ce compte."
+      ],
+      "expected": "La page indique « L’administration a programmé la suppression de votre compte. » ; si elle n’est pas annulable, « Pour toute question, répondez à l’e-mail reçu de l’administration. » remplace le bouton d’annulation.",
+      "condition": "Avec l’aide d’un administrateur"
+    },
+    {
+      "id": "common.etat-compte.restreint-en-session",
+      "area": "etat-compte",
+      "title": "Compte restreint pendant la session",
+      "where": "/espace",
+      "steps": [
+        "Rester connecté sur l’espace.",
+        "Demander à un administrateur de programmer la suppression du compte.",
+        "Faire une action dans l’espace (changer de page)."
+      ],
+      "expected": "L’espace est aussitôt remplacé par la page de suppression programmée, sans déconnexion.",
+      "condition": "Avec l’aide d’un administrateur"
+    },
+    {
+      "id": "common.signalements.signaler-ecran",
+      "area": "signalements",
+      "title": "Signaler un problème sur l’écran affiché",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir le menu du compte et cliquer « Signaler un problème ».",
+        "Décrire le problème dans « Décrivez le problème ».",
+        "Cliquer « Envoyer », puis « Fermer »."
+      ],
+      "expected": "Le panneau cite « Écran actuel » (adresse sans identifiant) avec « Bogue » choisi ; l’envoi affiche « Signalement envoyé » et « Merci, l’équipe va regarder. » ; « Fermer » ramène à l’écran."
+    },
+    {
+      "id": "common.signalements.formulaire",
+      "area": "signalements",
+      "title": "Formulaire de signalement : catégories, texte, infos jointes",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Signaler un problème ».",
+        "Cliquer chaque catégorie et observer l’aide et l’exemple du champ.",
+        "Déplier « Informations jointes : navigateur, taille d’écran, version de l’application », puis cliquer « Annuler »."
+      ],
+      "expected": "Les catégories « Bogue », « Erreur dans le contenu », « Son ou image défectueux », « Contenu inapproprié » et « Autre » changent l’aide ; « Envoyer » reste grisé sans texte ; le compteur va jusqu’à 1 000 ; « Annuler » ferme sans envoyer."
+    },
+    {
+      "id": "common.signalements.mes-signalements",
+      "area": "signalements",
+      "title": "Page « Mes signalements »",
+      "where": "/espace/signalements",
+      "steps": [
+        "Après un envoi, cliquer « Mes signalements » dans le panneau (ou dans le menu du compte).",
+        "Lire les cartes."
+      ],
+      "expected": "Chaque carte montre l’élément signalé, la catégorie, la date, l’état (« Envoyé », « Pris en charge », « Traité », « Clos »), « Vous : … » et la réponse signée « L’équipe LinguaCap » ou un message d’attente ; sans signalement, « Aucun signalement pour le moment »."
+    },
+    {
+      "id": "common.signalements.filtrer",
+      "area": "signalements",
+      "title": "Filtrer ses signalements par état",
+      "where": "/espace/signalements",
+      "steps": [
+        "Ouvrir « Mes signalements ».",
+        "Cliquer « En cours », puis « Traités », puis « Tous »."
+      ],
+      "expected": "La liste ne garde que les signalements de l’état choisi (nombre entre parenthèses) ; une catégorie vide affiche « Aucun signalement dans cette catégorie ».",
+      "condition": "Au moins un signalement"
+    },
+    {
+      "id": "common.signalements.historique",
+      "area": "signalements",
+      "title": "Historique d’un signalement",
+      "where": "/espace/signalements",
+      "steps": [
+        "Sur une carte, cliquer « Historique ».",
+        "Cliquer « Fermer »."
+      ],
+      "expected": "Le panneau montre « Votre signalement » et le « Suivi » daté (« Signalement envoyé », prise en charge, réponses de l’équipe, clôture), puis se ferme.",
+      "condition": "Au moins un signalement"
+    },
+    {
+      "id": "common.signalements.reponse-equipe",
+      "area": "signalements",
+      "title": "Réponse de l’équipe : avis et badge « Nouvelle réponse »",
+      "where": "/espace/signalements",
+      "steps": [
+        "Attendre que l’équipe réponde à un signalement ou le close.",
+        "Ouvrir la cloche et cliquer l’avis du signalement."
+      ],
+      "expected": "« Mes signalements » s’ouvre sur ce signalement ; la carte porte « Nouvelle réponse » (ou « Nouveau » s’il est clos) pendant la visite et l’avis n’est plus compté.",
+      "condition": "L’équipe a répondu à un signalement"
+    },
+    {
+      "id": "common.erreurs.page-404",
+      "area": "erreurs",
+      "title": "Page introuvable (erreur 404)",
+      "where": "/adresse-inexistante",
+      "steps": [
+        "Saisir une adresse publique qui n’existe pas, par exemple /adresse-inexistante.",
+        "Cliquer « Revenir à l’accueil »."
+      ],
+      "expected": "« Erreur 404 », « Page introuvable » et « Cette adresse ne correspond à aucune page LinguaCap. » s’affichent dans le cadre de l’accueil ; le bouton ramène à l’accueil (ou à l’espace si connecté)."
+    },
+    {
+      "id": "common.erreurs.hors-connexion",
+      "area": "erreurs",
+      "title": "Page « Vous êtes hors connexion »",
+      "where": "Site publié ou application installée",
+      "steps": [
+        "Ouvrir LinguaCap une première fois avec Internet.",
+        "Couper Internet (mode avion).",
+        "Ouvrir ou recharger une page, puis rétablir Internet."
+      ],
+      "expected": "La page « Vous êtes hors connexion » s’affiche avec « Réessayer » et « Votre travail déjà enregistré est conservé. » ; au retour de la connexion, la page se recharge d’elle-même."
+    },
+    {
+      "id": "common.espace-testeur.acces",
+      "area": "espace-testeur",
+      "title": "Accéder à l’espace Tests",
+      "where": "/espace/tests",
+      "steps": [
+        "Se connecter avec un compte testeur.",
+        "Repérer le lien « Tests » en bas du menu et l’ouvrir."
+      ],
+      "expected": "La page « Espace testeur » (« Tests » pour l’administration) s’ouvre sur le tableau « Mes tests ». Un compte non testeur qui tape l’adresse est renvoyé vers son espace.",
+      "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
+    },
+    {
+      "id": "common.espace-testeur.avis-testeur",
+      "area": "espace-testeur",
+      "title": "Être averti du marquage testeur",
+      "where": "/espace/notifications",
+      "steps": [
+        "Faire marquer le compte testeur par l’administration (ou activer un compte invité par un testeur).",
+        "Ouvrir la cloche puis l’avis."
+      ],
+      "expected": "L’avis « Vous êtes testeur de LinguaCap » présente l’espace Tests et ouvre /espace/tests.",
+      "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
+    },
+    {
+      "id": "common.espace-testeur.tableau",
+      "area": "espace-testeur",
+      "title": "Parcourir le tableau des fonctionnalités",
+      "where": "/espace/tests",
+      "steps": [
+        "Ouvrir l’espace Tests.",
+        "Lire les quatre colonnes et l’en-tête « Mes tests »."
+      ],
+      "expected": "Colonnes « À tester », « Ne marche pas », « À retester », « Ça marche » ; l’en-tête donne le pourcentage testé (« N % testées · X sur N fonctionnalités ») et les compteurs. Toutes les fonctionnalités du profil sont présentes (communes et celles du rôle).",
+      "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
+    },
+    {
+      "id": "common.espace-testeur.recherche",
+      "area": "espace-testeur",
+      "title": "Rechercher et filtrer les fonctionnalités",
+      "where": "/espace/tests",
+      "steps": [
+        "Taper un mot dans « Rechercher une fonctionnalité ».",
+        "Choisir un profil puis un domaine dans les listes.",
+        "Cliquer « Afficher plus » au bas d’une colonne longue."
+      ],
+      "expected": "Les cartes se filtrent à chaque saisie ; « Tous les profils » et « Tous les domaines » remettent tout ; « Afficher plus (N) » déroule la suite.",
+      "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
+    },
+    {
+      "id": "common.espace-testeur.fiche",
+      "area": "espace-testeur",
+      "title": "Ouvrir la fiche d’une fonctionnalité",
+      "where": "/espace/tests",
+      "steps": [
+        "Cliquer une carte du tableau."
+      ],
+      "expected": "Le panneau montre « Condition » (s’il y en a une), « Où » (lien vers l’écran quand il s’ouvre directement), « Étapes » et « Résultat attendu », puis « Votre verdict ».",
+      "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
+    },
+    {
+      "id": "common.espace-testeur.ca-marche",
+      "area": "espace-testeur",
+      "title": "Marquer une fonctionnalité « Ça marche »",
+      "where": "/espace/tests",
+      "steps": [
+        "Suivre les étapes de la fiche.",
+        "Cliquer « Ça marche » sur la carte ou dans la fiche."
+      ],
+      "expected": "La carte passe dans la colonne « Ça marche » et les compteurs se mettent à jour ; après rechargement, le verdict est conservé.",
+      "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
+    },
+    {
+      "id": "common.espace-testeur.ne-marche-pas",
+      "area": "espace-testeur",
+      "title": "Marquer « Ne marche pas » en disant ce qui ne va pas",
+      "where": "/espace/tests",
+      "steps": [
+        "Cliquer « Ne marche pas ».",
+        "Envoyer sans texte, puis décrire le problème dans « Qu’est-ce qui ne va pas ? ».",
+        "Cliquer « Envoyer le retour »."
+      ],
+      "expected": "Sans texte, l’envoi est refusé. Avec texte, la carte passe dans « Ne marche pas » et le retour apparaît dans « Mes retours » avec l’état « Nouveau ».",
+      "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
+    },
+    {
+      "id": "common.espace-testeur.glisser",
+      "area": "espace-testeur",
+      "title": "Déplacer une carte d’une colonne à l’autre",
+      "where": "/espace/tests",
+      "steps": [
+        "Sur ordinateur, faire glisser une carte de « À tester » vers « Ça marche ».",
+        "La faire glisser vers « Ne marche pas »."
+      ],
+      "expected": "Le dépôt dans « Ça marche » enregistre le verdict ; le dépôt dans « Ne marche pas » ouvre la fiche pour décrire le problème.",
+      "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
+    },
+    {
+      "id": "common.espace-testeur.idee",
+      "area": "espace-testeur",
+      "title": "Proposer une amélioration",
+      "where": "/espace/tests",
+      "steps": [
+        "Ouvrir une fiche, cliquer « Proposer une amélioration ».",
+        "Écrire dans « Votre proposition » puis « Envoyer l’idée »."
+      ],
+      "expected": "L’idée apparaît dans « Mes retours » ; la carte porte le badge « 1 idée ». L’administration la lit dans ses retours.",
+      "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
+    },
+    {
+      "id": "common.espace-testeur.plafond",
+      "area": "espace-testeur",
+      "title": "Limite de trois retours ouverts par fonctionnalité",
+      "where": "/espace/tests",
+      "steps": [
+        "Sur une même fonctionnalité, envoyer un « Ne marche pas » puis deux idées.",
+        "Tenter une quatrième idée."
+      ],
+      "expected": "Le quatrième envoi est refusé avec un message clair tant que l’équipe n’a pas traité un des retours ouverts.",
+      "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
+    },
+    {
+      "id": "common.espace-testeur.mes-retours",
+      "area": "espace-testeur",
+      "title": "Suivre ses retours et la réponse de l’équipe",
+      "where": "/espace/tests",
+      "steps": [
+        "Ouvrir la fiche d’une fonctionnalité avec un retour.",
+        "Dans « Mes retours », cliquer « Voir l’échange »."
+      ],
+      "expected": "Chaque retour montre son état (Nouveau, Pris en compte, Corrigé, à retester, Refusé, Clos) et la réponse de l’équipe ; une réponse non lue fait apparaître « Nouvelle réponse » sur la carte et le bandeau « Nouvelle réponse de l’équipe : ».",
+      "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
+    },
+    {
+      "id": "common.espace-testeur.a-retester",
+      "area": "espace-testeur",
+      "title": "Retester une fonctionnalité corrigée",
+      "where": "/espace/tests",
+      "steps": [
+        "Attendre que l’administration marque un retour « Corrigé, à retester ».",
+        "Ouvrir l’avis reçu puis la fiche.",
+        "Refaire le test et donner un nouveau verdict."
+      ],
+      "expected": "L’avis « Corrigé : à retester » ouvre directement la fonctionnalité ; la carte est dans « À retester » avec « Corrigé par l’équipe : à retester » ; le nouveau verdict la déplace.",
+      "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
+    },
+    {
+      "id": "common.espace-testeur.lien-direct",
+      "area": "espace-testeur",
+      "title": "Ouvrir une fonctionnalité par son lien",
+      "where": "/espace/tests?fonction=<id>",
+      "steps": [
+        "Ouvrir un avis de réponse de l’équipe, ou un lien de la forme /espace/tests?fonction=…"
+      ],
+      "expected": "La fiche de la fonctionnalité s’ouvre directement au-dessus du tableau.",
+      "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
+    },
+    {
+      "id": "common.espace-testeur.telephone",
+      "area": "espace-testeur",
+      "title": "Utiliser l’espace Tests sur téléphone",
+      "where": "/espace/tests",
+      "steps": [
+        "Ouvrir l’espace Tests sur un téléphone (ou une fenêtre de 390 px).",
+        "Passer d’une colonne à l’autre par les onglets."
+      ],
+      "expected": "Les colonnes deviennent des onglets (« Colonnes du tableau »), sans défilement horizontal ; la fiche s’ouvre en plein écran.",
+      "condition": "Compte testeur (marqué par l’administration ou invité par un testeur)"
+    },
+    {
+      "id": "common.espace-testeur.invitation-test",
+      "area": "espace-testeur",
+      "title": "Inviter quelqu’un en compte de test",
+      "where": "/espace/invitations",
+      "steps": [
+        "Avec un compte testeur qui peut inviter (professeur ou administration depuis Invitations, élève qui invite un suiveur depuis son profil), ouvrir l’invitation.",
+        "Lire la mention, envoyer l’invitation, puis activer le compte invité."
+      ],
+      "expected": "La mention « Invitation de testeur : ce compte sera un compte de test, testeur lui aussi. » s’affiche ; le compte activé est compte de test et testeur, avec son espace Tests.",
+      "condition": "Compte testeur qui peut inviter"
+    }
+  ]
+}

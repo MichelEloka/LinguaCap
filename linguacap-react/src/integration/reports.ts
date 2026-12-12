@@ -26,16 +26,24 @@
  */
 import type { QuestionAnchor } from './exchanges';
 
-export type ReportCategory = 'bug' | 'content' | 'media' | 'inappropriate' | 'other';
+/**
+ * `idea` (EVO-058, contrat 1.17.0) : proposition d'amélioration d'un testeur, réservée à la cible `feature` ; jamais
+ * proposée dans « Signaler un problème » (`reportCategories` ne la liste pas).
+ */
+export type ReportCategory = 'bug' | 'content' | 'media' | 'inappropriate' | 'other' | 'idea';
 export const reportCategories: readonly ReportCategory[] = ['bug', 'content', 'media', 'inappropriate', 'other'];
-export type ReportTargetKind = 'activity' | 'message' | 'question_message' | 'screen';
+/**
+ * `feature` (EVO-058) : fonctionnalité du catalogue des testeurs (`featureId`), retour « ne marche pas » ou idée d'un
+ * testeur, traité par l'administration seule ; exclu de « Mes signalements » et de la file sans le filtre `target=feature`.
+ */
+export type ReportTargetKind = 'activity' | 'message' | 'question_message' | 'screen' | 'feature';
 /** Où se trouvait l'élément signalé ; un signalement `exam` n'est servi qu'à l'administration. */
 export type ReportContext = 'session' | 'library' | 'practice' | 'cine' | 'exam' | 'screen';
 export type ReportStatus = 'new' | 'in_progress' | 'resolved' | 'rejected';
 /** `moderated` est posée par le masquage du message, jamais choisie dans « Résoudre ». */
 export type ReportResolution = 'fixed' | 'duplicate' | 'not_reproducible' | 'not_an_issue' | 'moderated' | 'other';
 export const chosenResolutions: readonly ReportResolution[] = ['fixed', 'duplicate', 'not_reproducible', 'not_an_issue', 'other'];
-export type ReportRole = 'learner' | 'teacher' | 'staff' | 'admin';
+export type ReportRole = 'learner' | 'teacher' | 'follower' | 'staff' | 'admin';
 /** Auteur d'une étape : `team` pour le signaleur (réponse signée « L'équipe LinguaCap »). */
 export type ReportEventRole = ReportRole | 'team';
 
@@ -57,6 +65,8 @@ export interface ReportTargetRequest {
   sessionId?: string | null;
   messageId?: string;
   questionMessageId?: string;
+  /** `feature` : fonctionnalité du catalogue des testeurs (testeur seulement). */
+  featureId?: string;
 }
 export interface CreateReportRequest {
   category: ReportCategory;
@@ -89,6 +99,8 @@ export interface ReportTargetView {
   questionMessageId: string | null;
   messageHidden: boolean;
   link: string | null;
+  /** `feature` : fonctionnalité testée (contrat 1.17.0) ; null ailleurs, absent d'un service antérieur. */
+  featureId?: string | null;
 }
 
 /**
@@ -163,6 +175,7 @@ export const reportCategoryLabels: Record<ReportCategory, { label: string; hint:
   media: { label: 'Son ou image défectueux', hint: 'Un son coupé, inaudible ou absent, une image qui ne s’affiche pas.' },
   inappropriate: { label: 'Contenu inapproprié', hint: 'Un propos blessant, déplacé ou hors sujet.' },
   other: { label: 'Autre', hint: 'Tout ce qui mérite l’attention de l’équipe.' },
+  idea: { label: 'Idée d’amélioration', hint: 'Une proposition d’un testeur pour améliorer une fonctionnalité.' },
 };
 
 export const reportStatusLabels: Record<ReportStatus, { reporter: string; staff: string; tone: 'blue' | 'amber' | 'green' | 'neutral' }> = {
@@ -178,14 +191,27 @@ export const reportResolutionLabels: Record<ReportResolution, string> = {
 };
 
 export const reportTargetLabels: Record<ReportTargetKind, string> = {
-  activity: 'Activité', message: 'Message', question_message: 'Réponse à une question', screen: 'Écran',
+  activity: 'Activité', message: 'Message', question_message: 'Réponse à une question', screen: 'Écran', feature: 'Fonctionnalité',
 };
+
+/**
+ * Titre d'une fonctionnalité du catalogue des testeurs, fourni par features/testing/catalog.ts à son chargement : les
+ * écrans des signalements n'embarquent pas le catalogue (les retours `feature` ne s'affichent qu'avec l'espace « Tests »).
+ */
+let featureTitleLookup: ((featureId: string) => string | null) | null = null;
+export function setFeatureTitleLookup(lookup: (featureId: string) => string | null) {
+  featureTitleLookup = lookup;
+}
+/** Titre de la fonctionnalité, sinon « Fonctionnalité » (catalogue pas encore chargé ou fonctionnalité retirée). */
+export function featureTitleOf(featureId: string | null | undefined): string {
+  return (featureId && featureTitleLookup?.(featureId)) || 'Fonctionnalité';
+}
 
 export const reportContextLabels: Record<ReportContext, string> = {
   session: 'Séance', library: 'Bibliothèque', practice: 'Exercices', cine: 'Ciné-club', exam: 'Examen', screen: 'Écran',
 };
 
-export const reportRoleLabels: Record<ReportRole, string> = { learner: 'Élève', teacher: 'Professeur', staff: 'Équipe', admin: 'Administration' };
+export const reportRoleLabels: Record<ReportRole, string> = { learner: 'Élève', teacher: 'Professeur', follower: 'Suiveur', staff: 'Équipe', admin: 'Administration' };
 
 /** Référence courte d'un signalement (« n° 12 »), celle des avis, des doublons et des échanges avec l'équipe. */
 export const reportNumber = (report: Pick<Report, 'number'>) => `n° ${report.number}`;

@@ -49,6 +49,8 @@
 .admin-person > span:last-child { display: grid; min-width: 0; }
 .admin-person strong { display: flex; align-items: center; gap: .4rem; color: var(--ink); font-weight: 700; white-space: nowrap; }
 .admin-person small { overflow: hidden; color: var(--muted); font-size: var(--text-sm); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.admin-testing-badges { display: inline-flex; flex-wrap: wrap; gap: .3rem; margin-top: .25rem; }
+.admin-testing-badges .badge { display: inline-flex; align-items: center; gap: .25rem; font-size: var(--text-xs); }
 .admin-you { padding: .05rem .4rem; border-radius: var(--r-full); background: var(--brand-50); color: var(--brand-700); font-size: var(--text-xs); font-style: normal; font-weight: 700; }
 .admin-cell-stack { display: grid; justify-items: start; gap: .2rem; }
 .admin-cell-stack > span:first-child:not(.badge) { color: var(--ink-2); white-space: nowrap; }
@@ -196,6 +198,7 @@ tr:hover .admin-open, tr.is-selected .admin-open { color: var(--brand-600); back
 .admin-kpi-skeleton { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
 .admin-kpi-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; color: var(--muted); font-size: var(--text-sm); }
 .admin-kpi-meta strong { color: var(--ink-2); font-weight: 700; }
+.admin-kpi-tests { color: #5b2fd6; font-weight: 700; }
 .admin-freshness { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .7rem; border-radius: var(--r-full);
   background: var(--success-50); color: color-mix(in srgb, var(--success) 70%, var(--ink)); font-size: var(--text-xs); font-weight: 700; }
 .admin-freshness.is-stale { background: var(--canvas); color: var(--muted); }

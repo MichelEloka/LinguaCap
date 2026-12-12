@@ -8,9 +8,10 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
-/** État actuel de l'équipe et historique des réponses effectivement reçues. */
+/** État actuel de l'équipe et historique des réponses effectivement reçues, sans les comptes de test (EVO-058). */
 final class TeacherOnboardingKpis {
     private TeacherOnboardingKpis() {}
 
@@ -43,7 +44,9 @@ final class TeacherOnboardingKpis {
         return new Dashboard(profiles.size(), languages, levels, availability, course, capacities, delays, trend);
     }
 
-    static List<Day> trend(Connection connection, LocalDate start, LocalDate end) throws SQLException {
+    /** Réponses jour par jour, sans celles des comptes de test (identifiants de compte, sujets des événements). */
+    static List<Day> trend(Connection connection, LocalDate start, LocalDate end, Set<String> testAccounts)
+            throws SQLException {
         try (var query = connection.prepareStatement("""
                 with dated_answers as (
                     select (occurred_at at time zone 'Europe/Paris')::date as day, subject_id, occurred_at, sequence,
@@ -53,6 +56,7 @@ final class TeacherOnboardingKpis {
                       and occurred_at >= ? and occurred_at < ?
                       and jsonb_typeof(data->'acceptingNewStudents') = 'boolean'
                       and data->>'courseCreationMode' in ('self', 'linguacap')
+                      and not (subject_id = any(?::text[]))
                 ), last_by_day as (
                     select distinct on (day, subject_id) day, accepting, course_mode
                     from dated_answers order by day, subject_id, occurred_at desc, sequence desc
@@ -66,6 +70,7 @@ final class TeacherOnboardingKpis {
                 """)) {
             query.setObject(1, start.atStartOfDay(KpiRules.PARIS).toOffsetDateTime());
             query.setObject(2, end.plusDays(1).atStartOfDay(KpiRules.PARIS).toOffsetDateTime());
+            query.setArray(3, connection.createArrayOf("text", testAccounts.toArray()));
             try (var rows = query.executeQuery()) {
                 List<Day> days = new ArrayList<>();
                 while (rows.next()) {

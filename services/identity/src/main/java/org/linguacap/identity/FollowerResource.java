@@ -221,7 +221,7 @@ public class FollowerResource {
     }
 
     private static Caller caller(Account account) {
-        return new Caller(account.id(), account.role());
+        return new Caller(account.id(), account.role(), account.tester());
     }
 
     /** email : adresse du suiveur ; displayName : son nom ; relation : parent, tutor ou other. */

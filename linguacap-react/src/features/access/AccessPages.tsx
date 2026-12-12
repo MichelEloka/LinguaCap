@@ -12,6 +12,8 @@ import type { Profile } from '../../integration/api';
 import { forgetPostponedTerms, screenPattern, signupOpen } from '../../integration/account';
 import { staffWorkspaceLinks } from '../pilot/staff-navigation';
 import { withDirectoryLink } from '../directory/directory-navigation';
+import { withTestsLink } from '../testing/testing-navigation';
+import { TesterProvider } from '../testing/tester-context';
 import { PageSkeleton, WorkspaceFrame, WorkspaceSkeleton } from '../workspace/WorkspaceFrame';
 import { NotificationBell } from '../exchanges/NotificationBell';
 import { AccessGate } from '../account/AccessGate';
@@ -413,15 +415,17 @@ export function ConnectedPage() {
   }
 
   if (profile && token) {
-    // Trois embranchements : élève, suiveur (jamais StaffPilot ni ses liens), personnel.
-    const links = profile.role === 'learner'
+    // Trois embranchements : élève, suiveur (jamais StaffPilot ni ses liens), personnel. « Tests » (EVO-058) ferme la
+    // liste pour un testeur ou l'administration, après les quatre liens de la barre du bas.
+    const links = withTestsLink(profile.role === 'learner'
       ? withDirectoryLink(learnerLinks, profile)
       : profile.role === 'follower' ? followerLinks
-      : staffWorkspaceLinks(profile).map((link) => ({ ...link, end: link.path === '/espace' }));
+      : staffWorkspaceLinks(profile).map((link) => ({ ...link, end: link.path === '/espace' })), profile);
     // « Signalements » est une entrée de la navigation pour qui traite la file ; les autres retrouvent les leurs par le menu.
     const reportsInNavigation = links.some((link) => link.path === '/espace/signalements');
     return (
       <AccessGate profile={profile} token={token} onSignOut={signOut} signingOut={signOutBusy} onProfileChange={setProfile}>
+        <TesterProvider tester={profile.tester} testAccount={profile.testAccount}>
         <WorkspaceFrame links={links} title={roleNames[profile.role]} name={profile.displayName}
           onSignOut={signOut} signingOut={signOutBusy} photoUrl={profile.photoUrl} profileHref="/espace/profil"
           onReportProblem={() => setReporting(screenPattern(window.location.pathname))}
@@ -439,6 +443,7 @@ export function ConnectedPage() {
                 : <StaffPilot key={profile.id} profile={profile} token={token} onProfileChange={setProfile} />}
           </Suspense>
         </WorkspaceFrame>
+        </TesterProvider>
         <TermsPrompt key={profile.id} profile={profile} token={token} onAccepted={() => setProfile({ ...profile, termsPending: false })} />
         {reporting && (
           <Suspense fallback={null}>

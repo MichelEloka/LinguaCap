@@ -37,8 +37,15 @@ final class FollowerRules {
 
     private FollowerRules() {}
 
-    /** Appelant d'une route de suivi : rôle et identifiant. */
-    record Caller(UUID id, String role) {
+    /**
+     * Appelant d'une route de suivi : rôle et identifiant ; tester : testeur, dont les invitations créent des comptes de
+     * test (EVO-058).
+     */
+    record Caller(UUID id, String role, boolean tester) {
+        Caller(UUID id, String role) {
+            this(id, role, false);
+        }
+
         boolean admin() { return "admin".equals(role); }
         boolean teacher() { return "teacher".equals(role); }
         boolean learner() { return "learner".equals(role); }

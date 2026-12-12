@@ -37,12 +37,14 @@ import org.linguacap.common.HttpError;
  *   ({@code notifications}, titres et corps portent des noms), ses réglages ({@code notification_settings}), son nom
  *   retenu ({@code people}) et son équipe ({@code learner_contacts}) ; ses fils avec ses suiveurs (canal follower,
  *   EVO-022, par la même règle {@code learner_id}), leurs accusés de lecture ({@code follower_message_reads}, élève ou
- *   suiveur) et les synthèses hebdomadaires envoyées ({@code follower_digests}, élève ou suiveur) ;</li>
+ *   suiveur) et les synthèses hebdomadaires envoyées ({@code follower_digests}, élève ou suiveur) ; ses verdicts et ses
+ *   avis de testeur ({@code test_results}, {@code module_reviews}, EVO-058) ;</li>
  *   <li><b>A</b> (anonymisé) : ses signalements ({@code reports.reporter_id} à null, contexte technique vidé, texte
  *   gardé : il décrit un contenu), ceux qu'elle avait pris en charge ({@code assignee_id}), ses réponses et notes
  *   ({@code report_events.author_id}) ; l'extrait d'un signalement qui citait un message effacé est vidé ; un professeur
  *   ou un correcteur effacé disparaît de l'équipe des élèves ({@code learner_contacts}), un suiveur effacé de leurs
- *   suiveurs ({@code learner_contacts.follower_ids}) ;</li>
+ *   suiveurs ({@code learner_contacts.follower_ids}) ; ses retours de testeur comme ses autres signalements ; un
+ *   administrateur effacé ne figure plus sur les avis qu'il avait pris en compte ({@code module_reviews.handled_by}) ;</li>
  *   <li><b>G</b> (gardé) : messages et réponses d'un membre du personnel dans les fils et les questions des autres élèves
  *   (affichés « Ancien membre de l'équipe »), messages d'un suiveur effacé dans le fil de l'élève (affichés « Ancien
  *   suiveur », sans écriture possible), masquage ({@code hidden_by}), indicateurs et journal
@@ -162,13 +164,20 @@ public class TrackingErasure {
         counts.put("tracking.reports", reports);
         counts.put("tracking.report_events", update(connection,
                 "update tracking.report_events set author_id = null where author_id = ?", userId));
+        counts.put("tracking.test_results", update(connection,
+                "delete from tracking.test_results where tester_id = ?", userId));
+        int reviews = update(connection, "delete from tracking.module_reviews where reviewer_id = ?", userId);
+        reviews += update(connection,
+                "update tracking.module_reviews set handled_by = null where handled_by = ?", userId);
+        counts.put("tracking.module_reviews", reviews);
         return counts;
     }
 
     /**
      * Données de la personne tenues par Suivi : messages de ses fils (élève) et messages qu'elle a écrits ailleurs
-     * (personnel), ses questions et ses réponses, ses signalements avec les réponses visibles, ses avis et ses
-     * réglages. Les auteurs du personnel sont désignés par leur rôle, jamais par leur nom.
+     * (personnel), ses questions et ses réponses, ses signalements avec les réponses visibles (retours de testeur
+     * compris), ses avis et ses réglages, ses verdicts et ses avis sur les modules de testeur (EVO-058). Les auteurs du
+     * personnel sont désignés par leur rôle, jamais par leur nom.
      */
     static ObjectNode export(Connection connection, ObjectMapper json, UUID userId) throws SQLException {
         ObjectNode data = json.createObjectNode();
@@ -233,7 +242,7 @@ public class TrackingErasure {
         Map<UUID, ArrayNode> replies = new HashMap<>();
         try (var query = connection.prepareStatement("""
                 select id, number, category, target_kind, activity_title, excerpt, context, screen, technical::text as technical,
-                       text, status, resolution, created_at
+                       text, status, resolution, created_at, feature_id
                 from tracking.reports where reporter_id = ? order by created_at, id limit ?
                 """)) {
             bind(query, userId, EXPORT_LIMIT);
@@ -247,6 +256,7 @@ public class TrackingErasure {
                             .put("text", rows.getString("text")).put("status", rows.getString("status"))
                             .put("resolution", rows.getString("resolution"))
                             .put("createdAt", instant(rows.getObject("created_at", OffsetDateTime.class)));
+                    if (rows.getString("feature_id") != null) report.put("featureId", rows.getString("feature_id"));
                     report.set("technical", readJson(json, rows.getString("technical")));
                     replies.put(id, report.putArray("events"));
                 }
@@ -296,6 +306,39 @@ public class TrackingErasure {
                             .put("body", rows.getString("body")).put("link", rows.getString("link"))
                             .put("createdAt", instant(rows.getObject("created_at", OffsetDateTime.class)))
                             .put("readAt", instant(rows.getObject("read_at", OffsetDateTime.class)));
+                }
+            }
+        }
+        ArrayNode results = data.putArray("testResults");
+        try (var query = connection.prepareStatement("""
+                select feature_id, verdict, updated_at from tracking.test_results where tester_id = ?
+                order by feature_id limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    results.addObject().put("featureId", rows.getString("feature_id"))
+                            .put("verdict", rows.getString("verdict"))
+                            .put("updatedAt", instant(rows.getObject("updated_at", OffsetDateTime.class)));
+                }
+            }
+        }
+        ArrayNode reviews = data.putArray("moduleReviews");
+        try (var query = connection.prepareStatement("""
+                select module_id, module_title, level_code, language_id, rating, opinion, improvements, created_at,
+                       updated_at, handled_at is not null as handled
+                from tracking.module_reviews where reviewer_id = ? order by created_at, id limit ?
+                """)) {
+            bind(query, userId, EXPORT_LIMIT);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    reviews.addObject().put("moduleId", rows.getString("module_id"))
+                            .put("moduleTitle", rows.getString("module_title")).put("levelCode", rows.getString("level_code"))
+                            .put("languageId", rows.getString("language_id")).put("rating", rows.getInt("rating"))
+                            .put("opinion", rows.getString("opinion")).put("improvements", rows.getString("improvements"))
+                            .put("createdAt", instant(rows.getObject("created_at", OffsetDateTime.class)))
+                            .put("updatedAt", instant(rows.getObject("updated_at", OffsetDateTime.class)))
+                            .put("handled", rows.getBoolean("handled"));
                 }
             }
         }

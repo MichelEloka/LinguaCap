@@ -19,6 +19,12 @@
  *   compléments passent par `next()` : ce module est chargé avant mock-exchanges.
  * - Données d'exemple : signalement nouveau de Léa (passage du dialogue A2), son coupé signalé par Yanis pris en charge par
  *   Inès Morel avec une réponse, bogue d'écran de Hugo résolu (réponse non vue), erreur de contenu signalée par Marie Weber.
+ * - Retours des testeurs (EVO-058) : cible `feature` (`featureId`), réservée aux testeurs (drapeaux de mock-testing) ;
+ *   catégorie `idea` seulement avec elle ; hors du plafond de 10 par jour, 100 par jour et 3 ouverts par fonctionnalité
+ *   (« ne marche pas » et idées ensemble, 409) ; traités par l'administration seule ; exclus de `mine` et `queue` sans
+ *   `target=feature` et de l'élément `reports` de la cloche ; lien `/espace/tests?fonction=<id>`, avis aux titres des
+ *   retours de test ; un « corrigé » (`fixed`) d'un « ne marche pas » remet le verdict du testeur à « À retester ».
+ *   `createFeatureReport` sert aussi PUT /tests/results et POST /tests/ideas (mock-testing).
  */
 import type { Context, Route, UserRec } from './mock-api';
 import { conflict, extensionState, forbidden, IDS, invalid, newId, notFound, now, state, userById, UUID, VERSIONS } from './mock-api';
@@ -31,6 +37,7 @@ import type {
 import { chosenResolutions, hiddenMessageText, reportLimits } from './reports';
 import type { LibraryActivity } from './v2';
 import { pilotToday } from './pilot-day';
+import { ensureTesting, isTester, markRetest } from './mock-testing';
 
 type Json = Record<string, unknown>;
 
@@ -43,6 +50,8 @@ interface ReportRecord {
   languageId: string | null; levelCode: string | null; trackVersionId: string | null; activityId: string | null; activityTitle: string | null;
   anchor: QuestionAnchor | null; context: ReportContext | null; sessionId: string | null; messageId: string | null; questionMessageId: string | null;
   screen: string | null; excerpt: string; technical: ReportTechnical; text: string;
+  /** Fonctionnalité testée (cible `feature`) ; absent d'un état enregistré avant EVO-058. */
+  featureId?: string | null;
   status: ReportStatus; resolution: ReportResolution | null; duplicateOf: string | null; assigneeId: string | null; clientId: string;
   createdAt: string; updatedAt: string; reporterSeenAt: string | null; events: EventRecord[];
 }
@@ -74,6 +83,11 @@ const ACTIVITY_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const QUESTION_REF = /^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/;
 const ASSET_REF = /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/;
 const SCREEN = /^\/[A-Za-z0-9/:._-]{0,119}$/;
+const FEATURE_ID = /^(learner|teacher|follower|admin|common)(\.[a-z0-9]+(-[a-z0-9]+)*){2}$/;
+/** Débits des retours des testeurs (hors des 10 signalements par jour). */
+const FEATURE_PER_DAY = 100;
+const FEATURE_OPEN = 3;
+const isFeature = (report: Pick<ReportRecord, 'targetKind'>) => report.targetKind === 'feature';
 const isUuid = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-fA-F-]{36}$/.test(value);
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
 const clip = (text: string, max: number = reportLimits.excerpt) => {
@@ -119,6 +133,7 @@ function person(id: string | null, role: ReportRole | null): ReportPerson {
 
 /** Lien utile au lecteur : l'activité pour l'élève qui l'a signalée, sinon les messages ou les questions. */
 function link(report: ReportRecord, actor: UserRec, mine: boolean) {
+  if (isFeature(report)) return report.featureId ? `/espace/tests?fonction=${report.featureId}` : '/espace/tests';
   if (report.targetKind === 'activity') {
     if (!mine || actor.role !== 'learner' || !report.trackVersionId || (report.context !== 'session' && report.context !== 'library')) return null;
     return report.context === 'session' && report.sessionId ? `/espace/seance/${report.sessionId}`
@@ -153,7 +168,7 @@ function reportView(report: ReportRecord, actor: UserRec, withEvents = true): Re
       kind: report.targetKind, languageId: report.languageId, levelCode: report.levelCode, trackVersionId: report.trackVersionId,
       activityId: report.activityId, activityTitle: report.activityTitle, anchor: report.anchor ? { ...report.anchor, excerpt } : null, excerpt,
       context: report.context, sessionId: report.sessionId, messageId: report.messageId, questionMessageId: report.questionMessageId,
-      messageHidden: hidden, link: link(report, actor, mine),
+      messageHidden: hidden, link: link(report, actor, mine), featureId: report.featureId ?? null,
     },
     screen: report.screen, technical: staff || mine ? { ...report.technical } : null, text: report.text,
     reporter: staff ? person(report.reporterId, report.reporterRole) : null,
@@ -165,6 +180,7 @@ function reportView(report: ReportRecord, actor: UserRec, withEvents = true): Re
 }
 
 function findReport(actor: UserRec, id: string) {
+  ensureTesting();
   const report = data().reports.find((item) => item.id === id);
   if (!report || !canRead(actor, report)) throw notFound('Signalement introuvable.');
   return report;
@@ -318,14 +334,87 @@ async function questionMessageTarget(actor: UserRec, messageId: unknown, request
 }
 
 /** Même élément (débit de 3 en cours) : comme la requête de `ReportStore.create`. */
-const sameElement = (a: ReportRecord, b: ReportRecord) => a.targetKind === b.targetKind && a.levelCode === b.levelCode
+const sameElement = (a: ReportRecord, b: ReportRecord) => a.targetKind === b.targetKind && (a.featureId ?? null) === (b.featureId ?? null) && a.levelCode === b.levelCode
   && a.activityId === b.activityId && (a.anchor?.kind ?? null) === (b.anchor?.kind ?? null) && (a.anchor?.ref ?? null) === (b.anchor?.ref ?? null)
   && a.messageId === b.messageId && a.questionMessageId === b.questionMessageId && (a.targetKind !== 'screen' || a.screen === b.screen);
+
+/**
+ * Retour d'un testeur (cible `feature`) : « ne marche pas » (`bug`, ou autre catégorie de signalement) ou idée (`idea`).
+ * Testeurs seulement (403) ; identifiant au motif du contrat (400) ; `clientId` rejoué → 200 ; 100 par jour et 3 ouverts
+ * par fonctionnalité (409). Sert POST /reports, PUT /tests/results (`ko`) et POST /tests/ideas.
+ */
+export function createFeatureReport(actor: UserRec, fields: { category: unknown; featureId: unknown; text: unknown; clientId: unknown; technical?: unknown; screen?: unknown }) {
+  ensureTesting();
+  if (!isTester(actor.id)) throw forbidden('Les retours de test sont réservés aux testeurs.');
+  const category = fields.category as ReportCategory;
+  if (category !== 'idea' && !categories.includes(category)) throw invalid('Catégorie inconnue pour un retour de test.');
+  if (typeof fields.featureId !== 'string' || fields.featureId.length > 120 || !FEATURE_ID.test(fields.featureId)) {
+    throw invalid('Fonctionnalité invalide : identifiant du catalogue des testeurs attendu.');
+  }
+  const text = checkText(fields.text, reportLimits.text, category === 'idea' ? 'L’idée' : 'Le retour') as string;
+  if (!isUuid(fields.clientId)) throw invalid('Identifiant d’envoi (clientId) attendu.');
+  const replay = data().reports.find((report) => report.reporterId === actor.id && report.clientId === fields.clientId);
+  if (replay) return { status: 200, body: reportView(replay, actor) };
+  const mine = data().reports.filter((report) => report.reporterId === actor.id && isFeature(report));
+  const today = pilotToday();
+  if (mine.filter((report) => pilotToday(0, new Date(report.createdAt)) === today).length >= FEATURE_PER_DAY) {
+    throw conflict(`Vous avez déjà envoyé ${FEATURE_PER_DAY} retours aujourd’hui : vous pourrez en envoyer d’autres demain.`);
+  }
+  if (mine.filter((report) => open(report.status) && report.featureId === fields.featureId).length >= FEATURE_OPEN) {
+    throw conflict('Vous avez déjà 3 retours ouverts sur cette fonctionnalité : l’équipe les examine avant d’en recevoir d’autres.');
+  }
+  const at = now();
+  const record: ReportRecord = {
+    id: newId(), number: data().next, reporterId: actor.id, reporterRole: actor.role, category, targetKind: 'feature', featureId: fields.featureId,
+    languageId: null, levelCode: null, trackVersionId: null, activityId: null, activityTitle: null, anchor: null, context: null, sessionId: null,
+    messageId: null, questionMessageId: null, screen: typeof fields.screen === 'string' && SCREEN.test(fields.screen) ? fields.screen : null,
+    excerpt: '', technical: technicalOf(fields.technical), text, status: 'new', resolution: null, duplicateOf: null, assigneeId: null,
+    clientId: fields.clientId, createdAt: at, updatedAt: at, reporterSeenAt: at, events: [],
+  };
+  data().next += 1;
+  data().reports.push(record);
+  return { status: 201, body: reportView(record, actor) };
+}
+
+/** Retour d'exemple (données de mock-testing) : rangé tel quel, avec son historique. */
+export function seedFeatureReport(fields: {
+  reporterId: string; reporterRole: ReportRole; category: 'bug' | 'idea'; featureId: string; text: string; createdAt: string;
+  status?: ReportStatus; resolution?: ReportResolution | null; assigneeId?: string | null; reporterSeenAt?: string | null;
+  events?: (Partial<EventRecord> & Pick<EventRecord, 'kind' | 'createdAt'>)[];
+}) {
+  const events = (fields.events ?? []).map((item): EventRecord => ({
+    id: newId(), authorId: IDS.morel, authorRole: 'admin', status: null, resolution: null, text: null, visibleToReporter: true, clientId: null, ...item,
+  }));
+  const record: ReportRecord = {
+    id: newId(), number: data().next, reporterId: fields.reporterId, reporterRole: fields.reporterRole, category: fields.category, targetKind: 'feature',
+    featureId: fields.featureId, languageId: null, levelCode: null, trackVersionId: null, activityId: null, activityTitle: null, anchor: null,
+    context: null, sessionId: null, messageId: null, questionMessageId: null, screen: null, excerpt: '', technical: {}, text: fields.text,
+    status: fields.status ?? 'new', resolution: fields.resolution ?? null, duplicateOf: null, assigneeId: fields.assigneeId ?? null, clientId: newId(),
+    createdAt: fields.createdAt, updatedAt: events.at(-1)?.createdAt ?? fields.createdAt, reporterSeenAt: fields.reporterSeenAt === undefined ? fields.createdAt : fields.reporterSeenAt,
+    events,
+  };
+  data().next += 1;
+  data().reports.push(record);
+  return record.id;
+}
+
+/** Retours des testeurs (synthèse de mock-testing) : fonctionnalité, genre, état, auteur. */
+export function featureReports() {
+  return data().reports.filter(isFeature).map((report) => ({
+    id: report.id, featureId: report.featureId ?? '', category: report.category, status: report.status, reporterId: report.reporterId,
+    createdAt: report.createdAt, updatedAt: report.updatedAt,
+  }));
+}
 
 async function createReport({ actor, body, request }: Context) {
   const target = (typeof body.target === 'object' && body.target !== null ? body.target : null) as Json | null;
   if (!target) throw invalid('Indiquez l’élément signalé.');
+  if (target.kind === 'feature') {
+    return createFeatureReport(actor, { category: body.category, featureId: target.featureId, text: body.text, clientId: body.clientId,
+      technical: body.technical, screen: body.screen });
+  }
   const category = body.category as ReportCategory;
+  if (category === 'idea') throw invalid('Une idée d’amélioration se propose sur une fonctionnalité, depuis l’espace « Tests ».');
   if (!categories.includes(category)) {
     throw invalid('Catégorie inconnue : bogue, erreur dans le contenu, son ou image défectueux, contenu inapproprié ou autre.');
   }
@@ -398,7 +487,8 @@ async function createReport({ actor, body, request }: Context) {
       record.activityId = target.activityId;
     }
   }
-  const mine = data().reports.filter((report) => report.reporterId === actor.id);
+  // Les retours des testeurs (`feature`) ne comptent pas dans les 10 signalements par jour.
+  const mine = data().reports.filter((report) => report.reporterId === actor.id && !isFeature(report));
   const today = pilotToday();
   if (mine.filter((report) => pilotToday(0, new Date(report.createdAt)) === today).length >= reportLimits.perDay) {
     throw conflict('Vous avez déjà envoyé 10 signalements aujourd’hui : vous pourrez en envoyer d’autres demain.');
@@ -419,16 +509,23 @@ async function createReport({ actor, body, request }: Context) {
 const statusOrder = (status: ReportStatus) => status === 'new' ? 0 : status === 'in_progress' ? 1 : 2;
 
 function listReports(actor: UserRec, query: URLSearchParams) {
+  ensureTesting();
   const scope = query.get('scope') || 'mine';
   const status = query.get('status') || null;
   const category = query.get('category') || null;
+  const target = query.get('target') || null;
   if (scope !== 'mine' && scope !== 'queue') throw invalid('Portée inconnue : mine (mes signalements) ou queue (file de l’équipe).');
+  if (target !== null && target !== 'feature') throw invalid('Filtre inconnu : target=feature (retours des testeurs).');
+  // Retours des testeurs : les siens pour un testeur, la file pour l'administration seule.
+  if (target === 'feature' && scope === 'mine' && !isTester(actor.id)) throw forbidden('Les retours de test sont réservés aux testeurs.');
+  if (target === 'feature' && scope === 'queue' && !isAdmin(actor)) throw forbidden('Les retours des testeurs sont traités par l’administration.');
   if (scope === 'queue' && !isHandler(actor)) throw forbidden('La file des signalements est réservée à l’équipe qui les traite.');
   if (status && !['new', 'in_progress', 'resolved', 'rejected'].includes(status)) throw invalid('État inconnu : new, in_progress, resolved ou rejected.');
-  if (category && !categories.includes(category as ReportCategory)) {
+  if (category && category !== 'idea' && !categories.includes(category as ReportCategory)) {
     throw invalid('Catégorie inconnue : bogue, erreur dans le contenu, son ou image défectueux, contenu inapproprié ou autre.');
   }
-  const scoped = data().reports.filter((report) => scope === 'mine' ? report.reporterId === actor.id : canHandle(actor, report));
+  const scoped = data().reports.filter((report) => (target === 'feature') === isFeature(report)
+    && (scope === 'mine' ? report.reporterId === actor.id : canHandle(actor, report)));
   const counts = {
     new: scoped.filter((report) => report.status === 'new').length,
     inProgress: scoped.filter((report) => report.status === 'in_progress').length,
@@ -456,7 +553,8 @@ async function notifyReporter(report: ReportRecord, actor: UserRec, kind: 'repor
   try {
     const store = await exchanges(request);
     store.notifications.push({
-      id: newId(), recipientId: report.reporterId, kind, title, body, link: `/espace/signalements?report=${report.id}`,
+      id: newId(), recipientId: report.reporterId, kind, title, body,
+      link: isFeature(report) ? link(report, actor, true) : `/espace/signalements?report=${report.id}`,
       learnerId: null, createdAt: now(), readAt: null,
     });
   } catch (error) {
@@ -488,7 +586,12 @@ async function close(report: ReportRecord, actor: UserRec, status: 'resolved' | 
   report.assigneeId ??= actor.id;
   event(report, actor, 'status', { status, resolution, text, visibleToReporter: true });
   const duplicateNumber = duplicateOf ? data().reports.find((item) => item.id === duplicateOf)?.number ?? null : null;
-  const title = status === 'rejected' ? `Votre signalement n° ${report.number} a été clos` : `Votre signalement n° ${report.number} est traité`;
+  // Retour de test : « Corrigé : à retester » remet le verdict du testeur à `retest` ; sinon « Retour de test clos ».
+  if (isFeature(report) && status === 'resolved' && resolution === 'fixed' && report.category !== 'idea' && report.reporterId && report.featureId) {
+    markRetest(report.reporterId, report.featureId);
+  }
+  const title = isFeature(report) ? status === 'resolved' && resolution === 'fixed' ? 'Corrigé : à retester' : 'Retour de test clos'
+    : status === 'rejected' ? `Votre signalement n° ${report.number} a été clos` : `Votre signalement n° ${report.number} est traité`;
   await notifyReporter(report, actor, 'report_resolved', title, closedBody(resolution, duplicateNumber, resolution === 'moderated' ? null : text), request);
 }
 
@@ -518,7 +621,8 @@ async function act(context: Context, action: string) {
       if (report.events.some((item) => item.clientId === body.clientId)) break;
       if (report.status === 'new') { report.status = 'in_progress'; report.assigneeId = actor.id; }
       event(report, actor, 'reply', { text, visibleToReporter: true, clientId: body.clientId });
-      await notifyReporter(report, actor, 'report_answered', `L’équipe LinguaCap a répondu à votre signalement n° ${report.number}`, preview(text), request);
+      await notifyReporter(report, actor, 'report_answered', isFeature(report) ? 'Réponse de l’équipe à votre retour de test'
+        : `L’équipe LinguaCap a répondu à votre signalement n° ${report.number}`, preview(text), request);
       break;
     }
     case 'note': {
@@ -596,7 +700,8 @@ async function summaryWithReports(context: Context) {
   return mapNext<NotificationSummary>(context, (summary) => {
     const { actor } = context;
     if (!isHandler(actor)) return;
-    const count = data().reports.filter((report) => canHandle(actor, report)
+    // Les retours des testeurs ont leur propre élément (`tests`, mock-testing).
+    const count = data().reports.filter((report) => !isFeature(report) && canHandle(actor, report)
       && (report.status === 'new' || (report.status === 'in_progress' && report.assigneeId === actor.id))).length;
     summary.todo = summary.todo.filter((item) => item.kind !== 'reports');
     if (count > 0) {

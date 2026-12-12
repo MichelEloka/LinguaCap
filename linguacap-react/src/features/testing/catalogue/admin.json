@@ -1,0 +1,2258 @@
+{
+  "profile": "admin",
+  "areas": [
+    {
+      "id": "accueil",
+      "title": "Vue d’ensemble"
+    },
+    {
+      "id": "eleves",
+      "title": "Élèves et demandes de suivi"
+    },
+    {
+      "id": "fiche-eleve",
+      "title": "Fiche d’un élève"
+    },
+    {
+      "id": "parcours",
+      "title": "Parcours et séances d’un élève"
+    },
+    {
+      "id": "suiveurs",
+      "title": "Suiveurs d’un élève"
+    },
+    {
+      "id": "messages",
+      "title": "Messages"
+    },
+    {
+      "id": "questions",
+      "title": "Questions"
+    },
+    {
+      "id": "contrats",
+      "title": "Contrats"
+    },
+    {
+      "id": "alertes",
+      "title": "Alertes"
+    },
+    {
+      "id": "invitations",
+      "title": "Invitations"
+    },
+    {
+      "id": "corrections",
+      "title": "Corrections"
+    },
+    {
+      "id": "ressources",
+      "title": "Ressources"
+    },
+    {
+      "id": "catalogue",
+      "title": "Catalogue : niveaux et versions"
+    },
+    {
+      "id": "cine-club",
+      "title": "Catalogue : films du Ciné-club"
+    },
+    {
+      "id": "mediatheque",
+      "title": "Médiathèque"
+    },
+    {
+      "id": "signalements",
+      "title": "Signalements"
+    },
+    {
+      "id": "comptes",
+      "title": "Utilisateurs : comptes"
+    },
+    {
+      "id": "fiche-compte",
+      "title": "Utilisateurs : fiche d’un compte"
+    },
+    {
+      "id": "inscriptions",
+      "title": "Utilisateurs : demandes d’inscription"
+    },
+    {
+      "id": "suppressions",
+      "title": "Utilisateurs : suppressions de comptes"
+    },
+    {
+      "id": "indicateurs",
+      "title": "Indicateurs"
+    },
+    {
+      "id": "telephone",
+      "title": "Sur téléphone"
+    },
+    {
+      "id": "recette",
+      "title": "Recette par les testeurs"
+    }
+  ],
+  "features": [
+    {
+      "id": "admin.accueil.vue-ensemble",
+      "area": "accueil",
+      "title": "Consulter la vue d’ensemble et ses tuiles",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Vue d’ensemble » dans le menu.",
+        "Lire le message d’accueil et les tuiles « Élèves inscrits », « À relancer », « À corriger » et « Cette semaine ».",
+        "Cliquer la tuile « Cette semaine », revenir, puis cliquer « À relancer » et « À corriger »."
+      ],
+      "expected": "La page affiche la date du jour et « Bonjour {prénom}… ». Les tuiles ouvrent « Élèves » filtré sur la semaine, « Alertes » et « Corrections », avec des nombres cohérents."
+    },
+    {
+      "id": "admin.accueil.contrats-a-valider",
+      "area": "accueil",
+      "title": "Ouvrir un contrat depuis « Contrats à valider »",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Vue d’ensemble ».",
+        "Dans la carte « Contrats à valider », cliquer un contrat.",
+        "Revenir et cliquer « Tout voir »."
+      ],
+      "expected": "Le contrat choisi s’ouvre dans « Contrats » ; « Tout voir » ouvre la page « Contrats ».",
+      "condition": "Un contrat proposé par un élève attend une validation"
+    },
+    {
+      "id": "admin.accueil.questions-eleves",
+      "area": "accueil",
+      "title": "Répondre depuis la carte « Questions des élèves »",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Vue d’ensemble ».",
+        "Dans la carte « Questions des élèves », cliquer une question."
+      ],
+      "expected": "« Questions » s’ouvre directement sur le panneau « Répondre à {élève} ». La carte ne liste que les questions auxquelles l’administration peut répondre.",
+      "condition": "Question ouverte d’un élève autonome sans correcteur désigné"
+    },
+    {
+      "id": "admin.accueil.suivi-eleves",
+      "area": "accueil",
+      "title": "Lire relances, échéances, élèves à jour et activité récente",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Vue d’ensemble ».",
+        "Parcourir les cartes « À relancer », « Prochaines échéances » et « Activité récente ».",
+        "Lire l’anneau « Élèves à jour » et sa légende."
+      ],
+      "expected": "Les cartes citent des élèves réels. L’anneau répartit les élèves entre « À jour », « À relancer », « En pause », « Parcours en préparation », « Accueil en cours » et « Sans parcours ». Aucun bouton « Encourager » n’est proposé."
+    },
+    {
+      "id": "admin.accueil.raccourcis",
+      "area": "accueil",
+      "title": "Utiliser les raccourcis et « Inviter un utilisateur »",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir « Vue d’ensemble ».",
+        "Dans « Raccourcis », cliquer « Gérer les utilisateurs », puis revenir.",
+        "Essayer « Consulter les indicateurs », « Valider les contrats », « Lire les messages » et « Traiter les alertes ».",
+        "Cliquer « Inviter un utilisateur » en haut de la page."
+      ],
+      "expected": "Chaque raccourci ouvre la page annoncée. « Inviter un utilisateur » ouvre le panneau d’invitation avec les rôles Élève, Professeur et Équipe."
+    },
+    {
+      "id": "admin.eleves.liste",
+      "area": "eleves",
+      "title": "Voir la liste de tous les élèves",
+      "where": "/espace/eleves",
+      "steps": [
+        "Ouvrir « Élèves ».",
+        "Parcourir les colonnes « Élève », « Niveau », « État », « Progression » et « Prochaine échéance ».",
+        "Cliquer « Actualiser »."
+      ],
+      "expected": "Tous les élèves de la plateforme apparaissent, quel que soit leur professeur, avec leurs badges (« Alerte », « Contrat à valider », « N à corriger »)."
+    },
+    {
+      "id": "admin.eleves.rechercher-filtrer",
+      "area": "eleves",
+      "title": "Rechercher et filtrer les élèves",
+      "where": "/espace/eleves",
+      "steps": [
+        "Ouvrir « Élèves ».",
+        "Taper un nom dans « Rechercher un élève ».",
+        "Cliquer les puces « Alerte ouverte », « Contrat à valider », « En retard », « Échéance sous 7 jours » et « À corriger ».",
+        "Recharger la page, puis cliquer « Effacer les filtres » si aucun élève ne correspond."
+      ],
+      "expected": "Chaque puce affiche son nombre et filtre la liste. Le filtre reste actif après rechargement. Sans résultat, « Aucun élève ne correspond à ces filtres » s’affiche."
+    },
+    {
+      "id": "admin.eleves.filtrer-niveau",
+      "area": "eleves",
+      "title": "Filtrer les élèves par niveau",
+      "where": "/espace/eleves",
+      "steps": [
+        "Ouvrir « Élèves ».",
+        "Dans « Niveau », choisir un niveau.",
+        "Revenir à « Tous niveaux »."
+      ],
+      "expected": "Seuls les élèves du niveau choisi restent ; « Tous niveaux » les réaffiche tous.",
+      "condition": "Élèves inscrits dans plusieurs niveaux"
+    },
+    {
+      "id": "admin.eleves.ouvrir-fiche",
+      "area": "eleves",
+      "title": "Ouvrir la fiche d’un élève",
+      "where": "/espace/eleves",
+      "steps": [
+        "Ouvrir « Élèves ».",
+        "Cliquer une ligne ou l’icône « Voir le suivi ».",
+        "Cliquer « Retour aux élèves »."
+      ],
+      "expected": "La fiche de l’élève s’ouvre ; « Retour aux élèves » ramène à la liste."
+    },
+    {
+      "id": "admin.eleves.demandes-suivi",
+      "area": "eleves",
+      "title": "Consulter toutes les demandes de suivi de l’annuaire",
+      "where": "/espace/eleves/demandes",
+      "steps": [
+        "Ouvrir « Élèves ».",
+        "Cliquer l’onglet « Demandes de suivi ».",
+        "Basculer entre « En attente », « Traitées » et « Toutes »."
+      ],
+      "expected": "Toutes les demandes envoyées aux professeurs apparaissent : élève vers professeur, état, message, « Réponse attendue d’ici le … » ou issue de la demande."
+    },
+    {
+      "id": "admin.eleves.retirer-demande",
+      "area": "eleves",
+      "title": "Retirer une demande de suivi",
+      "where": "/espace/eleves/demandes",
+      "steps": [
+        "Ouvrir « Élèves », onglet « Demandes de suivi ».",
+        "Sur une demande en attente, cliquer « Retirer la demande ».",
+        "Confirmer avec « Retirer la demande »."
+      ],
+      "expected": "« Demande retirée : l’élève et le professeur en sont informés. » s’affiche et la demande passe dans « Traitées ».",
+      "condition": "Une demande de suivi en attente"
+    },
+    {
+      "id": "admin.fiche-eleve.en-tete-onglets",
+      "area": "fiche-eleve",
+      "title": "Lire l’en-tête de la fiche et changer d’onglet",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir la fiche d’un élève.",
+        "Lire les badges (niveau, état, « Alerte ouverte ») et les chiffres « Séances à temps », « Retard », « Pratique estimée », « Dernière activité », « À corriger ».",
+        "Cliquer tour à tour « Séances », « Parcours », « Résultats », « Entraînement », « Mots et cartes », « Questions » et « Messages ».",
+        "Recharger la page."
+      ],
+      "expected": "Chaque onglet s’affiche sans erreur et reste ouvert après rechargement. Aucun bouton « Encourager » n’est proposé à l’administration."
+    },
+    {
+      "id": "admin.fiche-eleve.seances",
+      "area": "fiche-eleve",
+      "title": "Consulter les séances d’un élève",
+      "where": "/espace/eleves/:learnerId?onglet=seances",
+      "steps": [
+        "Ouvrir l’onglet « Séances » de la fiche.",
+        "Filtrer avec « Toutes », « À faire », « En retard » puis « Terminées ».",
+        "Lire « Prochaine séance » et « Alertes de suivi »."
+      ],
+      "expected": "La liste suit le filtre choisi ; la prochaine séance et les alertes ouvertes de l’élève s’affichent."
+    },
+    {
+      "id": "admin.fiche-eleve.accueil-en-cours",
+      "area": "fiche-eleve",
+      "title": "Suivre l’accueil d’un élève et son parcours en préparation",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir la fiche d’un élève dont l’accueil n’est pas terminé.",
+        "Lire la carte « Accueil » de l’onglet « Séances ».",
+        "Cliquer « Voir le parcours »."
+      ],
+      "expected": "Les étapes d’accueil franchies et restantes sont listées ; l’onglet « Parcours » montre le parcours en préparation.",
+      "condition": "Élève dont l’accueil est en cours"
+    },
+    {
+      "id": "admin.fiche-eleve.resultats",
+      "area": "fiche-eleve",
+      "title": "Consulter les résultats et les évaluations d’un élève",
+      "where": "/espace/eleves/:learnerId?onglet=resultats",
+      "steps": [
+        "Ouvrir l’onglet « Résultats ».",
+        "Lire « Réussite moyenne », « Exercices remis », « Meilleur score » et le graphique « Scores des exercices ».",
+        "Lire les cartes du bilan intermédiaire et de l’examen de fin de niveau.",
+        "Dans « Derniers exercices », cliquer « Voir le corrigé »."
+      ],
+      "expected": "Les chiffres correspondent aux remises de l’élève et le corrigé de l’exercice s’ouvre.",
+      "condition": "Élève ayant remis des exercices"
+    },
+    {
+      "id": "admin.fiche-eleve.points-attention-missions",
+      "area": "fiche-eleve",
+      "title": "Ouvrir un point d’attention ou une mission",
+      "where": "/espace/eleves/:learnerId?onglet=resultats",
+      "steps": [
+        "Ouvrir l’onglet « Résultats ».",
+        "Dans « Points d’attention », cliquer l’action proposée (correction de mission, « Écouter », « Corrigé »).",
+        "Dans « Missions », cliquer une mission."
+      ],
+      "expected": "L’action ouvre la correction ou le corrigé concerné ; le détail de la mission montre la remise et, si elle est notée, le score par critère.",
+      "condition": "Élève ayant remis une mission ou une répétition orale"
+    },
+    {
+      "id": "admin.fiche-eleve.entrainement",
+      "area": "fiche-eleve",
+      "title": "Suivre l’entraînement d’un élève",
+      "where": "/espace/eleves/:learnerId?onglet=entrainement",
+      "steps": [
+        "Ouvrir l’onglet « Entraînement ».",
+        "Choisir un niveau dans « Niveau consulté ».",
+        "Lire « Séries faites », « Moyenne », « À revoir », « Productions », « Progression par type » et « Dernières séries »."
+      ],
+      "expected": "Les chiffres et les dernières séries de l’élève s’affichent pour le niveau choisi."
+    },
+    {
+      "id": "admin.fiche-eleve.proposer-serie",
+      "area": "fiche-eleve",
+      "title": "Proposer une série d’entraînement",
+      "where": "/espace/eleves/:learnerId?onglet=entrainement",
+      "steps": [
+        "Ouvrir l’onglet « Entraînement ».",
+        "Cliquer « Proposer une série ».",
+        "Choisir le type et la série, ajouter un mot si besoin, puis cliquer « Proposer »."
+      ],
+      "expected": "« Série proposée à … » s’affiche ; la série apparaît dans « Propositions » et dans les recommandations de l’élève."
+    },
+    {
+      "id": "admin.fiche-eleve.proposer-examen-blanc",
+      "area": "fiche-eleve",
+      "title": "Proposer un examen blanc et ouvrir une copie",
+      "where": "/espace/eleves/:learnerId?onglet=entrainement",
+      "steps": [
+        "Ouvrir l’onglet « Entraînement ».",
+        "Dans « Examens blancs », cliquer « Proposer un examen blanc ».",
+        "Choisir un sujet et cliquer « Proposer ».",
+        "Sur une tentative remise, cliquer « Ouvrir la copie »."
+      ],
+      "expected": "« Examen blanc proposé à … » s’affiche et l’élève le voit dans ses recommandations. « Ouvrir la copie » ouvre la copie dans « Corrections »."
+    },
+    {
+      "id": "admin.fiche-eleve.auto-evaluation",
+      "area": "fiche-eleve",
+      "title": "Activer l’auto-évaluation des productions d’entraînement",
+      "where": "/espace/eleves/:learnerId?onglet=entrainement",
+      "steps": [
+        "Ouvrir l’onglet « Entraînement ».",
+        "Dans « Examens blancs », activer « Productions d’entraînement en auto-évaluation ».",
+        "Le désactiver."
+      ],
+      "expected": "À l’activation : « {élève} évaluera ses productions d’entraînement. » ; à la désactivation, ses productions reviennent dans la file des corrections."
+    },
+    {
+      "id": "admin.fiche-eleve.mots-cartes",
+      "area": "fiche-eleve",
+      "title": "Consulter les cartes de révision et le Ciné-club d’un élève",
+      "where": "/espace/eleves/:learnerId?onglet=cine",
+      "steps": [
+        "Ouvrir l’onglet « Mots et cartes ».",
+        "Lire « Cartes de révision », puis « Séquences faites », « Score moyen » et « Mots notés ».",
+        "Sur une séquence faite, cliquer « Voir le corrigé »."
+      ],
+      "expected": "Les statistiques s’affichent en lecture seule et le corrigé de la séquence s’ouvre."
+    },
+    {
+      "id": "admin.fiche-eleve.proposer-sequence",
+      "area": "fiche-eleve",
+      "title": "Proposer une séquence du Ciné-club",
+      "where": "/espace/eleves/:learnerId?onglet=cine",
+      "steps": [
+        "Ouvrir l’onglet « Mots et cartes ».",
+        "Cliquer « Proposer une séquence ».",
+        "Choisir le film et la séquence, puis cliquer « Proposer »."
+      ],
+      "expected": "« Séquence proposée à … » s’affiche ; l’élève la voit en tête de son Ciné-club."
+    },
+    {
+      "id": "admin.fiche-eleve.messages-lecture-seule",
+      "area": "fiche-eleve",
+      "title": "Lire le fil d’un élève avec son professeur ou son correcteur",
+      "where": "/espace/eleves/:learnerId?onglet=messages",
+      "steps": [
+        "Ouvrir l’onglet « Messages » de la fiche.",
+        "Dans « Fil affiché », choisir « Professeur » ou « Correcteur »."
+      ],
+      "expected": "Le fil s’affiche avec « L’administration lit ce fil sans y écrire… » et sans zone de saisie.",
+      "condition": "Élève ayant échangé avec son professeur ou son correcteur"
+    },
+    {
+      "id": "admin.fiche-eleve.message-equipe",
+      "area": "fiche-eleve",
+      "title": "Écrire à un élève au nom de l’équipe LinguaCap",
+      "where": "/espace/eleves/:learnerId?onglet=messages",
+      "steps": [
+        "Ouvrir l’onglet « Messages » de la fiche.",
+        "Choisir « Équipe » dans « Fil affiché » s’il est proposé.",
+        "Écrire un message et cliquer « Envoyer »."
+      ],
+      "expected": "Le message apparaît dans le fil ; l’élève le reçoit dans ses messages sous « L’équipe LinguaCap »."
+    },
+    {
+      "id": "admin.parcours.vue",
+      "area": "parcours",
+      "title": "Consulter le parcours et le contrat d’un élève",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Ouvrir la fiche d’un élève, onglet « Parcours ».",
+        "Lire la piste des niveaux, « Date cible », « Engagement », « Programme restant » et « Charge nécessaire ».",
+        "Lire les cartes du planning, du contrat et « Test de niveau »."
+      ],
+      "expected": "Le niveau en cours, les chiffres du contrat (et le certificat visé s’il y en a un) et le résultat du test de niveau s’affichent.",
+      "condition": "Élève avec un parcours"
+    },
+    {
+      "id": "admin.parcours.ajouter-cours",
+      "area": "parcours",
+      "title": "Ajouter des cours au parcours d’un élève",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans l’onglet « Parcours », cliquer « Ajouter des cours ».",
+        "Choisir « Bibliothèque » (ou « Mes ressources »), un niveau, puis « Tout le module » ou une activité.",
+        "Régler « Placement dans le parcours », ajouter une « Note pour l’élève (facultative) », puis cliquer « Ajouter au parcours ».",
+        "Cliquer « Valider le nouveau planning » (ou « Plus tard »)."
+      ],
+      "expected": "Les cours rejoignent la carte « Cours ajoutés » et le planning est recalculé après validation.",
+      "condition": "Élève avec un parcours actif"
+    },
+    {
+      "id": "admin.parcours.retirer-cours",
+      "area": "parcours",
+      "title": "Retirer un cours ajouté",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans l’onglet « Parcours », repérer la carte « Cours ajoutés ».",
+        "Cliquer l’icône « Retirer » d’un cours."
+      ],
+      "expected": "Le cours disparaît de la carte et du planning de l’élève.",
+      "condition": "Un cours ajouté au parcours"
+    },
+    {
+      "id": "admin.parcours.proposer-cours",
+      "area": "parcours",
+      "title": "Proposer un cours hors planning",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans l’onglet « Parcours », carte « Cours proposés », cliquer « Proposer » (ou « Proposer un cours »).",
+        "Choisir un cours et écrire une note facultative.",
+        "Cliquer « Proposer à l’élève »."
+      ],
+      "expected": "La proposition apparaît dans « Cours proposés » ; l’élève la voit sur son accueil et peut la marquer faite."
+    },
+    {
+      "id": "admin.parcours.niveau-suivant",
+      "area": "parcours",
+      "title": "Ouvrir le niveau suivant à un élève",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans l’onglet « Parcours », cliquer « Passer au niveau suivant ».",
+        "Confirmer « Ouvrir le niveau … ».",
+        "Après un examen de passage échoué : dans « Examen de passage », cliquer « Ouvrir le niveau suivant » et confirmer."
+      ],
+      "expected": "Le niveau suivant s’ouvre pour l’élève (« Niveau suivant ouvert. » après un échec) et la piste des niveaux est mise à jour.",
+      "condition": "Élève avec un parcours actif et un niveau suivant publié"
+    },
+    {
+      "id": "admin.parcours.pause-reprise",
+      "area": "parcours",
+      "title": "Mettre un parcours en pause puis préparer la reprise",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans l’onglet « Parcours », cliquer « Mettre en pause ».",
+        "Confirmer « Mettre en pause ».",
+        "Choisir une « Date de reprise » et cliquer « Préparer la reprise »."
+      ],
+      "expected": "Le parcours affiche « Parcours en pause », puis un planning de reprise est proposé à partir de la date choisie.",
+      "condition": "Élève avec un parcours actif"
+    },
+    {
+      "id": "admin.parcours.jours-planning",
+      "area": "parcours",
+      "title": "Modifier les jours de travail et valider le planning",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans la carte du planning, cliquer « Modifier les jours ».",
+        "Dans « Jours de l’élève », changer les jours et enregistrer.",
+        "Appliquer une suggestion si le programme est trop chargé, puis cliquer « Valider ce planning »."
+      ],
+      "expected": "Le planning est recalculé et passe à « Planning en vigueur ».",
+      "condition": "Élève avec un parcours actif"
+    },
+    {
+      "id": "admin.parcours.avenant",
+      "area": "parcours",
+      "title": "Proposer un avenant et consulter l’historique des contrats",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans la carte du contrat, cliquer « Proposer un avenant ».",
+        "Modifier les conditions (niveau visé, date, rythme, certificat visé).",
+        "Cliquer « Envoyer l’avenant ».",
+        "Ouvrir « Historique » de la carte du contrat."
+      ],
+      "expected": "« Avenant envoyé à … (contrat n° …) » s’affiche ; l’avenant attend la réponse de l’élève et figure dans l’historique.",
+      "condition": "Élève avec un contrat en vigueur"
+    },
+    {
+      "id": "admin.parcours.annuler-modification",
+      "area": "parcours",
+      "title": "Annuler une modification faite par le professeur",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans l’onglet « Parcours », repérer la carte « Modifications du professeur ».",
+        "Cliquer « Annuler » sur une modification.",
+        "Valider le nouveau planning dans la carte du planning."
+      ],
+      "expected": "« Modification annulée : validez le nouveau planning dans la carte « Planning ». » (ou « Note retirée. ») s’affiche.",
+      "condition": "Une séance modifiée ou une note ajoutée"
+    },
+    {
+      "id": "admin.parcours.examen-passage",
+      "area": "parcours",
+      "title": "Suivre l’examen de passage d’un élève",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans l’onglet « Parcours », repérer la carte « Examen de passage ».",
+        "Lire la tentative et l’état de chaque épreuve, puis ouvrir « Sujets déjà passés ».",
+        "Cliquer « Corriger la copie »."
+      ],
+      "expected": "Les épreuves et les sujets déjà tirés s’affichent ; « Corriger la copie » ouvre la copie dans « Corrections ».",
+      "condition": "Élève ayant commencé ou remis l’examen de passage"
+    },
+    {
+      "id": "admin.parcours.rouvrir-epreuve",
+      "area": "parcours",
+      "title": "Rouvrir une épreuve d’examen après un incident",
+      "where": "/espace/eleves/:learnerId?onglet=parcours",
+      "steps": [
+        "Dans « Examen de passage », cliquer « Rouvrir » sur une épreuve.",
+        "Saisir le « Temps ajouté (minutes) » (1 à 30) et décrire l’« Incident constaté ».",
+        "Cliquer « Rouvrir pour N min »."
+      ],
+      "expected": "« Épreuve … rouverte : l’élève peut la reprendre. » s’affiche ; une même épreuve ne peut être rouverte qu’une fois.",
+      "condition": "Épreuve d’examen de passage remise"
+    },
+    {
+      "id": "admin.parcours.seance-activites",
+      "area": "parcours",
+      "title": "Avancer, reporter, déplacer ou retirer une activité de séance",
+      "where": "/espace/eleves/:learnerId?onglet=seances",
+      "steps": [
+        "Dans l’onglet « Séances », cliquer une séance à venir.",
+        "Ouvrir le menu d’une activité et choisir « Avancer », « Reporter », « Placer avant… » ou « Retirer de la séance ».",
+        "Lire l’aperçu, puis cliquer « Valider le nouveau planning » (ou « Annuler la modification »)."
+      ],
+      "expected": "Le panneau « Séance du … » montre l’aperçu avant validation ; une fois validée, la séance de l’élève est modifiée.",
+      "condition": "Élève avec un parcours actif et des séances à venir"
+    },
+    {
+      "id": "admin.parcours.seance-date",
+      "area": "parcours",
+      "title": "Changer la date d’une séance",
+      "where": "/espace/eleves/:learnerId?onglet=seances",
+      "steps": [
+        "Ouvrir une séance à venir.",
+        "Cliquer « Changer la date » et choisir un autre jour.",
+        "Cliquer « Voir l’aperçu », puis « Valider le nouveau planning »."
+      ],
+      "expected": "L’aperçu jour par jour s’affiche, puis la séance est déplacée ; le changement figure dans « Modifications du professeur ».",
+      "condition": "Séance à venir non commencée"
+    },
+    {
+      "id": "admin.parcours.seance-note",
+      "area": "parcours",
+      "title": "Ajouter une note pour l’élève sur une activité",
+      "where": "/espace/eleves/:learnerId?onglet=seances",
+      "steps": [
+        "Ouvrir une séance à venir.",
+        "Dans le menu d’une activité, choisir « Note pour l’élève ».",
+        "Écrire la note (500 caractères au plus) et cliquer « Enregistrer la note »."
+      ],
+      "expected": "La note est enregistrée (« Modifier la note » la rouvre) ; l’élève la voit dans sa séance.",
+      "condition": "Séance à venir"
+    },
+    {
+      "id": "admin.parcours.seance-ajouter",
+      "area": "parcours",
+      "title": "Ajouter un cours ou une ressource à une séance",
+      "where": "/espace/eleves/:learnerId?onglet=seances",
+      "steps": [
+        "Ouvrir une séance à venir.",
+        "Cliquer « Ajouter à cette séance ».",
+        "Choisir dans « Bibliothèque » ou « Mes ressources », puis cliquer « Ajouter à la séance ».",
+        "Valider le nouveau planning."
+      ],
+      "expected": "L’élément rejoint la séance ; l’élève le voit dans sa séance.",
+      "condition": "Séance à venir"
+    },
+    {
+      "id": "admin.suiveurs.voir",
+      "area": "suiveurs",
+      "title": "Voir les suiveurs d’un élève",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir la fiche d’un élève.",
+        "Sur la ligne « Suiveurs » de l’en-tête, cliquer « Gérer ».",
+        "Ouvrir « Historique »."
+      ],
+      "expected": "Le panneau « Suiveurs » liste les suiveurs en cours (« En cours n / 3 »), les invitations et l’historique ; le badge « Moins de 15 ans » apparaît si besoin. Même section dans la fiche du compte (« Utilisateurs »)."
+    },
+    {
+      "id": "admin.suiveurs.inviter",
+      "area": "suiveurs",
+      "title": "Inviter ou proposer un suiveur pour un élève",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir le panneau « Suiveurs » de l’élève.",
+        "Cliquer « Inviter ».",
+        "Remplir « Prénom et nom », « Adresse électronique » et le « Lien avec l’élève ».",
+        "Cliquer « Inviter le suiveur » (moins de 15 ans) ou « Proposer ce suiveur »."
+      ],
+      "expected": "L’invitation apparaît dans la liste. Pour un élève de 15 ans ou plus, il doit d’abord accepter la proposition.",
+      "condition": "Moins de 3 suiveurs en cours"
+    },
+    {
+      "id": "admin.suiveurs.lire-fil",
+      "area": "suiveurs",
+      "title": "Lire le fil entre un élève et son suiveur",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir « Utilisateurs », puis la fiche d’un élève qui a un suiveur.",
+        "Cliquer « Lire le fil » sur un suiveur.",
+        "Cliquer « Retour aux suiveurs »."
+      ],
+      "expected": "Le fil s’affiche avec « L’administration lit ce fil sans y écrire… », sans zone de saisie.",
+      "condition": "Élève ayant un suiveur"
+    },
+    {
+      "id": "admin.suiveurs.anciens",
+      "area": "suiveurs",
+      "title": "Lire les échanges d’anciens suiveurs",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un élève dont un suiveur a été supprimé.",
+        "Dans « Échanges d’anciens suiveurs », cliquer « Lire le fil »."
+      ],
+      "expected": "Les anciens messages restent lisibles, en lecture seule.",
+      "condition": "Élève dont un suiveur a été supprimé"
+    },
+    {
+      "id": "admin.suiveurs.retirer",
+      "area": "suiveurs",
+      "title": "Retirer un suiveur ou annuler son invitation",
+      "where": "/espace/eleves/:learnerId",
+      "steps": [
+        "Ouvrir le panneau « Suiveurs » de l’élève.",
+        "Cliquer « Retirer » (ou « Annuler l’invitation »).",
+        "Confirmer « Retirer le suiveur »."
+      ],
+      "expected": "Le suiveur passe dans l’« Historique » et ne voit plus l’élève ; « Garder » annule l’action.",
+      "condition": "Un suiveur ou une invitation en cours"
+    },
+    {
+      "id": "admin.suiveurs.moins-15-ans",
+      "area": "suiveurs",
+      "title": "Indiquer qu’un élève a moins de 15 ans",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir « Utilisateurs », puis la fiche d’un élève.",
+        "Dans « Suiveurs », activer « Élève de moins de 15 ans ».",
+        "Le désactiver."
+      ],
+      "expected": "Le réglage est enregistré ; au retrait, « Mention « moins de 15 ans » retirée. » s’affiche. Les liens imposés portent « Imposé, élève de moins de 15 ans »."
+    },
+    {
+      "id": "admin.suiveurs.eleves-suivis",
+      "area": "suiveurs",
+      "title": "Voir les élèves suivis par un suiveur",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir « Utilisateurs » et cliquer la puce « Suiveurs ».",
+        "Ouvrir la fiche d’un suiveur.",
+        "Lire la section « Élèves suivis »."
+      ],
+      "expected": "Les élèves suivis sont listés ; la fiche ne propose ni changement de rôle ni permission.",
+      "condition": "Un compte suiveur actif"
+    },
+    {
+      "id": "admin.messages.boite",
+      "area": "messages",
+      "title": "Consulter la boîte de réception",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « Messages ».",
+        "Basculer entre « Tous » et « Non lus ».",
+        "Taper un nom dans « Rechercher un élève »."
+      ],
+      "expected": "La « Boîte de réception » liste les conversations ouvertes avec les élèves ; le filtre et la recherche réduisent la liste.",
+      "condition": "Administration ou permission « Correction »",
+      "only": "correction"
+    },
+    {
+      "id": "admin.messages.repondre",
+      "area": "messages",
+      "title": "Répondre à un élève dans une conversation",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir « Messages » et cliquer une conversation.",
+        "Cliquer « Afficher les messages précédents » si le fil est long.",
+        "Écrire dans « Écrire à {prénom}… » et cliquer « Envoyer » (ou Ctrl + Entrée)."
+      ],
+      "expected": "Le message apparaît aussitôt dans le fil, puis « Lu » quand l’élève l’a lu. L’administration écrit au nom de « L’équipe LinguaCap ».",
+      "condition": "Administration ou permission « Correction » ; une conversation existante",
+      "only": "correction"
+    },
+    {
+      "id": "admin.messages.echec-envoi",
+      "area": "messages",
+      "title": "Renvoyer un message dont l’envoi a échoué",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir une conversation et couper la connexion.",
+        "Envoyer un message.",
+        "Rétablir la connexion et cliquer « Réessayer » (ou « Annuler »)."
+      ],
+      "expected": "Le message en échec est signalé ; « Réessayer » l’envoie, « Annuler » le retire.",
+      "condition": "Administration ou permission « Correction »",
+      "only": "correction"
+    },
+    {
+      "id": "admin.messages.message-masque",
+      "area": "messages",
+      "title": "Lire un message masqué par la modération",
+      "where": "/espace/eleves/:learnerId?onglet=messages",
+      "steps": [
+        "Masquer un message depuis « Signalements ».",
+        "Ouvrir le fil concerné dans la fiche de l’élève."
+      ],
+      "expected": "Le message reste lisible pour l’administration avec sa mention de masquage ; l’élève et le professeur ne voient plus son texte.",
+      "condition": "Un message masqué après signalement"
+    },
+    {
+      "id": "admin.questions.liste",
+      "area": "questions",
+      "title": "Consulter les questions des élèves",
+      "where": "/espace/questions",
+      "steps": [
+        "Ouvrir « Questions ».",
+        "Basculer entre « Ouvertes », « Répondues » et « Closes ».",
+        "Choisir un élève dans « Tous les élèves »."
+      ],
+      "expected": "Les questions s’affichent avec l’extrait cité. Pour un élève suivi, « Lecture seule : la personne qui suit cet élève répond. » remplace « Répondre ». L’onglet « Questions » de la fiche élève montre les mêmes.",
+      "condition": "Administration ou permission « Correction »",
+      "only": "correction"
+    },
+    {
+      "id": "admin.questions.voir-activite",
+      "area": "questions",
+      "title": "Voir une question dans son activité",
+      "where": "/espace/questions",
+      "steps": [
+        "Ouvrir « Questions ».",
+        "Cliquer « Voir dans l’activité » sur une question."
+      ],
+      "expected": "L’activité s’ouvre en aperçu sur l’élément cité par l’élève.",
+      "condition": "Administration ou permission « Correction »",
+      "only": "correction"
+    },
+    {
+      "id": "admin.questions.repondre",
+      "area": "questions",
+      "title": "Répondre à la question d’un élève autonome",
+      "where": "/espace/questions",
+      "steps": [
+        "Ouvrir « Questions » et cliquer « Répondre » sur une question ouverte.",
+        "Écrire dans « Votre réponse ».",
+        "Cliquer « Envoyer », puis « Compléter la réponse » pour ajouter un message."
+      ],
+      "expected": "« Réponse envoyée à … » s’affiche et la question passe dans « Répondues » ; l’élève lit la réponse sous l’élément cité.",
+      "condition": "Question d’un élève autonome sans correcteur (ou, pour l’équipe, d’un élève désigné)",
+      "only": "correction"
+    },
+    {
+      "id": "admin.questions.clore",
+      "area": "questions",
+      "title": "Clore une question sans répondre",
+      "where": "/espace/questions",
+      "steps": [
+        "Ouvrir le panneau « Répondre à … » d’une question.",
+        "Cliquer « Clore »."
+      ],
+      "expected": "« Question close. » s’affiche et la question passe dans « Closes ».",
+      "condition": "Question d’un élève autonome sans correcteur (ou, pour l’équipe, d’un élève désigné)",
+      "only": "correction"
+    },
+    {
+      "id": "admin.contrats.liste",
+      "area": "contrats",
+      "title": "Voir les contrats à valider et en attente de l’élève",
+      "where": "/espace/contrats",
+      "steps": [
+        "Ouvrir « Contrats ».",
+        "Lire les chiffres « À valider », « En attente de l’élève » et « Plus ancien ».",
+        "Parcourir les cartes « À valider » et « En attente de l’élève »."
+      ],
+      "expected": "Les contrats de tous les élèves sont listés, avec leur ancienneté. Sans contrat, la page l’indique."
+    },
+    {
+      "id": "admin.contrats.examiner",
+      "area": "contrats",
+      "title": "Examiner un contrat proposé par un élève",
+      "where": "/espace/contrats",
+      "steps": [
+        "Ouvrir « Contrats ».",
+        "Cliquer « Examiner » sur un contrat (ou « Examiner le contrat » depuis l’onglet « Parcours » de la fiche)."
+      ],
+      "expected": "Le panneau « Contrat de {élève} » présente les conditions proposées (certificat visé compris), la difficulté, le test de niveau, le planning et l’historique.",
+      "condition": "Un contrat à valider"
+    },
+    {
+      "id": "admin.contrats.valider",
+      "area": "contrats",
+      "title": "Valider un contrat",
+      "where": "/espace/contrats",
+      "steps": [
+        "Examiner un contrat à valider.",
+        "Écrire au besoin « Un mot pour {prénom} (facultatif) ».",
+        "Cliquer « Valider le contrat »."
+      ],
+      "expected": "« Contrat de … validé : ses conditions sont désormais engagées. » s’affiche et le contrat quitte « À valider ».",
+      "condition": "Un contrat à valider"
+    },
+    {
+      "id": "admin.contrats.contre-proposition",
+      "area": "contrats",
+      "title": "Proposer un autre contrat à l’élève",
+      "where": "/espace/contrats",
+      "steps": [
+        "Examiner un contrat à valider.",
+        "Cliquer « Proposer un autre contrat » et modifier les conditions.",
+        "Cliquer « Envoyer la contre-proposition »."
+      ],
+      "expected": "« Contre-proposition envoyée à … (contrat n° …) » s’affiche ; le contrat passe « En attente de l’élève ».",
+      "condition": "Un contrat à valider"
+    },
+    {
+      "id": "admin.alertes.consulter",
+      "area": "alertes",
+      "title": "Consulter les alertes ouvertes",
+      "where": "/espace/alertes",
+      "steps": [
+        "Ouvrir « Alertes ».",
+        "Cliquer une alerte de la liste.",
+        "Cliquer « Toutes les alertes » pour revenir."
+      ],
+      "expected": "Le détail montre « Motif de l’alerte », « Séances en retard », « Prochain jalon », « Échéance du jalon » et « Dernier encouragement ». Sans alerte : « Aucune alerte ouverte »."
+    },
+    {
+      "id": "admin.alertes.suivi-planning",
+      "area": "alertes",
+      "title": "Ouvrir le suivi ou le planning depuis une alerte",
+      "where": "/espace/alertes",
+      "steps": [
+        "Ouvrir une alerte.",
+        "Cliquer « Voir le suivi ».",
+        "Revenir et cliquer « Revoir le planning »."
+      ],
+      "expected": "« Voir le suivi » ouvre la fiche de l’élève ; « Revoir le planning » ouvre son onglet « Parcours ».",
+      "condition": "Une alerte ouverte"
+    },
+    {
+      "id": "admin.invitations.inviter-eleve",
+      "area": "invitations",
+      "title": "Inviter un élève",
+      "where": "/espace/invitations",
+      "steps": [
+        "Ouvrir « Invitations » et cliquer « Inviter un utilisateur ».",
+        "Dans « Rôle », choisir « Élève ».",
+        "Remplir « Nom complet », « Adresse e-mail », « Professeur référent » (ou « Aucun : élève autonome ») et « Langue apprise ».",
+        "Activer « Élève de moins de 15 ans » si besoin, puis cliquer « Envoyer l’invitation »."
+      ],
+      "expected": "« Invitation envoyée à {adresse}. » s’affiche et l’invitation apparaît « En attente » dans la liste."
+    },
+    {
+      "id": "admin.invitations.inviter-professeur",
+      "area": "invitations",
+      "title": "Inviter un professeur",
+      "where": "/espace/invitations",
+      "steps": [
+        "Cliquer « Inviter un utilisateur ».",
+        "Dans « Rôle », choisir « Professeur ».",
+        "Remplir « Nom complet » et « Adresse e-mail », puis cliquer « Envoyer l’invitation »."
+      ],
+      "expected": "L’invitation apparaît avec le rôle Professeur ; à l’activation, le professeur passe par son accueil."
+    },
+    {
+      "id": "admin.invitations.inviter-equipe",
+      "area": "invitations",
+      "title": "Inviter un membre de l’équipe",
+      "where": "/espace/invitations",
+      "steps": [
+        "Cliquer « Inviter un utilisateur ».",
+        "Dans « Rôle », choisir « Équipe ».",
+        "Remplir « Nom complet » et « Adresse e-mail », puis cliquer « Envoyer l’invitation »."
+      ],
+      "expected": "L’invitation apparaît avec le rôle Équipe ; les permissions se donnent ensuite dans la fiche du compte."
+    },
+    {
+      "id": "admin.invitations.liste",
+      "area": "invitations",
+      "title": "Rechercher et filtrer les invitations",
+      "where": "/espace/invitations",
+      "steps": [
+        "Ouvrir « Invitations ».",
+        "Chercher dans « Nom ou adresse e-mail ».",
+        "Filtrer avec « Toutes », « En attente », « Acceptées », « Expirées » puis « Annulées »."
+      ],
+      "expected": "La liste montre « Personne », « Rôle », « État » et « Dernier envoi », avec « Envoi à relancer » ou « Expire le … » quand c’est utile."
+    },
+    {
+      "id": "admin.invitations.renvoyer",
+      "area": "invitations",
+      "title": "Renvoyer une invitation",
+      "where": "/espace/invitations",
+      "steps": [
+        "Ouvrir « Invitations ».",
+        "Cliquer « Renvoyer » sur une invitation en attente ou expirée."
+      ],
+      "expected": "« Invitation renvoyée à … » s’affiche et « Dernier envoi » est mis à jour. Réinviter la même adresse renvoie aussi l’invitation existante, sans doublon.",
+      "condition": "Une invitation en attente ou expirée"
+    },
+    {
+      "id": "admin.invitations.annuler",
+      "area": "invitations",
+      "title": "Annuler une invitation",
+      "where": "/espace/invitations",
+      "steps": [
+        "Ouvrir « Invitations ».",
+        "Cliquer « Annuler » sur une invitation en attente.",
+        "Confirmer « Annuler l’invitation » (ou « Garder l’invitation »)."
+      ],
+      "expected": "L’invitation passe dans « Annulées » et son lien ne fonctionne plus.",
+      "condition": "Une invitation en attente"
+    },
+    {
+      "id": "admin.corrections.files",
+      "area": "corrections",
+      "title": "Consulter et filtrer les files de correction",
+      "where": "/espace/corrections",
+      "steps": [
+        "Ouvrir « Corrections ».",
+        "Basculer entre « Copies », « Missions » et « Répétitions orales ».",
+        "Dans « Copies à corriger », chercher un élève et choisir « En retard » puis « Toutes »."
+      ],
+      "expected": "Chaque onglet affiche son nombre et les remises, les plus anciennes d’abord (tous les élèves pour l’administration).",
+      "condition": "Administration ou permission « Correction »",
+      "only": "correction"
+    },
+    {
+      "id": "admin.corrections.copie-evaluation",
+      "area": "corrections",
+      "title": "Corriger une copie d’évaluation",
+      "where": "/espace/corrections/:attemptId",
+      "steps": [
+        "Onglet « Copies », ouvrir une copie.",
+        "Remplir la « Grille de correction » de chaque partie et ses commentaires.",
+        "Rédiger l’« Appréciation générale et points à travailler ».",
+        "Cliquer « Enregistrer la correction »."
+      ],
+      "expected": "« Correction enregistrée pour … » s’affiche, la copie quitte la file et « Copie suivante : … » ouvre la suivante.",
+      "condition": "Administration ou permission « Correction » ; une copie remise",
+      "only": "correction"
+    },
+    {
+      "id": "admin.corrections.examen-passage",
+      "area": "corrections",
+      "title": "Corriger une copie d’examen de passage, épreuve par épreuve",
+      "where": "/espace/corrections/:attemptId",
+      "steps": [
+        "Onglet « Copies », ouvrir une copie d’examen de passage.",
+        "Corriger chaque épreuve dans son onglet, puis lire « Synthèse ».",
+        "Cliquer « Enregistrer la correction »."
+      ],
+      "expected": "La note de chaque épreuve et le résultat s’affichent ; en cas d’échec, le niveau suivant reste fermé et l’élève peut repasser un autre sujet.",
+      "condition": "Administration ou permission « Correction » ; un examen de passage remis",
+      "only": "correction"
+    },
+    {
+      "id": "admin.corrections.examen-blanc",
+      "area": "corrections",
+      "title": "Corriger une copie d’examen blanc",
+      "where": "/espace/corrections/:attemptId?blanc=1",
+      "steps": [
+        "Ouvrir la copie depuis « Ouvrir la copie » (onglet « Entraînement » de la fiche) ou la file « Copies ».",
+        "Remplir la grille et l’appréciation.",
+        "Cliquer « Enregistrer la correction »."
+      ],
+      "expected": "La correction est enregistrée et l’élève voit le résultat selon la règle de son format d’examen.",
+      "condition": "Administration ou permission « Correction » ; un examen blanc remis, sans auto-évaluation",
+      "only": "correction"
+    },
+    {
+      "id": "admin.corrections.mission",
+      "area": "corrections",
+      "title": "Corriger une mission",
+      "where": "/espace/corrections/missions/:id",
+      "steps": [
+        "Onglet « Missions », ouvrir une mission.",
+        "Noter chaque critère de la « Grille de correction ».",
+        "Choisir « Valider la mission » ou « À reprendre » et rédiger le retour (modèle « Points forts / À retravailler / Relance » au besoin).",
+        "Cliquer « Valider la mission » ou « Demander une reprise »."
+      ],
+      "expected": "La mission quitte la file ; l’élève voit son score et le retour. « Mission suivante » ouvre la suivante. La correction est refusée tant qu’un critère manque.",
+      "condition": "Administration ou permission « Correction » ; une mission remise",
+      "only": "correction"
+    },
+    {
+      "id": "admin.corrections.repetition-orale",
+      "area": "corrections",
+      "title": "Valider une répétition orale",
+      "where": "/espace/corrections/oral/:id",
+      "steps": [
+        "Onglet « Répétitions orales », ouvrir une répétition.",
+        "Écouter l’enregistrement face à la « Phrase à répéter ».",
+        "Écrire un « Conseil pour l’élève (facultatif) ».",
+        "Cliquer « Valider la répétition » ou « À reprendre »."
+      ],
+      "expected": "La répétition quitte la file ; l’élève voit la décision. « Répétition suivante » ouvre la suivante.",
+      "condition": "Administration ou permission « Correction » ; une répétition enregistrée sans reconnaissance vocale",
+      "only": "correction"
+    },
+    {
+      "id": "admin.ressources.creer",
+      "area": "ressources",
+      "title": "Créer une ressource",
+      "where": "/espace/ressources",
+      "steps": [
+        "Ouvrir « Ressources » et cliquer « Nouvelle ressource ».",
+        "Choisir le « Genre de ressource » (document PDF, image, son, lien ou consigne).",
+        "Remplir les champs, déposer le fichier si besoin, et vérifier l’« Aperçu côté élève ».",
+        "Cliquer « Créer la ressource »."
+      ],
+      "expected": "« « … » rejoint vos ressources. » s’affiche et la ressource apparaît dans la liste. Un fichier refusé (WebP animée, par exemple) est signalé avant l’envoi."
+    },
+    {
+      "id": "admin.ressources.filtrer",
+      "area": "ressources",
+      "title": "Rechercher et filtrer les ressources",
+      "where": "/espace/ressources",
+      "steps": [
+        "Ouvrir « Ressources ».",
+        "Chercher par titre, choisir un niveau (« Tous niveaux ») et un genre.",
+        "Afficher les « Archivées »."
+      ],
+      "expected": "La liste suit les filtres ; les ressources archivées n’apparaissent qu’avec ce filtre.",
+      "condition": "Des ressources créées"
+    },
+    {
+      "id": "admin.ressources.modifier-archiver",
+      "area": "ressources",
+      "title": "Modifier ou archiver une ressource",
+      "where": "/espace/ressources",
+      "steps": [
+        "Ouvrir une ressource de la liste.",
+        "Cliquer « Modifier », changer un champ et enregistrer.",
+        "Cliquer « Archiver » et confirmer « Archiver cette ressource ? »."
+      ],
+      "expected": "« … est enregistrée » s’affiche après modification ; la ressource archivée quitte la liste courante.",
+      "condition": "Une ressource créée"
+    },
+    {
+      "id": "admin.ressources.partager",
+      "area": "ressources",
+      "title": "Proposer une ressource à un élève ou l’ajouter à son parcours",
+      "where": "/espace/ressources",
+      "steps": [
+        "Ouvrir une ressource.",
+        "Cliquer « Proposer à un élève » ou « Ajouter au parcours d’un élève ».",
+        "Choisir l’élève, le placement et une note facultative, puis valider.",
+        "Cliquer « Valider le nouveau planning » (ou « Plus tard »)."
+      ],
+      "expected": "La ressource est proposée à l’élève ou placée dans son parcours ; il la voit dans sa séance.",
+      "condition": "Une ressource créée et un élève avec parcours actif"
+    },
+    {
+      "id": "admin.catalogue.niveaux",
+      "area": "catalogue",
+      "title": "Consulter les niveaux du catalogue",
+      "where": "/espace/catalogue",
+      "steps": [
+        "Ouvrir « Catalogue », section « Parcours des niveaux ».",
+        "Lire les chiffres (« Niveaux », versions publiées, « Brouillons en cours »).",
+        "Parcourir les cartes de niveau et leur frise de versions."
+      ],
+      "expected": "Chaque niveau montre ses versions publiées, brouillons et retirées, avec le bouton adapté (« Créer le parcours », « Reprendre le brouillon » ou « Nouvelle version »).",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.genres-versions",
+      "area": "catalogue",
+      "title": "Changer de genre de versions",
+      "where": "/espace/catalogue",
+      "steps": [
+        "Ouvrir « Catalogue ».",
+        "Dans « Genre de versions », choisir « Cours », « Entraînement », « Certification », « Examens de passage » puis « Examens blancs »."
+      ],
+      "expected": "Les cartes de niveau affichent les versions du genre choisi, avec leurs textes et boutons propres.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.creer-niveau",
+      "area": "catalogue",
+      "title": "Créer un niveau",
+      "where": "/espace/catalogue",
+      "steps": [
+        "Ouvrir « Catalogue » et cliquer « Nouveau niveau ».",
+        "Remplir « Code CECRL », « Titre » et « Description ».",
+        "Cliquer « Créer le niveau »."
+      ],
+      "expected": "« Le niveau … est créé : préparez maintenant son parcours. » s’affiche et sa carte apparaît.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.modifier-niveau",
+      "area": "catalogue",
+      "title": "Modifier ou réordonner un niveau",
+      "where": "/espace/catalogue",
+      "steps": [
+        "Sur une carte de niveau, cliquer l’icône « Modifier le niveau … ».",
+        "Changer « Titre », « Description », « Position » ou « Niveau prérequis », puis cliquer « Enregistrer ».",
+        "Déplacer un niveau avec les flèches « Monter … » et « Descendre … »."
+      ],
+      "expected": "« Niveau … enregistré. » s’affiche et l’ordre des niveaux suit les déplacements.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.equivalences",
+      "area": "catalogue",
+      "title": "Modifier les équivalences avec les certificats",
+      "where": "/espace/catalogue",
+      "steps": [
+        "Ouvrir « Modifier le niveau … ».",
+        "Dans « Équivalences avec les certificats », cliquer « Ajouter un examen ».",
+        "Remplir « Intitulé exact », « Organisme », « Niveaux couverts », la note et le « Format des examens blancs ».",
+        "Déplacer ou retirer un examen, puis cliquer « Enregistrer »."
+      ],
+      "expected": "Les équivalences sont enregistrées dans l’ordre choisi ; l’élève les voit lorsqu’il choisit son objectif.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.brouillon",
+      "area": "catalogue",
+      "title": "Créer un brouillon de version",
+      "where": "/espace/catalogue",
+      "steps": [
+        "Sur une carte de niveau, cliquer « Nouvelle version » (ou « Créer le parcours »).",
+        "Ou ouvrir une version publiée par « Version N » et cliquer « Nouveau brouillon ».",
+        "Revenir au catalogue et cliquer « Reprendre le brouillon »."
+      ],
+      "expected": "L’éditeur s’ouvre sur un brouillon ; une version publiée s’ouvre en lecture seule. « Reprendre le brouillon » rouvre le même brouillon.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.reglages-enregistrer",
+      "area": "catalogue",
+      "title": "Modifier les réglages et enregistrer un brouillon",
+      "where": "/espace/catalogue/versions/:versionId",
+      "steps": [
+        "Ouvrir un brouillon, onglet « Réglages ».",
+        "Changer les « Compétences évaluées », le « Seuil de réussite (%) », les « Critères de réussite » ou les « Durées ».",
+        "Cliquer « Enregistrer » (ou Ctrl + S).",
+        "Modifier encore un champ, puis essayer de fermer l’onglet du navigateur."
+      ],
+      "expected": "Le brouillon est enregistré ; avec des changements non enregistrés, le navigateur demande confirmation avant de quitter.",
+      "condition": "Administration ou permission « Catalogue » ; un brouillon",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.modules",
+      "area": "catalogue",
+      "title": "Ajouter et organiser les modules d’un parcours",
+      "where": "/espace/catalogue/versions/:versionId",
+      "steps": [
+        "Onglet « Modules », dans « Plan du parcours », cliquer « Ajouter un module ».",
+        "Dans « Présentation du module », remplir « Titre », « Identifiant », « Objectif » et les « Prérequis ».",
+        "Monter, descendre ou supprimer un module (confirmer « Supprimer le module ? »).",
+        "Cliquer « Enregistrer »."
+      ],
+      "expected": "Le plan reflète l’ordre et le contenu des modules après enregistrement.",
+      "condition": "Administration ou permission « Catalogue » ; un brouillon de cours",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.vocabulaire",
+      "area": "catalogue",
+      "title": "Remplir le vocabulaire d’un module",
+      "where": "/espace/catalogue/versions/:versionId",
+      "steps": [
+        "Ouvrir un module du plan.",
+        "Dans « Vocabulaire du module », cliquer « Ajouter un mot ».",
+        "Remplir « Article », le mot, « Pluriel », « Nature », « Traduction » et « Exemple ».",
+        "Chercher un mot avec « Chercher dans le vocabulaire », puis enregistrer."
+      ],
+      "expected": "Les mots sont enregistrés avec le module ; un nom sans article est signalé.",
+      "condition": "Administration ou permission « Catalogue » ; un brouillon",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.activites",
+      "area": "catalogue",
+      "title": "Ajouter et modifier une activité de module",
+      "where": "/espace/catalogue/versions/:versionId",
+      "steps": [
+        "Ouvrir un module ; dans « Ajouter », choisir Leçon, Exercice, Révision, Évaluation ou Mission.",
+        "Dans « Informations », remplir « Titre », « Type », « Durée estimée (minutes) » et « Compétences travaillées ».",
+        "Rédiger le « Contenu de la leçon » (ou la « Consigne ») et la « Transcription des sons ».",
+        "Déplacer ou supprimer l’activité (« Supprimer l’activité ? »), puis enregistrer."
+      ],
+      "expected": "L’activité apparaît dans le module avec son type et sa durée ; transformer un exercice en mission demande confirmation (« Transformer en mission ? »).",
+      "condition": "Administration ou permission « Catalogue » ; un brouillon",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.questions-corrige",
+      "area": "catalogue",
+      "title": "Rédiger les questions et le corrigé d’un exercice",
+      "where": "/espace/catalogue/versions/:versionId",
+      "steps": [
+        "Ouvrir une activité « Exercice », section « Questions et corrigé ».",
+        "Cliquer « Ajouter une question » et choisir le « Type de question ».",
+        "Remplir la consigne et les réponses (« Ajouter un choix », « Ajouter une variante », « Ajouter une paire »…).",
+        "Remplir « Explication affichée après la remise », puis enregistrer."
+      ],
+      "expected": "Les questions sont enregistrées ; changer de type puis revenir retrouve le contenu saisi.",
+      "condition": "Administration ou permission « Catalogue » ; un brouillon",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.images-sons",
+      "area": "catalogue",
+      "title": "Associer une image ou un son à une activité",
+      "where": "/espace/catalogue/versions/:versionId",
+      "steps": [
+        "Ouvrir une activité, section « Images et sons ».",
+        "Cliquer « Ajouter une image ou un son » et choisir un média.",
+        "Régler « Version du fichier », « Illustre », « Texte alternatif » (ou « Image décorative »), « Légende » et « Transcription ».",
+        "Cliquer « Aperçu du fichier », puis enregistrer."
+      ],
+      "expected": "Le support apparaît avec sa vignette ; si une version plus récente existe, « Utiliser la v… » la propose.",
+      "condition": "Administration ou permission « Catalogue » ; un brouillon et des médias",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.mission",
+      "area": "catalogue",
+      "title": "Configurer une mission et sa grille de correction",
+      "where": "/espace/catalogue/versions/:versionId",
+      "steps": [
+        "Ouvrir une activité « Mission ».",
+        "Remplir « Situation et consigne », la « Partie orale » et/ou la « Partie écrite ».",
+        "Dans « Grille de correction », cliquer « Grille B1 standard (…) » ou « Ajouter un critère ».",
+        "Remplir la « Liste d’auto-vérification » (« Ajouter un point »), puis enregistrer."
+      ],
+      "expected": "La mission est enregistrée avec ses parties, sa grille et sa liste ; remplacer une grille demande confirmation (« Remplacer la grille ? »).",
+      "condition": "Administration ou permission « Catalogue » ; un brouillon",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.diagnostic-evaluations",
+      "area": "catalogue",
+      "title": "Préparer le diagnostic, le bilan et l’examen de fin de niveau",
+      "where": "/espace/catalogue/versions/:versionId",
+      "steps": [
+        "Onglet « Diagnostic », cliquer « Ajouter un diagnostic » et remplir ses questions par module.",
+        "Onglet « Évaluations », choisir « Bilan intermédiaire » ou « Examen de fin de niveau ».",
+        "Cliquer « Ajouter le … », puis « Ajouter une partie » ; remplir consigne, grille et questions.",
+        "Enregistrer."
+      ],
+      "expected": "Le diagnostic et les évaluations sont enregistrés ; « Retirer » les supprime après confirmation.",
+      "condition": "Administration ou permission « Catalogue » ; un brouillon de cours",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.apercu-eleve",
+      "area": "catalogue",
+      "title": "Prévisualiser une activité côté élève",
+      "where": "/espace/catalogue/versions/:versionId",
+      "steps": [
+        "Dans l’éditeur, choisir l’« Activité à prévisualiser » et cliquer « Ouvrir l’aperçu élève » (ou « Aperçu élève » sur une activité).",
+        "Basculer entre « Ordinateur » et « Téléphone ».",
+        "Passer d’une activité à l’autre avec « Précédente » et « Suivante »."
+      ],
+      "expected": "L’activité s’affiche comme pour l’élève, dans le format choisi.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.publier",
+      "area": "catalogue",
+      "title": "Contrôler puis publier une version",
+      "where": "/espace/catalogue/versions/:versionId",
+      "steps": [
+        "Ouvrir un brouillon et lire « Contrôle de publication ».",
+        "Cliquer un point signalé (et « Afficher les N autres points ») pour le corriger.",
+        "Cliquer « Publier » et confirmer « Publier la version N ? »."
+      ],
+      "expected": "Chaque point mène au champ concerné ; une fois tout corrigé, la version est publiée et sert aux nouvelles attributions.",
+      "condition": "Administration ou permission « Catalogue » ; un brouillon",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.retirer-version",
+      "area": "catalogue",
+      "title": "Retirer une version des attributions",
+      "where": "/espace/catalogue/versions/:versionId",
+      "steps": [
+        "Ouvrir une version publiée.",
+        "Cliquer « Retirer des attributions ».",
+        "Confirmer « Retirer cette version ? »."
+      ],
+      "expected": "La version passe à l’état retiré et n’est plus attribuée aux nouveaux élèves ; les parcours en cours la gardent.",
+      "condition": "Administration ou permission « Catalogue » ; une version publiée",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.banques-exercices",
+      "area": "catalogue",
+      "title": "Préparer une banque d’entraînement ou de certification",
+      "where": "/espace/catalogue",
+      "steps": [
+        "Dans « Genre de versions », choisir « Entraînement » (ou « Certification »).",
+        "Cliquer « Créer la banque d’exercices » (ou « Créer les modèles d’épreuves »).",
+        "Onglet « Types d’exercices » (ou « Modèles ») : ajouter un module, puis une activité par série ou par partie.",
+        "Remplir « Type d’exercices » / « Modèle d’épreuves » et « Difficulté », puis enregistrer et publier."
+      ],
+      "expected": "La banque publiée remplace la précédente dans l’espace exercices du niveau.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.catalogue.banques-examens",
+      "area": "catalogue",
+      "title": "Relire et publier une banque d’examens de passage ou blancs",
+      "where": "/espace/catalogue",
+      "steps": [
+        "Dans « Genre de versions », choisir « Examens de passage » (ou « Examens blancs »).",
+        "Cliquer « Relire le brouillon » et parcourir les sujets (« Sujets », « Épreuves », « Parties par sujet », « Durée »).",
+        "Cliquer « Publier la banque » et confirmer ; plus tard, « Retirer la banque »."
+      ],
+      "expected": "La banque est en lecture seule (sujets importés) ; publiée, elle remplace la précédente du niveau.",
+      "condition": "Administration ou permission « Catalogue » ; une banque importée",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.cine-club.films",
+      "area": "cine-club",
+      "title": "Consulter les films du Ciné-club",
+      "where": "/espace/catalogue/films",
+      "steps": [
+        "Ouvrir « Catalogue », puis « Films du Ciné-club ».",
+        "Lire « Films », « Publiés » et « Séquences ».",
+        "Cliquer la carte d’un film."
+      ],
+      "expected": "Les films s’affichent avec leur niveau et leur état ; la carte ouvre l’éditeur du film.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.cine-club.creer-film",
+      "area": "cine-club",
+      "title": "Créer un film",
+      "where": "/espace/catalogue/films/nouveau",
+      "steps": [
+        "Cliquer « Nouveau film ».",
+        "Dans « Film et crédit », remplir « Identifiant », « Niveau », « Titre » et « Vidéo YouTube (identifiant ou lien) ».",
+        "Remplir la durée, « Chaîne de diffusion », « Crédit affiché aux élèves » et « Note de droits ».",
+        "Cliquer « Enregistrer »."
+      ],
+      "expected": "« Film créé en brouillon. » s’affiche ; l’identifiant n’est plus modifiable ensuite.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.cine-club.sequences",
+      "area": "cine-club",
+      "title": "Découper un film en séquences",
+      "where": "/espace/catalogue/films/:filmId",
+      "steps": [
+        "Ouvrir un film, onglet « Séquences ».",
+        "Cliquer « Ajouter une séquence » et saisir son titre.",
+        "Saisir « Début » et « Fin » (3 à 15 min) ; cocher « Bornes approchées, à vérifier en regardant » si besoin.",
+        "Monter, descendre ou supprimer une séquence, puis cliquer « Enregistrer »."
+      ],
+      "expected": "Les séquences s’affichent dans l’ordre avec leur durée ; « Film enregistré. » confirme l’enregistrement.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.cine-club.prendre-temps",
+      "area": "cine-club",
+      "title": "Fixer les bornes avec « Prendre le temps actuel »",
+      "where": "/espace/catalogue/films/:filmId",
+      "steps": [
+        "Onglet « Séquences », lancer la vidéo dans le lecteur.",
+        "Mettre en pause au bon moment et cliquer « Prendre le temps actuel » sous « Début », puis sous « Fin ».",
+        "Cliquer « Début de la séquence » ou « 10 s avant la fin » pour vérifier."
+      ],
+      "expected": "« Début fixé à … » puis « Fin fixé à … » s’affichent ; sans lecture lancée : « Lancez la vidéo dans le lecteur, puis reprenez le temps. »",
+      "condition": "Administration ou permission « Catalogue » ; un film avec sa vidéo",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.cine-club.contenu-sequence",
+      "area": "cine-club",
+      "title": "Rédiger contexte, mots-clés et questions d’une séquence",
+      "where": "/espace/catalogue/films/:filmId",
+      "steps": [
+        "Ouvrir une séquence et remplir « Avant de regarder : situation, questions d’anticipation, consignes ».",
+        "Dans « Mots-clés », cliquer « Ajouter un mot-clé » et remplir article, mot, pluriel et traduction.",
+        "Dans « Questions « après » », cliquer « Ajouter une question ».",
+        "Cliquer « Enregistrer »."
+      ],
+      "expected": "Les compteurs de mots-clés et de questions passent au vert dans les limites attendues ; le contenu est enregistré.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.cine-club.apercu",
+      "area": "cine-club",
+      "title": "Prévisualiser une séquence côté élève",
+      "where": "/espace/catalogue/films/:filmId",
+      "steps": [
+        "Ouvrir une séquence d’un film.",
+        "Cliquer « Aperçu élève ».",
+        "Basculer entre « Ordinateur » et « Téléphone »."
+      ],
+      "expected": "Le panneau « Aperçu élève · séquence N » montre la séquence telle que l’élève la verra.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.cine-club.publier-retirer",
+      "area": "cine-club",
+      "title": "Publier ou retirer un film",
+      "where": "/espace/catalogue/films/:filmId",
+      "steps": [
+        "Lire le « Contrôle du film » et corriger les points signalés.",
+        "Cliquer « Publier » et confirmer « Publier « … » ? ».",
+        "Sur un film publié, cliquer « Retirer » et confirmer « Retirer ce film ? »."
+      ],
+      "expected": "« Film publié : les élèves le trouvent dans leur Ciné-club. », puis « Film retiré : il n’est plus proposé aux élèves. ». Un film incomplet affiche « Publication impossible : … ».",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.mediatheque.parcourir",
+      "area": "mediatheque",
+      "title": "Parcourir et filtrer la médiathèque",
+      "where": "/espace/mediatheque",
+      "steps": [
+        "Ouvrir « Médiathèque ».",
+        "Chercher dans « Rechercher un média ».",
+        "Filtrer avec « Tous », « Images » puis « Sons »."
+      ],
+      "expected": "Les vignettes suivent la recherche et le filtre ; un avertissement signale les médias sans source ni licence.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.mediatheque.deposer",
+      "area": "mediatheque",
+      "title": "Déposer une image ou un son",
+      "where": "/espace/mediatheque",
+      "steps": [
+        "Cliquer « Déposer un média ».",
+        "Glisser ou choisir un fichier (JPEG, PNG ou WebP jusqu’à 5 Mo ; MP3 ou WAV jusqu’à 15 Mo).",
+        "Remplir « Titre », « Texte alternatif » (image) ou « Transcription » (son), « Source » et « Licence ».",
+        "Cliquer « Déposer » ; essayer aussi « Annuler l’envoi » puis « Relancer l’envoi »."
+      ],
+      "expected": "La progression s’affiche, puis « « … » est disponible en version 1. » ; un fichier refusé affiche son motif.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.mediatheque.fiche",
+      "area": "mediatheque",
+      "title": "Consulter la fiche et les versions d’un média",
+      "where": "/espace/mediatheque",
+      "steps": [
+        "Cliquer la vignette d’un média.",
+        "Lire l’aperçu, « Version affichée », « Format », « Poids », « Crédits » et « Versions ».",
+        "Cliquer une autre « Version N » dans la liste."
+      ],
+      "expected": "La fiche affiche le média et ses informations ; la version choisie devient « Affichée ».",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.mediatheque.modifier-infos",
+      "area": "mediatheque",
+      "title": "Modifier les informations d’un média",
+      "where": "/espace/mediatheque",
+      "steps": [
+        "Ouvrir la fiche d’un média.",
+        "Cliquer « Modifier les informations ».",
+        "Changer le titre, le texte alternatif ou la transcription, la source ou la licence, puis enregistrer."
+      ],
+      "expected": "« Informations de « … » enregistrées. » s’affiche et la fiche est à jour.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.mediatheque.nouvelle-version",
+      "area": "mediatheque",
+      "title": "Déposer une nouvelle version d’un média",
+      "where": "/espace/mediatheque",
+      "steps": [
+        "Ouvrir la fiche d’un média.",
+        "Cliquer « Nouvelle version » et choisir un fichier.",
+        "Cliquer « Déposer »."
+      ],
+      "expected": "Une version N+1 apparaît dans « Versions » ; les parcours publiés gardent la version qu’ils utilisent.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.mediatheque.mes-depots",
+      "area": "mediatheque",
+      "title": "Suivre ses dépôts récents",
+      "where": "/espace/mediatheque",
+      "steps": [
+        "Ouvrir « Médiathèque ».",
+        "Cliquer l’onglet « Mes dépôts »."
+      ],
+      "expected": "Les derniers dépôts s’affichent avec leur état (nouveau média ou nouvelle version, accepté ou refusé).",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.signalements.file",
+      "area": "signalements",
+      "title": "Consulter et filtrer la file des signalements",
+      "where": "/espace/signalements",
+      "steps": [
+        "Ouvrir « Signalements ».",
+        "Basculer entre « Nouveaux », « En cours » et « Traités ».",
+        "Filtrer avec « Toutes catégories », « Tous éléments » et « Tous niveaux »."
+      ],
+      "expected": "La « File des signalements » suit les filtres ; les badges « Examen » et « Masqué » sont visibles. L’administration voit tout ; l’équipe ne voit que le contenu des activités hors examen.",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.signalements.detail",
+      "area": "signalements",
+      "title": "Ouvrir le détail d’un signalement",
+      "where": "/espace/signalements",
+      "steps": [
+        "Cliquer un signalement de la file.",
+        "Lire « Élément signalé », « Signalement », « Contexte technique » et « Historique ».",
+        "Cliquer « Voir dans l’activité » (ou « Ouvrir le fil », « Ouvrir la question »)."
+      ],
+      "expected": "L’élément s’ouvre à l’endroit signalé, avec la mention « Signalé ici ».",
+      "condition": "Administration ou permission « Catalogue » ; un signalement",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.signalements.prendre-en-charge",
+      "area": "signalements",
+      "title": "Prendre en charge un signalement",
+      "where": "/espace/signalements",
+      "steps": [
+        "Ouvrir un signalement « Nouveau ».",
+        "Cliquer « Prendre en charge »."
+      ],
+      "expected": "« Signalement pris en charge. » s’affiche, le détail indique « Pris en charge par vous » et le signalement passe « En cours ».",
+      "condition": "Administration ou permission « Catalogue » ; un nouveau signalement",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.signalements.repondre",
+      "area": "signalements",
+      "title": "Répondre au signaleur",
+      "where": "/espace/signalements",
+      "steps": [
+        "Ouvrir un signalement et cliquer « Répondre ».",
+        "Écrire la réponse dans « Répondre au signaleur ».",
+        "Cliquer « Envoyer »."
+      ],
+      "expected": "« Réponse envoyée au signaleur. » s’affiche ; la réponse figure dans l’historique et le signaleur est notifié.",
+      "condition": "Administration ou permission « Catalogue » ; un signalement ouvert",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.signalements.note-interne",
+      "area": "signalements",
+      "title": "Ajouter une note interne",
+      "where": "/espace/signalements",
+      "steps": [
+        "Ouvrir un signalement et cliquer « Note interne ».",
+        "Écrire la note et cliquer « Ajouter la note »."
+      ],
+      "expected": "« Note ajoutée. » s’affiche ; la note figure dans l’historique, invisible pour le signaleur.",
+      "condition": "Administration ou permission « Catalogue » ; un signalement",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.signalements.resoudre",
+      "area": "signalements",
+      "title": "Résoudre un signalement",
+      "where": "/espace/signalements",
+      "steps": [
+        "Ouvrir un signalement et cliquer « Résoudre ».",
+        "Choisir l’« Issue » (par exemple « Corrigé »), ou un doublon avec son « Signalement d’origine ».",
+        "Cliquer « Résoudre »."
+      ],
+      "expected": "« Signalement résolu : le signaleur est prévenu. » s’affiche et l’état devient « Résolu · … ».",
+      "condition": "Administration ou permission « Catalogue » ; un signalement ouvert",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.signalements.rejeter-rouvrir",
+      "area": "signalements",
+      "title": "Rejeter puis rouvrir un signalement",
+      "where": "/espace/signalements",
+      "steps": [
+        "Ouvrir un signalement et cliquer « Rejeter » (sous « Plus » si besoin).",
+        "Écrire le motif et confirmer « Rejeter ».",
+        "Cliquer « Rouvrir »."
+      ],
+      "expected": "« Signalement rejeté : … » puis « Signalement rouvert. » s’affichent ; l’historique garde les deux étapes.",
+      "condition": "Administration ou permission « Catalogue » ; un signalement",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.signalements.masquer-message",
+      "area": "signalements",
+      "title": "Masquer un message signalé",
+      "where": "/espace/signalements",
+      "steps": [
+        "Dans « Tous éléments », choisir les messages et ouvrir un signalement de message.",
+        "Cliquer « Masquer le message » (sous « Plus » si besoin).",
+        "Confirmer « Masquer » dans « Masquer ce message ? »."
+      ],
+      "expected": "« Message masqué : les signalements ouverts sur ce message sont résolus. » s’affiche ; hors administration, le fil n’affiche plus le texte.",
+      "condition": "Administration seulement ; un message signalé"
+    },
+    {
+      "id": "admin.comptes.liste",
+      "area": "comptes",
+      "title": "Consulter et rechercher les comptes",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir « Utilisateurs » (onglet « Comptes »).",
+        "Chercher dans « Nom ou adresse e-mail ».",
+        "Passer aux onglets « Demandes d’inscription » et « Suppressions », puis revenir et recharger."
+      ],
+      "expected": "Le tableau montre « Compte », « Rôle », « Rattachement et accès », « Dernière activité » et « État » ; votre compte porte « vous ». L’onglet ouvert reste après rechargement."
+    },
+    {
+      "id": "admin.comptes.filtres",
+      "area": "comptes",
+      "title": "Filtrer les comptes par rôle et par état",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir « Utilisateurs ».",
+        "Cliquer « Élèves », « Professeurs », « Équipe », « Suiveurs », « Administration » puis « Tous ».",
+        "Basculer entre « Actifs » et « Désactivés »."
+      ],
+      "expected": "La liste suit les filtres ; « Rattachement et accès » montre « Accès complet » (administration), les permissions, le professeur, « Autonome » ou « Correcteur : … »."
+    },
+    {
+      "id": "admin.comptes.ouvrir-fiche",
+      "area": "comptes",
+      "title": "Ouvrir la fiche d’un compte",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir « Utilisateurs ».",
+        "Cliquer une ligne ou le chevron « Ouvrir la fiche de … »."
+      ],
+      "expected": "Le panneau « Fiche de {nom} » montre l’avatar, l’adresse, le rôle, l’état, « Invité le », « Activé le » et « Dernière activité »."
+    },
+    {
+      "id": "admin.fiche-compte.professeur-referent",
+      "area": "fiche-compte",
+      "title": "Changer le professeur référent d’un élève",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un compte élève.",
+        "Dans « Suivi pédagogique », choisir un « Professeur référent » (ou aucun).",
+        "Cliquer « Réaffecter ».",
+        "Lire « Historique des rattachements »."
+      ],
+      "expected": "« Professeur référent mis à jour. » (ou « L’élève est maintenant autonome. ») s’affiche et l’historique s’enrichit."
+    },
+    {
+      "id": "admin.fiche-compte.correcteur",
+      "area": "fiche-compte",
+      "title": "Désigner un correcteur pour un élève autonome",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un élève autonome.",
+        "Choisir le « Correcteur désigné » et cliquer « Désigner ».",
+        "Retirer ensuite la désignation."
+      ],
+      "expected": "« Correcteur désigné. » puis « Désignation retirée. » s’affichent ; le correcteur reçoit ou perd les productions de l’élève.",
+      "condition": "Élève autonome et un compte avec la permission « Correction »",
+      "only": "correction"
+    },
+    {
+      "id": "admin.fiche-compte.reponses-accueil",
+      "area": "fiche-compte",
+      "title": "Lire les réponses d’accueil d’un professeur",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Filtrer « Professeurs » et ouvrir la fiche d’un professeur.",
+        "Lire « Réponses d’accueil du professeur »."
+      ],
+      "expected": "Langues et niveaux enseignés, nouveaux élèves, construction des cours, nombre d’élèves envisagé, délai de correction et présentation s’affichent.",
+      "condition": "Professeur ayant terminé son accueil"
+    },
+    {
+      "id": "admin.fiche-compte.masquer-annuaire",
+      "area": "fiche-compte",
+      "title": "Masquer un professeur de l’annuaire",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un professeur, section « Annuaire des professeurs ».",
+        "Lire l’état (« Proposée aux élèves » ou « Non proposée »), la disponibilité et le lien « N demandes en attente ».",
+        "Cliquer « Masquer de l’annuaire », écrire un « Motif du masquage » facultatif, puis « Masquer la fiche »."
+      ],
+      "expected": "« La fiche est masquée de l’annuaire. » s’affiche avec « Masquée le … » ; les élèves ne la voient plus.",
+      "condition": "Professeur visible dans l’annuaire"
+    },
+    {
+      "id": "admin.fiche-compte.reafficher-annuaire",
+      "area": "fiche-compte",
+      "title": "Réafficher un professeur dans l’annuaire",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un professeur « Masquée par l’administration ».",
+        "Cliquer « Réafficher dans l’annuaire »."
+      ],
+      "expected": "« La fiche peut de nouveau être proposée aux élèves. » s’affiche.",
+      "condition": "Professeur masqué de l’annuaire"
+    },
+    {
+      "id": "admin.fiche-compte.retirer-photo",
+      "area": "fiche-compte",
+      "title": "Retirer la photo de profil d’un compte",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un compte qui a une photo.",
+        "Dans « Photo de profil », cliquer « Retirer la photo ».",
+        "Confirmer « Retirer la photo »."
+      ],
+      "expected": "« Photo de … retirée. » s’affiche ; les initiales remplacent la photo partout.",
+      "condition": "Compte avec une photo de profil"
+    },
+    {
+      "id": "admin.fiche-compte.changer-role",
+      "area": "fiche-compte",
+      "title": "Changer le rôle d’un compte",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un professeur, d’un membre de l’équipe ou d’un administrateur.",
+        "Dans « Rôle et permissions », choisir Professeur, Équipe ou Administration.",
+        "Lire « Passer de … à … ? » et cliquer « Changer le rôle »."
+      ],
+      "expected": "« Rôle changé : … » s’affiche et le badge de rôle change ; le compte retrouve l’espace de son nouveau rôle.",
+      "condition": "Autre compte que le sien, hors élève et suiveur"
+    },
+    {
+      "id": "admin.fiche-compte.permissions",
+      "area": "fiche-compte",
+      "title": "Accorder ou retirer les permissions « Catalogue » et « Correction »",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un membre de l’équipe (ou d’un professeur).",
+        "Dans « Rôle et permissions », activer « Catalogue » puis « Correction ».",
+        "Les désactiver."
+      ],
+      "expected": "« Permission … accordée. » puis « Permission … retirée. » s’affichent ; la colonne « Rattachement et accès » suit.",
+      "condition": "Compte professeur, équipe ou administration"
+    },
+    {
+      "id": "admin.fiche-compte.desactiver",
+      "area": "fiche-compte",
+      "title": "Désactiver puis réactiver un compte",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un autre compte, section « Accès au compte ».",
+        "Cliquer « Désactiver le compte » et confirmer « Désactiver ».",
+        "Cliquer « Réactiver le compte »."
+      ],
+      "expected": "« Compte de … désactivé. » puis « Compte réactivé. » s’affichent ; désactivé, le compte ne peut plus rien faire.",
+      "condition": "Autre compte que le sien"
+    },
+    {
+      "id": "admin.fiche-compte.protections-soi",
+      "area": "fiche-compte",
+      "title": "Vérifier les protections de son propre compte",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir sa propre fiche (ligne marquée « vous »).",
+        "Lire les sections « Rôle et permissions », « Accès au compte » et la suppression."
+      ],
+      "expected": "« Vous ne pouvez pas changer votre propre rôle. », « Vous ne pouvez pas désactiver votre propre compte. » et un renvoi vers Mon profil pour la suppression s’affichent, sans bouton d’action."
+    },
+    {
+      "id": "admin.inscriptions.liste",
+      "area": "inscriptions",
+      "title": "Consulter les demandes d’inscription",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "steps": [
+        "Ouvrir « Utilisateurs », onglet « Demandes d’inscription ».",
+        "Basculer entre « À valider », « Adresse à confirmer » et « Traitées ».",
+        "Chercher une personne, puis cliquer « Actualiser les demandes »."
+      ],
+      "expected": "Chaque demande montre le rôle, les langues et « Adresse vérifiée » ou « Adresse non confirmée » ; une demande ancienne indique « En attente depuis N jours ».",
+      "condition": "Une inscription publique envoyée"
+    },
+    {
+      "id": "admin.inscriptions.fiche",
+      "area": "inscriptions",
+      "title": "Ouvrir une demande d’inscription",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "steps": [
+        "Onglet « Demandes d’inscription », cliquer une demande.",
+        "Lire « Demande envoyée », « Adresse », « Âge », la présentation et « Textes acceptés »."
+      ],
+      "expected": "Le panneau « Demande de {nom} » montre ces informations (et le « Lien professionnel » d’un professeur), avec les versions des textes acceptés.",
+      "condition": "Une inscription publique envoyée"
+    },
+    {
+      "id": "admin.inscriptions.valider-eleve",
+      "area": "inscriptions",
+      "title": "Valider l’inscription d’un élève",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "steps": [
+        "Ouvrir une demande d’élève « À valider ».",
+        "Choisir « Élève autonome » ou « Avec un professeur » et son « Professeur référent ».",
+        "Écrire au besoin une « Note interne (facultative) ».",
+        "Cliquer « Valider l’inscription »."
+      ],
+      "expected": "« Inscription de … validée : le compte est ouvert. » s’affiche ; la demande passe dans « Traitées » et le compte apparaît dans « Comptes ».",
+      "condition": "Demande d’élève à valider, adresse confirmée"
+    },
+    {
+      "id": "admin.inscriptions.valider-professeur",
+      "area": "inscriptions",
+      "title": "Valider l’inscription d’un professeur",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "steps": [
+        "Ouvrir une demande de professeur « À valider ».",
+        "Lire la présentation et le « Lien professionnel ».",
+        "Cliquer « Valider l’inscription »."
+      ],
+      "expected": "Le compte professeur est ouvert et la demande passe dans « Traitées ».",
+      "condition": "Demande de professeur à valider, adresse confirmée"
+    },
+    {
+      "id": "admin.inscriptions.refuser",
+      "area": "inscriptions",
+      "title": "Refuser une demande d’inscription",
+      "where": "/espace/utilisateurs?onglet=demandes",
+      "steps": [
+        "Ouvrir une demande et cliquer « Refuser ».",
+        "Remplir le « Motif interne » et, au besoin, le « Message à la personne (facultatif) ».",
+        "Cliquer « Refuser la demande » et confirmer « Refuser »."
+      ],
+      "expected": "« Demande de … refusée. » s’affiche ; la demande passe dans « Traitées » avec la décision.",
+      "condition": "Demande d’inscription à valider"
+    },
+    {
+      "id": "admin.suppressions.programmer",
+      "area": "suppressions",
+      "title": "Programmer la suppression d’un compte",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un autre compte et cliquer « Supprimer le compte… ».",
+        "Choisir « Dans 14 jours » et écrire le « Motif interne ».",
+        "Cliquer « Continuer », puis « Programmer la suppression »."
+      ],
+      "expected": "La fiche montre la suppression programmée et sa date ; le compte apparaît dans l’onglet « Suppressions » (« Par l’administration »).",
+      "condition": "Autre compte que le sien"
+    },
+    {
+      "id": "admin.suppressions.immediate",
+      "area": "suppressions",
+      "title": "Supprimer un compte immédiatement",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un compte de test et cliquer « Supprimer le compte… ».",
+        "Choisir « Immédiatement » et écrire le « Motif interne ».",
+        "Cliquer « Continuer », puis « Supprimer maintenant »."
+      ],
+      "expected": "Les « Étapes de l’effacement » s’affichent ; la suppression passe à « Faite » dans « Terminées ».",
+      "condition": "Un compte de test jetable, autre que le sien"
+    },
+    {
+      "id": "admin.suppressions.professeur-eleves",
+      "area": "suppressions",
+      "title": "Supprimer un professeur qui suit encore des élèves",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un professeur qui a des élèves.",
+        "Cliquer « Supprimer le compte… » et lire l’avertissement « N élèves suivis ».",
+        "Programmer la suppression."
+      ],
+      "expected": "La suppression reste en attente tant que ses élèves ne sont pas réaffectés ; elle s’affiche « En attente ».",
+      "condition": "Professeur avec des élèves (compte de test)"
+    },
+    {
+      "id": "admin.suppressions.liste",
+      "area": "suppressions",
+      "title": "Suivre les suppressions en cours et terminées",
+      "where": "/espace/utilisateurs?onglet=suppressions",
+      "steps": [
+        "Ouvrir « Utilisateurs », onglet « Suppressions ».",
+        "Basculer entre « En cours » et « Terminées ».",
+        "Cliquer « Fiche » sur une ligne."
+      ],
+      "expected": "Chaque ligne indique « À sa demande » ou « Par l’administration », l’état, « Prévue le … » et le motif ; « Fiche » ouvre le compte dans « Comptes ».",
+      "condition": "Une suppression programmée ou faite"
+    },
+    {
+      "id": "admin.suppressions.annuler",
+      "area": "suppressions",
+      "title": "Annuler une suppression programmée",
+      "where": "/espace/utilisateurs?onglet=suppressions",
+      "steps": [
+        "Onglet « Suppressions », cliquer « Annuler » sur une suppression en cours.",
+        "Confirmer « Annuler la suppression » (ou « Garder la suppression »)."
+      ],
+      "expected": "La suppression passe à « Annulée » et le compte reste actif. Le même bouton existe dans la fiche du compte.",
+      "condition": "Une suppression programmée"
+    },
+    {
+      "id": "admin.indicateurs.consulter",
+      "area": "indicateurs",
+      "title": "Consulter les indicateurs du pilote",
+      "where": "/espace/indicateurs",
+      "steps": [
+        "Ouvrir « Indicateurs ».",
+        "Lire « Objectifs validés à l’échéance », « Activation à sept jours », « Séances terminées à temps » et « Reprise après encouragement ».",
+        "Lire « Élèves actifs par semaine » et « Progression entre le bilan et l’examen de fin de niveau ».",
+        "Cliquer « Actualiser les indicateurs »."
+      ],
+      "expected": "La période, le nombre de parcours retenus et la date d’actualisation du suivi s’affichent ; les chiffres se recalculent."
+    },
+    {
+      "id": "admin.indicateurs.filtrer",
+      "area": "indicateurs",
+      "title": "Filtrer les indicateurs",
+      "where": "/espace/indicateurs",
+      "steps": [
+        "Ouvrir « Indicateurs ».",
+        "Changer « Du » et « Au », « Niveau de départ », « Niveau cible » et « Cadence ».",
+        "Choisir « Accompagnés » ou « Autonomes » dans « Parcours ».",
+        "Cliquer « Réinitialiser »."
+      ],
+      "expected": "Les indicateurs se mettent à jour à chaque choix ; les niveaux proposés suivent le catalogue. « Réinitialiser » revient à la vue complète."
+    },
+    {
+      "id": "admin.indicateurs.accueil-professeurs",
+      "area": "indicateurs",
+      "title": "Consulter l’accueil des professeurs",
+      "where": "/espace/indicateurs",
+      "steps": [
+        "Ouvrir « Indicateurs » et descendre à « Accueil des professeurs ».",
+        "Lire les répartitions (langues, niveaux, disponibilité, construction des cours, nombre d’élèves, délai de correction).",
+        "Dans « Tendance des réponses », choisir « Réponses », « Disponibles », « Ont déjà leurs élèves » puis « Créent leurs cours »."
+      ],
+      "expected": "Les répartitions couvrent les professeurs actifs et le graphique suit la série choisie sur la période.",
+      "condition": "Au moins un professeur ayant fait son accueil"
+    },
+    {
+      "id": "admin.telephone.barre-du-bas",
+      "area": "telephone",
+      "title": "Naviguer avec la barre du bas",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir LinguaCap sur un téléphone.",
+        "Repérer la barre du bas : « Accueil », « Élèves », « Messages », « Questions ».",
+        "Toucher « Plus » et ouvrir « Ressources », « Signalements » puis « Utilisateurs »."
+      ],
+      "expected": "Les quatre raccourcis et le menu « Plus » donnent accès à toutes les pages de l’administration, sans défilement horizontal."
+    },
+    {
+      "id": "admin.telephone.messages",
+      "area": "telephone",
+      "title": "Lire et écrire un message",
+      "where": "/espace/messages",
+      "steps": [
+        "Sur téléphone, ouvrir « Messages ».",
+        "Toucher une conversation.",
+        "Écrire un message, l’envoyer, puis toucher « Retour aux conversations »."
+      ],
+      "expected": "La conversation s’ouvre en plein écran et le retour ramène à la liste.",
+      "condition": "Administration ou permission « Correction »",
+      "only": "correction"
+    },
+    {
+      "id": "admin.telephone.fiche-eleve",
+      "area": "telephone",
+      "title": "Consulter la liste et la fiche d’un élève",
+      "where": "/espace/eleves",
+      "steps": [
+        "Sur téléphone, ouvrir « Élèves ».",
+        "Toucher un élève.",
+        "Parcourir les onglets de la fiche."
+      ],
+      "expected": "La liste et la fiche restent lisibles sans défilement horizontal."
+    },
+    {
+      "id": "admin.telephone.seance",
+      "area": "telephone",
+      "title": "Modifier une séance d’élève",
+      "where": "/espace/eleves/:learnerId?onglet=seances",
+      "steps": [
+        "Sur téléphone, ouvrir une séance à venir d’un élève.",
+        "Ouvrir le menu d’une activité."
+      ],
+      "expected": "Le panneau de séance s’ouvre en plein écran et le menu s’affiche en feuille du bas.",
+      "condition": "Élève avec des séances à venir"
+    },
+    {
+      "id": "admin.telephone.signalements",
+      "area": "telephone",
+      "title": "Traiter un signalement",
+      "where": "/espace/signalements",
+      "steps": [
+        "Sur téléphone, ouvrir « Signalements ».",
+        "Toucher un signalement.",
+        "Utiliser les actions en bas de l’écran (dont « Plus »)."
+      ],
+      "expected": "Le détail s’ouvre en plein écran, sans débordement, avec ses actions accessibles.",
+      "condition": "Administration ou permission « Catalogue » ; un signalement",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.telephone.utilisateurs",
+      "area": "telephone",
+      "title": "Changer d’onglet dans « Utilisateurs »",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Sur téléphone, ouvrir « Utilisateurs ».",
+        "Toucher « Suppressions », puis « Demandes d’inscription »."
+      ],
+      "expected": "La rangée d’onglets défile pour garder l’onglet ouvert visible."
+    },
+    {
+      "id": "admin.telephone.indicateurs",
+      "area": "telephone",
+      "title": "Filtrer les indicateurs",
+      "where": "/espace/indicateurs",
+      "steps": [
+        "Sur téléphone, ouvrir « Indicateurs ».",
+        "Toucher « Filtres », changer un filtre.",
+        "Toucher « Voir les indicateurs »."
+      ],
+      "expected": "Le panneau « Filtrer les indicateurs » s’ouvre ; le bouton « Filtres » affiche ensuite le nombre de filtres actifs."
+    },
+    {
+      "id": "admin.telephone.catalogue",
+      "area": "telephone",
+      "title": "Modifier une version du catalogue ou un film",
+      "where": "/espace/catalogue",
+      "steps": [
+        "Sur téléphone, ouvrir un brouillon du catalogue.",
+        "Déplier le plan et ouvrir une activité.",
+        "Ouvrir un film du Ciné-club et toucher « Aperçu »."
+      ],
+      "expected": "L’éditeur et sa barre d’enregistrement restent utilisables, avec des libellés courts (« Retirer », « Aperçu »).",
+      "condition": "Administration ou permission « Catalogue »",
+      "only": "catalogue"
+    },
+    {
+      "id": "admin.recette.marquer-testeur",
+      "area": "recette",
+      "title": "Marquer un compte testeur",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un compte (tout rôle, administrateur compris).",
+        "Dans la section « Recette », activer « Testeur »."
+      ],
+      "expected": "Le compte porte le badge « Testeur », reçoit l’avis « Vous êtes testeur de LinguaCap » et voit le lien « Tests » ; désactiver retire l’espace (ses verdicts restent dans la synthèse).",
+      "condition": "Administrateur"
+    },
+    {
+      "id": "admin.recette.compte-de-test",
+      "area": "recette",
+      "title": "Marquer un compte de test",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Dans la fiche d’un compte, section « Recette », activer « Compte de test »."
+      ],
+      "expected": "Le badge « Compte de test » apparaît ; le compte est masqué des vrais comptes (annuaire des professeurs) et exclu des indicateurs.",
+      "condition": "Administrateur"
+    },
+    {
+      "id": "admin.recette.filtre-testeurs",
+      "area": "recette",
+      "title": "Filtrer les testeurs dans la liste des comptes",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Dans la liste des comptes, choisir le filtre « Testeurs »."
+      ],
+      "expected": "Seuls les comptes testeurs restent, avec leurs badges « Testeur » et « Compte de test ».",
+      "condition": "Administrateur"
+    },
+    {
+      "id": "admin.recette.invitation-compte-de-test",
+      "area": "recette",
+      "title": "Inviter avec ou sans « Compte de test »",
+      "where": "/espace/invitations",
+      "steps": [
+        "Avec un administrateur testeur, ouvrir une invitation.",
+        "Laisser « Compte de test » coché pour une invitation, le décocher pour une autre."
+      ],
+      "expected": "Coché (par défaut) : le compte invité est compte de test et testeur, l’invitation porte la puce « Compte de test ». Décoché : vrai compte. Un administrateur non testeur ne voit pas la case.",
+      "condition": "Administrateur testeur"
+    },
+    {
+      "id": "admin.recette.synthese",
+      "area": "recette",
+      "title": "Lire la synthèse de la recette",
+      "where": "/espace/tests",
+      "steps": [
+        "Ouvrir « Tests », onglet « Synthèse ».",
+        "Utiliser les puces « Ne marche pas », « À retester », « Jamais testées », « Idées ouvertes »."
+      ],
+      "expected": "Les cartes Fonctionnalités, Testées, Ça marche, Ne marche pas, À retester et Couverture donnent l’état de la recette ; la liste se filtre par état.",
+      "condition": "Administrateur"
+    },
+    {
+      "id": "admin.recette.synthese-fonctionnalite",
+      "area": "recette",
+      "title": "Ouvrir une fonctionnalité dans la synthèse",
+      "where": "/espace/tests",
+      "steps": [
+        "Dans la synthèse, cliquer une fonctionnalité.",
+        "Dans « Retours des testeurs », cliquer « Ouvrir le retour »."
+      ],
+      "expected": "Le panneau montre le scénario, les totaux de verdicts et les retours avec leurs auteurs ; le retour s’ouvre dans l’onglet « Retours ».",
+      "condition": "Administrateur"
+    },
+    {
+      "id": "admin.recette.retours",
+      "area": "recette",
+      "title": "Traiter les retours des testeurs",
+      "where": "/espace/tests?onglet=retours",
+      "steps": [
+        "Ouvrir l’onglet « Retours » (segments « Nouveaux », « Pris en compte », « Traités » ; puces « Ne marche pas », « Idées »).",
+        "Ouvrir un retour, cliquer « Prendre en compte » puis « Répondre au testeur »."
+      ],
+      "expected": "Le retour passe « Pris en compte » ; le testeur reçoit la réponse (avis et « Nouvelle réponse » sur sa carte). Les retours de test n’apparaissent pas dans « Signalements ».",
+      "condition": "Administrateur"
+    },
+    {
+      "id": "admin.recette.corrige",
+      "area": "recette",
+      "title": "Marquer un retour « Corrigé, à retester »",
+      "where": "/espace/tests?onglet=retours",
+      "steps": [
+        "Ouvrir un retour « Ne marche pas ».",
+        "Cliquer « Corrigé, à retester »."
+      ],
+      "expected": "Le retour est traité ; la fonctionnalité repasse « À retester » chez son testeur, averti par « Corrigé : à retester ».",
+      "condition": "Administrateur"
+    },
+    {
+      "id": "admin.recette.refuser",
+      "area": "recette",
+      "title": "Refuser ou clore un retour",
+      "where": "/espace/tests?onglet=retours",
+      "steps": [
+        "Ouvrir un retour ou une idée.",
+        "Cliquer « Refuser » (ou « Clore le retour »)."
+      ],
+      "expected": "Le retour passe dans « Traités » ; le testeur voit l’état « Refusé » ou « Clos » et reçoit l’avis « Retour de test clos ».",
+      "condition": "Administrateur"
+    },
+    {
+      "id": "admin.recette.modules",
+      "area": "recette",
+      "title": "Lire les avis sur les modules",
+      "where": "/espace/tests",
+      "steps": [
+        "Ouvrir l’onglet « Modules ».",
+        "Ouvrir un module, lire « Avis sur la qualité » et « Axes d’amélioration ».",
+        "Cliquer « Marquer pris en compte »."
+      ],
+      "expected": "Chaque module montre son nombre d’avis, sa note moyenne et « n à lire » ; l’avis marqué passe « Pris en compte par l’équipe » chez l’élève ; « À lire seulement » filtre la liste.",
+      "condition": "Administrateur"
+    },
+    {
+      "id": "admin.recette.testeurs",
+      "area": "recette",
+      "title": "Suivre l’activité des testeurs",
+      "where": "/espace/tests",
+      "steps": [
+        "Ouvrir l’onglet « Testeurs ».",
+        "Cliquer « Fiche » sur une ligne."
+      ],
+      "expected": "Chaque testeur montre ses verdicts, idées, avis et sa dernière activité, avec « Compte de test » s’il l’est ; « Fiche » ouvre son compte ; « Ajouter un testeur » explique le marquage.",
+      "condition": "Administrateur"
+    },
+    {
+      "id": "admin.recette.cloche",
+      "area": "recette",
+      "title": "Être averti des retours des testeurs",
+      "where": "/espace",
+      "steps": [
+        "Faire envoyer un retour ou un avis de module par un testeur.",
+        "Ouvrir la cloche de l’administration."
+      ],
+      "expected": "L’élément « Retours des testeurs » compte les retours nouveaux et les avis non lus, et ouvre l’onglet « Retours ».",
+      "condition": "Administrateur"
+    },
+    {
+      "id": "admin.recette.annuaire",
+      "area": "recette",
+      "title": "Professeur compte de test masqué de l’annuaire",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Marquer un professeur listé « Compte de test ».",
+        "Ouvrir l’annuaire avec un vrai élève autonome, puis avec un élève testeur."
+      ],
+      "expected": "Le vrai élève ne voit plus ce professeur (et ne peut pas lui écrire de demande) ; l’élève testeur et l’administration le voient avec la puce « Compte de test ».",
+      "condition": "Administrateur"
+    },
+    {
+      "id": "admin.recette.indicateurs",
+      "area": "recette",
+      "title": "Indicateurs sans les comptes de test",
+      "where": "/espace/indicateurs",
+      "steps": [
+        "Ouvrir les indicateurs."
+      ],
+      "expected": "La note « N compte(s) de test exclu(s) des indicateurs » s’affiche quand il y en a ; les chiffres ne comptent pas ces comptes.",
+      "condition": "Administrateur"
+    },
+    {
+      "id": "admin.recette.mes-tests",
+      "area": "recette",
+      "title": "Tester soi-même en tant qu’administrateur",
+      "where": "/espace/tests",
+      "steps": [
+        "Marquer son propre compte « Testeur ».",
+        "Ouvrir l’onglet « Mes tests »."
+      ],
+      "expected": "L’administrateur testeur a son propre tableau (fonctionnalités communes et de l’administration) en plus des onglets de suivi.",
+      "condition": "Administrateur testeur"
+    }
+  ]
+}

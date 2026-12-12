@@ -44,12 +44,26 @@ final class TeacherRequestRules {
 
     private TeacherRequestRules() {}
 
-    /** Ce qu'Identités sait d'un professeur pour l'annuaire. */
+    /**
+     * Ce qu'Identités sait d'un professeur pour l'annuaire ; testAccount : compte de test (EVO-058), listé seulement pour
+     * un testeur, un compte de test ou l'administration.
+     */
     record TeacherFacts(UUID id, String displayName, String photoUrl, String bio, String status, boolean deletionOpen,
                         OffsetDateTime onboardedAt, Boolean acceptingNewStudents, String courseCreationMode,
                         List<String> languages, List<String> levels, Integer maxLearners, Integer gradingDelayHours,
                         int activeLearners, int pendingRequests, OffsetDateTime hiddenAt, String hiddenReason,
-                        OffsetDateTime createdAt) {
+                        OffsetDateTime createdAt, boolean testAccount) {
+
+        /** Professeur qui n'est pas un compte de test. */
+        TeacherFacts(UUID id, String displayName, String photoUrl, String bio, String status, boolean deletionOpen,
+                     OffsetDateTime onboardedAt, Boolean acceptingNewStudents, String courseCreationMode,
+                     List<String> languages, List<String> levels, Integer maxLearners, Integer gradingDelayHours,
+                     int activeLearners, int pendingRequests, OffsetDateTime hiddenAt, String hiddenReason,
+                     OffsetDateTime createdAt) {
+            this(id, displayName, photoUrl, bio, status, deletionOpen, onboardedAt, acceptingNewStudents,
+                    courseCreationMode, languages, levels, maxLearners, gradingDelayHours, activeLearners, pendingRequests,
+                    hiddenAt, hiddenReason, createdAt, false);
+        }
 
         boolean hidden() {
             return hiddenAt != null;
@@ -88,12 +102,23 @@ final class TeacherRequestRules {
         return places != null && places <= FEW_PLACES ? "few" : "open";
     }
 
-    /** Fiche servie : présentation, langues, niveaux, délai, mode de construction, disponibilité, ancienneté. */
+    /**
+     * Fiche servie : présentation, langues, niveaux, délai, mode de construction, disponibilité, ancienneté, compte de
+     * test (EVO-058).
+     */
     static DirectoryResource.DirectoryTeacher card(TeacherFacts teacher) {
         return new DirectoryResource.DirectoryTeacher(teacher.id(), teacher.displayName(), teacher.photoUrl(),
                 teacher.bio() == null ? "" : teacher.bio(), teacher.languages(), teacher.levels(),
                 teacher.gradingDelayHours(), teacher.courseCreationMode(), availability(teacher),
-                IdentityStore.text(teacher.createdAt()));
+                IdentityStore.text(teacher.createdAt()), teacher.testAccount());
+    }
+
+    /**
+     * Professeur visible de ce lecteur (EVO-058) : un professeur compte de test n'existe que pour un testeur, un compte
+     * de test ou l'administration ; un vrai compte ne le voit jamais.
+     */
+    static boolean visibleTo(TeacherFacts teacher, boolean seesTestAccounts) {
+        return seesTestAccounts || !teacher.testAccount();
     }
 
     /** Professeur listé pour cette langue (et ce niveau s'il est demandé). */
@@ -102,14 +127,21 @@ final class TeacherRequestRules {
                 && (level == null || teacher.levels().contains(level));
     }
 
-    /**
-     * Annuaire : fiches listées pour la langue (et le niveau), « Disponible » avant « Peu de places », puis ordre
-     * aléatoire stable pour la journée et pour la personne qui consulte (personne n'est favorisé).
-     */
+    /** Annuaire vu par un vrai compte : sans les professeurs comptes de test. */
     static List<TeacherFacts> directory(List<TeacherFacts> teachers, String languageId, String level, LocalDate day,
                                         UUID viewer) {
+        return directory(teachers, languageId, level, day, viewer, false);
+    }
+
+    /**
+     * Annuaire : fiches listées pour la langue (et le niveau), « Disponible » avant « Peu de places », puis ordre
+     * aléatoire stable pour la journée et pour la personne qui consulte (personne n'est favorisé). seesTestAccounts :
+     * le lecteur voit aussi les professeurs comptes de test (Account.seesTestAccounts, EVO-058).
+     */
+    static List<TeacherFacts> directory(List<TeacherFacts> teachers, String languageId, String level, LocalDate day,
+                                        UUID viewer, boolean seesTestAccounts) {
         return teachers.stream()
-                .filter(teacher -> listedFor(teacher, languageId, level))
+                .filter(teacher -> listedFor(teacher, languageId, level) && visibleTo(teacher, seesTestAccounts))
                 .sorted(Comparator.comparing((TeacherFacts teacher) -> "few".equals(availability(teacher)))
                         .thenComparingLong(teacher -> rank(day, viewer, teacher.id()))
                         .thenComparing(TeacherFacts::id))
@@ -173,7 +205,8 @@ final class TeacherRequestRules {
 
     /**
      * Nouvelle demande : élève autonome (409 s'il est accompagné), une demande en attente à la fois, 3 sur 30 jours,
-     * professeur listé pour sa langue (409).
+     * professeur listé pour sa langue (409). Un professeur compte de test n'est pas listé pour un vrai compte : même
+     * réponse (EVO-058).
      */
     static void checkCreate(Account learner, boolean pendingExists, int lastThirtyDays, TeacherFacts teacher,
                             String languageId) {
@@ -188,7 +221,8 @@ final class TeacherRequestRules {
             throw HttpError.conflict("Vous avez envoyé " + REQUESTS_PER_30_DAYS + " demandes en 30 jours : réessayez "
                     + "un peu plus tard.");
         }
-        if (teacher == null || !listedFor(teacher, languageId, null)) {
+        if (teacher == null || !listedFor(teacher, languageId, null)
+                || !visibleTo(teacher, learner.seesTestAccounts())) {
             throw HttpError.conflict("Ce professeur n’accepte pas de nouvelle demande pour le moment.");
         }
     }

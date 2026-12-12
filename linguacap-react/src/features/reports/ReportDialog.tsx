@@ -7,7 +7,7 @@
  */
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bug, CheckCircle2, ImageOff, Info, MessageSquareWarning, MoreHorizontal, Send, SpellCheck } from 'lucide-react';
+import { Bug, CheckCircle2, ImageOff, Info, Lightbulb, MessageSquareWarning, MoreHorizontal, Send, SpellCheck } from 'lucide-react';
 import { Callout, Chip, Drawer } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import { anchorKindLabels, type QuestionAnchor } from '../../integration/exchanges';
@@ -32,7 +32,7 @@ export type ReportDialogTarget =
   | { kind: 'screen'; screen: string };
 
 export const categoryIcons: Record<ReportCategory, typeof Bug> = {
-  bug: Bug, content: SpellCheck, media: ImageOff, inappropriate: MessageSquareWarning, other: MoreHorizontal,
+  bug: Bug, content: SpellCheck, media: ImageOff, inappropriate: MessageSquareWarning, other: MoreHorizontal, idea: Lightbulb,
 };
 
 const placeholders: Record<ReportCategory, string> = {
@@ -41,6 +41,7 @@ const placeholders: Record<ReportCategory, string> = {
   media: 'Par exemple : le son s’arrête au bout de dix secondes.',
   inappropriate: 'Ce qui vous a gêné, en quelques mots.',
   other: 'Ce que l’équipe doit savoir.',
+  idea: 'Ce qui rendrait cette fonctionnalité plus utile ou plus simple.',
 };
 
 function defaultCategory(target: ReportDialogTarget): ReportCategory {

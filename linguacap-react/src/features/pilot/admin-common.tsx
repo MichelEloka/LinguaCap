@@ -1,5 +1,6 @@
 /** Éléments communs aux écrans d'administration : formats de date, badges de rôle et d'état, interrupteur. */
 import type { ChangeEvent, ReactNode } from 'react';
+import { FlaskConical } from 'lucide-react';
 import { roleNames, type AccountRole } from '../../integration/api';
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' });
@@ -27,6 +28,20 @@ export function getError(error: unknown, fallback = 'Cette action est temporaire
 
 export function RoleBadge({ role }: { role: AccountRole }) {
   return <span className={`badge admin-role is-${role}`}>{roleNames[role]}</span>;
+}
+
+/**
+ * Recette (EVO-058) : « Testeur » (accède à l'espace Tests) et « Compte de test » (masqué des vrais comptes, exclu des
+ * indicateurs). Rien quand le compte n'est ni l'un ni l'autre.
+ */
+export function TestingBadges({ tester, testAccount }: { tester?: boolean; testAccount?: boolean }) {
+  if (!tester && !testAccount) return null;
+  return (
+    <span className="admin-testing-badges">
+      {tester && <span className="badge badge-violet"><FlaskConical size={12} aria-hidden="true" />Testeur</span>}
+      {testAccount && <span className="badge badge-neutral">Compte de test</span>}
+    </span>
+  );
 }
 
 export function StateBadge({ active }: { active: boolean }) {

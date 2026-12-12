@@ -97,6 +97,20 @@ public class AdminUserResource {
     }
 
     /**
+     * Marque un compte testeur ou compte de test (EVO-058), indépendamment de son rôle : passer testeur avertit le
+     * compte (avis « Vous êtes testeur » de Suivi). 404 inconnu ; 409 compte effacé ou inscription en attente.
+     */
+    @PUT
+    @Path("/{id}/testing")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public AdminUserDetail testing(@PathParam("id") UUID id, TestingChange change) {
+        Account caller = accounts.requireAdmin();
+        TestingChange checked = required(change);
+        store.updateTesting(caller.id(), id, checked.tester(), checked.testAccount(), accounts.requestId());
+        return store.user(id);
+    }
+
+    /**
      * Retire la photo d'un compte (modération, EVO-015) : Médias la retire et efface son fichier, puis le profil ne la
      * montre plus à personne. Sans photo, rien ne change.
      */
@@ -148,16 +162,20 @@ public class AdminUserResource {
     public record PermissionsChange(List<String> permissions) {}
     public record TeacherChange(UUID teacherId) {}
     public record ReviewerChange(UUID reviewerId) {}
+    /** tester : testeur (espace « Tests ») ; testAccount : compte de test, masqué des vrais comptes (EVO-058). */
+    public record TestingChange(Boolean tester, Boolean testAccount) {}
 
     /**
      * languageId : langue apprise par un élève (null pour l'équipe et pour un élève autonome qui ne l'a pas choisie).
      * email : adresse vérifiée recopiée de Supabase Auth, à défaut celle de l'invitation acceptée. bio et photoUrl :
-     * présentation et photo du compte (modération).
+     * présentation et photo du compte (modération). tester, testAccount et testerSince : marquage testeur et compte
+     * de test (EVO-058), testerSince null pour un compte qui n'est pas testeur.
      */
     public record AdminUser(UUID id, String displayName, String email, String role, String status,
                             List<String> permissions, UUID teacherId, String teacherName, String languageId,
                             UUID reviewerId, String reviewerName, String invitedAt, String activatedAt,
-                            String lastSeenAt, String createdAt, String disabledAt, String bio, String photoUrl) {}
+                            String lastSeenAt, String createdAt, String disabledAt, String bio, String photoUrl,
+                            boolean tester, boolean testAccount, String testerSince) {}
 
     public record Assignment(UUID personId, String personName, UUID assignedBy, String assignedByName,
                              String startedAt, String endedAt) {}

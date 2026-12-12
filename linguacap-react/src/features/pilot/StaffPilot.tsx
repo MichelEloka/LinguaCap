@@ -18,6 +18,7 @@ import { ContractsPage, usePendingContracts } from './staff-contracts';
 import { useWorkspaceBadge } from '../workspace/badges';
 import { TeacherOnboarding, useTeacherProfile } from './teacher-onboarding';
 import { useAttention } from '../exchanges/attention';
+import { withTestsLink } from '../testing/testing-navigation';
 import './staff-workspace.css';
 
 const MessagesPage = lazy(() => import('../exchanges/MessagesPage').then((module) => ({ default: module.MessagesPage })));
@@ -29,6 +30,8 @@ const ResourcesPage = lazy(() => import('../sessions/ResourcesPage').then((modul
 const ReportsPage = lazy(() => import('../reports/ReportsPage').then((module) => ({ default: module.ReportsPage })));
 // Vague 4 : demandes de suivi venues de l'annuaire (EVO-023, lot F12), onglet de « Élèves ».
 const RequestsPage = lazy(() => import('../directory/RequestsPage').then((module) => ({ default: module.RequestsPage })));
+// Recette (EVO-058) : espace « Tests » (testeur) et synthèse des retours (administration).
+const TestsPage = lazy(() => import('../testing/TestsPage').then((module) => ({ default: module.TestsPage })));
 
 export type { TrackingAlert, TrackingSummary } from './staff-kit';
 export { goalStatusNames } from './staff-kit';
@@ -110,7 +113,8 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
   const attention = useAttention();
   const admin = profile.role === 'admin';
   const educator = admin || profile.role === 'teacher';
-  const links = staffWorkspaceLinks(profile);
+  // Mêmes liens que la navigation (AccessPages) : « Tests » pour un testeur ou l'administration.
+  const links = withTestsLink(staffWorkspaceLinks(profile), profile);
   const allowed = (path: string) => links.some(link => link.path === `/espace/${path}`);
   const teacher = useTeacherProfile(profile, token);
   const lazyPage = (element: ReactNode) => <Suspense fallback={<div className="staff-page"><SkeletonCard lines={4} label="Chargement…" /></div>}>{element}</Suspense>;
@@ -146,6 +150,7 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
         <Route path="signalements/*" element={lazyPage(<ReportsPage token={token} side={handlesReports(profile) ? 'staff' : 'reporter'} />)} />
         <Route path="notifications" element={lazyPage(<NotificationsPage token={token} learner={false} />)} />
         <Route path="profil" element={lazyPage(<ProfilePage profile={profile} token={token} onProfileChange={onProfileChange} />)} />
+        {allowed('tests') && <Route path="tests" element={lazyPage(<TestsPage token={token} profile={profile} />)} />}
         <Route path="*" element={<Navigate to="/espace" replace />} />
       </Routes>
     </div>

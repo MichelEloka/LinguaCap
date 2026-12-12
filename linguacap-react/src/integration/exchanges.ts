@@ -257,7 +257,8 @@ export function sameAnchor(stored: QuestionAnchor, element: QuestionAnchor): 'ex
  * « À traiter » comptés en direct : contrats à décider, remises à corriger (`detail` : copies, missions, oral), questions
  * d'élèves sans réponse, réponses non vues (élève), messages non lus, signalements (plus tard).
  */
-export type TodoKind = 'contracts' | 'corrections' | 'questions' | 'answers' | 'messages' | 'reports' | 'teacher_requests';
+/** `tests` (EVO-058, administration) : retours des testeurs nouveaux et avis sur les modules à lire (`detail` : feedback, reviews). */
+export type TodoKind = 'contracts' | 'corrections' | 'questions' | 'answers' | 'messages' | 'reports' | 'teacher_requests' | 'tests';
 export interface TodoItem { kind: TodoKind; count: number; link: string; detail?: Record<string, number> | null }
 /** `unavailable` : sources injoignables (jamais comptées 0) ; `unreadUpdates` : avis non lus. */
 export interface NotificationSummary {
@@ -291,10 +292,11 @@ export const todoLabels: Record<TodoKind, { one: string; many: string; staff?: s
   messages: { one: 'message non lu', many: 'messages non lus' },
   reports: { one: 'signalement', many: 'signalements' },
   teacher_requests: { one: 'demande de suivi', many: 'demandes de suivi' },
+  tests: { one: 'retour de testeur', many: 'retours de testeurs' },
 };
 export const unavailableLabels: Record<TodoKind, string> = {
   contracts: 'Contrats', corrections: 'Corrections', questions: 'Questions', answers: 'Réponses', messages: 'Messages', reports: 'Signalements',
-  teacher_requests: 'Demandes de suivi',
+  teacher_requests: 'Demandes de suivi', tests: 'Retours des testeurs',
 };
 
 /** Catégories d'avis que l'élève ou le personnel peut masquer (les « À traiter » ne se masquent pas). */

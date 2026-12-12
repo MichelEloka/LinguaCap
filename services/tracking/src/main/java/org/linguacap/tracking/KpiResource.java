@@ -17,9 +17,11 @@ import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.logging.Logger;
@@ -31,6 +33,8 @@ import org.linguacap.common.ServiceClient;
 /**
  * Tableau de bord administrateur (DEV-084, DEV-091) : six indicateurs calculés sur les projections locales de Suivi,
  * filtrés par période, niveau de départ, niveau cible, cadence et type de parcours, avec la fraîcheur des données.
+ * Les comptes de test (EVO-058, lus chez Identités) sont écartés de tous les calculs ({@code testAccountsExcluded} :
+ * leur nombre) ; Identités injoignable, les indicateurs sont servis sans exclusion ({@code testAccountsExcluded} = 0).
  */
 @Path("/v1/tracking/kpis")
 @Produces(MediaType.APPLICATION_JSON)
@@ -42,6 +46,7 @@ public class KpiResource {
     @Inject ServiceClient services;
     @Inject AgroalDataSource dataSource;
     @Inject ObjectMapper json;
+    @Inject TestAccountClient testAccounts;
 
     @ConfigProperty(name = "lingua.services.identity") String identityUrl;
 
@@ -70,17 +75,22 @@ public class KpiResource {
         }
         JsonNode teacherProfiles = services.request(identityUrl, "/v1/internal/identity/teacher-profiles", "GET",
                 callerId, null);
+        Set<UUID> testIds = testAccounts.ids(callerId);
+        Set<String> excluded = new HashSet<>();
+        if (testIds != null) testIds.forEach(id -> excluded.add(id.toString()));
         try (Connection connection = dataSource.getConnection()) {
             KpiRules.Dashboard dashboard = KpiRules.compute(filters, OffsetDateTime.now(), invitations(connection),
                     goals(connection, accompanied), sessions(connection), activity(connection), attempts(connection),
-                    relances(connection));
+                    relances(connection), excluded);
             ObjectNode result = json.valueToTree(dashboard);
             ObjectNode applied = result.putObject("filters");
             applied.put("from", start.toString()).put("to", end.toString()).put("startLevel", startLevel)
                     .put("level", level).put("template", template).put("kind", kind);
             result.set("freshness", freshness(connection));
-            result.set("teacherOnboarding", json.valueToTree(
-                    TeacherOnboardingKpis.compute(teacherProfiles, TeacherOnboardingKpis.trend(connection, start, end))));
+            // Profils des professeurs : Identités en écarte déjà les comptes de test ; leurs réponses passées aussi ici.
+            result.set("teacherOnboarding", json.valueToTree(TeacherOnboardingKpis.compute(teacherProfiles,
+                    TeacherOnboardingKpis.trend(connection, start, end, excluded))));
+            result.put("testAccountsExcluded", testIds == null ? 0 : testIds.size());
             return result;
         } catch (SQLException error) {
             LOG.errorf("KPI computation failed (SQLSTATE %s)", error.getSQLState());
@@ -88,7 +98,10 @@ public class KpiResource {
         }
     }
 
-    /** Invitations d'élèves avec l'élève qui les a acceptées ; une réémission garde l'identifiant d'origine. */
+    /**
+     * Invitations d'élèves avec l'élève qui les a acceptées ; une réémission garde l'identifiant d'origine. Une
+     * invitation de compte de test ({@code testAccount} dans l'événement, quand Identités le sert) est écartée.
+     */
     private List<KpiRules.Invitation> invitations(Connection connection) throws SQLException {
         Map<String, String> learners = new HashMap<>();
         try (var query = connection.prepareStatement("""
@@ -101,6 +114,7 @@ public class KpiResource {
         try (var query = connection.prepareStatement("""
                 select subject_id, occurred_at from tracking.event_log
                 where type = 'identity.invitation_sent' and data->>'role' = 'learner'
+                  and data->>'testAccount' is distinct from 'true'
                 """); var rows = query.executeQuery()) {
             while (rows.next()) {
                 invitations.add(new KpiRules.Invitation(rows.getString(1), rows.getObject(2, OffsetDateTime.class),

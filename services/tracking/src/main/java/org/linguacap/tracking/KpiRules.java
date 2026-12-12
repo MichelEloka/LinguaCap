@@ -22,6 +22,7 @@ import java.util.stream.Collectors;
 /**
  * Indicateurs du tableau de bord administrateur (DEV-085 à DEV-090), calculés à partir des projections de Suivi.
  * Chaque taux donne son numérateur et son dénominateur ; un groupe vide renvoie un taux nul plutôt qu'une division.
+ * Les comptes de test (EVO-058) sont écartés de tous les calculs.
  */
 final class KpiRules {
     static final ZoneId PARIS = ZoneId.of("Europe/Paris");
@@ -81,6 +82,30 @@ final class KpiRules {
     public record Dashboard(Rate activation, List<Week> activeLearners, int activeLearnersTotal, Rate sessionsOnTime,
                      Rate goalsValidated, int goalsAwaitingGrading, List<Progression> progression, Rate resumption,
                      int goals) {}
+
+    /**
+     * Indicateurs sans les comptes de test (EVO-058, identifiants lus chez Identités) : invitations qu'ils ont
+     * acceptées, objectifs, séances, activités, tentatives de leurs objectifs et relances sont écartés de tous les
+     * calculs.
+     */
+    static Dashboard compute(Filters filters, OffsetDateTime now, List<Invitation> invitations, List<Goal> goals,
+                             List<Session> sessions, List<Activity> activity, List<Attempt> attempts, List<Relance> relances,
+                             Set<String> testAccounts) {
+        if (testAccounts == null || testAccounts.isEmpty()) {
+            return compute(filters, now, invitations, goals, sessions, activity, attempts, relances);
+        }
+        Set<String> testEnrollments = goals.stream().filter(goal -> testAccounts.contains(goal.learnerId()))
+                .map(Goal::enrollmentId).collect(Collectors.toSet());
+        return compute(filters, now,
+                invitations.stream().filter(item -> item.learnerId() == null || !testAccounts.contains(item.learnerId()))
+                        .toList(),
+                goals.stream().filter(goal -> !testAccounts.contains(goal.learnerId())).toList(),
+                sessions.stream().filter(item -> !testAccounts.contains(item.learnerId())
+                        && !testEnrollments.contains(item.enrollmentId())).toList(),
+                activity.stream().filter(item -> !testAccounts.contains(item.learnerId())).toList(),
+                attempts.stream().filter(item -> !testEnrollments.contains(item.enrollmentId())).toList(),
+                relances.stream().filter(item -> !testAccounts.contains(item.learnerId())).toList());
+    }
 
     static Dashboard compute(Filters filters, OffsetDateTime now, List<Invitation> invitations, List<Goal> goals,
                              List<Session> sessions, List<Activity> activity, List<Attempt> attempts, List<Relance> relances) {

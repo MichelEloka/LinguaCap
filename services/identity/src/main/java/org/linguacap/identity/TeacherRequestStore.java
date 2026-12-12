@@ -29,7 +29,7 @@ import org.linguacap.identity.TeacherRequestRules.TeacherFacts;
 class TeacherRequestStore {
     static final int LIST_LIMIT = 200;
     private static final String FACTS = """
-            select p.id, p.display_name, p.photo_url, p.bio, p.status, p.created_at,
+            select p.id, p.display_name, p.photo_url, p.bio, p.status, p.created_at, p.test_account,
                    exists (select 1 from identity.account_deletions d
                            where d.user_id = p.id and d.status in ('scheduled', 'waiting', 'processing', 'failed'))
                        as deletion_open,
@@ -478,7 +478,8 @@ class TeacherRequestStore {
                             IdentityStore.texts(rows.getArray("levels")), rows.getObject("max_learners", Integer.class),
                             rows.getObject("grading_delay_hours", Integer.class), rows.getInt("active_learners"),
                             rows.getInt("pending_requests"), rows.getObject("directory_hidden_at", OffsetDateTime.class),
-                            rows.getString("directory_hidden_reason"), rows.getObject("created_at", OffsetDateTime.class)));
+                            rows.getString("directory_hidden_reason"), rows.getObject("created_at", OffsetDateTime.class),
+                            rows.getBoolean("test_account")));
                 }
                 return facts;
             }

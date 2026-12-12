@@ -10,6 +10,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import java.util.List;
+import java.util.UUID;
 import org.linguacap.common.Actor;
 import org.linguacap.common.Outbox;
 
@@ -40,4 +41,18 @@ public class IdentityEvents {
         accounts.requireAdmin();
         return store.teacherKpiProfiles();
     }
+
+    /**
+     * Comptes de test non effacés (EVO-058), que Suivi exclut de tous les indicateurs de l'administration. Route interne
+     * (secret partagé et acteur, comme l'export des événements), jamais exposée par la passerelle.
+     */
+    @GET
+    @Path("/test-accounts")
+    public TestAccounts testAccounts() {
+        actor.id();
+        return new TestAccounts(store.testAccounts());
+    }
+
+    /** ids : identifiants des comptes de test. */
+    public record TestAccounts(List<UUID> ids) {}
 }

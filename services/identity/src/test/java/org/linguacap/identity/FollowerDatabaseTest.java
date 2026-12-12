@@ -27,7 +27,8 @@ import org.linguacap.identity.FollowerRules.Caller;
  * transaction annulée à la fin : invitation sans énumération des adresses, quatrième lien refusé, lien imposé, accord
  * avec déclaration de majorité, activation qui rattache les liens, état servi aux autres services, expiration,
  * effacement ; annuaire filtré, seconde demande refusée, acceptation (rattachement, correcteur clos, relais rejoué
- * une seule fois), expiration et retrait d'office. Lancé seulement si LINGUACAP_TEST_JDBC_URL désigne une base jetable.
+ * une seule fois), expiration et retrait d'office ; testeurs (EVO-058) : suiveurs invités par un testeur, annuaire et
+ * demande de suivi vers un professeur de test. Lancé seulement si LINGUACAP_TEST_JDBC_URL désigne une base jetable.
  */
 @EnabledIfEnvironmentVariable(named = "LINGUACAP_TEST_JDBC_URL", matches = "jdbc:postgresql://.+")
 class FollowerDatabaseTest {
@@ -142,7 +143,7 @@ class FollowerDatabaseTest {
     }
 
     private static Caller caller(Account account) {
-        return new Caller(account.id(), account.role());
+        return new Caller(account.id(), account.role(), account.tester());
     }
 
     private static int status(Runnable action) {
@@ -502,5 +503,96 @@ class FollowerDatabaseTest {
     private static void invokeIdentityPart(PersonalExport export, Connection connection, Account account,
                                            com.fasterxml.jackson.databind.node.ObjectNode target) throws SQLException {
         export.identityPart(connection, account, target);
+    }
+
+    // ---- Testeurs et comptes de test (EVO-058) ----
+
+    @Test
+    void lesSuiveursInvitesParUnTesteurSontDesComptesDeTestEtUneLiaisonNeChangeAucunDrapeau() throws SQLException {
+        Account admin = account(profile("admin", "active", null));
+        UUID testerId = learner();
+        identities.updateTesting(admin.id(), testerId, true, true, "");
+        Account tester = account(testerId);
+        FollowerStore.Delivery delivery = followers.invite(caller(tester), testerId, "papi@test.example.org", "Papi",
+                "parent", "");
+        assertNotNull(delivery);
+        assertEquals("true", text("select test_account::text from identity.invitations where id = ?",
+                delivery.invitationId()));
+        Account papi = account(activate("papi@test.example.org"));
+        assertTrue(papi.tester());
+        assertTrue(papi.testAccount());
+
+        // Un vrai élève invite un vrai suiveur ; le testeur qui l'invite ensuite ne fait que s'y lier.
+        Account real = account(learner());
+        FollowerStore.Delivery realDelivery = followers.invite(caller(real), real.id(), "mamie@test.example.org",
+                "Mamie", "parent", "");
+        assertEquals("false", text("select test_account::text from identity.invitations where id = ?",
+                realDelivery.invitationId()));
+        UUID mamie = activate("mamie@test.example.org");
+        assertNull(followers.invite(caller(tester), testerId, "mamie@test.example.org", "Mamie", "parent", ""));
+        Account linked = account(mamie);
+        assertFalse(linked.tester());
+        assertFalse(linked.testAccount());
+
+        // Invitation close d'un autre rôle reprise par le testeur : recalculée avec lui.
+        String reused = "reprise@test.example.org";
+        execute("""
+                insert into identity.invitations (id, email, display_name, role, invited_by, expires_at, test_account)
+                values (?, ?, 'Ancien', 'learner', ?, now() - interval '1 day', false)
+                """, UUID.randomUUID(), reused, admin.id());
+        FollowerStore.Delivery taken = followers.invite(caller(tester), testerId, reused, "Tonton", "other", "");
+        assertEquals("true", text("select test_account::text from identity.invitations where id = ?",
+                taken.invitationId()));
+    }
+
+    @Test
+    void unProfesseurDeTestNEstVuQueDesTesteursEtUnVraiCompteNeLuiDemandePasDeSuivi() throws SQLException {
+        Account admin = account(profile("admin", "active", null));
+        UUID real = teacher(10, BIO, true);
+        UUID test = teacher(10, BIO, true);
+        identities.updateTesting(admin.id(), test, true, true, "");
+        Set<UUID> mine = Set.of(real, test);
+        assertTrue(requests.teacher(test).testAccount());
+        assertFalse(requests.teacher(real).testAccount());
+        assertTrue(TeacherRequestRules.card(requests.teacher(test)).testAccount());
+
+        Account learner = account(learner());
+        UUID testLearnerId = learner();
+        identities.updateTesting(admin.id(), testLearnerId, false, true, "");
+        Account testLearner = account(testLearnerId);
+        java.time.LocalDate today = java.time.LocalDate.now();
+        assertEquals(Set.of(real), Set.copyOf(TeacherRequestRules.directory(requests.activeTeachers(), "de", null, today,
+                learner.id(), learner.seesTestAccounts()).stream().map(TeacherRequestRules.TeacherFacts::id)
+                .filter(mine::contains).toList()));
+        assertEquals(mine, Set.copyOf(TeacherRequestRules.directory(requests.activeTeachers(), "de", null, today,
+                testLearner.id(), testLearner.seesTestAccounts()).stream().map(TeacherRequestRules.TeacherFacts::id)
+                .filter(mine::contains).toList()));
+        assertEquals(mine, Set.copyOf(TeacherRequestRules.directory(requests.activeTeachers(), "de", null, today,
+                admin.id(), admin.seesTestAccounts()).stream().map(TeacherRequestRules.TeacherFacts::id)
+                .filter(mine::contains).toList()));
+
+        // Vrai compte : même refus qu'un professeur non listé ; compte de test : demande enregistrée.
+        assertEquals(409, status(() -> requests.create(learner, test, "", "")));
+        assertEquals(0, number("select count(*) from identity.teacher_requests where learner_id = ?", learner.id()));
+        assertEquals("pending", requests.create(testLearner, test, "", "").status());
+        assertEquals("pending", requests.create(learner, real, "", "").status());
+    }
+
+    @Test
+    void lExportPorteLeMarquageTesteur() throws SQLException {
+        Account admin = account(profile("admin", "active", null));
+        UUID learnerId = learner();
+        identities.updateTesting(admin.id(), learnerId, true, true, "");
+        PersonalExport export = new PersonalExport();
+        export.db = identities.db;
+        export.json = new ObjectMapper();
+        var part = export.json.createObjectNode();
+        identities.db.read("export", c -> {
+            invokeIdentityPart(export, c, account(learnerId), part);
+            return null;
+        });
+        assertTrue(part.path("account").path("tester").asBoolean());
+        assertTrue(part.path("account").path("testAccount").asBoolean());
+        assertTrue(part.path("account").path("testerSince").isTextual());
     }
 }

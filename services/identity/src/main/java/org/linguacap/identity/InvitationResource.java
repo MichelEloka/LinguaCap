@@ -60,10 +60,11 @@ public class InvitationResource {
                 teacherId == null ? List.of() : store.teacherLanguages(teacherId),
                 AccountRules.openLanguages(openLanguages));
         boolean under15 = AccountRules.checkInvitationUnder15(role, request.under15());
+        boolean testAccount = AccountRules.invitationTestAccount(caller.tester(), caller.role(), request.testAccount());
         supabase.requireConfigured();
 
         InvitationStore.Row reserved = invitations.reserve(caller, email, request.displayName().strip(), role, teacherId,
-                languageId, under15);
+                languageId, under15, testAccount);
         return Response.status(Response.Status.CREATED).entity(send(caller, reserved, reserved.sendCount() > 0)).build();
     }
 
@@ -121,12 +122,15 @@ public class InvitationResource {
      * languageId (facultatif, élèves seulement) : langue apprise, parmi les langues ouvertes et celles du professeur
      * référent. Sans langue, l'élève reçoit à l'activation la première langue de son professeur, ou la choisit.
      * under15 (facultatif, élèves seulement) : élève de moins de 15 ans (EVO-022, décision Q2).
+     * testAccount (facultatif, administration testeuse seulement, vrai par défaut) : false pour inviter un vrai compte ;
+     * ignoré pour tout autre inviteur, dont l'invitation suit le marquage testeur (EVO-058).
      */
     public record InvitationRequest(String email, String displayName, String role, UUID teacherId, String languageId,
-                                    Boolean under15) {}
+                                    Boolean under15, Boolean testAccount) {}
 
+    /** testAccount : l'invitation crée un compte de test, lui-même testeur (invitation d'un testeur, EVO-058). */
     public record Invitation(UUID id, String email, String displayName, String role, UUID teacherId,
                              String teacherName, String languageId, UUID invitedBy, String invitedByName, String status, int sendCount,
                              String createdAt, String sentAt, String lastSentAt, String expiresAt,
-                             String cancelledAt, String acceptedAt) {}
+                             String cancelledAt, String acceptedAt, boolean testAccount) {}
 }

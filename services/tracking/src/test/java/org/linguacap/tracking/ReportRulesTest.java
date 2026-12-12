@@ -14,6 +14,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.linguacap.tracking.ExchangeRules.Anchor;
@@ -229,7 +230,7 @@ class ReportRulesTest {
         return new ReportRow(UUID.randomUUID(), 12, reporter, "learner", category, kind, "de", "A1", null, "hallo", "Hallo",
                 new Anchor("block", "b:12345678", 2, "Ich wohne in Berlin."), "Ich wohne in Berlin.", context, null,
                 "message".equals(kind) ? UUID.randomUUID() : null, null, null, "{\"app\":\"1.15.0\"}", "Faute de frappe",
-                "in_progress", null, null, null, assignee, at, at, hiddenAt, true, true);
+                "in_progress", null, null, null, assignee, at, at, hiddenAt, true, true, null);
     }
 
     private static ReportResource resource() {
@@ -304,12 +305,115 @@ class ReportRulesTest {
         ReportRules.checkReporter("teacher", "question_message");
     }
 
+    // --- Retours des testeurs (EVO-058) -----------------------------------------------------------------------------
+
+    private static final Pattern AVIS_LINK = Pattern.compile("^/espace(/[A-Za-z0-9._?=&#/-]*)?$");
+
+    private static ReportRow feature(UUID reporter, String category, String status, String resolution) {
+        OffsetDateTime at = OffsetDateTime.parse("2026-12-12T10:00:00Z");
+        return new ReportRow(UUID.randomUUID(), 21, reporter, "learner", category, "feature", null, null, null, null, null,
+                null, "", null, null, null, null, null, "{}", "Le bouton ne répond pas.", status, resolution, null, null,
+                null, at, at, null, false, false, "learner.seances.demarrer");
+    }
+
+    @Test
+    void uneFonctionnalitéEstUneCibleBienFormée() {
+        assertEquals("feature", ReportRules.targetKind("feature"));
+        assertEquals("idea", ReportRules.category("idea"));
+        assertEquals("learner.seances.demarrer", ReportRules.featureId("learner.seances.demarrer"));
+        assertEquals("common.notifications.marquer-lu", ReportRules.featureId("common.notifications.marquer-lu"));
+        assertEquals("admin.tests.synthese", ReportRules.featureId("admin.tests.synthese"));
+        for (String invalid : new String[] {null, "", "student.seances.demarrer", "learner.seances",
+                "learner.seances.demarrer.vite", "learner.Seances.demarrer", "learner.seances.a--b", "learner.seances.-a",
+                "learner..demarrer", "learner.seances." + "a".repeat(120)}) {
+            assertEquals(400, status(() -> ReportRules.featureId(invalid)), String.valueOf(invalid));
+        }
+    }
+
+    @Test
+    void lesRetoursSurUneFonctionnalitéSontRéservésAuxTesteurs() {
+        assertEquals(403, status(() -> ReportRules.checkTester(false, "feature")), "Non testeur : 403");
+        ReportRules.checkTester(true, "feature");
+        ReportRules.checkTester(false, "screen");
+        ReportRules.checkReporter("follower", "feature");
+        assertEquals(400, status(() -> ReportRules.checkCategory("idea", "screen")), "Idée : fonctionnalité seulement");
+        assertEquals(400, status(() -> ReportRules.checkCategory("idea", "activity")));
+        ReportRules.checkCategory("idea", "feature");
+        ReportRules.checkCategory("bug", "feature");
+        ReportRules.checkCategory("content", "activity");
+    }
+
+    @Test
+    void lesRetoursDesTesteursSontTraitésParLAdministrationSeule() {
+        assertTrue(ReportRules.canHandle(ADMINISTRATION, "feature", "bug", null));
+        assertTrue(ReportRules.canHandle(ADMINISTRATION, "feature", "idea", null));
+        assertFalse(ReportRules.canHandle(CATALOGUE, "feature", "content", null), "Jamais la permission Catalogue");
+        assertFalse(ReportRules.canHandle(TEACHER_VIEW, "feature", "bug", null));
+        assertTrue(ReportRules.canRead(REPORTER, LEARNER, "feature", "bug", null), "Son auteur le suit");
+        assertFalse(ReportRules.canRead(CATALOGUE, LEARNER, "feature", "media", null), "Un tiers reçoit 404");
+        assertFalse(ReportRules.CATALOGUE_SCOPE_SQL.contains("feature"), "Hors de la file Catalogue (cible activity seule)");
+    }
+
+    @Test
+    void leFiltreFeatureServeLesRetoursAuxTesteursEtLaFileÀLAdministration() {
+        assertFalse(ReportRules.featureFilter(null, "mine", REPORTER, false), "Sans filtre : retours exclus");
+        assertFalse(ReportRules.featureFilter("", "queue", ADMINISTRATION, false));
+        assertTrue(ReportRules.featureFilter("feature", "mine", REPORTER, true));
+        assertTrue(ReportRules.featureFilter("feature", "queue", ADMINISTRATION, false), "Administrateur non testeur");
+        assertEquals(403, status(() -> ReportRules.featureFilter("feature", "queue", CATALOGUE, true)),
+                "File des retours : administration seule");
+        assertEquals(403, status(() -> ReportRules.featureFilter("feature", "mine", REPORTER, false)),
+                "Retours d’un non-testeur : 403");
+        assertEquals(400, status(() -> ReportRules.featureFilter("screen", "mine", REPORTER, true)));
+    }
+
+    @Test
+    void lesAvisDUnRetourDeTesteurMènentÀLEspaceTests() {
+        UUID id = UUID.randomUUID();
+        String link = ReportRules.avisLink(id, "feature", "learner.seances.demarrer");
+        assertEquals("/espace/tests?fonction=learner.seances.demarrer", link);
+        assertTrue(AVIS_LINK.matcher(link).matches(), "Lien accepté par les avis");
+        assertEquals(ReportRules.link(id), ReportRules.avisLink(id, "screen", null), "Autres signalements inchangés");
+        assertEquals("Réponse de l’équipe à votre retour de test", ReportRules.answeredTitle(4, "feature"));
+        assertEquals(ReportRules.answeredTitle(4), ReportRules.answeredTitle(4, "activity"));
+        assertEquals("Corrigé : à retester", ReportRules.closedTitle(4, false, "feature", "fixed"));
+        assertEquals("Retour de test clos", ReportRules.closedTitle(4, false, "feature", "not_reproducible"));
+        assertEquals("Retour de test clos", ReportRules.closedTitle(4, true, "feature", null));
+        assertEquals(ReportRules.closedTitle(4, false), ReportRules.closedTitle(4, false, "screen", "fixed"));
+        assertTrue(ReportRules.closedBody("fixed", null, null, "feature").contains("testez-la de nouveau"));
+        assertEquals("C’est corrigé.", ReportRules.closedBody("fixed", null, "C’est corrigé.", "feature"));
+        assertEquals(ReportRules.closedBody("fixed", null, null), ReportRules.closedBody("fixed", null, null, "screen"));
+        assertTrue(ReportRules.retest("feature", "bug", "resolved", "fixed"), "Ne marche pas, corrigé : à retester");
+        assertFalse(ReportRules.retest("feature", "idea", "resolved", "fixed"), "Une idée ne change pas le verdict");
+        assertFalse(ReportRules.retest("feature", "bug", "resolved", "not_reproducible"));
+        assertFalse(ReportRules.retest("feature", "bug", "rejected", null));
+        assertFalse(ReportRules.retest("screen", "bug", "resolved", "fixed"));
+    }
+
+    @Test
+    void unRetourDeTesteurServiCiteSaFonctionnalitéEtSonLien() {
+        ReportResource.Report mine = resource().view(REPORTER, feature(LEARNER, "bug", "new", null), List.of(), Map.of());
+        assertEquals("feature", mine.target().kind());
+        assertEquals("learner.seances.demarrer", mine.target().featureId());
+        assertEquals("/espace/tests?fonction=learner.seances.demarrer", mine.target().link());
+        assertFalse(mine.canHandle());
+        assertNull(mine.reporter());
+        ReportResource.Report admin = resource().view(ADMINISTRATION, feature(LEARNER, "idea", "new", null), List.of(),
+                Map.of());
+        assertTrue(admin.canHandle());
+        assertEquals("/espace/tests?fonction=learner.seances.demarrer", admin.target().link());
+        assertNull(resource().view(REPORTER, row(LEARNER, "activity", "content", "session", null, null), List.of(),
+                Map.of()).target().featureId(), "featureId null hors des retours de test");
+        JsonNode served = JSON.valueToTree(mine);
+        assertTrue(served.path("target").has("featureId"), "Champ du contrat 1.17.0");
+    }
+
     @Test
     void unSuiveurEffacéApparaîtCommeAncienSuiveur() {
         OffsetDateTime at = OffsetDateTime.parse("2026-12-09T10:00:00Z");
         ReportRow report = new ReportRow(UUID.randomUUID(), 13, FOLLOWER, "follower", "inappropriate", "message", null, null,
                 null, null, null, null, "Texte du message", null, null, UUID.randomUUID(), null, null, "{}", "Propos déplacés",
-                "new", null, null, null, null, at, at, null, true, true);
+                "new", null, null, null, null, at, at, null, true, true, null);
         ReportResource.Report staff = resource().view(ADMINISTRATION, report, List.of(), Map.of());
         assertEquals(ExchangeRules.FORMER_FOLLOWER, staff.reporter().name());
         assertEquals("follower", staff.reporter().role());
