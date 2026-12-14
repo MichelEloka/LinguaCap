@@ -40,6 +40,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-034 | Animation signature : le « L » du logo parcourt le chemin des questions | P0 · ✅ livré | M | EVO-033, EVO-035 |
 | EVO-059 | Nouvelle identité visuelle « Cahier » : toutes les pages et tous les composants redessinés (ordinateur et responsive) | P0 · ✅ livré | L | — |
 | EVO-061 | Interface mobile d’application : barres du haut et du bas, feuilles, écrans de travail en plein écran | P0 · ✅ fait, à déployer | M | EVO-059 |
+| EVO-062 | Rappels automatiques dans les notifications : séance du jour, bilans, cartes du soir, point du jour du personnel | P0 · ✅ fait, à déployer | M | EVO-011 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -162,6 +163,20 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     de notification refaits avec la miniature « Cahier » ; barres système et démarrage couleur papier. Nouvelle
     version à construire puis à publier sur Google Play pour qu’elles apparaissent.
   - Règles pour les écrans à venir : charte, règle 9 ([linguacap-react/src/design/README.md](linguacap-react/src/design/README.md)).
+- ✅ **EVO-062 Rappels automatiques.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du
+  14 décembre 2026 : des rappels automatiques visibles dans les notifications, surtout pour les professeurs et les
+  élèves. Créés par le traitement de Suivi toutes les 15 minutes (heures de Paris), un seul par jour et par genre, dans
+  la nouvelle catégorie « Rappels » que chacun peut masquer dans « Mon profil », onglet « Notifications ».
+  - Élève (objectif actif, pas en pause), de 8 h à 20 h : « Votre séance du jour vous attend » (avec les séances en
+    retard) ou « N séances à rattraper », qui ouvre la séance ; bilan intermédiaire ou examen final dans les 3 jours,
+    une fois par bilan.
+  - Élève, de 18 h à 21 h : « N cartes à revoir aujourd’hui » s’il n’a pas encore révisé ce jour-là, avec sa série en
+    cours ; rien la nuit.
+  - Professeur référent, correcteur désigné, administration : « Votre point du jour », du lundi au vendredi de 8 h à
+    18 h, avec corrections, contrats à décider, demandes de l’annuaire, inscriptions et suppressions, élèves en alerte
+    sans encouragement depuis 7 jours, questions ouvertes et messages non lus ; rien quand rien n’attend.
+  - Contrat 1.18.0 (catégorie `reminder`), migration `20261214000100` (`tracking.reminder_checks`), route interne
+    `GET /v1/internal/learning/cards/today` ; catalogue des testeurs complété.
 
 ## P1 · Correctifs
 

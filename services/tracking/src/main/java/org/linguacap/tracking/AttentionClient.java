@@ -56,6 +56,14 @@ class AttentionClient {
         return call(identityUrl, "/v1/internal/identity/attention", callerId, requestId, true);
     }
 
+    /**
+     * Apprentissage : cartes du jour de l'élève pour le rappel du soir (EVO-062, { due, newAvailable, reviewedToday,
+     * streakDays, total }) ; un compte qui n'est pas élève, ou Apprentissage pas encore déployé (404), donne un objet vide.
+     */
+    CompletableFuture<JsonNode> cards(UUID learnerId, String requestId) {
+        return call(learningUrl, "/v1/internal/learning/cards/today", learnerId, requestId, true);
+    }
+
     private CompletableFuture<JsonNode> call(String base, String path, UUID callerId, String requestId) {
         return call(base, path, callerId, requestId, false);
     }

@@ -37,7 +37,8 @@ import org.linguacap.common.HttpError;
  *   ({@code notifications}, titres et corps portent des noms), ses réglages ({@code notification_settings}), son nom
  *   retenu ({@code people}) et son équipe ({@code learner_contacts}) ; ses fils avec ses suiveurs (canal follower,
  *   EVO-022, par la même règle {@code learner_id}), leurs accusés de lecture ({@code follower_message_reads}, élève ou
- *   suiveur) et les synthèses hebdomadaires envoyées ({@code follower_digests}, élève ou suiveur) ; ses verdicts et ses
+ *   suiveur) et les synthèses hebdomadaires envoyées ({@code follower_digests}, élève ou suiveur) ; les vérifications
+ *   du jour de ses rappels ({@code reminder_checks}, EVO-062) ; ses verdicts et ses
  *   avis de testeur ({@code test_results}, {@code module_reviews}, EVO-058) ;</li>
  *   <li><b>A</b> (anonymisé) : ses signalements ({@code reports.reporter_id} à null, contexte technique vidé, texte
  *   gardé : il décrit un contenu), ceux qu'elle avait pris en charge ({@code assignee_id}), ses réponses et notes
@@ -131,6 +132,8 @@ public class TrackingErasure {
                 """, userId, userId, userId));
         counts.put("tracking.follower_digests", update(connection,
                 "delete from tracking.follower_digests where learner_id = ? or follower_id = ?", userId, userId));
+        counts.put("tracking.reminder_checks", update(connection,
+                "delete from tracking.reminder_checks where recipient_id = ?", userId));
         counts.put("tracking.encouragements", update(connection,
                 "delete from tracking.encouragements where learner_id = ?", userId));
         counts.put("tracking.course_question_messages", update(connection, """

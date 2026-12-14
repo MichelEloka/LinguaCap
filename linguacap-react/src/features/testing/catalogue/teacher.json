@@ -1511,6 +1511,18 @@
       "expected": "Le professeur voit Planning et pauses, Contrats, Accompagnement et Signalements, et la carte « Toujours affichés ». « « Planning et pauses » est masquée. » puis « « Planning et pauses » s’affichera dans vos notifications. » s’affichent."
     },
     {
+      "id": "teacher.notifications.point-du-jour",
+      "area": "notifications",
+      "title": "Recevoir le point du jour",
+      "where": "/espace/notifications",
+      "steps": [
+        "Un jour de semaine, après 8 h (heure de Paris), avoir quelque chose en attente (correction, contrat, demande, question, message, élève en alerte).",
+        "Ouvrir la cloche.",
+        "Cliquer le rappel."
+      ],
+      "expected": "Un seul « Votre point du jour : N éléments à traiter » par jour liste ce qui attend (corrections, contrats à décider, demandes d’élèves, élèves à relancer, questions, messages non lus) et ouvre le premier écran concerné. Rien le week-end, ni quand rien n’attend ; « Rappels » se masque dans les réglages."
+    },
+    {
       "id": "teacher.telephone.navigation",
       "area": "telephone",
       "title": "Naviguer avec la barre du bas et « Plus »",

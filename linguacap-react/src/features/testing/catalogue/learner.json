@@ -3266,6 +3266,52 @@
       "expected": "Les entrées concernées portent une pastille, qui disparaît une fois la chose traitée."
     },
     {
+      "id": "learner.notifications.rappel-seance",
+      "area": "notifications",
+      "title": "Recevoir le rappel de la séance du jour",
+      "where": "/espace/notifications",
+      "steps": [
+        "Avoir une séance prévue aujourd’hui et pas encore faite (ou une séance en retard).",
+        "Après 8 h (heure de Paris), ouvrir la cloche.",
+        "Cliquer le rappel."
+      ],
+      "expected": "Un seul rappel dans la journée : « Votre séance du jour vous attend » (à faire avant 20 h, avec les séances en retard s’il y en a) ou « N séances à rattraper » ; il ouvre la séance. Aucun rappel quand rien n’est prévu ni en retard, ni pendant une pause."
+    },
+    {
+      "id": "learner.notifications.rappel-bilan",
+      "area": "notifications",
+      "title": "Être prévenu d’un bilan ou d’un examen final proche",
+      "where": "/espace/notifications",
+      "steps": [
+        "Avoir un bilan intermédiaire ou un examen final prévu dans les 3 jours.",
+        "Après 8 h, ouvrir la cloche."
+      ],
+      "expected": "Un rappel « Votre bilan intermédiaire dans N jours » (ou « demain », « aujourd’hui » ; « Votre examen final… ») donne la date et ouvre le planning ; il n’arrive qu’une fois par bilan."
+    },
+    {
+      "id": "learner.notifications.rappel-cartes",
+      "area": "notifications",
+      "title": "Recevoir le rappel des cartes du soir",
+      "where": "/espace/notifications",
+      "steps": [
+        "Avoir des cartes à revoir ou nouvelles et ne pas avoir révisé aujourd’hui.",
+        "Après 18 h (heure de Paris), ouvrir la cloche.",
+        "Cliquer le rappel."
+      ],
+      "expected": "Un rappel « N cartes à revoir aujourd’hui » (ou « De nouvelles cartes vous attendent ») mentionne la série en cours et ouvre « Mes cartes ». Aucun rappel si vous avez déjà révisé ce jour-là, ni après 21 h."
+    },
+    {
+      "id": "learner.notifications.masquer-rappels",
+      "area": "notifications",
+      "title": "Masquer les rappels",
+      "where": "/espace/profil?onglet=notifications",
+      "steps": [
+        "Ouvrir « Mon profil », onglet « Notifications ».",
+        "Désactiver « Rappels »."
+      ],
+      "expected": "« « Rappels » est masquée. » s’affiche ; les rappels quittent la cloche et aucun nouveau n’arrive tant que la catégorie reste masquée."
+    },
+    {
       "id": "learner.profil.presentation",
       "area": "profil",
       "title": "Rédiger ma présentation d’élève",

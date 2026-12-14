@@ -48,6 +48,24 @@ test('cloche du professeur : compteur, « À traiter » détaillé, activité r�
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
+test('rappels automatiques : séance du jour et cartes du soir dans la cloche de l’élève, masquables', async ({ page }) => {
+  await page.goto('/espace?as=eleve-parcours&reset=1');
+  await expect(page.getByRole('link', { name: /Commencer la séance|Reprendre la séance/ })).toBeVisible();
+  await bell(page).click();
+  const panel = page.getByRole('dialog', { name: 'Notifications' });
+  const recent = panel.getByRole('list', { name: 'Activité récente' });
+  await expect(recent.getByText('Votre séance du jour vous attend')).toBeVisible();
+  await recent.getByRole('link', { name: /8 cartes à revoir aujourd’hui/ }).click();
+  await expect(page).toHaveURL(/\/espace\/cartes/);
+
+  // Catégorie « Rappels » masquée : les rappels quittent la cloche.
+  await page.goto('/espace/profil?onglet=notifications');
+  await page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch', { name: /Rappels/ }).click();
+  await expect(page.getByRole('status').getByText('« Rappels » est masquée.')).toBeVisible();
+  await bell(page).click();
+  await expect(panel.getByText('Votre séance du jour vous attend')).toHaveCount(0);
+});
+
 test('messagerie dans les deux sens : envoi de l’élève, non-lu chez le professeur, réponse et « Lu »', async ({ page }) => {
   await page.goto('/espace/messages?as=eleve-suivi&reset=1');
   const learnerThread = page.getByRole('region', { name: 'Conversation avec Marie Weber' });

@@ -53,6 +53,16 @@ jobs:
           supabase start -x studio,imgproxy,edge-runtime,realtime,logflare,vector,supavisor > /dev/null
           supabase migration up
 
+      # Requêtes des rappels automatiques (EVO-062) contre la base migrée : chaque essai s'exécute dans une transaction
+      # annulée. Base locale éphémère, identifiants par défaut de Supabase local (supabase/config.toml, port 54322).
+      - name: Tester les rappels automatiques en base
+        shell: bash
+        env:
+          LINGUACAP_TEST_DATABASE_URL: jdbc:postgresql://127.0.0.1:54322/postgres?user=postgres&password=postgres
+        run: >-
+          services/mvnw -B -ntp -f services/pom.xml -pl tracking -am test
+          -Dtest=ReminderDatabaseTest -Dsurefire.failIfNoSpecifiedTests=false
+
       - name: Vérifier le parcours du pilote, les droits et l'isolation SQL
         shell: bash
         run: |

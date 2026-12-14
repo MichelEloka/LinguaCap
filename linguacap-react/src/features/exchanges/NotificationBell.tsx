@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  ArrowRight, Bell, BellOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
+  AlarmClock, ArrowRight, Bell, BellOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
   FlaskConical, History, MessageCircle, MessageSquareReply, Route as RouteIcon, Settings2, UserPlus, UserRoundCheck, UserRoundX, UsersRound, type LucideIcon,
 } from 'lucide-react';
 import { EmptyState, PageHeading } from '../../components/ui';
@@ -60,7 +60,7 @@ function linkOf(item: TodoItem) {
 }
 const noticeIcons: Record<string, LucideIcon> = {
   planning: CalendarClock, path: RouteIcon, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck, report: Flag,
-  follow: UsersRound, directory: UserRoundCheck, tester: FlaskConical,
+  follow: UsersRound, directory: UserRoundCheck, tester: FlaskConical, reminder: AlarmClock,
 };
 
 const detailNames: Record<string, [string, string]> = {

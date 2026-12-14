@@ -344,7 +344,9 @@ class ExchangeRulesTest {
         assertEquals(400, status(() -> ExchangeRules.muted(null)));
         assertEquals(List.of("follow", "directory"), ExchangeRules.muted(List.of("directory", "follow")),
                 "Catégories des suiveurs et de l’annuaire (1.16.0)");
+        assertEquals(List.of("directory", "reminder"), ExchangeRules.muted(List.of("reminder", "directory")),
+                "Rappels automatiques (1.18.0)");
         assertEquals(ExchangeRules.AVIS_KINDS, ExchangeRules.muted(ExchangeRules.AVIS_KINDS));
-        assertEquals(8, ExchangeRules.AVIS_KINDS.size(), "8 catégories masquables au plus (contrat)");
+        assertEquals(9, ExchangeRules.AVIS_KINDS.size(), "9 catégories masquables au plus (contrat)");
     }
 }

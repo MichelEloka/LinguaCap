@@ -158,6 +158,18 @@
       "expected": "Chaque raccourci ouvre la page annoncée. « Inviter un utilisateur » ouvre le panneau d’invitation avec les rôles Élève, Professeur et Équipe."
     },
     {
+      "id": "admin.accueil.point-du-jour",
+      "area": "accueil",
+      "title": "Recevoir le point du jour",
+      "where": "/espace/notifications",
+      "steps": [
+        "Un jour de semaine, après 8 h (heure de Paris), avoir quelque chose en attente (inscription, suppression, contrat, correction, message de l’équipe).",
+        "Ouvrir la cloche.",
+        "Cliquer le rappel."
+      ],
+      "expected": "Un seul « Votre point du jour : N éléments à traiter » par jour liste ce qui attend et ouvre le premier écran concerné (par exemple l’onglet « Demandes » des utilisateurs). Rien le week-end, ni quand rien n’attend ; « Rappels » se masque dans les réglages."
+    },
+    {
       "id": "admin.eleves.liste",
       "area": "eleves",
       "title": "Voir la liste de tous les élèves",
@@ -1021,6 +1033,19 @@
       ],
       "expected": "La répétition quitte la file ; l’élève voit la décision. « Répétition suivante » ouvre la suivante.",
       "condition": "Administration ou permission « Correction » ; une répétition enregistrée sans reconnaissance vocale",
+      "only": "correction"
+    },
+    {
+      "id": "admin.corrections.point-du-jour-correcteur",
+      "area": "corrections",
+      "title": "Recevoir le point du jour du correcteur",
+      "where": "/espace/notifications",
+      "steps": [
+        "Un jour de semaine, après 8 h (heure de Paris), avoir une copie à corriger, une question ou un message d’un élève corrigé.",
+        "Ouvrir la cloche."
+      ],
+      "expected": "Un seul « Votre point du jour » par jour liste les corrections, questions et messages non lus de vos élèves et ouvre le premier écran concerné ; rien quand rien n’attend.",
+      "condition": "Correcteur désigné d’au moins un élève",
       "only": "correction"
     },
     {

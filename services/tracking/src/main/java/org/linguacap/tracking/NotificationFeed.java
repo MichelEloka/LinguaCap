@@ -76,6 +76,7 @@ class NotificationFeed {
 
     @Inject AgroalDataSource dataSource;
     @Inject ServiceClient services;
+    @Inject Reminders reminders;
 
     @ConfigProperty(name = "lingua.services.identity") String identityUrl;
     @ConfigProperty(name = "lingua.services.learning") String learningUrl;
@@ -190,7 +191,10 @@ class NotificationFeed {
         }
     }
 
-    /** Traitement (jobs/sync, jobs/notifications) : passages jusqu'au bout des tables de sortie, puis purge à 90 jours. */
+    /**
+     * Traitement (jobs/sync, jobs/notifications) : passages jusqu'au bout des tables de sortie, synthèses des suiveurs
+     * (lundi), rappels automatiques (EVO-062, {@link Reminders}), puis purge à 90 jours.
+     */
     Result runJob() {
         int imported = 0;
         int created = 0;
@@ -204,7 +208,9 @@ class NotificationFeed {
             more = result.more();
             if (!more || !result.errors().isEmpty()) break;
         }
-        created += digests(OffsetDateTime.now());
+        OffsetDateTime now = OffsetDateTime.now();
+        created += digests(now);
+        created += reminders.run(now);
         purge();
         return new Result(false, imported, created, more, errors);
     }
@@ -582,7 +588,7 @@ class NotificationFeed {
     }
 
     /** Enregistre les avis d'un événement (un par destinataire, sans doublon au rejeu). */
-    private static int insert(Connection connection, UUID sourceEventId, List<Avis> avis) throws SQLException {
+    static int insert(Connection connection, UUID sourceEventId, List<Avis> avis) throws SQLException {
         int created = 0;
         for (Avis item : avis) {
             try (var insert = connection.prepareStatement("""

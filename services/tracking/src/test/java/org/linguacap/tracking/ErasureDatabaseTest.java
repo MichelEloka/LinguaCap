@@ -109,6 +109,10 @@ class ErasureDatabaseTest {
         execute(connection, "insert into tracking.notification_settings (user_id, muted) values (?, '{planning}')", learner);
         execute(connection, "insert into tracking.notification_settings (user_id, muted) values (?, '{path}')", teacher);
         execute(connection, """
+                insert into tracking.reminder_checks (recipient_id, kind, day, sent)
+                values (?, 'cards', current_date, true), (?, 'staff_daily', current_date, false)
+                """, learner, teacher);
+        execute(connection, """
                 insert into tracking.people (id, display_name, role) values (?, 'Léa Martin', 'learner'),
                     (?, 'Paul Prof', 'teacher'), (?, 'Marc Durand', 'learner')
                 """, learner, teacher, other);
@@ -147,6 +151,7 @@ class ErasureDatabaseTest {
             assertEquals(1, counts.get("tracking.course_questions"));
             assertTrue(counts.get("tracking.notifications") >= 2, "Reçus et qui la concernent (avis de réponse compris)");
             assertEquals(1, counts.get("tracking.notification_settings"));
+            assertEquals(1, counts.get("tracking.reminder_checks"), "Vérifications du jour de ses rappels (EVO-062)");
             assertEquals(1, counts.get("tracking.people"));
             assertEquals(1, counts.get("tracking.learner_contacts"));
             assertEquals(1, counts.get("tracking.reports"));
@@ -177,6 +182,8 @@ class ErasureDatabaseTest {
             assertEquals(1, count(connection, "select count(*) from tracking.notifications where learner_id = ?",
                     world.otherLearner()));
             assertEquals(1, count(connection, "select count(*) from tracking.notification_settings where user_id = ?",
+                    world.teacher()));
+            assertEquals(1, count(connection, "select count(*) from tracking.reminder_checks where recipient_id = ?",
                     world.teacher()));
             assertEquals(2, count(connection, "select count(*) from tracking.people where id in (?, ?)", world.teacher(),
                     world.otherLearner()));

@@ -273,9 +273,17 @@ test('notifications : une catégorie d’avis masquée reste masquée, les élé
   await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch', { name: /Parcours/ })).not.toBeChecked();
   await expect(page.getByText('Toujours affichés')).toBeVisible();
 
-  // Le professeur ne voit que les catégories qui le concernent.
+  // Rappels automatiques (EVO-062) : l'élève peut les masquer comme les autres avis.
+  const reminders = page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch', { name: /Rappels/ });
+  await expect(reminders).toBeChecked();
+  await reminders.click();
+  await expect(page.getByRole('status').getByText('« Rappels » est masquée.')).toBeVisible();
+  await expect(reminders).not.toBeChecked();
+
+  // Le professeur ne voit que les catégories qui le concernent (dont son point du jour).
   await page.goto('/espace/profil?onglet=notifications&as=professeur');
-  await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch')).toHaveCount(4);
+  await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch')).toHaveCount(5);
+  await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch', { name: /Rappels/ })).toBeChecked();
 });
 
 test('administration : retrait de la photo d’un élève ; la photo n’apparaît qu’à ceux qui voient déjà le profil', async ({ page }) => {

@@ -527,7 +527,7 @@ function readNotifications(actor: UserRec, body: Json) {
   return { unreadUpdates: visibleNotifications(actor).filter((item) => !item.readAt).length };
 }
 
-const mutableKinds = ['planning', 'path', 'contract', 'grading', 'assignment', 'report'];
+const mutableKinds = ['planning', 'path', 'contract', 'grading', 'assignment', 'report', 'reminder'];
 function saveSettings(actor: UserRec, body: Json) {
   const muted = Array.isArray(body.muted) ? body.muted : null;
   if (!muted || muted.some((kind) => typeof kind !== 'string' || !mutableKinds.includes(kind))) throw invalid('Catégories inconnues.');
@@ -620,6 +620,23 @@ function seedExchanges(): ExchangeData {
   seed.notifications.push({
     id: newId(), recipientId: IDS.weber, kind: 'contract_proposed', title: 'Yanis Benali vous propose un contrat',
     body: 'Objectif A2 : la proposition attend votre décision.', link: '/espace/contrats', learnerId: IDS.yanis, createdAt: hoursAgo(240), readAt: hoursAgo(200),
+  });
+  // Rappels automatiques (EVO-062) : textes du traitement de Suivi (ReminderRules), pour Nora dont le parcours est en
+  // cours. Le point du jour du professeur est déjà lu (les comptes de la cloche du professeur restent ceux des tests).
+  seed.notifications.push({
+    id: newId(), recipientId: IDS.parcours, kind: 'reminder_session', title: 'Votre séance du jour vous attend',
+    body: 'À faire avant 20 h : quelques minutes suffisent pour avancer.', link: '/espace/planning', learnerId: IDS.parcours,
+    createdAt: hoursAgo(3), readAt: null,
+  });
+  seed.notifications.push({
+    id: newId(), recipientId: IDS.parcours, kind: 'reminder_cards', title: '8 cartes à revoir aujourd’hui',
+    body: 'Révisez avant minuit pour prolonger votre série de 3 jours.', link: '/espace/cartes', learnerId: IDS.parcours,
+    createdAt: hoursAgo(1), readAt: null,
+  });
+  seed.notifications.push({
+    id: newId(), recipientId: IDS.weber, kind: 'reminder_daily', title: 'Votre point du jour : 4 éléments à traiter',
+    body: 'Aujourd’hui : 1 correction à faire, 1 contrat à décider, 1 question sur le cours et 1 message non lu.',
+    link: '/espace/corrections', learnerId: null, createdAt: hoursAgo(30), readAt: hoursAgo(29),
   });
   return seed;
 }

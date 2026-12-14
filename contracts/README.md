@@ -233,6 +233,20 @@ Recette dans la plateforme : l’administration marque des comptes testeurs ; le
 
 **Ordre de mise en production** : migrations `20261212000100` (Identités) et `20261212000200` (Suivi), droits dans `infra/pilot/db-grants.sql` ; services Identités puis Suivi (Suivi lit `tester` sur `/v1/me` et appelle `GET /v1/internal/identity/test-accounts`), passerelle, interface ; aucun secret ni tâche nouveaux.
 
+## Rappels automatiques (contrat 1.18.0, EVO-062)
+
+Le traitement périodique de Suivi (`jobs/sync`, toutes les 15 minutes) crée des avis de rappel, heures de Paris, sans route publique nouvelle.
+
+**Avis** : catégorie `reminder` (`NotificationCategory`, `muted` : 9 au plus ; masquée, elle arrête tous les rappels du compte). Genres :
+- `reminder_session` (élève, objectif actif, de 8 h à 20 h, un par jour) : séance du jour encore à faire, sinon séances en retard ; lien vers la séance (`/espace/seance/{sessionId}`).
+- `reminder_milestone` (élève, de 8 h à 20 h) : bilan intermédiaire ou examen final dû dans les 3 jours, une fois par bilan et par date ; lien `/espace/planning`.
+- `reminder_cards` (élève, de 18 h à 21 h, un par jour) : cartes à revoir ou nouvelles s’il n’a pas encore révisé ce jour-là ; lien `/espace/cartes`.
+- `reminder_daily` (professeur référent, correcteur désigné, administration ; du lundi au vendredi, de 8 h à 18 h, un par jour) : « point du jour » (corrections, contrats, demandes de l’annuaire, inscriptions, suppressions, élèves en alerte sans encouragement depuis 7 jours, questions ouvertes, messages non lus), rien s’il n’y a rien ; lien vers le premier élément.
+
+**Route interne** : `GET /v1/internal/learning/cards/today` (Suivi → Apprentissage, pour le compte de l’élève) → `{ due, newAvailable, reviewedToday, streakDays, total }` ; 404 pour un compte qui n’est pas élève. Le point du jour réutilise les routes d’attention de la cloche (Apprentissage, Évaluations, Identités) pour le compte du destinataire.
+
+**Ordre de mise en production** : migration `20261214000100` (`tracking.reminder_checks`, droits dans `infra/pilot/db-grants.sql`) ; Apprentissage avant Suivi (sinon pas de rappel des cartes ce jour-là, sans erreur) ; Suivi avant l’interface (l’ancien service refuse `reminder` dans `muted`) ; aucun secret ni tâche nouveaux.
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.

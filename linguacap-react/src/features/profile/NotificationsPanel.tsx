@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, BellOff, CalendarClock, ClipboardCheck, Flag, GraduationCap, Handshake, Inbox, Route, UserRoundCheck, UsersRound, type LucideIcon } from 'lucide-react';
+import { AlarmClock, Bell, BellOff, CalendarClock, ClipboardCheck, Flag, GraduationCap, Handshake, Inbox, Route, UserRoundCheck, UsersRound, type LucideIcon } from 'lucide-react';
 import { Callout, Card, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi, type AccountRole } from '../../integration/api';
 import { notificationCategories, type NotificationSettings } from '../../integration/exchanges';
@@ -7,7 +7,7 @@ import { profileErrorText } from './profile-model';
 
 const icons: Record<string, LucideIcon> = {
   planning: CalendarClock, path: Route, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck,
-  report: Flag, follow: UsersRound, directory: GraduationCap,
+  report: Flag, follow: UsersRound, directory: GraduationCap, reminder: AlarmClock,
 };
 
 /** Catégories d'avis utiles à chaque rôle, avec une explication à la place du lecteur (le reste vient des échanges). */
@@ -21,20 +21,24 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
     report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
     follow: 'Un proche commence ou arrête de suivre vos progrès, ou votre professeur vous propose un suiveur.',
     directory: 'Un professeur de l’annuaire accepte ou refuse votre demande de suivi, ou elle expire.',
+    reminder: 'Le matin, votre séance du jour ou à rattraper et vos bilans à venir ; le soir, vos cartes à réviser.',
   },
   teacher: {
     planning: 'Un élève modifie son planning, se met en pause ou reprend.',
     contract: 'Un élève accepte, refuse ou retire une proposition de contrat.',
     assignment: 'Un élève vous est confié.',
     report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
+    reminder: 'En semaine, votre point du jour : corrections, contrats, demandes, élèves à relancer, questions et messages.',
   },
   staff: {
     assignment: 'Un élève autonome vous est confié pour la correction.',
     report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
+    reminder: 'En semaine, votre point du jour : corrections, questions et messages des élèves que vous corrigez.',
   },
   admin: {
     assignment: 'Un élève change de professeur ou de correcteur.',
     report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
+    reminder: 'En semaine, votre point du jour : inscriptions, suppressions, contrats, corrections et messages de l’équipe.',
   },
   follower: {
     follow: 'Un élève vous invite ou arrête son suivi, franchit une étape, et la synthèse de la semaine chaque lundi.',
