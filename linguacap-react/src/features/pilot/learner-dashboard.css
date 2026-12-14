@@ -34,7 +34,8 @@
 /* ---------- Ancienne marque (bibliothèque) : reprend le dessin du logo, couleur de la marque ---------- */
 .lc-logo-l { display: block; overflow: visible; }
 .lc-logo-tile { fill: var(--brand); }
-.lc-logo-arrow { fill: var(--paper); }
+.lc-logo-stem { fill: none; stroke: var(--paper); stroke-width: 8; stroke-linecap: round; }
+.lc-logo-waves { fill: none; stroke: var(--brand-300); stroke-width: 4; stroke-linecap: round; }
 
 /* ---------- Chemin du parcours (JourneyRail) ---------- */
 .lj { --dot: 28px; position: relative; min-width: 0; container-type: inline-size; }

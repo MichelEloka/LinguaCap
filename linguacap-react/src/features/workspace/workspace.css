@@ -8,7 +8,6 @@
   background: var(--paper); border-right: 1px solid var(--line); overflow: hidden; }
 .ws-brand-row { display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 0 .45rem; }
 .ws-brand { display: flex; align-items: center; min-width: 0; }
-.ws-logo .lc-logo-name { font-size: 1.18rem; }
 .ws-logo-mark { display: none; }
 .ws-icon-button.ws-close { display: none; }
 .ws-context { margin: 1.5rem .7rem .5rem; color: var(--subtle); font-size: .6875rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;

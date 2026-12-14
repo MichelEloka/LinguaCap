@@ -27,7 +27,6 @@
 .jy-brand {
   display: flex; align-items: center; gap: .75rem; min-width: 0; padding: 0 1.5rem; border-bottom: 1px solid var(--line);
 }
-.jy-brand .lc-logo-name { font-size: 1.18rem; }
 /* Surtitre de la colonne : au-dessus des étapes sur bureau (il tient quelle que soit la largeur de la colonne). */
 .jy-kicker {
   min-width: 0; margin: 0; padding: 1.6rem 1.5rem 0; color: var(--muted); font-size: .6875rem; font-weight: 600; letter-spacing: .1em;

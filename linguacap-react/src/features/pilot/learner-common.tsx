@@ -144,12 +144,13 @@ export function byDate<T>(items: T[], date: (item: T) => string) {
 // Le « L » du logo et le chemin du parcours
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** La marque LinguaCap (même dessin que LogoMark : un L dont le pied devient une flèche), couleurs prises dans les jetons. */
+/** La miniature LinguaCap (même dessin que LogoMark : le L et ses deux vagues), couleurs prises dans les jetons. */
 export function LogoL({ className = '' }: { className?: string }) {
   return (
     <svg className={`lc-logo-l ${className}`.trim()} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <rect className="lc-logo-tile" width="64" height="64" rx="14" />
-      <path className="lc-logo-arrow" d="M17 13h10v27h10v-6l13 11-13 11v-6H17z" />
+      <rect className="lc-logo-tile" width="64" height="64" rx="16" />
+      <path className="lc-logo-stem" d="M19 12v34q11-5 22 0" />
+      <path className="lc-logo-waves" d="M25 35q10-7 23-2M25 42q10-6 23-1" />
     </svg>
   );
 }

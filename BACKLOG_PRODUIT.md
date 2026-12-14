@@ -47,6 +47,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-040 | Voix de synthèse A1 ralenties | P1 · ✅ livré | M | — |
 | EVO-041 | Organisation des cours rendue cohérente | P1 · ✅ livré | L | — |
 | EVO-042 | Fiabiliser la mise en pause dans le suivi | P1 · ✅ livré | S | — |
+| EVO-060 | Invitations bloquées par la limite d’e-mails de Supabase | P1 · ✅ fait, à déployer | S | — |
 | EVO-043 | Validation de la prononciation et de la répétition à voix haute | P2 · ✅ livré | XL | — |
 | EVO-044 | Corrigé détaillé après un exercice (juste, faux, pourquoi) | P2 · ✅ livré | L | — |
 | EVO-045 | Espace exercices par niveau et par type | P2 · ✅ livré | M | — |
@@ -128,8 +129,9 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     halo, ni flou, ni motif ; des filets plutôt que des ombres.
   - Typographies auto-hébergées sous licence OFL : Source Serif 4 pour les titres et les chiffres, Instrument Sans pour
     le texte. Google Fonts n’est plus appelé.
-  - Nouveau logo : un « L » dont le pied devient une flèche (garder le cap), dans un carré vert ; le nom en texte. Icônes
-    de l’application, favicon, manifeste, page hors connexion et captures d’installation refaits.
+  - Logos : à la demande du responsable produit (14 décembre 2026), retour des deux logos d’origine recolorés à la charte :
+    le logo complet (le L, le livre ouvert et « LinguaCap », encre et vert sapin) et la miniature (le L et ses deux
+    vagues dans un carré vert). Icônes de l’application, favicon, page hors connexion et en-tête des e-mails suivent.
   - Toutes les pages refaites : vitrine, connexion, accueil élève et professeur, Aujourd’hui, planning, contrat,
     résultats, séances et leçons, bibliothèque, Ciné-club, cartes, exercices, examens blancs, bilans, corrections,
     messages, annuaire, suiveurs, profil, administration, signalements, espace Tests, éditeur du catalogue.
@@ -151,6 +153,17 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - titres et consignes homogènes ;
   - durées réalistes.
 - ✅ **EVO-042 Mise en pause dans le suivi.** Lors d’une recette, un élève mis en pause est resté « actif » dans le suivi. L’aléa ne s’est pas reproduit au passage suivant. Trouver la cause (ordre des événements) et la corriger.
+- ✅ **EVO-060 Invitations bloquées.** *Fait le 14 décembre 2026, à déployer.* Constat du responsable produit : après une
+  première invitation, chaque nouvelle invitation répondait « Un e-mail vient déjà d’être envoyé à cette adresse » et
+  rien ne partait. Cause : la limite horaire d’e-mails de Supabase Auth, commune à tout le projet (HTTP 429
+  `over_email_send_rate_limit` dans les journaux d’Identités), présentée à tort comme une limite par adresse.
+  - Supabase prépare désormais le lien d’activation sans l’envoyer (`generate_link`, hors de cette limite) et Resend
+    l’achemine : invitation, confirmation d’inscription, invitation de suiveur, lien de mot de passe d’une adresse déjà
+    connue. Messages en français aux couleurs de la charte, logo en tête.
+  - Si Resend refuse ou si Supabase répond autrement qu’attendu, Supabase Auth envoie lui-même, comme avant ; sa limite
+    donne alors un message exact (l’invitation est enregistrée, à renvoyer dans quelques minutes).
+  - Reste soumis à la limite de Supabase : « Mot de passe oublié » depuis l’écran de connexion (appel direct du
+    navigateur). La relever dans Supabase (Authentication, Rate Limits) si besoin.
 
 ## P2 · Fonctionnalités prioritaires
 
