@@ -14,7 +14,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNod
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle, ArrowRight, Check, CheckCircle2, Circle, CloudCheck, Target, GraduationCap, Hourglass, ListChecks, LoaderCircle, Mic,
-  PenLine, RotateCcw, Scale, Send, Sparkles,
+  PenLine, RotateCcw, Scale, Send, Trophy,
 } from 'lucide-react';
 import { Badge, type BadgeTone } from '../../components/ui';
 import { AudioPlayer, Callout, Drawer, Facts, ProgressRing, Segmented, SkeletonCard, Timeline, useToast, type TimelineEntry } from '../../design/kit';
@@ -181,10 +181,11 @@ export function MissionResult({ criteria, points: given, score, maxScore, decisi
 }) {
   const percent = maxScore ? Math.round((score / maxScore) * 100) : 0;
   const tone = percent >= missionPassPercent ? 'success' : 'warning';
+  const ring = tone === 'success' ? 'var(--brand)' : 'var(--warning)';
   return (
     <section className={`ms-result is-${tone}`} aria-label="Points par critère">
       <div className="ms-result-total">
-        <ProgressRing value={percent} size={78} stroke={7} color={`var(--${tone})`} label={`Score : ${score} sur ${maxScore}`}>
+        <ProgressRing value={percent} size={78} stroke={7} color={ring} label={`Score : ${score} sur ${maxScore}`}>
           <strong className="ms-result-score">{score}<small>/{maxScore}</small></strong>
         </ProgressRing>
         <div className="ms-result-text">
@@ -521,7 +522,7 @@ function MissionStatusPanel({ mission, busy, onRestart, preview }: { mission: Mi
   const redo = mission.status === 'reviewed' && mission.review?.decision === 'to_redo';
   const validated = mission.status === 'reviewed' && !redo;
   const content = validated
-    ? { tone: 'is-validated', icon: <Sparkles size={24} />, title: 'Mission validée, bravo !', text: `${recipient === 'votre correcteur' ? 'Votre correcteur' : 'Votre professeur'} a validé votre travail. Relisez son retour pour garder ce qui a marché.` }
+    ? { tone: 'is-validated', icon: <Trophy size={24} />, title: 'Mission validée, bravo !', text: `${recipient === 'votre correcteur' ? 'Votre correcteur' : 'Votre professeur'} a validé votre travail. Relisez son retour pour garder ce qui a marché.` }
     : redo
       ? { tone: 'is-redo', icon: <RotateCcw size={24} />, title: 'Mission à reprendre', text: 'Lisez le retour, puis reprenez la mission : votre texte précédent est repris dans le nouveau brouillon.' }
       : mission.status === 'sent'
@@ -948,7 +949,7 @@ export function MissionActivity({ activity, token, sessionId, preview = false, o
 
       <div className="ms-submit">
         <div className="ms-submit-count">
-          <ProgressRing value={parts.length ? (doneCount / parts.length) * 100 : 0} size={44} stroke={5} color={doneCount === parts.length ? 'var(--success)' : 'var(--brand)'}
+          <ProgressRing value={parts.length ? (doneCount / parts.length) * 100 : 0} size={44} stroke={5} color="var(--brand)"
             label={`${doneCount} étapes prêtes sur ${parts.length}`}>
             <small>{doneCount}/{parts.length}</small>
           </ProgressRing>

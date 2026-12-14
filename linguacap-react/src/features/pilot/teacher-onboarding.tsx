@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent,
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight, BookOpenCheck, CalendarClock, CalendarDays, CircleCheck, Clock3, Eye, GraduationCap, Hourglass, Languages, Lock, LogOut,
-  Minus, PencilLine, Plus, Sparkles, UserPlus, Users, Zap,
+  Minus, PencilLine, Plus, DoorOpen, UserPlus, Users, Zap,
 } from 'lucide-react';
 import { Avatar, Skeleton, useToast } from '../../design/kit';
 import { LanguageFlag, LanguagePicker } from '../../components/LanguagePicker';
@@ -57,10 +57,9 @@ const stepLabels: Record<StepId, string> = {
   levels: 'Niveaux', learners: 'Élèves', delay: 'Correction', bio: 'Présentation', summary: 'Validation',
 };
 const stepIcons: Record<StepId, ReactNode> = {
-  welcome: <Sparkles />, languages: <Languages />, availability: <UserPlus />, courses: <BookOpenCheck />, levels: <GraduationCap />,
+  welcome: <DoorOpen />, languages: <Languages />, availability: <UserPlus />, courses: <BookOpenCheck />, levels: <GraduationCap />,
   learners: <Users />, delay: <Hourglass />, bio: <PencilLine />, summary: <CircleCheck />,
 };
-const teacherWords = ['Willkommen', 'Unterricht', 'Hallo', 'Danke', 'Prima', 'Guten Tag', 'Bitte', 'Toll gemacht'];
 const availabilityLabels = { yes: 'Je souhaite accueillir de nouveaux élèves', no: 'J’ai déjà mes élèves' };
 const availabilityQuestion = 'Êtes-vous à l’écoute de nouveaux élèves sur LinguaCap, ou avez-vous déjà les vôtres ?';
 const courseModeQuestion = 'Voulez-vous construire vos cours vous-même, ou laisser LinguaCap les construire ?';
@@ -134,10 +133,6 @@ function TeacherCard({ name, answers, revealed, focus, compact = false }: {
   return (
     <section className={`tob-card${compact ? ' is-compact' : ''}`} aria-label="Aperçu de votre carte de présentation">
       <div className="tob-card-band" aria-hidden="true">
-        <svg viewBox="0 0 120 40" preserveAspectRatio="none" focusable="false">
-          <path d="M-4 30 C 26 18, 44 34, 72 22 S 110 10, 126 18" />
-          <path d="M-4 38 C 30 26, 52 40, 80 30 S 112 20, 126 26" />
-        </svg>
         <span className={`tob-card-status${availability === null ? ' is-pending' : ''}${lit('availability')}`}>
           {availability === null ? <i className="tob-card-status-wait" />
             : <span key={String(availability)} className={`tob-pop ${availability ? 'is-open' : 'is-closed'}`}>
@@ -512,7 +507,7 @@ export function TeacherOnboarding({ name, token, initial, onDone }: {
     : undefined;
 
   return (
-    <JourneyShell variant="teacher" label="Accueil professeur" kicker="Accueil professeur" words={teacherWords}
+    <JourneyShell variant="teacher" label="Accueil professeur" kicker="Accueil professeur"
       steps={journeySteps} current={saved ? 'summary' : step} celebrate={Boolean(saved)} leaving={leaving}
       navLabel="Étapes de votre accueil" onSelectStep={(id) => { setFromSummary(false); go(id as StepId, 'back'); }}
       actions={(

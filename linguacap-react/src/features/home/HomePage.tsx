@@ -1,11 +1,13 @@
-import type { CSSProperties } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ClipboardCheck, Clock3, Download, FileText, Flame, GraduationCap, Headphones, LayoutDashboard,
-  LogIn, MessageSquare, Play, ShieldCheck, Smartphone, Sparkles, Target, UserPlus, Users,
+  ArrowRight, BookOpen, CalendarDays, Check, CheckCircle2, ClipboardCheck, Clock3, Download, FileText, Flame, Headphones, LayoutDashboard,
+  LogIn, MessageSquare, Play, ShieldCheck, Smartphone, Target, UserPlus, Users,
 } from 'lucide-react';
+import '@fontsource-variable/source-serif-4/opsz-italic.css';
 import { isApiMode } from '../../app/config';
 import { CertificateCorrespondence } from '../../components/CertificateEquivalences';
+import { LogoMark } from '../../components/Logo';
 import { availableLanguages, languages, languageStatusLabels } from '../../domain/languages';
 import { signupOpen } from '../../integration/account';
 import { countWord, levelRange, levelSeries, usePublicLanguages, usePublicOffer } from '../../integration/languages';
@@ -16,11 +18,11 @@ import './home.css';
 import '../legal/legal.css';
 
 const roles = [
-  { title: 'Apprendre', name: 'Espace élève', path: '/eleve', icon: BookOpen, tone: 'is-brand',
+  { title: 'Apprendre', name: 'Espace élève', path: '/eleve', icon: BookOpen,
     description: 'Vos séances du jour, des leçons avec images et voix natives, des exercices corrigés et vos résultats.' },
-  { title: 'Accompagner', name: 'Espace professeur', path: '/professeur', icon: Users, tone: 'is-violet',
+  { title: 'Accompagner', name: 'Espace professeur', path: '/professeur', icon: Users,
     description: 'Invitez vos élèves, fixez leurs objectifs, repérez les retards et corrigez leurs évaluations.' },
-  { title: 'Organiser', name: 'Administration', path: '/administration', icon: LayoutDashboard, tone: 'is-accent',
+  { title: 'Organiser', name: 'Administration', path: '/administration', icon: LayoutDashboard,
     description: 'Gérez les accès, enrichissez le catalogue niveau par niveau et suivez les indicateurs du pilote.' },
 ];
 
@@ -31,6 +33,20 @@ const steps = [
 ];
 
 const week = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+
+/** Piste sonore figée de la tuile « Des leçons vivantes » (hauteurs en %), la première partie « déjà écoutée ». */
+const wave = [38, 62, 46, 80, 54, 70, 36, 58, 88, 64, 42, 74, 50, 66, 34, 56, 78, 48, 60, 40, 72, 52, 44, 68, 36, 58, 46, 30];
+
+/** En-tête d'une section de la vitrine : surtitre, titre (h2) et phrase d'accompagnement facultative. */
+function SectionHead({ eyebrow, title, id, children }: { eyebrow: string; title: string; id?: string; children?: ReactNode }) {
+  return (
+    <header className="home-section-head">
+      <p className="eyebrow"><span className="eyebrow-line" /> {eyebrow}</p>
+      <h2 id={id}>{title}</h2>
+      {children && <p className="home-section-text">{children}</p>}
+    </header>
+  );
+}
 
 /**
  * Langues de LinguaCap : les langues ouvertes en avant avec leurs niveaux publiés (catalogue, GET /public/languages) et la
@@ -45,13 +61,11 @@ function LanguagesSection() {
   const open = new Set(openLanguages.map((language) => language.id));
   const soonLanguages = languages.filter((language) => !open.has(language.id) && language.status !== 'available');
   return (
-    <section className="home-section is-tinted" id="langues">
-      <div className="container">
-        <header className="home-section-head">
-          <p className="eyebrow"><span className="eyebrow-line" /> Les langues</p>
-          <h2>L’allemand aujourd’hui, d’autres langues bientôt.</h2>
-          <p className="muted">Chaque langue ouvre avec son test de niveau, ses parcours et ses professeurs.</p>
-        </header>
+    <section className="home-section" id="langues">
+      <div className="container home-split">
+        <SectionHead eyebrow="Les langues" title="L’allemand aujourd’hui, d’autres langues bientôt.">
+          Chaque langue ouvre avec son test de niveau, ses parcours et ses professeurs.
+        </SectionHead>
         <div className="home-languages">
           {openLanguages.map((language) => (
             <article key={language.id} className="home-lang-feature">
@@ -59,15 +73,17 @@ function LanguagesSection() {
                 <span className="home-lang-mono" aria-hidden="true">{language.id.toUpperCase()}</span>
                 <span className="home-lang-open"><i aria-hidden="true" />{languageStatusLabels.available}</span>
               </div>
-              <h3>{language.name}</h3>
-              <p className="home-lang-native" lang={language.id}>{language.nativeName}</p>
+              <div className="home-lang-title">
+                <h3>{language.name}</h3>
+                <p className="home-lang-native" lang={language.id}>{language.nativeName}</p>
+              </div>
               {language.levels.length > 0 && (
                 <ul className="home-lang-levels lc-stagger" aria-label="Niveaux proposés">
-                  {language.levels.map((level) => <li key={level.code}><GraduationCap size={15} aria-hidden="true" />{levelLabel(level.code)}</li>)}
+                  {language.levels.map((level) => <li key={level.code}>{levelLabel(level.code)}</li>)}
                 </ul>
               )}
               <p className="home-lang-text">Test de niveau, parcours sur mesure jusqu’à votre objectif et professeur qui vous accompagne.</p>
-              <CertificateCorrespondence levels={language.levels} dark className="home-lang-certificates" />
+              <CertificateCorrespondence levels={language.levels} className="home-lang-certificates" />
             </article>
           ))}
           <div className="home-lang-soon">
@@ -87,38 +103,40 @@ function LanguagesSection() {
   );
 }
 
-/** Maquette animée de l'écran « Aujourd'hui » de l'élève (décorative). */
+/** Fiche « Aujourd'hui » de l'élève, à plat (décorative) : objectif, semaine, séance du jour, mots et réponse corrigée. */
 function AppMockup() {
   return (
-    <div className="home-mock" aria-hidden="true">
-      <div className="home-mock-window">
-        <div className="home-mock-bar"><i /><i /><i /><span>linguacap.app/espace</span></div>
-        <div className="home-mock-body">
-          <div className="home-mock-head">
-            <div><small>Mercredi</small><strong>Bonjour Camille</strong></div>
-            <span className="home-mock-streak"><Flame size={14} /> 4 jours</span>
-          </div>
-          <div className="home-mock-goal">
-            <span className="home-mock-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" /><circle cx="18" cy="18" r="15" /></svg><b>38 %</b></span>
-            <div><small>Objectif</small><strong>Allemand A1</strong><em>3 séances sur 8</em></div>
-          </div>
-          <div className="home-mock-week">
-            {week.map((day, index) => (
-              <span key={index} className={index < 2 ? 'is-done' : index === 2 ? 'is-today' : undefined}>
-                <small>{day}</small><b>{index < 2 && <Check size={12} />}</b>
-              </span>
-            ))}
-          </div>
-          <div className="home-mock-next">
-            <span className="home-mock-icon"><Headphones size={18} /></span>
-            <div><small>Séance du jour</small><strong>Au café</strong></div>
-            <span className="home-mock-play"><Play size={15} /></span>
-          </div>
-        </div>
+    <div className="home-sheet" aria-hidden="true">
+      <div className="home-sheet-head">
+        <div><small>Mercredi</small><strong>Bonjour Camille</strong></div>
+        <span className="home-sheet-streak"><Flame size={14} strokeWidth={1.75} /> 4 jours</span>
       </div>
-      <div className="home-mock-float home-mock-word"><span className="is-der">der</span><strong>Kaffee</strong></div>
-      <div className="home-mock-float home-mock-word is-second"><span className="is-die">die</span><strong>Milch</strong></div>
-      <div className="home-mock-float home-mock-score"><CheckCircle2 size={18} /><div><strong>Bonne réponse</strong><small>Ich möchte einen Kaffee.</small></div></div>
+      <div className="home-sheet-goal">
+        <div><small>Objectif</small><strong>Allemand A1</strong></div>
+        <b>38 %</b>
+        <span className="home-sheet-bar"><i /></span>
+        <em>3 séances sur 8</em>
+      </div>
+      <div className="home-sheet-week lc-stagger">
+        {week.map((day, index) => (
+          <span key={index} className={index < 2 ? 'is-done' : index === 2 ? 'is-today' : undefined}>
+            <small>{day}</small><b>{index < 2 && <Check size={12} strokeWidth={2.25} />}</b>
+          </span>
+        ))}
+      </div>
+      <div className="home-sheet-next">
+        <span className="home-sheet-icon"><Headphones size={18} strokeWidth={1.75} /></span>
+        <div><small>Séance du jour</small><strong>Au café</strong></div>
+        <span className="home-sheet-play"><Play size={14} strokeWidth={1.75} /></span>
+      </div>
+      <ul className="home-sheet-words">
+        <li><span className="is-der">der</span><strong>Kaffee</strong></li>
+        <li><span className="is-die">die</span><strong>Milch</strong></li>
+      </ul>
+      <div className="home-sheet-answer">
+        <CheckCircle2 size={17} strokeWidth={1.75} />
+        <div><strong>Bonne réponse</strong><small>Ich möchte einen Kaffee.</small></div>
+      </div>
     </div>
   );
 }
@@ -148,53 +166,48 @@ function HeroPill() {
   const levels = offer.codes.length ? ` ${levelSeries(offer.codes)}` : '';
   const label = isApiMode ? `Pilote ${offer.of}${levels}${signupOpen ? '' : ' sur invitation'}` : `Parcours ${offer.of}${levels}`;
   return offer.pending
-    ? <p className="home-pill" aria-hidden="true" style={{ visibility: 'hidden' }}><Sparkles size={14} /> {label}</p>
-    : <p className="home-pill lc-enter"><Sparkles size={14} /> {label}</p>;
+    ? <p className="home-pill" aria-hidden="true" style={{ visibility: 'hidden' }}>{label}</p>
+    : <p className="home-pill lc-enter">{label}</p>;
 }
 
 /** Liens vers les textes juridiques (inscriptions ouvertes) : conditions d'utilisation et politique de confidentialité. */
 function LegalLinks() {
   return (
     <nav className="container lg-home-links" aria-label="Textes juridiques">
-      <Link to="/conditions"><FileText size={15} aria-hidden="true" />Conditions d’utilisation</Link>
-      <Link to="/confidentialite"><ShieldCheck size={15} aria-hidden="true" />Politique de confidentialité</Link>
+      <Link to="/conditions"><FileText size={15} strokeWidth={1.75} aria-hidden="true" />Conditions d’utilisation</Link>
+      <Link to="/confidentialite"><ShieldCheck size={15} strokeWidth={1.75} aria-hidden="true" />Politique de confidentialité</Link>
     </nav>
   );
 }
 
-/** Application mobile : installation depuis le navigateur (Android et iPhone), guide complet sur /application. */
+/** Application mobile : installation depuis le navigateur (Android et iPhone), guide complet sur /application. */
 function MobileAppSection() {
   const install = useInstall();
   const toast = useToast();
   const direct = install.canPrompt && !install.installed;
   async function installNow() {
-    if (await promptInstall() === 'accepted') toast('LinguaCap est installée : retrouvez-la sur votre écran d’accueil.');
+    if (await promptInstall() === 'accepted') toast('LinguaCap est installée : retrouvez-la sur votre écran d’accueil.');
   }
   return (
     <section className="home-section home-app" id="application" aria-labelledby="home-app-title">
-      <div className="container home-app-inner">
-        <div className="home-app-copy">
-          <p className="eyebrow"><span className="eyebrow-line" /> Application mobile</p>
-          <h2 id="home-app-title">LinguaCap dans votre poche, sur Android et iPhone.</h2>
-          <p className="home-app-intro">Installez l’application depuis votre navigateur, en quelques secondes : une icône sur l’écran d’accueil,
-            le plein écran, et une progression qui vous suit du téléphone à l’ordinateur.</p>
-          <div className="home-actions">
-            {direct && <button type="button" className="btn btn-primary btn-lg" onClick={() => void installNow()}><Download size={18} aria-hidden="true" /> Installer l’application</button>}
-            <Link className={`btn btn-lg ${direct ? 'btn-secondary' : 'btn-primary'}`} to="/application"><Smartphone size={18} aria-hidden="true" /> Comment l’installer</Link>
-          </div>
-          <ul className="home-app-platforms">
-            <li><Check size={16} aria-hidden="true" /> Android : Chrome, Samsung Internet, Edge</li>
-            <li><Check size={16} aria-hidden="true" /> iPhone et iPad : Safari</li>
-          </ul>
-        </div>
-        <div className="home-app-art" aria-hidden="true">
-          <div className="home-app-phone">
-            <span className="home-app-notch" />
-            <div className="home-app-grid">
-              {Array.from({ length: 11 }, (_, index) => <i key={index} style={{ animationDelay: `${index * 40}ms` }} />)}
-              <span className="home-app-icon"><img src="/icons/icon-192.png" alt="" /><small>LinguaCap</small></span>
+      <div className="container home-split">
+        <SectionHead eyebrow="Application mobile" title="LinguaCap dans votre poche, sur Android et iPhone." id="home-app-title" />
+        <div className="home-app-body">
+          <div className="home-app-copy">
+            <p className="home-app-intro">Installez l’application depuis votre navigateur, en quelques secondes : une icône sur l’écran d’accueil,
+              le plein écran, et une progression qui vous suit du téléphone à l’ordinateur.</p>
+            <div className="home-actions">
+              {direct && <button type="button" className="btn btn-primary btn-lg" onClick={() => void installNow()}><Download size={18} aria-hidden="true" /> Installer l’application</button>}
+              <Link className={`btn btn-lg ${direct ? 'btn-secondary' : 'btn-primary'}`} to="/application"><Smartphone size={18} aria-hidden="true" /> Comment l’installer</Link>
             </div>
-            <div className="home-app-dock">{Array.from({ length: 4 }, (_, index) => <i key={index} />)}</div>
+            <ul className="home-app-platforms">
+              <li><Check size={16} aria-hidden="true" /> Android : Chrome, Samsung Internet, Edge</li>
+              <li><Check size={16} aria-hidden="true" /> iPhone et iPad : Safari</li>
+            </ul>
+          </div>
+          <div className="home-app-icon" aria-hidden="true">
+            <LogoMark size={64} />
+            <small>LinguaCap</small>
           </div>
         </div>
       </div>
@@ -231,16 +244,13 @@ export default function HomePage() {
       </section>
 
       <section className="home-section" id="parcours">
-        <div className="container">
-          <header className="home-section-head">
-            <p className="eyebrow"><span className="eyebrow-line" /> Le parcours</p>
-            <h2>Trois étapes, puis une habitude.</h2>
-          </header>
+        <div className="container home-split">
+          <SectionHead eyebrow="Le parcours" title="Trois étapes, puis une habitude." />
           <ol className="home-steps lc-stagger">
             {steps.map(({ icon: Icon, title, text }, index) => (
               <li key={title}>
                 <span className="home-step-number">{index + 1}</span>
-                <span className="home-step-icon"><Icon size={22} /></span>
+                <span className="home-step-icon"><Icon size={18} strokeWidth={1.75} /></span>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </li>
@@ -249,62 +259,53 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-section is-tinted" id="methode">
-        <div className="container">
-          <header className="home-section-head">
-            <p className="eyebrow"><span className="eyebrow-line" /> La méthode</p>
-            <h2>Tout ce qu’il faut pour pratiquer, au même endroit.</h2>
-          </header>
+      <section className="home-section" id="methode">
+        <div className="container home-split">
+          <SectionHead eyebrow="La méthode" title="Tout ce qu’il faut pour pratiquer, au même endroit." />
           <div className="home-bento lc-stagger">
-            <article className="home-tile is-wide">
-              <div className="home-tile-text">
-                <span className="home-tile-icon is-brand"><Headphones size={20} /></span>
-                <h3>Des leçons vivantes</h3>
-                <p>Vocabulaire classé par genre, dialogues illustrés et enregistrements de voix natives, avec vitesse réglable.</p>
-              </div>
+            <article className="home-tile">
+              <span className="icon-tile"><Headphones size={18} strokeWidth={1.75} /></span>
+              <h3>Des leçons vivantes</h3>
+              <p>Vocabulaire classé par genre, dialogues illustrés et enregistrements de voix natives, avec vitesse réglable.</p>
               <div className="home-tile-art home-vocab" aria-hidden="true">
                 <span><i className="is-der">der</i>Bahnhof</span>
                 <span><i className="is-die">die</i>Straße</span>
                 <span><i className="is-das">das</i>Brötchen</span>
-                <div className="home-wave">{Array.from({ length: 28 }, (_, index) => <b key={index} style={{ animationDelay: `${(index % 7) * 90}ms` }} />)}</div>
+                <div className="home-wave">{wave.map((height, index) => <b key={index} className={index < 11 ? 'is-played' : undefined} style={{ height: `${height}%` }} />)}</div>
               </div>
             </article>
             <article className="home-tile">
-              <span className="home-tile-icon is-success"><CheckCircle2 size={20} /></span>
+              <span className="icon-tile"><ClipboardCheck size={18} strokeWidth={1.75} /></span>
+              <h3>Des évaluations pour valider chaque niveau</h3>
+              <p>Compréhension, expression et vocabulaire : vos résultats montrent clairement ce qui est acquis.</p>
+              <div className="home-tile-art home-bars" aria-hidden="true">
+                {[62, 78, 54, 88, 71].map((value, index) => <span key={index} style={{ height: `${value}%`, animationDelay: `${120 + index * 60}ms` }} />)}
+              </div>
+            </article>
+            <article className="home-tile">
+              <span className="icon-tile"><CheckCircle2 size={18} strokeWidth={1.75} /></span>
               <h3>Corrigé tout de suite</h3>
               <p>Chaque exercice vous dit ce qui est juste et pourquoi, sans attendre.</p>
             </article>
             <article className="home-tile">
-              <span className="home-tile-icon is-accent"><CalendarDays size={20} /></span>
+              <span className="icon-tile"><CalendarDays size={18} strokeWidth={1.75} /></span>
               <h3>Un planning qui s’adapte</h3>
               <p>Une séance manquée ? Le planning se réorganise pour tenir votre date.</p>
-            </article>
-            <article className="home-tile is-wide">
-              <div className="home-tile-text">
-                <span className="home-tile-icon is-violet"><ClipboardCheck size={20} /></span>
-                <h3>Des évaluations pour valider chaque niveau</h3>
-                <p>Compréhension, expression et vocabulaire : vos résultats montrent clairement ce qui est acquis.</p>
-              </div>
-              <div className="home-tile-art home-bars" aria-hidden="true">
-                {[62, 78, 54, 88, 71].map((value, index) => <span key={index} style={{ '--h': `${value}%`, animationDelay: `${index * 80}ms` } as CSSProperties} />)}
-              </div>
             </article>
           </div>
         </div>
       </section>
 
       <section className="home-section" id="espaces">
-        <div className="container">
-          <header className="home-section-head">
-            <p className="eyebrow"><span className="eyebrow-line" /> {isApiMode ? 'Pour qui' : 'Démonstration'}</p>
-            <h2>{isApiMode ? 'Les espaces LinguaCap' : 'Explorez les trois espaces'}</h2>
-            {!isApiMode && <p className="muted">Les comptes et les contenus présentés ici sont des exemples.</p>}
-          </header>
+        <div className="container home-split">
+          <SectionHead eyebrow={isApiMode ? 'Pour qui' : 'Démonstration'} title={isApiMode ? 'Les espaces LinguaCap' : 'Explorez les trois espaces'}>
+            {!isApiMode && 'Les comptes et les contenus présentés ici sont des exemples.'}
+          </SectionHead>
           <div className="home-roles lc-stagger">
-            {roles.map(({ title, name, path, icon: Icon, tone, description }) => {
+            {roles.map(({ title, name, path, icon: Icon, description }) => {
               const body = (
                 <>
-                  <span className={`home-tile-icon ${tone}`}><Icon size={22} /></span>
+                  <span className="icon-tile"><Icon size={18} strokeWidth={1.75} /></span>
                   <h3>{title}</h3>
                   <p>{description}</p>
                   {!isApiMode && <span className="home-role-link">{name} <ArrowRight size={16} /></span>}
@@ -323,27 +324,29 @@ export default function HomePage() {
       <MobileAppSection />
 
       <section className="home-cta">
-        <div className="container home-cta-inner">
-          {signup ? (
-            <>
-              <div>
-                <h2>Prêt à commencer ?</h2>
-                <p>Créez votre compte en quelques minutes : l’équipe valide chaque demande avant d’ouvrir l’espace.</p>
-                <p className="lg-home-invite">Vous avez reçu une invitation ? Ouvrez le lien reçu par e-mail, puis <Link to="/connexion">connectez-vous</Link>.</p>
-              </div>
-              <Link className="btn btn-lg home-cta-button" to="/inscription"><UserPlus size={18} aria-hidden="true" /> Créer un compte</Link>
-            </>
-          ) : (
-            <>
-              <div>
-                <h2>{isApiMode ? 'Vous avez reçu une invitation ?' : 'Prêt à commencer ?'}</h2>
-                <p>{isApiMode ? 'Ouvrez le lien reçu par e-mail pour activer votre compte, puis connectez-vous.' : 'Ouvrez l’espace élève et suivez votre première séance.'}</p>
-              </div>
-              {isApiMode
-                ? <Link className="btn btn-lg home-cta-button" to="/connexion">Se connecter <ArrowRight size={18} /></Link>
-                : <Link className="btn btn-lg home-cta-button" to="/eleve/seances/premiere-seance">Essayer une séance <ArrowRight size={18} /></Link>}
-            </>
-          )}
+        <div className="container">
+          <div className="home-cta-inner">
+            {signup ? (
+              <>
+                <div>
+                  <h2>Prêt à commencer ?</h2>
+                  <p>Créez votre compte en quelques minutes : l’équipe valide chaque demande avant d’ouvrir l’espace.</p>
+                  <p className="lg-home-invite">Vous avez reçu une invitation ? Ouvrez le lien reçu par e-mail, puis <Link to="/connexion">connectez-vous</Link>.</p>
+                </div>
+                <Link className="btn btn-primary btn-lg home-cta-button" to="/inscription"><UserPlus size={18} aria-hidden="true" /> Créer un compte</Link>
+              </>
+            ) : (
+              <>
+                <div>
+                  <h2>{isApiMode ? 'Vous avez reçu une invitation ?' : 'Prêt à commencer ?'}</h2>
+                  <p>{isApiMode ? 'Ouvrez le lien reçu par e-mail pour activer votre compte, puis connectez-vous.' : 'Ouvrez l’espace élève et suivez votre première séance.'}</p>
+                </div>
+                {isApiMode
+                  ? <Link className="btn btn-primary btn-lg home-cta-button" to="/connexion">Se connecter <ArrowRight size={18} /></Link>
+                  : <Link className="btn btn-primary btn-lg home-cta-button" to="/eleve/seances/premiere-seance">Essayer une séance <ArrowRight size={18} /></Link>}
+              </>
+            )}
+          </div>
         </div>
       </section>
       {isApiMode && <LegalLinks />}

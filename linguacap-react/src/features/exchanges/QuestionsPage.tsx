@@ -7,7 +7,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, CircleHelp, Eye, HelpCircle, MessageSquareReply, PartyPopper, RotateCcw, Send } from 'lucide-react';
+import { ArrowRight, BookOpen, CircleCheck, CircleHelp, Eye, HelpCircle, MessageSquareReply, RotateCcw, Send } from 'lucide-react';
 import { Badge, EmptyState, PageHeading } from '../../components/ui';
 import { Callout, Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
@@ -262,7 +262,7 @@ function StaffQuestionList({ token, learnerId, showLearnerFilter }: { token: str
       </div>
       {!questions ? <SkeletonCard lines={4} label="Chargement des questions…" /> : shown.length === 0 ? (
         <Card>
-          <EmptyState icon={filter === 'open' ? <PartyPopper size={26} /> : <CircleHelp size={26} />}
+          <EmptyState icon={filter === 'open' ? <CircleCheck size={26} /> : <CircleHelp size={26} />}
             title={filter === 'open' ? 'Aucune question en attente' : filter === 'answered' ? 'Aucune question répondue' : 'Aucune question close'}
             description={filter === 'open' ? 'Les questions de vos élèves sur un passage, une question ou un support du cours arriveront ici.' : undefined} />
         </Card>

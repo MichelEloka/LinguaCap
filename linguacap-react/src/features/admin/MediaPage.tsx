@@ -152,7 +152,7 @@ export default function MediaPage() {
                 <MediaPreview asset={asset} />
                 <div className="admin-media-body">
                   <div className="row">
-                    <Badge tone={asset.kind === 'audio' ? 'violet' : 'blue'}>{asset.kind === 'audio' ? <Headphones size={14} /> : <ImageIcon size={14} />} {mediaLabels[asset.kind]}</Badge>
+                    <Badge tone="neutral">{asset.kind === 'audio' ? <Headphones size={14} /> : <ImageIcon size={14} />} {mediaLabels[asset.kind]}</Badge>
                     <span className="muted">{linked} version{linked === 1 ? '' : 's'} liée{linked === 1 ? '' : 's'}</span>
                   </div>
                   <h2>{asset.title}</h2>

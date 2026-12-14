@@ -1,14 +1,14 @@
 /**
  * Accueil de l'élève en sept étapes (/espace/accueil/<étape>) : langue, test de niveau, niveau annoncé, objectif et durée,
- * jours d'étude, planning multi-niveaux, départ. Plein écran au-dessus de l'espace (cadre « Le souffle » de
- * features/journey) : la toile du voyage et son chemin à gauche, la scène de chaque étape à droite.
+ * jours d'étude, planning multi-niveaux, départ. Plein écran au-dessus de l'espace (cadre des accueils de
+ * features/journey) : les étapes et le carnet de route à gauche, la scène de chaque étape à droite.
  * L'état vient de GET /learning/onboarding ; chaque étape garde son adresse pour reprendre là où l'élève s'est arrêté
  * et revenir sur une étape terminée.
  */
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
-  CalendarDays, CalendarRange, ClipboardList, Gauge, Languages, LibraryBig, LogOut, MessageCircle, Rocket, RotateCcw, Target,
+  CalendarDays, CalendarRange, ClipboardList, Gauge, Languages, LibraryBig, LoaderCircle, LogOut, MessageCircle, Rocket, RotateCcw, Target,
 } from 'lucide-react';
 import { Callout } from '../../design/kit';
 import { requestApi, supabase } from '../../integration/api';
@@ -17,7 +17,7 @@ import { languageById, useLanguages } from '../../integration/languages';
 import {
   onboardingStepLabels, type Day, type OnboardingState, type OnboardingStepId, type PathProposal, type PathView, type PlacementView,
 } from '../../integration/v2';
-import { JourneyMark, JourneyShell, JourneyStage, prefersReducedMotion, type JourneyDirection, type JourneyStep } from '../journey';
+import { JourneyShell, JourneyStage, prefersReducedMotion, type JourneyDirection, type JourneyStep } from '../journey';
 import { errorText } from './onboarding-kit';
 import { JourneyCarnet, LeaveLink, SceneContext, SceneTransition, type CarnetData } from './onboarding-scene';
 import { StepLanguage } from './step-language';
@@ -60,12 +60,12 @@ function SceneUnavailable({ busy, onRetry }: { busy: boolean; onRetry: () => voi
   );
 }
 
-/** Scène d'attente (chargement initial, planning en préparation) : le L respire au centre de la scène. */
+/** Scène d'attente (chargement initial, planning en préparation) : indicateur de chargement et libellé. */
 function SceneLoading({ label }: { label: string }) {
   return (
     <JourneyStage>
       <div className="lo-loading" role="status">
-        <JourneyMark size={64} />
+        <LoaderCircle size={22} className="ob-spin" aria-hidden="true" />
         <span>{label}</span>
       </div>
     </JourneyStage>
@@ -162,7 +162,7 @@ export function LearnerOnboarding({ token, name, state, reload }: {
   const leave = useCallback((to: string) => {
     if (prefersReducedMotion()) { navigate(to); return; }
     setLeaving(true);
-    window.setTimeout(() => navigate(to), 340);
+    window.setTimeout(() => navigate(to), 300);
   }, [navigate]);
 
   function signOut() {

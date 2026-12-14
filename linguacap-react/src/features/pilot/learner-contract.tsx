@@ -356,11 +356,11 @@ export function LearnerContractPage({ token, profile }: { token: string; profile
         ) : (
           <div className="lct lct-loading" role="status" aria-label="Chargement de votre contrat…">
             <div className="lct-main" aria-hidden="true">
-              <div className="kit-skeleton-card lct-skel"><span className="lct-skel-head"><Skeleton width={52} height={52} radius={26} /><span><Skeleton width="38%" height={11} /><Skeleton width="62%" height={20} /></span></span>
-                <span className="lct-skel-grid">{[0, 1, 2, 3].map((index) => <Skeleton key={index} width="100%" height={64} radius={12} />)}</span></div>
+              <div className="kit-skeleton-card lct-skel"><span className="lct-skel-head"><Skeleton width={44} height={44} radius={6} /><span><Skeleton width="38%" height={11} /><Skeleton width="62%" height={20} /></span></span>
+                <span className="lct-skel-grid">{[0, 1, 2, 3].map((index) => <Skeleton key={index} width="100%" height={64} radius={6} />)}</span></div>
               <div className="kit-skeleton-card"><Skeleton width="45%" height={18} /><Skeleton width="92%" /><Skeleton width="78%" /><Skeleton width="64%" /></div>
             </div>
-            <div className="lct-side" aria-hidden="true"><div className="kit-skeleton-card"><Skeleton width="55%" height={16} />{[0, 1, 2].map((index) => <span key={index} className="lct-skel-rule"><Skeleton width={32} height={32} radius={10} /><Skeleton width="80%" /></span>)}</div></div>
+            <div className="lct-side" aria-hidden="true"><div className="kit-skeleton-card"><Skeleton width="55%" height={16} />{[0, 1, 2].map((index) => <span key={index} className="lct-skel-rule"><Skeleton width={28} height={28} radius={6} /><Skeleton width="80%" /></span>)}</div></div>
           </div>
         )}
       </div>

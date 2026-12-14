@@ -233,7 +233,6 @@ export function LearnerPath({ token, path, onChanged }: { token: string; path: P
   return (
     <div className="lpa">
       <section className="lpa-hero" aria-labelledby="lpa-title">
-        <span className="lpa-hero-glow" aria-hidden="true"><i /><i /></span>
         <div className="lpa-hero-head">
           <div>
             <p className="lpa-kicker">{languageName(path.languageId)} · {path.paused ? 'En pause' : 'Parcours en cours'}</p>
@@ -257,10 +256,10 @@ export function LearnerPath({ token, path, onChanged }: { token: string; path: P
           <CertificateEquivalences certificates={targetCertificates} levelCode={path.targetLevel} variant="inline" className="lpa-certificates" />
         )}
         <ul className="lpa-facts lc-stagger">
-          <li className="is-violet"><span className="lpa-fact-icon"><CalendarRange size={17} aria-hidden="true" /></span><span>Date cible</span><strong>{longDate(path.targetDate)}</strong></li>
-          <li className="is-brand"><span className="lpa-fact-icon"><Clock size={17} aria-hidden="true" /></span><span>Temps prévu</span><strong>{formatMinutes(capacity)} / sem.</strong></li>
-          <li className={capacity >= path.difficulty.requiredWeeklyMinutes ? 'is-success' : 'is-warning'}><span className="lpa-fact-icon"><Target size={17} aria-hidden="true" /></span><span>Nécessaire</span><strong>{formatMinutes(path.difficulty.requiredWeeklyMinutes)} / sem.</strong></li>
-          <li className="is-accent"><span className="lpa-fact-icon"><Handshake size={17} aria-hidden="true" /></span><span>Engagement</span><strong>{engagedMinutes ? `${formatMinutes(engagedMinutes)} / sem.` : 'À confirmer'}</strong></li>
+          <li><span className="lpa-fact-icon"><CalendarRange size={17} aria-hidden="true" /></span><span>Date cible</span><strong>{longDate(path.targetDate)}</strong></li>
+          <li><span className="lpa-fact-icon"><Clock size={17} aria-hidden="true" /></span><span>Temps prévu</span><strong>{formatMinutes(capacity)} / sem.</strong></li>
+          <li className={capacity >= path.difficulty.requiredWeeklyMinutes ? undefined : 'is-warning'}><span className="lpa-fact-icon"><Target size={17} aria-hidden="true" /></span><span>Nécessaire</span><strong>{formatMinutes(path.difficulty.requiredWeeklyMinutes)} / sem.</strong></li>
+          <li><span className="lpa-fact-icon"><Handshake size={17} aria-hidden="true" /></span><span>Engagement</span><strong>{engagedMinutes ? `${formatMinutes(engagedMinutes)} / sem.` : 'À confirmer'}</strong></li>
         </ul>
       </section>
 

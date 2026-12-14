@@ -9,7 +9,7 @@
  * d’entraînement en auto-évaluation » (GET et PUT /assessments/grading-settings/{learnerId}, décision Q8).
  */
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
-import { Award, CheckCircle2, ClipboardCheck, Dumbbell, Flag, History, PenLine, Send, Sparkles, Target, Timer, Trophy } from 'lucide-react';
+import { Award, CheckCircle2, ClipboardCheck, Dumbbell, Flag, History, PenLine, Send, Target, Timer, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge, StatCard } from '../../components/ui';
 import { Card, Drawer, ListItem, Segmented, SkeletonCard, useToast } from '../../design/kit';
@@ -361,8 +361,8 @@ export function StaffPracticeTab({ token, learnerId, learnerName }: { token: str
         {overview.levels.length > 1 ? (
           <Segmented<LevelCode> label="Niveau consulté" value={overview.level} onChange={(value) => setLevel(value)}
             options={overview.levels.map((item) => ({ value: item.levelCode, label: `${item.levelCode}${item.current ? ' · en cours' : ''}` }))} />
-        ) : <Badge tone="blue">Niveau {overview.level}</Badge>}
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => setProposing(true)}><Sparkles size={16} aria-hidden="true" /> Proposer une série</button>
+        ) : <Badge tone="neutral">Niveau {overview.level}</Badge>}
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => setProposing(true)}><Send size={16} aria-hidden="true" /> Proposer une série</button>
       </div>
 
       <div className="xs-staff-stats lc-stagger">
@@ -416,7 +416,7 @@ export function StaffPracticeTab({ token, learnerId, learnerName }: { token: str
           )}
           <StaffMockCard token={token} learnerId={learnerId} learnerName={learnerName} level={overview.level} list={mocks.list} error={mocks.error}
             onPropose={() => setProposingMock(true)} />
-          <Card flush title="Propositions" description={proposalsText(proposals)} icon={<Sparkles size={18} />}>
+          <Card flush title="Propositions" description={proposalsText(proposals)} icon={<Send size={18} />}>
             {proposals.length === 0 ? (
               <EmptyScene art="messages" compact title="Proposez une série" description="Elle apparaîtra en tête des recommandations de l’élève."
                 action={<button type="button" className="btn btn-soft btn-sm" onClick={() => setProposing(true)}>Proposer une série</button>} />

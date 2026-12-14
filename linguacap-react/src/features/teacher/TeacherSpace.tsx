@@ -136,7 +136,7 @@ function Roster({ students }: { students: Student[] }) {
     <section className="panel teacher-roster" aria-labelledby="roster-title">
       <div className="teacher-panel-heading">
         <div><h2 id="roster-title">Mes élèves</h2><p className="muted">{students.length} parcours accompagnés</p></div>
-        <Badge tone="blue">Allemand A1 · A2</Badge>
+        <Badge tone="neutral">Allemand A1 · A2</Badge>
       </div>
       <div className="teacher-tools">
         <label className="teacher-search">

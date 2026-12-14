@@ -33,7 +33,7 @@ export default function AdminDashboard() {
               <h2 id="admin-progression">Avancement par niveau</h2>
               <p>Moyenne des séances terminées dans les parcours de démonstration.</p>
             </div>
-            <Badge tone="blue">Allemand</Badge>
+            <Badge tone="neutral">Allemand</Badge>
           </div>
           <div className="admin-level-chart">
             {(['A1', 'A2'] as const).map(level => {

@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   AlertTriangle, ArrowRight, Award, CalendarCheck2, ChartNoAxesCombined, Check, ChevronDown, ChevronRight, ChevronUp, Eye, Gauge, ListChecks, Lock,
-  Play, Sparkles, Target, TrendingDown, TrendingUp, Trophy,
+  CircleCheck, Play, Target, TrendingDown, TrendingUp, Trophy,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import '../../components/certificate-goal.css';
@@ -314,12 +314,12 @@ export function ResultsView({ results, sessions, token }: { results: Grade[]; se
     <div className={`ld-results lc-stagger${mine.length ? ' has-missions' : ''}`}>
       <Card className="ld-results-summary" title="Synthèse" icon={<Gauge size={19} />}>
         <div className="ld-summary-body">
-          <ProgressRing value={average} size={128} stroke={11} color={scoreColor(average)} label={`Score moyen : ${average} %`}>
+          <ProgressRing value={average} size={128} stroke={7} color={scoreColor(average)} label={`Score moyen : ${average} %`}>
             <span className="ld-ring-text"><strong>{average} %</strong><small>moyenne</small></span>
           </ProgressRing>
           <div className="ld-summary-text">
             <p className={`ld-summary-note${passed(average) ? ' is-good' : ''}`}>
-              {passed(average) ? <><Sparkles size={16} aria-hidden="true" /> Très bon niveau : continuez sur cette lancée.</>
+              {passed(average) ? <><CircleCheck size={16} aria-hidden="true" /> Très bon niveau : continuez sur cette lancée.</>
                 : <><TrendingUp size={16} aria-hidden="true" /> Revoyez les leçons des exercices à reprendre pour progresser.</>}
             </p>
             <span className="ld-summary-scale" aria-hidden="true"><span style={{ width: `${average}%` }} /><i style={{ left: '70%' }} /></span>
@@ -360,7 +360,7 @@ export function ResultsView({ results, sessions, token }: { results: Grade[]; se
               <li key={grade.id}>
                 <button type="button" className="kit-list-item ld-result-row ms-result-button" onClick={() => setReviewing({ id: grade.id, title: name.title })}
                   aria-label={`Voir le corrigé : ${name.title}, ${grade.correct} sur ${grade.total}`}>
-                  <ProgressRing value={score} size={46} stroke={5} color={scoreColor(score)} label={`Score : ${score} %`}>
+                  <ProgressRing value={score} size={46} stroke={4} color={scoreColor(score)} label={`Score : ${score} %`}>
                     <span className="ld-ring-mini">{score}</span>
                   </ProgressRing>
                   <span className="kit-list-main">
@@ -375,7 +375,7 @@ export function ResultsView({ results, sessions, token }: { results: Grade[]; se
                   </span>
                   <span className="kit-list-end">
                     <span className="ld-meter ld-result-meter" aria-hidden="true"><span style={{ width: `${score}%`, background: scoreColor(score) }} /></span>
-                    <Badge tone={passed(score) ? 'green' : 'amber'}>{grade.correct} / {grade.total}</Badge>
+                    <Badge tone={passed(score) ? 'green' : 'neutral'}>{grade.correct} / {grade.total}</Badge>
                     <span className="ms-result-eye" aria-hidden="true"><Eye size={16} /></span>
                   </span>
                 </button>

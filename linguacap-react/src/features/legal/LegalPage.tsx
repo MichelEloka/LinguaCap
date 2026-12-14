@@ -22,7 +22,7 @@ export function ProvisionalNotice() {
   if (LEGAL_TEXTS_VALIDATED) return null;
   return (
     <div className="lg-provisional" role="note" aria-label="Texte provisoire">
-      <TriangleAlert size={20} aria-hidden="true" />
+      <TriangleAlert size={18} strokeWidth={1.75} aria-hidden="true" />
       <p><strong>Texte provisoire, à valider par le responsable produit.</strong> Il ne s’applique pas encore : les inscriptions
         publiques restent fermées tant que les conditions d’utilisation et la politique de confidentialité ne sont pas validées.</p>
     </div>
@@ -48,7 +48,7 @@ export function LegalPage({ kind }: { kind: LegalDocument['kind'] }) {
     <div className="lg-page lc-enter">
       <header className="lg-hero">
         <div className="container lg-hero-inner">
-          <span className="lg-hero-icon" aria-hidden="true"><Icon size={24} /></span>
+          <span className="lg-hero-icon" aria-hidden="true"><Icon size={20} strokeWidth={1.75} /></span>
           <p className="eyebrow"><span className="eyebrow-line" /> Textes juridiques</p>
           <h1>{document.title}</h1>
           <p className="lg-summary">{document.summary}</p>
@@ -57,14 +57,14 @@ export function LegalPage({ kind }: { kind: LegalDocument['kind'] }) {
       </header>
       <div className="container lg-layout">
         <aside className="lg-aside" aria-label="Sommaire">
-          <p className="lg-aside-title"><ListOrdered size={16} aria-hidden="true" />Sommaire</p>
+          <p className="lg-aside-title"><ListOrdered size={15} strokeWidth={1.75} aria-hidden="true" />Sommaire</p>
           {toc}
           <Link className="lg-other" to={other.path}>{other.title}<ArrowRight size={16} aria-hidden="true" /></Link>
         </aside>
         <article className="lg-article">
           <ProvisionalNotice />
           <details className="lg-toc-mobile">
-            <summary><ListOrdered size={16} aria-hidden="true" />Sommaire</summary>
+            <summary><ListOrdered size={15} strokeWidth={1.75} aria-hidden="true" />Sommaire</summary>
             {toc}
           </details>
           {document.sections.map((section, index) => (

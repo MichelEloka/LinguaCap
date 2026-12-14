@@ -4,7 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, Clapperboard } from 'lucide-react';
 import { requestApi } from '../../integration/api';
 import { recommenderLabels, sequenceHref, type CineOverview } from '../../integration/cine';
 import './cine.css';
@@ -32,7 +32,7 @@ export function CineRecommendationBanner({ token }: { token: string }) {
   if (!proposal) return null;
   return (
     <Link className="lib-cine-banner cine-home-banner lc-enter" to={proposal.href}>
-      <span className="lib-cine-banner-icon" aria-hidden="true"><Sparkles size={18} /></span>
+      <span className="lib-cine-banner-icon" aria-hidden="true"><Clapperboard size={17} strokeWidth={1.75} /></span>
       <span>
         <strong>Proposée par {proposal.by} : « {proposal.title} »</strong>
         <small>{proposal.film} · Ciné-club, pour aller plus loin{proposal.note ? ` · « ${proposal.note} »` : ''}{proposal.more > 0 ? ` · et ${proposal.more} autre${proposal.more > 1 ? 's' : ''}` : ''}</small>

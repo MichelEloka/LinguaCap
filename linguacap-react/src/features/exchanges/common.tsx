@@ -1,5 +1,6 @@
 /** Briques communes des échanges : avatars (photo ou initiales, marque de l'équipe), dates courtes, identifiants d'envoi. */
 import { Avatar } from '../../design/kit';
+import { LogoMark } from '../../components/Logo';
 import { capitalize, daysFromToday, formatClock } from '../pilot/learner-calendar';
 
 /** Photo du profil si elle est connue (repli sur les initiales si elle ne se charge pas), sinon les initiales. */
@@ -11,7 +12,7 @@ export function PersonAvatar({ name, photoUrl, id, size = 36 }: { name: string; 
 export function TeamMark({ size = 36 }: { size?: number }) {
   return (
     <span className="ex-team-mark" aria-hidden="true" style={{ width: size, height: size }}>
-      <img src="/favicon.svg" alt="" style={{ width: Math.round(size * .62), height: Math.round(size * .62) }} />
+      <LogoMark size={Math.round(size * .62)} />
     </span>
   );
 }

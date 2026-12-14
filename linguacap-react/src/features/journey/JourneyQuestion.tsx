@@ -12,7 +12,7 @@ export interface JourneyQuestionProps {
   direction?: JourneyDirection;
   /** Surtitre, par exemple « Question 2 sur 6 ». */
   eyebrow?: ReactNode;
-  /** Icône décorative du surtitre. */
+  /** Icône du surtitre (petite, couleur discrète). */
   icon?: ReactNode;
   /** Titre `h1` de l'écran, focalisé à l'arrivée de chaque question. */
   title: ReactNode;
@@ -63,10 +63,10 @@ class QuestionTransition extends Component<{ stepKey: string; direction: Journey
     const { clone, top, left, width } = snapshot;
     Object.assign(clone.style, { position: 'absolute', top: `${top}px`, left: `${left}px`, width: `${width}px`, margin: '0' });
     ghosts.replaceChildren(clone);
-    const shift = this.props.direction === 'back' ? 30 : -30;
+    const shift = this.props.direction === 'back' ? 10 : -10;
     const animation = clone.animate(
       [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${shift}px)` }],
-      { duration: 230, easing: 'cubic-bezier(.5, 0, .9, .5)', fill: 'forwards' },
+      { duration: 180, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' },
     );
     const remove = () => clone.remove();
     animation.onfinish = remove;

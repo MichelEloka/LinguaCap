@@ -12,7 +12,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import {
   ArrowDownUp, BookA, BookOpen, BookOpenText, Check, ChevronDown, ChevronRight, CircleAlert, ClipboardCheck, Clock, Ear, Eye, EyeOff, Flag,
   GraduationCap, Headphones, ImagePlus, Images, Languages, Layers, Lightbulb, Link2, ListChecks, MessageSquareText, Mic, PencilLine, Plus, RotateCcw,
-  Scale, Settings2, SquareDashedBottom, Stethoscope, Target, TextCursorInput, Trash2, Volume2, WandSparkles, type LucideIcon,
+  Scale, Settings2, SquareDashedBottom, Stethoscope, Target, TextCursorInput, Trash2, Volume2, type LucideIcon,
 } from 'lucide-react';
 import { Badge, EmptyState } from '../../components/ui';
 import { Bars, Callout, Card, ProgressRing, SearchField, Segmented } from '../../design/kit';
@@ -437,7 +437,7 @@ function FillForm({ question, at, update }: { question: DraftQuestion; at: strin
     <div className="ed-typed" data-path={`${at}.spec`}>
       <div className="ed-fill-head">
         <label htmlFor={`${at}-fill`} className="ed-answers-label">Texte à trous</label>
-        {!readOnly && <button type="button" className="btn btn-soft btn-sm" onClick={insertBlank}><SquareDashedBottom size={15} aria-hidden="true" /> Insérer un trou</button>}
+        {!readOnly && <button type="button" className="btn btn-secondary btn-sm" onClick={insertBlank}><SquareDashedBottom size={15} aria-hidden="true" /> Insérer un trou</button>}
       </div>
       <textarea id={`${at}-fill`} ref={area} rows={3} lang="de" maxLength={1000} value={spec.text} placeholder="Ich bleibe zu Hause, [[1]] ich krank bin."
         onChange={(event) => set({ text: event.target.value })} />
@@ -861,13 +861,13 @@ export function ActivityEditor({ activity, path, moduleLabel, index, count, onCh
           <p className="ed-overline">{moduleLabel} · activité {index + 1} sur {count}</p>
           <h3>{activity.title || 'Activité sans titre'}</h3>
           <div className="ed-meta-row">
-            <Badge tone="blue">{kinds[activity.kind].label}</Badge>
+            <Badge tone="neutral">{kinds[activity.kind].label}</Badge>
             <span><Clock size={14} aria-hidden="true" /> {activity.estimatedMinutes} min</span>
             {activity.competences.map((id) => <span key={id} className="ed-meta-chip">{competences.find((item) => item.id === id)?.label}</span>)}
           </div>
         </div>
         <div className="ed-entity-tools">
-          <button type="button" className="btn btn-soft btn-sm" onClick={() => onPreview(activity)}><Eye size={15} aria-hidden="true" /> Aperçu élève</button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => onPreview(activity)}><Eye size={15} aria-hidden="true" /> Aperçu élève</button>
           {!readOnly && <MoveTools index={index} count={count} label={`l’activité ${activity.title || activity.id}`} disabled={locked}
             onMove={onMove} onRemove={() => setConfirming(true)} />}
         </div>
@@ -1084,9 +1084,9 @@ function CriteriaEditor({ mission, path, onChange }: { mission: MissionDefinitio
         <span className="ed-count">{total} pt{total > 1 ? 's' : ''}</span>
         {warning && <span className="ed-issue-flag"><CircleAlert size={13} aria-hidden="true" />Niveaux B : 4 ou 5 critères, 20 points</span>}
         {!readOnly && (
-          <button type="button" className="btn btn-soft btn-sm ed-criteria-standard" disabled={locked}
+          <button type="button" className="btn btn-secondary btn-sm ed-criteria-standard" disabled={locked}
             onClick={() => (criteria.length ? setReplacing(true) : apply())}>
-            <WandSparkles size={15} aria-hidden="true" /> Grille B1 standard ({gridName})
+            <Scale size={15} aria-hidden="true" /> Grille B1 standard ({gridName})
           </button>
         )}
       </header>

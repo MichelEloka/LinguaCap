@@ -169,7 +169,7 @@ function OnboardingCard({ learning, onPath }: { learning: LearnerLearningState; 
             <small>Parcours créé le {mediumDate.format(new Date(path.createdAt))}</small>
             <LevelRoute from={path.startLevel} to={path.targetLevel} />
           </span>
-          <button type="button" className="btn btn-soft btn-sm" onClick={onPath}>Voir le parcours <ArrowRight size={15} aria-hidden="true" /></button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onPath}>Voir le parcours <ArrowRight size={15} aria-hidden="true" /></button>
         </div>
       )}
     </Card>
@@ -287,7 +287,7 @@ function AttentionCard({ sheet, missions, titles, onReview }: {
             <span className="rv-attention-icon is-mission" aria-hidden="true"><Target size={17} /></span>
             <span className="staff-row-main"><strong>Mission « {mission.title} »</strong>
               <small>À corriger{mission.submittedAt ? ` · envoyée ${relativeDay(mission.submittedAt)}` : ''}</small></span>
-            <Link className="btn btn-soft btn-sm" to={`/espace/corrections/missions/${encodeURIComponent(mission.id)}`}
+            <Link className="btn btn-secondary btn-sm" to={`/espace/corrections/missions/${encodeURIComponent(mission.id)}`}
               aria-label={`Corriger la mission ${mission.title}`}>Corriger <ArrowRight size={15} aria-hidden="true" /></Link>
           </li>
         ))}
@@ -296,7 +296,7 @@ function AttentionCard({ sheet, missions, titles, onReview }: {
             <span className="rv-attention-icon is-pending" aria-hidden="true"><Mic size={17} /></span>
             <span className="staff-row-main"><strong>{gradeTitle(grade, sessions, titles).title}</strong>
               <small>{plural(pendingOf(grade), 'répétition enregistrée', 'répétitions enregistrées')} à valider</small></span>
-            <Link className="btn btn-soft btn-sm" to="/espace/corrections/oral" aria-label={`Écouter les répétitions de ${gradeTitle(grade, sessions, titles).title}`}>
+            <Link className="btn btn-secondary btn-sm" to="/espace/corrections/oral" aria-label={`Écouter les répétitions de ${gradeTitle(grade, sessions, titles).title}`}>
               Écouter <ArrowRight size={15} aria-hidden="true" /></Link>
           </li>
         ))}
@@ -412,7 +412,7 @@ function ResultsTab({ sheet, learnerId, token }: { sheet: Sheet; learnerId: stri
                   <Badge tone={decision.tone}>{decision.label}</Badge>
                 </span>}>
                 <div className="staff-exam">
-                  <ProgressRing value={result.percent} size={104} stroke={10} color={result.percent >= 60 ? 'var(--success)' : 'var(--warning)'}
+                  <ProgressRing value={result.percent} size={104} stroke={10} color={result.percent >= 60 ? 'var(--brand)' : 'var(--warning)'}
                     label={`Score global : ${result.percent} %`}>
                     <span className="staff-ring-text"><strong>{result.percent}%</strong><small>global</small></span>
                   </ProgressRing>
@@ -611,9 +611,9 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false }: { lea
               <div className="staff-profile-id">
                 <h1>{sheet.profile.displayName}</h1>
                 <span className="staff-tags">
-                  {enrollment ? <Badge tone="blue">{languageName(sheet.learning?.languageId ?? 'de')} {enrollment.levelCode} · version {enrollment.trackVersionNumber}</Badge>
-                    : livePath ? <Badge tone="blue">{languageName(sheet.learning?.languageId ?? 'de')} · objectif {livePath.targetLevel}</Badge>
-                    : sheet.goal && <Badge tone="blue">Objectif {sheet.goal.level}</Badge>}
+                  {enrollment ? <Badge tone="neutral">{languageName(sheet.learning?.languageId ?? 'de')} {enrollment.levelCode} · version {enrollment.trackVersionNumber}</Badge>
+                    : livePath ? <Badge tone="neutral">{languageName(sheet.learning?.languageId ?? 'de')} · objectif {livePath.targetLevel}</Badge>
+                    : sheet.goal && <Badge tone="neutral">Objectif {sheet.goal.level}</Badge>}
                   <Badge tone={status.tone}>{status.label}</Badge>
                   {openAlert && <Badge tone="red"><Bell size={12} aria-hidden="true" /> Alerte ouverte</Badge>}
                   {contractToDecide && <button type="button" className="badge badge-amber staff-badge-button" onClick={() => openTab('parcours')}>

@@ -56,10 +56,8 @@ function localImpact(path: PathView, added: number) {
 
 function ActivityIcon({ kind }: { kind: LibraryActivityItem['kind'] }) {
   const Icon = kindIcons[kind] ?? PencilLine;
-  // Mêmes teintes que la séance et la bibliothèque : leçon bleue, exercice violet, mission verte.
-  const tone = kind === 'mission' ? { color: 'var(--success)', background: 'var(--success-50)' }
-    : kind === 'exercise' ? { color: 'var(--violet)', background: 'var(--violet-50)' } : undefined;
-  return <span className={`sac-kind is-${kind}`} style={tone} aria-hidden="true"><Icon size={15} /></span>;
+  // Pastille neutre : l'icône seule distingue leçon, exercice et mission.
+  return <span className={`sac-kind is-${kind}`} aria-hidden="true"><Icon size={15} /></span>;
 }
 
 export function AddCourseDrawer({ path, learnerName, token, onClose, onChanged, before, mode = 'add' }: {
@@ -267,8 +265,8 @@ export function AddCourseDrawer({ path, learnerName, token, onClose, onChanged, 
                   : usable.length === 0 ? (
                     <EmptyState icon={<FolderOpen size={26} />} title={search ? 'Aucune ressource ne correspond' : 'Aucune ressource active'}
                       description={search ? undefined : 'Créez des documents, images, sons, liens ou consignes dans « Mes ressources ».'}
-                      action={search ? <button type="button" className="btn btn-soft btn-sm" onClick={() => setQuery('')}>Effacer la recherche</button>
-                        : <Link className="btn btn-soft btn-sm" to="/espace/ressources">Ouvrir « Mes ressources »</Link>} />
+                      action={search ? <button type="button" className="btn btn-secondary btn-sm" onClick={() => setQuery('')}>Effacer la recherche</button>
+                        : <Link className="btn btn-secondary btn-sm" to="/espace/ressources">Ouvrir « Mes ressources »</Link>} />
                   ) : (
                     <ul className="sac-resources lc-stagger">
                       {usable.map((item) => (
@@ -292,7 +290,7 @@ export function AddCourseDrawer({ path, learnerName, token, onClose, onChanged, 
                 <legend className="sr-only">Cours à {recommending ? 'proposer' : 'ajouter'}</legend>
                 {modules.length === 0 ? (
                   <EmptyState icon={<SearchX size={26} />} title="Aucun cours ne correspond"
-                    action={<button type="button" className="btn btn-soft btn-sm" onClick={() => setQuery('')}>Effacer la recherche</button>} />
+                    action={<button type="button" className="btn btn-secondary btn-sm" onClick={() => setQuery('')}>Effacer la recherche</button>} />
                 ) : (
                   <ul className="sac-modules lc-stagger">
                     {modules.map(({ module, activities }) => {

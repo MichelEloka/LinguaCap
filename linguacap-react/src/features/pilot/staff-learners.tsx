@@ -56,10 +56,10 @@ function LearnerRow({ learner, contract, corrections, onMessage }: {
           </span>
         </span>
       </th>
-      <td className="staff-cell-level">{level ? <Badge tone="blue">{level}</Badge> : <span className="staff-muted">—</span>}</td>
+      <td className="staff-cell-level">{level ? <Badge tone="neutral">{level}</Badge> : <span className="staff-muted">—</span>}</td>
       <td className="staff-cell-state">
         <span className="staff-tags">
-          <span className="staff-mobile-only">{level && <Badge tone="blue">{level}</Badge>}</span>
+          <span className="staff-mobile-only">{level && <Badge tone="neutral">{level}</Badge>}</span>
           <Badge tone={status.tone}>{status.label}</Badge>
           {alert && <Badge tone="red"><Bell size={12} aria-hidden="true" /> Alerte</Badge>}
           {contract && <Badge tone="amber"><FileSignature size={12} aria-hidden="true" /> Contrat à valider</Badge>}

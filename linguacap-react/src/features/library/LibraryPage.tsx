@@ -10,7 +10,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, BookA, BookOpen, Check, ChevronRight, Clapperboard, ClipboardCheck, Clock, Dumbbell, Flag, Headphones, LibraryBig, ListChecks, LoaderCircle,
-  Lock, Mic, PencilLine, RotateCcw, ShieldCheck, Sparkles, Target, Trophy,
+  Lock, Mic, PencilLine, RotateCcw, ShieldCheck, Target, Trophy,
 } from 'lucide-react';
 import { Badge, PageHeading } from '../../components/ui';
 import { Callout, Card, ListItem, ProgressRing, SearchField, Skeleton, SplitView, TabPanel, Tabs, useToast } from '../../design/kit';
@@ -21,8 +21,8 @@ import {
   type LibraryLevel, type LibraryModule, type PracticeSummary, type PracticeView,
 } from '../../integration/v2';
 import { missionDecisionLabels, missionStatusLabels, missionStatusTones, type MissionSummary } from '../../integration/v4';
-import { errorText, LevelMark, levelName, momentText } from '../onboarding/onboarding-kit';
-import { EmptyScene, LogoL, NightDecor } from '../pilot/learner-common';
+import { errorText, levelName, momentText } from '../onboarding/onboarding-kit';
+import { EmptyScene } from '../pilot/learner-common';
 import { LexiconLoader } from '../pilot/study-lexicon';
 import { CineSection, useCine } from '../cine/CineLibrary';
 import { PracticeBanner } from '../practice/PracticeBanner';
@@ -114,7 +114,7 @@ function PracticeCard({ level, history, token }: { level: LibraryLevel; history:
       {midterm?.available ? (
         <>
           <ul className="lib-practice-points">
-            <li><span className="is-scored"><Check size={13} strokeWidth={3} aria-hidden="true" /></span>Lecture et écoute notées</li>
+            <li><span className="is-scored"><Check size={13} strokeWidth={2.25} aria-hidden="true" /></span>Lecture et écoute notées</li>
             <li><span className="is-self"><PencilLine size={13} aria-hidden="true" /></span>Écrit et oral en autonomie</li>
             <li><span className="is-hidden"><ListChecks size={13} aria-hidden="true" /></span>Corrigé détaillé après la remise</li>
           </ul>
@@ -261,11 +261,11 @@ export function LibraryPage({ token }: { token: string }) {
           </Callout></div>
         ) : (
           <div className="lib-loading" role="status" aria-label="Chargement de la bibliothèque…">
-            <span className="lib-skel-levels" aria-hidden="true">{[0, 1, 2, 3].map((index) => <Skeleton key={index} width={170} height={60} radius={16} />)}</span>
-            <span className="lib-skel-summary" aria-hidden="true"><span className="lib-skel-banner" /><span className="kit-skeleton-card"><Skeleton width="55%" height={18} /><Skeleton width="80%" /><Skeleton width="70%" /><Skeleton width="100%" height={42} radius={12} /></span></span>
+            <span className="lib-skel-levels" aria-hidden="true">{[0, 1, 2, 3].map((index) => <Skeleton key={index} width={170} height={58} radius={8} />)}</span>
+            <span className="lib-skel-summary" aria-hidden="true"><span className="kit-skeleton lib-skel-banner" /><span className="kit-skeleton-card"><Skeleton width="55%" height={18} /><Skeleton width="80%" /><Skeleton width="70%" /><Skeleton width="100%" height={40} radius={6} /></span></span>
             <span className="lib-skel-split" aria-hidden="true">
-              <span className="kit-skeleton-card">{[0, 1, 2, 3, 4].map((index) => <span key={index} className="lib-skel-row"><Skeleton width={34} height={34} radius={10} /><Skeleton width={`${80 - index * 8}%`} /></span>)}</span>
-              <span className="kit-skeleton-card"><Skeleton width="40%" height={20} /><Skeleton width="90%" /><Skeleton width="76%" />{[0, 1, 2].map((index) => <span key={index} className="lib-skel-row"><Skeleton width={38} height={38} radius={11} /><Skeleton width={`${70 - index * 10}%`} /></span>)}</span>
+              <span className="kit-skeleton-card">{[0, 1, 2, 3, 4].map((index) => <span key={index} className="lib-skel-row"><Skeleton width={28} height={28} radius={6} /><Skeleton width={`${80 - index * 8}%`} /></span>)}</span>
+              <span className="kit-skeleton-card"><Skeleton width="40%" height={20} /><Skeleton width="90%" /><Skeleton width="76%" />{[0, 1, 2].map((index) => <span key={index} className="lib-skel-row"><Skeleton width={32} height={32} radius={6} /><Skeleton width={`${70 - index * 10}%`} /></span>)}</span>
             </span>
           </div>
         )}
@@ -285,15 +285,12 @@ export function LibraryPage({ token }: { token: string }) {
       <nav className="lib-levels lc-stagger" aria-label="Niveaux">
         {tabs.map((tab) => (
           tab.level ? (
-            <button key={tab.code} type="button" className={`lib-level lvl-${tab.code}`} aria-pressed={tab.code === selected?.code}
+            <button key={tab.code} type="button" className={`lib-level${tab.level.current ? ' is-current' : ''}`} aria-pressed={tab.code === selected?.code}
               onClick={() => { select({ niveau: tab.code, module: null }); setQuery(''); }}>
-              <LevelMark code={tab.code} size="md" />
-              <span className="lib-level-text"><strong>{levelName(tab.code)}</strong><small>{tab.level.current ? 'Votre niveau en cours' : tab.level.inPath ? 'Dans votre parcours' : `${tab.level.modules.length} modules`}</small></span>
-              {tab.level.current && <span className="lib-level-here" aria-hidden="true"><LogoL /></span>}
+              <span className="lib-level-text"><strong>{levelName(tab.code)}</strong><small>{tab.level.current && <span className="lib-level-dot" aria-hidden="true" />}{tab.level.current ? 'Votre niveau en cours' : tab.level.inPath ? 'Dans votre parcours' : `${tab.level.modules.length} modules`}</small></span>
             </button>
           ) : (
             <span key={tab.code} className="lib-level is-soon" aria-disabled="true">
-              <LevelMark code={tab.code} size="md" state="locked" />
               <span className="lib-level-text"><strong>{tab.code}</strong><small><Lock size={11} aria-hidden="true" /> Bientôt</small><span className="sr-only">{levelName(tab.code)}, bientôt disponible</span></span>
             </span>
           )
@@ -305,10 +302,7 @@ export function LibraryPage({ token }: { token: string }) {
       ) : (
         <>
           <div className="lib-summary">
-            <div className={`lib-banner lvl-${level.levelCode}`}>
-              <NightDecor />
-              <span className="lib-banner-glyph" aria-hidden="true">{level.levelCode}</span>
-              <LevelMark code={level.levelCode} size="lg" />
+            <div className="lib-banner">
               <div className="lib-banner-text">
                 <p className="lib-banner-kicker">{level.current ? 'Niveau en cours' : level.inPath ? 'Prévu dans votre parcours' : 'Hors de votre parcours'} · version {level.number}</p>
                 <h2>{level.levelTitle}</h2>
@@ -333,7 +327,7 @@ export function LibraryPage({ token }: { token: string }) {
 
           {view !== 'cine' && activeRecommendations > 0 && (
             <Link className="lib-cine-banner lc-enter" to={`/espace/bibliotheque?niveau=${level.levelCode}&vue=cine`}>
-              <span className="lib-cine-banner-icon" aria-hidden="true"><Sparkles size={18} /></span>
+              <span className="lib-cine-banner-icon" aria-hidden="true"><Clapperboard size={18} /></span>
               <span><strong>{activeRecommendations > 1 ? `${activeRecommendations} séquences du Ciné-club vous sont proposées` : 'Une séquence du Ciné-club vous est proposée'}</strong>
                 <small>Par votre professeur, pour aller plus loin avec un film.</small></span>
               <ArrowRight size={17} aria-hidden="true" />
@@ -348,7 +342,6 @@ export function LibraryPage({ token }: { token: string }) {
           {view === 'cine' ? <CineSection token={token} level={level.levelCode} cine={cine} /> : <div className="lib-courses">
           <div className="lib-toolbar">
             <div className="lib-toolbar-intro">
-              <span className="lib-toolbar-icon" aria-hidden="true"><LibraryBig size={19} /></span>
               <h2>Explorer le niveau {level.levelCode}</h2>
             </div>
             <SearchField label={`Rechercher une activité du niveau ${level.levelCode}`} placeholder="Rechercher une leçon, un exercice…" value={query} onChange={setQuery} />
@@ -374,7 +367,7 @@ export function LibraryPage({ token }: { token: string }) {
                           title={item.title}
                           subtitle={`${item.activities.length} activités · ${formatMinutes(progress.minutes)}${progress.toReview ? ` · ${progress.toReview} à revoir` : ''}`}
                           trailing={progress.total ? (
-                            <ProgressRing value={(progress.done / progress.total) * 100} size={34} stroke={4} color="var(--success)"
+                            <ProgressRing value={(progress.done / progress.total) * 100} size={34} stroke={3} color="var(--brand)"
                               label={`${progress.done} exercices faits sur ${progress.total}`}><small className="lib-ring-mini">{progress.done}</small></ProgressRing>
                           ) : <ArrowRight size={16} aria-hidden="true" />} />
                       );

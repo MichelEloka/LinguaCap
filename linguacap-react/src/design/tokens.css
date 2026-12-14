@@ -1,65 +1,73 @@
 /*
- * Jetons de conception LinguaCap : une seule source pour les couleurs, l'espacement, les rayons, les ombres,
- * la typographie et le mouvement. Les couleurs reprennent le logo (bleu nuit et bleu vif).
+ * Jetons de conception LinguaCap (charte « Cahier », décembre 2026) : une seule source pour les couleurs, l'espacement,
+ * les rayons, les ombres, la typographie et le mouvement.
+ *
+ * Principes : papier et encre, une seule couleur d'accent (vert sapin), aucun dégradé, aucune lueur, des filets plutôt
+ * que des ombres. Les anciens noms (--brand, --violet, --accent…) restent définis pour les feuilles existantes, mais
+ * pointent vers cette palette réduite.
  */
 :root {
-  /* Marque */
-  --brand: #1f6bff;
-  --brand-600: #1557dd;
-  --brand-700: #1046b4;
-  --brand-50: #eef4ff;
-  --brand-100: #dfe9ff;
-  --night: #0b1f4f;
-  --night-2: #12296a;
-
-  /* Encre et surfaces */
-  --ink: #0f1b38;
-  --ink-2: #2a3754;
-  --muted: #5d6b86;
-  --subtle: #8a97ae;
-  --line: #e4e9f2;
-  --line-strong: #d3dbe8;
+  /* Papier et encre */
+  --paper: #f4f2ec;
   --surface: #ffffff;
-  --surface-2: #f7f9fd;
-  --canvas: #f2f5fb;
+  --surface-2: #faf9f5;
+  --sunken: #ece9e1;
+  --line: #e2ded4;
+  --line-strong: #cbc5b8;
+  --ink: #1d1c1a;
+  --ink-2: #3b3934;
+  --muted: #6b675e;
+  --subtle: #9b968b;
+  --on-ink: #ffffff;          /* texte sur encre ou sur accent */
+  --on-ink-muted: #cfcabe;    /* texte secondaire sur encre */
+  --backdrop: rgb(29 28 26 / 34%);
 
-  /* États */
-  --success: #13a05f;
-  --success-50: #e7f7ef;
-  --warning: #d98a00;
-  --warning-50: #fff5e1;
-  --danger: #e0364f;
-  --danger-50: #fdecef;
-  --accent: #ff9f1c;
-  --accent-50: #fff4e3;
-  --violet: #7c4dff;
-  --violet-50: #f1ecff;
+  /* Accent unique : vert sapin */
+  --brand: #1f5b47;
+  --brand-600: #194c3b;
+  --brand-700: #123a2d;
+  --brand-50: #ecf2ef;
+  --brand-100: #d5e4dc;
+  --brand-300: #a9cdbd;       /* accent clair, sur fond encre */
 
-  /* Genres grammaticaux (der, die, das) */
-  --der: #2563eb;
-  --der-50: #eaf1ff;
-  --die: #e11d63;
-  --die-50: #fdeaf1;
-  --das: #0b9b6a;
-  --das-50: #e6f7f0;
+  /* États (sobres) */
+  --success: #1f5b47;
+  --success-50: #ecf2ef;
+  --warning: #8f6200;
+  --warning-50: #f7efdb;
+  --warning-300: #e9c77a;     /* sur fond sombre */
+  --warning-700: #5c3f00;     /* texte sur fond --warning-50 */
+  --warning-900: #4a3300;
+  --danger: #a8321f;
+  --danger-50: #f8ece9;
+  --danger-700: #86281a;
 
-  /* Rayons, ombres */
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 22px;
+  /* Genres grammaticaux (der, die, das) : convention de l'enseignement de l'allemand, couleurs éteintes */
+  --der: #2d5b9a;
+  --der-50: #eaf0f7;
+  --die: #a63d4f;
+  --die-50: #f7ebed;
+  --das: #2f6f4a;
+  --das-50: #e9f1ec;
+
+  /* Rayons, filets, ombres */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 12px;
   --r-full: 999px;
-  --shadow-xs: 0 1px 2px rgb(15 27 56 / 6%);
-  --shadow-sm: 0 1px 2px rgb(15 27 56 / 5%), 0 4px 12px rgb(15 27 56 / 5%);
-  --shadow-md: 0 2px 4px rgb(15 27 56 / 4%), 0 12px 28px rgb(15 27 56 / 8%);
-  --shadow-lg: 0 8px 16px rgb(15 27 56 / 6%), 0 28px 64px rgb(15 27 56 / 14%);
-  --ring: 0 0 0 4px rgb(31 107 255 / 18%);
+  --shadow-xs: 0 1px 0 rgb(29 28 26 / 4%);
+  --shadow-sm: 0 1px 2px rgb(29 28 26 / 5%);
+  --shadow-md: 0 6px 18px rgb(29 28 26 / 8%);
+  --shadow-lg: 0 18px 44px rgb(29 28 26 / 16%);
+  --ring: 0 0 0 3px rgb(31 91 71 / 20%);
 
-  /* Typographie */
-  --font-body: 'DM Sans', system-ui, sans-serif;
-  --font-display: 'Plus Jakarta Sans', 'DM Sans', system-ui, sans-serif;
+  /* Typographie : serif pour les titres et les chiffres, grotesque pour l'interface */
+  --font-body: 'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, monospace;
   --text-xs: .75rem;
-  --text-sm: .875rem;
+  --text-sm: .8125rem;
   --text-md: .9375rem;
   --text-lg: 1.0625rem;
 
@@ -73,41 +81,49 @@
   --s-8: 2rem;
   --s-10: 2.5rem;
 
-  /* Mouvement */
-  --ease: cubic-bezier(.2, .8, .2, 1);
-  --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
-  --t-fast: 140ms;
-  --t-base: 220ms;
-  --t-slow: 360ms;
+  /* Mouvement : court, sans rebond */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --ease-spring: cubic-bezier(.2, .7, .2, 1);
+  --t-fast: 120ms;
+  --t-base: 200ms;
+  --t-slow: 320ms;
 
-  /* Compatibilité avec les feuilles existantes */
+  /* Compatibilité avec les feuilles existantes : tout pointe vers la palette réduite */
+  --night: var(--ink);
+  --night-2: var(--ink-2);
+  --canvas: var(--paper);
+  --accent: var(--warning);
+  --accent-50: var(--warning-50);
+  --violet: var(--ink-2);
+  --violet-50: var(--sunken);
   --navy: var(--ink);
   --blue: var(--brand);
   --blue-dark: var(--brand-600);
-  --bg: var(--canvas);
+  --bg: var(--paper);
   --radius: var(--r-lg);
   --shadow: var(--shadow-md);
 }
 
-@keyframes lc-fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes lc-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes lc-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes lc-scale-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
-@keyframes lc-slide-in-right { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes lc-scale-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes lc-slide-in-right { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes lc-slide-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes lc-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-@keyframes lc-pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
-@keyframes lc-pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(31 107 255 / 35%); } 100% { box-shadow: 0 0 0 14px rgb(31 107 255 / 0%); } }
+@keyframes lc-pop { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes lc-pulse-ring { from { box-shadow: 0 0 0 0 rgb(31 91 71 / 0%); } to { box-shadow: 0 0 0 0 rgb(31 91 71 / 0%); } }
+@keyframes lc-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 /* Entrées animées : .lc-enter pour un bloc, .lc-stagger pour une liste dont les éléments arrivent l'un après l'autre. */
 .lc-enter { animation: lc-fade-up var(--t-slow) var(--ease) both; }
 .lc-stagger > * { animation: lc-fade-up var(--t-slow) var(--ease) both; }
-.lc-stagger > :nth-child(2) { animation-delay: 40ms; }
-.lc-stagger > :nth-child(3) { animation-delay: 80ms; }
-.lc-stagger > :nth-child(4) { animation-delay: 120ms; }
-.lc-stagger > :nth-child(5) { animation-delay: 160ms; }
-.lc-stagger > :nth-child(6) { animation-delay: 200ms; }
-.lc-stagger > :nth-child(7) { animation-delay: 240ms; }
-.lc-stagger > :nth-child(n + 8) { animation-delay: 280ms; }
+.lc-stagger > :nth-child(2) { animation-delay: 30ms; }
+.lc-stagger > :nth-child(3) { animation-delay: 60ms; }
+.lc-stagger > :nth-child(4) { animation-delay: 90ms; }
+.lc-stagger > :nth-child(5) { animation-delay: 120ms; }
+.lc-stagger > :nth-child(6) { animation-delay: 150ms; }
+.lc-stagger > :nth-child(7) { animation-delay: 180ms; }
+.lc-stagger > :nth-child(n + 8) { animation-delay: 210ms; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

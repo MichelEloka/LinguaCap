@@ -8,8 +8,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  ArrowRight, Bell, BellOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
-  FlaskConical, MessageCircle, PartyPopper, Route as RouteIcon, Settings2, Sparkles, UserPlus, UserRoundCheck, UserRoundX, UsersRound, type LucideIcon,
+  ArrowRight, Bell, BellOff, CalendarClock, CheckCheck, ChevronRight, CircleAlert, CircleCheck, ClipboardCheck, FileSignature, Flag, Handshake, HelpCircle,
+  FlaskConical, History, MessageCircle, MessageSquareReply, Route as RouteIcon, Settings2, UserPlus, UserRoundCheck, UserRoundX, UsersRound, type LucideIcon,
 } from 'lucide-react';
 import { EmptyState, PageHeading } from '../../components/ui';
 import { Card, Drawer, Segmented, SkeletonCard, useToast } from '../../design/kit';
@@ -41,15 +41,14 @@ export function bellViewerOf(role?: AccountRole, learner?: boolean): BellViewer 
 }
 
 const todoIcons: Record<BellKind, LucideIcon> = {
-  contracts: FileSignature, corrections: ClipboardCheck, questions: HelpCircle, answers: Sparkles, messages: MessageCircle, reports: Flag,
+  contracts: FileSignature, corrections: ClipboardCheck, questions: HelpCircle, answers: MessageSquareReply, messages: MessageCircle, reports: Flag,
   signups: UserPlus, deletions: UserRoundX, teacher_requests: UserPlus, tests: FlaskConical,
 };
-const todoTones: Record<BellKind, string> = {
-  contracts: 'amber', corrections: 'violet', questions: 'brand', answers: 'green', messages: 'brand', reports: 'red',
-  signups: 'brand', deletions: 'red', teacher_requests: 'brand', tests: 'violet',
-};
-/** Une demande d'inscription en attente depuis plus de 14 jours (`detail.overdue`, si le service le précise) passe en rouge. */
-const toneOf = (item: TodoItem) => ((item.kind as BellKind) === 'signups' && (item.detail?.overdue ?? 0) > 0 ? 'red' : todoTones[item.kind] ?? 'muted');
+/**
+ * Traitement neutre pour chaque genre (charte « Cahier ») ; seule une demande d'inscription en attente depuis plus de
+ * 14 jours (`detail.overdue`, si le service le précise) passe en rouge : c'est une vraie alerte.
+ */
+const toneOf = (item: TodoItem) => ((item.kind as BellKind) === 'signups' && (item.detail?.overdue ?? 0) > 0 ? 'red' : 'neutral');
 /**
  * Lien d'un « À traiter » : Suivi envoie `/espace/utilisateurs` pour les demandes d'inscription et les suppressions ;
  * la cloche ouvre directement l'onglet concerné de la page Utilisateurs.
@@ -104,7 +103,7 @@ export function TodoList({ summary, learner = false, role, onNavigate }: {
   if (!summary.todo.length && !summary.unavailable.length) {
     return (
       <div className="ex-todo-clear">
-        <span aria-hidden="true"><PartyPopper size={20} /></span>
+        <span aria-hidden="true"><CircleCheck size={18} /></span>
         <p><strong>Rien à traiter</strong><small>{viewer === 'staff' ? 'Aucune action en attente pour le moment.' : 'Vous êtes à jour.'}</small></p>
       </div>
     );
@@ -299,7 +298,7 @@ export function NotificationsPage({ token, learner = false, role }: { token: str
             : attention.status === 'error' ? <p className="ex-muted" role="status">Le résumé est momentanément indisponible.</p>
             : <SkeletonCard lines={2} label="Chargement du résumé…" />}
         </Card>
-        <Card title="Activité récente" icon={<Sparkles size={18} />} flush
+        <Card title="Activité récente" icon={<History size={18} />} flush
           description={notices.items ? unread ? plural(unread, 'avis non lu', 'avis non lus') : 'Tout est lu' : undefined}
           action={unread > 0 ? <button type="button" className="btn btn-ghost btn-sm" onClick={() => void notices.read({ all: true })}><CheckCheck size={16} aria-hidden="true" /> Tout marquer comme lu</button> : undefined}>
           <div className="ex-notices-tools">

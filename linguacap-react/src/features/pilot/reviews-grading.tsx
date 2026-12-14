@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, Check, CheckCircle2, ClipboardCheck, Target, LoaderCircle, Mic, Minus, Plus, RotateCcw, Scale, Send, ThumbsDown, ThumbsUp,
-  WandSparkles,
+  Info,
 } from 'lucide-react';
 import { Badge, EmptyState } from '../../components/ui';
 import {
@@ -315,7 +315,7 @@ function MissionReview({ token, id, item, next, onReviewed }: {
                   ))}
                   <div className={`rv-total${score !== null ? (score >= passScore(maxScore) ? ' is-pass' : ' is-low') : ''}`} role="status">
                     <ProgressRing value={maxScore ? (earned / maxScore) * 100 : 0} size={46} stroke={5}
-                      color={score === null ? 'var(--brand)' : score >= passScore(maxScore) ? 'var(--success)' : 'var(--warning)'}
+                      color={score === null ? 'var(--brand)' : score >= passScore(maxScore) ? 'var(--brand)' : 'var(--warning)'}
                       label={`Total : ${earned} sur ${maxScore}`}>
                       <small>{maxScore ? Math.round((earned / maxScore) * 100) : 0}%</small>
                     </ProgressRing>
@@ -341,7 +341,7 @@ function MissionReview({ token, id, item, next, onReviewed }: {
                   <span><strong>À reprendre</strong><small>L’élève refait la mission avec votre retour.</small></span>
                 </label>
                 {graded && !decisionChosen && suggested && (
-                  <p className="rv-suggested"><WandSparkles size={14} aria-hidden="true" />
+                  <p className="rv-suggested"><Info size={14} aria-hidden="true" />
                     Présélection d’après le score ({score}/{maxScore}) : la décision vous revient.</p>
                 )}
               </fieldset>
@@ -603,7 +603,7 @@ export function ReviewsWorkspace({ token, kind, onChanged }: { token: string; ki
                   <small className="ev-queue-when">Envoyée {fromNow(item.submittedAt)}</small>
                 </span>
                 <span className="kit-list-end">
-                  <Badge tone={item.context === 'session' ? 'blue' : item.context === 'practice' ? 'amber' : 'violet'}>{item.context === 'session' ? 'Séance' : item.context === 'practice' ? 'Entraînement' : 'Bibliothèque'}</Badge>
+                  <Badge tone="neutral">{item.context === 'session' ? 'Séance' : item.context === 'practice' ? 'Entraînement' : 'Bibliothèque'}</Badge>
                 </span>
               </Link>
             </li>

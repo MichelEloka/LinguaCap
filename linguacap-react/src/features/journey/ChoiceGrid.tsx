@@ -40,7 +40,7 @@ export interface ChoiceCardProps {
 
 /**
  * Grande carte de choix : un vrai bouton radio ou une vraie case à cocher (invisible, mais couvrant toute la carte),
- * donc nom accessible = texte de la carte, flèches et Espace natifs. Survol qui soulève, sélection lumineuse, coche qui « pop ».
+ * donc nom accessible = texte de la carte, flèches et Espace natifs. Survol : filet encre ; sélection : filet et coche en accent.
  */
 export function ChoiceCard({
   type, name, value, checked, onChange, title, description, icon, tag, tagTone = 'success', disabled = false, shortcut, layout = 'row',
@@ -56,7 +56,7 @@ export function ChoiceCard({
       </span>
       {tag && <span className={`jc-tag is-${tagTone}`}>{tag}</span>}
       {shortcut !== undefined && <kbd className="jc-key" aria-hidden="true">{shortcut}</kbd>}
-      <span className={`jc-check is-${type}`} aria-hidden="true"><Check size={14} strokeWidth={3.2} /></span>
+      <span className={`jc-check is-${type}`} aria-hidden="true"><Check size={13} strokeWidth={2.75} /></span>
     </label>
   );
 }

@@ -138,9 +138,9 @@ export function SignInPage() {
           <>
             <AccessHead icon={<LayoutGrid size={22} />} title="Se connecter à LinguaCap">Explorez les trois espaces avec des comptes fictifs. Vos actions restent dans ce navigateur.</AccessHead>
             <nav className="acc-demo" aria-label="Espaces de démonstration">
-              <Link to="/eleve"><span className="acc-demo-icon is-learner"><BookOpen size={19} /></span><span><strong>Espace élève</strong><small>Planning, séances et résultats</small></span><ArrowRight size={17} /></Link>
-              <Link to="/professeur"><span className="acc-demo-icon is-teacher"><Users size={19} /></span><span><strong>Espace professeur</strong><small>Suivi des élèves et corrections</small></span><ArrowRight size={17} /></Link>
-              <Link to="/administration"><span className="acc-demo-icon is-admin"><ShieldCheck size={19} /></span><span><strong>Administration</strong><small>Comptes, catalogue et indicateurs</small></span><ArrowRight size={17} /></Link>
+              <Link to="/eleve"><span className="acc-demo-icon"><BookOpen size={18} strokeWidth={1.75} /></span><span><strong>Espace élève</strong><small>Planning, séances et résultats</small></span><ArrowRight size={17} /></Link>
+              <Link to="/professeur"><span className="acc-demo-icon"><Users size={18} strokeWidth={1.75} /></span><span><strong>Espace professeur</strong><small>Suivi des élèves et corrections</small></span><ArrowRight size={17} /></Link>
+              <Link to="/administration"><span className="acc-demo-icon"><ShieldCheck size={18} strokeWidth={1.75} /></span><span><strong>Administration</strong><small>Comptes, catalogue et indicateurs</small></span><ArrowRight size={17} /></Link>
             </nav>
             <Link className="text-link acc-foot" to="/integration">Vérifier l’intégration API</Link>
           </>
@@ -325,7 +325,7 @@ export function IntegrationPage() {
       <PageHeading title="Vérifier l’intégration" description="Contrôlez le frontend, la passerelle API et la configuration Auth de cet environnement." />
       <div className="space-grid integration-grid">
         <section className="panel stack">
-          <span className="icon-tile"><Activity size={22} /></span>
+          <span className="icon-tile"><Activity size={18} strokeWidth={1.75} /></span>
           <h2>Passerelle API</h2>
           <span className="endpoint">GET {apiBase}/health</span>
           <p className="muted" role="status">{probe.message}</p>
@@ -334,7 +334,7 @@ export function IntegrationPage() {
           <button className="btn btn-primary" type="button" onClick={verify} disabled={probe.kind === 'busy'}>{probe.kind === 'busy' ? 'Vérification…' : 'Tester la connexion'}</button>
         </section>
         <section className="panel stack">
-          <span className="icon-tile"><ShieldCheck size={22} /></span>
+          <span className="icon-tile"><ShieldCheck size={18} strokeWidth={1.75} /></span>
           <h2>Authentification</h2>
           <Badge tone={isApiMode ? 'blue' : 'neutral'}>{isApiMode ? 'Mode API' : 'Mode démonstration'}</Badge>
           <p className="muted">{!isApiMode ? 'Les espaces fictifs sont isolés de l’authentification réelle.' : !supabase ? 'Vérifiez les variables publiques Supabase de ce build.' : session ? 'Une session Supabase est active.' : 'Le client Supabase est configuré. Connectez-vous pour tester la lecture du profil.'}</p>

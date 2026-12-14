@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  ArrowUpRight, Check, CheckCircle2, ChevronDown, CircleDashed, FlaskConical, Info, Lightbulb, MapPin, MessageSquareReply, RotateCcw, Send, X, XCircle,
+  ArrowUpRight, Check, CheckCircle2, ChevronDown, FlaskConical, Info, Lightbulb, MapPin, MessageSquareReply, Send, X, XCircle,
 } from 'lucide-react';
 import { Badge, ProgressBar } from '../../components/ui';
 import { Callout, Drawer, SearchField, Skeleton, SkeletonCard, Toolbar, useToast } from '../../design/kit';
@@ -21,12 +21,12 @@ import {
 import { errorText, newClientId, plural, shortMoment } from '../exchanges/common';
 import { notifyAttentionChanged } from '../exchanges/attention';
 import { ReportHistory } from '../reports/ReportDetail';
+import { calmTone } from '../reports/report-parts';
 import { areaTitle, catalogFor, catalogProfileLabels, featureById, featureLink, matchesFeature, type CatalogFeature, type CatalogProfile } from './catalog';
 import { publishMyTests, useMyTests } from './module-reviews';
 import './testing.css';
 
 const PAGE = 30;
-const columnIcons: Record<BoardColumn, typeof Check> = { todo: CircleDashed, ko: XCircle, retest: RotateCcw, ok: CheckCircle2 };
 
 type DrawerMode = 'view' | 'ko' | 'idea';
 
@@ -39,11 +39,10 @@ function feedbackOf(reports: Report[]) {
   };
 }
 
-/** Pastille de l'état d'une fonctionnalité pour le testeur. */
+/** Pastille de l'état d'une fonctionnalité pour le testeur : neutre, l'état se lit à son point. */
 export function ColumnBadge({ column }: { column: BoardColumn }) {
-  const Icon = columnIcons[column];
   const label = boardColumns.find((item) => item.id === column)?.label ?? '';
-  return <span className={`ts-state is-${column}`}><Icon size={14} aria-hidden="true" />{label}</span>;
+  return <span className={`ts-state is-${column}`}><span className={`ts-dot is-${column}`} aria-hidden="true" />{label}</span>;
 }
 
 /** Scénario d'une fonctionnalité : où, étapes, résultat attendu, condition. */
@@ -99,8 +98,8 @@ function FeedbackItem({ token, report, onSeen }: { token: string; report: Report
         <span className={`ts-fb-kind is-${report.category === 'idea' ? 'idea' : 'bug'}`}>
           {report.category === 'idea' ? <><Lightbulb size={13} aria-hidden="true" />Idée</> : <><XCircle size={13} aria-hidden="true" />Ne marche pas</>}
         </span>
-        <Badge tone={state.tone}>{state.label}</Badge>
-        {report.unseen && <Badge tone="violet">Nouvelle réponse</Badge>}
+        <Badge tone={calmTone(state.tone)}>{state.label}</Badge>
+        {report.unseen && <Badge tone="blue">Nouvelle réponse</Badge>}
         <time dateTime={report.createdAt}>{shortMoment(report.createdAt)}</time>
       </div>
       <p className="ts-fb-text">{report.text}</p>
@@ -109,7 +108,7 @@ function FeedbackItem({ token, report, onSeen }: { token: string; report: Report
         <ChevronDown size={15} aria-hidden="true" className={open ? 'is-open' : ''} />
       </button>
       {open && (error ? <p className="ts-field-error" role="alert">{error}</p>
-        : thread ? <ReportHistory report={thread} side="reporter" /> : <Skeleton height={48} radius={10} />)}
+        : thread ? <ReportHistory report={thread} side="reporter" /> : <Skeleton height={48} radius={6} />)}
     </li>
   );
 }
@@ -199,7 +198,7 @@ function FeatureDrawer({ token, feature, result, reports, initialMode, onVerdict
               </label>
               <div className="ts-form-actions">
                 <button type="button" className="btn btn-ghost btn-sm" onClick={() => switchMode('view')}>Annuler</button>
-                <button type="submit" className="btn btn-danger btn-sm" disabled={busy}><Send size={15} aria-hidden="true" /> {busy ? 'Envoi…' : 'Envoyer le retour'}</button>
+                <button type="submit" className="btn btn-primary btn-sm" disabled={busy}><Send size={15} aria-hidden="true" /> {busy ? 'Envoi…' : 'Envoyer le retour'}</button>
               </div>
             </form>
           )}
@@ -260,9 +259,9 @@ function FeatureCard({ feature, column, reports, showProfile, busy, onOpen, onOk
       {feature.condition && <small className="ts-card-condition"><Info size={13} aria-hidden="true" />{feature.condition}</small>}
       {(feedback.open > 0 || feedback.ideas > 0 || feedback.unseen) && (
         <span className="ts-card-badges">
-          {feedback.unseen && <Badge tone="violet">Nouvelle réponse</Badge>}
+          {feedback.unseen && <Badge tone="blue">Nouvelle réponse</Badge>}
           {feedback.open > 0 && <Badge tone="red">{plural(feedback.open, 'retour ouvert', 'retours ouverts')}</Badge>}
-          {feedback.ideas > 0 && <Badge tone="amber"><Lightbulb size={12} aria-hidden="true" />{plural(feedback.ideas, 'idée')}</Badge>}
+          {feedback.ideas > 0 && <Badge tone="neutral"><Lightbulb size={12} aria-hidden="true" />{plural(feedback.ideas, 'idée')}</Badge>}
         </span>
       )}
       <span className="ts-card-actions">
@@ -404,7 +403,7 @@ export function TesterBoard({ token, profile }: { token: string; profile: Profil
     <div className="ts-tester">
       <section className="kit-card ts-hero" aria-labelledby="ts-hero-title">
         <div className="ts-hero-main">
-          <span className="ts-hero-icon" aria-hidden="true"><FlaskConical size={22} /></span>
+          <span className="ts-hero-icon" aria-hidden="true"><FlaskConical size={20} /></span>
           <div>
             <h2 id="ts-hero-title">Mes tests</h2>
             <p>Suivez le scénario de chaque fonctionnalité, puis dites si elle marche. Un « ne marche pas » part à l’équipe avec votre description ; sa réponse arrive ici.</p>
@@ -464,7 +463,6 @@ export function TesterBoard({ token, profile }: { token: string; profile: Profil
 
       <div className="ts-board" data-active={active}>
         {columns.map((column) => {
-          const Icon = columnIcons[column.id];
           const droppable = column.id === 'ok' || column.id === 'ko';
           const shown = column.items.slice(0, limits[column.id]);
           return (
@@ -474,7 +472,7 @@ export function TesterBoard({ token, profile }: { token: string; profile: Profil
               onDragLeave={droppable ? () => setOver(null) : undefined}
               onDrop={droppable ? (event) => drop(event, column.id) : undefined}>
               <header className="ts-col-head">
-                <span className="ts-col-icon" aria-hidden="true"><Icon size={16} /></span>
+                <span className={`ts-col-dot is-${column.id}`} aria-hidden="true" />
                 <h3 id={`ts-col-title-${column.id}`}>{column.label}</h3>
                 <span className="ts-col-count" aria-label={plural(column.items.length, 'fonctionnalité')}>{column.items.length}</span>
               </header>

@@ -4,7 +4,7 @@ import { Bell, Ellipsis, Flag, Inbox, LogOut, PanelLeftClose, PanelLeftOpen, Sma
 import type { LucideIcon } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Avatar, Skeleton } from '../../design/kit';
-import { wordmarkSrc } from '../../components/brand';
+import { Logo, LogoMark } from '../../components/Logo';
 import { useWorkspaceBadges } from './badges';
 import { InstallBanner, InstallDrawer } from '../install/InstallGuide';
 import { useInstall } from '../install/install';
@@ -137,8 +137,8 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
       <aside ref={navigation} className={`ws-sidebar${moreOpen ? ' is-open' : ''}`} id="workspace-navigation">
         <div className="ws-brand-row">
           <Link to={home} className="ws-brand" aria-label="LinguaCap, page principale" onClick={() => setMoreAt(null)}>
-            <img src={wordmarkSrc} alt="" className="ws-logo" width={560} height={144} />
-            <img src="/favicon.svg" alt="" className="ws-logo-mark" />
+            <Logo className="ws-logo" size={26} />
+            <LogoMark className="ws-logo-mark" size={30} />
           </Link>
           <button className="ws-icon-button ws-close" type="button" onClick={() => setMoreAt(null)} aria-label="Fermer le menu"><X size={20} aria-hidden="true" /></button>
         </div>
@@ -165,7 +165,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
             {collapsed ? <PanelLeftOpen size={20} aria-hidden="true" /> : <PanelLeftClose size={20} aria-hidden="true" />}
             <span className="ws-tip" aria-hidden="true">{collapsed ? 'Déplier' : 'Replier'} la barre latérale<kbd>Ctrl</kbd><kbd>B</kbd></span>
           </button>
-          <Link to={home} className="ws-top-brand" aria-label="LinguaCap, page principale"><img src="/favicon.svg" alt="" /></Link>
+          <Link to={home} className="ws-top-brand" aria-label="LinguaCap, page principale"><LogoMark size={28} /></Link>
           <div className="ws-crumb"><span>{title}</span>{screen && <strong>{screen}</strong>}</div>
           {demo ? <span className="ws-demo-chip"><i /> Démonstration</span> : name && (
             <div className="ws-top-actions">
@@ -244,7 +244,7 @@ export function WorkspaceSkeleton() {
     <div className={`ws${collapsed ? ' is-collapsed' : ''}`} role="status" aria-label="Ouverture de votre espace…" aria-busy="true">
       <aside className="ws-sidebar" aria-hidden="true">
         <div className="ws-brand-row">
-          <span className="ws-brand"><img src={wordmarkSrc} alt="" className="ws-logo" width={560} height={144} /><img src="/favicon.svg" alt="" className="ws-logo-mark" /></span>
+          <span className="ws-brand"><Logo className="ws-logo" size={26} /><LogoMark className="ws-logo-mark" size={30} /></span>
         </div>
         <div className="ws-context"><Skeleton width="46%" height={10} /></div>
         <div className="ws-nav">
@@ -259,7 +259,7 @@ export function WorkspaceSkeleton() {
       <div className="ws-main" aria-hidden="true">
         <div className="ws-top">
           <span className="ws-icon-button ws-toggle"><Skeleton width={20} height={20} radius={6} /></span>
-          <span className="ws-top-brand"><img src="/favicon.svg" alt="" /></span>
+          <span className="ws-top-brand"><LogoMark size={28} /></span>
           <div className="ws-crumb"><Skeleton width={150} height={12} /></div>
           <div className="ws-top-actions"><Skeleton width={34} height={34} radius={17} /><Skeleton width={34} height={34} radius={17} /></div>
         </div>

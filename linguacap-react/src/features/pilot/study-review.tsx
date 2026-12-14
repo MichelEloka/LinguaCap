@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Check, Clock3, Flag, Lightbulb, MessageSquareText, RotateCcw, Sparkles, X } from 'lucide-react';
+import { Check, Clock3, Flag, Info, Lightbulb, MessageSquareText, RotateCcw, X } from 'lucide-react';
 import { Badge } from '../../components/ui';
 import { Callout, Drawer, ProgressRing, SkeletonCard } from '../../design/kit';
 import { requestApi } from '../../integration/api';
@@ -46,7 +46,7 @@ function Notices({ notices, extra }: { notices: AnswerNotice[]; extra?: Partial<
     <ul className="sx-notices">
       {unique.map((notice) => (
         <li key={notice}>
-          <span className="sx-notice-tag"><Sparkles size={13} aria-hidden="true" /> {answerNoticeLabels[notice]}{extra?.[notice] ? <> : <b lang="de">{extra[notice]}</b></> : null}</span>
+          <span className="sx-notice-tag"><Info size={13} aria-hidden="true" /> {answerNoticeLabels[notice]}{extra?.[notice] ? <> : <b lang="de">{extra[notice]}</b></> : null}</span>
           <small>{answerNoticeHints[notice]}</small>
         </li>
       ))}
@@ -328,7 +328,7 @@ export function ExerciseReviewDrawer({ attemptId, token, onClose, questions = nu
       ) : !result || !grade ? <SkeletonCard lines={5} label="Chargement du corrigé…" /> : (
         <>
           <div className={`sx-drawer-score is-${percent >= 70 ? 'success' : percent >= 50 ? 'brand' : 'accent'}`}>
-            <ProgressRing value={percent} size={72} stroke={7} color={`var(--${percent >= 70 ? 'success' : percent >= 50 ? 'brand' : 'accent'})`}
+            <ProgressRing value={percent} size={72} stroke={7} color={`var(--${percent >= 70 ? 'brand' : percent >= 50 ? 'ink-2' : 'warning'})`}
               label={`${grade.correct} bonnes réponses sur ${grade.total}`}>
               <strong className="study-result-score">{grade.correct}<small>/{grade.total}</small></strong>
             </ProgressRing>

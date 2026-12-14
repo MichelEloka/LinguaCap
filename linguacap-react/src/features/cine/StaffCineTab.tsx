@@ -4,7 +4,7 @@
  * mot facultatif). Lectures : GET /learning/cine, /learning/words et /learning/film-recommendations avec `learnerId`.
  */
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react';
-import { Check, Clapperboard, Eye, NotebookPen, RotateCcw, Send, Sparkles, Trophy } from 'lucide-react';
+import { Check, Clapperboard, Eye, Info, NotebookPen, RotateCcw, Send, Trophy } from 'lucide-react';
 import { Badge, EmptyState, StatCard } from '../../components/ui';
 import { Callout, Card, Drawer, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
@@ -105,7 +105,7 @@ function ProposeDrawer({ learnerId, learnerName, films, recommendations, preferr
             placeholder="Pour réviser les indications de chemin avant notre prochaine séance." />
           <small className="sc-counter">{note.length} / {cineLimits.recommendationNoteChars}</small>
         </label>
-        <p className="sc-propose-note"><Sparkles size={14} aria-hidden="true" /> L’élève la voit en tête de son Ciné-club. Rien n’est ajouté à son planning ni à son contrat.</p>
+        <p className="sc-propose-note"><Info size={14} aria-hidden="true" /> L’élève la voit en tête de son Ciné-club. Rien n’est ajouté à son planning ni à son contrat.</p>
         {error && <Callout tone="warning"><p role="alert">{error}</p></Callout>}
       </form>
     </Drawer>
@@ -170,7 +170,7 @@ export function StaffCineTab({ learnerId, learnerName, token, preferredLevel }: 
           <p>Pour aller plus loin avec un film : facultatif, hors parcours et hors contrat.</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setProposing(true)} disabled={!films.length}>
-          <Sparkles size={17} aria-hidden="true" /> Proposer une séquence
+          <Send size={16} aria-hidden="true" /> Proposer une séquence
         </button>
       </div>
 
@@ -178,7 +178,7 @@ export function StaffCineTab({ learnerId, learnerName, token, preferredLevel }: 
         <StatCard label="Séquences faites" value={`${done.length} / ${total}`} icon={<Clapperboard size={20} />} />
         <StatCard label="Score moyen" value={average === null ? '—' : `${average} %`} icon={<Trophy size={20} />} />
         <StatCard label="Mots notés" value={data.overview.wordCount ?? words.length} icon={<NotebookPen size={20} />} />
-        <StatCard label="Propositions en cours" value={active.length} icon={<Sparkles size={20} />} />
+        <StatCard label="Propositions en cours" value={active.length} icon={<Send size={20} />} />
       </div>
 
       <div className="staff-sheet-grid">
@@ -208,9 +208,9 @@ export function StaffCineTab({ learnerId, learnerName, token, preferredLevel }: 
         </Card>
 
         <Card title="Propositions" description={data.recommendations.length ? `${data.recommendations.length} envoyée${data.recommendations.length > 1 ? 's' : ''}` : undefined}
-          icon={<Sparkles size={18} />} flush>
+          icon={<Send size={18} />} flush>
           {data.recommendations.length === 0 ? (
-            <EmptyState icon={<Sparkles size={26} />} title="Aucune proposition" description="Proposez une séquence adaptée : l’élève la verra en tête de son Ciné-club."
+            <EmptyState icon={<Send size={26} />} title="Aucune proposition" description="Proposez une séquence adaptée : l’élève la verra en tête de son Ciné-club."
               action={films.length ? <button type="button" className="btn btn-soft btn-sm" onClick={() => setProposing(true)}>Proposer une séquence</button> : undefined} />
           ) : (
             <ul className="sc-rows lc-stagger">

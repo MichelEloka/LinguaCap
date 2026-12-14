@@ -51,9 +51,9 @@ export function useMockList(token: string, level: string | null | undefined, lea
 }
 
 /** Pastilles des épreuves : icône, nom allemand, durée (préparation de l'oral précisée). */
-export function SectionPills({ sections, order, dark = false }: { sections: readonly MockSubjectSection[]; order?: readonly CertificationSection[]; dark?: boolean }) {
+export function SectionPills({ sections, order }: { sections: readonly MockSubjectSection[]; order?: readonly CertificationSection[] }) {
   return (
-    <ul className={`mk-pills${dark ? ' is-dark' : ''}`} aria-label="Épreuves">
+    <ul className="mk-pills" aria-label="Épreuves">
       {inOrder(sections, order).map((section) => {
         const Icon = mockSectionIcons[section.section];
         return (

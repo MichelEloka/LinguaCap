@@ -74,7 +74,7 @@ export function FollowerHome({ token, profile }: { token: string; profile: Profi
           description="Quand un élève ou son professeur vous invite à suivre ses progrès, l’invitation apparaît ici." />
       )}
       {list.learners.length > 0 && (
-        <ul className="fl-cards lc-stagger" aria-label="Élèves suivis">
+        <ul className="fl-learners lc-stagger" aria-label="Élèves suivis">
           {list.learners.map((learner) => <LearnerCard key={learner.learnerId} token={token} learner={learner} followerId={profile.id} />)}
         </ul>
       )}
@@ -100,17 +100,17 @@ function LearnerCard({ token, learner, followerId }: { token: string; learner: F
   const unread = view?.thread.unread ?? 0;
   const href = `/espace/suivi/${encodeURIComponent(learner.learnerId)}`;
   return (
-    <li className="fl-card">
-      <Link className="fl-card-link" to={href} aria-label={`Voir la synthèse de ${learner.displayName}`}>
-        <span className="fl-card-avatar">
+    <li className="fl-learner">
+      <Link className="fl-learner-link" to={href} aria-label={`Voir la synthèse de ${learner.displayName}`}>
+        <span className="fl-learner-avatar">
           <Avatar name={learner.displayName} src={learner.photoUrl} id={learner.learnerId} size={56} />
-          {unread > 0 && <i className="fl-card-dot" aria-hidden="true" />}
+          {unread > 0 && <i className="fl-learner-dot" aria-hidden="true" />}
         </span>
-        <span className="fl-card-main">
+        <span className="fl-learner-main">
           <strong>{learner.displayName}</strong>
           <small>{relationLabels[learner.relation].label}</small>
-          {learner.imposed && <small className="fl-card-imposed"><Lock size={12} aria-hidden="true" />Suivi mis en place par son professeur</small>}
-          <span className="fl-card-tags">
+          {learner.imposed && <small className="fl-learner-imposed"><Lock size={12} aria-hidden="true" />Suivi mis en place par son professeur</small>}
+          <span className="fl-learner-tags">
             {view && view.lateSessions > 0 ? <Badge tone="amber">{plural(view.lateSessions, 'séance', 'séances')} en retard</Badge>
               : status && <Badge tone={status.tone}>{status.label}</Badge>}
             {failed && <Badge tone="neutral">Synthèse indisponible</Badge>}
@@ -120,11 +120,11 @@ function LearnerCard({ token, learner, followerId }: { token: string; learner: F
           <ProgressRing value={level.progressPercent} size={64} stroke={7} label={`Niveau ${level.code} : ${level.progressPercent} %`}>
             <span className="fl-ring-label is-small"><strong>{level.code}</strong><small>{level.progressPercent} %</small></span>
           </ProgressRing>
-        ) : <span className="fl-card-ring-placeholder" aria-hidden="true" />}
-        <ChevronRight className="fl-card-chevron" size={18} aria-hidden="true" />
+        ) : <span className="fl-learner-ring-placeholder" aria-hidden="true" />}
+        <ChevronRight className="fl-learner-chevron" size={18} aria-hidden="true" />
       </Link>
       {unread > 0 && (
-        <Link className="fl-card-unread" to={threadHref(learner.learnerId, 'follower', followerId)}>
+        <Link className="fl-learner-unread" to={threadHref(learner.learnerId, 'follower', followerId)}>
           <MessageCircle size={15} aria-hidden="true" />{plural(unread, 'message non lu', 'messages non lus')} de {firstNameOf(learner.displayName)}
         </Link>
       )}

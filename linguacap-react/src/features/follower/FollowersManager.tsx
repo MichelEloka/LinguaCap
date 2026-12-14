@@ -188,7 +188,7 @@ export function FollowersManager({ token, learnerId, learnerName, viewerRole, ca
           </ul>
         )}
         {!admin && open.some((link) => !link.imposed) && (
-          <p className="fl-hint"><ShieldCheck size={15} aria-hidden="true" />Un suivi accepté par l’élève se retire par l’élève lui-même ou par l’équipe LinguaCap.</p>
+          <p className="fl-note"><ShieldCheck size={15} aria-hidden="true" />Un suivi accepté par l’élève se retire par l’élève lui-même ou par l’équipe LinguaCap.</p>
         )}
       </section>
 

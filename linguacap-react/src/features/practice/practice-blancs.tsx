@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { ArrowRight, CalendarClock, CircleDot, ClipboardCheck, History, Layers, PlayCircle, RotateCcw, Sparkles, Timer } from 'lucide-react';
+import { ArrowRight, CalendarClock, CircleDashed, CircleDot, ClipboardCheck, History, Layers, PlayCircle, RotateCcw, Timer } from 'lucide-react';
 import { ProgressRing, Segmented, Skeleton } from '../../design/kit';
 import {
   familyLabel, formatChip, lastFinished, mockSubjectHref, preparedCertificates, ruleShort, type MockAttemptSummary, type MockExamList, type MockSubject,
@@ -22,7 +22,7 @@ const ALL = 'tous';
 function LastResult({ attempt }: { attempt: MockAttemptSummary }) {
   const result = attempt.result;
   if (!result) return null;
-  const color = result.passed === false ? 'var(--warning)' : result.passed ? 'var(--success)' : 'var(--brand)';
+  const color = result.passed === false ? 'var(--warning)' : result.passed ? 'var(--brand)' : 'var(--ink-2)';
   const label = result.blocks?.length
     ? result.blocks.map((block) => `${blockShort(block.label)} ${block.pending ? 'en attente' : `${block.percent} %`}`).join(', ')
     : `${result.percent} %`;
@@ -51,7 +51,7 @@ function SubjectCard({ level, subject, open, certificates }: {
         <span className="mk-chip">{formatChip(subject.format, level)}</span>
         {isOpen ? <span className="mk-state is-open"><CircleDot size={12} aria-hidden="true" /> En cours</span>
           : retry ? <span className="mk-state"><CalendarClock size={12} aria-hidden="true" /> {day.format(new Date(retry))}</span>
-            : !subject.attempts.length ? <span className="mk-state is-new"><Sparkles size={12} aria-hidden="true" /> Jamais passé</span> : null}
+            : !subject.attempts.length ? <span className="mk-state is-new"><CircleDashed size={12} aria-hidden="true" /> Jamais passé</span> : null}
       </span>
       <span className="mk-card-main">
         <span className="mk-card-text">

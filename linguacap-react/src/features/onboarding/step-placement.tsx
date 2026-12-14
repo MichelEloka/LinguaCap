@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import {
-  AlertTriangle, ArrowRight, BookOpen, Check, CircleHelp, ClipboardList, CloudCheck, Flag, Headphones, LoaderCircle, Lock, PartyPopper,
+  AlertTriangle, ArrowRight, BookOpen, Check, CircleCheck, CircleHelp, ClipboardList, CloudCheck, Flag, Headphones, LoaderCircle, Lock,
   RotateCcw, Sprout, Timer,
 } from 'lucide-react';
 import { AudioPlayer, Callout, ProgressRing } from '../../design/kit';
@@ -114,7 +114,7 @@ function PlacementIntro({ token, state, attempt, languageName, tiers, onBack, on
             {count > 0 && (
               <ol className="lo-stairs" aria-label="Paliers du test" style={{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }}>
                 {tiers.map((code, index) => (
-                  // Marches de 46 % à 94 % de la hauteur quel que soit le nombre de paliers (`--step` de 0 à 2, pas de 24 %).
+                  // Marches de plus en plus hautes quel que soit le nombre de paliers (`--step` de 0 à 2, 36 px par pas).
                   <li key={code} className={`lvl-${code}`} style={{ '--step': count > 1 ? (index * 2) / (count - 1) : 2 } as CSSProperties}>
                     <LevelMark code={code} size="lg" />
                     <span className="lo-stair-text"><strong>Palier {code}</strong><small>{levelLabel(code).split(' · ')[1]}</small></span>
@@ -229,9 +229,6 @@ function QuestionMedia({ question, onRenew }: { question: PlacementQuestion; onR
         }
         return placement.usage === 'audio' ? (
           <div key={placement.position} className="lo-listen">
-            <span className="lo-listen-wave" aria-hidden="true">
-              {Array.from({ length: 18 }, (_, bar) => <i key={bar} style={{ '--b': bar } as CSSProperties} />)}
-            </span>
             <span className="lo-listen-label" aria-hidden="true"><Headphones size={15} /> Écoutez, autant de fois que nécessaire</span>
             <AudioPlayer src={placement.url} title={placement.caption ?? placement.alt ?? 'Écoutez l’enregistrement'} onError={onRenew} />
           </div>
@@ -448,7 +445,7 @@ function PlacementQuiz({ token, attempt, onAttempt, onCompleted }: {
       <CanvasPortal>
         <aside className="lo-testcard" aria-label="Avancement du test">
           <div className="lo-testcard-ring">
-            <ProgressRing value={total ? (answered / total) * 100 : 0} size={76} stroke={7} color="var(--brand-100)" label={`${answered} réponses sur ${total}`}>
+            <ProgressRing value={total ? (answered / total) * 100 : 0} size={72} stroke={6} color="var(--brand)" label={`${answered} réponses sur ${total}`}>
               <span className="lo-testcard-score">{answered}<small>/{total}</small></span>
             </ProgressRing>
             <span><strong>{answered === total ? 'Palier complet' : `${total - answered} question${total - answered > 1 ? 's' : ''} restante${total - answered > 1 ? 's' : ''}`}</strong>
@@ -462,7 +459,7 @@ function PlacementQuiz({ token, attempt, onAttempt, onCompleted }: {
   );
 }
 
-/** Palier réussi : médaille du score, échelle des paliers et passage au palier suivant. */
+/** Palier réussi : anneau du score, échelle des paliers et passage au palier suivant. */
 function TierPassed({ passed, onNext }: { passed: { tier: PlacementTier; next: PlacementView; nextCode: LevelCode }; onNext: () => void }) {
   const { direction } = useScene();
   const { nextCode } = passed;
@@ -470,14 +467,13 @@ function TierPassed({ passed, onNext }: { passed: { tier: PlacementTier; next: P
   const score = passed.tier.percent ?? 0;
   return (
     <JourneyStage className="lo-passed">
-      <JourneyQuestion stepKey={`passed-${passed.tier.code}`} direction={direction} icon={<PartyPopper />} eyebrow={`Palier ${passed.tier.code} validé`}
+      <JourneyQuestion stepKey={`passed-${passed.tier.code}`} direction={direction} icon={<CircleCheck />} eyebrow={`Palier ${passed.tier.code} validé`}
         title={`Bravo, vous passez au palier ${nextCode}`}
         description={<>{passed.tier.correct !== null && passed.tier.total !== null ? `${passed.tier.correct} bonnes réponses sur ${passed.tier.total}. ` : ''}
           Le {tierName(nextCode, nextTier?.title).replace('Palier', 'palier')} est un peu plus exigeant : prenez votre temps, et n’hésitez pas à dire que vous ne savez pas.</>}>
         <div className="lo-tierup">
           <div className={`lo-medal lvl-${passed.tier.code}`} aria-hidden="true">
-            <span className="lo-medal-rays">{Array.from({ length: 12 }, (_, ray) => <i key={ray} style={{ '--r': ray } as CSSProperties} />)}</span>
-            <ProgressRing value={score} size={132} stroke={10} color="var(--success)">
+            <ProgressRing value={score} size={124} stroke={8} color="var(--brand)">
               <span className="lo-medal-score"><strong>{score}<small> %</small></strong><em>Palier {passed.tier.code}</em></span>
             </ProgressRing>
           </div>

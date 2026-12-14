@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
-import { JourneyMark } from './JourneyMark';
 import { prefersReducedMotion } from './motion';
 import { typeset } from './typeset';
 import './journey-scene.css';
@@ -16,7 +15,7 @@ export interface JourneyCelebrationProps {
   /** Titre `h1`, focalisé à l'arrivée. */
   title: ReactNode;
   description?: ReactNode;
-  /** Récapitulatif élégant (deux colonnes sur bureau). */
+  /** Récapitulatif (deux colonnes sur bureau). */
   items?: readonly JourneyCelebrationItem[];
   /**
    * Suite automatique : barre de progression et appel de `onContinue` après `after` ms (raccourci de moitié si les
@@ -28,7 +27,7 @@ export interface JourneyCelebrationProps {
   children?: ReactNode;
 }
 
-/** Écran de fin : emblème du L qui s'illumine, rayons, titre, récapitulatif et actions. À combiner avec `celebrate` du cadre. */
+/** Écran de fin : coche, titre, récapitulatif et actions. À combiner avec `celebrate` du cadre. */
 export function JourneyCelebration({ eyebrow, title, description, items, autoContinue, titleId, children }: JourneyCelebrationProps) {
   const generated = useId();
   const id = titleId ?? generated;
@@ -46,16 +45,7 @@ export function JourneyCelebration({ eyebrow, title, description, items, autoCon
 
   return (
     <section className="jcel" aria-labelledby={id}>
-      <div className="jcel-emblem" aria-hidden="true">
-        <span className="jcel-ring" />
-        <span className="jcel-ring is-2" />
-        <span className="jcel-ring is-3" />
-        <span className="jcel-rays">
-          {Array.from({ length: 10 }, (_, index) => <i key={index} style={{ '--r': index } as CSSProperties} />)}
-        </span>
-        <JourneyMark size={88} />
-        <span className="jcel-badge"><Check size={18} strokeWidth={3.2} /></span>
-      </div>
+      <span className="jcel-emblem" aria-hidden="true"><Check size={24} strokeWidth={2} /></span>
       {eyebrow && <p className="jq-eyebrow jcel-eyebrow">{eyebrow}</p>}
       <h1 id={id} ref={heading} tabIndex={-1}>{typeset(title)}</h1>
       {description && <p className="jcel-description">{description}</p>}

@@ -14,7 +14,7 @@ import {
 } from '../../integration/practice';
 import { missionDecisionLabels } from '../../integration/v4';
 import { LessonContent } from '../pilot/LessonContent';
-import { EmptyScene, NightDecor } from '../pilot/learner-common';
+import { EmptyScene } from '../pilot/learner-common';
 import { CertificationNotice, minutesText, PracticeError, plural, sectionSkill, SkillTile, usePractice } from './practice-common';
 import '../pilot/learner-dashboard.css';
 
@@ -74,7 +74,6 @@ export function CertificationModelPage({ token }: { token: string }) {
     <div className="xs-page lc-enter">
       {back}
       <header className="xs-model-hero">
-        <NightDecor />
         <span className="xs-cert-icon" aria-hidden="true"><Award size={26} /></span>
         <div className="xs-model-hero-text">
           <p className="xs-cert-kicker">Préparer une certification · niveau {level.toUpperCase()}</p>
@@ -100,7 +99,7 @@ export function CertificationModelPage({ token }: { token: string }) {
                 href={`#xs-section-${section.section}`}
                 onClick={(event) => { event.preventDefault(); document.getElementById(`xs-section-${section.section}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
                 <ProgressRing value={section.percent ?? (sectionDone / Math.max(1, section.parts.length)) * 100} size={52} stroke={6}
-                  color={section.passed === false ? 'var(--warning)' : section.passed ? 'var(--success)' : 'var(--xs)'}
+                  color={section.passed === false ? 'var(--warning)' : section.passed ? 'var(--brand)' : 'var(--ink-2)'}
                   label={section.percent !== null ? `${labels.de} : ${section.percent} %` : `${labels.de} : ${sectionDone} parties faites sur ${section.parts.length}`}>
                   <small className="xs-ring-mini">{section.percent !== null ? `${section.percent}%` : `${sectionDone}/${section.parts.length}`}</small>
                 </ProgressRing>

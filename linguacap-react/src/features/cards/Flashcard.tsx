@@ -157,7 +157,7 @@ function Back({ card, audio, speech, gender }: FlashcardProps) {
       <div className="rc-face-body">
         {gender && (
           <p className={`rc-verdict ${right ? 'is-right' : 'is-wrong'}`}>
-            {right ? <Check size={18} strokeWidth={3} aria-hidden="true" /> : <X size={18} strokeWidth={3} aria-hidden="true" />}
+            {right ? <Check size={18} strokeWidth={2.25} aria-hidden="true" /> : <X size={18} strokeWidth={2.25} aria-hidden="true" />}
             {right ? 'Richtig !' : <>Pas tout à fait : c’est <b lang="de">{card.article}</b></>}
           </p>
         )}

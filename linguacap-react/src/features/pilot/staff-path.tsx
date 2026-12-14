@@ -132,7 +132,7 @@ function PlanningCard({ path, token, onChanged }: { path: PathView; token: strin
         <div className="spx-days-head">
           <span><strong>{formatMinutes(capacity)}</strong> par semaine{engaged ? <> · engagement <strong>{formatMinutes(path.weeklyMinutes)}</strong></> : null}</span>
           {path.permissions.canEditAvailability && (
-            <button type="button" className="btn btn-soft btn-sm" onClick={() => { setError(''); setEditing(true); }} aria-haspopup="dialog">
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setError(''); setEditing(true); }} aria-haspopup="dialog">
               <SlidersHorizontal size={15} aria-hidden="true" /> Modifier les jours
             </button>
           )}
@@ -241,7 +241,7 @@ function AdditionsCard({ path, token, refresh, onAdd, onChanged }: {
   return (
     <Card flush title="Cours ajoutés" icon={<BookPlus size={18} />} className="spx-additions"
       description={active.length ? plural(active.length, 'ajout', 'ajouts') : 'Modules et activités ajoutés au parcours'}
-      action={canEdit && active.length > 0 && <button type="button" className="btn btn-soft btn-sm" onClick={onAdd}><BookPlus size={15} aria-hidden="true" /> Ajouter</button>}>
+      action={canEdit && active.length > 0 && <button type="button" className="btn btn-secondary btn-sm" onClick={onAdd}><BookPlus size={15} aria-hidden="true" /> Ajouter</button>}>
       {error && <div className="spx-card-message" role="alert"><Callout tone="warning">{error}</Callout></div>}
       {additions.error ? <div className="spx-card-message"><Callout tone="warning">{additions.error}</Callout></div>
         : !additions.data ? <div className="spx-card-message"><SkeletonCard lines={2} label="Chargement des cours ajoutés…" /></div>

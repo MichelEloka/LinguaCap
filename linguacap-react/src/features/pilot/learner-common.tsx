@@ -1,8 +1,8 @@
 /**
  * Éléments partagés par les écrans de l'espace élève : ligne de séance (tuile du jour), avatar du professeur, scores,
- * « L » du logo, chemin du parcours (le L glisse jusqu'à la position de l'élève) et illustrations des états vides.
+ * marque du logo, chemin du parcours (le repère glisse jusqu'à la position de l'élève) et illustrations des états vides.
  */
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AlertTriangle, Award, Check, ChevronRight, Target, Flag, GraduationCap, Lock, Play, BookOpen, ClipboardCheck, PencilLine, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '../../components/ui';
@@ -134,7 +134,7 @@ export const pendingOf = (grade: object): number => {
   return typeof value === 'number' && value > 0 ? value : 0;
 };
 export const passed = (score: number) => score >= 70;
-export const scoreColor = (score: number) => (passed(score) ? 'var(--success)' : 'var(--warning)');
+export const scoreColor = (score: number) => (passed(score) ? 'var(--brand)' : 'var(--subtle)');
 
 export function byDate<T>(items: T[], date: (item: T) => string) {
   return [...items].sort((left, right) => new Date(date(left)).getTime() - new Date(date(right)).getTime());
@@ -144,14 +144,12 @@ export function byDate<T>(items: T[], date: (item: T) => string) {
 // Le « L » du logo et le chemin du parcours
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** Le logo LinguaCap : « L » blanc sur tuile bleu nuit, lignes de vent bleues (le pied s'étire pendant un trajet). */
+/** La marque LinguaCap (même dessin que LogoMark : un L dont le pied devient une flèche), couleurs prises dans les jetons. */
 export function LogoL({ className = '' }: { className?: string }) {
   return (
     <svg className={`lc-logo-l ${className}`.trim()} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <rect className="lc-logo-tile" width="64" height="64" rx="16" />
-      <path className="lc-logo-wind" d="M25 35q10-7 23-2M25 42q10-6 23-1" />
-      <path className="lc-logo-stem" d="M19 12v34" />
-      <path className="lc-logo-foot" d="M19 46q11-5 22 0" />
+      <rect className="lc-logo-tile" width="64" height="64" rx="14" />
+      <path className="lc-logo-arrow" d="M17 13h10v27h10v-6l13 11-13 11v-6H17z" />
     </svg>
   );
 }
@@ -191,9 +189,10 @@ type Point = [number, number];
 type Segment = [Point, Point, Point, Point];
 interface RailGeometry { width: number; height: number; points: Point[]; segments: Segment[] }
 
+/** `band` : hauteur de la bande (le tracé passe en son milieu) ; `marker` : diamètre du repère de l'élève. */
 const railSizes = {
-  sm: { band: 60, tile: 34, pad: 16, gap: 0, axis: 0 },
-  lg: { band: 92, tile: 44, pad: 30, gap: 104, axis: 34 },
+  sm: { band: 76, marker: 12, pad: 16, gap: 0, axis: 0 },
+  lg: { band: 92, marker: 12, pad: 24, gap: 104, axis: 34 },
 } as const;
 
 const lerp = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -214,14 +213,10 @@ function railGeometry(width: number, count: number, size: keyof typeof railSizes
   for (let index = 0; index < n; index++) {
     points.push(column ? [spec.axis, spec.pad + index * spec.gap] : [spec.pad + index * ((width - spec.pad * 2) / (n - 1)), spec.band / 2]);
   }
+  // Tracé droit entre deux stations (courbe de Bézier dégénérée : le découpage et l'avancée restent les mêmes).
   const segments = points.slice(0, -1).map((from, index): Segment => {
     const to = points[index + 1];
-    const span = column ? to[1] - from[1] : to[0] - from[0];
-    const swing = (index % 2 ? 1 : -1) * (column ? Math.min(44, span * .4) : Math.min(spec.band * .8, span * .12));
-    if (column) {
-      return [from, [from[0] + swing, from[1] + span * .38], [to[0] - swing, to[1] - span * .38], to];
-    }
-    return [from, [from[0] + span * .38, from[1] + swing], [to[0] - span * .38, to[1] - swing], to];
+    return [from, lerp(from, to, 1 / 3), lerp(from, to, 2 / 3), to];
   });
   return { width, height, points, segments };
 }
@@ -249,10 +244,10 @@ function pathTo(geometry: RailGeometry, position: number, from = 0) {
 const easeInOut = (k: number) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 
 /**
- * Chemin du parcours : stations (départ, niveaux, objectif) reliées par un tracé en vent, partie parcourue en dégradé
- * lumineux, et le « L » du logo qui glisse jusqu'à la position de l'élève (pied étiré, traînées de vent, éclat à
- * l'arrivée). `position` va de 0 (première station) à `stations.length - 1` (objectif atteint). Vertical sur un
- * conteneur étroit en grande taille. Décor masqué aux lecteurs d'écran : les stations restent une liste lisible.
+ * Chemin du parcours : stations (départ, niveaux, objectif) reliées par un tracé droit ; la partie parcourue se remplit
+ * en accent pendant que le repère de l'élève (un point et son pourcentage) glisse jusqu'à sa position, sans rebond.
+ * `position` va de 0 (première station) à `stations.length - 1` (objectif atteint). Vertical sur un conteneur étroit en
+ * grande taille. Décor masqué aux lecteurs d'écran : les stations restent une liste lisible.
  */
 export function JourneyRail({ stations, position, label, size = 'sm', marker }: {
   stations: JourneyStation[]; position: number; label: string; size?: 'sm' | 'lg'; marker?: ReactNode;
@@ -260,10 +255,8 @@ export function JourneyRail({ stations, position, label, size = 'sm', marker }: 
   const box = useRef<HTMLDivElement>(null);
   const traveler = useRef<HTMLSpanElement>(null);
   const done = useRef<SVGPathElement>(null);
-  const glow = useRef<SVGPathElement>(null);
   const shown = useRef<number | null>(null);
   const [width, setWidth] = useState(0);
-  const gradientId = `lj-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const count = Math.max(2, stations.length);
   const target = Math.max(0, Math.min(count - 1, Number.isFinite(position) ? position : 0));
   const column = size === 'lg' && width > 0 && width < 560;
@@ -288,60 +281,33 @@ export function JourneyRail({ stations, position, label, size = 'sm', marker }: 
 
   useEffect(() => {
     if (!geometry) return undefined;
-    const tile = railSizes[size].tile;
-    const flashes: number[] = [];
-    const place = (value: number, stretch = 0) => {
+    const half = railSizes[size].marker / 2;
+    const place = (value: number) => {
       const [x, y] = pointAt(geometry, value);
       const element = traveler.current;
-      if (element) {
-        element.style.transform = `translate3d(${(x - tile / 2).toFixed(1)}px, ${(y - tile / 2).toFixed(1)}px, 0)`;
-        element.style.setProperty('--stretch', stretch.toFixed(3));
-      }
-      const d = pathTo(geometry, value);
-      done.current?.setAttribute('d', d);
-      glow.current?.setAttribute('d', d);
+      if (element) element.style.transform = `translate3d(${(x - half).toFixed(1)}px, ${(y - half).toFixed(1)}px, 0)`;
+      done.current?.setAttribute('d', pathTo(geometry, value));
       box.current?.classList.add('is-ready');
       shown.current = value;
-    };
-    const flash = (index: number) => {
-      const station = box.current?.querySelectorAll<HTMLElement>('.lj-station')[index];
-      if (!station) return;
-      station.classList.remove('is-flash');
-      void station.offsetWidth;
-      station.classList.add('is-flash');
-      flashes.push(window.setTimeout(() => station.classList.remove('is-flash'), 900));
     };
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const first = shown.current === null;
     const from = shown.current ?? 0;
     if (reduce || (!first && Math.abs(from - target) < .001)) { place(target); return undefined; }
     place(from);
-    const element = traveler.current;
-    const duration = Math.min(1800, 800 + Math.abs(target - from) * 520);
+    const duration = Math.min(1400, 700 + Math.abs(target - from) * 360);
     let frame = 0;
     let start = 0;
-    const crossed = new Set<number>();
     const timer = window.setTimeout(() => {
-      element?.classList.toggle('is-back', target < from);
-      element?.classList.add('is-moving');
       const tick = (now: number) => {
         start ||= now;
         const k = Math.min(1, (now - start) / duration);
-        const value = from + (target - from) * easeInOut(k);
-        // Éclat de chaque station franchie en chemin (la station de départ exceptée).
-        const low = Math.min(from, value); const high = Math.max(from, value);
-        for (let index = Math.ceil(low + 1e-6); index <= Math.floor(high + 1e-6); index++) {
-          if (!crossed.has(index)) { crossed.add(index); flash(index); }
-        }
-        place(value, Math.sin(Math.PI * k));
-        if (k < 1) { frame = requestAnimationFrame(tick); return; }
-        element?.classList.remove('is-moving');
-        element?.classList.add('is-arrived');
-        flashes.push(window.setTimeout(() => element?.classList.remove('is-arrived'), 1000));
+        place(from + (target - from) * easeInOut(k));
+        if (k < 1) frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
-    }, first ? 420 : 60);
-    return () => { window.clearTimeout(timer); cancelAnimationFrame(frame); flashes.forEach((id) => window.clearTimeout(id)); element?.classList.remove('is-moving'); };
+    }, first ? 240 : 60);
+    return () => { window.clearTimeout(timer); cancelAnimationFrame(frame); };
   }, [geometry, target, size]);
 
   return (
@@ -349,17 +315,9 @@ export function JourneyRail({ stations, position, label, size = 'sm', marker }: 
       style={geometry && column ? { height: geometry.height } : undefined}>
       {geometry && (
         <svg className="lj-svg" width={geometry.width} height={geometry.height} viewBox={`0 0 ${geometry.width} ${geometry.height}`} aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={column ? 0 : geometry.width} y2={column ? geometry.height : 0}>
-              <stop offset="0" style={{ stopColor: 'var(--success)' }} />
-              <stop offset=".5" style={{ stopColor: 'var(--brand)' }} />
-              <stop offset="1" style={{ stopColor: 'var(--violet)' }} />
-            </linearGradient>
-          </defs>
           <path className="lj-track" d={track.open} />
           {track.later && <path className="lj-track is-later" d={track.later} />}
-          <path ref={glow} className="lj-glow" style={{ stroke: `url(#${gradientId})` }} />
-          <path ref={done} className="lj-done" style={{ stroke: `url(#${gradientId})` }} />
+          <path ref={done} className="lj-done" />
         </svg>
       )}
       <ol className="lj-stations">
@@ -374,8 +332,8 @@ export function JourneyRail({ stations, position, label, size = 'sm', marker }: 
                   ? <LevelMark code={station.code} size={size === 'lg' ? 'md' : 'sm'}
                       state={station.state === 'done' ? 'done' : station.state === 'current' ? 'current' : station.state === 'locked' ? 'locked' : 'planned'} />
                   : <span className="lj-dot-plain" />}
-                {station.goal && <span className="lj-flag"><Flag size={size === 'lg' ? 11 : 9} strokeWidth={2.6} /></span>}
-                {station.state === 'locked' && size === 'lg' && <span className="lj-lock"><Lock size={10} strokeWidth={2.6} /></span>}
+                {station.goal && <span className="lj-flag"><Flag size={size === 'lg' ? 11 : 9} strokeWidth={2.4} /></span>}
+                {station.state === 'locked' && size === 'lg' && <span className="lj-lock"><Lock size={10} strokeWidth={2.4} /></span>}
               </span>
               <span className="lj-label">
                 <strong>{station.title}</strong>
@@ -387,26 +345,16 @@ export function JourneyRail({ stations, position, label, size = 'sm', marker }: 
         })}
       </ol>
       <span ref={traveler} className="lj-traveler" aria-hidden="true">
-        <span className="lj-wind"><i /><i /><i /></span>
-        <span className="lj-tile"><LogoL /></span>
+        <span className="lj-marker" />
         {marker && !column && <span className="lj-chip">{marker}</span>}
       </span>
     </div>
   );
 }
 
-/** Décor animé des cartes bleu nuit : aurore lente, grain de points et lignes de vent du logo. */
+/** Ancien décor des cartes sombres (aurore, lignes de vent) : retiré de la charte « Cahier », il ne rend plus rien de visible. */
 export function NightDecor() {
-  return (
-    <span className="ld-night-decor" aria-hidden="true">
-      <span className="ld-aurora"><i /><i /><i /></span>
-      <svg className="ld-wind-lines" viewBox="0 0 320 160" focusable="false">
-        <path d="M8 92 C 70 54, 150 58, 214 76 S 296 84, 314 70" />
-        <path d="M40 116 C 96 88, 170 92, 232 104 S 300 110, 316 98" />
-        <path d="M90 136 C 140 120, 204 124, 252 130" />
-      </svg>
-    </span>
-  );
+  return <span className="ld-night-decor" aria-hidden="true" />;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

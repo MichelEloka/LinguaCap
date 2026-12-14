@@ -628,7 +628,7 @@ function VersionEditor({ token }: { token: string }) {
                     </optgroup>
                   ))}
                 </select></label>
-                <button type="button" className="btn btn-soft"
+                <button type="button" className="btn btn-secondary"
                   onClick={() => setPreview(activities.find((activity) => activity.id === previewId) ?? activities[0])}>
                   <Eye size={17} aria-hidden="true" /> Ouvrir l’aperçu élève</button>
               </section>
@@ -876,7 +876,7 @@ function CertificatesField({ value, onChange, code }: { value: LevelCertificate[
           </li>
         ))}
       </ol>
-      <button type="button" className="btn btn-soft btn-sm" disabled={value.length >= CERTIFICATE_LIMITS.entries} onClick={() => onChange([...value, emptyCertificate()])}>
+      <button type="button" className="btn btn-secondary btn-sm" disabled={value.length >= CERTIFICATE_LIMITS.entries} onClick={() => onChange([...value, emptyCertificate()])}>
         <Plus size={15} aria-hidden="true" /> Ajouter un examen</button>
       {value.length > 0 && <p className="ed-certificates-note"><Info size={14} aria-hidden="true" /> Toujours affiché avec la mention : « {certificateDisclaimer} »</p>}
     </fieldset>

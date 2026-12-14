@@ -89,7 +89,7 @@ export function PracticeSkillPage({ token }: { token: string }) {
           <p>{practiceSkillHints[view.skill]}</p>
         </div>
         <div className="xs-skill-hero-stats">
-          <ProgressRing value={view.seriesCount ? (view.done / view.seriesCount) * 100 : 0} size={64} stroke={7} color="var(--xs)"
+          <ProgressRing value={view.seriesCount ? (view.done / view.seriesCount) * 100 : 0} size={64} stroke={7} color="var(--brand)"
             label={`${view.done} séries faites sur ${view.seriesCount}`}>
             <span className="xs-ring-big"><strong>{view.done}</strong><small>/{view.seriesCount}</small></span>
           </ProgressRing>

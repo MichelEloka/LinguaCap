@@ -7,7 +7,7 @@
  */
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
-  Award, ArrowRight, BookOpenText, Check, ClipboardCheck, Compass, Dumbbell, Flag, Headphones, LibraryBig, Mic, PenLine, Sparkles, Target, Timer,
+  Award, ArrowRight, BookOpenText, Check, ClipboardCheck, Compass, Dumbbell, Flag, Headphones, LibraryBig, Lightbulb, Mic, PenLine, Play, Target, Timer,
   UserRound, type LucideIcon,
 } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
@@ -21,7 +21,7 @@ import {
 } from '../../integration/practice';
 import { isMockKey } from '../../integration/blancs';
 import { LevelMark, levelName } from '../onboarding/onboarding-kit';
-import { EmptyScene, NightDecor } from '../pilot/learner-common';
+import { EmptyScene } from '../pilot/learner-common';
 import {
   CertificationNotice, minutesText, orderedSkills, PracticeError, plural, recommendationHref, SkillTile, usePractice,
 } from './practice-common';
@@ -29,7 +29,7 @@ import { MockExamsBlock } from './practice-blancs';
 import '../pilot/learner-dashboard.css';
 import '../library/library.css';
 
-const reasonIcons: Record<PracticeReason, LucideIcon> = { review: Flag, weak: Target, theme: Compass, teacher: UserRound, start: Sparkles, certificate: Award };
+const reasonIcons: Record<PracticeReason, LucideIcon> = { review: Flag, weak: Target, theme: Compass, teacher: UserRound, start: Play, certificate: Award };
 export const sectionIcons: Record<CertificationSection, LucideIcon> = { lesen: BookOpenText, hoeren: Headphones, schreiben: PenLine, sprechen: Mic };
 
 /**
@@ -65,7 +65,7 @@ function SkillCard({ level, view }: { level: string; view: PracticeSkillView }) 
     <Link className={`xs-skill xs-tone-${view.skill}`} to={practiceSkillHref(level, view.skill)}>
       <span className="xs-skill-top">
         <SkillTile skill={view.skill} />
-        <ProgressRing value={progress} size={46} stroke={5} color="var(--xs)" label={`${view.done} séries faites sur ${view.seriesCount}`}>
+        <ProgressRing value={progress} size={46} stroke={5} color="var(--brand)" label={`${view.done} séries faites sur ${view.seriesCount}`}>
           <small className="xs-ring-mini">{view.done}<i>/{view.seriesCount}</i></small>
         </ProgressRing>
       </span>
@@ -114,7 +114,7 @@ function HomeSkeleton() {
   return (
     <div className="xs-loading" role="status" aria-label="Chargement de l’espace exercices…">
       <span className="lib-skel-levels" aria-hidden="true">{[0, 1, 2].map((index) => <Skeleton key={index} width={170} height={60} radius={16} />)}</span>
-      <span className="lib-skel-banner" aria-hidden="true" />
+      <span className="xs-skel-banner" aria-hidden="true"><Skeleton width={120} height={12} /><Skeleton width="45%" height={26} /><Skeleton width="70%" /></span>
       <span className="xs-skel-grid" aria-hidden="true">{[0, 1, 2].map((index) => <span key={index} className="kit-skeleton-card"><Skeleton width="40%" height={16} /><Skeleton width="85%" /><Skeleton width="70%" /></span>)}</span>
     </div>
   );
@@ -169,14 +169,12 @@ export function PracticeHome({ token }: { token: string }) {
         </nav>
       )}
 
-      <section className={`lib-banner xs-banner lvl-${level}`} aria-labelledby="xs-banner-title">
-        <NightDecor />
-        <span className="lib-banner-glyph" aria-hidden="true">{level}</span>
+      <section className="xs-banner" aria-labelledby="xs-banner-title">
         <LevelMark code={level} size="lg" />
-        <div className="lib-banner-text">
-          <p className="lib-banner-kicker">Banque d’exercices{current?.current ? ' · votre niveau en cours' : ''}</p>
+        <div className="xs-banner-text">
+          <p className="xs-kicker">Banque d’exercices{current?.current ? ' · votre niveau en cours' : ''}</p>
           <h2 id="xs-banner-title">{current?.levelTitle ?? levelName(level)}</h2>
-          <ul className="lib-banner-facts">
+          <ul className="xs-banner-facts">
             <li><strong>{total}</strong> séries</li>
             <li><strong>{done}</strong> faites</li>
             {average !== null && <li><strong>{average} %</strong> de moyenne</li>}
@@ -184,7 +182,7 @@ export function PracticeHome({ token }: { token: string }) {
             {models.length > 0 && <li><strong>{models.length}</strong> modèles d’épreuves</li>}
           </ul>
           {total > 0 && (
-            <div className="lib-banner-progress" role="img" aria-label={`${done} séries faites sur ${total}`}>
+            <div className="xs-banner-progress" role="img" aria-label={`${done} séries faites sur ${total}`}>
               <span>{done ? `${Math.round((done / total) * 100)} % des séries déjà faites` : 'Aucune série faite pour l’instant : choisissez un type ci-dessous.'}</span>
               <i><b style={{ width: `${Math.max(2, (done / total) * 100)}%` }} /></i>
             </div>
@@ -195,7 +193,7 @@ export function PracticeHome({ token }: { token: string }) {
       {overview.recommendations.length > 0 && (
         <section className="xs-section" aria-labelledby="xs-reco-title">
           <header className="xs-section-head">
-            <span className="xs-section-icon" aria-hidden="true"><Sparkles size={18} /></span>
+            <span className="xs-section-icon" aria-hidden="true"><Lightbulb size={18} /></span>
             <div><h2 id="xs-reco-title">Recommandé pour vous</h2><p>Choisi d’après vos derniers résultats et les propositions de votre professeur.</p></div>
           </header>
           <div className="xs-recos lc-stagger">
@@ -230,7 +228,6 @@ export function PracticeHome({ token }: { token: string }) {
 
       {models.length > 0 && (
         <section className="xs-cert" aria-labelledby="xs-cert-title">
-          <NightDecor />
           <header className="xs-cert-head">
             <span className="xs-cert-icon" aria-hidden="true"><Award size={24} /></span>
             <div>
@@ -241,8 +238,8 @@ export function PracticeHome({ token }: { token: string }) {
             <span className="xs-cert-timer"><Timer size={15} aria-hidden="true" />Chronomètre facultatif</span>
           </header>
           <div className="xs-models lc-stagger">{models.map((model) => <ModelCard key={model.model} level={level} model={model} />)}</div>
-          <CertificateEquivalences certificates={certificates} levelCode={level} variant="list" dark title={`Examens de niveau ${level}`} disclaimer="indicative" />
-          <CertificationNotice dark>Format de type Goethe-Zertifikat, telc, ÖSD</CertificationNotice>
+          <CertificateEquivalences certificates={certificates} levelCode={level} variant="list" title={`Examens de niveau ${level}`} disclaimer="indicative" />
+          <CertificationNotice>Format de type Goethe-Zertifikat, telc, ÖSD</CertificationNotice>
         </section>
       )}
 

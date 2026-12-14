@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Activity, BookOpen, CalendarDays, ChartNoAxesCombined, ClipboardList, Files, LayoutDashboard, Menu, MessageSquare, Smartphone, Users, X } from 'lucide-react';
 import { isApiMode } from '../app/config';
-import { wordmarkSrc } from './brand';
+import { Logo as BrandLogo } from './Logo';
 import type { Role } from '../domain/types';
 import { levelSeries, usePublicOffer } from '../integration/languages';
 
@@ -38,7 +38,7 @@ export const workspaceLinks = {
 export const workspaceNames = { learner: 'Espace élève', teacher: 'Espace professeur', admin: 'Administration' };
 
 export function Logo({ footer = false }: { footer?: boolean }) {
-  return <Link className={`brand${footer ? ' brand-footer' : ''}`} to="/" aria-label="LinguaCap, accueil"><img src={wordmarkSrc} alt="LinguaCap" width={560} height={144} /></Link>;
+  return <Link className={`brand${footer ? ' brand-footer' : ''}`} to="/" aria-label="LinguaCap, accueil"><BrandLogo size={footer ? 22 : 28} /></Link>;
 }
 
 export function Header() {
@@ -57,9 +57,9 @@ export function Header() {
           <NavLink to="/application" onClick={() => setExpanded(false)}>Application mobile</NavLink>
           {expanded && <Link className="mobile-access" to="/connexion" onClick={() => setExpanded(false)}>{isApiMode ? 'Se connecter' : 'Accès à la démo'}</Link>}
         </nav>
-        <Link className="btn btn-primary header-cta" to="/connexion">{isApiMode ? 'Se connecter' : 'Mon espace'}</Link>
+        <Link className="btn btn-secondary header-cta" to="/connexion">{isApiMode ? 'Se connecter' : 'Mon espace'}</Link>
         <button className="icon-button menu-toggle" type="button" aria-label={expanded ? 'Fermer le menu' : 'Ouvrir le menu'} aria-controls="main-navigation" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-          {expanded ? <X size={23} /> : <Menu size={23} />}
+          {expanded ? <X size={22} strokeWidth={1.75} /> : <Menu size={22} strokeWidth={1.75} />}
         </button>
       </div>
     </header>
@@ -73,9 +73,9 @@ export function Footer() {
     <footer className="site-footer">
       <div className="container footer-inner">
         <Logo footer />
-        <span>{offer.languages}{offer.codes.length ? ` · ${levelSeries(offer.codes)}` : ''} · Apprendre à son rythme</span>
-        <Link to="/application"><Smartphone size={15} aria-hidden="true" /> Application mobile</Link>
-        <Link to="/integration"><Activity size={15} /> État du service</Link>
+        <span className="footer-offer">{offer.languages}{offer.codes.length ? ` · ${levelSeries(offer.codes)}` : ''} · Apprendre à son rythme</span>
+        <Link to="/application"><Smartphone size={15} strokeWidth={1.75} aria-hidden="true" /> Application mobile</Link>
+        <Link to="/integration"><Activity size={15} strokeWidth={1.75} aria-hidden="true" /> État du service</Link>
         {!isApiMode && <span className="footer-mode">Données de démonstration</span>}
       </div>
     </footer>

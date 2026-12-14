@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, Bell, BellRing, BookOpen, CalendarClock, CalendarDays, ChevronRight, ClipboardCheck, FileSignature, FolderOpen, HelpCircle, KeyRound,
-  MessageCircle, MessagesSquare, PartyPopper, TrendingUp, UserPlus, UserRoundCog, Users, type LucideIcon,
+  CircleCheck, MessageCircle, MessagesSquare, TrendingUp, UserPlus, UserRoundCog, Users, type LucideIcon,
 } from 'lucide-react';
 import { Badge, EmptyState, PageHeading, StatCard } from '../../components/ui';
 import { Avatar, Callout, Card, ProgressRing, SkeletonCard, Timeline, type TimelineEntry } from '../../design/kit';
@@ -37,14 +37,14 @@ function FollowUpRow({ learner, onMessage }: { learner: LearnerOverview; onMessa
         <Link className="staff-row-title" to={learnerUrl(learner.learnerId)}>{name}</Link>
         <small>{alert?.reason ?? `${plural(late, 'séance', 'séances')} en retard`}</small>
         <span className="staff-tags">
-          {level && <Badge tone="blue">{level}</Badge>}
+          {level && <Badge tone="neutral">{level}</Badge>}
           {alert && <Badge tone="red"><Bell size={12} aria-hidden="true" /> Alerte</Badge>}
           {late > 0 && <Badge tone="amber">{plural(late, 'séance en retard', 'séances en retard')}</Badge>}
         </span>
       </div>
       <div className="staff-row-actions">
         {onMessage && (
-          <button type="button" className="btn btn-soft btn-sm" onClick={() => onMessage(learner)} aria-label={`Encourager ${name}`}>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={() => onMessage(learner)} aria-label={`Encourager ${name}`}>
             <MessageCircle size={16} aria-hidden="true" /> Encourager
           </button>
         )}
@@ -222,7 +222,7 @@ function EducatorDashboard({ admin, token }: { admin: boolean; token: string }) 
               <ul className="staff-rows lc-stagger">
                 {followUp.slice(0, 5).map((learner) => <FollowUpRow key={learner.learnerId} learner={learner} onMessage={admin ? undefined : setMessageTo} />)}
               </ul>
-            ) : <EmptyState icon={<PartyPopper size={26} />} title="Tout le monde est à jour" description="Aucune alerte ni séance en retard." />}
+            ) : <EmptyState icon={<CircleCheck size={26} />} title="Tout le monde est à jour" description="Aucune alerte ni séance en retard." />}
           </Card>
 
           <Card title="Prochaines échéances" description="Séance suivante de chaque élève" icon={<CalendarClock size={18} />} flush>
@@ -241,7 +241,7 @@ function EducatorDashboard({ admin, token }: { admin: boolean; token: string }) 
                           <small>Prochaine séance {relativeDay(due)}</small>
                         </span>
                         <span className="staff-agenda-end">
-                          {levelOf(learner) && <Badge tone="blue">{levelOf(learner)}</Badge>}
+                          {levelOf(learner) && <Badge tone="neutral">{levelOf(learner)}</Badge>}
                           <Badge tone={status.tone}>{status.label}</Badge>
                           <ChevronRight size={18} aria-hidden="true" />
                         </span>
@@ -257,7 +257,7 @@ function EducatorDashboard({ admin, token }: { admin: boolean; token: string }) 
         <div className="staff-col">
           <Card title="Élèves à jour" description="Sans retard ni alerte" icon={<TrendingUp size={18} />}>
             <div className="staff-health">
-              <ProgressRing value={health} size={116} stroke={11} color="var(--success)" label={`${health} % des élèves sont à jour`}>
+              <ProgressRing value={health} size={116} stroke={11} color="var(--brand)" label={`${health} % des élèves sont à jour`}>
                 <span className="staff-ring-text"><strong>{health}%</strong><small>à jour</small></span>
               </ProgressRing>
               <ul className="staff-legend">

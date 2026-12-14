@@ -11,7 +11,7 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Flag, Inbox, ListChecks, PartyPopper, RotateCcw, Sparkles } from 'lucide-react';
+import { Archive, ArrowLeft, ArrowRight, BookOpen, CircleCheck, Flag, Inbox, ListChecks, RotateCcw } from 'lucide-react';
 import { Badge, EmptyState, PageHeading } from '../../components/ui';
 import { Callout, Card, Drawer, Segmented, SkeletonCard, SplitView } from '../../design/kit';
 import { requestApi } from '../../integration/api';
@@ -43,7 +43,7 @@ function MyReportCard({ report, events, seenNow, onOpen }: { report: Report; eve
           <small>{reportCategoryLabels[report.category].label} · <time dateTime={report.createdAt} title={fullMoment(report.createdAt)}>{shortMoment(report.createdAt)}</time></small>
         </div>
         <span className="rp-card-tags">
-          {fresh && <Badge tone="blue">{isClosedReport(report.status) ? 'Nouveau' : 'Nouvelle réponse'}</Badge>}
+          {fresh && <Badge tone="neutral">{isClosedReport(report.status) ? 'Nouveau' : 'Nouvelle réponse'}</Badge>}
           <StatusBadge report={report} side="reporter" />
         </span>
       </header>
@@ -269,9 +269,9 @@ function ReportQueue({ token }: { token: string }) {
     setReload((value) => value + 1);
   }, []);
 
-  const empty = tab === 'new' ? { icon: <PartyPopper size={22} />, title: 'Aucun nouveau signalement', text: 'Tout est pris en charge. Les nouveaux signalements arriveront ici.' }
+  const empty = tab === 'new' ? { icon: <CircleCheck size={22} />, title: 'Aucun nouveau signalement', text: 'Tout est pris en charge. Les nouveaux signalements arriveront ici.' }
     : tab === 'in_progress' ? { icon: <Inbox size={22} />, title: 'Aucun signalement en cours', text: 'Prenez en charge un nouveau signalement pour le suivre ici.' }
-    : { icon: <Sparkles size={22} />, title: 'Aucun signalement traité', text: 'Les signalements résolus ou rejetés sont rangés ici.' };
+    : { icon: <Archive size={22} />, title: 'Aucun signalement traité', text: 'Les signalements résolus ou rejetés sont rangés ici.' };
 
   const list = (
     <section className="kit-card is-flush rp-list" aria-labelledby="rp-list-title">

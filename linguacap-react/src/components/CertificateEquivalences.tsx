@@ -98,7 +98,7 @@ function InlineEquivalences({ certificates, levelCode, className, dark, disclaim
   return (
     <div className={`ceq is-inline${dark ? ' is-dark' : ''}${className}`} data-level={levelCode}>
       <p className="ceq-line">
-        <Award size={15} aria-hidden="true" className="ceq-line-icon" />
+        <Award size={15} strokeWidth={1.75} aria-hidden="true" className="ceq-line-icon" />
         <span>
           Niveau visé par les examens <span className="ceq-names">{hidden ? names.join(', ') : joinNames(names)}</span>
           {hidden > 0 && (<>
@@ -139,7 +139,8 @@ function DetailsEquivalences({ certificates, levelCode, className, dark, default
 
 /**
  * Équivalences d'un niveau. `certificates` vient de `LanguageLevel.certificates` ou de `PublicLanguageLevel.certificates`
- * (integration/languages.ts) ; `levelCode` sert aux titres (« Examens de niveau B1 »). `dark` : sur la toile bleu nuit.
+ * (integration/languages.ts) ; `levelCode` sert aux titres (« Examens de niveau B1 »). `dark` : gardé pour compatibilité,
+ * même rendu clair (la charte « Cahier » n'a plus de fond sombre).
  */
 export function CertificateEquivalences({ certificates, levelCode, variant, className = '', dark = false, defaultOpen = false, title, disclaimer = 'full' }: {
   certificates: readonly LevelCertificate[] | null | undefined;

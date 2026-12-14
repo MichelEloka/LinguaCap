@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  ArrowRight, CheckCircle2, CircleDashed, ClipboardList, FlaskConical, Inbox, Lightbulb, MessageSquareText, PartyPopper, RotateCcw, Sparkles, Star, UserRound, XCircle,
+  Archive, ArrowRight, CheckCircle2, CircleCheck, CircleDashed, ClipboardList, FlaskConical, Gauge, Inbox, Lightbulb, MessageSquareText, RotateCcw, Star, UserRound, XCircle,
 } from 'lucide-react';
 import { Badge, EmptyState, StatCard } from '../../components/ui';
 import { Avatar, Callout, Chip, Drawer, SearchField, Segmented, SkeletonCard, SplitView, Toolbar, useToast } from '../../design/kit';
@@ -28,7 +28,7 @@ import { formatDate, formatRelative, TestingBadges } from '../pilot/admin-common
 import { errorText, plural, shortMoment } from '../exchanges/common';
 import { notifyAttentionChanged, useAttention } from '../exchanges/attention';
 import { ReportDetail } from '../reports/ReportDetail';
-import { targetTitle, useCompact } from '../reports/report-parts';
+import { calmTone, targetTitle, useCompact } from '../reports/report-parts';
 import { allFeatures, areaTitle, catalogProfileLabels, catalogProfiles, catalogs, featureById, matchesFeature, type CatalogFeature, type CatalogProfile } from './catalog';
 import { FeatureScenario } from './tester-board';
 import { RatingStars } from './module-reviews';
@@ -87,7 +87,7 @@ function AdminFeatureDrawer({ token, feature, stat, onClose, onOpenRetour }: {
     <Drawer wide title={feature.title} description={`${areaTitle(feature)} · ${catalogProfileLabels[feature.profile]}`} onClose={onClose}>
       <div className="ts-drawer">
         <div className="ts-drawer-state">
-          <span className={`ts-state is-${state}`}>{stateLabels[state]}</span>
+          <span className={`ts-state is-${state}`}><span className={`ts-dot is-${state}`} aria-hidden="true" />{stateLabels[state]}</span>
           {stat?.lastAt && <small>Dernier verdict {formatRelative(stat.lastAt)}</small>}
           <code className="ts-feature-id">{feature.id}</code>
         </div>
@@ -110,7 +110,7 @@ function AdminFeatureDrawer({ token, feature, stat, onClose, onOpenRetour }: {
                         <span className={`ts-fb-kind is-${report.category === 'idea' ? 'idea' : 'bug'}`}>
                           {report.category === 'idea' ? <><Lightbulb size={13} aria-hidden="true" />Idée</> : <><XCircle size={13} aria-hidden="true" />Ne marche pas</>}
                         </span>
-                        <Badge tone={shown.tone}>{shown.label}</Badge>
+                        <Badge tone={calmTone(shown.tone)}>{shown.label}</Badge>
                         <span className="ts-fb-author"><UserRound size={13} aria-hidden="true" />{report.reporter?.name ?? 'Compte supprimé'}</span>
                         <time dateTime={report.createdAt}>{shortMoment(report.createdAt)}</time>
                       </div>
@@ -164,9 +164,9 @@ export function AdminSynthesis({ token, overview, onOpenRetour }: { token: strin
         <StatCard label="Fonctionnalités" value={total} icon={<ClipboardList size={20} />} note={`${catalogProfiles.length} profils`} />
         <StatCard label="Testées" value={tested} icon={<FlaskConical size={20} />} note={`Couverture ${coverage} %`} />
         <StatCard label="Ça marche" value={countOf('ok')} icon={<CheckCircle2 size={20} />} />
-        <StatCard label="Ne marche pas" value={countOf('ko')} icon={<XCircle size={20} />} />
+        <div className={`ts-stat${countOf('ko') > 0 ? ' is-alert' : ''}`}><StatCard label="Ne marche pas" value={countOf('ko')} icon={<XCircle size={20} />} /></div>
         <StatCard label="À retester" value={countOf('retest')} icon={<RotateCcw size={20} />} />
-        <StatCard label="Couverture" value={`${coverage} %`} icon={<Sparkles size={20} />} note={`${total - tested} jamais testées`} />
+        <StatCard label="Couverture" value={`${coverage} %`} icon={<Gauge size={20} />} note={`${total - tested} jamais testées`} />
       </div>
 
       <section className="kit-card ts-filters" aria-label="Filtres de la synthèse">
@@ -214,7 +214,7 @@ export function AdminSynthesis({ token, overview, onOpenRetour }: { token: strin
                           </span>
                           <span className="ts-row-tags">
                             {(stat?.feedbackOpen ?? 0) > 0 && <Badge tone="red">{plural(stat?.feedbackOpen ?? 0, 'retour', 'retours')}</Badge>}
-                            {(stat?.ideasOpen ?? 0) > 0 && <Badge tone="amber"><Lightbulb size={12} aria-hidden="true" />{plural(stat?.ideasOpen ?? 0, 'idée')}</Badge>}
+                            {(stat?.ideasOpen ?? 0) > 0 && <Badge tone="neutral"><Lightbulb size={12} aria-hidden="true" />{plural(stat?.ideasOpen ?? 0, 'idée')}</Badge>}
                           </span>
                           <VerdictBar stat={stat} />
                         </button>
@@ -254,7 +254,7 @@ function FeedbackRow({ report, current, onOpen }: { report: Report; current: boo
           </span>
           <small className="rp-row-meta">{idea ? 'Idée' : 'Ne marche pas'} · {report.reporter?.name ?? 'Compte supprimé'}</small>
           <span className="rp-row-text">{report.text}</span>
-          {report.status !== 'new' && <span className="rp-row-tags"><Badge tone={feedbackState(report).tone}>{feedbackState(report).label}</Badge></span>}
+          {report.status !== 'new' && <span className="rp-row-tags"><Badge tone={calmTone(feedbackState(report).tone)}>{feedbackState(report).label}</Badge></span>}
         </span>
         {report.status === 'new' && <i className="ex-unread-dot rp-row-dot" aria-hidden="true" />}
       </button>
@@ -310,9 +310,9 @@ export function AdminFeedback({ token, onChanged }: { token: string; onChanged: 
     onChanged();
   }, [onChanged]);
 
-  const empty = tab === 'new' ? { icon: <PartyPopper size={22} />, title: 'Aucun nouveau retour', text: 'Les « ne marche pas » et les idées des testeurs arriveront ici.' }
+  const empty = tab === 'new' ? { icon: <CircleCheck size={22} />, title: 'Aucun nouveau retour', text: 'Les « ne marche pas » et les idées des testeurs arriveront ici.' }
     : tab === 'in_progress' ? { icon: <Inbox size={22} />, title: 'Aucun retour pris en compte', text: 'Prenez en compte un nouveau retour pour le suivre ici.' }
-    : { icon: <Sparkles size={22} />, title: 'Aucun retour traité', text: 'Les retours corrigés, clos ou refusés sont rangés ici.' };
+    : { icon: <Archive size={22} />, title: 'Aucun retour traité', text: 'Les retours corrigés, clos ou refusés sont rangés ici.' };
 
   const list = (
     <section className="kit-card is-flush rp-list" aria-labelledby="ts-queue-title">
@@ -465,7 +465,7 @@ export function AdminModules({ token, overview, onChanged }: { token: string; ov
               </span>
               <span className="ts-module-stat-foot">
                 <span><MessageSquareText size={14} aria-hidden="true" /> {plural(module.reviews, 'avis', 'avis')}</span>
-                {module.unhandled > 0 ? <Badge tone="violet">{module.unhandled} à lire</Badge> : <Badge tone="green">Tout est lu</Badge>}
+                {module.unhandled > 0 ? <Badge tone="blue">{module.unhandled} à lire</Badge> : <Badge tone="neutral">Tout est lu</Badge>}
               </span>
             </button>
           </li>

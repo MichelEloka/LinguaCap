@@ -46,7 +46,7 @@ export function TeacherOnboardingStats({ stats }: { stats: Stats }) {
     <section className="teacher-stats-panel lc-enter" aria-labelledby={id}>
       <header className="teacher-stats-title">
         <div><h2 id={id}>Accueil des professeurs</h2><p className="muted">Les répartitions couvrent les professeurs actifs. La tendance suit la période choisie.</p></div>
-        <span className="badge badge-blue"><UsersRound size={15} aria-hidden="true" /> {stats.teachers} professeur{stats.teachers === 1 ? '' : 's'}</span>
+        <span className="badge badge-neutral"><UsersRound size={15} aria-hidden="true" /> {stats.teachers} professeur{stats.teachers === 1 ? '' : 's'}</span>
       </header>
       {!stats.teachers && !days.length ? <EmptyState title="Aucune réponse d’accueil" /> : <>
         <div className="teacher-stats-distributions">

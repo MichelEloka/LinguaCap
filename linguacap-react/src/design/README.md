@@ -1,49 +1,77 @@
-# Charte d’interface LinguaCap
+# Charte d’interface LinguaCap · « Cahier » (décembre 2026)
 
 LinguaCap est une **application** (pas un site) : écrans denses mais aérés, composants d’application, retours immédiats.
-Tout écran doit sembler appartenir au même produit.
+Tout écran doit sembler appartenir au même produit. La charte « Cahier » remplace l’ancienne (bleu vif, dégradés, lueurs) :
+**papier et encre, une seule couleur d’accent, des filets plutôt que des ombres, une typographie qui porte le caractère**.
+Rien de ce qu’on voit partout dans les interfaces générées : pas d’étincelles, pas de dégradés, pas de halos, pas de verre dépoli.
 
 ## Fondations (ne pas redéfinir)
 
-- **Jetons** : [tokens.css](tokens.css). Couleurs de la marque (bleu nuit `--night`, bleu vif `--brand`), encre (`--ink`, `--muted`,
-  `--subtle`), surfaces (`--surface`, `--surface-2`, `--canvas`), états (`--success`, `--warning`, `--danger`, `--accent`, `--violet`
-  et leurs fonds `-50`), genres allemands (`--der`, `--die`, `--das`), rayons `--r-*`, ombres `--shadow-*`, mouvement `--ease`, `--t-*`.
-  **Aucune couleur codée en dur** dans les feuilles des écrans : uniquement des jetons.
-- **Classes de base** ([styles.css](../styles.css)) : `.btn` + `.btn-primary | .btn-secondary/.btn-outline | .btn-soft | .btn-ghost | .btn-danger`,
-  tailles `.btn-sm`, `.btn-lg`, `.btn-block` ; `.icon-button` ; `.text-link` ; `.badge` + `.badge-blue|green|amber|violet|red|neutral` ;
-  `.panel` ; champs natifs déjà stylés (input, select, textarea, label) ; `.inline-message(.warning|.success)` ; `.sr-only`.
+- **Jetons** : [tokens.css](tokens.css).
+  - Papier et encre : `--paper` (fond de l’application), `--surface` (cartes), `--surface-2` (fond discret), `--sunken`
+    (puces, survols, pistes), `--line`, `--line-strong`, `--ink`, `--ink-2`, `--muted`, `--subtle` ; sur fond encre ou
+    accent : `--on-ink`, `--on-ink-muted` ; voile des fenêtres : `--backdrop`.
+  - Accent unique, vert sapin : `--brand`, `--brand-600`, `--brand-700`, `--brand-50`, `--brand-100`, `--brand-300` (sur
+    fond sombre). Réussite = accent.
+  - États sobres : `--warning` / `--warning-50` (ocre, texte `--warning-700`), `--danger` / `--danger-50` (brique, texte
+    `--danger-700`). Genres `--der`, `--die`, `--das`
+    (convention pédagogique, éteints) : seulement pour der/die/das.
+  - Rayons `--r-sm` 4 px, `--r-md` 6 px, `--r-lg` 8 px, `--r-xl` 12 px ; `--r-full` réservé aux avatars, pastilles et puces.
+  - Ombres : seulement pour ce qui flotte (menus, tiroirs, dialogues, toasts : `--shadow-md`, `--shadow-lg`). Cartes : filet.
+  - Polices : `--font-display` (Source Serif 4 : titres h1/h2, grands chiffres) et `--font-body` (Instrument Sans : tout le
+    reste) ; `--font-mono` pour les identifiants.
+  - Anciens noms (`--violet`, `--accent`, `--night`, `--canvas`…) : encore définis, mais **ne plus les employer**.
+- **Aucune couleur codée en dur** dans les feuilles des écrans : uniquement des jetons (exception : blanc `#fff` sur l’accent).
+- **Classes de base** ([styles.css](../styles.css)) : `.btn` + `.btn-primary | .btn-secondary/.btn-outline | .btn-soft |
+  .btn-ghost | .btn-danger`, tailles `.btn-sm`, `.btn-lg`, `.btn-block` ; `.icon-button` ; `.text-link` ; `.badge` +
+  `.badge-neutral|blue|green|amber|violet|red` ; `.panel` ; `.stat-card` ; champs natifs déjà stylés ; `.inline-message` ;
+  `.eyebrow` ; `.page-heading` ; `.sr-only` ; logo `<Logo />` / `<LogoMark />` ([Logo.tsx](../components/Logo.tsx)).
 - **Composants** :
-  - [ui.tsx](../components/ui.tsx) : `PageHeading`, `StatCard`, `Badge`, `EmptyState` (avec icône), `ProgressBar`,
-    `Dialog` (confirmations courtes uniquement), `Inspector` (= panneau latéral `Drawer`).
+  - [ui.tsx](../components/ui.tsx) : `PageHeading`, `StatCard`, `Badge`, `EmptyState`, `ProgressBar`, `Dialog`, `Inspector`.
   - [kit.tsx](kit.tsx) : `Card`, `Tabs`/`TabPanel`, `Segmented`, `Drawer`, `useToast`, `Avatar`, `ProgressRing`, `Callout`,
-    `Skeleton`/`SkeletonCard`, `Toolbar`, `SearchField`, `Chip`, `SplitView`, `ListItem`, `Steps`, `Timeline`, `Bars`, `Sparkline`,
-    `Facts`, `AudioPlayer`.
-  - [LessonContent](../features/pilot/LessonContent.tsx) : tout texte de leçon, consigne ou document pédagogique passe par
-    `<LessonContent text=… />` (jamais de bloc de texte brut `white-space: pre-line`).
+    `Skeleton`/`SkeletonCard`, `Toolbar`, `SearchField`, `Chip`, `SplitView`, `ListItem`, `Steps`, `Timeline`, `Bars`,
+    `Sparkline`, `Facts`, `AudioPlayer`.
+  - [LessonContent](../features/pilot/LessonContent.tsx) : tout texte de leçon, consigne ou document pédagogique.
 
-## Règles d’expérience
+## Règles visuelles « Cahier »
 
-1. **Pas de texte brut en bloc**. Une liste devient des lignes `ListItem` (icône ou avatar, titre, sous-titre, badge à droite) ;
-   des chiffres deviennent `StatCard`, `ProgressRing`, `Bars` ou `Sparkline` ; des faits deviennent `Facts`.
-2. **Moins de fenêtres surgissantes** : fiches, formulaires et aperçus dans un `Drawer` (panneau latéral, feuille en bas sur mobile) ;
-   navigation dans une même page par `Tabs` ou `Segmented` ; liste + détail côte à côte par `SplitView` ; `Dialog` seulement pour
-   confirmer une action.
-3. **Retours** : confirmations par `useToast()` (pas de paragraphe « … envoyé » qui reste affiché) ; chargement par `SkeletonCard`
-   (pas de « Chargement… » seul) ; listes vides par `EmptyState` avec icône et action.
-4. **Occupation de l’espace** : grilles à 2 ou 3 colonnes sur bureau (`grid-template-columns` avec `minmax`), une colonne sur mobile ;
-   largeur de contenu jusqu’à ~1240 px ; espacement 1 rem à 1,25 rem entre cartes ; pas de colonnes étroites perdues au milieu.
-5. **Animations** : `.lc-enter` sur la racine d’un écran, `.lc-stagger` sur les grilles et listes, élévation au survol des éléments
-   cliquables (`.kit-card.is-interactive`), transitions de 140 à 360 ms avec `--ease`. Le réglage « réduire les animations » est géré
-   globalement.
-6. **Mobile d’abord** : vérifier 390 px de large ; aucune barre de défilement horizontale de page ; zones tactiles ≥ 40 px ; la barre
-   de navigation du bas couvre 64 px (prévoir un `padding-bottom`).
-7. **Accessibilité** : un seul `h1` par écran (via `PageHeading` ou le titre principal) ; boutons d’icône avec `aria-label` ;
-   formulaires avec `label` ; contrastes des jetons ; ne pas retirer les rôles, libellés et textes utilisés par les recettes.
+1. **Couleur** : l’écran est en encre sur papier. L’accent vert marque l’action principale, l’élément actif, la progression ;
+   il n’habille pas des blocs entiers. Pas plus d’une zone pleine d’accent par écran (le bouton principal). Les états
+   (ocre, brique) ne servent qu’aux alertes réelles. Niveaux (A1, A2, B1…), catégories, rôles : **même traitement neutre**
+   (pastille encre ou contour), jamais une couleur par niveau.
+2. **Interdits** : `linear-gradient` / `radial-gradient` décoratifs (seule exception : le reflet animé des blocs de
+   chargement et la piste du lecteur audio, déjà dans le kit), `backdrop-filter`, halos (`box-shadow` colorés ou flous
+   décoratifs), motifs de points ou de grille en fond, mots ou formes flottants décoratifs, grandes lettres filigranes,
+   icônes « étincelles » (`Sparkles`, `Wand`, `Stars`) : remplacer par une icône qui dit la chose (`Lightbulb`, `Clapperboard`,
+   `PenLine`, `ListChecks`…) ou rien.
+3. **Surfaces** : cartes blanches, filet `1px var(--line)`, rayon `--r-lg`, sans ombre. Survol d’un élément cliquable : filet
+   `var(--ink-2)` (et au plus `translateY(-1px)`). Bandeaux mis en avant (héros d’une page) : `--surface` ou `--surface-2`
+   avec filet, éventuellement un filet gauche de 3 px en accent ; **jamais** de bloc sombre ou coloré plein écran.
+4. **Icônes** : lucide, `strokeWidth` 1.75 par défaut, couleur `--ink-2` ou `--muted`. Plus de pastilles colorées autour des
+   icônes : soit l’icône seule, soit un carré neutre (`.icon-tile` : `--surface-2` + filet).
+5. **Typographie** : titres de page et de section (h1, h2) en serif ; titres de carte, libellés, boutons en sans (poids 500
+   à 600, **jamais 700/800**). Grands chiffres (statistiques, scores) en serif, chiffres alignés (`font-variant-numeric:
+   lining-nums tabular-nums`). Surtitres (`.eyebrow`) : petites capitales espacées, `--muted`. Pas de texte en capitales ailleurs.
+6. **Densité** : espacement 1 rem à 1,25 rem entre cartes ; grilles à 2 ou 3 colonnes sur bureau ; contenu jusqu’à 1440 px ;
+   les sections se séparent par des filets et des titres, pas par des fonds colorés.
+7. **Animations** : courtes et utiles, sans rebond : entrée `.lc-enter` (fondu + 6 px), `.lc-stagger` sur les listes, tiroirs
+   qui glissent, onglets dont le trait glisse, barres de progression qui se remplissent, survols en 120 ms. Pas d’animation
+   en boucle (pulsations, rotations, halos) hors chargement. `prefers-reduced-motion` est géré globalement.
+8. **Responsive** : bureau d’abord (1440, 1280, 1024), puis tablette (768) : aucune barre de défilement horizontale,
+   colonnes qui passent à une seule sous ~900 px. L’interface mobile dédiée viendra plus tard : ne pas casser 390 px.
+
+## Règles d’expérience (inchangées)
+
+1. Pas de texte brut en bloc : `ListItem`, `StatCard`, `ProgressRing`, `Bars`, `Sparkline`, `Facts`.
+2. Fiches et formulaires dans un `Drawer` ; navigation interne par `Tabs` ou `Segmented` ; liste + détail par `SplitView` ;
+   `Dialog` seulement pour confirmer.
+3. Retours par `useToast()` ; chargement par `SkeletonCard` ; listes vides par `EmptyState` avec action.
+4. Accessibilité : un seul `h1` par écran, boutons d’icône avec `aria-label`, champs avec `label`, contrastes des jetons ;
+   ne pas retirer les rôles, libellés et textes utilisés par les recettes (tests Playwright).
 
 ## Vérifier visuellement
 
 ```bash
-node scripts/ui-preview/index.mjs <écran…> --out <dossier>   # captures bureau et mobile, appels non simulés signalés
+node scripts/ui-preview/index.mjs <écran…> --out <dossier>   # captures bureau et mobile (API simulée par fixtures)
+npm run dev:mock -- --port <port> --strictPort                # simulateur complet, personas ?as=… (voir mock-api.ts)
 ```
-
-Les écrans et les réponses simulées viennent de `scripts/ui-preview/fixtures/*.mjs` : ajouter un module par domaine (écrans + routes).

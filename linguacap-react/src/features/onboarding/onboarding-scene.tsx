@@ -1,7 +1,7 @@
 /**
- * Outils de mise en scène de l'accueil élève dans le cadre « Le souffle » (features/journey) : contexte partagé par les
- * étapes (sens du déplacement, sortie en fondu, emplacement de la toile), transition entre deux étapes, liens qui
- * quittent l'accueil en douceur et carnet de route affiché dans la toile sur grand écran.
+ * Outils de mise en scène de l'accueil élève dans le cadre des accueils (features/journey) : contexte partagé par les
+ * étapes (sens du déplacement, sortie en fondu, emplacement de la colonne des étapes), transition entre deux étapes, liens
+ * qui quittent l'accueil en douceur et carnet de route affiché sous les étapes sur grand écran.
  */
 import { Component, createContext, createRef, useContext, useLayoutEffect, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -38,7 +38,7 @@ export function CanvasPortal({ children }: { children: ReactNode }) {
   return canvasSlot ? createPortal(children, canvasSlot) : null;
 }
 
-/** Lien qui quitte l'accueil : le cadre s'efface (environ 340 ms) avant d'ouvrir la page demandée. */
+/** Lien qui quitte l'accueil : le cadre s'efface (environ 300 ms) avant d'ouvrir la page demandée. */
 export function LeaveLink({ to, className, children, ...rest }: {
   to: string; className?: string; children: ReactNode; 'aria-label'?: string; title?: string;
 }) {
@@ -85,10 +85,10 @@ export class SceneTransition extends Component<{ sceneKey: string; direction: Jo
     const { clone, top, left, width } = snapshot;
     Object.assign(clone.style, { position: 'absolute', top: `${top}px`, left: `${left}px`, width: `${width}px`, margin: '0' });
     ghosts.replaceChildren(clone);
-    const shift = this.props.direction === 'back' ? 30 : -30;
+    const shift = this.props.direction === 'back' ? 10 : -10;
     const animation = clone.animate(
-      [{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: `translateY(${shift}px)`, filter: 'blur(2px)' }],
-      { duration: 320, easing: 'cubic-bezier(.4, 0, .8, .4)', fill: 'forwards' },
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${shift}px)` }],
+      { duration: 180, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' },
     );
     const remove = () => clone.remove();
     animation.onfinish = remove;
@@ -119,7 +119,7 @@ export interface CarnetData {
   days: readonly Day[];
 }
 
-/** Carte de verre dans la toile : ce que l'élève a déjà décidé se remplit au fil des étapes. */
+/** Carte du carnet de route, sous les étapes : ce que l'élève a déjà décidé se remplit au fil des étapes. */
 export function JourneyCarnet({ data }: { data: CarnetData }) {
   const capacity = data.days.length ? weeklyCapacity([...data.days]) : 0;
   const rows: { key: string; icon: ReactNode; label: string; value: ReactNode; filled: boolean }[] = [
@@ -161,7 +161,7 @@ export function JourneyCarnet({ data }: { data: CarnetData }) {
       <ul className="lo-carnet-rows">
         {rows.map((row) => (
           <li key={row.key} data-row={row.key} className={row.filled ? 'is-filled' : undefined}>
-            <span className="lo-carnet-icon" aria-hidden="true">{row.filled ? <Check size={14} strokeWidth={3} /> : row.icon}</span>
+            <span className="lo-carnet-icon" aria-hidden="true">{row.filled ? <Check size={14} strokeWidth={2.25} /> : row.icon}</span>
             <span className="lo-carnet-text"><small>{row.label}</small><strong>{row.value}</strong></span>
           </li>
         ))}

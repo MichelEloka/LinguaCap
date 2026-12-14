@@ -61,10 +61,8 @@ function ConsentGate({ title, watchUrl, onGrant }: { title: string; watchUrl: st
   const [remember, setRemember] = useState(false);
   return (
     <div className="yt-gate" role="group" aria-label={`Vidéo YouTube : ${title}`}>
-      <span className="yt-gate-strip is-top" aria-hidden="true" />
-      <span className="yt-gate-strip is-bottom" aria-hidden="true" />
       <div className="yt-gate-body">
-        <span className="yt-gate-icon" aria-hidden="true"><Clapperboard size={26} /></span>
+        <span className="yt-gate-icon" aria-hidden="true"><Clapperboard size={20} strokeWidth={1.75} /></span>
         <h3 className="yt-gate-title">La vidéo est hébergée par YouTube</h3>
         <p className="yt-gate-text">
           Elle se regarde dans le lecteur officiel de YouTube. En la chargeant, YouTube (Google) reçoit des données de connexion,

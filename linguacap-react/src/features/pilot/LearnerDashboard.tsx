@@ -32,11 +32,11 @@ const sectionText = {
 /** Squelettes qui reprennent la disposition de chaque écran pendant le chargement. */
 function LoadingView({ view }: { view: View }) {
   const rows = (count: number) => Array.from({ length: count }, (_, index) => (
-    <span key={index} className="ld-skel-row"><Skeleton width={44} height={46} radius={12} /><span><Skeleton width={`${78 - index * 9}%`} height={13} /><Skeleton width="46%" height={11} /></span></span>
+    <span key={index} className="ld-skel-row"><Skeleton width={44} height={46} radius={6} /><span><Skeleton width={`${78 - index * 9}%`} height={13} /><Skeleton width="46%" height={11} /></span></span>
   ));
   const card = (lines: number, extra?: ReactNode, className = '') => (
     <div className={`kit-skeleton-card ${className}`.trim()} aria-hidden="true">
-      <span className="ld-skel-head"><Skeleton width={36} height={36} radius={10} /><Skeleton width="40%" height={16} /></span>
+      <span className="ld-skel-head"><Skeleton width={32} height={32} radius={6} /><Skeleton width="40%" height={16} /></span>
       {extra}
       {Array.from({ length: lines }, (_, index) => <Skeleton key={index} width={`${92 - index * 14}%`} />)}
     </div>
@@ -44,17 +44,20 @@ function LoadingView({ view }: { view: View }) {
   return (
     <div className={`ld-loading is-${view}`} role="status" aria-label={view === 'home' ? 'Chargement de votre accueil…' : 'Chargement…'}>
       {view === 'home' && <>
-        <div className="ld-skel-hero ld-area-hero" aria-hidden="true"><span /><span /><span /></div>
-        {card(0, <span className="ld-skel-rail"><Skeleton width="100%" height={6} radius={6} /><span><Skeleton width={30} height={30} radius={15} /><Skeleton width={34} height={34} radius={10} /><Skeleton width={30} height={30} radius={15} /></span></span>, 'ld-area-goal')}
+        <div className="kit-skeleton-card ld-skel-hero ld-area-hero" aria-hidden="true">
+          <Skeleton width={140} height={11} /><Skeleton width="62%" height={30} /><Skeleton width="44%" height={14} />
+          <Skeleton width="70%" height={14} /><Skeleton width={210} height={44} radius={6} />
+        </div>
+        {card(0, <span className="ld-skel-rail"><Skeleton width="100%" height={6} radius={6} /><span><Skeleton width={30} height={30} radius={15} /><Skeleton width={12} height={12} radius={6} /><Skeleton width={30} height={30} radius={15} /></span></span>, 'ld-area-goal')}
         {card(0, <div className="ld-skel-list">{rows(4)}</div>, 'ld-area-todo')}
-        {card(0, <span className="ld-skel-week">{Array.from({ length: 7 }, (_, index) => <Skeleton key={index} width="100%" height={92} radius={12} />)}</span>, 'ld-area-week')}
+        {card(0, <span className="ld-skel-week">{Array.from({ length: 7 }, (_, index) => <Skeleton key={index} width="100%" height={92} radius={6} />)}</span>, 'ld-area-week')}
       </>}
       {view === 'planning' && <>
-        {card(1, <span className="ld-skel-rail is-wide"><Skeleton width="100%" height={6} radius={6} /><span><Skeleton width={40} height={40} radius={20} /><Skeleton width={44} height={44} radius={12} /><Skeleton width={40} height={40} radius={20} /></span></span>, 'is-span')}
+        {card(1, <span className="ld-skel-rail is-wide"><Skeleton width="100%" height={6} radius={6} /><span><Skeleton width={40} height={40} radius={20} /><Skeleton width={12} height={12} radius={6} /><Skeleton width={40} height={40} radius={20} /></span></span>, 'is-span')}
         {card(2)}
         {card(0, <div className="ld-skel-list">{rows(3)}</div>)}
       </>}
-      {view === 'results' && <>{card(0, <span className="ld-skel-ring"><Skeleton width={120} height={120} radius={60} /><span><Skeleton width="80%" /><Skeleton width="60%" /></span></span>)}{card(0, <span className="ld-skel-bars">{[46, 70, 58, 88, 64, 76].map((height, index) => <Skeleton key={index} width="100%" height={height * 1.6} radius={8} />)}</span>)}</>}
+      {view === 'results' && <>{card(0, <span className="ld-skel-ring"><Skeleton width={120} height={120} radius={60} /><span><Skeleton width="80%" /><Skeleton width="60%" /></span></span>)}{card(0, <span className="ld-skel-bars">{[46, 70, 58, 88, 64, 76].map((height, index) => <Skeleton key={index} width="100%" height={height * 1.6} radius={4} />)}</span>)}</>}
     </div>
   );
 }

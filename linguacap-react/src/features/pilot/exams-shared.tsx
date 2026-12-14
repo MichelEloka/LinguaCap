@@ -176,9 +176,9 @@ export const competenceNames: Record<string, string> = {
 const competenceIcons: Record<string, LucideIcon> = { lecture: BookOpen, ecoute: Headphones, 'expression-ecrite': PenLine, 'expression-orale': Mic };
 const competenceTones: Record<string, string> = { lecture: 'brand', ecoute: 'violet', 'expression-ecrite': 'accent', 'expression-orale': 'success' };
 export const decisions = {
-  validated: { label: 'Validé dans LinguaCap', tone: 'green' as BadgeTone, color: 'var(--success)', icon: Trophy, kind: 'success' },
+  validated: { label: 'Validé dans LinguaCap', tone: 'green' as BadgeTone, color: 'var(--brand)', icon: Trophy, kind: 'success' },
   to_consolidate: { label: 'À consolider', tone: 'amber' as BadgeTone, color: 'var(--warning)', icon: RotateCcw, kind: 'warning' },
-  completed: { label: 'Bilan corrigé', tone: 'blue' as BadgeTone, color: 'var(--brand)', icon: CheckCircle2, kind: 'brand' },
+  completed: { label: 'Bilan corrigé', tone: 'neutral' as BadgeTone, color: 'var(--ink-2)', icon: CheckCircle2, kind: 'brand' },
 };
 export const dateTime = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 export const shortDate = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });

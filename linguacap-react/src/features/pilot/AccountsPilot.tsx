@@ -62,11 +62,12 @@ export interface AdminUser {
 }
 
 const permissionNames: Record<Permission, string> = { catalogue: 'Catalogue', correction: 'Correction' };
-const invitationStatus: Record<InvitationStatus, { label: string; filter: string; tone: 'blue' | 'green' | 'amber' | 'neutral'; icon: typeof Clock3 }> = {
-  pending: { label: 'En attente', filter: 'En attente', tone: 'blue', icon: Clock3 },
-  accepted: { label: 'Acceptée', filter: 'Acceptées', tone: 'green', icon: MailCheck },
+/** États d'une invitation : pastilles neutres (contour pour les invitations closes) ; l'ocre seulement pour une invitation expirée. */
+const invitationStatus: Record<InvitationStatus, { label: string; filter: string; tone: 'neutral' | 'violet' | 'amber'; icon: typeof Clock3 }> = {
+  pending: { label: 'En attente', filter: 'En attente', tone: 'neutral', icon: Clock3 },
+  accepted: { label: 'Acceptée', filter: 'Acceptées', tone: 'violet', icon: MailCheck },
   expired: { label: 'Expirée', filter: 'Expirées', tone: 'amber', icon: TimerOff },
-  cancelled: { label: 'Annulée', filter: 'Annulées', tone: 'neutral', icon: Ban },
+  cancelled: { label: 'Annulée', filter: 'Annulées', tone: 'violet', icon: Ban },
 };
 
 const normalize = (value: string) => value.toLocaleLowerCase('fr').normalize('NFD').replace(/[̀-ͯ]/g, '');

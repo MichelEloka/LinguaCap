@@ -15,7 +15,7 @@
 import { createPortal } from 'react-dom';
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  Check, CheckCircle2, ChevronDown, CircleHelp, Clock3, Flag, HelpCircle, LayoutList, MessageCircleQuestion, RotateCcw, Send, Sparkles, X,
+  Check, CheckCircle2, ChevronDown, CircleHelp, Clock3, Flag, HelpCircle, LayoutList, MessageCircleQuestion, MessageSquareReply, RotateCcw, Send, X,
 } from 'lucide-react';
 import { Drawer, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
@@ -193,7 +193,7 @@ export function AnchoredQuestion({ question }: { question: CourseQuestion }) {
 
   const state = question.status === 'closed' ? 'closed' : answer && question.status === 'answered' ? 'answered' : 'open';
   const title = state === 'closed' ? 'Question résolue' : state === 'answered' ? `Réponse de ${answer?.authorName}` : 'Votre question · en attente';
-  const Icon = state === 'closed' ? CheckCircle2 : state === 'answered' ? Sparkles : Clock3;
+  const Icon = state === 'closed' ? CheckCircle2 : state === 'answered' ? MessageSquareReply : Clock3;
   return (
     <div className={`ex-aq is-${state}${open ? ' is-open' : ''}`}>
       <button type="button" className="ex-aq-head" aria-expanded={open} onClick={() => setOpen(!open)}>

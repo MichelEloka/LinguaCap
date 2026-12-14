@@ -3,7 +3,7 @@
  * vers « Mes cartes ». Lecture : GET /learning/cards/summary, relue après chaque révision et au retour sur l'onglet.
  */
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Flame, Layers, Play, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Flame, Layers, Play, Plus, RotateCcw } from 'lucide-react';
 import { Card, Skeleton } from '../../design/kit';
 import { cardsHref } from '../../integration/cards';
 import { EmptyScene } from '../pilot/learner-common';
@@ -37,7 +37,7 @@ export function CardsTodayCard({ token }: { token: string }) {
           description="Les mots de chaque module commencé deviendront des cartes à réviser chaque jour." />
       ) : summary && todo === 0 ? (
         <div className="rc-today-done">
-          <span className="rc-today-check" aria-hidden="true"><CheckCircle2 size={30} /></span>
+          <span className="rc-today-check" aria-hidden="true"><CheckCircle2 size={22} strokeWidth={1.75} /></span>
           <p><strong>Tout est à jour.</strong> {summary.reviewedToday ? `${plural(summary.reviewedToday, 'révision')} aujourd’hui : ` : ''}vos prochaines cartes reviennent demain.</p>
           <Link className="text-link" to={cardsHref}>Voir mes cartes <ArrowRight size={15} aria-hidden="true" /></Link>
         </div>
@@ -46,7 +46,7 @@ export function CardsTodayCard({ token }: { token: string }) {
           <p className="rc-today-count"><strong>{todo}</strong><span>{todo > 1 ? 'cartes à réviser' : 'carte à réviser'}</span></p>
           <ul className="rc-today-tags">
             {summary.due > 0 && <li className="is-review"><RotateCcw size={13} aria-hidden="true" /> {plural(summary.due, 'à revoir', 'à revoir')}</li>}
-            {summary.newAvailable > 0 && <li className="is-new"><Sparkles size={13} aria-hidden="true" /> {plural(summary.newAvailable, 'nouvelle', 'nouvelles')}</li>}
+            {summary.newAvailable > 0 && <li className="is-new"><Plus size={13} aria-hidden="true" /> {plural(summary.newAvailable, 'nouvelle', 'nouvelles')}</li>}
           </ul>
           <Link className="btn btn-primary rc-today-action" to={cardsHref}><Play size={16} fill="currentColor" aria-hidden="true" /> Réviser mes cartes</Link>
         </div>

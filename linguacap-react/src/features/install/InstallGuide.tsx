@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Download, EllipsisVertical, House, Maximize2, MonitorDown, RefreshCw, Share, Smartphone, SquarePlus, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Callout, Drawer, useToast } from '../../design/kit';
+import { LogoMark } from '../../components/Logo';
 import { installPostponed, postponeInstall, promptInstall, useInstall, type InstallState } from './install';
 import './install.css';
 
@@ -83,10 +84,10 @@ export function InstallGuide({ onInstalled }: { onInstalled?: () => void }) {
       ) : null}
       <div className="ins-platforms">{platforms}</div>
       <ul className="ins-perks">
-        {perks.map(({ icon: Icon, text }) => <li key={text}><Icon size={17} aria-hidden="true" />{text}</li>)}
+        {perks.map(({ icon: Icon, text }) => <li key={text}><Icon size={17} strokeWidth={1.75} aria-hidden="true" />{text}</li>)}
       </ul>
       {state.device === 'desktop' && (
-        <p className="ins-note ins-desktop"><MonitorDown size={16} aria-hidden="true" /> Sur ordinateur, Chrome et Edge proposent aussi
+        <p className="ins-note ins-desktop"><MonitorDown size={16} strokeWidth={1.75} aria-hidden="true" /> Sur ordinateur, Chrome et Edge proposent aussi
           l’installation : icône à droite de la barre d’adresse, ou menu « Installer LinguaCap ».</p>
       )}
     </div>
@@ -99,7 +100,7 @@ export default function InstallPage() {
     <div className="ins-page">
       <div className="container ins-page-inner">
         <header className="ins-page-head">
-          <img src="/icons/icon-192.png" alt="" width={72} height={72} />
+          <LogoMark size={60} />
           <div>
             <p className="eyebrow"><span className="eyebrow-line" /> Application mobile</p>
             <h1>LinguaCap sur votre téléphone</h1>
@@ -141,7 +142,7 @@ export function InstallBanner({ onGuide }: { onGuide: () => void }) {
   const later = () => { postponeInstall(); setHidden(true); };
   return (
     <aside className="ins-banner lc-enter" aria-label="Installer l’application">
-      <img src="/icons/icon-192.png" alt="" width={40} height={40} />
+      <LogoMark size={36} />
       <div className="ins-banner-text">
         <strong>Installez LinguaCap sur votre téléphone</strong>
         <span>Une icône sur l’écran d’accueil, en plein écran.</span>

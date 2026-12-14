@@ -8,7 +8,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowRight, BookOpenText, Captions, Clapperboard, Clock, Compass, Eye, KeyRound, ListChecks, PencilLine, RotateCcw, Sparkles,
+  ArrowLeft, ArrowRight, BookOpenText, Captions, Clapperboard, Clock, Compass, Eye, KeyRound, ListChecks, MessageSquareQuote, PencilLine, RotateCcw,
 } from 'lucide-react';
 import { Badge } from '../../components/ui';
 import { Callout, Card, SkeletonCard, useToast } from '../../design/kit';
@@ -170,7 +170,7 @@ function SequenceReader({ token, filmId, sequenceId }: { token: string; filmId: 
         </div>
         {recommendation && (
           <div className="cine-reco-note">
-            <Sparkles size={16} aria-hidden="true" />
+            <MessageSquareQuote size={16} aria-hidden="true" />
             <p><strong>Proposée par {recommenderLabels[recommendation.recommendedByRole] ?? 'votre professeur'}</strong>{recommendation.note ? <> : « {recommendation.note} »</> : '.'}</p>
           </div>
         )}

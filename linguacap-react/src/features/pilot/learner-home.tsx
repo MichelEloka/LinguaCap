@@ -26,7 +26,7 @@ import {
   startOfWeek, WeekGrid, WeekPager,
 } from './learner-calendar';
 import {
-  activityIcons, byDate, doneActivities, EmptyArt, EmptyScene, gradeTitle, JourneyRail, NightDecor, pathProgress, plural, scoreColor, scoreOf,
+  activityIcons, byDate, doneActivities, EmptyScene, gradeTitle, JourneyRail, pathProgress, plural, scoreColor, scoreOf,
   stationState, statusTone, type JourneyStation,
 } from './learner-common';
 import { threadHref, threadKeyOf, type Thread } from '../../integration/exchanges';
@@ -47,9 +47,8 @@ function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment
   const ring = next ? (total ? (done / total) * 100 : 0) : completed ? 100 : 0;
   return (
     <section className="ld-hero ld-area-hero" aria-labelledby="ld-next-title">
-      <NightDecor />
       <div className="ld-hero-copy">
-        <p className="ld-hero-caption"><span className="ld-hero-live" aria-hidden="true" />Ma prochaine séance</p>
+        <p className="ld-hero-caption">Ma prochaine séance</p>
         <h2 id="ld-next-title">{next?.title ?? (completed ? 'Toutes vos séances sont terminées' : 'Votre parcours se prépare')}</h2>
         <div className="ld-hero-tags">
           <span className="ld-hero-tag"><BookOpen size={14} aria-hidden="true" /> {enrollment ? `${path ? languageName(path.languageId) : 'Allemand'} · ${enrollment.levelCode}` : 'Mon parcours'}</span>
@@ -86,13 +85,13 @@ function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment
         )}
         <div className="ld-hero-actions">
           {next
-            ? <Link className="btn btn-lg ld-hero-action" to={`/espace/seance/${next.id}`}><Play size={18} fill="currentColor" aria-hidden="true" /> {action}</Link>
-            : <Link className="btn btn-lg ld-hero-action" to={completed ? '/espace/resultats' : enrollment || path ? '/espace/planning' : '/espace/accueil'}>
+            ? <Link className="btn btn-primary btn-lg ld-hero-action" to={`/espace/seance/${next.id}`}><Play size={18} fill="currentColor" aria-hidden="true" /> {action}</Link>
+            : <Link className="btn btn-primary btn-lg ld-hero-action" to={completed ? '/espace/resultats' : enrollment || path ? '/espace/planning' : '/espace/accueil'}>
                 {completed ? 'Voir mes résultats' : enrollment || path ? 'Voir mon planning' : 'Construire mon parcours'} <ArrowRight size={18} aria-hidden="true" /></Link>}
         </div>
       </div>
       <div className="ld-hero-visual">
-        <ProgressRing value={ring} size={136} stroke={8} color="var(--accent)"
+        <ProgressRing value={ring} size={124} stroke={6} color="var(--brand)"
           label={next ? `${done} activité${done > 1 ? 's' : ''} terminée${done > 1 ? 's' : ''} sur ${total}` : completed ? 'Parcours terminé' : 'Aucune séance'}>
           <span className="ld-ring-text">
             {next ? <><strong>{done}/{total}</strong><small>activités</small></>
@@ -331,7 +330,6 @@ function LibraryCard({ path }: { path: PathView | null }) {
   ];
   return (
     <section className="ld-area-library ld-library" aria-labelledby="ld-library-title">
-      <span className="ld-library-art" aria-hidden="true"><EmptyArt kind="books" /></span>
       <div className="ld-library-main">
         <div className="ld-library-head">
           <span className="ld-library-icon" aria-hidden="true"><LibraryBig size={22} /></span>
@@ -396,17 +394,18 @@ export function HomeView({ token, enrollment, results, threads, path = null, pro
         </div>
       )}
       <div className="ld-home-grid lc-stagger">
+        {/* Ordre de lecture = ordre visuel : la prochaine séance d'abord, puis la progression, puis le reste. */}
         <NextSession enrollment={enrollment} next={next} path={path} />
         <GoalCard enrollment={enrollment} path={path} />
+        <TodoCard sessions={sessions} />
+        <ResultsPreview results={results} sessions={sessions} />
+        <WeekCard sessions={sessions} />
         {/* Cartes du jour (EVO-047) et recommandation d'exercices (EVO-045) : la zone disparaît si les deux sont vides. */}
         <div className="ld-area-extras ld-home-extras">
           <div className="ld-home-extra"><CardsTodayCard token={token} /></div>
           <div className="ld-home-extra"><PracticeRecoCard token={token} /></div>
           <div className="ld-home-extra"><CourseRecoCard token={token} /></div>
         </div>
-        <TodoCard sessions={sessions} />
-        <WeekCard sessions={sessions} />
-        <ResultsPreview results={results} sessions={sessions} />
         <MessagePreview threads={threads} />
         <LibraryCard path={path} />
       </div>

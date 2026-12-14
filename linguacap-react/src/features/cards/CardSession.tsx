@@ -6,7 +6,7 @@
  * « Annuler ») et termine par un bilan encourageant.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowRight, Check, CheckCircle2, EyeOff, Flame, Keyboard, Layers, RotateCw, Sparkles, Timer, Trophy, Undo2 } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, EyeOff, Flame, Keyboard, Layers, Plus, RotateCw, Timer, Trophy, Undo2 } from 'lucide-react';
 import { StatCard } from '../../components/ui';
 import { ProgressRing, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
@@ -96,7 +96,7 @@ export function SessionRecap({ totals, summary, compact = false, actions }: {
   if (compact) {
     return (
       <div className="rc-recap is-compact" role="status">
-        <span className="rc-recap-check" aria-hidden="true"><Check size={20} strokeWidth={3} /></span>
+        <span className="rc-recap-check" aria-hidden="true"><Check size={20} strokeWidth={2.25} /></span>
         <div>
           <strong>{totals.reviewed ? `${plural(totals.reviewed, 'carte révisée', 'cartes révisées')} · ${percent} % de réussite` : 'Étape des cartes terminée'}</strong>
           <p>{encouragement(percent, totals.reviewed)}{streak ? ` Série : ${plural(streak, 'jour')} de suite.` : ''}</p>
@@ -108,8 +108,7 @@ export function SessionRecap({ totals, summary, compact = false, actions }: {
   return (
     <section className="rc-recap lc-enter" aria-labelledby="rc-recap-title">
       <div className="rc-recap-art" aria-hidden="true">
-        <span className="rc-confetti">{Array.from({ length: 10 }, (_, index) => <i key={index} style={{ ['--i' as string]: index }} />)}</span>
-        <ProgressRing value={percent} size={128} stroke={9} color={percent >= 60 ? 'var(--success)' : 'var(--accent)'} label={`${percent} % de réussite`}>
+        <ProgressRing value={percent} size={120} stroke={6} color={percent >= 60 ? 'var(--brand)' : 'var(--warning)'} label={`${percent} % de réussite`}>
           <span className="rc-recap-ring"><strong>{percent}<small> %</small></strong><small>réussies</small></span>
         </ProgressRing>
       </div>
@@ -117,7 +116,7 @@ export function SessionRecap({ totals, summary, compact = false, actions }: {
       <p className="rc-recap-text">{encouragement(percent, totals.reviewed)}</p>
       <div className="rc-recap-stats lc-stagger">
         <StatCard label="Cartes révisées" value={totals.reviewed} icon={<Layers size={20} />} />
-        <StatCard label="Nouveaux mots" value={totals.newCards} icon={<Sparkles size={20} />} />
+        <StatCard label="Nouveaux mots" value={totals.newCards} icon={<Plus size={20} />} />
         <StatCard label="Temps" value={`${minutes} min`} icon={<Timer size={20} />} />
         {streak !== undefined
           ? <StatCard label="Série" value={plural(streak, 'jour')} note={streak > 1 ? 'de suite, continuez demain !' : 'revenez demain pour la prolonger'} icon={<Flame size={20} />} />

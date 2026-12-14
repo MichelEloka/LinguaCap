@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
-  AudioLines, BookA, BookOpenText, Check, Clock, Flag, Headphones, Hourglass, Info, Mic, PenLine, Puzzle, RotateCcw, Sparkles, type LucideIcon,
+  AudioLines, BookA, BookOpenText, Check, Clock, Flag, Headphones, Hourglass, Info, Mic, PenLine, ListChecks, Puzzle, RotateCcw, type LucideIcon,
 } from 'lucide-react';
 import { Callout } from '../../design/kit';
 import { requestApi } from '../../integration/api';
@@ -161,7 +161,7 @@ export function SeriesMeta({ series }: { series: PracticeSeries }) {
     <span className="xs-meta">
       <span><Clock size={13} aria-hidden="true" />{series.estimatedMinutes} min</span>
       {series.kind === 'mission'
-        ? <span><Sparkles size={13} aria-hidden="true" />Grille sur 20 points</span>
+        ? <span><ListChecks size={13} aria-hidden="true" />Grille sur 20 points</span>
         : <span>{plural(series.questionCount, 'question')}</span>}
       <Difficulty value={series.difficulty} />
     </span>
@@ -169,9 +169,9 @@ export function SeriesMeta({ series }: { series: PracticeSeries }) {
 }
 
 /** Mention générique des certifications et avertissement de non-affiliation (décision Q18). */
-export function CertificationNotice({ children, dark = false }: { children?: ReactNode; dark?: boolean }) {
+export function CertificationNotice({ children }: { children?: ReactNode }) {
   return (
-    <p className={`xs-notice${dark ? ' is-dark' : ''}`}>
+    <p className="xs-notice">
       <Info size={14} aria-hidden="true" />
       <span>{children ?? certificationMention}. {certificationDisclaimer} Les formats sont imités d’après les descriptions publiques des épreuves ; aucun sujet officiel n’est repris.</span>
     </p>

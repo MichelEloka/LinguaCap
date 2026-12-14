@@ -9,7 +9,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } fr
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, Award, CalendarClock, CalendarRange, ChevronRight, CircleCheck, ClipboardList, FileSignature, Gauge, Handshake,
-  History, Hourglass, Inbox, Lock, MessageSquareText, Minus, Plus, RefreshCw, Send, Sparkles, Target,
+  History, Hourglass, Inbox, Lock, MessageSquareText, Minus, Plus, RefreshCw, Send, CirclePlay, Target,
 } from 'lucide-react';
 import { Badge, EmptyState, PageHeading, ProgressBar, StatCard, type BadgeTone } from '../../components/ui';
 import { Avatar, Callout, Card, Drawer, Facts, SkeletonCard, Timeline, useToast, type TimelineEntry } from '../../design/kit';
@@ -480,7 +480,7 @@ export function ContractForm({ learnerId, learnerName, pathId, languageId, base,
                 : beyondSession && examDate ? `La date cible doit tomber avant la session du ${examDateText(examDate)}.` : undefined} />
           )}
           {beyondSession && sessionFix && (
-            <button type="button" className="btn btn-soft btn-sm" onClick={() => setTargetDate(sessionFix)}>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setTargetDate(sessionFix)}>
               <CalendarRange size={15} aria-hidden="true" /> Fixer la date cible au {formatDay(sessionFix)}
             </button>
           )}
@@ -789,7 +789,7 @@ function ContractRow({ item, onOpen }: { item: PendingContract; onOpen: () => vo
       </div>
       <div className="sct-row-end">
         <Badge tone={contractStatusTones[contract.status]}>{contract.status === 'pending_teacher' ? 'À valider' : contractStatusLabels[contract.status]}</Badge>
-        <button type="button" className="btn btn-soft btn-sm" onClick={onOpen} aria-label={`Examiner le contrat de ${item.learnerName}`}>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onOpen} aria-label={`Examiner le contrat de ${item.learnerName}`}>
           Examiner <ChevronRight size={15} aria-hidden="true" />
         </button>
       </div>
@@ -798,7 +798,7 @@ function ContractRow({ item, onOpen }: { item: PendingContract; onOpen: () => vo
 }
 
 const howItWorks = [
-  { icon: Sparkles, title: 'L’élève démarre aussitôt', text: 'Il valide son planning : son contrat vous est envoyé et il commence sans attendre.' },
+  { icon: CirclePlay, title: 'L’élève démarre aussitôt', text: 'Il valide son planning : son contrat vous est envoyé et il commence sans attendre.' },
   { icon: Handshake, title: 'Vous décidez', text: 'Validez les conditions, ou proposez-en d’autres avec un message.' },
   { icon: Lock, title: 'Le contrat engage', text: 'Une fois accepté, niveau visé, date cible et temps minimal par semaine sont fixés.' },
 ];

@@ -68,8 +68,8 @@ function ExamCorrection({ exam, review }: { exam: ExamView; review: PracticeExam
         <span className="px-correction-icon" aria-hidden="true"><ListChecks size={19} /></span>
         <div className="px-correction-titles">
           <h2 id="px-correction-title" className="px-card-title">Corrigé question par question</h2>
-          <p><span className="px-count is-right"><Check size={12} strokeWidth={3} aria-hidden="true" /> {right} juste{right > 1 ? 's' : ''}</span>
-            {all.length - right > 0 && <span className="px-count is-wrong"><X size={12} strokeWidth={3} aria-hidden="true" /> {all.length - right} à corriger</span>}</p>
+          <p><span className="px-count is-right"><Check size={12} strokeWidth={2.25} aria-hidden="true" /> {right} juste{right > 1 ? 's' : ''}</span>
+            {all.length - right > 0 && <span className="px-count is-wrong"><X size={12} strokeWidth={2.25} aria-hidden="true" /> {all.length - right} à corriger</span>}</p>
         </div>
         {all.length - right > 0 && <Segmented<'all' | 'wrong'> label="Questions affichées" value={filter} onChange={setFilter}
           options={[{ value: 'all', label: 'Toutes' }, { value: 'wrong', label: 'À corriger' }]} />}
@@ -243,7 +243,7 @@ export function PracticeExamPage({ token }: { token: string }) {
         <div className="px-result">
           {errorBox}
           <section className={`px-score ${result.passed ? 'is-passed' : 'is-low'}`} aria-labelledby="px-score-title">
-            <ProgressRing value={result.percent} size={148} stroke={12} color={result.passed ? 'var(--success)' : 'var(--warning)'} label={`Score : ${result.percent} %`}>
+            <ProgressRing value={result.percent} size={140} stroke={8} color={result.passed ? 'var(--success)' : 'var(--warning)'} label={`Score : ${result.percent} %`}>
               <span className="px-score-ring"><strong>{result.percent}<small>%</small></strong><small>score</small></span>
             </ProgressRing>
             <div className="px-score-text">
@@ -310,7 +310,7 @@ export function PracticeExamPage({ token }: { token: string }) {
                   <li key={part.id}>
                     <button type="button" className={`px-part-pill${complete ? ' is-complete' : ''}${graded ? '' : ' is-self'}`}
                       onClick={() => document.getElementById(`px-section-${part.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
-                      <span className={`px-pill-icon is-${part.competence}`} aria-hidden="true">{complete ? <Check size={13} strokeWidth={3} /> : <Icon size={14} />}</span>
+                      <span className={`px-pill-icon is-${part.competence}`} aria-hidden="true">{complete ? <Check size={13} strokeWidth={2.25} /> : <Icon size={14} />}</span>
                       <span className="px-pill-text"><small>Partie {index + 1}</small>{competenceLabels[part.competence] ?? part.competence}</span>
                       <span className="px-pill-count">{graded ? `${done}/${part.questions.length}` : 'Libre'}</span>
                     </button>
@@ -329,7 +329,7 @@ export function PracticeExamPage({ token }: { token: string }) {
                   <span className={`px-part-icon is-${part.competence}`} aria-hidden="true"><Icon size={20} /></span>
                   <div><p className="px-part-kicker">Partie {index + 1} sur {parts.length} · {competenceLabels[part.competence] ?? part.competence}</p><h2 id={`px-part-${part.id}`}>{part.title}</h2></div>
                   {graded
-                    ? <Badge tone={done === part.questions.length ? 'green' : 'neutral'}>{done === part.questions.length ? <><Check size={13} strokeWidth={3} aria-hidden="true" /> Complète</> : `${done}/${part.questions.length}`}</Badge>
+                    ? <Badge tone={done === part.questions.length ? 'green' : 'neutral'}>{done === part.questions.length ? <><Check size={13} strokeWidth={2.25} aria-hidden="true" /> Complète</> : `${done}/${part.questions.length}`}</Badge>
                     : <Badge tone="violet">Auto-entraînement</Badge>}
                 </header>
                 {part.instructions && <div className="px-instructions"><LessonContent text={part.instructions} compact /></div>}

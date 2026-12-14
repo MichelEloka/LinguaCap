@@ -1,139 +1,81 @@
 /*
- * Cadre plein écran des accueils (JourneyShell) : toile bleu nuit + scène claire. Uniquement des jetons de la charte,
- * dérivés par color-mix. Animations : transform et opacity seulement.
+ * Cadre plein écran des accueils (JourneyShell), charte « Cahier » : papier et encre. Bureau : colonne des étapes à gauche
+ * (logo, indicateur d'étapes, contenu de la colonne) et scène des questions à droite, séparées par un filet, sous une bande
+ * d'en-tête commune. Tablette et mobile (≤ 860 px) : bande en haut (logo, actions, étapes en segments), scène dessous.
+ * Uniquement des jetons ; animations courtes (fondu, 6 px), sans boucle.
  */
 .jy {
-  --jy-canvas-w: clamp(420px, 42vw, 720px);
-  --jy-glow-a: var(--brand);
-  --jy-glow-b: var(--violet);
-  --jy-soft: color-mix(in srgb, var(--surface) 62%, transparent);
+  --jy-rail: clamp(272px, 24vw, 360px);
+  --jy-head: 56px;
   position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0;
-  overflow: hidden; color: var(--ink); background: var(--night); border: 0;
-  animation: lc-fade-in 420ms ease both;
+  overflow: hidden; color: var(--ink); background: var(--paper); border: 0;
+  animation: lc-fade-in var(--t-slow) ease both;
 }
-.jy.is-teacher { --jy-glow-b: color-mix(in srgb, var(--violet) 85%, var(--brand)); }
-.jy.is-learner { --jy-glow-b: color-mix(in srgb, var(--brand-600) 70%, var(--violet)); }
 .jy.is-fixed { z-index: 70; }
-.jy::backdrop { background: var(--night); }
-.jy.is-leaving { animation: jy-leave 340ms var(--ease) forwards; pointer-events: none; }
-.jy.is-leaving::backdrop { animation: jy-leave 340ms var(--ease) forwards; }
+.jy::backdrop { background: var(--paper); }
+.jy.is-leaving { animation: jy-leave 300ms var(--ease) forwards; pointer-events: none; }
+.jy.is-leaving::backdrop { animation: jy-leave 300ms var(--ease) forwards; }
 @keyframes jy-leave { to { opacity: 0; } }
 
-.jy-frame { position: relative; display: grid; grid-template-columns: var(--jy-canvas-w) minmax(0, 1fr); height: 100%; }
+.jy-frame { position: relative; display: grid; grid-template-columns: var(--jy-rail) minmax(0, 1fr); height: 100%; }
 
-/* ---------- Toile du voyage ---------- */
+/* ---------- Colonne des étapes ---------- */
 .jy-canvas {
-  position: relative; isolation: isolate; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(1rem, 3vh, 2rem);
-  min-width: 0; min-height: 0; margin-right: -28px; padding: 1.6rem calc(2rem + 28px) 1.6rem 2.25rem; overflow: hidden; color: var(--surface);
-  background:
-    radial-gradient(90% 70% at 0% 100%, color-mix(in srgb, var(--night) 55%, var(--ink)), transparent 70%),
-    linear-gradient(168deg, var(--night-2), var(--night) 58%);
-  animation: jy-canvas-in 900ms var(--ease) both;
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--jy-head) auto auto; align-content: start; min-width: 0;
+  min-height: 0; overflow-x: hidden; overflow-y: auto; background: var(--paper); border-right: 1px solid var(--line);
 }
-@keyframes jy-canvas-in { from { opacity: 0; transform: translateX(-18px); } }
-.jy-sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.jy-aurora { position: absolute; width: 95%; aspect-ratio: 1; border-radius: 50%; opacity: .55; will-change: transform; }
-.jy-aurora.is-1 {
-  top: -32%; left: -28%; background: radial-gradient(closest-side, color-mix(in srgb, var(--jy-glow-a) 62%, transparent), transparent);
-  animation: jy-drift-1 26s ease-in-out infinite alternate;
+.jy-brand {
+  display: flex; align-items: center; gap: .75rem; min-width: 0; padding: 0 1.5rem; border-bottom: 1px solid var(--line);
 }
-.jy-aurora.is-2 {
-  top: 22%; right: -42%; background: radial-gradient(closest-side, color-mix(in srgb, var(--jy-glow-b) 52%, transparent), transparent);
-  animation: jy-drift-2 32s ease-in-out infinite alternate;
-}
-.jy-aurora.is-3 {
-  bottom: -46%; left: 4%; opacity: .45; background: radial-gradient(closest-side, color-mix(in srgb, var(--brand-600) 55%, transparent), transparent);
-  animation: jy-drift-3 38s ease-in-out infinite alternate;
-}
-@keyframes jy-drift-1 { to { transform: translate(18%, 12%) scale(1.15); } }
-@keyframes jy-drift-2 { to { transform: translate(-22%, -10%) scale(.9); } }
-@keyframes jy-drift-3 { to { transform: translate(14%, -16%) scale(1.1); } }
-.jy-dots {
-  position: absolute; inset: 0; opacity: .9;
-  background-image: radial-gradient(color-mix(in srgb, var(--surface) 13%, transparent) 1px, transparent 1.6px); background-size: 24px 24px;
-  mask-image: radial-gradient(110% 80% at 35% 45%, var(--ink) 25%, transparent 80%);
-}
-.jy-words span {
-  position: absolute; top: var(--y); left: var(--x); color: var(--surface); font-size: var(--size); font-family: var(--font-display); font-weight: 800; letter-spacing: -.03em; line-height: 1;
-  white-space: nowrap; opacity: .065;
-  translate: calc(var(--px, 0) * var(--depth) * -18px) calc(var(--py, 0) * var(--depth) * -12px);
-  transition: translate 900ms var(--ease);
-  animation: jy-float calc(14s + var(--i) * 1.7s) ease-in-out calc(var(--i) * -2.3s) infinite alternate;
-}
-.jy-words span:nth-child(3n + 1) { opacity: .09; }
-@keyframes jy-float { from { transform: translateY(-9px); } to { transform: translateY(9px); } }
-.jy-gust { position: absolute; inset: 0; overflow: hidden; }
-.jy-gust i {
-  position: absolute; top: calc(6% + var(--g) * 10.5%); left: -55%; width: 48%; height: 2px; border-radius: 2px; opacity: 0;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--brand-100) 85%, transparent) 70%, transparent);
-  animation: jy-gust 1500ms cubic-bezier(.3, .6, .3, 1) both; animation-delay: calc(var(--g) * 75ms);
-}
-.jy-gust i:nth-child(odd) { width: 34%; height: 1px; animation-duration: 1800ms; }
-.jy-gust i:nth-child(3n) { width: 60%; }
-@keyframes jy-gust {
-  0% { opacity: 0; transform: translateX(0) scaleX(.4); }
-  25% { opacity: .85; }
-  100% { opacity: 0; transform: translateX(340%) scaleX(1); }
-}
-
-.jy-brand { position: relative; display: flex; align-items: center; gap: .65rem; min-width: 0; }
-.jy-brand-name { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }
+.jy-brand .lc-logo-name { font-size: 1.18rem; }
+/* Surtitre de la colonne : au-dessus des étapes sur bureau (il tient quelle que soit la largeur de la colonne). */
 .jy-kicker {
-  margin-left: .25rem; padding: .28rem .7rem; overflow: hidden; color: color-mix(in srgb, var(--surface) 82%, transparent);
-  font-size: var(--text-xs); font-weight: 700; letter-spacing: .05em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap;
-  background: color-mix(in srgb, var(--surface) 8%, transparent); border: 1px solid color-mix(in srgb, var(--surface) 14%, transparent);
-  border-radius: var(--r-full);
+  min-width: 0; margin: 0; padding: 1.6rem 1.5rem 0; color: var(--muted); font-size: .6875rem; font-weight: 600; letter-spacing: .1em;
+  text-transform: uppercase;
 }
-.jy-canvas-body { display: grid; grid-template-columns: minmax(196px, 232px) minmax(0, 1fr); gap: clamp(1rem, 2vw, 2rem); min-height: 0; }
-.jy-canvas-body.is-solo { grid-template-columns: minmax(220px, 300px); justify-content: center; }
-.jy-path { min-width: 0; min-height: 0; }
-.jy-canvas-extra { align-self: center; min-width: 0; animation: jy-extra-in 900ms var(--ease) 1500ms both; }
-@keyframes jy-extra-in { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+.jy-canvas-body { display: grid; align-content: start; gap: 1.75rem; min-width: 0; padding: 1.75rem 1.5rem 2rem; }
+.jy-kicker + .jy-canvas-body { padding-top: 1rem; }
+.jy-path { min-width: 0; }
+.jy-canvas-extra { min-width: 0; animation: lc-fade-up var(--t-slow) var(--ease) 160ms both; }
 
 /* ---------- Scène des questions ---------- */
 .jy-scene {
-  position: relative; z-index: 1; display: grid; min-width: 0; min-height: 0; background: var(--surface); border-radius: 28px 0 0 28px;
-  box-shadow: -20px 0 60px color-mix(in srgb, var(--ink) 38%, transparent);
-  animation: jy-scene-in 700ms var(--ease) 120ms both;
+  position: relative; display: grid; grid-template-rows: var(--jy-head) minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--paper);
+  animation: lc-fade-up var(--t-slow) var(--ease) 60ms both;
 }
-@keyframes jy-scene-in { from { opacity: 0; transform: translateX(28px); } }
-.jy-scene-scroll {
-  display: flex; flex-direction: column; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
-  border-radius: inherit;
-}
-.jy-head-actions { position: absolute; top: 1rem; right: 1.25rem; z-index: 4; display: flex; gap: .5rem; }
-/* Bureau : le contenu qui défile s'efface sous les actions d'en-tête au lieu de passer derrière elles. */
-@media (min-width: 861px) {
-  .jy-scene::before { content: ''; position: absolute; top: 0; left: 0; right: 0; z-index: 3; height: 4.5rem; pointer-events: none;
-    border-radius: inherit; background: linear-gradient(var(--surface) 55%, color-mix(in srgb, var(--surface) 0%, transparent)); }
+/* Bande d'en-tête : les actions s'y posent, le contenu défile dessous sans jamais passer derrière elles. */
+.jy-scene::before { content: ''; border-bottom: 1px solid var(--line); }
+.jy-scene-scroll { display: flex; flex-direction: column; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.jy-head-actions {
+  position: absolute; top: 0; right: clamp(1rem, 2.5vw, 1.75rem); z-index: 4; display: flex; align-items: center; gap: .35rem;
+  height: var(--jy-head);
 }
 
 .jy-stage { position: relative; display: flex; flex: 1 0 auto; flex-direction: column; min-width: 0; }
 
-/* ---------- Mobile et tablette : bandeau en haut, scène dessous ---------- */
+/* ---------- Tablette et mobile : bande en haut, scène dessous ---------- */
 @media (max-width: 860px) {
   .jy-frame { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
   .jy-canvas {
-    grid-template-rows: auto auto; gap: .55rem; margin: 0 0 -22px; padding: .75rem 1rem 1.95rem; animation-name: jy-band-in;
+    grid-template-columns: auto minmax(0, 1fr); grid-template-rows: var(--jy-head) auto; overflow: visible; border-right: 0;
+    border-bottom: 1px solid var(--line);
   }
-  @keyframes jy-band-in { from { opacity: 0; transform: translateY(-12px); } }
-  .jy-brand { padding-right: 3.25rem; }
-  .jy-brand-name { font-size: 1.02rem; }
-  .jy-kicker { padding: .2rem .55rem; font-size: .66rem; }
-  .jy-canvas-body, .jy-canvas-body.is-solo { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .jy-path { height: 70px; }
+  .jy-brand { grid-row: 1; grid-column: 1; padding: 0 0 0 1rem; border-bottom: 0; }
+  /* À côté du logo, séparé par un filet ; la place des actions d'en-tête reste libre à droite. */
+  .jy-kicker {
+    grid-row: 1; grid-column: 2; align-self: center; margin: 0 calc(1rem + 8.5rem) 0 .75rem;
+    padding: 0 0 0 .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-left: 1px solid var(--line);
+  }
+  .jy-canvas-body, .jy-kicker + .jy-canvas-body { grid-row: 2; grid-column: 1 / -1; gap: 0; padding: 0 1rem .7rem; }
   .jy-canvas-extra { display: none; }
-  .jy-words span { top: var(--my); left: var(--mx); font-size: 1.15rem; opacity: .07; }
-  .jy-words span:nth-child(n + 2) { display: none; }
-  .jy-scene { border-radius: 22px 22px 0 0; box-shadow: 0 -14px 40px color-mix(in srgb, var(--ink) 35%, transparent); animation-name: jy-sheet-in; }
-  @keyframes jy-sheet-in { from { opacity: 0; transform: translateY(24px); } }
-  .jy-head-actions { top: .6rem; right: .7rem; }
-  .jy-head-actions :is(.btn, .icon-button) { color: var(--surface); background: color-mix(in srgb, var(--surface) 10%, transparent); }
-  .jy-head-actions :is(.btn, .icon-button):hover:not(:disabled) { color: var(--surface); background: color-mix(in srgb, var(--surface) 18%, transparent); }
+  .jy-scene { grid-template-rows: minmax(0, 1fr); }
+  .jy-scene::before { display: none; }
+  .jy-head-actions { right: .6rem; }
+}
+@media (max-width: 420px) {
+  .jy-kicker { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .jy, .jy *, .jy::backdrop { animation: none !important; transition: none !important; }
-  .jy-words span { translate: none; }
-  .jy-gust { display: none; }
+  .jy, .jy::backdrop, .jy-scene, .jy-canvas-extra { animation: none !important; }
 }

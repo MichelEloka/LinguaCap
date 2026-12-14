@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   AlarmClock, ArrowLeft, ArrowRight, Award, BookOpenCheck, CalendarClock, Check, CheckCircle2, CircleAlert, ClipboardCheck, Coffee, Flag, Headphones,
-  Hourglass, ListChecks, LoaderCircle, LogOut, Mic, PenLine, Play, RotateCcw, ShieldCheck, Sparkles, Target, Timer, UserRound, Users,
+  Hourglass, ListChecks, LoaderCircle, LogOut, Mic, PenLine, Play, RotateCcw, ShieldCheck, Target, Timer, UserRound, Users,
 } from 'lucide-react';
 import { Badge, Dialog } from '../../components/ui';
 import { CertificateEquivalences } from '../../components/CertificateEquivalences';
@@ -28,7 +28,7 @@ import { CriterionControl } from '../pilot/exams-grading';
 import { clock, TimedSectionRunner, useCountdown } from '../pilot/exams-passage';
 import { countWords, ProductionText, passageSections, type ExamView } from '../pilot/exams-shared';
 import { ReviewCard } from '../pilot/study-review';
-import { EmptyScene, NightDecor } from '../pilot/learner-common';
+import { EmptyScene } from '../pilot/learner-common';
 import { errorText, minutesText, plural, PracticeError, usePractice } from './practice-common';
 import {
   asExamView, FormatBrief, inOrder, isMockExam, MockMention, MockRuleCard, mockSectionIcons, mockSectionNames, resultSentence, sectionTone, useMockList,
@@ -60,7 +60,6 @@ const keyNumber = (key: string) => Number(/(\d+)$/.exec(key)?.[1] ?? 0);
 function Hero({ level, title, format, chip, children }: { level: string; title: string; format: MockExam['format']; chip: string; children?: ReactNode }) {
   return (
     <header className="xs-model-hero mk-hero">
-      <NightDecor />
       <span className="xs-cert-icon" aria-hidden="true"><ClipboardCheck size={26} /></span>
       <div className="xs-model-hero-text">
         <p className="xs-cert-kicker">{MOCK_NAME} · {chip}</p>
@@ -270,7 +269,7 @@ function BreakScreen({ mock, busy, onStart, onReload }: { mock: MockExam; busy: 
         <p className="mk-break-lead">Respirez, buvez un verre d’eau. <span lang="de">{name}</span> ({minutesText(next.minutes)}) commence seule à la fin du compte à rebours, ou dès que vous êtes prêt.</p>
       )}
       <div className="mk-break-clock" role="timer" aria-label={speaking ? `Sprechen à commencer dans les ${Math.max(0, Math.floor(left / 3600))} heures` : `Début de ${name} dans ${Math.max(0, Math.floor(left / 60))} minutes`}>
-        <ProgressRing value={startBy ? Math.max(0, Math.min(100, (left / total) * 100)) : 100} size={168} stroke={9} color={speaking ? 'var(--success)' : 'var(--brand)'}>
+        <ProgressRing value={startBy ? Math.max(0, Math.min(100, (left / total) * 100)) : 100} size={168} stroke={9} color="var(--brand)">
           <span className="mk-break-time">{speaking ? `${Math.max(0, Math.floor(left / 3600))} h ${String(Math.max(0, Math.floor((left % 3600) / 60))).padStart(2, '0')}` : clock(left)}<small>{speaking ? 'pour commencer' : 'avant le départ'}</small></span>
         </ProgressRing>
       </div>
@@ -299,7 +298,7 @@ function PrepScreen({ mock, section, onReady }: { mock: MockExam; section: MockS
   return (
     <section className="mk-prep lc-enter" aria-labelledby="mk-prep-title">
       <div className="mk-prep-head">
-        <ProgressRing value={(left / total) * 100} size={92} stroke={7} color="var(--success)" label={`Préparation : ${Math.max(0, Math.ceil(left / 60))} minutes restantes`}>
+        <ProgressRing value={(left / total) * 100} size={92} stroke={7} color="var(--brand)" label={`Préparation : ${Math.max(0, Math.ceil(left / 60))} minutes restantes`}>
           <span className="mk-prep-time" role="timer">{clock(left)}</span>
         </ProgressRing>
         <div>
@@ -339,7 +338,7 @@ function Verdict({ mock, result }: { mock: MockExam; result: MockResult }) {
   const Icon = mock.status === 'abandoned' ? LogOut : pending ? Hourglass : result.passed ? Award : result.passed === false ? Target : CheckCircle2;
   return (
     <section className={`mk-verdict ${tone} lc-enter`} aria-labelledby="mk-verdict-title">
-      <ProgressRing value={result.percent} size={96} stroke={8} color={result.passed === false ? 'var(--warning)' : result.passed ? 'var(--success)' : 'var(--brand)'} label={`${result.percent} % des points`}>
+      <ProgressRing value={result.percent} size={96} stroke={8} color={result.passed === false ? 'var(--warning)' : result.passed ? 'var(--brand)' : 'var(--ink-2)'} label={`${result.percent} % des points`}>
         <span className="mk-verdict-percent">{result.percent}<small>%</small></span>
       </ProgressRing>
       <div className="mk-verdict-text">
@@ -394,7 +393,7 @@ function SelfAssessment({ token, mock, onDone }: { token: string; mock: MockExam
   return (
     <Card className="mk-self" title="Auto-évaluez vos productions" icon={<PenLine size={18} />}
       description="Relisez ou réécoutez chaque production et notez-la sur sa grille : le résultat sera marqué « estimation personnelle ».">
-      {proposed && <p className="mk-self-note"><Sparkles size={15} aria-hidden="true" /> Votre professeur vous propose de vous auto-évaluer sur l’entraînement.</p>}
+      {proposed && <p className="mk-self-note"><UserRound size={15} aria-hidden="true" /> Votre professeur vous propose de vous auto-évaluer sur l’entraînement.</p>}
       {productions.map((part) => {
         const recording = mock.recordings.find((item) => item.partId === part.id);
         const subtotal = part.criteria.reduce((sum, criterion) => sum + (points[part.id]?.[criterion.id] ?? 0), 0);

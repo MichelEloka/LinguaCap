@@ -140,7 +140,7 @@ export default function UsersPage() {
                 {users.map(user => (
                   <tr key={user.id}>
                     <td><strong>{user.name}</strong>{user.email && <span className="admin-cell-note">{user.email}</span>}</td>
-                    <td><Badge tone={user.role === 'teacher' ? 'violet' : 'blue'}>{roleLabels[user.role]}</Badge></td>
+                    <td><Badge tone="violet">{roleLabels[user.role]}</Badge></td>
                     <td>{user.level ?? '—'}</td>
                     <td>
                       {user.role === 'learner' ? (
@@ -168,7 +168,7 @@ export default function UsersPage() {
               <article className="admin-invite-row" key={invitation.id}>
                 <span className="admin-card-icon"><Mail size={19} /></span>
                 <div><strong>{invitation.name}</strong><span className="admin-cell-note">{invitation.email} · {roleLabels[invitation.role]}</span></div>
-                <Badge tone={invitation.status === 'pending' ? 'amber' : 'neutral'}>{invitation.status === 'pending' ? 'En attente' : 'Annulée'}</Badge>
+                <Badge tone={invitation.status === 'pending' ? 'neutral' : 'violet'}>{invitation.status === 'pending' ? 'En attente' : 'Annulée'}</Badge>
                 {invitation.status === 'pending' && <button className="btn btn-outline" onClick={() => cancelInvitation(invitation.id)}>Annuler</button>}
               </article>
             ))}

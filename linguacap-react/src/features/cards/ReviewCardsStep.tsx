@@ -6,7 +6,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Check, Layers, Play, RotateCcw, SkipForward, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Layers, Play, Plus, RotateCcw, SkipForward } from 'lucide-react';
 import { requestApi } from '../../integration/api';
 import { cardLimits, cardsHref, readableDeck, type CardsDeck } from '../../integration/cards';
 import { CardSession, SessionRecap, type SessionTotals } from './CardSession';
@@ -83,7 +83,7 @@ export function ReviewCardsStep({ token, sessionId, moduleId }: { token: string;
           </>
         ) : (
           <>
-            <span className="rc-step-icon is-done" aria-hidden="true"><Check size={20} strokeWidth={3} /></span>
+            <span className="rc-step-icon is-done" aria-hidden="true"><Check size={18} strokeWidth={2.25} /></span>
             <div className="rc-step-text">
               <h3 id="rc-step-title">Cartes du jour : tout est à jour</h3>
               <p>{step === 'done' ? 'Étape faite pour cette séance.' : 'Aucune carte à revoir pour ce module aujourd’hui.'} Poursuivez la révision ci-dessous.</p>
@@ -119,7 +119,7 @@ export function ReviewCardsStep({ token, sessionId, moduleId }: { token: string;
         <p>{plural(cards.length, 'carte')} · environ {estimateMinutes(cards.length)} min{fromModule === cards.length ? ', toutes de ce module' : fromModule ? `, dont ${fromModule} de ce module` : ''}. Ensuite, la révision continue ci-dessous.</p>
         <ul className="rc-step-tags">
           {cards.length - fresh > 0 && <li><RotateCcw size={13} aria-hidden="true" /> {plural(cards.length - fresh, 'à revoir', 'à revoir')}</li>}
-          {fresh > 0 && <li><Sparkles size={13} aria-hidden="true" /> {plural(fresh, 'nouvelle', 'nouvelles')}</li>}
+          {fresh > 0 && <li><Plus size={13} aria-hidden="true" /> {plural(fresh, 'nouvelle', 'nouvelles')}</li>}
         </ul>
       </div>
       <div className="rc-step-actions">

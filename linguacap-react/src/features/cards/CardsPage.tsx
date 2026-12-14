@@ -7,8 +7,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  BookOpen, Brain, CalendarCheck, CheckCircle2, Ear, Flame, Languages, Layers, LibraryBig, NotebookPen, Play, RotateCcw, Shapes,
-  SlidersHorizontal, Sparkles, Target, Trophy,
+  BookOpen, Brain, CalendarCheck, CheckCircle2, Ear, Flame, Languages, Layers, LibraryBig, NotebookPen, Play, Plus, RotateCcw, Shapes,
+  SlidersHorizontal, Target, Trophy,
 } from 'lucide-react';
 import { PageHeading, StatCard } from '../../components/ui';
 import { Callout, Card, SkeletonCard } from '../../design/kit';
@@ -31,7 +31,7 @@ function queueCounts(deck: CardsDeck) {
   return { fresh, review: deck.cards.length - fresh };
 }
 
-/** Pile de cartes décorative (couleurs des genres). */
+/** Pile de fiches : aperçu sobre de la séance (le bandeau de la fiche du dessus porte la couleur du genre). */
 function CardStack() {
   return (
     <span className="rc-stack" aria-hidden="true">
@@ -57,10 +57,10 @@ function TodayHero({ deck, onStart, onSettings }: { deck: CardsDeck; onStart: ()
             Vos prochaines cartes reviendront demain, juste avant que vous ne les oubliiez.
           </p>
           <div className="rc-hero-actions">
-            <button type="button" className="btn rc-hero-ghost" onClick={onSettings}><SlidersHorizontal size={17} aria-hidden="true" /> Plus de nouvelles cartes par jour</button>
+            <button type="button" className="btn btn-outline rc-hero-ghost" onClick={onSettings}><SlidersHorizontal size={17} aria-hidden="true" /> Plus de nouvelles cartes par jour</button>
           </div>
         </div>
-        <span className="rc-hero-check" aria-hidden="true"><CheckCircle2 size={56} strokeWidth={1.6} /></span>
+        <span className="rc-hero-check" aria-hidden="true"><CheckCircle2 size={40} strokeWidth={1.5} /></span>
       </section>
     );
   }
@@ -71,11 +71,11 @@ function TodayHero({ deck, onStart, onSettings }: { deck: CardsDeck; onStart: ()
         <h2 id="rc-hero-title">{plural(total, 'carte')} à réviser{more ? ', et d’autres ensuite' : ''}</h2>
         <ul className="rc-hero-tags">
           {review > 0 && <li><RotateCcw size={14} aria-hidden="true" /> {plural(review, 'à revoir', 'à revoir')}</li>}
-          {fresh > 0 && <li><Sparkles size={14} aria-hidden="true" /> {plural(fresh, 'nouvelle', 'nouvelles')}</li>}
+          {fresh > 0 && <li><Plus size={14} aria-hidden="true" /> {plural(fresh, 'nouvelle', 'nouvelles')}</li>}
           <li><Target size={14} aria-hidden="true" /> environ {estimateMinutes(total)} min</li>
         </ul>
         <div className="rc-hero-actions">
-          <button type="button" className="btn btn-lg rc-hero-start" onClick={onStart}><Play size={18} fill="currentColor" aria-hidden="true" /> Commencer la révision</button>
+          <button type="button" className="btn btn-primary btn-lg rc-hero-start" onClick={onStart}><Play size={18} fill="currentColor" aria-hidden="true" /> Commencer la révision</button>
         </div>
       </div>
       <CardStack />

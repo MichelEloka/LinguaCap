@@ -1,7 +1,7 @@
 /** Briques communes des listes et du détail des signalements : titre de l'élément, tuile de catégorie, extrait, état. */
 import { useEffect, useState } from 'react';
 import { FlaskConical, MonitorSmartphone } from 'lucide-react';
-import { Badge } from '../../components/ui';
+import { Badge, type BadgeTone } from '../../components/ui';
 import { anchorKindLabels } from '../../integration/exchanges';
 import {
   featureTitleOf, reportContextLabels, reportResolutionLabels, reportStatusLabels, type Report, type ReportEvent,
@@ -38,6 +38,16 @@ export function CategoryTile({ report, size = 40 }: { report: Pick<Report, 'cate
   return <span className={`rp-tile is-${report.category}`} style={{ width: size, height: size }} aria-hidden="true"><Icon size={Math.round(size * .48)} /></span>;
 }
 
+/**
+ * Pastille d'état sobre (charte « Cahier ») : nouveau et en cours en pastille neutre, résolu en accent, clos ou refusé en
+ * contour. Les teintes des contrats (`reportStatusLabels`, `feedbackState`) sont ramenées à ce jeu réduit.
+ */
+export function calmTone(tone: BadgeTone): BadgeTone {
+  if (tone === 'green') return 'green';
+  if (tone === 'neutral' || tone === 'red' || tone === 'violet') return 'violet';
+  return 'neutral';
+}
+
 export function StatusBadge({ report, side }: { report: Pick<Report, 'status' | 'resolution'> & { target?: Pick<Report['target'], 'kind'> }; side: 'reporter' | 'staff' }) {
   const status = reportStatusLabels[report.status];
   // Retour de testeur (EVO-058) : « Pris en compte », et « Corrigé, à retester » pour une correction.
@@ -45,7 +55,7 @@ export function StatusBadge({ report, side }: { report: Pick<Report, 'status' | 
   const resolution = report.resolution ? feature && report.resolution === 'fixed' ? 'Corrigé, à retester' : reportResolutionLabels[report.resolution] : '';
   const label = side === 'staff' && report.status === 'resolved' && resolution ? `Résolu · ${resolution}`
     : feature && report.status === 'in_progress' ? 'Pris en compte' : status[side];
-  return <Badge tone={status.tone}>{label}</Badge>;
+  return <Badge tone={calmTone(status.tone)}>{label}</Badge>;
 }
 
 /** Un extrait à citer sur les cartes du signaleur (ni vide, ni simple titre de l'activité entière). */

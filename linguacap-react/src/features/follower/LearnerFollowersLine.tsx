@@ -58,7 +58,7 @@ export function LearnerFollowersLine({ token, learnerId, canInvite, learnerName,
 
   return (
     <>
-      <div className="fl-line" role="group" aria-label="Suiveurs de l’élève">
+      <div className="fl-followers-line" role="group" aria-label="Suiveurs de l’élève">
         <span className="fl-line-icon" aria-hidden="true"><UsersRound size={17} /></span>
         <span className="fl-line-text">
           <span className="fl-line-label">Suiveurs</span>

@@ -226,7 +226,7 @@ export function KpiPanel({ token }: { token: string }) {
                 <h2 id="kpi-goals">Objectifs validés à l’échéance</h2>
               </div>
               <div className="admin-kpi-hero-body">
-                <ProgressRing value={goals.rate ?? 0} size={150} stroke={13}
+                <ProgressRing value={goals.rate ?? 0} size={148} stroke={9}
                   label={goals.rate === null ? 'Aucun parcours arrivé à échéance' : `${percent(goals)} des objectifs validés à l’échéance`}>
                   <span className="admin-kpi-ring"><strong>{percent(goals)}</strong><small>{goals.rate === null ? 'sans données' : 'validés'}</small></span>
                 </ProgressRing>
@@ -250,7 +250,7 @@ export function KpiPanel({ token }: { token: string }) {
 
           <div className="admin-kpi-bottom lc-stagger">
             <Card title="Élèves actifs par semaine" icon={<UsersRound size={18} />} className="admin-kpi-weeks"
-              action={<span className="badge badge-blue">{data.activeLearnersTotal} élève{data.activeLearnersTotal > 1 ? 's' : ''} sur la période</span>}>
+              action={<span className="badge badge-neutral">{data.activeLearnersTotal} élève{data.activeLearnersTotal > 1 ? 's' : ''} sur la période</span>}>
               {weeks.length === 0 || weeks.every((item) => item.learners === 0)
                 ? <EmptyState icon={<UsersRound size={26} />} title="Aucun élève actif sur la période" description="Élargissez la période ou retirez un filtre." />
                 : <Bars label="Élèves actifs par semaine" height={190} data={weeks.map((item) => ({

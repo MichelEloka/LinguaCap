@@ -38,7 +38,7 @@ interface BaseProps {
   /** Mention affichée quand le choix est figé. */
   lockedNote?: string;
   disabled?: boolean;
-  /** Fond clair (défaut, scène et formulaires) ou sombre (toile bleu nuit). */
+  /** Fond clair (défaut). `dark` est gardé pour compatibilité : la charte « Cahier » n'a plus de fond sombre, le rendu est le même. */
   appearance?: 'light' | 'dark';
   className?: string;
 }
@@ -147,9 +147,8 @@ export function LanguagePicker(props: LanguagePickerProps) {
               </span>
             )}
           </span>
-          {hero && <span className="lgp-watermark" aria-hidden="true" lang={language.id}>{language.nativeName}</span>}
           {isSelected ? (
-            <span className="lgp-check" aria-hidden="true">{locked ? <Lock size={14} /> : <Check size={15} strokeWidth={3} />}</span>
+            <span className="lgp-check" aria-hidden="true">{locked ? <Lock size={14} /> : <Check size={14} strokeWidth={2.5} />}</span>
           ) : hero ? (
             <span className={`lgp-status${!allowed ? ' is-soon' : ''}`} aria-hidden="true">{statusText}</span>
           ) : null}

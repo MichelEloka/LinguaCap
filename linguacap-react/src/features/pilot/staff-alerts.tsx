@@ -26,7 +26,7 @@ function AlertDetail({ learner, alert, admin, token, onBack, onSent }: {
           <div>
             <h2>{name}</h2>
             <span className="staff-tags">
-              {level && <Badge tone="blue">Allemand {level}</Badge>}
+              {level && <Badge tone="neutral">Allemand {level}</Badge>}
               <Badge tone={status.tone}>{status.label}</Badge>
             </span>
           </div>

@@ -1,5 +1,5 @@
 /**
- * Étape 7 : c'est parti. Le chemin s'illumine, récapitulatif du parcours (et certificat visé, EVO-021), contrat (envoyé au
+ * Étape 7 : c'est parti. Toutes les étapes sont faites, récapitulatif du parcours (et certificat visé, EVO-021), contrat (envoyé au
  * professeur ou en vigueur) et première séance ; chaque lien quitte l'accueil en fondu vers l'espace.
  */
 import { ArrowRight, CalendarClock, Clock, Flag, Handshake, LayoutGrid, LibraryBig, Play, Sprout } from 'lucide-react';
@@ -51,11 +51,11 @@ export function StepStart({ path, state, name }: { path: PathView; state: Onboar
             </p>
             <div className="lo-first-actions">
               {first?.id && (
-                <LeaveLink className="btn btn-lg lo-first-primary" to={`/espace/seance/${encodeURIComponent(first.id)}`}>
+                <LeaveLink className="btn btn-primary btn-lg lo-first-primary" to={`/espace/seance/${encodeURIComponent(first.id)}`}>
                   <Play size={18} fill="currentColor" aria-hidden="true" /> Commencer ma première séance
                 </LeaveLink>
               )}
-              <LeaveLink className="btn btn-lg lo-first-secondary" to="/espace">
+              <LeaveLink className={`btn ${first?.id ? 'btn-outline' : 'btn-primary'} btn-lg lo-first-secondary`} to="/espace">
                 <LayoutGrid size={18} aria-hidden="true" /> Aller à mon accueil <ArrowRight size={18} aria-hidden="true" />
               </LeaveLink>
             </div>

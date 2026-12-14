@@ -5,16 +5,13 @@ import { formatTimecode, youtubeWatchUrl, type Film, type FilmKeyword } from '..
 import '../onboarding/onboarding.css';
 import './cine.css';
 
-/** Affiche du film : décor local (bande de pellicule, niveau, titre), aucune vignette chargée depuis YouTube. */
+/** Affiche du film : affiche typographique locale (titre, niveau), aucune vignette chargée depuis YouTube. */
 export function FilmPoster({ film, size = 'md' }: { film: Pick<Film, 'title' | 'levelCode'>; size?: 'sm' | 'md' | 'lg' }) {
   const [name, ...rest] = film.title.replace(new RegExp(`\\s*${film.levelCode}$`), '').split(' ');
   return (
-    <span className={`cine-poster lvl-${film.levelCode} is-${size}`} aria-hidden="true">
-      <span className="cine-poster-strip is-top" />
-      <span className="cine-poster-strip is-bottom" />
-      <span className="cine-poster-glow" />
+    <span className={`cine-poster is-${size}`} aria-hidden="true">
       <span className="cine-poster-body">
-        <Clapperboard size={size === 'sm' ? 16 : 22} className="cine-poster-icon" />
+        <Clapperboard size={size === 'sm' ? 16 : 20} strokeWidth={1.75} className="cine-poster-icon" />
         <span className="cine-poster-title"><b>{name}</b>{rest.length > 0 && <b>{rest.join(' ')}</b>}</span>
         <span className="cine-poster-level">{film.levelCode}</span>
       </span>

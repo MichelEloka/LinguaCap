@@ -99,7 +99,7 @@ export const learnerContractLabels: Record<string, string> = {
 // Niveaux
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** Pastille ronde d'un niveau (couleur propre à chaque niveau, état facultatif). */
+/** Pastille ronde d'un niveau (même traitement neutre pour tous les niveaux, état facultatif). */
 export function LevelMark({ code, size = 'md', state, label }: {
   code: StartLevel | string; size?: 'sm' | 'md' | 'lg' | 'xl'; state?: 'done' | 'current' | 'locked' | 'planned'; label?: string;
 }) {
@@ -299,7 +299,7 @@ export function DayPlanner({ initial, required, commitment, onChange, footer }: 
                   onChange={(minutes) => change(row.weekday, { minutes })} />
                 <MiniStepper label={`Séances le ${weekdayLabels[index].toLowerCase()}`} value={row.sessions} min={1} max={6} step={1}
                   unit={row.sessions > 1 ? 'séances' : 'séance'} onChange={(sessions) => change(row.weekday, { sessions })} />
-                <span className="dp-total"><Check size={13} strokeWidth={3} aria-hidden="true" />{formatMinutes(row.minutes * row.sessions)}</span>
+                <span className="dp-total"><Check size={13} strokeWidth={2.25} aria-hidden="true" />{formatMinutes(row.minutes * row.sessions)}</span>
               </div>
             ) : (
               <div className="dp-rest" aria-hidden="true"><Moon size={18} /><span>Jour de repos</span></div>

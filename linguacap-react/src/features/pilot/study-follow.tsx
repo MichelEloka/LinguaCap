@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import {
-  AudioLines, Check, CheckCircle2, ChevronDown, FileText, Flag, Info, Mic, MicOff, Pause, Play, RotateCcw, Sparkles, Volume2,
+  AudioLines, Check, CheckCircle2, ChevronDown, FileText, Flag, Info, Mic, MicOff, Pause, Play, RotateCcw, Volume2,
 } from 'lucide-react';
 import { AudioPlayer } from '../../design/kit';
 import { AnchorSlot } from '../exchanges/QuestionAnchors';
@@ -656,7 +656,7 @@ export function FollowAudio({ placement, transcript, onRenew, reveal = 'open', p
       {state.status === 'none' ? <div className="fl-plain"><Transcript text={transcript} /></div> : open ? (
         <div className="fl-panel">
           <p className="fl-hint">
-            <span className="fl-hint-icon" aria-hidden="true">{ready ? <Sparkles size={14} /> : <AudioLines size={14} />}</span>
+            <span className="fl-hint-icon" aria-hidden="true">{ready ? <Volume2 size={14} /> : <AudioLines size={14} />}</span>
             {ready ? hints[script && isWordList(script) ? 'items' : mode] : 'Synchronisation du texte avec le son…'}
           </p>
           {body}

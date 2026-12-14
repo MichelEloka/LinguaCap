@@ -54,6 +54,8 @@ function encouragement(percent: number | null) {
 export function ExerciseScore({ grade, transcript }: { grade: Grade | null; transcript: string | null }) {
   const percent = grade && grade.total ? Math.round((grade.correct / grade.total) * 100) : null;
   const tone = percent === null || percent >= 70 ? 'success' : percent >= 50 ? 'brand' : 'accent';
+  // Anneau : accent quand c'est réussi, encre entre les deux, ocre en dessous de la moitié.
+  const ring = tone === 'success' ? 'var(--brand)' : tone === 'brand' ? 'var(--ink-2)' : 'var(--warning)';
   const cheer = encouragement(percent);
   const pending = grade?.pending ?? 0;
   const flagged = grade?.flagged?.length ?? 0;
@@ -61,7 +63,7 @@ export function ExerciseScore({ grade, transcript }: { grade: Grade | null; tran
     <section className={`study-result is-${tone}`} aria-label="Résultat de l’exercice">
       <div className="study-result-head">
         {grade ? (
-          <ProgressRing value={percent ?? 0} size={88} stroke={8} color={`var(--${tone})`} label={`${grade.correct} bonnes réponses sur ${grade.total}`}>
+          <ProgressRing value={percent ?? 0} size={88} stroke={8} color={ring} label={`${grade.correct} bonnes réponses sur ${grade.total}`}>
             <strong className="study-result-score">{grade.correct}<small>/{grade.total}</small></strong>
           </ProgressRing>
         ) : <span className="study-result-icon" aria-hidden="true"><CheckCircle2 size={30} /></span>}

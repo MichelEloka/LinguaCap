@@ -42,7 +42,7 @@ function Waiting({ label }: { label: string }) {
 }
 
 /**
- * L'accueil s'ouvre en plein écran au-dessus de l'espace : pendant son chargement, un voile bleu nuit (styles en ligne,
+ * L'accueil s'ouvre en plein écran au-dessus de l'espace : pendant son chargement, un voile couleur papier (styles en ligne,
  * la feuille de l'accueil n'est pas encore chargée) masque déjà la barre latérale pour éviter tout clignotement.
  */
 function OnboardingCover() {
@@ -50,7 +50,7 @@ function OnboardingCover() {
   // Pas de logo ici : celui de l'application suffit, le L apparaît ensuite avec l'accueil.
   return createPortal(
     <div role="status" aria-label="Préparation de votre accueil…"
-      style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'var(--night)' }} />,
+      style={{ position: 'fixed', inset: 0, zIndex: 2000, background: 'var(--paper)' }} />,
     document.body,
   );
 }

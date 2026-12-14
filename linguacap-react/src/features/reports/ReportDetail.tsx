@@ -311,8 +311,8 @@ export function ReportDetail({ token, id, others, onBack, onChange }: {
   if (!report) {
     return (
       <section className="kit-card rp-detail" aria-busy="true" aria-label="Chargement du signalement">
-        <header className="rp-detail-head"><Skeleton width={44} height={44} radius={12} /><div className="rp-detail-title"><Skeleton width="60%" height={18} /><Skeleton width="35%" height={12} /></div></header>
-        <div className="rp-detail-body"><Skeleton height={80} radius={12} /><Skeleton height={64} radius={12} /><Skeleton height={120} radius={12} /></div>
+        <header className="rp-detail-head"><Skeleton width={44} height={44} radius={6} /><div className="rp-detail-title"><Skeleton width="60%" height={18} /><Skeleton width="35%" height={12} /></div></header>
+        <div className="rp-detail-body"><Skeleton height={80} radius={8} /><Skeleton height={64} radius={8} /><Skeleton height={120} radius={8} /></div>
       </section>
     );
   }

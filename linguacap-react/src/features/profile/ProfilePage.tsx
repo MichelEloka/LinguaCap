@@ -115,17 +115,11 @@ const subscribeNarrow = (listener: () => void) => {
   return () => query.removeEventListener('change', listener);
 };
 
-/** Bandeau d'identité : photo (bouton d'ajout ou de changement), nom, rôle et adresse ; plus compact sur mobile. */
+/** Carte d'identité : photo (bouton d'ajout ou de changement), nom, rôle et adresse ; plus compacte sur mobile. */
 function ProfileHero({ me, onPhoto }: { me: ProfileV2; onPhoto: () => void }) {
   const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(narrowQuery).matches, () => false);
   return (
     <section className="pf-hero lc-enter" aria-label="Votre carte de profil">
-      <div className="pf-hero-band" aria-hidden="true">
-        <svg viewBox="0 0 600 120" preserveAspectRatio="none" focusable="false">
-          <path d="M-10 92 C 110 52, 190 118, 320 78 S 520 30, 620 62" />
-          <path d="M-10 112 C 130 74, 220 128, 350 96 S 540 54, 620 84" />
-        </svg>
-      </div>
       <div className="pf-hero-main">
         <button type="button" className="pf-hero-photo" onClick={onPhoto} aria-label={me.photoUrl ? 'Changer ma photo' : 'Ajouter une photo'}>
           <Avatar name={me.displayName} src={me.photoUrl ?? null} size={narrow ? 76 : 96} />
@@ -308,9 +302,8 @@ function PreviewCard({ me, name, bio, teaching }: { me: ProfileV2; name: string;
     : me.role === 'follower' ? 'Ainsi vous voient les élèves que vous suivez' : 'Ainsi vous voient les élèves et l’équipe';
   return (
     <section className="pf-preview-card" aria-label="Aperçu">
-      <p className="pf-preview-caption"><i aria-hidden="true" />Aperçu en direct</p>
+      <p className="pf-preview-caption">Aperçu en direct</p>
       <div className="pf-preview-body">
-        <div className="pf-preview-band" aria-hidden="true" />
         <Avatar name={name} src={me.photoUrl ?? null} size={68} />
         <strong className="pf-preview-name">{name}</strong>
         {teacher ? (

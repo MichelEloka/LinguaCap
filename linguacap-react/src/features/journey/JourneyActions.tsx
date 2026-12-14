@@ -1,6 +1,6 @@
-import { useEffect, useRef, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { isTypingTarget, prefersReducedMotion } from './motion';
+import { isTypingTarget } from './motion';
 import './journey-scene.css';
 
 export interface JourneyActionsProps {
@@ -22,10 +22,8 @@ export interface JourneyActionsProps {
   children: ReactNode;
 }
 
-const clamp = (value: number, limit: number) => Math.max(-limit, Math.min(limit, value));
-
 /**
- * Barre d'actions de la scène : « Retour » et bouton principal « magnétique » (il se déplace légèrement vers le pointeur).
+ * Barre d'actions de la scène : « Retour » à gauche, bouton principal à droite (la seule zone pleine d'accent de l'écran).
  * Collée en bas de la scène, et en bas de l'écran sur mobile (zone sûre comprise).
  */
 export function JourneyActions({
@@ -52,27 +50,9 @@ export function JourneyActions({
     return () => document.removeEventListener('keydown', onKey);
   }, [enterKey]);
 
-  function magnet(event: PointerEvent<HTMLDivElement>) {
-    const button = primary.current;
-    if (!button || event.pointerType !== 'mouse' || button.disabled || prefersReducedMotion()) return;
-    const rect = button.getBoundingClientRect();
-    const dx = event.clientX - (rect.left + rect.width / 2);
-    const dy = event.clientY - (rect.top + rect.height / 2);
-    if (Math.abs(dx) > rect.width / 2 + 80 || Math.abs(dy) > rect.height / 2 + 60) {
-      release();
-      return;
-    }
-    button.style.setProperty('--mx', `${clamp(dx * .16, 9).toFixed(1)}px`);
-    button.style.setProperty('--my', `${clamp(dy * .24, 6).toFixed(1)}px`);
-  }
-  function release() {
-    primary.current?.style.removeProperty('--mx');
-    primary.current?.style.removeProperty('--my');
-  }
-
   const shownHint = hint === undefined ? <><kbd>Entrée</kbd> pour continuer</> : hint;
   return (
-    <div className="ja" onPointerMove={magnet} onPointerLeave={release}>
+    <div className="ja">
       <div className="ja-inner">
         {onBack ? (
           <button type="button" className="btn btn-ghost ja-back" onClick={onBack} disabled={backDisabled || busy}>

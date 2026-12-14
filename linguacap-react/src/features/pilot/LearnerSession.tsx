@@ -336,9 +336,7 @@ function SessionComplete({ detail, grades, token }: { detail: SessionDetail; gra
     <section className="study-done" aria-labelledby="study-done-title">
       <div className="study-done-hero">
         <div className="study-done-medal" aria-hidden="true">
-          <span className="study-done-spark is-1" /><span className="study-done-spark is-2" /><span className="study-done-spark is-3" />
-          <span className="study-done-spark is-4" /><span className="study-done-spark is-5" /><span className="study-done-spark is-6" />
-          <ProgressRing value={100} size={116} stroke={9} color="var(--success)" label="Séance complète">
+          <ProgressRing value={100} size={116} stroke={6} color="var(--brand)" label="Séance complète">
             <span className="study-done-trophy"><Trophy size={40} /></span>
           </ProgressRing>
         </div>
@@ -352,14 +350,14 @@ function SessionComplete({ detail, grades, token }: { detail: SessionDetail; gra
           <ul className="kit-list">
             {results.map(({ activity, grade }) => (
               <ListItem key={activity.id} as="li" title={activity.title} subtitle={activityKind(activity.kind).label}
-                leading={<ProgressRing value={grade.total ? (grade.correct / grade.total) * 100 : 0} size={40} stroke={5}
-                  color={grade.total && grade.correct / grade.total >= .7 ? 'var(--success)' : 'var(--brand)'} label={`${grade.correct} sur ${grade.total}`}>
+                leading={<ProgressRing value={grade.total ? (grade.correct / grade.total) * 100 : 0} size={40} stroke={4}
+                  color={grade.total && grade.correct / grade.total >= .7 ? 'var(--brand)' : 'var(--subtle)'} label={`${grade.correct} sur ${grade.total}`}>
                   <small className="study-mini-score">{grade.total ? Math.round((grade.correct / grade.total) * 100) : 0}</small>
                 </ProgressRing>}
                 trailing={<>
                   {(grade.flagged?.length ?? 0) > 0 && <Badge tone="violet">À revoir</Badge>}
                   {(grade.pending ?? 0) > 0 && <Badge tone="amber">En attente</Badge>}
-                  <Badge tone={grade.total && grade.correct / grade.total >= .7 ? 'green' : 'blue'}>{grade.correct} / {grade.total}</Badge>
+                  <Badge tone={grade.total && grade.correct / grade.total >= .7 ? 'green' : 'neutral'}>{grade.correct} / {grade.total}</Badge>
                 </>} />
             ))}
           </ul>
@@ -578,7 +576,7 @@ function SessionReader({ sessionId, token }: { sessionId: string; token: string 
         <div className="study-head-row">
           <div className="study-head-text">
             <div className="study-head-tags">
-              <Badge tone="blue">Allemand {detail.levelCode}</Badge>
+              <Badge tone="neutral">Allemand {detail.levelCode}</Badge>
               <Badge tone={status.tone}>{status.label}</Badge>
               {session.modified && <Badge tone="violet">Modifiée par votre professeur</Badge>}
             </div>

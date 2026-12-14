@@ -46,15 +46,8 @@ export function AvailabilityPill({ availability }: { availability: DirectoryTeac
   return <span className={`dir-availability${availability === 'few' ? ' is-few' : ''}`}><i aria-hidden="true" />{availabilityLabels[availability]}</span>;
 }
 
-const Band = () => (
-  <svg viewBox="0 0 120 40" preserveAspectRatio="none" focusable="false" aria-hidden="true">
-    <path d="M-4 30 C 26 18, 44 34, 72 22 S 110 10, 126 18" />
-    <path d="M-4 38 C 30 26, 52 40, 80 30 S 112 20, 126 26" />
-  </svg>
-);
-
 /**
- * Fiche d'annuaire en carte : bandeau, photo ronde, nom, langues, niveaux (le niveau filtré en avant), délai de correction,
+ * Fiche d'annuaire en carte : photo ronde, nom, langues, disponibilité, niveaux (le niveau filtré en avant), délai de correction,
  * construction des cours, ancienneté et début de la présentation. Avec `onOpen`, toute la carte ouvre la fiche complète.
  * Aucun avis, aucun tarif (décision Q3).
  */
@@ -64,24 +57,28 @@ export function DirectoryTeacherCard({ teacher, onOpen, highlight, requested, as
   const since = sinceLabel(teacher.since);
   return (
     <Tag className={`dir-card${onOpen ? ' is-interactive' : ''}${requested ? ' is-requested' : ''}`} aria-label={`Fiche de ${teacher.displayName}`}>
-      <div className="dir-card-band"><Band />
-        {requested
-          ? <span className="dir-availability is-requested"><Send size={12} aria-hidden="true" />Demande envoyée</span>
-          : <AvailabilityPill availability={teacher.availability} />}
-      </div>
+      <header className="dir-card-head">
+        <span className="dir-card-avatar"><Avatar name={teacher.displayName} src={teacher.photoUrl} size={56} /></span>
+        <div className="dir-card-id">
+          <Heading className="dir-card-name">{teacher.displayName}</Heading>
+          <span className="dir-card-title">
+            {teacher.languages.length > 0 && <span className="dir-flags">{teacher.languages.slice(0, 3).map((id) => <LanguageFlag key={id} languageId={id} />)}</span>}
+            {teacherTitle(teacher.languages)}
+          </span>
+        </div>
+      </header>
       <div className="dir-card-body">
-        <span className="dir-card-avatar"><Avatar name={teacher.displayName} src={teacher.photoUrl} size={64} /></span>
-        <Heading className="dir-card-name">{teacher.displayName}</Heading>
-        {teacher.testAccount && <span className="badge badge-neutral dir-test-account">Compte de test</span>}
-        <span className="dir-card-title">
-          {teacher.languages.length > 0 && <span className="dir-flags">{teacher.languages.slice(0, 3).map((id) => <LanguageFlag key={id} languageId={id} />)}</span>}
-          {teacherTitle(teacher.languages)}
-        </span>
-        {teacher.levels.length > 0 && (
-          <ul className="dir-levels" aria-label="Niveaux enseignés">
-            {teacher.levels.map((level) => <li key={level} className={`dir-level${highlight === level ? ' is-match' : ''}`}>{level}</li>)}
-          </ul>
-        )}
+        <div className="dir-card-meta">
+          {requested
+            ? <span className="dir-availability is-requested"><Send size={12} aria-hidden="true" />Demande envoyée</span>
+            : <AvailabilityPill availability={teacher.availability} />}
+          {teacher.testAccount && <span className="badge badge-neutral dir-test-account">Compte de test</span>}
+          {teacher.levels.length > 0 && (
+            <ul className="dir-levels" aria-label="Niveaux enseignés">
+              {teacher.levels.map((level) => <li key={level} className={`dir-level${highlight === level ? ' is-match' : ''}`}>{level}</li>)}
+            </ul>
+          )}
+        </div>
         <ul className="dir-facts">
           <li><Hourglass size={15} aria-hidden="true" />{delayText(teacher)}</li>
           {teacher.courseCreationMode && <li><BookOpenCheck size={15} aria-hidden="true" />{courseModeLabels[teacher.courseCreationMode]}</li>}
@@ -89,7 +86,7 @@ export function DirectoryTeacherCard({ teacher, onOpen, highlight, requested, as
         </ul>
         <p className={`dir-bio${teacher.bio.trim() ? '' : ' is-empty'}`}><span>{teacher.bio.trim() || 'Présentation à venir.'}</span></p>
         {onOpen && (
-          <button type="button" className="btn btn-soft btn-sm dir-card-open" onClick={onOpen} aria-label={`Voir la fiche de ${teacher.displayName}`}>
+          <button type="button" className="btn btn-outline btn-sm dir-card-open" onClick={onOpen} aria-label={`Voir la fiche de ${teacher.displayName}`}>
             Voir la fiche
           </button>
         )}

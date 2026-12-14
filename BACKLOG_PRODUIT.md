@@ -38,6 +38,7 @@ EVO-025 à 032 et EVO-052 à 054.
 |---|---|---|---|---|
 | EVO-033 | Accueil du professeur repensé : questions qui s’adaptent | P0 · ✅ livré | M | — |
 | EVO-034 | Animation signature : le « L » du logo parcourt le chemin des questions | P0 · ✅ livré | M | EVO-033, EVO-035 |
+| EVO-059 | Nouvelle identité visuelle « Cahier » : toutes les pages et tous les composants redessinés (ordinateur et responsive) | P0 · ✅ fait, à déployer | L | — |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -115,6 +116,26 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-037 | Les six familles de réponses sont visibles dans la fiche de chaque professeur. Les indicateurs présentent les répartitions actuelles et la tendance des réponses sur la période choisie. Une réponse manquante est comptée séparément. Plusieurs enregistrements du même professeur le même jour comptent pour une seule réponse. |  · ✅ livré 
 
 La création de la fiche prépare l’annuaire prévu en EVO-023. La construction et la modification des cours par le professeur restent dans le périmètre d’EVO-052.
+
+## P0 · Identité visuelle « Cahier » (EVO-059)
+
+- ✅ **EVO-059 Nouvelle identité visuelle.** *Fait le 14 décembre 2026, à déployer.* Demande du responsable produit du
+  14 décembre 2026 : retirer les éléments « vus partout » (logo à étoiles, dégradés en fond), un design personnalisé et
+  homogène, peu de couleurs, chaque composant et chaque page refaits, d’abord sur ordinateur et en responsive ; une
+  interface mobile dédiée viendra ensuite.
+  - Charte « Cahier » ([linguacap-react/src/design/README.md](linguacap-react/src/design/README.md)) : papier et encre, un
+    seul accent (vert sapin), ocre et brique réservés aux alertes, der/die/das gardent leurs couleurs. Ni dégradé, ni
+    halo, ni flou, ni motif ; des filets plutôt que des ombres.
+  - Typographies auto-hébergées sous licence OFL : Source Serif 4 pour les titres et les chiffres, Instrument Sans pour
+    le texte. Google Fonts n’est plus appelé.
+  - Nouveau logo : un « L » dont le pied devient une flèche (garder le cap), dans un carré vert ; le nom en texte. Icônes
+    de l’application, favicon, manifeste, page hors connexion et captures d’installation refaits.
+  - Toutes les pages refaites : vitrine, connexion, accueil élève et professeur, Aujourd’hui, planning, contrat,
+    résultats, séances et leçons, bibliothèque, Ciné-club, cartes, exercices, examens blancs, bilans, corrections,
+    messages, annuaire, suiveurs, profil, administration, signalements, espace Tests, éditeur du catalogue.
+  - Animations courtes et utiles (apparition, glissement d’étape, retournement de carte) ; plus de boucles décoratives,
+    de rebonds ni de confettis. Le « L » lumineux d’EVO-034 laisse place à un tracé simple de la progression.
+  - Reste pour la phase mobile : interface mobile dédiée, icônes de l’application Android (`android/`).
 
 ## P1 · Correctifs
 

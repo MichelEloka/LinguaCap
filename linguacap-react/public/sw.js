@@ -7,7 +7,7 @@
  *   ce qui accélère l'ouverture de l'appli. Les plus anciens sont retirés au-delà de MAX_ASSETS.
  * - API, médias signés, Supabase, YouTube et tout autre domaine : jamais interceptés ni gardés.
  */
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL = `linguacap-shell-${VERSION}`;
 const ASSETS = `linguacap-assets-${VERSION}`;
 const OFFLINE = '/offline.html';

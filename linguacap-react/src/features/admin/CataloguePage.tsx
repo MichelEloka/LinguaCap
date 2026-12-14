@@ -13,7 +13,8 @@ const statusLabels: Record<CatalogEntry['status'], string> = {
   published: 'Publié',
   archived: 'Archivé',
 };
-const statusTones = { draft: 'amber', published: 'green', archived: 'neutral' } as const;
+/** États d'une version : neutre (brouillon), teinte d'accent (publiée), contour (archivée). */
+const statusTones = { draft: 'neutral', published: 'green', archived: 'violet' } as const;
 
 function CatalogueEditor({
   entry,

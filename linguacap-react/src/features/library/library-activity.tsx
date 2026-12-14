@@ -151,7 +151,7 @@ export function LibraryReader({ token, versionId, activityId, context = 'library
                   <li key={entry.id}>
                     <Link className={`study-step is-${done ? 'done' : 'todo'}`} to={level ? activityHref(level, entry) : '#'}
                       aria-current={entry.id === activity.id ? 'step' : undefined}>
-                      <span className="study-step-mark" aria-hidden="true">{done ? <Check size={15} strokeWidth={3} /> : position + 1}</span>
+                      <span className="study-step-mark" aria-hidden="true">{done ? <Check size={15} strokeWidth={2.25} /> : position + 1}</span>
                       <span className="study-step-text"><strong>{entry.title}</strong>
                         <small><EntryIcon size={13} aria-hidden="true" /> {kindName(entry.kind)} · {entry.estimatedMinutes} min{entry.toReview ? ' · à revoir' : ''}</small></span>
                     </Link>
@@ -170,7 +170,7 @@ export function LibraryReader({ token, versionId, activityId, context = 'library
                 <p>{kindName(activity.kind)} · {activity.estimatedMinutes} min{module ? <span className="study-activity-rank"> · Activité {index + 1} sur {module.activities.length}</span> : null}</p>
                 {activity.competences.length > 0 && <p className="lib-reader-skills">Compétences : {activity.competences.map((name) => competenceLabels[name] ?? name).join(' · ')}</p>}
               </div>
-              {detail.status === 'completed' && <span className="study-activity-done"><Badge tone="green"><Check size={13} strokeWidth={3} aria-hidden="true" /> Terminée</Badge></span>}
+              {detail.status === 'completed' && <span className="study-activity-done"><Badge tone="green"><Check size={13} strokeWidth={2.25} aria-hidden="true" /> Terminée</Badge></span>}
               <span className="study-activity-ask"><QuestionModeButton /></span>
             </header>
             {mission ? (

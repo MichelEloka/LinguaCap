@@ -343,7 +343,7 @@ export function PracticeSeriesPage({ token }: { token: string }) {
     <ActivityStage key={activityId} token={token} versionId={versionId} activityId={activityId} back={back}
       tile={<SkillTile skill={view.skill} size="lg" />}
       badges={<>
-        <Badge tone="blue">{level.toUpperCase()}</Badge>
+        <Badge tone="neutral">{level.toUpperCase()}</Badge>
         <Badge tone="violet"><Dumbbell size={12} aria-hidden="true" /> Entraînement</Badge>
         {series.lastResult && <Badge tone={series.toReview ? 'amber' : 'green'}>Dernier score {series.lastResult.correct}/{series.lastResult.total}</Badge>}
         {series.toReview && <Badge tone="violet"><Flag size={12} aria-hidden="true" /> À revoir</Badge>}
@@ -380,7 +380,7 @@ export function CertificationPartPage({ token }: { token: string }) {
     <ActivityStage key={activityId} token={token} versionId={versionId} activityId={activityId} back={back}
       tile={<SkillTile skill={sectionSkill[section.section]} size="lg" />}
       badges={<>
-        <Badge tone="blue">{level.toUpperCase()}</Badge>
+        <Badge tone="neutral">{level.toUpperCase()}</Badge>
         <Badge tone="neutral"><Award size={12} aria-hidden="true" /> Format de type certification</Badge>
         {part.lastResult && <Badge tone={resultPercent(part.lastResult) >= section.passPercent ? 'green' : 'amber'}>Dernier score {part.lastResult.correct}/{part.lastResult.total}</Badge>}
       </>}

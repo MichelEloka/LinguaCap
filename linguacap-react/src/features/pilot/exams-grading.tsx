@@ -12,7 +12,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, ClipboardCheck, Inbox, ListChecks, Minus, PenLine, Plus, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ClipboardCheck, Inbox, ListChecks, Minus, PenLine, Plus, Trophy } from 'lucide-react';
 import { Badge, EmptyState } from '../../components/ui';
 import {
   AudioPlayer, Avatar, Callout, Card, Facts, ProgressRing, SearchField, Segmented, SkeletonCard, SplitView, TabPanel, Tabs, useToast,
@@ -212,7 +212,7 @@ function GradingCopy({ token, attemptId, item, next, onGraded, mock = false }: {
   const sections = passage ? SECTION_ORDER.filter((section) => parts.some((part) => part.section === section)) : [];
   const sectionReady = (section: string) => gradable.filter((part) => part.section === section).every(partFilled);
   const tabs = [
-    ...(exam.status === 'graded' ? [{ id: 'resultat', label: 'Résultat', icon: <Sparkles size={16} aria-hidden="true" /> }] : []),
+    ...(exam.status === 'graded' ? [{ id: 'resultat', label: 'Résultat', icon: <Trophy size={16} aria-hidden="true" /> }] : []),
     ...(passage
       ? sections.map((section) => ({
         id: `section-${section}`, label: sectionNames[section].de,

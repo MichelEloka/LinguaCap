@@ -7,8 +7,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
-  ArrowLeft, Award, CalendarClock, CalendarDays, Check, ClipboardCheck, Eye, EyeOff, Flag, GraduationCap, Lock, LogOut, MessageCircle,
-  RefreshCw, Sparkles, Target, Timer, TrendingUp,
+  ArrowLeft, Award, CalendarClock, CalendarDays, Check, ClipboardCheck, Eye, EyeOff, Flag, GraduationCap, ListChecks, Lock, LogOut, MessageCircle,
+  RefreshCw, Target, Timer, TrendingUp,
 } from 'lucide-react';
 import { Badge, Dialog, EmptyState } from '../../components/ui';
 import { Avatar, Bars, Card, Drawer, ProgressRing, SkeletonCard, Timeline, useToast, type TimelineEntry } from '../../design/kit';
@@ -30,7 +30,7 @@ const dayMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'shor
 const weekdayLong = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 const dateOf = (value: string) => new Date(value.length === 10 ? `${value}T12:00:00` : value);
 const shortDate = (value: string) => dayMonth.format(dateOf(value)).replace('.', '');
-const ringColors = { on_track: 'var(--success)', late: 'var(--warning)', paused: 'var(--subtle)', completed: 'var(--success)', not_started: 'var(--brand)' } as const;
+const ringColors = { on_track: 'var(--brand)', late: 'var(--warning)', paused: 'var(--subtle)', completed: 'var(--brand)', not_started: 'var(--brand)' } as const;
 const milestoneIcons: Record<string, typeof Flag> = { level_validated: Award, path_completed: Award, goal_reached: Award, mock_submitted: ClipboardCheck, path_started: Flag };
 
 /** Lecture de la synthèse et du lien du suiveur avec l'élève (relation, lien imposé). */
@@ -153,7 +153,7 @@ export function FollowerSummary({ token, profile, learnerId, link, backToList = 
           {view.freshness?.syncedAt ? `Données mises à jour ${sinceMoment(view.freshness.syncedAt).toLowerCase()}` : 'Données mises à jour régulièrement'}
         </p>
         {link && (link.imposed ? (
-          <p className="fl-hint"><Lock size={15} aria-hidden="true" />Ce suivi a été mis en place par le professeur de {first} : pour l’arrêter, écrivez à l’équipe LinguaCap.</p>
+          <p className="fl-note"><Lock size={15} aria-hidden="true" />Ce suivi a été mis en place par le professeur de {first} : pour l’arrêter, écrivez à l’équipe LinguaCap.</p>
         ) : (
           <button type="button" className="btn btn-ghost btn-sm fl-danger" onClick={() => setLeaving(true)}>
             <LogOut size={15} aria-hidden="true" /> Ne plus suivre {first}
@@ -182,7 +182,6 @@ function SummaryHero({ view, relation, since, actions }: { view: FollowerView; r
   const objective = view.objective;
   return (
     <section className="fl-hero" aria-label={`Synthèse de ${view.learner.displayName}`}>
-      <div className="fl-hero-band" aria-hidden="true" />
       <div className="fl-hero-main">
         <Avatar name={view.learner.displayName} src={view.learner.photoUrl} id={view.learner.id} size={76} />
         <div className="fl-hero-text">
@@ -210,7 +209,7 @@ function LevelCard({ view }: { view: FollowerView }) {
   const level = view.level;
   if (!level) {
     return (
-      <Card title="Niveau en cours" icon={<TrendingUp size={18} />} className="fl-level">
+      <Card title="Niveau en cours" icon={<TrendingUp size={18} />} className="fl-level-card">
         <p className="fl-muted">Le parcours n’a pas encore commencé : la progression apparaîtra dès la première séance.</p>
       </Card>
     );
@@ -218,7 +217,7 @@ function LevelCard({ view }: { view: FollowerView }) {
   const status = followStatusLabels[level.status];
   const planned = view.week.sessionsPlanned;
   return (
-    <Card title="Niveau en cours" icon={<TrendingUp size={18} />} className="fl-level" action={<Badge tone={status.tone}>{status.label}</Badge>}>
+    <Card title="Niveau en cours" icon={<TrendingUp size={18} />} className="fl-level-card" action={<Badge tone={status.tone}>{status.label}</Badge>}>
       <div className="fl-level-body">
         <ProgressRing value={level.progressPercent} size={104} stroke={10} color={ringColors[level.status]}
           label={`Niveau ${level.code} : ${level.progressPercent} % parcouru`}>
@@ -277,11 +276,11 @@ function WeekCard({ view }: { view: FollowerView }) {
 
 function CompetencesCard({ view }: { view: FollowerView }) {
   return (
-    <Card title="Compétences" icon={<Sparkles size={18} />} className="fl-competences" description="Moyenne des exercices notés, par compétence">
+    <Card title="Compétences" icon={<ListChecks size={18} />} className="fl-competences" description="Moyenne des exercices notés, par compétence">
       {view.competences.length ? (
-        <ul className="fl-chips">
+        <ul className="fl-skills">
           {view.competences.map((item) => (
-            <li key={item.competence} className={`fl-chip${item.percent >= 75 ? ' is-strong' : item.percent < 50 ? ' is-weak' : ''}`}>
+            <li key={item.competence} className={`fl-skill${item.percent >= 75 ? ' is-strong' : item.percent < 50 ? ' is-weak' : ''}`}>
               <span>{competenceLabels[item.competence] ?? capitalize(item.competence.replace(/-/g, ' '))}</span>
               <strong>{item.percent} %</strong>
               <i aria-hidden="true" style={{ ['--p' as string]: `${item.percent}%` }} />

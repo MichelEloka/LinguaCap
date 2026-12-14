@@ -136,7 +136,9 @@ export function useToast() {
   return useContext(ToastContext);
 }
 
-const avatarColors = ['#1f6bff', '#7c4dff', '#e11d63', '#0b9b6a', '#ff8a00', '#0891b2', '#4f46e5', '#c2410c'];
+/** Teintes éteintes, accordées au papier et à l'encre de la charte (aucune couleur vive). */
+// Avatars à initiales : tons de terre et d'encre, proches de l'accent, pour distinguer les personnes sans multiplier les couleurs.
+const avatarColors = ['#1f5b47', '#3b3934', '#6b4f3a', '#3f5f5a', '#55524b'];
 
 export function initialsOf(name: string) {
   return name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase() || '·';
@@ -337,7 +339,6 @@ export function Bars({ data, height = 140, max, label }: {
 }
 
 export function Sparkline({ values, width = 120, height = 36, label }: { values: number[]; width?: number; height?: number; label: string }) {
-  const id = useId().replace(/:/g, '');
   const points = useMemo(() => {
     if (values.length < 2) return [] as [number, number][];
     const top = Math.max(...values);
@@ -349,8 +350,7 @@ export function Sparkline({ values, width = 120, height = 36, label }: { values:
   const line = points.map(([x, y], index) => `${index ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
   return (
     <svg className="kit-sparkline" width={width} height={height} role="img" aria-label={label}>
-      <defs><linearGradient id={`kit-spark-${id}`} x1="0" x2="0" y1="0" y2="1"><stop offset="0" style={{ stopColor: 'var(--brand)', stopOpacity: .22 }} /><stop offset="1" style={{ stopColor: 'var(--brand)', stopOpacity: 0 }} /></linearGradient></defs>
-      <path d={`${line} L${width},${height} L0,${height} Z`} style={{ fill: `url(#kit-spark-${id})`, stroke: 'none' }} />
+      <path d={`${line} L${width},${height} L0,${height} Z`} style={{ fill: 'var(--brand-50)', stroke: 'none' }} />
       <path d={line} />
     </svg>
   );

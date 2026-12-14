@@ -35,7 +35,7 @@ export function FollowedLinks({ links, users }: { links: FollowerLink[]; users: 
           );
         })}
       </ul>
-      <p className="fl-hint">Pour lire un fil ou retirer un suivi, ouvrez la fiche de l’élève.</p>
+      <p className="fl-note">Pour lire un fil ou retirer un suivi, ouvrez la fiche de l’élève.</p>
     </>
   );
 }

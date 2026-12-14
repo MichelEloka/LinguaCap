@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronRight, Clapperboard, Clock, Eye, ListChecks, NotebookPen, Play, RotateCcw, Sparkles, X } from 'lucide-react';
+import { Check, ChevronRight, Clapperboard, Clock, Eye, ListChecks, MessageSquareQuote, NotebookPen, Play, RotateCcw, X } from 'lucide-react';
 import { Badge } from '../../components/ui';
 import { Callout, Card, ListItem, ProgressRing, Skeleton, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
@@ -43,12 +43,12 @@ function SequenceRow({ film, sequence }: { film: CineFilm; sequence: CineSequenc
   const score = result ? percentOf(result) : null;
   return (
     <ListItem as="li" href={sequenceHref(film.id, sequence.id)}
-      leading={<span className={`cine-seq-badge${result ? ' is-done' : ''}`} aria-hidden="true">{result ? <Check size={16} strokeWidth={3} /> : sequence.position}</span>}
+      leading={<span className={`cine-seq-badge${result ? ' is-done' : ''}`} aria-hidden="true">{result ? <Check size={16} strokeWidth={2.25} /> : sequence.position}</span>}
       title={sequence.title}
       subtitle={<span className="cine-row-meta">
         <span><TimeRange start={sequence.start} end={sequence.end} /> · {formatDuration(sequence.end - sequence.start)}</span>
         {sequence.words.length > 0 && <span className="cine-row-words"><NotebookPen size={12} aria-hidden="true" /> {sequence.words.length} mot{sequence.words.length > 1 ? 's' : ''}</span>}
-        {sequence.recommendation && <span className="cine-reco-mark"><Sparkles size={12} aria-hidden="true" /> Proposée</span>}
+        {sequence.recommendation && <span className="cine-reco-mark"><MessageSquareQuote size={12} aria-hidden="true" /> Proposée</span>}
       </span>}
       trailing={<>
         {result && score !== null
@@ -76,7 +76,7 @@ function Recommendations({ items, films, token, onChanged }: { items: FilmRecomm
   }
   return (
     <section className="cine-recos" aria-labelledby="cine-recos-title">
-      <h2 id="cine-recos-title" className="cine-section-title"><Sparkles size={17} aria-hidden="true" /> Proposées par votre professeur</h2>
+      <h2 id="cine-recos-title" className="cine-section-title"><MessageSquareQuote size={18} strokeWidth={1.75} aria-hidden="true" /> Proposées par votre professeur</h2>
       <ul className="cine-reco-list lc-stagger">
         {items.map((item) => {
           const film = films.find((entry) => entry.sequences.some((sequence) => sequence.id === item.sequenceId));
@@ -84,7 +84,7 @@ function Recommendations({ items, films, token, onChanged }: { items: FilmRecomm
           const filmId = film?.id ?? item.filmId;
           return (
             <li key={item.id} className="cine-reco">
-              <span className="cine-reco-icon" aria-hidden="true"><Sparkles size={18} /></span>
+              <span className="cine-reco-icon" aria-hidden="true"><Clapperboard size={17} strokeWidth={1.75} /></span>
               <div className="cine-reco-main">
                 <p className="cine-reco-kicker">Par {recommenderLabels[item.recommendedByRole] ?? 'votre professeur'} · {film?.title ?? 'Ciné-club'}</p>
                 <h3>{sequence?.title ?? 'Séquence proposée'}</h3>
@@ -133,7 +133,7 @@ function FilmCard({ film }: { film: CineFilm }) {
         </div>
         {ordered.length > 0 && (
           <span className="cine-film-ring">
-            <ProgressRing value={(done / ordered.length) * 100} size={64} stroke={7} color="var(--accent)" label={`${done} séquences faites sur ${ordered.length}`}>
+            <ProgressRing value={(done / ordered.length) * 100} size={60} stroke={4} color="var(--brand)" label={`${done} séquences faites sur ${ordered.length}`}>
               <small className="cine-ring-text">{done}/{ordered.length}</small>
             </ProgressRing>
           </span>
