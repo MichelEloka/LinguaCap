@@ -49,7 +49,13 @@
 @media (max-width: 620px) {
   .kit-drawer, .kit-drawer.is-wide { width: 100vw; height: auto; max-height: 92dvh; margin: auto 0 0; border-radius: var(--r-xl) var(--r-xl) 0 0;
     animation-name: lc-slide-up; }
-  .kit-drawer-inner { max-height: 92dvh; }
+  .kit-drawer, .kit-drawer.is-wide { border-left: 0; border-top: 1px solid var(--line); }
+  .kit-drawer-inner { position: relative; max-height: 92dvh; }
+  /* Poignée de la feuille du bas, comme sur les applications de téléphone. */
+  .kit-drawer-inner::before { content: ''; position: absolute; top: 7px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: var(--r-full);
+    background: var(--line-strong); }
+  .kit-drawer-head { padding: 1.35rem 1rem .9rem 1.1rem; }
+  .kit-drawer-body { padding: 1.1rem; }
   /* Feuille du bas : le dernier bloc s'arrête au-dessus de la barre d'accueil de l'iPhone. */
   .kit-drawer-body:last-child { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
   .kit-drawer-foot { padding-bottom: calc(.9rem + env(safe-area-inset-bottom)); }

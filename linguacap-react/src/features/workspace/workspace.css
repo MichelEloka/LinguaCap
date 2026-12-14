@@ -1,7 +1,6 @@
 /* Cadre de l'application connectée (WorkspaceFrame) : papier, filets, une seule couleur d'accent. */
 .ws { --ws-side: 248px; display: grid; grid-template-columns: var(--ws-side) minmax(0, 1fr); min-height: 100vh; background: var(--paper);
   transition: grid-template-columns var(--t-slow) var(--ease); }
-.ws.is-collapsed { --ws-side: 68px; }
 
 /* Barre latérale */
 .ws-sidebar { position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; height: 100vh; padding: .9rem .7rem;
@@ -9,7 +8,7 @@
 .ws-brand-row { display: flex; align-items: center; justify-content: space-between; min-height: 42px; padding: 0 .45rem; }
 .ws-brand { display: flex; align-items: center; min-width: 0; }
 .ws-logo-mark { display: none; }
-.ws-icon-button.ws-close { display: none; }
+.ws-icon-button.ws-close, .ws-sheet-title { display: none; }
 .ws-context { margin: 1.5rem .7rem .5rem; color: var(--subtle); font-size: .6875rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ws-nav { display: grid; gap: 1px; }
@@ -27,8 +26,6 @@
   background: var(--ink); color: var(--paper); font-size: .6875rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums;
   animation: lc-pop var(--t-base) var(--ease) both; }
 .ws-nav a[aria-current="page"] .ws-badge { background: var(--brand); color: var(--on-ink); }
-.ws.is-collapsed .ws-nav .ws-badge { position: absolute; top: 7px; right: 12px; min-width: 8px; height: 8px; padding: 0; font-size: 0;
-  background: var(--brand); box-shadow: 0 0 0 2px var(--paper); }
 .ws-sidebar-foot { display: grid; gap: .5rem; margin-top: auto; padding-top: .9rem; border-top: 1px solid var(--line); }
 .ws-account { display: flex; align-items: center; gap: .6rem; min-width: 0; padding: .3rem .3rem; }
 .ws-account-text { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
@@ -41,20 +38,25 @@
 .ws-role-switch a { padding: .35rem .2rem; border-radius: var(--r-sm); text-align: center; font-size: var(--text-xs); font-weight: 600; color: var(--muted); }
 .ws-role-switch a:hover { background: var(--surface); color: var(--ink); }
 
-/* Barre repliée en rail d'icônes */
-.ws.is-collapsed .ws-logo, .ws.is-collapsed .ws-context, .ws.is-collapsed .ws-nav span, .ws.is-collapsed .ws-account-text,
-.ws.is-collapsed .ws-role-switch { display: none; }
-.ws.is-collapsed .ws-logo-mark { display: block; }
-.ws.is-collapsed .ws-brand-row { justify-content: center; padding: 0; }
-.ws.is-collapsed .ws-nav { margin-top: 1.5rem; }
-.ws.is-collapsed .ws-nav a { justify-content: center; padding-inline: 0; }
-.ws.is-collapsed .ws-account { flex-direction: column; padding: 0; }
+/* Barre repliée en rail d'icônes (ordinateur et tablette ; sur téléphone, la barre devient la feuille « Plus ») */
+@media (min-width: 761px) {
+  .ws.is-collapsed { --ws-side: 68px; }
+  .ws.is-collapsed .ws-logo, .ws.is-collapsed .ws-context, .ws.is-collapsed .ws-nav span, .ws.is-collapsed .ws-account-text,
+  .ws.is-collapsed .ws-role-switch { display: none; }
+  .ws.is-collapsed .ws-logo-mark { display: block; }
+  .ws.is-collapsed .ws-brand-row { justify-content: center; padding: 0; }
+  .ws.is-collapsed .ws-nav { margin-top: 1.5rem; }
+  .ws.is-collapsed .ws-nav a { justify-content: center; padding-inline: 0; }
+  .ws.is-collapsed .ws-nav .ws-badge { position: absolute; top: 7px; right: 12px; min-width: 8px; height: 8px; padding: 0; font-size: 0;
+    background: var(--brand); box-shadow: 0 0 0 2px var(--paper); }
+  .ws.is-collapsed .ws-account { flex-direction: column; padding: 0; }
+  }
 
 /* Zone principale */
 .ws-main { min-width: 0; display: flex; flex-direction: column; }
 .ws-top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: .85rem; min-height: 56px; padding: 0 clamp(1rem, 3vw, 2.25rem);
   background: var(--paper); border-bottom: 1px solid var(--line); }
-.ws-top-brand { display: none; }
+.ws-top-brand, .ws-back, .ws-menu-scrim { display: none; }
 .ws-toggle { position: relative; margin-left: -.45rem; }
 /* Infobulle immédiate du bouton de la barre latérale, avec son raccourci clavier. */
 .ws-tip { position: absolute; left: 0; top: calc(100% + .5rem); z-index: 40; display: flex; align-items: center; gap: .3rem; padding: .4rem .55rem;
@@ -91,35 +93,95 @@
   animation: lc-fade-up var(--t-slow) var(--ease) both; }
 .ws-tabbar, .ws-scrim { display: none; }
 
-/* Mobile : barre du haut, barre de navigation en bas, panneau « Plus » */
+/* Téléphones : interface d'application.
+   - Barre du haut à grand titre : logo, cloche et compte ; le nom de l'écran y entre une fois le titre de la page passé
+     (`.is-scrolled`). Écrans de détail (`.is-detail`) : bouton de retour et nom de l'écran, entrée en glissant.
+   - Barre du bas : quatre sections et « Plus », pastille sous l'icône active ; masquée pendant une saisie et sur les écrans
+     de travail en plein écran (`.is-focus` : séance, évaluation, exercice, correction).
+   - « Plus » et le menu du compte : feuilles qui montent du bas, sur un voile. */
 @media (max-width: 760px) {
-  .ws, .ws.is-collapsed { grid-template-columns: minmax(0, 1fr); }
-  .ws-sidebar { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); height: 100dvh; transform: translateX(-100%); visibility: hidden;
-    box-shadow: var(--shadow-lg); transition: transform var(--t-slow) var(--ease), visibility var(--t-slow); }
+  .ws { --ws-tabbar: calc(62px + env(safe-area-inset-bottom)); grid-template-columns: minmax(0, 1fr); }
+
+  /* Feuille « Plus » : les sections absentes de la barre du bas, en tuiles */
+  .ws-sidebar { position: fixed; inset: auto 0 0; z-index: 30; width: auto; height: auto; max-height: 86dvh; padding: .5rem 1rem calc(1rem + env(safe-area-inset-bottom));
+    background: var(--surface); border: 0; border-top: 1px solid var(--line); border-radius: var(--r-xl) var(--r-xl) 0 0; box-shadow: var(--shadow-lg);
+    overflow-y: auto; overscroll-behavior: contain; transform: translateY(100%); visibility: hidden;
+    transition: transform var(--t-slow) var(--ease), visibility var(--t-slow); }
   .ws-sidebar.is-open { transform: none; visibility: visible; }
-  .ws.is-collapsed .ws-sidebar :is(.ws-logo, .ws-context, .ws-nav span, .ws-account-text) { display: revert; }
-  .ws.is-collapsed .ws-logo-mark { display: none; }
-  .ws.is-collapsed .ws-nav a { justify-content: flex-start; padding-inline: .7rem; }
-  .ws-toggle { display: none; }
-  .ws-icon-button.ws-close { display: grid; }
+  .ws-sidebar::before { content: ''; display: block; flex: 0 0 auto; width: 36px; height: 4px; margin: 0 auto .35rem; border-radius: var(--r-full); background: var(--line-strong); }
+  .ws-brand-row { min-height: 44px; padding: 0; }
+  .ws-brand, .ws-context { display: none; }
+  .ws-sheet-title { display: block; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--ink); }
+  .ws-icon-button.ws-close { display: grid; width: 40px; height: 40px; margin-right: -.4rem; }
+  .ws-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-top: .6rem; }
+  .ws-nav a { flex-direction: column; justify-content: center; gap: .45rem; min-height: 86px; padding: .8rem .35rem .7rem; border: 1px solid var(--line);
+    border-radius: var(--r-lg); background: var(--surface-2); font-size: var(--text-sm); line-height: 1.25; text-align: center; white-space: normal;
+    -webkit-touch-callout: none; user-select: none; }
+  .ws-nav a.is-tab { display: none; }
+  .ws-nav a svg { width: 24px; height: 24px; color: var(--ink-2); }
+  .ws-nav a:active { background: var(--sunken); }
+  .ws-nav a[aria-current="page"] { border-color: var(--brand); background: var(--brand-50); box-shadow: none; }
+  .ws-nav a[aria-current="page"]::before { display: none; }
+  .ws-nav .ws-badge { position: absolute; top: .45rem; right: .45rem; margin: 0; }
+  .ws-sidebar-foot { margin-top: 1rem; padding-top: .75rem; }
+  .ws-account { padding: .2rem 0; }
+  .ws-account .ws-icon-button { width: 44px; height: 44px; }
   .ws-scrim { display: block; position: fixed; inset: 0; z-index: 25; background: var(--backdrop); animation: lc-fade-in var(--t-base) ease both; }
-  .ws-top { min-height: 54px; }
+
+  /* Barre du haut */
+  .ws-toggle { display: none; }
+  .ws-top { min-height: calc(56px + env(safe-area-inset-top)); gap: .5rem; padding: env(safe-area-inset-top) .5rem 0 1rem; border-bottom-color: transparent;
+    transition: border-color var(--t-base) ease; }
+  .ws.is-scrolled .ws-top, .ws.is-detail .ws-top { border-bottom-color: var(--line); }
   .ws-top-brand { display: grid; }
+  .ws.is-detail .ws-top { padding-left: .25rem; }
+  .ws.is-detail .ws-top-brand { display: none; }
+  .ws.is-detail .ws-back { display: grid; width: 44px; height: 44px; margin-right: -.25rem; color: var(--ink); }
   .ws-crumb > span { display: none; }
-  .ws-crumb strong { font-size: var(--text-md); }
+  .ws-crumb strong { font-size: var(--text-lg); letter-spacing: -.005em; }
   .ws-crumb strong::before { display: none; }
-  .ws-content { padding: 1rem 1rem calc(5.5rem + env(safe-area-inset-bottom)); }
-  .ws-tabbar { position: fixed; z-index: 24; left: 0; right: 0; bottom: 0; display: flex; padding: .35rem .35rem calc(.35rem + env(safe-area-inset-bottom));
-    background: var(--paper); border-top: 1px solid var(--line); }
-  .ws-tabbar a, .ws-tabbar button { position: relative; flex: 1; display: grid; justify-items: center; gap: .15rem; min-width: 0; padding: .45rem .2rem;
-    border-radius: var(--r-md); color: var(--subtle); font-size: .68rem; font-weight: 600; transition: color var(--t-fast) ease; }
+  .ws:not(.is-detail) .ws-crumb { opacity: 0; transform: translateY(4px); transition: opacity var(--t-base) ease, transform var(--t-base) var(--ease); }
+  .ws.is-scrolled:not(.is-detail) .ws-crumb { opacity: 1; transform: none; }
+  .ws-top-actions { gap: .15rem; }
+  .ws-top .ws-bell { width: 44px; height: 44px; }
+  .ws-menu-button { width: 44px; height: 44px; }
+
+  /* Menu du compte en feuille du bas */
+  .ws.is-menu-open .ws-top { z-index: 45; }
+  .ws-menu-scrim { display: block; position: fixed; inset: 0; background: var(--backdrop); animation: lc-fade-in var(--t-base) ease both; }
+  .ws-menu-panel { position: fixed; inset: auto 0 0; top: auto; width: auto; max-height: 86dvh; overflow-y: auto; overscroll-behavior: contain;
+    padding: .5rem .75rem calc(.75rem + env(safe-area-inset-bottom)); border-width: 1px 0 0; border-radius: var(--r-xl) var(--r-xl) 0 0;
+    animation: lc-slide-up var(--t-slow) var(--ease) both; }
+  .ws-menu-panel::before { content: ''; display: block; width: 36px; height: 4px; margin: 0 auto .5rem; border-radius: var(--r-full); background: var(--line-strong); }
+  .ws-menu-head { padding: .4rem .5rem .85rem; }
+  .ws-menu-panel :is(button, a) { min-height: 50px; padding: .6rem .6rem; font-size: 1rem; }
+  .ws-menu-panel :is(button, a):active { background: var(--sunken); }
+
+  /* Contenu (l'entrée en glissant des écrans de détail ne doit pas élargir la page : sinon le téléphone dézoome) */
+  .ws-main { overflow-x: clip; }
+  .ws-content { padding: 1rem 1rem calc(var(--ws-tabbar) + 1.5rem); }
+  .ws.is-detail .ws-content { animation-name: lc-slide-in-right; }
+  .ws.is-detail .ws-content :is(.study-back, .fl-back-link, .staff-back-link) { display: none; }
+  .ws:is(.is-focus, :has(.rc-page.is-session)) .ws-content { padding-bottom: calc(2rem + env(safe-area-inset-bottom)); }
+
+  /* Barre du bas */
+  .ws-tabbar { position: fixed; z-index: 24; left: 0; right: 0; bottom: 0; display: flex; min-height: var(--ws-tabbar); padding: 0 .25rem env(safe-area-inset-bottom);
+    background: var(--surface); border-top: 1px solid var(--line); user-select: none; }
+  .ws.is-focus .ws-tabbar, .ws:has(.rc-page.is-session) .ws-tabbar, .ws:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"]),
+    textarea, [contenteditable="true"]):focus) .ws-tabbar { display: none; }
+  .ws-tabbar a, .ws-tabbar button { position: relative; flex: 1; display: grid; justify-items: center; align-content: center; gap: .2rem; min-width: 0;
+    padding: .45rem .1rem .4rem; color: var(--muted); font-size: .6875rem; font-weight: 500; letter-spacing: .005em; -webkit-touch-callout: none;
+    transition: color var(--t-fast) ease; }
+  .ws-tab-icon { display: grid; place-items: center; width: 56px; height: 30px; border-radius: var(--r-full); font-style: normal;
+    transition: background var(--t-base) ease, color var(--t-base) ease; }
   .ws-tabbar span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ws-tabbar .ws-badge { position: absolute; top: 1px; left: calc(50% + 5px); min-width: 17px; height: 17px; margin: 0; padding: 0 4px; font-size: .62rem;
-    box-shadow: 0 0 0 2px var(--paper); }
-  .ws-tabbar a[aria-current="page"] { color: var(--ink); }
-  .ws-tabbar a[aria-current="page"]::before { content: ''; position: absolute; top: -.36rem; left: 30%; right: 30%; height: 2px; border-radius: 0 0 2px 2px;
-    background: var(--brand); animation: lc-fade-in var(--t-base) ease both; }
-  .ws-tabbar a[aria-current="page"] svg { color: var(--brand); }
+  .ws-tabbar :is(a, button):active .ws-tab-icon { background: var(--sunken); }
+  .ws-tabbar :is(a[aria-current="page"], button.is-active, button[aria-expanded="true"]) { color: var(--ink); font-weight: 600; }
+  .ws-tabbar :is(a[aria-current="page"], button.is-active, button[aria-expanded="true"]) .ws-tab-icon { background: var(--brand-50); color: var(--brand);
+    animation: lc-pop var(--t-base) var(--ease) both; }
+  .ws-tabbar .ws-badge { position: absolute; top: .3rem; left: calc(50% + 6px); min-width: 17px; height: 17px; margin: 0; padding: 0 4px; font-size: .62rem;
+    box-shadow: 0 0 0 2px var(--surface); }
+  .ws-badge.is-dot { min-width: 9px; width: 9px; height: 9px; padding: 0; left: calc(50% + 9px); top: .5rem; background: var(--brand); }
 }
 
 /* Cadre et pages en blocs de chargement (WorkspaceSkeleton, PageSkeleton) : l'espace se dessine tout de suite, sans page
@@ -127,7 +189,6 @@
 .ws-skel-link { display: flex; align-items: center; gap: .75rem; min-height: 42px; padding: .55rem .7rem; }
 .ws-skel-link > i, .ws-skel-tab > i { flex: 0 0 auto; width: 20px; height: 20px; border-radius: var(--r-sm); }
 .ws-skel-link > span { flex: 1; min-width: 0; }
-.ws.is-collapsed .ws-skel-link { justify-content: center; padding-inline: 0; }
 .ws-skel-avatar { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%; }
 .ws-account-text:has(.kit-skeleton) { gap: .4rem; }
 .ws-skel-page { display: grid; gap: 1.25rem; min-width: 0; }

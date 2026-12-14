@@ -223,7 +223,7 @@ test('390 px : espace du suiveur, synthèse, fil et « Mes suiveurs » sans déf
   await page.goto('/espace?as=suiveur-tutrice&reset=1');
   // Barre du bas : les trois entrées, sans « Plus ».
   const bottom = page.getByRole('navigation', { name: 'Raccourcis mobiles' });
-  await expect(bottom.getByRole('link')).toHaveText([/Suivi/, /Messages/, /Mon profil/]);
+  await expect(bottom.getByRole('link')).toHaveText([/Suivi/, /Messages/, /Profil/]);
   await expect(page.getByRole('button', { name: /^Plus/ })).toHaveCount(0);
   await expect(page.getByRole('list', { name: 'Élèves suivis' })).toBeVisible();
   await expect.poll(() => horizontalOverflow(page)).toBeLessThanOrEqual(0);

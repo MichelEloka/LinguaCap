@@ -370,6 +370,16 @@
   .ex-questions-tools .kit-segmented { max-width: 100%; }
   .staff-sheet .ex-thread { height: calc(100dvh - 9.75rem); }
   .staff-sheet .ex-thread-body { max-height: none; }
+  /* Conversation ouverte : plein écran comme une messagerie de téléphone ; l'en-tête du fil (retour, interlocuteur) tient
+     lieu de barre du haut, la barre du bas laisse la place à la saisie. */
+  .ws:has(.ex-messages-page.has-thread) :is(.ws-top, .ws-tabbar) { display: none; }
+  .ws:has(.ex-messages-page.has-thread) .ws-content { padding: 0; animation: none; }
+  .ex-messages-page.has-thread { margin: 0; }
+  .ex-messages-page.has-thread .ex-thread { height: 100dvh; min-height: 0; border: 0; border-radius: 0; }
+  .ex-messages-page.has-thread .ex-thread-head { min-height: calc(58px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) .75rem 0 .25rem; }
+  .ex-messages-page.has-thread .ex-back { width: 44px; height: 44px; margin: 0 -.25rem 0 0; }
+  .ex-messages-page.has-thread .ex-thread-title h2 { font-size: 1.1rem; }
+  .ex-messages-page.has-thread .ex-thread-compose { padding-bottom: calc(.6rem + env(safe-area-inset-bottom)); }
 }
 
 /* En-têtes d'activité : « Poser une question » (séance, bibliothèque, exercices) ; lecteur de l'espace exercices sans sommaire. */

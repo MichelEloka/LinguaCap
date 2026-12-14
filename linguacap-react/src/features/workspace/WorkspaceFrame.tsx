@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Bell, Ellipsis, Flag, Inbox, LogOut, PanelLeftClose, PanelLeftOpen, Smartphone, UserRound, X } from 'lucide-react';
+import { Bell, ChevronLeft, Ellipsis, Flag, Inbox, LogOut, PanelLeftClose, PanelLeftOpen, Smartphone, UserRound, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Avatar, Skeleton } from '../../design/kit';
 import { Logo, LogoMark } from '../../components/Logo';
 import { useWorkspaceBadges } from './badges';
@@ -35,12 +35,29 @@ const otherScreens: [RegExp, string][] = [
 ];
 
 /**
+ * Téléphones : écrans de travail en plein écran (séance, évaluation, exercice, correction, édition), sans la barre du bas,
+ * avec un bouton de retour dans la barre du haut.
+ */
+const focusScreens = [
+  /^\/espace\/(seance|evaluation|cine)\//, /^\/espace\/diagnostic/, /^\/espace\/bibliotheque\/[^/]+\/[^/]+/,
+  /^\/espace\/exercices\/[^/]+\/(?!certification\/[^/]+$)[^/]+\/[^/]+/, /^\/espace\/corrections\/(?!(missions|oral)$)[^/]+/,
+  /^\/espace\/catalogue\/(versions|films)\/[^/]+/,
+];
+
+/** Sous-adresses qui ne sont qu'une vue d'une section (niveau, onglet) : pas de bouton de retour. */
+const sectionViews = [/^\/espace\/exercices\/[^/]+$/, /^\/espace\/eleves\/demandes$/, /^\/espace\/catalogue\/films$/, /^\/espace\/corrections\/(missions|oral)$/];
+
+/**
  * Cadre de l'application connectée : barre latérale repliable (bureau), barre supérieure avec la cloche des notifications
  * (`bell`) et le menu du compte (« Mon profil », notifications, « Signaler un problème », « Mes signalements »,
  * déconnexion, « Installer l'application »), barre de navigation en bas de l'écran (mobile) et panneau « Plus » pour les sections suivantes. La barre du
  * bas montre les quatre premiers liens et met les suivants sous « Plus » (cinq liens au plus : tous). Le logo ramène à la
  * page principale de l'espace ; la page vitrine n'est accessible qu'après déconnexion. `photoUrl` : photo du compte (sinon
  * ses initiales).
+ *
+ * Téléphones (feuille workspace.css, ≤ 760 px) : interface d'application. Barre du haut à grand titre (le nom de l'écran
+ * n'y paraît qu'une fois le titre de la page passé), bouton de retour sur les écrans de détail, écrans de travail en plein
+ * écran (`focusScreens`), « Plus » et le menu du compte en feuilles qui montent du bas.
  */
 export function WorkspaceFrame({ links, title, name, children, onSignOut, signingOut, demo, bell, photoUrl, profileHref, onReportProblem, reportsHref }: {
   links: WorkspaceLink[];
@@ -61,6 +78,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   reportsHref?: string;
 }) {
   const { pathname } = useLocation();
+  const navigate = useNavigate();
   const badges = useWorkspaceBadges();
   const badge = (path: string) => {
     const count = badges.get(path);
@@ -70,6 +88,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [menuOpen, setMenuOpen] = useState(false);
   const [installGuide, setInstallGuide] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const install = useInstall();
   const moreButton = useRef<HTMLButtonElement>(null);
   const navigation = useRef<HTMLElement>(null);
@@ -78,12 +97,44 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   const home = links[0]?.path ?? '/espace';
   const active = links.find(({ path, end }) => pathname === path || (!end && pathname.startsWith(path + '/')));
   const mobileCount = links.length > 5 ? 4 : links.length;
+  const inMore = !!active && links.indexOf(active) >= mobileCount;
+  // Téléphones : plein écran pour les écrans de travail ; bouton de retour hors des pages principales des sections.
+  const focus = focusScreens.some((pattern) => pattern.test(pathname));
+  const detail = focus || !active || (pathname !== active.path && !sectionViews.some((pattern) => pattern.test(pathname)));
   // Écrans hors de la navigation (séance, évaluation, diagnostic) : le fil d'Ariane les nomme quand même.
   const screen = active?.label ?? otherScreens.find(([pattern]) => pattern.test(pathname))?.[1];
   const avatar = (size: number) => <Avatar name={name ?? ''} size={size} src={photoUrl ?? undefined} />;
 
   useEffect(() => { localStorage.setItem(COLLAPSED_KEY, collapsed ? '1' : '0'); }, [collapsed]);
   useEffect(() => { setMenuOpen(false); }, [pathname]);
+
+  // Grand titre (téléphones) : le nom de l'écran entre dans la barre du haut une fois le titre de la page passé. Les pages
+  // arrivent après leur code : leur titre est cherché de nouveau quand le contenu change.
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const heading = document.querySelector('.ws-content h1');
+      setScrolled(!heading || heading.getBoundingClientRect().bottom < 64);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    measure();
+    window.addEventListener('scroll', schedule, { passive: true });
+    const content = document.querySelector('.ws-content');
+    const observer = new MutationObserver(schedule);
+    if (content) observer.observe(content, { childList: true, subtree: true });
+    return () => { window.removeEventListener('scroll', schedule); observer.disconnect(); cancelAnimationFrame(frame); };
+  }, [pathname]);
+
+  /**
+   * Retour : l'écran précédent dans l'application ; à l'ouverture directe d'un écran (lien, notification), le lien de
+   * retour de la page (`.study-back`, `.fl-back-link`, `.staff-back-link`, masqués sur téléphone), sinon la page principale de la section.
+   */
+  function goBack() {
+    if (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0) { navigate(-1); return; }
+    const up = document.querySelector<HTMLAnchorElement>('.ws-content :is(.study-back, .fl-back-link, .staff-back-link)[href]');
+    navigate(up ? up.pathname + up.search : active && pathname !== active.path ? active.path : home);
+  }
 
   // Ctrl + B (ou Cmd + B) plie ou déplie la barre, sauf pendant une saisie.
   useEffect(() => {
@@ -132,7 +183,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
   );
 
   return (
-    <div className={`ws${collapsed ? ' is-collapsed' : ''}`}>
+    <div className={`ws${collapsed ? ' is-collapsed' : ''}${detail ? ' is-detail' : ''}${focus ? ' is-focus' : ''}${scrolled ? ' is-scrolled' : ''}${menuOpen ? ' is-menu-open' : ''}`}>
       {moreOpen && <button className="ws-scrim" type="button" onClick={() => { setMoreAt(null); moreButton.current?.focus(); }} aria-label="Fermer le panneau de navigation" />}
       <aside ref={navigation} className={`ws-sidebar${moreOpen ? ' is-open' : ''}`} id="workspace-navigation">
         <div className="ws-brand-row">
@@ -140,12 +191,14 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
             <Logo className="ws-logo" size={26} />
             <LogoMark className="ws-logo-mark" size={30} />
           </Link>
+          <strong className="ws-sheet-title">Plus</strong>
           <button className="ws-icon-button ws-close" type="button" onClick={() => setMoreAt(null)} aria-label="Fermer le menu"><X size={20} aria-hidden="true" /></button>
         </div>
         <p className="ws-context">{title}</p>
         <nav className="ws-nav" aria-label="Sections de l’application">
-          {links.map(({ path, label, icon: Icon, end }) => (
-            <NavLink to={path} end={end} key={path} onClick={() => setMoreAt(null)} title={collapsed ? label : undefined}>
+          {links.map(({ path, label, icon: Icon, end }, index) => (
+            <NavLink to={path} end={end} key={path} onClick={() => setMoreAt(null)} title={collapsed ? label : undefined}
+              className={index < mobileCount ? 'is-tab' : undefined}>
               <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
               <span>{label}</span>
               {badge(path)}
@@ -165,11 +218,14 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
             {collapsed ? <PanelLeftOpen size={20} aria-hidden="true" /> : <PanelLeftClose size={20} aria-hidden="true" />}
             <span className="ws-tip" aria-hidden="true">{collapsed ? 'Déplier' : 'Replier'} la barre latérale<kbd>Ctrl</kbd><kbd>B</kbd></span>
           </button>
+          <button className="ws-icon-button ws-back" type="button" onClick={goBack} aria-label="Revenir à l’écran précédent">
+            <ChevronLeft size={24} strokeWidth={1.9} aria-hidden="true" /></button>
           <Link to={home} className="ws-top-brand" aria-label="LinguaCap, page principale"><LogoMark size={28} /></Link>
           <div className="ws-crumb"><span>{title}</span>{screen && <strong>{screen}</strong>}</div>
           {demo ? <span className="ws-demo-chip"><i /> Démonstration</span> : name && (
             <div className="ws-top-actions">
               {bell}
+              {menuOpen && <div className="ws-menu-scrim" aria-hidden="true" />}
               <div className="ws-menu" ref={menu}>
                 <button type="button" className="ws-menu-button" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}
                   aria-label={`Compte de ${name}`}>
@@ -200,11 +256,15 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
         {installGuide && <InstallDrawer onClose={() => setInstallGuide(false)} />}
         <nav className="ws-tabbar" aria-label="Raccourcis mobiles">
           {links.slice(0, mobileCount).map(({ path, label, short, icon: Icon, end }) => (
-            <NavLink to={path} end={end} key={path}><Icon size={21} strokeWidth={1.8} aria-hidden="true" /><span>{short ?? label}</span>{badge(path)}</NavLink>
+            <NavLink to={path} end={end} key={path}>
+              <i className="ws-tab-icon"><Icon size={22} strokeWidth={1.8} aria-hidden="true" /></i><span>{short ?? label}</span>{badge(path)}
+            </NavLink>
           ))}
           {links.length > mobileCount && (
-            <button ref={moreButton} type="button" onClick={() => setMoreAt(moreOpen ? null : pathname)} aria-expanded={moreOpen} aria-controls="workspace-navigation">
-              <Ellipsis size={22} aria-hidden="true" /><span>Plus</span>
+            <button ref={moreButton} type="button" className={inMore ? 'is-active' : undefined} onClick={() => setMoreAt(moreOpen ? null : pathname)}
+              aria-expanded={moreOpen} aria-controls="workspace-navigation">
+              <i className="ws-tab-icon"><Ellipsis size={22} aria-hidden="true" /></i><span>Plus</span>
+              {links.slice(mobileCount).some(({ path }) => badges.get(path)) && <b className="ws-badge is-dot" aria-hidden="true" />}
             </button>
           )}
         </nav>
@@ -265,7 +325,7 @@ export function WorkspaceSkeleton() {
         </div>
         <div className="ws-content"><PageSkeleton /></div>
         <div className="ws-tabbar">
-          {[0, 1, 2, 3].map((index) => <span className="ws-skel-tab" key={index}><i className="kit-skeleton" /><Skeleton width="58%" height={8} /></span>)}
+          {[0, 1, 2, 3, 4].map((index) => <span className="ws-skel-tab" key={index}><i className="kit-skeleton" /><Skeleton width="58%" height={8} /></span>)}
         </div>
       </div>
     </div>

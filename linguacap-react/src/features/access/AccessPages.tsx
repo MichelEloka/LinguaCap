@@ -26,9 +26,9 @@ import './access.css';
 // y reste, comme avant l'arrivée de la bibliothèque et du contrat. Exercices et cartes de révision (P2) suivent.
 const learnerLinks = [
   { path: '/espace', label: 'Aujourd’hui', icon: LayoutGrid, end: true },
-  { path: '/espace/planning', label: 'Mon planning', icon: CalendarDays },
+  { path: '/espace/planning', label: 'Mon planning', short: 'Planning', icon: CalendarDays },
   { path: '/espace/bibliotheque', label: 'Bibliothèque', icon: LibraryBig },
-  { path: '/espace/messages', label: 'Mes messages', icon: MessageSquare },
+  { path: '/espace/messages', label: 'Mes messages', short: 'Messages', icon: MessageSquare },
   { path: '/espace/exercices', label: 'Exercices', icon: Dumbbell },
   { path: '/espace/cartes', label: 'Mes cartes', icon: Layers },
   { path: '/espace/contrat', label: 'Mon contrat', icon: Handshake },
@@ -40,7 +40,7 @@ const learnerLinks = [
 const followerLinks = [
   { path: '/espace', label: 'Suivi', icon: HeartHandshake, end: true },
   { path: '/espace/messages', label: 'Messages', icon: MessageSquare },
-  { path: '/espace/profil', label: 'Mon profil', icon: UserRound },
+  { path: '/espace/profil', label: 'Mon profil', short: 'Profil', icon: UserRound },
 ];
 
 /** Erreur renvoyée par Supabase dans un lien d'invitation ou de récupération (lien expiré, déjà utilisé…). */

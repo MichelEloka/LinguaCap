@@ -60,7 +60,21 @@ Rien de ce qu’on voit partout dans les interfaces générées : pas d’étinc
    qui glissent, onglets dont le trait glisse, barres de progression qui se remplissent, survols en 120 ms. Pas d’animation
    en boucle (pulsations, rotations, halos) hors chargement. `prefers-reduced-motion` est géré globalement.
 8. **Responsive** : bureau d’abord (1440, 1280, 1024), puis tablette (768) : aucune barre de défilement horizontale,
-   colonnes qui passent à une seule sous ~900 px. L’interface mobile dédiée viendra plus tard : ne pas casser 390 px.
+   colonnes qui passent à une seule sous ~900 px.
+9. **Téléphones (≤ 760 px) : une interface d’application.** Cadre dans
+   [workspace.css](../features/workspace/workspace.css), réglages communs à la fin de [styles.css](../styles.css) :
+   - barre du haut à grand titre (le nom de l’écran n’y entre qu’une fois le titre `h1` de la page passé) ; bouton de
+     retour sur les écrans de détail ;
+   - barre du bas : quatre sections (libellé court `short`) et « Plus », pastille vert clair sous l’icône active ;
+     « Plus » et le menu du compte sont des feuilles qui montent du bas ;
+   - plein écran, sans barre du bas, pour les écrans de travail : `focusScreens` de
+     [WorkspaceFrame](../features/workspace/WorkspaceFrame.tsx) (séance, évaluation, exercice, correction, édition), la
+     révision des cartes et la conversation ouverte. Un nouvel écran de travail s’ajoute à `focusScreens` ;
+   - un lien de retour dans la page prend la classe `.study-back` : masqué sur téléphone, il sert de destination au
+     bouton de retour quand l’écran est ouvert directement ;
+   - coins plus ronds (`--r-md` 8 px, `--r-lg` 12 px, `--r-xl` 16 px), cibles tactiles de 44 px, champs en 16 px (pas
+     de zoom à la saisie sur iPhone) ; aucune largeur au-delà de l’écran, même pendant une animation (le téléphone
+     dézoomerait).
 
 ## Règles d’expérience (inchangées)
 

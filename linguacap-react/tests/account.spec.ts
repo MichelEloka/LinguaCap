@@ -306,11 +306,11 @@ test('navigation : quatre raccourcis mobiles par rôle, « Ressources » et « S
   const clean = (labels: string[]) => labels.map((label) => label.replace(/\s+/g, ' ').replace(/\s*\d+\+?( en attente)?$/, '').trim());
 
   const learner = await shortcuts('eleve-suivi');
-  expect(clean(learner.links)).toEqual(['Aujourd’hui', 'Mon planning', 'Bibliothèque', 'Mes messages']);
+  expect(clean(learner.links)).toEqual(['Aujourd’hui', 'Planning', 'Bibliothèque', 'Messages']);
   await expect(learner.bar.getByRole('button', { name: 'Plus' })).toBeVisible();
 
   const teacher = await shortcuts('professeur');
-  expect(clean(teacher.links)).toEqual(['Accueil', 'Mes élèves', 'Messages', 'Questions']);
+  expect(clean(teacher.links)).toEqual(['Accueil', 'Élèves', 'Messages', 'Questions']);
   await teacher.bar.getByRole('button', { name: 'Plus' }).click();
   await expect(page.locator('#workspace-navigation').getByRole('link', { name: 'Mes ressources' })).toBeVisible();
 

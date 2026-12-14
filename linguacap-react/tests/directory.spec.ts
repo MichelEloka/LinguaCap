@@ -188,12 +188,12 @@ test('390 px : annuaire, fiche en feuille du bas, demandes du professeur, sans d
   await openDirectory(page);
   await expect.poll(() => horizontalOverflow(page)).toBeLessThanOrEqual(0);
   // Barre du bas de l'élève autonome inchangée (quatre raccourcis) ; « Professeurs » sous « Plus », après « Mon contrat ».
+  // La feuille « Plus » ne montre que les sections absentes de la barre du bas.
   const learnerBar = page.getByRole('navigation', { name: 'Raccourcis mobiles' });
-  await expect(learnerBar.getByRole('link')).toHaveText([/Aujourd’hui/, /Mon planning/, /Bibliothèque/, /Mes messages/]);
+  await expect(learnerBar.getByRole('link')).toHaveText([/Aujourd’hui/, /Planning/, /Bibliothèque/, /Messages/]);
   await learnerBar.getByRole('button', { name: 'Plus' }).click();
   const sections = page.getByRole('navigation', { name: 'Sections de l’application' });
-  await expect(sections.getByRole('link')).toHaveText([/Aujourd’hui/, /Mon planning/, /Bibliothèque/, /Mes messages/, /Exercices/, /Mes cartes/,
-    /Mon contrat/, /Professeurs/, /Mes résultats/, /Mon carnet de mots/]);
+  await expect(sections.getByRole('link')).toHaveText([/Exercices/, /Mes cartes/, /Mon contrat/, /Professeurs/, /Mes résultats/, /Mon carnet de mots/]);
   // Bouton du panneau (le fond assombri peut être recouvert par le panneau selon la hauteur des polices).
   await page.getByRole('button', { name: 'Fermer le menu' }).click();
   await expect(learnerBar.getByRole('button', { name: 'Plus' })).toHaveAttribute('aria-expanded', 'false');
@@ -214,5 +214,5 @@ test('390 px : annuaire, fiche en feuille du bas, demandes du professeur, sans d
   await expect.poll(() => horizontalOverflow(page)).toBeLessThanOrEqual(0);
   // Barre du bas du professeur inchangée : Accueil, Mes élèves, Messages, Questions, puis « Plus ».
   const tabbar = page.getByRole('navigation', { name: 'Raccourcis mobiles' });
-  await expect(tabbar.getByRole('link')).toHaveText([/Accueil/, /Mes élèves/, /Messages/, /Questions/]);
+  await expect(tabbar.getByRole('link')).toHaveText([/Accueil/, /Élèves/, /Messages/, /Questions/]);
 });

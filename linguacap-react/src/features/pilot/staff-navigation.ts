@@ -29,7 +29,7 @@ export function staffWorkspaceLinks(profile: Profile): StaffWorkspaceLink[] {
   const corrector = educator || profile.permissions.includes('correction');
   const items: StaffWorkspaceLink[] = [{ path: '/espace', label: 'Vue d’ensemble', short: 'Accueil', icon: LayoutGrid }];
 
-  if (educator) items.push({ path: '/espace/eleves', label: admin ? 'Élèves' : 'Mes élèves', icon: Users });
+  if (educator) items.push({ path: '/espace/eleves', label: admin ? 'Élèves' : 'Mes élèves', short: 'Élèves', icon: Users });
   // Messagerie et questions sur le cours (EVO-012, EVO-013) : professeur référent, correcteur désigné, administration.
   if (corrector) {
     items.push(

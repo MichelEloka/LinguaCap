@@ -255,3 +255,32 @@ a .stat-card:hover, a.stat-card:hover { border-color: var(--ink-2); }
   .footer-inner a:not(.brand) { margin-left: 0; }
   .footer-offer { padding-left: 0; border-left: 0; }
 }
+
+/* ---------- Téléphones : réglages d'application ----------
+   Coins plus ronds, cibles tactiles d'au moins 44 px, champs en 16 px (pas de zoom à la saisie sur iPhone), en-têtes de
+   page compacts, retour visuel au toucher. Le cadre de l'espace (barres du haut et du bas, feuilles) est dans workspace.css. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (max-width: 760px) {
+  :root { --r-md: 8px; --r-lg: 12px; --r-xl: 16px; }
+  .btn { min-height: 44px; }
+  .btn-sm, .btn-small { min-height: 36px; }
+  .icon-button { width: 44px; height: 44px; }
+  :where(input:not([type="radio"], [type="checkbox"], [type="range"], [type="file"]), select, textarea) { min-height: 44px; font-size: 1rem; }
+  :where(input[type="radio"], input[type="checkbox"]) { width: 1.15rem; height: 1.15rem; }
+  .page-heading { gap: .85rem; margin-bottom: 1.25rem; padding-bottom: 1rem; }
+  .page-heading h1 { margin: .1rem 0 .3rem; font-size: 1.75rem; }
+  .page-description { font-size: var(--text-sm); line-height: 1.5; }
+  .page-action { width: 100%; }
+  .panel { padding: 1rem; }
+  /* Chiffres clés serrés à deux ou trois par ligne : libellé en minuscules, sans espacement, pour tenir sur une ou deux lignes. */
+  .stat-card { padding: .85rem .9rem; }
+  .stat-label { padding-right: 1.25rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  .stat-card strong { font-size: 1.5rem; }
+  .lc-dialog { width: calc(100% - 1.5rem); }
+  .dialog-body { padding: 1.15rem; }
+  .toast { left: 1rem; right: 1rem; width: auto; bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+@media (hover: none) {
+  .btn-primary:active:not(:disabled) { background: var(--brand-600); }
+  .btn-outline:active:not(:disabled), .btn-secondary:active:not(:disabled), .btn-ghost:active:not(:disabled), .icon-button:active:not(:disabled) { background: var(--sunken); }
+}

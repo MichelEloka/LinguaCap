@@ -39,6 +39,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-033 | Accueil du professeur repensé : questions qui s’adaptent | P0 · ✅ livré | M | — |
 | EVO-034 | Animation signature : le « L » du logo parcourt le chemin des questions | P0 · ✅ livré | M | EVO-033, EVO-035 |
 | EVO-059 | Nouvelle identité visuelle « Cahier » : toutes les pages et tous les composants redessinés (ordinateur et responsive) | P0 · ✅ livré | L | — |
+| EVO-061 | Interface mobile d’application : barres du haut et du bas, feuilles, écrans de travail en plein écran | P0 · ✅ fait, à déployer | M | EVO-059 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -137,7 +138,30 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     messages, annuaire, suiveurs, profil, administration, signalements, espace Tests, éditeur du catalogue.
   - Animations courtes et utiles (apparition, glissement d’étape, retournement de carte) ; plus de boucles décoratives,
     de rebonds ni de confettis. Le « L » lumineux d’EVO-034 laisse place à un tracé simple de la progression.
-  - Reste pour la phase mobile : interface mobile dédiée, icônes de l’application Android (`android/`).
+  - Interface mobile dédiée et icônes de l’application Android : EVO-061.
+
+- ✅ **EVO-061 Interface mobile d’application.** *Fait le 14 décembre 2026, à déployer.* Demande du responsable produit
+  du 14 décembre 2026 : sur téléphone seulement, une interface qui ressemble à une application et non à un site réduit.
+  L’affichage sur ordinateur et sur tablette ne change pas.
+  - Barre du haut à grand titre : le logo, la cloche et le compte ; le nom de l’écran n’y entre qu’une fois le titre de
+    la page passé (il n’apparaît plus deux fois). Écrans de détail (fiche, profil, notifications, séance…) : bouton de
+    retour à gauche et entrée en glissant.
+  - Barre du bas : libellés courts (« Planning », « Messages », « Élèves », « Profil »), plus de libellé coupé ; pastille
+    vert clair sous l’icône active, « Plus » mis en avant quand la section ouverte s’y trouve, point quand une section
+    de « Plus » attend une action. Elle s’efface pendant une saisie.
+  - « Plus » : feuille qui monte du bas, sections absentes de la barre en tuiles, compte et déconnexion en pied. Le
+    menu du compte devient lui aussi une feuille du bas ; les fiches et formulaires (`Drawer`) ont une poignée.
+  - Plein écran, sans barre du bas : séance, évaluation, diagnostic, séquence du Ciné-club, activité de la
+    bibliothèque, série d’exercices, examen blanc, correction, éditeur du catalogue, révision des cartes. Une
+    conversation ouverte occupe tout l’écran comme une messagerie, l’en-tête du fil servant de barre du haut ; le
+    clavier ne recouvre plus la saisie sur Android (`interactive-widget=resizes-content`).
+  - Réglages communs : coins plus ronds, cibles tactiles de 44 px, champs en 16 px (pas de zoom à la saisie sur
+    iPhone), en-têtes de page compacts, chiffres clés sans capitales, retour visuel au toucher. Exercices : niveaux en
+    grille 2 × 2 au lieu d’une rangée coupée.
+  - Application Android (`android/`) : icônes (classique, ronde, adaptative, monochrome), écran de démarrage et icône
+    de notification refaits avec la miniature « Cahier » ; barres système et démarrage couleur papier. Nouvelle
+    version à construire puis à publier sur Google Play pour qu’elles apparaissent.
+  - Règles pour les écrans à venir : charte, règle 9 ([linguacap-react/src/design/README.md](linguacap-react/src/design/README.md)).
 
 ## P1 · Correctifs
 
