@@ -41,6 +41,8 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-059 | Nouvelle identité visuelle « Cahier » : toutes les pages et tous les composants redessinés (ordinateur et responsive) | P0 · ✅ livré | L | — |
 | EVO-061 | Interface mobile d’application : barres du haut et du bas, feuilles, écrans de travail en plein écran | P0 · ✅ fait, à déployer | M | EVO-059 |
 | EVO-062 | Rappels automatiques dans les notifications : séance du jour, bilans, cartes du soir, point du jour du personnel | P0 · ✅ fait, à déployer | M | EVO-011 |
+| EVO-063 | Notifications push sur l’appareil (téléphone, ordinateur, application Android) | P0 · (en cours) | M | EVO-062 |
+| EVO-064 | Rappels et alertes complétés : relances d’inactivité, accueil, fin de pause, message non lu, bilan du lundi, contrat, élève en alerte, fiche d’annuaire, point du jour enrichi | P0 · ✅ fait, à déployer | M | EVO-062 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -176,7 +178,25 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     18 h, avec corrections, contrats à décider, demandes de l’annuaire, inscriptions et suppressions, élèves en alerte
     sans encouragement depuis 7 jours, questions ouvertes et messages non lus ; rien quand rien n’attend.
   - Contrat 1.18.0 (catégorie `reminder`), migration `20261214000100` (`tracking.reminder_checks`), route interne
-    `GET /v1/internal/learning/cards/today` ; catalogue des testeurs complété.
+    `GET /v1/internal/learning/cards/today` (devenue `/reminders` avec EVO-064) ; catalogue des testeurs complété.
+
+- ✅ **EVO-064 Rappels et alertes complétés.** *Fait le 15 décembre 2026, à déployer avec EVO-062.* Demande du
+  responsable produit du 15 décembre 2026 : tous les rappels utiles pour que l’élève poursuive son travail, et des
+  alertes pour les autres comptes. Même catégorie « Rappels », mêmes heures de Paris, une seule fois par palier ou par
+  objet.
+  - Élève, de 8 h à 20 h : relance après 3, 7, 14 puis 30 jours sans activité du parcours (elle remplace le rappel de
+    séance ce jour-là ; après 7 jours, plus un mot des séances en retard ; à 14 jours, elle propose la pause) ; accueil
+    pas terminé 2 puis 7 jours après l’activation (rien pour un élève accompagné) ; fin de pause la veille de la
+    reprise ; message du professeur, du correcteur ou de l’équipe non lu depuis 24 h ; bilan de la semaine le lundi
+    (minutes, séances faites, séances prévues).
+  - Élève, de 18 h à 21 h : proposition de contrat sans réponse depuis 2 puis 5 jours.
+  - Professeur référent : un élève passe en alerte (à toute heure, une fois par alerte, avec la raison) ; le lundi, sa
+    fiche absente de l’annuaire pour une raison qu’il corrige (accueil, langue, présentation trop courte).
+  - Point du jour : signalements et retours des testeurs pour l’administration, élèves en alerte sans professeur,
+    « dont N en retard » pour les demandes de suivi (5 jours) et les inscriptions (14 jours).
+  - Route interne d’Apprentissage `GET /v1/internal/learning/reminders` (cartes et contrats) ; fiche d’annuaire lue
+    chez Identités ; migration `20261214000100` élargie (genre `directory`), pas encore en production ; catalogue des
+    testeurs complété.
 
 ## P1 · Correctifs
 

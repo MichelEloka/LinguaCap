@@ -24272,7 +24272,7 @@
           "directory",
           "reminder"
         ],
-        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_cards, reminder_daily)."
+        "description": "Catégorie d’avis : préfixe du genre de l’avis (planning_*, path_*, contract_*, grading_*, assignment_*, report_* depuis 1.15.0 ; follow_* et directory_* depuis 1.16.0 : suiveurs, annuaire et demandes de suivi ; reminder_* depuis 1.18.0 : rappels automatiques, reminder_session, reminder_milestone, reminder_inactive, reminder_onboarding, reminder_resume, reminder_message, reminder_weekly, reminder_cards, reminder_contract, reminder_daily, reminder_alert, reminder_directory)."
       },
       "Notification": {
         "type": "object",

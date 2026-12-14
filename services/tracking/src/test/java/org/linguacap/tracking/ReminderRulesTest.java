@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
@@ -136,6 +137,125 @@ class ReminderRulesTest {
         Avis one = ReminderRules.daily(WEBER, Map.of(Todo.SIGNUPS, 1));
         assertEquals("Votre point du jour : un élément à traiter", one.title());
         assertEquals("/espace/utilisateurs?onglet=demandes", one.link());
+
+        Map<Todo, Integer> admin = new EnumMap<>(Todo.class);
+        admin.put(Todo.TEACHER_REQUESTS, 2);
+        admin.put(Todo.SIGNUPS, 3);
+        admin.put(Todo.REPORTS, 1);
+        admin.put(Todo.TESTS, 4);
+        Map<Todo, Integer> overdue = Map.of(Todo.SIGNUPS, 2, Todo.TEACHER_REQUESTS, 0, Todo.REPORTS, 5);
+        assertEquals("Aujourd’hui : 2 demandes d’élèves à examiner, 3 inscriptions à examiner (dont 2 en retard),"
+                + " 1 signalement à traiter (dont 1 en retard) et 4 retours de testeurs à lire.",
+                ReminderRules.daily(WEBER, admin, overdue).body(), "Retard borné au nombre d’éléments");
+    }
+
+    @Test
+    void lesPaliersNeSeDéclenchentQuUneFois() {
+        assertEquals(0, ReminderRules.step(2, ReminderRules.INACTIVE_DAYS));
+        assertEquals(3, ReminderRules.step(3, ReminderRules.INACTIVE_DAYS));
+        assertEquals(3, ReminderRules.step(6, ReminderRules.INACTIVE_DAYS));
+        assertEquals(7, ReminderRules.step(7, ReminderRules.INACTIVE_DAYS));
+        assertEquals(14, ReminderRules.step(29, ReminderRules.INACTIVE_DAYS));
+        assertEquals(30, ReminderRules.step(400, ReminderRules.INACTIVE_DAYS));
+        assertEquals(0, ReminderRules.step(1, ReminderRules.CONTRACT_DAYS));
+        assertEquals(5, ReminderRules.step(9, ReminderRules.CONTRACT_DAYS));
+    }
+
+    @Test
+    void lesRelancesDInactivitéSuiventLesPaliers() {
+        Avis three = ReminderRules.inactive(LEA, 3, TODAY_SESSION);
+        assertEquals("reminder_inactive", three.kind());
+        assertEquals("Trois jours sans avancer dans votre parcours", three.title());
+        assertEquals("/espace/seance/" + TODAY_SESSION, three.link(), "Lien : la prochaine séance");
+        assertEquals(LEA, three.learnerId());
+        assertEquals("Une semaine sans avancer dans votre parcours", ReminderRules.inactive(LEA, 7, null).title());
+        assertEquals("/espace/planning", ReminderRules.inactive(LEA, 7, null).link(), "Sans séance due : le planning");
+        assertTrue(ReminderRules.inactive(LEA, 14, null).body().contains("pause"), "Proposer la pause");
+        assertEquals("Un mois sans avancer dans votre parcours", ReminderRules.inactive(LEA, 30, null).title());
+        assertNull(ReminderRules.inactive(LEA, 0, null));
+        assertNull(ReminderRules.inactive(LEA, 5, null));
+    }
+
+    @Test
+    void lÉlèveEstGuidéHorsDesSéances() {
+        Avis start = ReminderRules.onboarding(LEA, false);
+        assertEquals("reminder_onboarding", start.kind());
+        assertEquals("/espace/accueil", start.link());
+        assertTrue(start.body().startsWith("Encore quelques étapes"), start.body());
+        assertTrue(ReminderRules.onboarding(LEA, true).body().contains("valider"), "Planning à valider");
+
+        Avis resume = ReminderRules.resume(LEA, TUESDAY.plusDays(1));
+        assertEquals("reminder_resume", resume.kind());
+        assertTrue(resume.body().startsWith("Fin de votre pause le mercredi 16 décembre"), resume.body());
+
+        assertEquals("Message non lu de Mme Weber", ReminderRules.message(LEA, "teacher", "Mme Weber").title());
+        assertEquals("Message non lu de votre correcteur", ReminderRules.message(LEA, "reviewer", null).title());
+        assertEquals("Message non lu de l’équipe LinguaCap", ReminderRules.message(LEA, "team", "Admin").title());
+        assertEquals("/espace/messages", ReminderRules.message(LEA, "teacher", null).link());
+
+        Avis week = ReminderRules.weekly(LEA, 95, 3, 4);
+        assertEquals("reminder_weekly", week.kind());
+        assertEquals("Votre semaine : 95 min, 3 séances", week.title());
+        assertEquals("La semaine dernière : 95 min de pratique et 3 séances faites. Cette semaine : 4 séances prévues.",
+                week.body());
+        Avis idle = ReminderRules.weekly(LEA, 0, 0, 1);
+        assertEquals("Votre semaine : on repart ?", idle.title());
+        assertEquals("Pas de pratique la semaine dernière. Cette semaine : 1 séance prévue.", idle.body());
+
+        Avis contract = ReminderRules.contract(LEA, 1, 2);
+        assertEquals("reminder_contract", contract.kind());
+        assertEquals("Votre contrat attend votre réponse", contract.title());
+        assertEquals("/espace/contrat", contract.link());
+        assertEquals("2 propositions de contrat attendent votre réponse", ReminderRules.contract(LEA, 2, 5).title());
+    }
+
+    @Test
+    void leSoirDeLÉlèveSeLitDansLaRéponseDApprentissage() throws Exception {
+        ObjectMapper json = new ObjectMapper();
+        var both = json.readTree("""
+                {"due": 6, "newAvailable": 0, "reviewedToday": 0, "streakDays": 2, "total": 40,
+                 "contractsAwaiting": 1, "contractsWaitingSince": "2026-12-13T10:15:00+01:00"}
+                """);
+        List<Reminders.Pending> pending = Reminders.evening(LEA, both, TUESDAY);
+        assertEquals(List.of("reminder_cards", "reminder_contract"), pending.stream().map(p -> p.avis().kind()).toList());
+        assertEquals(ReminderRules.source("contract", LEA.toString(), "2026-12-13", "2"), pending.get(1).source());
+        assertTrue(pending.get(1).avis().body().startsWith("Proposée il y a 2 jours"), pending.get(1).avis().body());
+
+        var fresh = json.readTree("""
+                {"due": 0, "newAvailable": 0, "reviewedToday": 0, "streakDays": 0, "total": 0,
+                 "contractsAwaiting": 1, "contractsWaitingSince": "2026-12-14T18:00:00Z"}
+                """);
+        assertTrue(Reminders.evening(LEA, fresh, TUESDAY).isEmpty(), "Proposition d’hier : pas encore de rappel");
+        assertTrue(Reminders.evening(LEA, json.readTree("{}"), TUESDAY).isEmpty(), "Réponse vide (pas élève)");
+        var broken = json.readTree("""
+                {"due": 0, "newAvailable": 0, "reviewedToday": 0, "contractsAwaiting": 1, "contractsWaitingSince": "hier"}
+                """);
+        assertTrue(Reminders.evening(LEA, broken, TUESDAY).isEmpty(), "Date illisible");
+    }
+
+    @Test
+    void leProfesseurEstPrévenuDesAlertesEtDeSaFiche() {
+        UUID learner = TODAY_SESSION;
+        Avis alert = ReminderRules.alert(WEBER, learner, "Léa Martin", "3 séances en retard depuis 4 jours");
+        assertEquals("reminder_alert", alert.kind());
+        assertEquals(WEBER, alert.recipientId());
+        assertEquals(learner, alert.learnerId());
+        assertEquals("Léa Martin a besoin d’une relance", alert.title());
+        assertTrue(alert.body().startsWith("3 séances en retard depuis 4 jours. "), alert.body());
+        assertEquals("/espace/eleves/" + learner, alert.link());
+        assertEquals("Un de vos élèves a besoin d’une relance", ReminderRules.alert(WEBER, learner, null, null).title());
+
+        Avis bio = ReminderRules.directory(WEBER, List.of("short_bio"));
+        assertEquals("reminder_directory", bio.kind());
+        assertEquals("/espace/profil", bio.link());
+        assertTrue(bio.body().contains(ReminderRules.MIN_BIO + " caractères"), bio.body());
+        assertEquals("/espace", ReminderRules.directory(WEBER, List.of("short_bio", "not_onboarded")).link(),
+                "L’accueil d’abord");
+        assertTrue(ReminderRules.directory(WEBER, List.of("no_language", "too_many_requests")).body().contains("langue"));
+        assertNull(ReminderRules.directory(WEBER, List.of()), "Listé");
+        assertNull(ReminderRules.directory(WEBER, List.of("not_accepting")), "Son choix");
+        assertNull(ReminderRules.directory(WEBER, List.of("short_bio", "hidden")), "Masqué par l’administration");
+        assertNull(ReminderRules.directory(WEBER, List.of("too_many_requests")), "Rien à corriger dans la fiche");
     }
 
     @Test
@@ -148,7 +268,18 @@ class ReminderRulesTest {
         Map<Todo, Integer> everything = new EnumMap<>(Todo.class);
         for (Todo todo : Todo.values()) everything.put(todo, 999);
         all.add(ReminderRules.daily(WEBER, everything));
+        all.add(ReminderRules.daily(WEBER, everything, everything));
         for (Todo todo : Todo.values()) all.add(ReminderRules.daily(WEBER, Map.of(todo, 1)));
+        for (int step : ReminderRules.INACTIVE_DAYS) all.add(ReminderRules.inactive(LEA, step, TODAY_SESSION));
+        all.add(ReminderRules.onboarding(LEA, true));
+        all.add(ReminderRules.onboarding(LEA, false));
+        all.add(ReminderRules.resume(LEA, TUESDAY.plusDays(1)));
+        String longName = "N".repeat(160);
+        all.add(ReminderRules.message(LEA, "teacher", longName));
+        all.add(ReminderRules.weekly(LEA, 99_999, 999, 999));
+        all.add(ReminderRules.contract(LEA, 99, 999));
+        all.add(ReminderRules.alert(WEBER, LEA, longName, "x".repeat(400)));
+        for (String reason : ReminderRules.DIRECTORY_FIXABLE) all.add(ReminderRules.directory(WEBER, List.of(reason)));
         for (Avis avis : all) {
             assertTrue(KIND.matcher(avis.kind()).matches(), avis.kind());
             assertEquals(ReminderRules.CATEGORY, avis.kind().split("_")[0]);

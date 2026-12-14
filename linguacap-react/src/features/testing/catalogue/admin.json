@@ -163,11 +163,11 @@
       "title": "Recevoir le point du jour",
       "where": "/espace/notifications",
       "steps": [
-        "Un jour de semaine, après 8 h (heure de Paris), avoir quelque chose en attente (inscription, suppression, contrat, correction, message de l’équipe).",
+        "Un jour de semaine, après 8 h (heure de Paris), avoir quelque chose en attente (inscription, suppression, signalement, retour de testeur, élève en alerte sans professeur, contrat, correction, message de l’équipe).",
         "Ouvrir la cloche.",
         "Cliquer le rappel."
       ],
-      "expected": "Un seul « Votre point du jour : N éléments à traiter » par jour liste ce qui attend et ouvre le premier écran concerné (par exemple l’onglet « Demandes » des utilisateurs). Rien le week-end, ni quand rien n’attend ; « Rappels » se masque dans les réglages."
+      "expected": "Un seul « Votre point du jour : N éléments à traiter » par jour liste ce qui attend, avec les inscriptions de plus de 14 jours « en retard », et ouvre le premier écran concerné (par exemple l’onglet « Demandes » des utilisateurs). Rien le week-end, ni quand rien n’attend ; « Rappels » se masque dans les réglages."
     },
     {
       "id": "admin.eleves.liste",

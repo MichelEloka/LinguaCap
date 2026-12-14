@@ -1520,7 +1520,33 @@
         "Ouvrir la cloche.",
         "Cliquer le rappel."
       ],
-      "expected": "Un seul « Votre point du jour : N éléments à traiter » par jour liste ce qui attend (corrections, contrats à décider, demandes d’élèves, élèves à relancer, questions, messages non lus) et ouvre le premier écran concerné. Rien le week-end, ni quand rien n’attend ; « Rappels » se masque dans les réglages."
+      "expected": "Un seul « Votre point du jour : N éléments à traiter » par jour liste ce qui attend (corrections, contrats à décider, demandes d’élèves, avec celles qui attendent depuis plus de 5 jours « en retard », élèves à relancer, questions, messages non lus) et ouvre le premier écran concerné. Rien le week-end, ni quand rien n’attend ; « Rappels » se masque dans les réglages."
+    },
+    {
+      "id": "teacher.notifications.alerte-eleve",
+      "area": "notifications",
+      "title": "Être prévenu quand un élève passe en alerte",
+      "where": "/espace/notifications",
+      "steps": [
+        "Avoir un élève dont le rythme décroche (séances en retard, bilan non remis).",
+        "Au passage suivant du Suivi, ouvrir la cloche.",
+        "Cliquer le rappel."
+      ],
+      "expected": "« <Élève> a besoin d’une relance » donne la raison de l’alerte et ouvre la fiche de l’élève, une seule fois par alerte.",
+      "condition": "Élève en alerte"
+    },
+    {
+      "id": "teacher.notifications.fiche-annuaire",
+      "area": "notifications",
+      "title": "Être rappelé de compléter ma fiche d’annuaire",
+      "where": "/espace/notifications",
+      "steps": [
+        "Avoir une présentation de moins de 80 caractères ou aucune langue enseignée.",
+        "Le lundi, après 8 h, ouvrir la cloche.",
+        "Cliquer le rappel."
+      ],
+      "expected": "« Votre fiche n’apparaît pas dans l’annuaire » dit quoi corriger et ouvre « Mon profil » ; un rappel par semaine au plus, aucun si vous avez choisi de ne plus accueillir d’élèves.",
+      "condition": "Fiche absente de l’annuaire"
     },
     {
       "id": "teacher.telephone.navigation",

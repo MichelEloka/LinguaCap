@@ -3301,6 +3301,81 @@
       "expected": "Un rappel « N cartes à revoir aujourd’hui » (ou « De nouvelles cartes vous attendent ») mentionne la série en cours et ouvre « Mes cartes ». Aucun rappel si vous avez déjà révisé ce jour-là, ni après 21 h."
     },
     {
+      "id": "learner.notifications.relance-inactivite",
+      "area": "notifications",
+      "title": "Être relancé après quelques jours sans avancer",
+      "where": "/espace/notifications",
+      "steps": [
+        "Avoir un parcours en cours et ne faire aucune activité de cours pendant 3 jours (les cartes ne comptent pas).",
+        "Le jour suivant, après 8 h (heure de Paris), ouvrir la cloche.",
+        "Cliquer le rappel."
+      ],
+      "expected": "Un rappel « Trois jours sans avancer dans votre parcours » ouvre la prochaine séance (ou le planning) ; ce jour-là, pas de rappel de séance en plus. D’autres suivent à 7, 14 et 30 jours (à 14 jours, il propose la pause), une seule fois chacun.",
+      "condition": "Parcours en cours"
+    },
+    {
+      "id": "learner.notifications.rappel-accueil",
+      "area": "notifications",
+      "title": "Être rappelé de terminer l’accueil",
+      "where": "/espace/notifications",
+      "steps": [
+        "Activer un compte élève autonome sans terminer l’accueil (niveau, objectif, jours d’étude).",
+        "Deux jours plus tard, après 8 h, ouvrir la cloche.",
+        "Cliquer le rappel."
+      ],
+      "expected": "« Terminez votre accueil » ouvre l’accueil à l’étape en cours ; un second rappel arrive au bout de 7 jours, plus rien après 30 jours ni une fois le parcours démarré.",
+      "condition": "Accueil pas terminé"
+    },
+    {
+      "id": "learner.notifications.rappel-reprise",
+      "area": "notifications",
+      "title": "Être prévenu de la fin de ma pause",
+      "where": "/espace/notifications",
+      "steps": [
+        "Mettre le parcours en pause avec une date de reprise.",
+        "La veille de cette date, après 8 h, ouvrir la cloche."
+      ],
+      "expected": "« Vos séances reprennent demain » donne la date de reprise et ouvre le planning, une seule fois.",
+      "condition": "Pause avec date de reprise"
+    },
+    {
+      "id": "learner.notifications.rappel-message",
+      "area": "notifications",
+      "title": "Être rappelé d’un message non lu",
+      "where": "/espace/notifications",
+      "steps": [
+        "Recevoir un message de votre professeur, de votre correcteur ou de l’équipe LinguaCap et ne pas l’ouvrir.",
+        "Le lendemain (plus de 24 h après), entre 8 h et 20 h, ouvrir la cloche.",
+        "Cliquer le rappel."
+      ],
+      "expected": "« Message non lu de … » (nom de l’auteur, ou « l’équipe LinguaCap ») ouvre « Mes messages » ; une seule fois par message, et rien si le message a été lu."
+    },
+    {
+      "id": "learner.notifications.bilan-semaine",
+      "area": "notifications",
+      "title": "Recevoir le bilan de ma semaine",
+      "where": "/espace/notifications",
+      "steps": [
+        "Avoir un parcours en cours.",
+        "Le lundi, après 8 h, ouvrir la cloche."
+      ],
+      "expected": "« Votre semaine : N min, N séances » (ou « Votre semaine : on repart ? ») résume la pratique de la semaine passée et annonce les séances prévues ; il ouvre le planning. Un seul par semaine.",
+      "condition": "Parcours en cours"
+    },
+    {
+      "id": "learner.notifications.rappel-contrat",
+      "area": "notifications",
+      "title": "Être rappelé d’une proposition de contrat sans réponse",
+      "where": "/espace/notifications",
+      "steps": [
+        "Recevoir une proposition de contrat de votre professeur et ne pas y répondre pendant 2 jours.",
+        "Après 18 h (heure de Paris), ouvrir la cloche.",
+        "Cliquer le rappel."
+      ],
+      "expected": "« Votre contrat attend votre réponse » ouvre « Mon contrat » ; un second rappel arrive au bout de 5 jours, plus rien une fois la proposition acceptée ou refusée.",
+      "condition": "Élève accompagné"
+    },
+    {
       "id": "learner.notifications.masquer-rappels",
       "area": "notifications",
       "title": "Masquer les rappels",

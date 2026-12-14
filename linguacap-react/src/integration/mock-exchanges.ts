@@ -621,8 +621,9 @@ function seedExchanges(): ExchangeData {
     id: newId(), recipientId: IDS.weber, kind: 'contract_proposed', title: 'Yanis Benali vous propose un contrat',
     body: 'Objectif A2 : la proposition attend votre décision.', link: '/espace/contrats', learnerId: IDS.yanis, createdAt: hoursAgo(240), readAt: hoursAgo(200),
   });
-  // Rappels automatiques (EVO-062) : textes du traitement de Suivi (ReminderRules), pour Nora dont le parcours est en
-  // cours. Le point du jour du professeur est déjà lu (les comptes de la cloche du professeur restent ceux des tests).
+  // Rappels automatiques (EVO-062, EVO-064) : textes du traitement de Suivi (ReminderRules), pour Nora dont le parcours
+  // est en cours (le bilan du lundi est déjà lu). Le point du jour du professeur est déjà lu (les comptes de la cloche du
+  // professeur restent ceux des tests).
   seed.notifications.push({
     id: newId(), recipientId: IDS.parcours, kind: 'reminder_session', title: 'Votre séance du jour vous attend',
     body: 'À faire avant 20 h : quelques minutes suffisent pour avancer.', link: '/espace/planning', learnerId: IDS.parcours,
@@ -632,6 +633,11 @@ function seedExchanges(): ExchangeData {
     id: newId(), recipientId: IDS.parcours, kind: 'reminder_cards', title: '8 cartes à revoir aujourd’hui',
     body: 'Révisez avant minuit pour prolonger votre série de 3 jours.', link: '/espace/cartes', learnerId: IDS.parcours,
     createdAt: hoursAgo(1), readAt: null,
+  });
+  seed.notifications.push({
+    id: newId(), recipientId: IDS.parcours, kind: 'reminder_weekly', title: 'Votre semaine : 85 min, 3 séances',
+    body: 'La semaine dernière : 85 min de pratique et 3 séances faites. Cette semaine : 3 séances prévues.',
+    link: '/espace/planning', learnerId: IDS.parcours, createdAt: hoursAgo(50), readAt: hoursAgo(48),
   });
   seed.notifications.push({
     id: newId(), recipientId: IDS.weber, kind: 'reminder_daily', title: 'Votre point du jour : 4 éléments à traiter',

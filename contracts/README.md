@@ -233,19 +233,29 @@ Recette dans la plateforme : l’administration marque des comptes testeurs ; le
 
 **Ordre de mise en production** : migrations `20261212000100` (Identités) et `20261212000200` (Suivi), droits dans `infra/pilot/db-grants.sql` ; services Identités puis Suivi (Suivi lit `tester` sur `/v1/me` et appelle `GET /v1/internal/identity/test-accounts`), passerelle, interface ; aucun secret ni tâche nouveaux.
 
-## Rappels automatiques (contrat 1.18.0, EVO-062)
+## Rappels automatiques (contrat 1.18.0, EVO-062 et EVO-064)
 
 Le traitement périodique de Suivi (`jobs/sync`, toutes les 15 minutes) crée des avis de rappel, heures de Paris, sans route publique nouvelle.
 
 **Avis** : catégorie `reminder` (`NotificationCategory`, `muted` : 9 au plus ; masquée, elle arrête tous les rappels du compte). Genres :
-- `reminder_session` (élève, objectif actif, de 8 h à 20 h, un par jour) : séance du jour encore à faire, sinon séances en retard ; lien vers la séance (`/espace/seance/{sessionId}`).
-- `reminder_milestone` (élève, de 8 h à 20 h) : bilan intermédiaire ou examen final dû dans les 3 jours, une fois par bilan et par date ; lien `/espace/planning`.
-- `reminder_cards` (élève, de 18 h à 21 h, un par jour) : cartes à revoir ou nouvelles s’il n’a pas encore révisé ce jour-là ; lien `/espace/cartes`.
-- `reminder_daily` (professeur référent, correcteur désigné, administration ; du lundi au vendredi, de 8 h à 18 h, un par jour) : « point du jour » (corrections, contrats, demandes de l’annuaire, inscriptions, suppressions, élèves en alerte sans encouragement depuis 7 jours, questions ouvertes, messages non lus), rien s’il n’y a rien ; lien vers le premier élément.
+- Élève, de 8 h à 20 h :
+  - `reminder_session` (objectif actif, un par jour) : séance du jour encore à faire, sinon séances en retard ; lien vers la séance (`/espace/seance/{sessionId}`). Rien le jour d’une relance d’inactivité ; après 7 jours sans activité, plus un mot des retards.
+  - `reminder_milestone` : bilan intermédiaire ou examen final dû dans les 3 jours, une fois par bilan et par date ; lien `/espace/planning`.
+  - `reminder_inactive` (objectif actif) : relance après 3, 7, 14 puis 30 jours sans activité du parcours (les cartes ne comptent pas), une par palier ; lien vers la prochaine séance, sinon `/espace/planning`.
+  - `reminder_onboarding` : accueil pas terminé 2 puis 7 jours après l’activation du compte (dans les 30 jours ; rien pour un élève accompagné) ; lien `/espace/accueil`.
+  - `reminder_resume` : fin de pause le lendemain ; lien `/espace/planning`.
+  - `reminder_message` : message du professeur, du correcteur ou de l’équipe non lu depuis 24 h (envoyé dans les 72 dernières heures, non masqué), une fois par message ; lien `/espace/messages`.
+  - `reminder_weekly` (le lundi, objectif actif, sauf relance le même jour) : minutes de pratique et séances faites la semaine passée, séances prévues cette semaine ; lien `/espace/planning`.
+- Élève, de 18 h à 21 h :
+  - `reminder_cards` (un par jour) : cartes à revoir ou nouvelles s’il n’a pas encore révisé ce jour-là ; lien `/espace/cartes`.
+  - `reminder_contract` : proposition de contrat de l’équipe sans réponse depuis 2 puis 5 jours ; lien `/espace/contrat`.
+- Professeur référent, à toute heure : `reminder_alert` quand un de ses élèves passe en alerte (alerte ouverte depuis moins de 2 jours, une fois par alerte) ; lien `/espace/eleves/{learnerId}`.
+- Professeur, le lundi de 8 h à 18 h : `reminder_directory` si sa fiche est absente de l’annuaire pour une raison qu’il corrige lui-même (accueil à terminer, aucune langue, présentation trop courte) ; lien `/espace` (accueil) ou `/espace/profil`.
+- Personnel (professeur référent, correcteur désigné, administration), du lundi au vendredi de 8 h à 18 h : `reminder_daily`, « point du jour » (corrections, contrats, demandes de suivi, inscriptions, suppressions, signalements, retours de testeurs, élèves en alerte sans encouragement depuis 7 jours — l’administration compte ceux qui n’ont pas de professeur —, questions ouvertes, messages non lus ; « dont N en retard » pour les demandes de suivi de plus de 5 jours et les inscriptions de plus de 14 jours), rien s’il n’y a rien ; lien vers le premier élément.
 
-**Route interne** : `GET /v1/internal/learning/cards/today` (Suivi → Apprentissage, pour le compte de l’élève) → `{ due, newAvailable, reviewedToday, streakDays, total }` ; 404 pour un compte qui n’est pas élève. Le point du jour réutilise les routes d’attention de la cloche (Apprentissage, Évaluations, Identités) pour le compte du destinataire.
+**Routes internes** : `GET /v1/internal/learning/reminders` (Suivi → Apprentissage, pour le compte de l’élève) → `{ due, newAvailable, reviewedToday, streakDays, total, contractsAwaiting, contractsWaitingSince }` ; 404 pour un compte qui n’est pas élève. La fiche d’annuaire est lue par `GET /v1/me/directory-card` d’Identités pour le compte du professeur (`listed`, `reasons`). Le point du jour réutilise les routes d’attention de la cloche (Apprentissage, Évaluations, Identités) pour le compte du destinataire.
 
-**Ordre de mise en production** : migration `20261214000100` (`tracking.reminder_checks`, droits dans `infra/pilot/db-grants.sql`) ; Apprentissage avant Suivi (sinon pas de rappel des cartes ce jour-là, sans erreur) ; Suivi avant l’interface (l’ancien service refuse `reminder` dans `muted`) ; aucun secret ni tâche nouveaux.
+**Ordre de mise en production** : migration `20261214000100` (`tracking.reminder_checks`, droits dans `infra/pilot/db-grants.sql`) ; Apprentissage avant Suivi (sinon pas de rappel du soir ce jour-là, sans erreur) ; Suivi avant l’interface (l’ancien service refuse `reminder` dans `muted`) ; aucun secret ni tâche nouveaux.
 
 ## Règles
 

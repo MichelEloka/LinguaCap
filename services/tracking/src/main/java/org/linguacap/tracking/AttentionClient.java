@@ -57,11 +57,28 @@ class AttentionClient {
     }
 
     /**
-     * Apprentissage : cartes du jour de l'élève pour le rappel du soir (EVO-062, { due, newAvailable, reviewedToday,
-     * streakDays, total }) ; un compte qui n'est pas élève, ou Apprentissage pas encore déployé (404), donne un objet vide.
+     * Apprentissage : ce qui attend l'élève pour les rappels du soir (EVO-062, EVO-064 : { due, newAvailable,
+     * reviewedToday, streakDays, total, contractsAwaiting, contractsWaitingSince }) ; un compte qui n'est pas élève, ou
+     * Apprentissage pas encore déployé (404), donne un objet vide.
      */
-    CompletableFuture<JsonNode> cards(UUID learnerId, String requestId) {
-        return call(learningUrl, "/v1/internal/learning/cards/today", learnerId, requestId, true);
+    CompletableFuture<JsonNode> learnerReminders(UUID learnerId, String requestId) {
+        return call(learningUrl, "/v1/internal/learning/reminders", learnerId, requestId, true);
+    }
+
+    /**
+     * Identités : fiche d'annuaire du professeur ({@code GET /v1/me/directory-card} pour son compte : { listed, reasons },
+     * EVO-064) ; un compte qui n'est pas professeur (403) ou une route absente (404) donne un objet vide.
+     */
+    CompletableFuture<JsonNode> directoryCard(UUID teacherId, String requestId) {
+        return CompletableFuture.supplyAsync(() -> {
+            var result = services.exchange(identityUrl, "/v1/me/directory-card", "GET", teacherId, null, "", "", false,
+                    requestId);
+            if (result.status() == 403 || result.status() == 404) return JsonNodeFactory.instance.objectNode();
+            if (result.status() != 200 || result.body() == null || !result.body().isObject()) {
+                throw new IllegalStateException("HTTP " + result.status());
+            }
+            return result.body();
+        }, executor);
     }
 
     private CompletableFuture<JsonNode> call(String base, String path, UUID callerId, String requestId) {

@@ -21,14 +21,14 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
     report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
     follow: 'Un proche commence ou arrête de suivre vos progrès, ou votre professeur vous propose un suiveur.',
     directory: 'Un professeur de l’annuaire accepte ou refuse votre demande de suivi, ou elle expire.',
-    reminder: 'Le matin, votre séance du jour ou à rattraper et vos bilans à venir ; le soir, vos cartes à réviser.',
+    reminder: 'Votre séance du jour, vos bilans à venir, une relance si vous décrochez, les messages non lus et le bilan du lundi ; le soir, vos cartes et votre contrat.',
   },
   teacher: {
     planning: 'Un élève modifie son planning, se met en pause ou reprend.',
     contract: 'Un élève accepte, refuse ou retire une proposition de contrat.',
     assignment: 'Un élève vous est confié.',
     report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
-    reminder: 'En semaine, votre point du jour : corrections, contrats, demandes, élèves à relancer, questions et messages.',
+    reminder: 'Un élève qui passe en alerte ; en semaine, votre point du jour (corrections, contrats, demandes, élèves à relancer, questions, messages) ; le lundi, votre fiche d’annuaire.',
   },
   staff: {
     assignment: 'Un élève autonome vous est confié pour la correction.',
@@ -38,7 +38,7 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
   admin: {
     assignment: 'Un élève change de professeur ou de correcteur.',
     report: 'L’équipe LinguaCap répond à l’un de vos signalements ou le clôt.',
-    reminder: 'En semaine, votre point du jour : inscriptions, suppressions, contrats, corrections et messages de l’équipe.',
+    reminder: 'En semaine, votre point du jour : inscriptions, suppressions, signalements, retours des testeurs, élèves sans professeur à relancer, contrats, corrections et messages de l’équipe.',
   },
   follower: {
     follow: 'Un élève vous invite ou arrête son suivi, franchit une étape, et la synthèse de la semaine chaque lundi.',
