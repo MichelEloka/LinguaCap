@@ -4583,11 +4583,12 @@ if (process.argv.includes('--browser')) {
     await page.getByLabel('Adresse e-mail').fill(email);
     await page.getByLabel('Mot de passe', { exact: true }).fill(password);
     await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
-    // Accueil : prochaine séance, puis message du professeur dans sa rubrique (barre de navigation mobile).
+    // Accueil : prochaine séance, puis message du professeur dans sa rubrique (barre de navigation mobile, libellés
+    // courts depuis EVO-061 : « Messages », un compte de non-lus pouvant suivre).
     const mobileNav = page.getByRole('navigation', { name: 'Raccourcis mobiles' });
     await expect(page.getByText('Ma prochaine séance')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('heading', { name: 'Au café' })).toBeVisible();
-    await mobileNav.getByRole('link', { name: 'Mes messages' }).click();
+    await mobileNav.getByRole('link', { name: /^Messages/ }).click();
     await expect(page.getByText('Bravo pour cette première séance !')).toBeVisible();
     await mobileNav.getByRole('link', { name: 'Aujourd’hui' }).click();
     await page.getByRole('link', { name: 'Commencer la séance' }).click();
