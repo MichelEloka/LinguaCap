@@ -27,13 +27,17 @@ import org.jboss.logging.Logger;
 
 /**
  * Courriels transactionnels d'Identités (Q1), envoyés par l'API HTTP de Resend : inscription validée, inscription
- * refusée, suppression programmée, suppression effectuée. Aucun contenu marketing ; les courriels
- * d'authentification (invitation, mot de passe) restent chez Supabase.
+ * refusée, suppression programmée, suppression effectuée. Aucun contenu marketing.
  * <p>
  * Un message par genre, par compte et par jour au plus ; journal identity.mail_log sans adresse ni contenu (genre,
  * date, identifiant du fournisseur), effacé avec le compte. Sans RESEND_API_KEY, rien ne part : une ligne de journal
  * sans donnée personnelle le signale. Aucune adresse n'est écrite dans un journal ni dans une URL. Un échec d'envoi
  * n'interrompt jamais l'action qui l'a déclenché.
+ * <p>
+ * Liens d'authentification (invitation, confirmation d'inscription, invitation de suiveur, choix du mot de passe) :
+ * Supabase prépare le lien sans l'envoyer et {@link #sendLink} l'achemine, ce qui libère les invitations de la limite
+ * horaire d'e-mails de Supabase Auth. Ni journal (le compte n'existe pas encore) ni limite par jour : chaque envoi
+ * porte un lien neuf. Le lien n'est jamais journalisé.
  */
 @ApplicationScoped
 class Mailer {
@@ -43,7 +47,9 @@ class Mailer {
 
     enum Kind {
         SIGNUP_APPROVED("signup_approved"), SIGNUP_REJECTED("signup_rejected"),
-        DELETION_SCHEDULED("deletion_scheduled"), DELETION_DONE("deletion_done");
+        DELETION_SCHEDULED("deletion_scheduled"), DELETION_DONE("deletion_done"),
+        INVITATION("invitation"), SIGNUP_CONFIRMATION("signup_confirmation"),
+        FOLLOWER_INVITATION("follower_invitation"), PASSWORD_SETUP("password_setup");
 
         final String code;
 
@@ -70,9 +76,8 @@ class Mailer {
      */
     boolean send(Kind kind, UUID userId, String email, Map<String, String> params, boolean recordLog) {
         try {
-            if (email == null || !AccountRules.validEmail(AccountRules.normalizeEmail(email))) return false;
-            String key = resendKey.orElse("").strip();
-            if (key.isEmpty()) {
+            if (!validAddress(email)) return false;
+            if (!ready()) {
                 LOG.infof("Transactional mail %s not sent: RESEND_API_KEY is not configured", kind.code);
                 return false;
             }
@@ -81,32 +86,72 @@ class Mailer {
                 return false;
             }
             Message message = compose(kind, params, appUrl(siteUrl.orElse("")));
+            // Rejouer le même envoi le même jour ne crée pas de second message chez Resend.
+            Sent sent = post(kind, email, message, kind.code + "/" + userId + "/" + LocalDate.now(PARIS));
+            if (sent == null) return false;
+            if (recordLog) log(userId, kind, sent.providerId());
+            return true;
+        } catch (RuntimeException error) {
+            LOG.warnf("Transactional mail %s not sent (%s)", kind.code, error.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    /** Resend est configuré : les liens d'authentification partent par lui plutôt que par Supabase Auth. */
+    boolean ready() {
+        return !resendKey.orElse("").strip().isEmpty();
+    }
+
+    /**
+     * Envoie un lien d'authentification préparé par Supabase (params : link, name facultatif). Ni journal ni limite par
+     * jour ; renvoie vrai si Resend a accepté le message.
+     */
+    boolean sendLink(Kind kind, String email, Map<String, String> params) {
+        try {
+            if (!validAddress(email) || !ready()) return false;
+            String link = params.get("link");
+            if (link == null || !link.startsWith("http")) return false;
+            return post(kind, email, compose(kind, params, appUrl(siteUrl.orElse(""))), null) != null;
+        } catch (RuntimeException error) {
+            LOG.warnf("Transactional mail %s not sent (%s)", kind.code, error.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    private record Sent(String providerId) {}
+
+    private static boolean validAddress(String email) {
+        return email != null && AccountRules.validEmail(AccountRules.normalizeEmail(email));
+    }
+
+    /** Appel à l'API de Resend ; null si le message n'est pas parti. */
+    private Sent post(Kind kind, String email, Message message, String idempotencyKey) {
+        try {
             Map<String, Object> body = Map.of("from", from.orElse("LinguaCap <no-reply@notifications.emichfer.org>"),
                     "to", List.of(AccountRules.normalizeEmail(email)), "subject", message.subject(),
                     "text", message.text(), "html", message.html());
-            HttpResponse<String> response = client.send(HttpRequest.newBuilder(URI.create(ENDPOINT))
+            HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(ENDPOINT))
                     .timeout(Duration.ofSeconds(8))
-                    .header("Authorization", "Bearer " + key)
+                    .header("Authorization", "Bearer " + resendKey.orElse("").strip())
                     .header("Content-Type", "application/json")
-                    .header("Accept", "application/json")
-                    // Rejouer le même envoi le même jour ne crée pas de second message chez Resend.
-                    .header("Idempotency-Key", kind.code + "/" + userId + "/" + LocalDate.now(PARIS))
-                    .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build(),
+                    .header("Accept", "application/json");
+            if (idempotencyKey != null) request.header("Idempotency-Key", idempotencyKey);
+            HttpResponse<String> response = client.send(
+                    request.POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build(),
                     HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() / 100 != 2) {
                 LOG.warnf("Transactional mail %s refused by Resend (HTTP %d)", kind.code, response.statusCode());
-                return false;
+                return null;
             }
             String providerId = providerId(response.body());
-            if (recordLog) log(userId, kind, providerId);
             LOG.infof("Transactional mail %s sent (%s)", kind.code, providerId == null ? "no id" : providerId);
-            return true;
+            return new Sent(providerId);
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
-            return false;
-        } catch (IOException | RuntimeException error) {
+            return null;
+        } catch (IOException error) {
             LOG.warnf("Transactional mail %s not sent (%s)", kind.code, error.getClass().getSimpleName());
-            return false;
+            return null;
         }
     }
 
@@ -177,10 +222,46 @@ class Mailer {
     /** Compose un message en français (texte et HTML, valeurs échappées). */
     static Message compose(Kind kind, Map<String, String> params, String appUrl) {
         List<String> paragraphs = new ArrayList<>();
+        List<String> notes = new ArrayList<>();
         String subject;
         String action = null;
         String actionLabel = null;
+        String linkNote = "Ce lien est personnel et ne sert qu’une fois.";
         switch (kind) {
+            case INVITATION -> {
+                subject = "Votre invitation à LinguaCap";
+                paragraphs.add("Un compte LinguaCap vous attend. Pour l’activer, confirmez votre adresse et choisissez "
+                        + "votre mot de passe.");
+                action = params.get("link");
+                actionLabel = "Activer mon compte";
+                notes.add(linkNote + " S’il ne fonctionne plus, demandez à la personne qui vous a invité de vous "
+                        + "renvoyer l’invitation.");
+            }
+            case FOLLOWER_INVITATION -> {
+                subject = "Suivez les progrès d’un élève sur LinguaCap";
+                paragraphs.add("Un élève de LinguaCap vous invite à suivre ses progrès en allemand. Pour accepter, "
+                        + "activez votre compte en choisissant votre mot de passe.");
+                action = params.get("link");
+                actionLabel = "Activer mon compte";
+                notes.add(linkNote + " S’il ne fonctionne plus, demandez à l’élève de vous renvoyer l’invitation.");
+            }
+            case SIGNUP_CONFIRMATION -> {
+                subject = "Confirmez votre adresse pour LinguaCap";
+                paragraphs.add("Merci pour votre demande d’inscription à LinguaCap. Confirmez votre adresse et "
+                        + "choisissez votre mot de passe : l’équipe examinera ensuite votre demande.");
+                action = params.get("link");
+                actionLabel = "Confirmer mon adresse";
+                notes.add(linkNote + " Vous n’êtes pas à l’origine de cette demande ? Ignorez ce message : sans "
+                        + "confirmation, elle sera effacée.");
+            }
+            case PASSWORD_SETUP -> {
+                subject = "Votre accès à LinguaCap";
+                paragraphs.add("Votre adresse a déjà un compte LinguaCap. Pour y accéder, choisissez votre mot de passe "
+                        + "avec le bouton ci-dessous.");
+                action = params.get("link");
+                actionLabel = "Choisir mon mot de passe";
+                notes.add(linkNote);
+            }
             case SIGNUP_APPROVED -> {
                 subject = "Votre compte LinguaCap est ouvert";
                 paragraphs.add("Bonne nouvelle : l’équipe LinguaCap a validé votre demande d’inscription. Votre compte est ouvert.");
@@ -231,29 +312,41 @@ class Mailer {
         }
         String footer = "Ce message vous est envoyé par LinguaCap à la suite d’une action sur votre compte. "
                 + "Merci de ne pas y répondre.";
-        StringBuilder text = new StringBuilder("Bonjour,\n\n");
+        String name = params.get("name") == null ? "" : params.get("name").strip();
+        String greeting = name.isEmpty() || name.length() > 80 ? "Bonjour," : "Bonjour " + name + ",";
+        StringBuilder text = new StringBuilder(greeting).append("\n\n");
         for (String paragraph : paragraphs) text.append(paragraph).append("\n\n");
         if (action != null) text.append(actionLabel).append(" : ").append(action).append("\n\n");
+        for (String note : notes) text.append(note).append("\n\n");
         text.append("L’équipe LinguaCap\n\n—\n").append(footer).append('\n');
 
+        // Charte « Cahier » : papier, encre, accent vert sapin ; le logo complet en tête (texte de secours « LinguaCap »).
         StringBuilder html = new StringBuilder("""
                 <!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>""")
                 .append(escape(subject)).append("""
-                </title></head><body style="margin:0;padding:24px;background:#f6f5f2;font-family:Arial,Helvetica,sans-serif;\
-                color:#1f2328"><div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;padding:28px">\
-                <p style="font-size:18px;font-weight:bold;margin:0 0 20px">LinguaCap</p><p style="margin:0 0 14px">Bonjour,</p>""");
+                </title></head><body style="margin:0;padding:24px;background:#f4f2ec;font-family:Arial,Helvetica,sans-serif;\
+                color:#1d1c1a"><div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2ded4;\
+                border-radius:8px;padding:28px"><p style="margin:0 0 22px"><img src=\"""")
+                .append(escape(appUrl)).append("""
+                /brand/linguacap-wordmark.png" alt="LinguaCap" width="140" height="36" style="display:block;border:0;\
+                font-size:18px;font-weight:bold;color:#1d1c1a"></p><p style="margin:0 0 14px">""")
+                .append(escape(greeting)).append("</p>");
         for (String paragraph : paragraphs) {
             html.append("<p style=\"margin:0 0 14px;line-height:1.5\">").append(escape(paragraph).replace("\n", "<br>"))
                     .append("</p>");
         }
         if (action != null) {
             html.append("<p style=\"margin:22px 0\"><a href=\"").append(escape(action))
-                    .append("\" style=\"display:inline-block;background:#1f4b99;color:#ffffff;text-decoration:none;"
-                            + "padding:12px 20px;border-radius:8px;font-weight:bold\">").append(escape(actionLabel))
+                    .append("\" style=\"display:inline-block;background:#1f5b47;color:#ffffff;text-decoration:none;"
+                            + "padding:12px 20px;border-radius:6px;font-weight:bold\">").append(escape(actionLabel))
                     .append("</a></p>");
         }
+        for (String note : notes) {
+            html.append("<p style=\"margin:0 0 14px;line-height:1.5;font-size:14px;color:#6b675e\">")
+                    .append(escape(note)).append("</p>");
+        }
         html.append("<p style=\"margin:0 0 14px\">L’équipe LinguaCap</p><p style=\"margin:24px 0 0;font-size:12px;"
-                + "color:#5f6670\">").append(escape(footer)).append("</p></div></body></html>");
+                + "color:#6b675e\">").append(escape(footer)).append("</p></div></body></html>");
         return new Message(subject, text.toString(), html.toString());
     }
 

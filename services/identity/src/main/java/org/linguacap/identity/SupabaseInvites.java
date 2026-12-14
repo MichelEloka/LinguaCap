@@ -12,6 +12,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -21,10 +22,14 @@ import org.jboss.logging.Logger;
 import org.linguacap.common.HttpError;
 
 /**
- * Appels d'administration à Supabase avec la clé secrète, détenue par Identités seulement : envoi des liens
- * d'activation (Supabase Auth les achemine par le SMTP configuré, Resend), suppression d'un utilisateur Auth et
- * effacement d'objets Storage aux chemins listés par Médias (EVO-049). Aucune adresse n'est journalisée ni placée
- * dans une URL : elles ne voyagent que dans le corps des requêtes.
+ * Appels d'administration à Supabase avec la clé secrète, détenue par Identités seulement : liens d'activation,
+ * suppression d'un utilisateur Auth et effacement d'objets Storage aux chemins listés par Médias (EVO-049). Aucune
+ * adresse n'est journalisée ni placée dans une URL : elles ne voyagent que dans le corps des requêtes.
+ * <p>
+ * Liens d'activation : quand Resend est configuré, Supabase prépare le lien sans l'envoyer (generate_link, hors de la
+ * limite horaire d'e-mails de Supabase Auth, qui bloquait les invitations au-delà de quelques envois) et
+ * {@link Mailer#sendLink} l'achemine. Sans Resend, ou s'il refuse le message, Supabase Auth envoie lui-même le lien
+ * par son SMTP (/invite, /recover).
  */
 @ApplicationScoped
 class SupabaseInvites {
@@ -33,7 +38,26 @@ class SupabaseInvites {
     static final int STORAGE_BATCH = 100;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build();
 
+    /** Raison de l'envoi : choisit le texte du message. */
+    enum Purpose {
+        INVITATION(Mailer.Kind.INVITATION, true), SIGNUP(Mailer.Kind.SIGNUP_CONFIRMATION, false),
+        FOLLOWER(Mailer.Kind.FOLLOWER_INVITATION, true);
+
+        final Mailer.Kind kind;
+        /** Le nom saisi par l'inviteur salue la personne ; jamais celui d'une inscription publique (adresse non vérifiée). */
+        final boolean greetByName;
+
+        Purpose(Mailer.Kind kind, boolean greetByName) {
+            this.kind = kind;
+            this.greetByName = greetByName;
+        }
+    }
+
+    /** Lien préparé par Supabase : compte Auth et adresse du lien (jamais journalisée). */
+    record Link(UUID userId, String url) {}
+
     @Inject ObjectMapper json;
+    @Inject Mailer mailer;
     @ConfigProperty(name = "lingua.supabase.url") Optional<String> supabaseUrl;
     @ConfigProperty(name = "lingua.supabase.admin-key") Optional<String> adminKey;
     @ConfigProperty(name = "lingua.site-url") Optional<String> siteUrl;
@@ -56,7 +80,7 @@ class SupabaseInvites {
      * Supabase refuse une nouvelle invitation : un lien de choix du mot de passe la remplace.
      */
     UUID send(String email, String displayName, UUID knownUserId) {
-        UUID userId = deliver(email, displayName, knownUserId);
+        UUID userId = deliver(email, displayName, knownUserId, Purpose.INVITATION);
         if (userId == null) {
             throw HttpError.conflict("Cette adresse a déjà un compte d’authentification : la personne peut se "
                     + "connecter, ou choisir un mot de passe avec « Mot de passe oublié ».");
@@ -70,10 +94,94 @@ class SupabaseInvites {
      * énumération des comptes). 409 si la limite d'envoi est atteinte, 503 si Supabase est indisponible.
      */
     UUID sendSignup(String email, String displayName, UUID knownUserId) {
-        return deliver(email, displayName, knownUserId);
+        return deliver(email, displayName, knownUserId, Purpose.SIGNUP);
     }
 
-    private UUID deliver(String email, String displayName, UUID knownUserId) {
+    /** Lien d'activation d'un suiveur invité par un élève : mêmes règles que {@link #sendSignup}. */
+    UUID sendFollower(String email, String displayName, UUID knownUserId) {
+        return deliver(email, displayName, knownUserId, Purpose.FOLLOWER);
+    }
+
+    private UUID deliver(String email, String displayName, UUID knownUserId, Purpose purpose) {
+        if (mailer != null && mailer.ready()) {
+            try {
+                return deliverByMail(email, displayName, knownUserId, purpose);
+            } catch (MailRefused refused) {
+                LOG.warnf("Auth link email %s not delivered through Resend: Supabase Auth sends it instead",
+                        refused.kind.code);
+            }
+        }
+        return deliverBySupabase(email, displayName, knownUserId);
+    }
+
+    /**
+     * Le lien préparé par Supabase est envoyé par Resend. MailRefused (Supabase Auth envoie alors lui-même) si Resend
+     * refuse le message ou si generate_link répond autrement qu'attendu.
+     */
+    private UUID deliverByMail(String email, String displayName, UUID knownUserId, Purpose purpose) {
+        HttpResponse<String> response = call("POST", "/auth/v1/admin/generate_link", Map.of("type", "invite",
+                "email", email, "data", Map.of("display_name", displayName), "redirect_to", siteUrl.orElseThrow()), false);
+        String name = purpose.greetByName ? displayName : null;
+        if (response.statusCode() / 100 == 2) {
+            Link link = expected(link(response), purpose.kind);
+            mail(purpose.kind, email, name, link.url());
+            return link.userId();
+        }
+        String code = errorCode(response);
+        if ("email_exists".equals(code) || "user_already_exists".equals(code)) {
+            if (knownUserId == null) return null;
+            HttpResponse<String> recovery = call("POST", "/auth/v1/admin/generate_link",
+                    Map.of("type", "recovery", "email", email, "redirect_to", siteUrl.orElseThrow()), false);
+            if (recovery.statusCode() / 100 != 2) {
+                LOG.warnf("Supabase generate_link (recovery) returned HTTP %d (%s)", recovery.statusCode(),
+                        errorCode(recovery));
+                throw new MailRefused(Mailer.Kind.PASSWORD_SETUP);
+            }
+            mail(Mailer.Kind.PASSWORD_SETUP, email, name, expected(link(recovery), Mailer.Kind.PASSWORD_SETUP).url());
+            return knownUserId;
+        }
+        LOG.warnf("Supabase generate_link returned HTTP %d (%s)", response.statusCode(), code);
+        throw new MailRefused(purpose.kind);
+    }
+
+    private static Link expected(Link link, Mailer.Kind kind) {
+        if (link == null) throw new MailRefused(kind);
+        return link;
+    }
+
+    private void mail(Mailer.Kind kind, String email, String name, String url) {
+        Map<String, String> params = new HashMap<>();
+        params.put("link", url);
+        if (name != null) params.put("name", name);
+        if (!mailer.sendLink(kind, email, params)) throw new MailRefused(kind);
+    }
+
+    /** Le lien n'est pas parti par Resend : l'envoi repasse par Supabase Auth. */
+    static final class MailRefused extends RuntimeException {
+        final Mailer.Kind kind;
+
+        MailRefused(Mailer.Kind kind) {
+            super(null, null, false, false);
+            this.kind = kind;
+        }
+    }
+
+    /** Réponse de generate_link : identifiant du compte et action_link, à la racine ou sous user/properties ; null sinon. */
+    Link link(HttpResponse<String> response) {
+        try {
+            JsonNode body = json.readTree(response.body());
+            String id = body.path("id").asText(body.path("user").path("id").asText(""));
+            String url = body.path("action_link").asText(body.path("properties").path("action_link").asText(""));
+            if (!url.startsWith("http")) throw new IllegalArgumentException("action_link");
+            return new Link(UUID.fromString(id), url);
+        } catch (IOException | IllegalArgumentException error) {
+            LOG.warnf("Supabase generate_link answer not understood (%s)", error.getClass().getSimpleName());
+            return null;
+        }
+    }
+
+    /** Envoi par Supabase Auth lui-même (SMTP du projet), soumis à sa limite horaire d'e-mails. */
+    private UUID deliverBySupabase(String email, String displayName, UUID knownUserId) {
         HttpResponse<String> response = call("POST", "/auth/v1/invite",
                 Map.of("email", email, "data", Map.of("display_name", displayName)), true);
         if (response.statusCode() / 100 == 2) {
@@ -200,7 +308,9 @@ class SupabaseInvites {
     private RuntimeException failure(HttpResponse<String> response, String code) {
         LOG.warnf("Supabase Auth email request returned HTTP %d (%s)", response.statusCode(), code);
         if (response.statusCode() == 429 || code.startsWith("over_email_send_rate_limit")) {
-            return HttpError.conflict("Un e-mail vient déjà d’être envoyé à cette adresse. Réessayez dans une minute.");
+            // Limite d'envoi de Supabase Auth : celle de tout le projet par heure, ou celle d'une adresse par minute.
+            return HttpError.conflict("Trop d’e-mails ont été envoyés en peu de temps : l’invitation est enregistrée, "
+                    + "renvoyez-la dans quelques minutes.");
         }
         return HttpError.unavailable("L’envoi de l’invitation n’a pas abouti. Réessaie plus tard.");
     }

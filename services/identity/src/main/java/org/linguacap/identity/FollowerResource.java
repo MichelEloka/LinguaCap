@@ -174,7 +174,7 @@ public class FollowerResource {
      * l'invitation (jamais envoyée) sans créer de second lien.
      */
     private void deliver(Account caller, FollowerStore.Delivery delivery) {
-        UUID userId = supabase.sendSignup(delivery.email(), delivery.displayName(), delivery.invitedUserId());
+        UUID userId = supabase.sendFollower(delivery.email(), delivery.displayName(), delivery.invitedUserId());
         if (userId == null) return;
         try {
             invitations.markSent(delivery.invitationId(), userId, caller.id(), delivery.reissued(), accounts.requestId());

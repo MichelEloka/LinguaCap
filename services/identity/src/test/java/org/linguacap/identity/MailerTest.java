@@ -61,6 +61,43 @@ class MailerTest {
     }
 
     @Test
+    void lesLiensDAuthentificationSontComposes() {
+        String link = "https://projet.supabase.co/auth/v1/verify?token=abc&type=invite&redirect_to=x";
+        Mailer.Message invitation = Mailer.compose(Mailer.Kind.INVITATION, Map.of("link", link, "name", "Léa <Durand>"), APP);
+        assertEquals("Votre invitation à LinguaCap", invitation.subject());
+        assertTrue(invitation.text().startsWith("Bonjour Léa <Durand>,\n\n"));
+        assertTrue(invitation.text().contains("Activer mon compte : " + link));
+        assertTrue(invitation.html().contains("href=\"" + link.replace("&", "&amp;") + "\""));
+        assertTrue(invitation.html().contains("Bonjour Léa &lt;Durand&gt;,"));
+        assertFalse(invitation.html().contains("<Durand>"));
+        assertTrue(invitation.html().contains("src=\"" + APP + "/brand/linguacap-wordmark.png\""), "logo complet en tête");
+        assertTrue(invitation.html().contains("#1f5b47"), "bouton à l’accent de la charte");
+
+        Mailer.Message signup = Mailer.compose(Mailer.Kind.SIGNUP_CONFIRMATION, Map.of("link", link), APP);
+        assertTrue(signup.text().startsWith("Bonjour,\n\n"));
+        assertTrue(signup.text().contains("Confirmer mon adresse : " + link));
+        assertTrue(signup.text().contains("Ignorez ce message"));
+        Mailer.Message follower = Mailer.compose(Mailer.Kind.FOLLOWER_INVITATION, Map.of("link", link), APP);
+        assertTrue(follower.text().contains("suivre ses progrès"));
+        Mailer.Message password = Mailer.compose(Mailer.Kind.PASSWORD_SETUP, Map.of("link", link), APP);
+        assertTrue(password.text().contains("Choisir mon mot de passe : " + link));
+    }
+
+    @Test
+    void unLienNePartPasSansCleNiAdresseValide() {
+        Mailer mailer = new Mailer();
+        mailer.resendKey = Optional.empty();
+        mailer.from = Optional.empty();
+        mailer.siteUrl = Optional.empty();
+        assertFalse(mailer.ready());
+        assertFalse(mailer.sendLink(Mailer.Kind.INVITATION, "lea@example.org", Map.of("link", "https://x.example/l")));
+        mailer.resendKey = Optional.of("re_test");
+        assertTrue(mailer.ready());
+        assertFalse(mailer.sendLink(Mailer.Kind.INVITATION, "pas-une-adresse", Map.of("link", "https://x.example/l")));
+        assertFalse(mailer.sendLink(Mailer.Kind.INVITATION, "lea@example.org", Map.of()), "sans lien, rien ne part");
+    }
+
+    @Test
     void lesDatesEtLOrigineSontFormatees() {
         assertEquals("1er décembre 2026", Mailer.frenchDate(OffsetDateTime.parse("2026-11-30T23:30:00Z")));
         assertEquals("23 décembre 2026", Mailer.frenchDate(OffsetDateTime.parse("2026-12-23T08:00:00+01:00")));
