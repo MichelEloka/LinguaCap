@@ -47,7 +47,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-040 | Voix de synthèse A1 ralenties | P1 · ✅ livré | M | — |
 | EVO-041 | Organisation des cours rendue cohérente | P1 · ✅ livré | L | — |
 | EVO-042 | Fiabiliser la mise en pause dans le suivi | P1 · ✅ livré | S | — |
-| EVO-060 | Invitations bloquées par la limite d’e-mails de Supabase | P1 · ✅ fait, à déployer | S | — |
+| EVO-060 | Invitations bloquées par la limite d’e-mails de Supabase | P1 · ✅ livré | S | — |
 | EVO-043 | Validation de la prononciation et de la répétition à voix haute | P2 · ✅ livré | XL | — |
 | EVO-044 | Corrigé détaillé après un exercice (juste, faux, pourquoi) | P2 · ✅ livré | L | — |
 | EVO-045 | Espace exercices par niveau et par type | P2 · ✅ livré | M | — |
@@ -153,7 +153,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - titres et consignes homogènes ;
   - durées réalistes.
 - ✅ **EVO-042 Mise en pause dans le suivi.** Lors d’une recette, un élève mis en pause est resté « actif » dans le suivi. L’aléa ne s’est pas reproduit au passage suivant. Trouver la cause (ordre des événements) et la corriger.
-- ✅ **EVO-060 Invitations bloquées.** *Fait le 14 décembre 2026, à déployer.* Constat du responsable produit : après une
+- ✅ **EVO-060 Invitations bloquées.** *Livré en production le 14 décembre 2026.* Constat du responsable produit : après une
   première invitation, chaque nouvelle invitation répondait « Un e-mail vient déjà d’être envoyé à cette adresse » et
   rien ne partait. Cause : la limite horaire d’e-mails de Supabase Auth, commune à tout le projet (HTTP 429
   `over_email_send_rate_limit` dans les journaux d’Identités), présentée à tort comme une limite par adresse.
