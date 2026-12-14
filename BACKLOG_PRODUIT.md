@@ -38,7 +38,7 @@ EVO-025 à 032 et EVO-052 à 054.
 |---|---|---|---|---|
 | EVO-033 | Accueil du professeur repensé : questions qui s’adaptent | P0 · ✅ livré | M | — |
 | EVO-034 | Animation signature : le « L » du logo parcourt le chemin des questions | P0 · ✅ livré | M | EVO-033, EVO-035 |
-| EVO-059 | Nouvelle identité visuelle « Cahier » : toutes les pages et tous les composants redessinés (ordinateur et responsive) | P0 · ✅ fait, à déployer | L | — |
+| EVO-059 | Nouvelle identité visuelle « Cahier » : toutes les pages et tous les composants redessinés (ordinateur et responsive) | P0 · ✅ livré | L | — |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -119,7 +119,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 
 ## P0 · Identité visuelle « Cahier » (EVO-059)
 
-- ✅ **EVO-059 Nouvelle identité visuelle.** *Fait le 14 décembre 2026, à déployer.* Demande du responsable produit du
+- ✅ **EVO-059 Nouvelle identité visuelle.** *Livré en production le 14 décembre 2026.* Demande du responsable produit du
   14 décembre 2026 : retirer les éléments « vus partout » (logo à étoiles, dégradés en fond), un design personnalisé et
   homogène, peu de couleurs, chaque composant et chaque page refaits, d’abord sur ordinateur et en responsive ; une
   interface mobile dédiée viendra ensuite.
