@@ -276,7 +276,7 @@ Supabase Realtime (déjà fourni par Supabase, aucun serveur ni dépendance nouv
 
 **Canal** : un seul canal privé par compte, `user:<id du compte>`, événement `change`. La politique `linguacap_own_topic` de `realtime.messages` n’admet que le compte lui-même (`auth.uid()`). Le jeton de session Supabase ouvre le canal ; aucun autre canal n’est ouvert.
 
-**Signal** `{ kind, learner?, types? }` : genre de donnée, élève concerné, types d’événements métier (`learning.session_completed`…). Jamais de texte, de nom ni de note.
+**Signal** `{ kind, learner?, types? }` : genre de donnée, élève concerné, types d’événements métier (`learning.session_completed`…). Jamais de texte, de nom ni de note. Supabase y ajoute son identifiant de message (`id`, aléatoire), ignoré par l’interface.
 
 | `kind` | Écriture qui le déclenche | Destinataires |
 | --- | --- | --- |

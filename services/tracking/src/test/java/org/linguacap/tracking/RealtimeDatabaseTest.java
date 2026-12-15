@@ -124,8 +124,9 @@ class RealtimeDatabaseTest {
             forget(connection, people);
             execute(connection, "update tracking.notifications set read_at = now() where recipient_id = ?", people.get("lea"));
             assertEquals(List.of("lea|notifications"), signals(connection, people));
+            // realtime.send ajoute son identifiant de message (`id`, aléatoire) : aucune autre clé que le signal.
             assertTrue(bool(connection, """
-                    select bool_and((select array_agg(k order by k) from jsonb_object_keys(payload) k) <@ array['kind','learner','types'])
+                    select bool_and((select array_agg(k order by k) from jsonb_object_keys(payload) k) <@ array['id','kind','learner','types'])
                     from realtime.messages where topic = 'user:' || '%s'
                     """.formatted(people.get("lea"))), "Ni titre ni texte dans le signal");
         });
