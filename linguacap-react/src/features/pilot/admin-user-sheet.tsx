@@ -6,7 +6,7 @@
  * Recette (EVO-058) : « Testeur » (espace Tests) et « Compte de test » (masqué des vrais comptes, exclu des indicateurs).
  */
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRightLeft, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, GraduationCap, HeartHandshake, History, KeyRound, PenLine, Power, Quote, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
+import { ArrowRightLeft, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, GraduationCap, HeartHandshake, History, KeyRound, Megaphone, PenLine, Power, Quote, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Callout, Drawer, Facts, Segmented, SkeletonCard, Timeline, useToast } from '../../design/kit';
@@ -216,6 +216,7 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
     testing: (body: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/testing`, token, { method: 'PUT', body }),
     rights: (body: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/rights`, token, { method: 'PUT', body }),
     rank: (body: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/rank`, token, { method: 'PUT', body }),
+    ads: (body: unknown) => requestApi<AdminUserDetail>(`/admin/users/${id}/ads`, token, { method: 'PUT', body }),
   };
 
   /** Transfert du rôle de supra administrateur : l'appelant devient chef administrateur, son espace se relit. */
@@ -263,6 +264,11 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
   const target: RightsHolder | null = user ? { id: user.id, role: user.role, status: user.status, adminRank: user.adminRank ?? null, rights: user.rights } : null;
   const refusal = (accountsRight: AdminRight, adminsRight?: AdminRight) => (target && !self ? actOnRefusal(caller, target, accountsRight, adminsRight) : null);
   const editRefusal = refusal('accounts.edit');
+  // Publicités (EVO-085) : réglées par le supra et le chef administrateur seulement ; eux n'en voient jamais.
+  const adsNever = Boolean(target && (isSuperAdmin(target) || isChiefAdmin(target)));
+  const adsRefusal = adsNever ? 'Le supra administrateur et le chef administrateur ne voient jamais de publicité.'
+    : !(isSuperAdmin(caller) || isChiefAdmin(caller)) ? 'Seuls le supra administrateur et le chef administrateur règlent les publicités d’un compte.'
+      : user && (user.status === 'pending' || user.status === 'erased') ? 'Ce compte n’est pas ouvert : rien à régler.' : null;
   const statusRefusal = refusal('accounts.disable', 'admins.disable');
   const deleteRefusal = refusal('accounts.delete', 'admins.delete');
   const roleRefusal = target && isChiefAdmin(target) && !isSuperAdmin(caller) ? refusal('admins.appoint', 'admins.appoint')
@@ -396,6 +402,18 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
                   onChange={(enabled) => void change('testing', { tester: user.tester === true, testAccount: enabled },
                     enabled ? 'Compte marqué comme compte de test.' : 'Ce compte redevient un vrai compte.')} />
               </div>
+            </SheetSection>
+
+            <SheetSection icon={<Megaphone size={18} />} title="Publicités"
+              description="Annonces Google à l’accueil, dans la bibliothèque, sur les résultats et en fin de cartes ; jamais pendant un cours, un exercice ou un examen.">
+              <div className="admin-switches" role="group" aria-label="Publicités">
+                <SwitchRow icon={<Megaphone size={18} />} title="Publicités activées"
+                  description={adsNever ? 'Toujours coupées pour ce compte' : user.adsEnabled === false ? 'Ce compte ne voit aucune annonce' : 'Ce compte voit les annonces'}
+                  checked={!adsNever && user.adsEnabled !== false} disabled={busy || Boolean(adsRefusal)}
+                  onChange={(enabled) => void change('ads', { enabled },
+                    enabled ? `Publicités activées pour ${user.displayName}.` : `Publicités coupées pour ${user.displayName}.`)} />
+              </div>
+              {adsRefusal && <p className="admin-hint">{adsRefusal}</p>}
             </SheetSection>
 
             <SheetSection icon={active ? <KeyRound size={18} /> : <UserRoundCheck size={18} />} title="Accès au compte" tone={active ? 'danger' : undefined}

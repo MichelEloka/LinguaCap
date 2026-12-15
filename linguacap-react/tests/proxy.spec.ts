@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import worker, { androidPackage, hashedAssetCache, keepWarm, upstreamTimeoutMs } from '../../workers/web-proxy/src/index';
+import worker, { androidPackage, hashedAssetCache, siteOrigin, keepWarm, upstreamTimeoutMs } from '../../workers/web-proxy/src/index';
 
 const site = 'https://app.example.test';
 const assets = { fetch: async () => new Response('asset') };
@@ -27,6 +27,28 @@ test('la vitrine est servie à tout navigateur, téléphone et tablette compris 
     expect(await response.text()).toBe('asset');
   }
   // L'application installée se reconnaît dans la page elle-même et y mène à la connexion.
+});
+
+test('domaine racine redirigé vers LinguaCap ; ads.txt servi en texte, jamais remplacé par la page (EVO-085)', async () => {
+  for (const url of ['https://emichfer.org/ads.txt', 'https://emichfer.org/', 'http://emichfer.org/espace?x=1', 'https://www.emichfer.org/conditions']) {
+    const response = await worker.fetch(new Request(url), { ASSETS: assets });
+    const target = new URL(url);
+    expect(response.status, url).toBe(301);
+    expect(response.headers.get('location')).toBe(`${siteOrigin}${target.pathname}${target.search}`);
+  }
+  expect(siteOrigin).toBe('https://linguacap.emichfer.org');
+
+  // Sans fichier publié, l'application monopage répondrait par sa page : 404 en texte à la place.
+  const spa = { fetch: async () => new Response('<!doctype html>', { headers: { 'content-type': 'text/html' } }) };
+  const missing = await worker.fetch(new Request(`${site}/ads.txt`), { ASSETS: spa });
+  expect(missing.status).toBe(404);
+  expect(missing.headers.get('content-type')).toContain('text/plain');
+  const line = 'google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0';
+  const published = { fetch: async () => new Response(line, { headers: { 'content-type': 'application/octet-stream' } }) };
+  const file = await worker.fetch(new Request(`${site}/ads.txt`), { ASSETS: published });
+  expect(file.status).toBe(200);
+  expect(file.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+  expect(await file.text()).toBe(line);
 });
 
 test('les fichiers hachés du site sont gardés un an, la page et une adresse inconnue jamais', async () => {
@@ -115,11 +137,12 @@ test('le proxy impose HTTPS et ajoute les en-têtes de sécurité au site comme 
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     expect(response.headers.get('x-frame-options')).toBe('DENY');
     expect(response.headers.get('content-security-policy')).toContain("frame-ancestors 'none'");
-    // Seuls le lecteur YouTube sans cookie (Ciné-club) et le contrôle anti-robot Turnstile (inscription publique) peuvent être
-    // intégrés ; aucune autre origine de cadre.
+    // Seuls le lecteur YouTube sans cookie (Ciné-club), le contrôle anti-robot Turnstile (inscription publique) et les
+    // annonces Google AdSense (EVO-085) peuvent être intégrés ; aucune autre origine de cadre, jamais youtube.com.
     const policy = response.headers.get('content-security-policy') ?? '';
     const frames = /frame-src ([^;]+)/.exec(policy)?.[1].trim().split(/\s+/);
-    expect(frames).toEqual(['https://www.youtube-nocookie.com', 'https://challenges.cloudflare.com']);
+    expect(frames).toEqual(['https://www.youtube-nocookie.com', 'https://challenges.cloudflare.com', 'https://*.googlesyndication.com',
+      'https://*.doubleclick.net', 'https://*.google.com', 'https://*.adtrafficquality.google']);
     expect(policy).not.toMatch(/youtube\.com(?!-)|default-src|script-src/);
     expect(response.headers.get('permissions-policy')).toContain('microphone=(self)');
   }

@@ -27,6 +27,7 @@ import {
 } from './exams-shared';
 import './exams.css';
 import { useLiveSignal } from '../../integration/live';
+import { AdSlot } from '../ads/ads';
 
 export { examNames };
 
@@ -340,6 +341,8 @@ function ExamPage({ token }: { token: string }) {
             ) : undefined} />
         </>
       )}
+
+      {exam?.status === 'graded' && <AdSlot placement="resultats" />}
 
       {exam?.status === 'submitted' && !passage && (<>{errorBox}<SubmittedView exam={exam} />{historyCard}</>)}
 

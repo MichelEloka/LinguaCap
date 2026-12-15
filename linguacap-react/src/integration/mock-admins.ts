@@ -42,6 +42,8 @@ const admins = () => extensionState<AdminsData>('admins', () => {
 });
 
 const rankOf = (id: string): AdminRank | null => admins().ranks[id] ?? null;
+/** Rang d'un administrateur du simulateur (EVO-069), pour les publicités (EVO-085). */
+export const adminRankOf = rankOf;
 function holder(user: UserRec) {
   const rank = user.role === 'admin' ? rankOf(user.id) : null;
   return { id: user.id, role: user.role, status: user.status, adminRank: rank,

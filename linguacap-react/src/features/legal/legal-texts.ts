@@ -116,6 +116,7 @@ export const privacyDocument: LegalDocument = {
         'permettre le suivi par votre professeur et votre correcteur ;',
         'protéger le service : vérification anti-robot à l’inscription, limites d’envoi, sécurité des comptes ;',
         'mesurer l’usage du pilote par des statistiques sans nom ;',
+        'financer le service par des annonces Google affichées dans votre espace (voir « Publicités ») ;',
         'vous écrire quand c’est nécessaire : inscription validée ou refusée, suppression programmée ou effectuée.',
       ] },
       'Bases légales : [à valider par le responsable produit : exécution du contrat, intérêt légitime, consentement selon les traitements].',
@@ -127,7 +128,7 @@ export const privacyDocument: LegalDocument = {
         'les membres habilités de l’équipe LinguaCap ;',
         'nos prestataires techniques, pour notre compte seulement : Supabase (base de données, authentification, fichiers), Google Cloud Run (services), Cloudflare (relais du site et vérification anti-robot), Resend (courriels) [à compléter : pays d’hébergement et garanties des transferts].',
       ] },
-      'Vos données ne sont ni vendues ni utilisées à des fins publicitaires.',
+      'Vos données ne sont pas vendues. LinguaCap ne transmet à Google ni votre nom, ni votre adresse, ni votre travail : les annonces sont choisies par Google à partir de la page affichée et de votre navigateur (voir « Publicités »).',
     ] },
     { id: 'durees', title: 'Durées de conservation', blocks: [
       { list: [
@@ -154,8 +155,13 @@ export const privacyDocument: LegalDocument = {
     { id: 'mineurs', title: 'Mineurs', blocks: [
       'L’inscription publique est réservée aux personnes d’au moins 15 ans. En dessous, l’accès passe par l’invitation d’un professeur [à compléter : modalités d’accord du représentant légal].',
     ] },
+    { id: 'publicites', title: 'Publicités', blocks: [
+      'Votre espace affiche des annonces Google AdSense à quelques emplacements (accueil, bibliothèque, résultats, fin des cartes), jamais pendant un cours, un exercice, un examen ni une vidéo du Ciné-club. L’administration peut les couper pour un compte.',
+      'Google peut déposer des cookies et lire des identifiants de votre navigateur pour choisir, limiter et mesurer les annonces ; il agit alors comme responsable de ses propres traitements, décrits dans ses règles de confidentialité. En Europe, au Royaume-Uni et en Suisse, votre choix vous est demandé à votre arrivée : sans votre accord, les annonces ne sont pas personnalisées. Vous pouvez aussi régler les annonces dans les paramètres de votre compte Google.',
+      'Pour un élève de moins de 15 ans, les annonces sont demandées avec le traitement des enfants : jamais d’annonce personnalisée. [à valider par le responsable produit]',
+    ] },
     { id: 'stockage', title: 'Cookies et stockage dans le navigateur', blocks: [
-      'LinguaCap n’utilise aucun traceur publicitaire. Le navigateur garde votre session de connexion et quelques préférences d’affichage. La vérification anti-robot de l’inscription est fournie par Cloudflare [à vérifier : informations déposées par ce service]. Les vidéos du Ciné-club passent par le lecteur YouTube sans cookie, chargé seulement après votre accord.',
+      'LinguaCap lui-même n’utilise aucun traceur publicitaire ; les annonces de Google en déposent (voir « Publicités »). Le navigateur garde votre session de connexion et quelques préférences d’affichage. La vérification anti-robot de l’inscription est fournie par Cloudflare [à vérifier : informations déposées par ce service]. Les vidéos du Ciné-club passent par le lecteur YouTube sans cookie, chargé seulement après votre accord.',
     ] },
     { id: 'securite', title: 'Sécurité', blocks: [
       'Les échanges sont chiffrés (HTTPS), chaque rôle n’accède qu’à ce dont il a besoin, les fichiers privés ne sont servis que par des adresses temporaires et les mots de passe ne sont jamais lus par LinguaCap.',

@@ -191,6 +191,8 @@ const linksOf = (learnerId: string) => data().links.filter((link) => link.learne
 const activeLink = (learnerId: string, followerId: string) =>
   data().links.find((link) => link.learnerId === learnerId && link.followerId === followerId && statusOf(link) === 'active');
 const under15 = (learnerId: string) => data().under15.includes(learnerId);
+/** Élève marqué « moins de 15 ans » (EVO-022), pour le traitement des enfants des publicités (EVO-085). */
+export const learnerUnder15 = under15;
 
 /** Notification ajoutée au magasin des avis (catégorie `follow`). */
 async function notify(request: Context['request'], recipientId: string | null, kind: string, title: string, body: string, link: string | null, learnerId: string | null) {

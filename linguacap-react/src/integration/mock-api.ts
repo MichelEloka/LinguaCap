@@ -3774,6 +3774,8 @@ let extensionRoutes: Promise<Route[]> | null = null;
  * l'annuaire et la fin de l'accompagnement par `next()`).
  * EVO-070 : langue de l'interface (`mock-locale`, juste après `mock-admins` : il complète les profils par `next()`).
  * EVO-081 : présence « En ligne » (`mock-presence`, routes propres).
+ * EVO-085 : publicités (`mock-ads`, juste après `mock-admins` : son réglage passe avant les routes des comptes, qu'il
+ * complète par `next()`).
  * Imports explicites (pas de `import.meta.glob`) : esbuild regroupe aussi ce fichier hors de Vite (aperçus d'écran).
  */
 function loadExtensions(): Promise<Route[]> {
@@ -3782,7 +3784,7 @@ function loadExtensions(): Promise<Route[]> {
     return [] as Route[];
   });
   extensionRoutes ??= Promise.all([
-    load('mock-admins', import('./mock-admins')), load('mock-locale', import('./mock-locale')),
+    load('mock-admins', import('./mock-admins')), load('mock-ads', import('./mock-ads')), load('mock-locale', import('./mock-locale')),
     load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')), load('mock-goals', import('./mock-goals')),
     load('mock-sessions', import('./mock-sessions')), load('mock-reports', import('./mock-reports')),
     load('mock-followers', import('./mock-followers')), load('mock-exams', import('./mock-exams')),

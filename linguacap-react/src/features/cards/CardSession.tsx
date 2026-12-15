@@ -20,6 +20,7 @@ import { useSegmentAudio, useSpeechAttempt } from './card-media';
 import { errorText, plural } from './cards-data';
 import { Flashcard, genderArticles } from './Flashcard';
 import './cards.css';
+import { AdSlot } from '../ads/ads';
 
 /** Avance permise sur une carte en étape quand il ne reste rien d'autre (comme « apprendre en avance » : 20 min). */
 const AHEAD_MS = 20 * 60_000;
@@ -371,6 +372,7 @@ export function CardSession({ token, context, sessionId = null, deck, compact = 
     }
     const close = () => onClose(summary, totals);
     return (
+      <>
       <SessionRecap totals={totals} summary={summary} compact={compact}
         actions={compact ? (
           <button type="button" className="btn btn-soft btn-sm" onClick={close}>Continuer la révision <ArrowRight size={15} aria-hidden="true" /></button>
@@ -386,6 +388,9 @@ export function CardSession({ token, context, sessionId = null, deck, compact = 
             </button>
           </>
         )} />
+      {/* Fin d'une série de cartes (EVO-085) ; jamais dans l'étape de révision d'une séance (compact). */}
+      {!compact && <AdSlot placement="cartes" />}
+      </>
     );
   }
 

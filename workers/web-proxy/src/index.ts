@@ -12,14 +12,16 @@ const returnedHeaders = ['content-disposition', 'content-type', 'retry-after', '
 
 // En-têtes de sécurité de toutes les réponses : HTTPS imposé, type de contenu respecté, pas d'intégration dans un
 // cadre tiers. La politique de contenu reste minimale pour ne pas gêner Supabase, les médias signés ni le micro ; seuls
-// le lecteur YouTube sans cookie (Ciné-club, chargé après l'accord de l'élève) et le contrôle anti-robot Turnstile de
-// Cloudflare (inscription publique, vague 3) peuvent être intégrés dans un cadre.
+// le lecteur YouTube sans cookie (Ciné-club, chargé après l'accord de l'élève), le contrôle anti-robot Turnstile de
+// Cloudflare (inscription publique, vague 3) et les annonces Google AdSense avec leur message de consentement (EVO-085,
+// comptes qui voient les publicités) peuvent être intégrés dans un cadre.
+const adFrames = ['https://*.googlesyndication.com', 'https://*.doubleclick.net', 'https://*.google.com', 'https://*.adtrafficquality.google'];
 const securityHeaders: Record<string, string> = {
   'strict-transport-security': 'max-age=31536000',
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
   'x-frame-options': 'DENY',
-  'content-security-policy': "frame-ancestors 'none'; frame-src https://www.youtube-nocookie.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'",
+  'content-security-policy': `frame-ancestors 'none'; frame-src https://www.youtube-nocookie.com https://challenges.cloudflare.com ${adFrames.join(' ')}; object-src 'none'; base-uri 'self'`,
   'permissions-policy': 'camera=(), geolocation=(), payment=(), microphone=(self)',
 };
 
@@ -71,9 +73,17 @@ export async function keepWarm(env: Environment): Promise<number> {
   }
 }
 
+/**
+ * Domaine racine (EVO-085) : Google AdSense examine `emichfer.org` et y lit `ads.txt`. Toute adresse du domaine racine
+ * est redirigée vers la même adresse de LinguaCap (Google accepte un `ads.txt` atteint par redirection).
+ */
+export const rootHosts: ReadonlySet<string> = new Set(['emichfer.org', 'www.emichfer.org']);
+export const siteOrigin = 'https://linguacap.emichfer.org';
+
 export default {
   async fetch(request: Request, env: Environment): Promise<Response> {
     const incoming = new URL(request.url);
+    if (rootHosts.has(incoming.hostname)) return Response.redirect(`${siteOrigin}${incoming.pathname}${incoming.search}`, 301);
     // Le site n'est servi qu'en HTTPS : une adresse http est redirigée définitivement.
     if (incoming.protocol === 'http:') {
       incoming.protocol = 'https:';
@@ -97,6 +107,16 @@ export const hashedAssetCache = 'public, max-age=31536000, immutable';
 async function siteFile(request: Request, incoming: URL, env: Environment): Promise<Response> {
   const response = await env.ASSETS.fetch(request);
   const html = (response.headers.get('content-type') ?? '').includes('text/html');
+  // Vendeurs autorisés (AdSense, EVO-085) : le fichier publié, jamais la page de l'application à sa place.
+  if (incoming.pathname === '/ads.txt' && response.status !== 304) {
+    if (response.status !== 200 || html) {
+      return new Response('Aucun vendeur publicitaire déclaré.\n', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+    }
+    const result = new Response(response.body, response);
+    result.headers.set('content-type', 'text/plain; charset=utf-8');
+    result.headers.set('cache-control', 'public, max-age=3600');
+    return result;
+  }
   // Service worker relu à chaque ouverture (une nouvelle version s'installe aussitôt) ; manifeste au bon type.
   if (response.status === 200 && !html && (incoming.pathname === '/sw.js' || incoming.pathname === '/manifest.webmanifest')) {
     const result = new Response(response.body, response);

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.28.0",
+    "version": "1.29.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -10942,6 +10942,55 @@
         }
       }
     },
+    "/admin/users/{userId}/ads": {
+      "put": {
+        "operationId": "setUserAds",
+        "summary": "Activer ou couper les publicités d’un compte (supra et chef administrateur)",
+        "description": "EVO-085, 1.29.0. Réservé au supra administrateur et au chef administrateur (403). 409 : compte effacé ou inscription en attente, ou compte du supra ou du chef administrateur, qui ne voient jamais de publicité. Le compte reçoit le signal temps réel `accounts` et relit `ads` dans `GET /me`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/UserIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdsChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Fiche mise à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/admin/users/{userId}/super-admin": {
       "post": {
         "operationId": "transferSuperAdmin",
@@ -12340,7 +12389,8 @@
           "access",
           "termsPending",
           "tester",
-          "testAccount"
+          "testAccount",
+          "ads"
         ],
         "properties": {
           "id": {
@@ -12469,6 +12519,9 @@
               }
             ],
             "description": "Langue maternelle (1.26.0, EVO-070) : langue de l’interface et des traductions de mots. null : pas encore choisie (nouveau compte), la question est posée à la première connexion."
+          },
+          "ads": {
+            "$ref": "#/components/schemas/AccountAds"
           }
         }
       },
@@ -13578,7 +13631,8 @@
           "photoUrl",
           "tester",
           "testAccount",
-          "testerSince"
+          "testerSince",
+          "adsEnabled"
         ],
         "properties": {
           "id": {
@@ -13725,6 +13779,10 @@
           "selfDeactivated": {
             "type": "boolean",
             "description": "Compte désactivé par la personne elle-même (1.22.0, status disabled) : elle le réactive en se reconnectant ; une décision de l’administration sur le statut le lui reprend."
+          },
+          "adsEnabled": {
+            "type": "boolean",
+            "description": "Réglage des publicités du compte (1.29.0, EVO-085), activé par défaut ; sans effet sur le supra et le chef administrateur, qui n’en voient jamais."
           }
         }
       },
@@ -31798,6 +31856,38 @@
           }
         },
         "description": "Marquage testeur et compte de test d’un compte (administration). Un compte effacé : 409."
+      },
+      "AdsChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "description": "Réglage des publicités d’un compte (EVO-085, 1.29.0)."
+      },
+      "AccountAds": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "shown",
+          "child"
+        ],
+        "properties": {
+          "shown": {
+            "type": "boolean",
+            "description": "Publicités montrées : jamais au supra ni au chef administrateur, sinon selon le réglage du compte (activé par défaut)."
+          },
+          "child": {
+            "type": "boolean",
+            "description": "Élève marqué « moins de 15 ans » : annonces demandées avec le traitement des enfants (aucune publicité ciblée)."
+          }
+        },
+        "description": "Publicités du compte connecté (EVO-085, 1.29.0)."
       },
       "TestResult": {
         "type": "object",

@@ -276,9 +276,15 @@ export interface Profile {
    * (la question lui est posée à l'ouverture de l'espace). Absente d'une passerelle antérieure : français.
    */
   nativeLanguage?: NativeLanguage | null;
+  /**
+   * Publicités (EVO-085, contrat 1.29.0) : montrées à ce compte (jamais au supra ni au chef administrateur), et demandées
+   * avec le traitement des enfants pour un élève de moins de 15 ans. Absentes d'une passerelle antérieure : aucune.
+   */
+  ads?: AccountAds;
 }
 
 export type NativeLanguage = 'fr' | 'en';
+export interface AccountAds { shown: boolean; child: boolean }
 
 /**
  * États d'accès (vague 3, §2.1) : `open` (espace complet), `pending_approval` (inscription publique vérifiée, en attente de
@@ -701,6 +707,12 @@ export function parseAccess(value: unknown): AccountAccess {
   };
 }
 
+/** Publicités du compte (EVO-085) : sans réponse claire du serveur, aucune. */
+function parseAds(value: unknown): AccountAds {
+  const ads = typeof value === 'object' && value !== null ? value as Record<string, unknown> : {};
+  return { shown: ads.shown === true, child: ads.child === true };
+}
+
 /** Lit un profil renvoyé par Identités (GET /me, PUT /me/language, PUT /me/teacher-profile). */
 export function parseProfile(result: unknown): ProfileV2 {
   if (typeof result === 'object' && result !== null && 'id' in result &&
@@ -720,6 +732,7 @@ export function parseProfile(result: unknown): ProfileV2 {
       adminRank: data.adminRank === 'super' || data.adminRank === 'chief' ? data.adminRank : null,
       rights: Array.isArray(data.rights) ? strings(data.rights).filter((item): item is AdminRight => adminRights.includes(item as AdminRight)) : undefined,
       nativeLanguage: data.nativeLanguage === 'fr' || data.nativeLanguage === 'en' ? data.nativeLanguage : 'nativeLanguage' in data ? null : 'fr',
+      ads: parseAds(data.ads),
     };
   }
   throw new Error('Le profil renvoyé par Identités ne correspond pas au contrat attendu.');

@@ -20,6 +20,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON identity.follower_links, identity.teache
 -- EVO-069 (20261217000100) : droits par compte (écarts aux droits par défaut), effacés avec le compte. Rang d'un
 -- administrateur : colonne de identity.profiles, déjà modifiable.
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.account_rights TO lingua_identity;
+-- EVO-085 (20261219000100) : réglage des publicités d'un compte : colonne de identity.profiles, déjà modifiable.
 -- EVO-073 et EVO-074 (20261217000300) : avis des élèves sur leur professeur et demandes d'avis, effacés avec le compte
 -- de l'élève ou du professeur.
 GRANT SELECT, INSERT, UPDATE, DELETE ON identity.teacher_reviews TO lingua_identity;

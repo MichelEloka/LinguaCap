@@ -24,6 +24,7 @@ import { MockSessionItem } from '../practice/MockSessionItem';
 import { ModuleReviewButton } from '../testing/module-reviews';
 import './learner-session.css';
 import '../../components/certificate-goal.css';
+import { AdSlot } from '../ads/ads';
 
 export { MediaPlacement } from './study-media';
 export { ExerciseActivity } from './study-exercise';
@@ -637,6 +638,7 @@ function SessionReader({ sessionId, token }: { sessionId: string; token: string 
             {view === 'summary' ? (
               <div className={`study-pane is-${direction}`} key="summary">
                 <SessionComplete detail={detail} grades={grades} token={token} />
+                <AdSlot placement="resultats" />
               </div>
             ) : current && (
               <div className={`study-pane is-${direction}`} key={current.id}>

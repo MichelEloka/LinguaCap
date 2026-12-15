@@ -311,6 +311,19 @@
       "expected": "L’application arrive directement sur la connexion et y revient après une déconnexion ; son logo ne mène pas à l’accueil public. Dans un navigateur, sur téléphone, tablette ou ordinateur, même en petite taille, l’accueil public s’affiche comme avant et le logo de la connexion y ramène."
     },
     {
+      "id": "common.application.publicites",
+      "area": "application",
+      "title": "Voir les annonces aux emplacements prévus, jamais pendant un cours",
+      "where": "/espace",
+      "condition": "Compte aux publicités activées (tout compte sauf le supra et le chef administrateur), identifiants AdSense configurés",
+      "steps": [
+        "Ouvrir l’accueil de son espace, puis la bibliothèque.",
+        "Terminer une séance, un examen ou une série de cartes.",
+        "Ouvrir une séance en cours, un exercice, un examen en cours et une vidéo du Ciné-club."
+      ],
+      "expected": "Une annonce s’affiche en bas de l’accueil, de la bibliothèque et des écrans de résultats, sous la mention « Publicité », dans un cadre aux couleurs de LinguaCap ; sans annonce disponible, rien ne reste à sa place. Aucune annonce pendant une séance, un exercice, un examen ni une vidéo. En Europe, le message de consentement de Google s’affiche à la première visite."
+    },
+    {
       "id": "common.application.preparer-appareil",
       "area": "application",
       "title": "Préparer cet appareil après la connexion",

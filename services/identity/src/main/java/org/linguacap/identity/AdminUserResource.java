@@ -128,6 +128,22 @@ public class AdminUserResource {
     }
 
     /**
+     * Active ou coupe les publicités d'un compte (EVO-085) : supra administrateur et chef administrateur seulement
+     * (403) ; jamais sur eux-mêmes ni l'un sur l'autre, qui n'en voient jamais (409). 404 inconnu ; 409 compte effacé
+     * ou inscription en attente. Le compte reçoit le signal temps réel de son profil et relit son réglage.
+     */
+    @PUT
+    @Path("/{id}/ads")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public AdminUserDetail ads(@PathParam("id") UUID id, AdsChange change) {
+        Account caller = accounts.requireAdmin();
+        Boolean enabled = required(change).enabled();
+        AccountRules.checkAdsChange(caller, target(caller, id), enabled);
+        store.updateAds(caller.id(), id, enabled, accounts.requestId());
+        return store.user(id);
+    }
+
+    /**
      * Retire la photo d'un compte (modération, EVO-015) : Médias la retire et efface son fichier, puis le profil ne la
      * montre plus à personne. Sans photo, rien ne change.
      */
@@ -228,6 +244,8 @@ public class AdminUserResource {
     public record ReviewerChange(UUID reviewerId) {}
     /** tester : testeur (espace « Tests ») ; testAccount : compte de test, masqué des vrais comptes (EVO-058). */
     public record TestingChange(Boolean tester, Boolean testAccount) {}
+    /** enabled : publicités activées sur le compte (EVO-085). */
+    public record AdsChange(Boolean enabled) {}
     /** rights : droits voulus (liste complète), voir {@link AdminRights#ALL}. */
     public record RightsChange(List<String> rights) {}
     /** rank : chief (chef administrateur) ou admin (administrateur sans rang). */
@@ -242,13 +260,14 @@ public class AdminUserResource {
      * de test (EVO-058), testerSince null pour un compte qui n'est pas testeur. adminRank : super (supra
      * administrateur, vu de lui seul), chief (chef administrateur) ou null ; rights : droits effectifs (EVO-069).
      * selfDeactivated : compte désactivé par la personne elle-même, qui le réactive en se reconnectant (EVO-071).
+     * adsEnabled : réglage des publicités du compte (EVO-085), sans effet sur le supra et le chef administrateur.
      */
     public record AdminUser(UUID id, String displayName, String email, String role, String status,
                             List<String> permissions, UUID teacherId, String teacherName, String languageId,
                             UUID reviewerId, String reviewerName, String invitedAt, String activatedAt,
                             String lastSeenAt, String createdAt, String disabledAt, String bio, String photoUrl,
                             boolean tester, boolean testAccount, String testerSince, String adminRank,
-                            List<String> rights, boolean selfDeactivated) {}
+                            List<String> rights, boolean selfDeactivated, boolean adsEnabled) {}
 
     public record Assignment(UUID personId, String personName, UUID assignedBy, String assignedByName,
                              String startedAt, String endedAt) {}

@@ -319,7 +319,8 @@ public class IdentityResource {
                 account.email(), account.bio(), account.photoId(), account.photoUrl(), access(account),
                 AccountRules.termsPending(account, termsVersion), account.tester(), account.testAccount(),
                 AdminRights.superAdmin(account) || AdminRights.chief(account) ? account.adminRank() : null,
-                List.copyOf(AdminRights.effective(account)), account.nativeLanguage());
+                List.copyOf(AdminRights.effective(account)), account.nativeLanguage(),
+                new Ads(AccountRules.adsShown(account), account.is("learner") && account.under15()));
     }
 
     /** État d'accès calculé à chaque lecture (§2.1) ; aucun traitement périodique ne le fait basculer. */
@@ -350,13 +351,21 @@ public class IdentityResource {
      * confidentialité (fenêtre d'acceptation, sans blocage) ; tester : espace « Tests » (EVO-058), indépendant du
      * rôle ; testAccount : compte de test, créé par l'invitation d'un testeur ; adminRank : super (supra
      * administrateur), chief (chef administrateur) ou null ; rights : droits effectifs du compte (EVO-069) ;
-     * nativeLanguage : langue de l'interface (fr ou en), null tant que la personne ne l'a pas choisie (EVO-070).
+     * nativeLanguage : langue de l'interface (fr ou en), null tant que la personne ne l'a pas choisie (EVO-070) ;
+     * ads : publicités montrées au compte (EVO-085).
      */
     public record CurrentProfile(UUID id, String displayName, String role, List<String> permissions,
                                  String languageId, UUID teacherId, TeacherProfile teacherProfile,
                                  String email, String bio, UUID photoId, String photoUrl, Access access,
                                  boolean termsPending, boolean tester, boolean testAccount, String adminRank,
-                                 List<String> rights, String nativeLanguage) {}
+                                 List<String> rights, String nativeLanguage, Ads ads) {}
+
+    /**
+     * Publicités du compte (EVO-085). shown : jamais pour le supra et le chef administrateur, sinon selon le réglage
+     * posé par eux ; child : élève marqué « moins de 15 ans », dont les annonces sont demandées avec le traitement des
+     * enfants (aucune publicité ciblée).
+     */
+    public record Ads(boolean shown, boolean child) {}
 
     /** Langue maternelle choisie (EVO-070). */
     public record NativeLanguageChoice(String nativeLanguage) {}

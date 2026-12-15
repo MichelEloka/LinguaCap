@@ -23,6 +23,7 @@ import { staffWorkspaceLinks } from '../pilot/staff-navigation';
 import { withDirectoryLink } from '../directory/directory-navigation';
 import { withTestsLink } from '../testing/testing-navigation';
 import { TesterProvider } from '../testing/tester-context';
+import { AdsProvider } from '../ads/ads';
 import { PageSkeleton, WorkspaceFrame, WorkspaceSkeleton } from '../workspace/WorkspaceFrame';
 import { NotificationBell } from '../exchanges/NotificationBell';
 import { RealtimeIndicator } from '../workspace/RealtimeIndicator';
@@ -508,6 +509,7 @@ export function ConnectedPage() {
       <>
       <AccessGate profile={profile} token={token} onSignOut={signOut} signingOut={signOutBusy} onProfileChange={setProfile}>
         <TesterProvider tester={profile.tester} testAccount={profile.testAccount}>
+        <AdsProvider ads={profile.ads}>
         <WorkspaceFrame links={links} title={profile.role === 'admin' && profile.adminRank ? rankNames[profile.adminRank] : roleNames[profile.role]} name={profile.displayName}
           onSignOut={signOut} signingOut={signOutBusy} photoUrl={profile.photoUrl} profileHref="/espace/profil"
           onReportProblem={() => setReporting(screenPattern(window.location.pathname))}
@@ -533,6 +535,7 @@ export function ConnectedPage() {
                 : <StaffPilot key={profile.id} profile={profile} token={token} onProfileChange={setProfile} />}
           </Suspense>
         </WorkspaceFrame>
+        </AdsProvider>
         </TesterProvider>
         <TermsPrompt key={profile.id} profile={profile} token={token} onAccepted={() => setProfile({ ...profile, termsPending: false })} />
         <DeviceSetupGate key={`device-${profile.id}`} token={token} profile={profile}

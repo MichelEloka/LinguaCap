@@ -228,6 +228,30 @@ final class AccountRules {
     }
 
     /**
+     * Publicités (EVO-085) : jamais pour le supra administrateur ni pour le chef administrateur ; pour tout autre compte,
+     * selon son réglage (activé par défaut).
+     */
+    static boolean adsShown(Account account) {
+        return account.adsEnabled() && !AdminRights.superAdmin(account) && !AdminRights.chief(account);
+    }
+
+    /**
+     * Réglage des publicités d'un compte (EVO-085) : réservé au supra administrateur et au chef administrateur (403) ;
+     * la valeur est attendue (400) ; ni une pierre tombale ni une inscription en attente, ni le supra ou le chef
+     * administrateur, qui n'en voient jamais (409).
+     */
+    static void checkAdsChange(Account caller, Account target, Boolean enabled) {
+        if (!AdminRights.superAdmin(caller) && !AdminRights.chief(caller)) {
+            throw HttpError.forbidden("Seuls le supra administrateur et le chef administrateur règlent les publicités d’un compte.");
+        }
+        if (enabled == null) throw HttpError.badRequest("Indiquez enabled (vrai ou faux).");
+        checkManageable(target);
+        if (AdminRights.superAdmin(target) || AdminRights.chief(target)) {
+            throw HttpError.conflict("Le supra administrateur et le chef administrateur ne voient jamais de publicité.");
+        }
+    }
+
+    /**
      * Compte de test créé par une invitation (EVO-058) : l'invitation d'un testeur crée un compte de test, lui-même
      * testeur. Seule l'administration testeuse peut inviter un vrai compte (requested false ; vrai par défaut) ; pour
      * tout autre inviteur la demande est ignorée et l'invitation suit son marquage (un non-testeur : jamais).

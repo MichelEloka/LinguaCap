@@ -1870,6 +1870,30 @@
       "condition": "Compte professeur, équipe ou administration"
     },
     {
+      "id": "admin.fiche-compte.publicites",
+      "area": "fiche-compte",
+      "title": "Couper puis réactiver les publicités d’un compte",
+      "where": "/espace/utilisateurs",
+      "condition": "Supra administrateur ou chef administrateur",
+      "steps": [
+        "Ouvrir la fiche d’un élève, section « Publicités ».",
+        "Désactiver « Publicités activées », puis ouvrir l’espace de cet élève.",
+        "Revenir sur sa fiche et réactiver « Publicités activées »."
+      ],
+      "expected": "« Publicités coupées pour … » s’affiche et l’élève ne voit plus d’annonce, même à l’accueil ; réactivées, les annonces reviennent. Sur la fiche du supra ou du chef administrateur, l’interrupteur reste coupé : « Le supra administrateur et le chef administrateur ne voient jamais de publicité. »"
+    },
+    {
+      "id": "admin.fiche-compte.publicites-refus",
+      "area": "fiche-compte",
+      "title": "Voir le réglage des publicités sans pouvoir le changer",
+      "where": "/espace/utilisateurs",
+      "condition": "Administrateur sans rang",
+      "steps": [
+        "Ouvrir la fiche d’un compte, section « Publicités »."
+      ],
+      "expected": "L’interrupteur est grisé avec « Seuls le supra administrateur et le chef administrateur règlent les publicités d’un compte. »"
+    },
+    {
       "id": "admin.fiche-compte.desactiver",
       "area": "fiche-compte",
       "title": "Désactiver puis réactiver un compte",

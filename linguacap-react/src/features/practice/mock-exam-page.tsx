@@ -36,6 +36,7 @@ import {
 import '../pilot/learner-dashboard.css';
 import '../pilot/exams.css';
 import { useLiveSignal } from '../../integration/live';
+import { AdSlot } from '../ads/ads';
 
 const dayTime = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const timeOnly = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -697,6 +698,7 @@ export function MockExamPage({ token }: { token: string }) {
         <Hero level={level} title={title} format={format} chip={chip} />
         {errorBox}
         <ResultView token={token} mock={mock} subject={subject} onMock={(view) => { setMock(view); reloadList(); }} />
+        {mock.status === 'graded' && <AdSlot placement="resultats" />}
         <MockMention format={format} />
       </div>
     );

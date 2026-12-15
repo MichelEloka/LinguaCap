@@ -39,6 +39,7 @@ import { PlanningSessionRow } from './learner-views';
 import { StreakCard } from '../streak/streak-ui';
 import '../exchanges/home.css';
 import { OnlineBadge } from '../presence/OnlineBadge';
+import { AdSlot } from '../ads/ads';
 
 function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment | null; next?: SessionSummary; path: PathView | null }) {
   const sessions = enrollment?.sessions ?? [];
@@ -413,6 +414,7 @@ export function HomeView({ token, enrollment, results, threads, path = null, pro
         <MessagePreview threads={threads} />
         <LibraryCard path={path} />
       </div>
+      <AdSlot placement="accueil" />
     </div>
   );
 }

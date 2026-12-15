@@ -318,6 +318,13 @@ Déclencheurs par instruction (schéma `lingua_realtime`) : une écriture en lot
 
 **Mise en production** : migration `20261216000200` (schéma `lingua_realtime`, déclencheurs, politique ; droits de Suivi dans `infra/pilot/db-grants.sql`) ; Suivi avant l’interface. Aucun réglage Supabase : Realtime est actif par défaut et les canaux privés n’exigent que la politique posée par la migration.
 
+## Publicités (contrat 1.29.0, EVO-085)
+
+- `GET /me` → `ads { shown, child }` : `shown` faux pour le supra et le chef administrateur, sinon selon le réglage du compte (activé par défaut) ; `child` vrai pour un élève marqué « moins de 15 ans » : l’interface demande ses annonces avec le traitement des enfants de Google (`data-tag-for-age-treatment="1"`, aucune publicité ciblée).
+- `PUT /admin/users/{id}/ads` `{ enabled }` (Identités) → `AdminUserDetail` : supra et chef administrateur seulement (403) ; 409 pour un compte effacé, une inscription en attente, ou le supra et le chef administrateur eux-mêmes. `AdminUser.adsEnabled` donne le réglage. Événement `identity.ads_changed` ; le compte reçoit le signal `accounts` et relit `GET /me`.
+- Migration `20261219000100` (`identity.profiles.ads_enabled`, vrai par défaut ; colonne d’une table déjà modifiable par Identités, noté dans `infra/pilot/db-grants.sql`). Export personnel : `adsShown`.
+- Annonces Google AdSense chargées par l’interface seulement quand `ads.shown` est vrai, aux emplacements prévus (accueil des espaces, bibliothèque, résultats, fin des cartes) ; jamais dans une séance, un exercice, un examen, le lecteur du Ciné-club ni la vitrine.
+
 ## « En ligne » (contrat 1.28.0, EVO-081)
 
 - `PUT /presence` `{ online? }` (Suivi) → 204 : battement de l’application ouverte, toutes les 50 s ; `{ online: false }` quand elle passe en arrière-plan sur téléphone ou tablette, se ferme ou se déconnecte. Sans battement depuis 150 s, un compte repasse hors ligne au battement suivant de n’importe qui.

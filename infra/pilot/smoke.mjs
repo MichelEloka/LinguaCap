@@ -173,6 +173,23 @@ await put('/me/native-language', learnerToken, { nativeLanguage: 'de' }, 400);
 assert.equal((await put('/me/native-language', learnerToken, { nativeLanguage: 'fr' })).nativeLanguage, 'fr');
 assert.equal((await api('/me', learnerToken)).nativeLanguage, 'fr');
 
+// Publicités (EVO-085) : activées par défaut ; réglées par le supra ou le chef administrateur seulement, qui n'en voient
+// jamais. La recette nomme un chef administrateur (un seul possible : l'éventuel chef d'une recette précédente cède).
+assert.deepEqual((await api('/me', learnerToken)).ads, { shown: true, child: false });
+assert.equal((await api(`/admin/users/${learner.id}`, admin.token)).user.adsEnabled, true);
+await put(`/admin/users/${learner.id}/ads`, admin.token, { enabled: false }, 403);
+const chief = await createStaff('chef', 'admin');
+localSql(local.container, `update identity.profiles set admin_rank = null where admin_rank = 'chief';
+  update identity.profiles set admin_rank = 'chief' where id = '${chief.id}';`);
+assert.deepEqual((await api('/me', chief.token)).ads, { shown: false, child: false });
+await put(`/admin/users/${learner.id}/ads`, chief.token, {}, 400);
+await put(`/admin/users/${chief.id}/ads`, chief.token, { enabled: true }, 409);
+assert.equal((await put(`/admin/users/${learner.id}/ads`, chief.token, { enabled: false })).user.adsEnabled, false);
+assert.equal((await api('/me', learnerToken)).ads.shown, false);
+assert.equal((await put(`/admin/users/${learner.id}/ads`, chief.token, { enabled: true })).user.adsEnabled, true);
+assert.equal((await api('/me', learnerToken)).ads.shown, true);
+localSql(local.container, `update identity.profiles set admin_rank = null where id = '${chief.id}';`);
+
 const lesson = await api('/lessons/commander-au-cafe', learnerToken);
 assert.equal(lesson.level, 'A1');
 assert.equal(lesson.transcript, null, 'La transcription passe par la séance, qui applique sa visibilité');

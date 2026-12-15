@@ -30,6 +30,7 @@ import { ModuleReviewCard, reviewedModule } from '../testing/module-reviews';
 import '../pilot/learner-dashboard.css';
 import './library.css';
 import { useLiveTick } from '../../integration/live';
+import { AdSlot } from '../ads/ads';
 
 const kindIcons: Record<LibraryActivityItem['kind'], typeof BookOpen> = { lesson: BookOpen, exercise: PencilLine, mission: Target };
 const kindLabels: Record<LibraryActivityItem['kind'], string> = { lesson: 'Leçon', exercise: 'Exercice', mission: 'Mission' };
@@ -386,6 +387,7 @@ export function LibraryPage({ token }: { token: string }) {
           </TabPanel>
         </>
       )}
+      <AdSlot placement="bibliotheque" />
     </div>
     </LatestMissions.Provider>
   );

@@ -67,6 +67,8 @@ export interface AdminUser {
   tester?: boolean;
   testAccount?: boolean;
   testerSince?: string | null;
+  /** Publicités (EVO-085, contrat 1.29.0) : réglage du compte, activé par défaut ; sans effet sur le supra et le chef. */
+  adsEnabled?: boolean;
 }
 
 const permissionNames: Record<Permission, string> = { catalogue: 'Catalogue', correction: 'Correction' };

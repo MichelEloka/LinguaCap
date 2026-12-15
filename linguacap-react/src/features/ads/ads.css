@@ -1,0 +1,17 @@
+/*
+ * Publicités (EVO-085) : un cadre discret, aux couleurs de LinguaCap, sous la mention « Publicité ». Replié tant que
+ * Google n'a pas servi d'annonce, retiré s'il n'en a pas (`data-ad-status="unfilled"`).
+ */
+.ad-slot { display: grid; gap: .4rem; min-width: 0; }
+.ad-slot.is-filled { padding: .6rem .75rem .75rem; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface);
+  animation: lc-fade-in var(--t-slow) ease both; }
+.ad-slot.is-unfilled { display: none; }
+.ad-slot-label { color: var(--subtle); font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.ad-slot:not(.is-filled) .ad-slot-label { display: none; }
+.ad-slot-unit { width: 100%; min-width: 0; overflow: hidden; text-decoration: none; }
+.ad-slot-unit[data-ad-status="unfilled"] { display: none !important; }
+
+/* Téléphone et tablette (même périmètre qu'app-touch.css) : une surface posée sur le fond, sans filet. */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  html .ad-slot.is-filled { border-color: transparent; border-radius: var(--r-xl, 14px); }
+}

@@ -163,6 +163,8 @@ class PersonalExport {
         // Droits du compte et rang d'un administrateur (EVO-069).
         profile.putPOJO("rights", List.copyOf(AdminRights.effective(account)));
         profile.put("adminRank", account.adminRank());
+        // Publicités montrées au compte (EVO-085).
+        profile.put("adsShown", AccountRules.adsShown(account));
         if (account.is("teacher")) {
             try (PreparedStatement query = connection.prepareStatement("""
                     select languages, levels, max_learners, grading_delay_hours, bio, accepting_new_students,
