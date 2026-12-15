@@ -61,50 +61,83 @@
   .yt-gate { aspect-ratio: auto; min-height: 0; padding: 1.75rem 1rem 1.5rem; }
   .yt-gate-text { font-size: var(--text-xs); }
 }
-/* Barre de LinguaCap (EVO-083) : les commandes de YouTube sont coupées, la vidéo se pilote ici. */
-.yt-controls { display: grid; gap: .45rem; padding: .55rem .7rem .6rem; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+/*
+ * Barre de LinguaCap (EVO-083) : les commandes de YouTube sont coupées, la vidéo se pilote ici. L'image et la barre
+ * forment un seul bloc sombre, la barre collée sous l'image et jamais posée dessus (règles de YouTube). Pendant la
+ * lecture, la barre s'atténue après 3 s sans geste (`is-awake` retiré) ; en plein écran, elle s'efface.
+ */
+.yt-stage { --yt-bg: #121311; --yt-text: #ecebe5; --yt-muted: rgb(236 235 229 / 70%); --yt-accent: #74c3a1; --yt-accent-strong: #a6dcc4;
+  --yt-track: rgb(236 235 229 / 22%); --yt-hover: rgb(236 235 229 / 12%); --yt-ring: 0 0 0 3px rgb(116 195 161 / 40%);
+  display: grid; overflow: hidden; border-radius: var(--r-lg); background: var(--yt-bg); color: var(--yt-text); color-scheme: dark;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%), 0 8px 24px -12px rgb(0 0 0 / 35%); }
+.yt-stage .yt-frame { border-radius: 0; background: #000; }
+.yt-controls { display: grid; gap: .45rem; padding: .55rem .7rem .6rem; background: var(--yt-bg); }
+.yt-controls > * { transition: opacity var(--t-slow) var(--ease); }
+.yt-stage.is-playing:not(.is-awake) .yt-controls > * { opacity: .4; }
+.yt-stage.is-playing .yt-controls:has(:focus-visible) > * { opacity: 1; }
+@media (hover: hover) { .yt-stage.is-playing .yt-controls:hover > * { opacity: 1; } }
 .yt-seek-row { display: flex; align-items: center; gap: .6rem; min-width: 0; }
-.yt-progress-time { color: var(--muted); font-size: var(--text-xs); font-weight: 500; font-variant-numeric: tabular-nums; }
+.yt-progress-time { color: var(--yt-muted); font-size: var(--text-xs); font-weight: 500; font-variant-numeric: tabular-nums; }
 .yt-seek { --yt-fill: 0%; flex: 1; min-width: 0; height: 22px; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; appearance: none; cursor: pointer; }
 .yt-seek::-webkit-slider-runnable-track { height: 5px; border-radius: var(--r-full);
-  background: linear-gradient(to right, var(--brand) var(--yt-fill), var(--sunken) var(--yt-fill)); }
-.yt-seek::-moz-range-track { height: 5px; border-radius: var(--r-full); background: var(--sunken); }
-.yt-seek::-moz-range-progress { height: 5px; border-radius: var(--r-full); background: var(--brand); }
-.yt-seek::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -5.5px; border: 2px solid var(--surface); border-radius: 50%;
-  background: var(--brand); box-shadow: 0 0 0 1px var(--brand); appearance: none; }
-.yt-seek::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid var(--surface); border-radius: 50%; background: var(--brand); }
+  background: linear-gradient(to right, var(--yt-accent) var(--yt-fill), var(--yt-track) var(--yt-fill)); }
+.yt-seek::-moz-range-track { height: 5px; border-radius: var(--r-full); background: var(--yt-track); }
+.yt-seek::-moz-range-progress { height: 5px; border-radius: var(--r-full); background: var(--yt-accent); }
+.yt-seek::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -5.5px; border: 2px solid var(--yt-bg); border-radius: 50%;
+  background: var(--yt-accent); box-shadow: 0 0 0 1px var(--yt-accent); appearance: none; }
+.yt-seek::-moz-range-thumb { width: 12px; height: 12px; border: 2px solid var(--yt-bg); border-radius: 50%; background: var(--yt-accent); }
 .yt-seek:focus-visible { outline: none; }
-.yt-seek:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--brand), var(--ring); }
+.yt-seek:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--yt-accent), var(--yt-ring); }
 .yt-seek:disabled { cursor: default; opacity: .55; }
 .yt-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; }
 .yt-buttons-gap { flex: 1; min-width: .25rem; }
-.yt-button { display: inline-flex; align-items: center; justify-content: center; gap: .25rem; min-width: 44px; height: 44px; padding: 0 .55rem;
-  border: 1px solid transparent; border-radius: var(--r-md); background: transparent; color: var(--ink-2); font-size: var(--text-xs);
-  font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; transition: background var(--t-fast) ease, color var(--t-fast) ease; }
-.yt-button:hover:not(:disabled) { background: var(--sunken); color: var(--ink); }
-.yt-button:focus-visible { outline: none; box-shadow: var(--ring); border-color: var(--brand); }
+.yt-button { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-width: 44px; height: 44px; padding: 0 .55rem;
+  border: 1px solid transparent; border-radius: var(--r-md); background: transparent; color: var(--yt-muted); font-size: var(--text-xs);
+  font-weight: 600; font-variant-numeric: tabular-nums; text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background var(--t-fast) ease, color var(--t-fast) ease; }
+.yt-button:hover:not(:disabled) { background: var(--yt-hover); color: var(--yt-text); }
+.yt-button:focus-visible { outline: none; box-shadow: var(--yt-ring); border-color: var(--yt-accent); }
 .yt-button:disabled { cursor: default; opacity: .45; }
-.yt-button.is-main { width: 48px; height: 48px; border-radius: 50%; background: var(--brand); color: var(--on-ink); }
-.yt-button.is-main:hover:not(:disabled) { background: var(--brand-700); color: var(--on-ink); }
-.yt-button.is-on { background: var(--brand-50); color: var(--brand-700); }
-.yt-rate select { height: 40px; min-height: 0; padding: 0 1.6rem 0 .6rem; border-radius: var(--r-md); font-size: var(--text-xs); font-weight: 600; }
-.yt-player.is-fullscreen { align-content: center; padding: 1rem; background: #000; }
-.yt-player.is-fullscreen .yt-frame { width: min(100%, calc((100vh - 10rem) * 16 / 9)); justify-self: center; border-radius: 0; }
-.yt-player.is-fullscreen .yt-controls { width: min(100%, 960px); justify-self: center; }
+.yt-button.is-main { width: 48px; height: 48px; border-radius: 50%; background: var(--yt-accent); color: var(--yt-bg); }
+.yt-button.is-main:hover:not(:disabled) { background: var(--yt-accent-strong); color: var(--yt-bg); }
+.yt-button.is-on { background: rgb(116 195 161 / 16%); color: var(--yt-accent); }
+/* Lien vers YouTube : aux couleurs de LinguaCap, icône neutre, jamais le logo de YouTube redessiné. */
+.yt-watch { border-color: rgb(116 195 161 / 35%); color: var(--yt-accent); }
+.yt-watch:hover:not(:disabled) { border-color: var(--yt-accent); background: rgb(116 195 161 / 12%); color: var(--yt-accent-strong); }
+.yt-rate select { height: 40px; min-height: 0; padding: 0 1.6rem 0 .6rem; border-color: rgb(236 235 229 / 18%); border-radius: var(--r-md);
+  background-color: rgb(236 235 229 / 6%); color: var(--yt-text); font-size: var(--text-xs); font-weight: 600;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23c9c7bf' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); }
+.yt-rate select:hover:not(:disabled) { border-color: rgb(236 235 229 / 35%); }
+.yt-rate select:focus-visible { border-color: var(--yt-accent); box-shadow: var(--yt-ring); }
+/* Plein écran : l'image seule sur fond noir, la barre dessous ; elle s'efface après 3 s sans geste, curseur compris. */
+.yt-player.is-fullscreen { align-content: center; padding: 0; background: #000; }
+.yt-player.is-fullscreen .yt-stage { height: 100vh; grid-template-rows: minmax(0, 1fr) auto; align-items: center; border-radius: 0;
+  background: #000; box-shadow: none; }
+.yt-player.is-fullscreen .yt-frame { width: min(100%, calc((100vh - 7.5rem) * 16 / 9)); justify-self: center; }
+.yt-player.is-fullscreen .yt-controls { width: min(100%, 960px); justify-self: center; background: transparent; }
+.yt-player.is-fullscreen .yt-stage.is-playing:not(.is-awake) { cursor: none; }
+.yt-player.is-fullscreen .yt-stage.is-playing:not(.is-awake) .yt-controls > * { opacity: 0; }
 .yt-player.is-fullscreen .yt-bar, .yt-player.is-fullscreen .yt-privacy { display: none; }
+@media (prefers-reduced-motion: reduce) { .yt-controls > * { transition: none; } }
+/* « Regarder sur YouTube » en entier quand la barre a la place, « YouTube » sinon, l'icône seule sur téléphone. */
+@container player (max-width: 720px) {
+  .yt-watch-prefix { display: none; }
+}
 @container player (max-width: 560px) {
   .yt-keys { display: none; }
 }
 /* Téléphone : une seule rangée de boutons (les « 10 s » restent dans le nom lu des boutons). */
 @container player (max-width: 420px) {
   .yt-controls { padding: .45rem .45rem .5rem; }
-  .yt-buttons { gap: .15rem; }
-  .yt-button { min-width: 40px; padding: 0 .3rem; }
+  .yt-buttons { gap: .1rem; }
+  .yt-button { min-width: 36px; padding: 0 .2rem; }
+  .yt-button.is-main { width: 44px; height: 44px; }
   .yt-button > span { display: none; }
-  .yt-rate select { padding: 0 1.3rem 0 .45rem; background-position: right .3rem center; }
+  .yt-buttons-gap { min-width: 0; }
+  .yt-rate select { padding: 0 1.15rem 0 .4rem; background-position: right .2rem center; }
 }
 @container player (max-width: 340px) {
-  .yt-button { min-width: 36px; padding: 0 .2rem; }
+  .yt-button { min-width: 32px; padding: 0 .1rem; }
   .yt-buttons-gap { display: none; }
 }
 .yt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }

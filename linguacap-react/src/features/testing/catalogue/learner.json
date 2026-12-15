@@ -3200,9 +3200,32 @@
       "where": "/espace/cine/…",
       "steps": [
         "Sur ordinateur, cliquer un bouton de la barre puis appuyer sur Espace, ←, →.",
-        "Cliquer « Plein écran », puis « Quitter le plein écran »."
+        "Cliquer « Plein écran », lancer la lecture et ne plus bouger la souris 3 secondes, puis la bouger sous l’image.",
+        "Cliquer « Quitter le plein écran »."
       ],
-      "expected": "Espace met en pause ou relance, les flèches reculent ou avancent de 5 s ; en plein écran, l’image et la barre de LinguaCap restent ensemble."
+      "expected": "Espace met en pause ou relance, les flèches reculent ou avancent de 5 s ; en plein écran, l’image reste seule sur fond noir, la barre dessous s’efface après 3 s et revient quand la souris bouge."
+    },
+    {
+      "id": "learner.cine.barre-discrete",
+      "area": "cine",
+      "title": "Barre collée sous l’image, discrète pendant la lecture",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Lancer la lecture d’une séquence et ne plus toucher l’écran ni la souris pendant 3 secondes.",
+        "Toucher l’image (ou passer la souris sur la barre).",
+        "Mettre en pause."
+      ],
+      "expected": "L’image et la barre forment un seul bloc sombre, rien n’est posé sur l’image ; pendant la lecture, la barre s’atténue puis se rallume au toucher ; en pause, elle reste pleinement visible."
+    },
+    {
+      "id": "learner.cine.regarder-sur-youtube",
+      "area": "cine",
+      "title": "Ouvrir la vidéo sur YouTube depuis la barre",
+      "where": "/espace/cine/…",
+      "steps": [
+        "Pendant la lecture, cliquer « Regarder sur YouTube » dans la barre (icône seule sur téléphone)."
+      ],
+      "expected": "YouTube s’ouvre dans un nouvel onglet au moment regardé ; la vidéo se met en pause dans LinguaCap. Le lien est aux couleurs de LinguaCap, sans logo YouTube redessiné."
     },
     {
       "id": "learner.cine.carnet",

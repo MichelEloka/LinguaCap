@@ -154,6 +154,67 @@ test('barre de LinguaCap : lecture, pause, ±10 s bornés à la séquence, curse
   }
 });
 
+test('règles de YouTube : barre collée sous l’image, rien posé sur le lecteur, atténuée pendant la lecture, lien « Regarder sur YouTube »', async ({ page }) => {
+  await fakeYoutube(page, 431.6);
+  await page.goto('/espace/cine/nicos-weg-a1/nicos-weg-a1-02?as=eleve-suivi&reset=1&etape=regarder');
+  await page.getByRole('button', { name: 'Charger la vidéo YouTube' }).click();
+  const frame = page.locator('iframe[title^="Lecteur YouTube"]');
+  const bar = page.getByRole('group', { name: 'Commandes du lecteur YouTube' });
+  const stage = page.locator('.yt-stage');
+  const dimmed = () => bar.locator('.yt-buttons').evaluate((element) => Number(getComputedStyle(element).opacity));
+  await expect(bar.getByRole('button', { name: 'Lecture' })).toBeEnabled();
+
+  // Rien sur l'image : au centre comme aux quatre coins, le toucher arrive au cadre de YouTube ; la barre est collée dessous.
+  const layout = await stage.evaluate((element) => {
+    element.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const image = element.querySelector('iframe')!.getBoundingClientRect();
+    const controls = element.querySelector('.yt-controls')!.getBoundingClientRect();
+    const hits = [[.5, .5], [.03, .03], [.97, .03], [.03, .97], [.97, .97]]
+      .map(([fx, fy]) => document.elementFromPoint(image.x + image.width * fx, image.y + image.height * fy)?.tagName);
+    return { gap: controls.top - image.bottom, hits };
+  });
+  expect(Math.abs(layout.gap), 'barre collée sous l’image').toBeLessThan(1.5);
+  expect(layout.hits, 'aucun élément de LinguaCap sur le lecteur').toEqual(['IFRAME', 'IFRAME', 'IFRAME', 'IFRAME', 'IFRAME']);
+
+  // Lien vers YouTube, aux couleurs de LinguaCap, au moment regardé, dans un nouvel onglet.
+  const watch = bar.getByRole('link', { name: 'Regarder sur YouTube (nouvel onglet)' });
+  await expect(watch).toHaveAttribute('target', '_blank');
+  await expect(watch).toHaveAttribute('href', /^https:\/\/www\.youtube\.com\/watch\?v=4-eDoThe6qo.*[?&]t=431s/);
+
+  // Lecture : la barre s'atténue après 3 s sans geste, se rallume au passage de la souris ; en pause, elle reste pleine.
+  await bar.getByRole('button', { name: 'Lecture' }).click();
+  await expect(bar.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await page.mouse.move(1, 1);
+  await expect(stage).not.toHaveClass(/is-awake/, { timeout: 6000 });
+  await expect.poll(dimmed).toBeLessThan(.5);
+  await bar.getByRole('button', { name: 'Couper le son' }).hover();
+  await expect(stage).toHaveClass(/is-awake/);
+  await expect.poll(dimmed).toBe(1);
+
+  // Ouvrir sur YouTube met la lecture en pause ici (l'onglet lui-même n'est pas ouvert par le test).
+  await watch.evaluate((link) => link.addEventListener('click', (event) => event.preventDefault(), { once: true }));
+  await watch.click();
+  await expect(bar.getByRole('button', { name: 'Lecture' })).toBeVisible();
+  await expect.poll(() => playerCommands(page)).toContainEqual(['pauseVideo']);
+  await page.mouse.move(1, 1);
+  await page.waitForTimeout(3500);
+  expect(await dimmed(), 'en pause, la barre reste pleine').toBe(1);
+
+  // Plein écran : l'image seule sur fond noir, la barre dessous, effacée après 3 s sans geste pendant la lecture.
+  const full = bar.getByRole('button', { name: 'Plein écran' });
+  if (await full.count()) {
+    await full.click();
+    await expect(bar.getByRole('button', { name: 'Quitter le plein écran' })).toBeVisible();
+    const fullImage = (await frame.boundingBox())!;
+    expect((await bar.boundingBox())!.y).toBeGreaterThanOrEqual(fullImage.y + fullImage.height);
+    await bar.getByRole('button', { name: 'Lecture' }).click();
+    await page.mouse.move(fullImage.x + fullImage.width / 2, fullImage.y + fullImage.height / 2);
+    await expect.poll(dimmed, { timeout: 6000 }).toBe(0);
+    await bar.getByRole('button', { name: 'Quitter le plein écran' }).click();
+    await expect(full).toBeVisible();
+  }
+});
+
 test('carnet : mot noté pendant la séquence et depuis le lexique d’un module, retrouvé, modifié et supprimé dans « Mon carnet de mots »', async ({ page }) => {
   await fakeYoutube(page);
   await page.goto('/espace/cine/nicos-weg-a1/nicos-weg-a1-02?as=eleve-suivi&reset=1&etape=regarder');

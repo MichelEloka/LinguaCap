@@ -7,8 +7,12 @@
  * coupés (paramètres officiels `controls=0`, `disablekb=1`, `fs=0`) et la barre « Commandes du lecteur YouTube » pilote
  * le cadre par son API `postMessage` (`enablejsapi=1`), sans script externe : lecture et pause, reculer et avancer de
  * 10 s, position dans la séquence (jamais en dehors), vitesse, sous-titres allemands, son, plein écran de LinguaCap.
- * Les règles de YouTube interdisent tout calque posé sur le lecteur : un toucher sur l'image met en pause ou relance,
- * et la barre suit l'état du lecteur. La séquence s'arrête d'elle-même à sa fin.
+ * Les règles de YouTube interdisent tout calque posé sur le lecteur, et toute retouche de son logo : l'image et la barre
+ * forment un seul bloc sombre, la barre collée sous l'image, jamais dessus. Pendant la lecture, la barre s'atténue après
+ * 3 s sans geste et se rallume au toucher de l'image (le lecteur relance ou met en pause : la barre suit son état), au
+ * passage de la souris ou au clavier ; en plein écran, elle s'efface et laisse l'image seule sur fond noir. Le lien
+ * « Regarder sur YouTube » de la barre, aux couleurs de LinguaCap avec une icône neutre, ouvre la vidéo au moment
+ * regardé. La séquence s'arrête d'elle-même à sa fin.
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MutableRefObject, type ReactNode } from 'react';
 import {
@@ -16,7 +20,7 @@ import {
   Volume2, VolumeX,
 } from 'lucide-react';
 import {
-  formatTimecode, readYoutubeConsent, writeYoutubeConsent, youtubeConsentKey, youtubeEmbedUrl, youtubeOrigin,
+  formatTimecode, readYoutubeConsent, writeYoutubeConsent, youtubeConsentKey, youtubeEmbedUrl, youtubeOrigin, youtubeWatchUrl,
 } from '../../integration/cine';
 
 const consentEvent = 'linguacap:youtube-consent';
@@ -66,6 +70,8 @@ const PLAYING = 1;
 const BUFFERING = 3;
 /** Saut des boutons « reculer » et « avancer », et des touches J et L ; les flèches sautent de 5 s. */
 const SKIP = 10;
+/** Délai sans geste après lequel la barre s'atténue pendant la lecture (et s'efface en plein écran). */
+export const controlsIdleMs = 3000;
 /** Vitesses proposées : ralentir aide à comprendre. */
 export const playbackRates = [0.5, 0.75, 1, 1.25] as const;
 const rateLabel = (rate: number) => `${String(rate).replace('.', ',')}×`;
@@ -127,6 +133,8 @@ export function YoutubePlayer({ videoId, title, start, end, watchUrl, controlsRe
   const [captions, setCaptions] = useState(true);
   const [fullscreen, setFullscreen] = useState(false);
   const [ended, setEnded] = useState(false);
+  const [awake, setAwake] = useState(true);
+  const sleepTimer = useRef<number | undefined>(undefined);
   const timeRef = useRef<number | null>(null);
   const stateRef = useRef<number | null>(null);
   const endedRef = useRef(false);
@@ -246,6 +254,24 @@ export function YoutubePlayer({ videoId, title, start, end, watchUrl, controlsRe
     }
     setCaptions(!captions);
   };
+  /** Barre rallumée, puis atténuée après {@link controlsIdleMs} sans geste (seulement pendant la lecture, par le style). */
+  const wake = useCallback(() => {
+    setAwake(true);
+    window.clearTimeout(sleepTimer.current);
+    sleepTimer.current = window.setTimeout(() => setAwake(false), controlsIdleMs);
+  }, []);
+  useEffect(() => () => window.clearTimeout(sleepTimer.current), []);
+  // Lecture lancée ou arrêtée (bouton, clavier ou toucher de l'image, que le lecteur traite lui-même) : barre rallumée.
+  useEffect(() => { wake(); }, [playing, fullscreen, wake]);
+  // Toucher ou clic sur l'image : le cadre prend le focus et la page le perd ; la barre se rallume.
+  useEffect(() => {
+    if (!granted) return;
+    let timer = 0;
+    const blur = () => { timer = window.setTimeout(() => { if (document.activeElement === frame.current) wake(); }, 0); };
+    window.addEventListener('blur', blur);
+    return () => { window.removeEventListener('blur', blur); window.clearTimeout(timer); };
+  }, [granted, wake]);
+
   const toggleFullscreen = () => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     else void shell.current?.requestFullscreen().catch(() => undefined);
@@ -259,6 +285,7 @@ export function YoutubePlayer({ videoId, title, start, end, watchUrl, controlsRe
     const action = key === ' ' || key === 'k' ? toggle
       : key === 'arrowleft' ? () => skip(-5) : key === 'arrowright' ? () => skip(5)
         : key === 'j' ? () => skip(-SKIP) : key === 'l' ? () => skip(SKIP) : null;
+    wake();
     if (!action || (key === ' ' && target.closest('button'))) return;
     event.preventDefault();
     action();
@@ -284,50 +311,60 @@ export function YoutubePlayer({ videoId, title, start, end, watchUrl, controlsRe
   const elapsed = scrub ?? (time === null ? 0 : Math.min(length, Math.max(0, time - start)));
   const commit = () => { if (scrub !== null) { seek(start + scrub, playing); setScrub(null); } };
   const src = youtubeEmbedUrl(videoId, { start, end, autoplay, origin: window.location.origin });
+  // Sur YouTube, la vidéo reprend au moment regardé ; la lecture s'arrête ici.
+  const watchAt = time === null ? watchUrl : youtubeWatchUrl(watchUrl, time);
+  const openOnYoutube = () => { if (playing) { command('pauseVideo'); setPlaying(false); } };
   return (
     <div className={`yt-player is-loaded${fullscreen ? ' is-fullscreen' : ''}`} ref={shell} onKeyDown={keys}>
-      <div className="yt-frame">
-        <iframe key={`${videoId}-${start}-${end}-${mount}`} ref={frame} src={src} title={`Lecteur YouTube : ${title}`} onLoad={listen}
-          allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
-      </div>
-      <div className="yt-controls" role="group" aria-label="Commandes du lecteur YouTube">
-        <div className="yt-seek-row">
-          <span className="yt-progress-time" aria-hidden="true">{formatTimecode(elapsed)}</span>
-          <input type="range" className="yt-seek" min={0} max={length} step={1} value={Math.round(elapsed)} disabled={!ready}
-            aria-label="Position dans la séquence" aria-valuetext={`${formatTimecode(elapsed)} sur ${formatTimecode(length)}`}
-            style={{ '--yt-fill': `${(elapsed / length) * 100}%` } as CSSProperties}
-            onChange={(event) => setScrub(Number(event.target.value))} onPointerUp={commit} onKeyUp={commit} onBlur={commit} />
-          <span className="yt-progress-time" aria-hidden="true">{formatTimecode(length)}</span>
+      <div className={`yt-stage${playing ? ' is-playing' : ''}${awake ? ' is-awake' : ''}`}
+        onPointerEnter={wake} onPointerMove={wake} onPointerDown={wake}>
+        <div className="yt-frame">
+          <iframe key={`${videoId}-${start}-${end}-${mount}`} ref={frame} src={src} title={`Lecteur YouTube : ${title}`} onLoad={listen}
+            allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
         </div>
-        <div className="yt-buttons">
-          <button type="button" className="yt-button" onClick={() => skip(-SKIP)} disabled={!ready} aria-label={`Reculer de ${SKIP} secondes`}>
-            <Rewind size={17} aria-hidden="true" /><span aria-hidden="true">{SKIP} s</span>
-          </button>
-          <button type="button" className="yt-button is-main" onClick={toggle} disabled={!ready} aria-label={playing ? 'Pause' : 'Lecture'}>
-            {playing ? <Pause size={20} fill="currentColor" aria-hidden="true" /> : <Play size={20} fill="currentColor" aria-hidden="true" />}
-          </button>
-          <button type="button" className="yt-button" onClick={() => skip(SKIP)} disabled={!ready} aria-label={`Avancer de ${SKIP} secondes`}>
-            <span aria-hidden="true">{SKIP} s</span><FastForward size={17} aria-hidden="true" />
-          </button>
-          <span className="yt-buttons-gap" aria-hidden="true" />
-          <label className="yt-rate">
-            <span className="sr-only">Vitesse de lecture</span>
-            <select value={rate} disabled={!ready} onChange={(event) => changeRate(Number(event.target.value))}>
-              {playbackRates.map((value) => <option key={value} value={value}>{rateLabel(value)}</option>)}
-            </select>
-          </label>
-          <button type="button" className={`yt-button${captions ? ' is-on' : ''}`} onClick={toggleCaptions} disabled={!ready}
-            aria-pressed={captions} aria-label="Sous-titres allemands">
-            {captions ? <Captions size={18} aria-hidden="true" /> : <CaptionsOff size={18} aria-hidden="true" />}
-          </button>
-          <button type="button" className="yt-button" onClick={toggleMute} disabled={!ready} aria-pressed={muted} aria-label={muted ? 'Remettre le son' : 'Couper le son'}>
-            {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
-          </button>
-          {canFullscreen && (
-            <button type="button" className="yt-button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Quitter le plein écran' : 'Plein écran'}>
-              {fullscreen ? <Minimize size={18} aria-hidden="true" /> : <Maximize size={18} aria-hidden="true" />}
+        <div className="yt-controls" role="group" aria-label="Commandes du lecteur YouTube">
+          <div className="yt-seek-row">
+            <span className="yt-progress-time" aria-hidden="true">{formatTimecode(elapsed)}</span>
+            <input type="range" className="yt-seek" min={0} max={length} step={1} value={Math.round(elapsed)} disabled={!ready}
+              aria-label="Position dans la séquence" aria-valuetext={`${formatTimecode(elapsed)} sur ${formatTimecode(length)}`}
+              style={{ '--yt-fill': `${(elapsed / length) * 100}%` } as CSSProperties}
+              onChange={(event) => setScrub(Number(event.target.value))} onPointerUp={commit} onKeyUp={commit} onBlur={commit} />
+            <span className="yt-progress-time" aria-hidden="true">{formatTimecode(length)}</span>
+          </div>
+          <div className="yt-buttons">
+            <button type="button" className="yt-button" onClick={() => skip(-SKIP)} disabled={!ready} aria-label={`Reculer de ${SKIP} secondes`}>
+              <Rewind size={17} aria-hidden="true" /><span aria-hidden="true">{SKIP} s</span>
             </button>
-          )}
+            <button type="button" className="yt-button is-main" onClick={toggle} disabled={!ready} aria-label={playing ? 'Pause' : 'Lecture'}>
+              {playing ? <Pause size={20} fill="currentColor" aria-hidden="true" /> : <Play size={20} fill="currentColor" aria-hidden="true" />}
+            </button>
+            <button type="button" className="yt-button" onClick={() => skip(SKIP)} disabled={!ready} aria-label={`Avancer de ${SKIP} secondes`}>
+              <span aria-hidden="true">{SKIP} s</span><FastForward size={17} aria-hidden="true" />
+            </button>
+            <span className="yt-buttons-gap" aria-hidden="true" />
+            <label className="yt-rate">
+              <span className="sr-only">Vitesse de lecture</span>
+              <select value={rate} disabled={!ready} onChange={(event) => changeRate(Number(event.target.value))}>
+                {playbackRates.map((value) => <option key={value} value={value}>{rateLabel(value)}</option>)}
+              </select>
+            </label>
+            <button type="button" className={`yt-button${captions ? ' is-on' : ''}`} onClick={toggleCaptions} disabled={!ready}
+              aria-pressed={captions} aria-label="Sous-titres allemands">
+              {captions ? <Captions size={18} aria-hidden="true" /> : <CaptionsOff size={18} aria-hidden="true" />}
+            </button>
+            <button type="button" className="yt-button" onClick={toggleMute} disabled={!ready} aria-pressed={muted} aria-label={muted ? 'Remettre le son' : 'Couper le son'}>
+              {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+            </button>
+            <a className="yt-button yt-watch" href={watchAt} target="_blank" rel="noopener noreferrer" onClick={openOnYoutube}
+              aria-label="Regarder sur YouTube (nouvel onglet)">
+              <ExternalLink size={16} aria-hidden="true" /><span aria-hidden="true"><span className="yt-watch-prefix">Regarder sur </span>YouTube</span>
+            </a>
+            {canFullscreen && (
+              <button type="button" className="yt-button" onClick={toggleFullscreen} aria-label={fullscreen ? 'Quitter le plein écran' : 'Plein écran'}>
+                {fullscreen ? <Minimize size={18} aria-hidden="true" /> : <Maximize size={18} aria-hidden="true" />}
+              </button>
+            )}
+          </div>
         </div>
       </div>
       {(showReplay || actions) && (
