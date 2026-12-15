@@ -39,21 +39,21 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-033 | Accueil du professeur repensé : questions qui s’adaptent | P0 · ✅ livré | M | — |
 | EVO-034 | Animation signature : le « L » du logo parcourt le chemin des questions | P0 · ✅ livré | M | EVO-033, EVO-035 |
 | EVO-059 | Nouvelle identité visuelle « Cahier » : toutes les pages et tous les composants redessinés (ordinateur et responsive) | P0 · ✅ livré | L | — |
-| EVO-061 | Interface mobile d’application : barres du haut et du bas, feuilles, écrans de travail en plein écran | P0 · ✅ fait, à déployer | M | EVO-059 |
-| EVO-062 | Rappels automatiques dans les notifications : séance du jour, bilans, cartes du soir, point du jour du personnel | P0 · ✅ fait, à déployer | M | EVO-011 |
-| EVO-063 | Notifications push sur l’appareil (téléphone, ordinateur, application Android) | P0 · ✅ fait, à déployer | M | EVO-062 |
-| EVO-064 | Rappels et alertes complétés : relances d’inactivité, accueil, fin de pause, message non lu, bilan du lundi, contrat, élève en alerte, fiche d’annuaire, point du jour enrichi | P0 · ✅ fait, à déployer | M | EVO-062 |
-| EVO-065 | Temps réel sur la plateforme : écrans tenus à jour sans rechargement, une seule mémoire dans le navigateur, plus de bouton « Actualiser » sur téléphone et tablette | P0 · ✅ fait, à déployer | L | EVO-061 |
-| EVO-066 | Série de jours prévus tenus d’affilée avec flammes, félicitations et confettis aux paliers | P0 · ✅ fait, à déployer | M | EVO-065 |
-| EVO-067 | Mode hors ligne : l’application reste utilisable sans réseau et tout se synchronise au retour d’internet | P0 · ✅ fait, à déployer | L | EVO-065 |
-| EVO-068 | Quatre nouveaux jeux de cartes au choix dans « Mes cartes » : Paires, Écrire le mot, Écoute, Contre-la-montre | P0 · ✅ fait, à déployer | M | EVO-047 |
-| EVO-069 | Supra administrateur unique et transférable, chef administrateur facultatif, droits fins sur toutes les actions | P0 · ✅ fait, à déployer | L | — |
-| EVO-070 | Anglais comme langue maternelle : interface et traduction des mots, choisie à l’accueil, modifiable à tout moment | P0 · ✅ fait, à déployer | L | — |
-| EVO-071 | Supprimer son compte et ses données, ou seulement le désactiver | P0 · ✅ fait, à déployer | M | EVO-069 |
-| EVO-072 | Un élève peut quitter son professeur, et un professeur son élève | P0 · ✅ fait, à déployer | M | — |
-| EVO-073 | Annuaire : nombre d’élèves suivis, avis des élèves et moyenne des étoiles du professeur | P0 · ✅ fait, à déployer | M | EVO-074 |
-| EVO-074 | Avis et note sur cinq étoiles des élèves sur leur professeur, à tout moment ; le professeur peut les demander | P0 · ✅ fait, à déployer | M | — |
-| EVO-075 | Mode sombre | P0 · ✅ fait, à déployer | M | EVO-059 |
+| EVO-061 | Interface mobile d’application : barres du haut et du bas, feuilles, écrans de travail en plein écran | P0 · ✅ livré | M | EVO-059 |
+| EVO-062 | Rappels automatiques dans les notifications : séance du jour, bilans, cartes du soir, point du jour du personnel | P0 · ✅ livré | M | EVO-011 |
+| EVO-063 | Notifications push sur l’appareil (téléphone, ordinateur, application Android) | P0 · ✅ livré | M | EVO-062 |
+| EVO-064 | Rappels et alertes complétés : relances d’inactivité, accueil, fin de pause, message non lu, bilan du lundi, contrat, élève en alerte, fiche d’annuaire, point du jour enrichi | P0 · ✅ livré | M | EVO-062 |
+| EVO-065 | Temps réel sur la plateforme : écrans tenus à jour sans rechargement, une seule mémoire dans le navigateur, plus de bouton « Actualiser » sur téléphone et tablette | P0 · ✅ livré | L | EVO-061 |
+| EVO-066 | Série de jours prévus tenus d’affilée avec flammes, félicitations et confettis aux paliers | P0 · ✅ livré | M | EVO-065 |
+| EVO-067 | Mode hors ligne : l’application reste utilisable sans réseau et tout se synchronise au retour d’internet | P0 · ✅ livré | L | EVO-065 |
+| EVO-068 | Quatre nouveaux jeux de cartes au choix dans « Mes cartes » : Paires, Écrire le mot, Écoute, Contre-la-montre | P0 · ✅ livré | M | EVO-047 |
+| EVO-069 | Supra administrateur unique et transférable, chef administrateur facultatif, droits fins sur toutes les actions | P0 · ✅ livré | L | — |
+| EVO-070 | Anglais comme langue maternelle : interface et traduction des mots, choisie à l’accueil, modifiable à tout moment | P0 · ✅ livré | L | — |
+| EVO-071 | Supprimer son compte et ses données, ou seulement le désactiver | P0 · ✅ livré | M | EVO-069 |
+| EVO-072 | Un élève peut quitter son professeur, et un professeur son élève | P0 · ✅ livré | M | — |
+| EVO-073 | Annuaire : nombre d’élèves suivis, avis des élèves et moyenne des étoiles du professeur | P0 · ✅ livré | M | EVO-074 |
+| EVO-074 | Avis et note sur cinq étoiles des élèves sur leur professeur, à tout moment ; le professeur peut les demander | P0 · ✅ livré | M | — |
+| EVO-075 | Mode sombre | P0 · ✅ livré | M | EVO-059 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -154,7 +154,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     de rebonds ni de confettis. Le « L » lumineux d’EVO-034 laisse place à un tracé simple de la progression.
   - Interface mobile dédiée et icônes de l’application Android : EVO-061.
 
-- ✅ **EVO-061 Interface mobile d’application.** *Fait le 14 décembre 2026, à déployer.* Demande du responsable produit
+- ✅ **EVO-061 Interface mobile d’application.** *Livré en production le 15 décembre 2026.* Demande du responsable produit
   du 14 décembre 2026 : sur téléphone seulement, une interface qui ressemble à une application et non à un site réduit.
   L’affichage sur ordinateur et sur tablette ne change pas.
   - Barre du haut à grand titre : le logo, la cloche et le compte ; le nom de l’écran n’y entre qu’une fois le titre de
@@ -176,7 +176,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     de notification refaits avec la miniature « Cahier » ; barres système et démarrage couleur papier. Nouvelle
     version à construire puis à publier sur Google Play pour qu’elles apparaissent.
   - Règles pour les écrans à venir : charte, règle 9 ([linguacap-react/src/design/README.md](linguacap-react/src/design/README.md)).
-- ✅ **EVO-062 Rappels automatiques.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du
+- ✅ **EVO-062 Rappels automatiques.** *Livré en production le 15 décembre 2026.* Demande du responsable produit du
   14 décembre 2026 : des rappels automatiques visibles dans les notifications, surtout pour les professeurs et les
   élèves. Créés par le traitement de Suivi toutes les 15 minutes (heures de Paris), un seul par jour et par genre, dans
   la nouvelle catégorie « Rappels » que chacun peut masquer dans « Mon profil », onglet « Notifications ».
@@ -191,7 +191,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Contrat 1.18.0 (catégorie `reminder`), migration `20261214000100` (`tracking.reminder_checks`), route interne
     `GET /v1/internal/learning/cards/today` (devenue `/reminders` avec EVO-064) ; catalogue des testeurs complété.
 
-- ✅ **EVO-063 Notifications push sur l’appareil.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable
+- ✅ **EVO-063 Notifications push sur l’appareil.** *Livré en production le 15 décembre 2026.* Demande du responsable
   produit du 15 décembre 2026 : voir les notifications sur le téléphone et l’ordinateur, pas seulement dans la cloche.
   - Web Push standard, sans service tiers : ordinateur (Chrome, Edge, Firefox, Safari), Android (application LinguaCap
     et Chrome), iPhone et iPad une fois LinguaCap ajouté à l’écran d’accueil. Activation par appareil dans « Mon
@@ -208,7 +208,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     avec le seul JDK (vérifiés sur l’exemple de la RFC) ; clés créées par le responsable produit le 15 décembre 2026
     (secrets du Suivi en place, script retiré) ; catalogue des testeurs complété.
 
-- ✅ **EVO-064 Rappels et alertes complétés.** *Fait le 15 décembre 2026, à déployer avec EVO-062.* Demande du
+- ✅ **EVO-064 Rappels et alertes complétés.** *Livré en production le 15 décembre 2026.* Demande du
   responsable produit du 15 décembre 2026 : tous les rappels utiles pour que l’élève poursuive son travail, et des
   alertes pour les autres comptes. Même catégorie « Rappels », mêmes heures de Paris, une seule fois par palier ou par
   objet.
@@ -226,7 +226,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     chez Identités ; migration `20261214000100` élargie (genre `directory`), pas encore en production ; catalogue des
     testeurs complété.
 
-- ✅ **EVO-065 Temps réel sur la plateforme.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du
+- ✅ **EVO-065 Temps réel sur la plateforme.** *Livré en production le 15 décembre 2026.* Demande du responsable produit du
   15 décembre 2026 : un service temps réel intégré aux fonctionnalités actuelles et pensé pour les suivantes ; des écrans
   chargés une fois puis tenus à jour, avec une seule mémoire dans le navigateur ; plus de rechargement sur téléphone et
   tablette.
@@ -252,7 +252,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     un témoin discret signale une coupure de plus de 8 secondes.
   - Migration `20261216000200_realtime` ; recette : Realtime démarré dans la base éphémère, `RealtimeDatabaseTest`.
 
-- ✅ **EVO-066 Série de jours avec flammes et confettis.** *Fait le 15 décembre 2026, à déployer avec EVO-065.* Demande
+- ✅ **EVO-066 Série de jours avec flammes et confettis.** *Livré en production le 15 décembre 2026.* Demande
   du responsable produit du 15 décembre 2026 : un système de jours prévus effectués d’affilée pour l’élève, avec des
   flammes, et des félicitations avec des confettis à l’écran à certains paliers, à la connexion, pour l’encourager.
   - Règle (heure de Paris) : un jour prévu porte au moins une séance ; il est tenu quand toutes ses séances sont faites
@@ -267,7 +267,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - API (contrat 1.20.0) : `GET /v1/learning/streak`, `POST /v1/learning/streak/celebrations` ; table
     `learning.streak_celebrations` (migration `20261216000100`), comprise dans l’export et l’effacement des données.
 
-- ✅ **EVO-067 Mode hors ligne et retour d’internet.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable
+- ✅ **EVO-067 Mode hors ligne et retour d’internet.** *Livré en production le 15 décembre 2026.* Demande du responsable
   produit du 15 décembre 2026 : gérer le mode hors ligne sur la plateforme, avec le retour d’internet.
   - Lectures : chaque écran lu avec Internet est gardé sur l’appareil (IndexedDB, par compte, effacé à la déconnexion) ;
     sans réseau, il s’affiche avec ses dernières données. Un écran jamais ouvert sur l’appareil le dit, sans page d’erreur.
@@ -283,7 +283,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     rouvre sans Internet, connecté avec la session gardée sur l’appareil, renouvelée par Supabase au retour du réseau.
   - Aucun changement d’API ni de base.
 
-- ✅ **EVO-068 Nouveaux jeux de cartes.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du
+- ✅ **EVO-068 Nouveaux jeux de cartes.** *Livré en production le 15 décembre 2026.* Demande du responsable produit du
   15 décembre 2026 : trois autres types de jeux de cartes, choisis par un simple choix dans l’onglet actuel ; le
   responsable produit en a retenu quatre.
   - « Mes cartes › Cartes du jour » : choix du jeu (Cartes, Paires, Écrire le mot, Écoute, Contre-la-montre), gardé dans
@@ -299,7 +299,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     60 secondes, vrai ou faux au clavier ou au toucher, score et séries.
   - Aucun changement d’API ni de base.
 
-- ✅ **EVO-069 Supra administrateur et chef administrateur.** *Fait le 15 décembre 2026, à déployer.* Demande du
+- ✅ **EVO-069 Supra administrateur et chef administrateur.** *Livré en production le 15 décembre 2026.* Demande du
   responsable produit du 15 décembre 2026 : un seul supra administrateur (le responsable produit), qui peut transférer ce
   rôle, voit tout le monde mais que personne ne voit, et que personne ne peut supprimer. Il supprime des administrateurs,
   désactive des comptes, donne et retire des droits (dont la suppression d’administrateurs et l’invitation). Le chef
@@ -324,7 +324,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Contrat 1.21.0 : `PUT /admin/users/{id}/rights`, `PUT /admin/users/{id}/rank`, `POST /admin/users/{id}/super-admin` ;
     `adminRank` et `rights` sur le profil courant et la fiche.
 
-- ✅ **EVO-070 Anglais comme langue maternelle.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable
+- ✅ **EVO-070 Anglais comme langue maternelle.** *Livré en production le 15 décembre 2026.* Demande du responsable
   produit du 15 décembre 2026 : les utilisateurs peuvent choisir l’anglais comme langue maternelle, la question est posée
   à l’initialisation du compte et le choix se change à tout moment. Périmètre retenu : interface et traduction des mots
   (cartes, lexique) ; les explications des leçons restent en français pour l’instant.
@@ -344,7 +344,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     par la construction et l’import) ; cartes et lexique l’affichent en anglais, la traduction française en repli.
     Éditeur : champ « Traduction anglaise (facultatif) ». Contrat 1.26.0.
 
-- ✅ **EVO-071 Supprimer ou désactiver son compte.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable
+- ✅ **EVO-071 Supprimer ou désactiver son compte.** *Livré en production le 15 décembre 2026.* Demande du responsable
   produit du 15 décembre 2026 : un utilisateur peut supprimer son compte et ses données, ou seulement le désactiver ; il
   le réactive en se reconnectant.
   - Supprimer : inchangé (EVO-049, « Mon profil › Sécurité », 14 jours pour changer d’avis).
@@ -358,7 +358,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Refusé au supra administrateur (boutons grisés, il transfère d’abord son rôle) et au dernier administrateur actif.
   - Contrat 1.22.0 : `POST /me/deactivation`, `POST /me/reactivation`, état `deactivated`, `AdminUser.selfDeactivated`.
 
-- ✅ **EVO-072 Quitter son professeur ou son élève.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable
+- ✅ **EVO-072 Quitter son professeur ou son élève.** *Livré en production le 15 décembre 2026.* Demande du responsable
   produit du 15 décembre 2026 : un élève peut laisser son professeur, et un professeur son élève.
   - Élève : « Mon contrat › Votre professeur › Quitter mon professeur… » (aussi sur la page « Mon professeur »),
     confirmation qui dit ce qui change. Il redevient autonome : parcours, cartes, messages et historique gardés ; l’entrée
@@ -368,7 +368,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     mis à jour) ; l’autre personne reçoit un avis (« … a quitté votre accompagnement », « … ne vous accompagne plus »).
   - Contrat 1.23.0 : `POST /me/teacher/leave`, `POST /learners/{learnerId}/release` ; aucune migration.
 
-- ✅ **EVO-073 Annuaire enrichi.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du
+- ✅ **EVO-073 Annuaire enrichi.** *Livré en production le 15 décembre 2026.* Demande du responsable produit du
   15 décembre 2026 : l’élève qui cherche un professeur voit le nombre d’élèves suivis, les avis de ses élèves (prénom et
   initiale) et la moyenne de leurs étoiles (au plus cinq). Remplace la règle « ni avis » de la vague 4 (EVO-023).
   - Fiche de l’annuaire : « ★ 4,5 · 2 avis » (ou « Pas encore d’avis ») et « N élèves suivis » ; l’ordre reste aléatoire
@@ -379,7 +379,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     « Masquer… » (motif obligatoire) et « Rendre visible » avec le droit « Modifier les comptes ».
   - Contrat 1.25.0 : `DirectoryTeacher` gagne `learners`, `average` et `reviewCount` ; aucune migration (tables d’EVO-074).
 
-- ✅ **EVO-074 Avis et note du professeur.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du
+- ✅ **EVO-074 Avis et note du professeur.** *Livré en production le 15 décembre 2026.* Demande du responsable produit du
   15 décembre 2026 : le professeur peut demander un avis et une note à ses élèves ; les élèves peuvent les donner à tout
   moment.
   - Élève : « Mon contrat › Votre professeur › Donner mon avis » : de 1 à 5 étoiles et un commentaire facultatif
@@ -394,7 +394,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     `POST /admin/teacher-reviews/{reviewId}/hide|show` ; migration `20261217000300_identity_teacher_reviews` (tables
     `identity.teacher_reviews` et `identity.review_requests`, effacées avec le compte, dans l’export des données).
 
-- ✅ **EVO-075 Mode sombre.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du 15 décembre 2026.
+- ✅ **EVO-075 Mode sombre.** *Livré en production le 15 décembre 2026.* Demande du responsable produit du 15 décembre 2026.
   - Thème « Cahier de nuit » : mêmes jetons redéfinis (papier anthracite, encre crème, vert sapin éclairci, der/die/das
     éclaircis), aucune couleur d’écran à reprendre ; logo complet éclairci, miniature et avatars inchangés.
   - Par défaut, LinguaCap suit le réglage de l’appareil et le suit encore s’il change. Choix « Comme l’appareil », « Clair »
