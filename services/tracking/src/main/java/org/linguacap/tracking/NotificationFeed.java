@@ -754,7 +754,9 @@ class NotificationFeed {
      *   jamais pour un effacement) : l'élève et le suiveur ; suiveur proposé ({@code follower_invited}) par l'équipe :
      *   l'élève, et le suiveur s'il a déjà un compte ; jalons (niveau validé, objectif atteint, examen blanc fait) : les
      *   suiveurs actifs de l'élève ;</li>
-     *   <li>directory (EVO-023, {@code teacher_request_accepted|declined|expired|withdrawn}) : l'élève ;</li>
+     *   <li>directory (EVO-023, {@code teacher_request_accepted|declined|expired|withdrawn}) : l'élève ; demande d'avis
+     *   ({@code review_requested}, EVO-074) : l'élève ; avis donné ou modifié ({@code teacher_reviewed}) : le
+     *   professeur ;</li>
      *   <li>tester (EVO-058, {@code tester_granted}, compte marqué testeur par l'administration ou activé depuis
      *   l'invitation d'un testeur) : le compte, quel que soit son rôle (sujet de l'événement) ; {@code testing_changed}
      *   (audit) : aucun avis.</li>
@@ -845,6 +847,8 @@ class NotificationFeed {
             case "identity.teacher_request_accepted", "identity.teacher_request_declined",
                  "identity.teacher_request_expired", "identity.teacher_request_withdrawn" ->
                     directory(avis, event.type().substring("identity.teacher_request_".length()), learner, data, lookup);
+            case "identity.review_requested" -> reviewRequested(avis, learner, data, lookup);
+            case "identity.teacher_reviewed" -> teacherReviewed(avis, learner, data, lookup);
             // Inscription validée par l'administration avec un professeur référent (EVO-016) : aucun rattachement
             // n'est émis à l'activation, l'élève et le professeur sont prévenus comme pour un rattachement.
             case "identity.account_activated" -> {
@@ -1057,6 +1061,32 @@ class NotificationFeed {
                     learner));
             default -> { }
         }
+    }
+
+    /** Demande d'avis du professeur (EVO-074) : l'élève, invité à noter son professeur depuis son contrat. */
+    private static void reviewRequested(List<Avis> avis, UUID learner, JsonNode data, Lookup lookup) {
+        UUID teacher = uuid(data.path("teacherId"));
+        if (teacher == null || learner.equals(actor(data))) return;
+        String teacherName = lookup.name(teacher);
+        avis.add(new Avis(learner, "directory_review_requested", teacherName == null || teacherName.isBlank()
+                ? "Votre professeur aimerait votre avis" : teacherName + " aimerait votre avis",
+                "Donnez une note de 1 à 5 étoiles et, si vous voulez, un commentaire : il aide les autres élèves à choisir.",
+                "/espace/contrat?avis=1", learner));
+    }
+
+    /**
+     * Avis d'un élève sur son professeur, donné ou modifié (EVO-074) : le professeur, sans la note ni le commentaire,
+     * qu'il lit sur son profil.
+     */
+    private static void teacherReviewed(List<Avis> avis, UUID learner, JsonNode data, Lookup lookup) {
+        UUID teacher = uuid(data.path("teacherId"));
+        if (teacher == null || teacher.equals(actor(data))) return;
+        String learnerName = lookup.name(learner);
+        boolean created = data.path("created").asBoolean(true);
+        String who = learnerName == null || learnerName.isBlank() ? "Un élève" : learnerName;
+        avis.add(new Avis(teacher, "directory_review_received", created ? who + " vous a donné son avis"
+                : who + " a modifié son avis", "Lisez-le sur votre profil, avec la note moyenne de vos élèves.",
+                "/espace/profil#avis", learner));
     }
 
     /** Motif d'un refus de demande, en clair. */

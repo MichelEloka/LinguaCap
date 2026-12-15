@@ -326,6 +326,14 @@ Déclencheurs par instruction (schéma `lingua_realtime`) : une écriture en lot
 - `POST /learners/{learnerId}/release` `{}` (professeur référent) → `{ released: true }` ; 404 pour un élève qui n’est pas le sien.
 - Dans les deux cas, l’élève redevient autonome comme après un retour à l’autonomie par l’administration : historique du rattachement clos, `identity.teacher_assigned` sans professeur avec `source` `learner_left` ou `teacher_left` ; Suivi prévient l’autre personne (avis `assignment_teacher`) et retire le professeur des contacts de l’élève. Parcours, cartes, messages et historique restent à l’élève, qui peut choisir un autre professeur dans l’annuaire.
 
+## Avis des élèves sur leur professeur (contrat 1.24.0, EVO-073 et EVO-074)
+
+- `GET /teachers/{teacherId}/reviews` → `TeacherReviews` : élèves suivis aujourd’hui, moyenne au dixième et nombre des avis visibles, avis listés (auteur « Prénom I. »), et pour l’élève qui lit son propre avis (`mine`), son droit d’en donner un (`canReview`) et la demande ouverte du professeur (`requestedAt`). Pour tout élève, le professeur lui-même et l’administration.
+- `PUT /teachers/{teacherId}/review` `{ rating 1-5, comment? ≤ 1000 }` : un avis par élève et par professeur, créé ou modifié à tout moment, réservé à un élève actuel ou ancien (403 sinon). Événement `identity.teacher_reviewed` `{ teacherId, rating, created, actorId }` : Suivi prévient le professeur (avis `directory_review_received`, sans la note).
+- `POST /me/review-requests` `{ learnerIds? }` (professeur) → `{ requested, skipped }` : un élève déjà sollicité depuis moins de 30 jours est passé. Événement `identity.review_requested` `{ teacherId, actorId }` par élève : Suivi le prévient (avis `directory_review_requested`, lien `/espace/contrat?avis=1`).
+- `POST /admin/teacher-reviews/{reviewId}/hide` `{ reason }` et `/show` `{}` (droit « Modifier les comptes ») : un avis masqué n’est plus ni listé ni compté ; l’élève voit qu’il est masqué ; le motif reste à l’administration.
+- Tables `identity.teacher_reviews` et `identity.review_requests` : sort **E** à l’effacement d’un compte (avis donnés ou reçus, demandes) ; avis donnés et reçus dans l’export des données personnelles.
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.

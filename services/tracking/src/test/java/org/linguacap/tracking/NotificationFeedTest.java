@@ -1,6 +1,7 @@
 package org.linguacap.tracking;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -250,6 +251,35 @@ class NotificationFeedTest {
         assertEquals(List.of(), NotificationFeed.avis(event("identity.teacher_assigned", admin), Contacts.NONE, LOOKUP));
         wellFormed(byLearner);
         wellFormed(byTeacher);
+    }
+
+    @Test
+    void lesAvisSurLeProfesseurPréviennentLÉlèveSolliciteEtLeProfesseurNoté() {
+        // Demande d'avis du professeur : l'élève est invité à noter, depuis son contrat.
+        ObjectNode asked = JSON.createObjectNode().put("teacherId", WEBER.toString()).put("actorId", WEBER.toString());
+        List<Avis> request = NotificationFeed.avis(event("identity.review_requested", asked), Contacts.NONE, LOOKUP);
+        assertEquals(1, request.size());
+        assertEquals(AWA, request.get(0).recipientId());
+        assertEquals("directory_review_requested", request.get(0).kind());
+        assertEquals("Marie Weber aimerait votre avis", request.get(0).title());
+        assertEquals("/espace/contrat?avis=1", request.get(0).link());
+        // Avis donné, puis modifié : le professeur est prévenu, sans la note ni le commentaire.
+        ObjectNode given = JSON.createObjectNode().put("teacherId", WEBER.toString()).put("rating", 4).put("created", true)
+                .put("actorId", AWA.toString());
+        List<Avis> received = NotificationFeed.avis(event("identity.teacher_reviewed", given), Contacts.NONE, LOOKUP);
+        assertEquals(1, received.size());
+        assertEquals(WEBER, received.get(0).recipientId());
+        assertEquals("directory_review_received", received.get(0).kind());
+        assertEquals("Awa Diallo vous a donné son avis", received.get(0).title());
+        assertFalse(received.get(0).body().contains("4"), "La note n’est pas dans l’avis");
+        given.put("created", false);
+        assertEquals("Awa Diallo a modifié son avis", NotificationFeed.avis(event("identity.teacher_reviewed", given),
+                Contacts.NONE, LOOKUP).get(0).title());
+        // Masquage par l'administration : aucun avis.
+        ObjectNode hidden = JSON.createObjectNode().put("teacherId", WEBER.toString()).put("by", WEBER.toString());
+        assertEquals(List.of(), NotificationFeed.avis(event("identity.teacher_review_hidden", hidden), Contacts.NONE, LOOKUP));
+        wellFormed(request);
+        wellFormed(received);
     }
 
     // --- EVO-014 : séance modifiée, ressource ajoutée, cours proposé ; EVO-016 : inscription validée ---------------

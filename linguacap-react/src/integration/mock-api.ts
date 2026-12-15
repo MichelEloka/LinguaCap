@@ -3774,6 +3774,8 @@ let extensionRoutes: Promise<Route[]> | null = null;
  * les invitations, l'annuaire, les indicateurs et la cloche par `next()` ; `mock-reports` lui emprunte les drapeaux).
  * EVO-069 : supra administrateur, chef administrateur et droits (`mock-admins`, en tête : ses gardes passent avant toutes les
  * routes d'administration, qu'il complète par `next()`).
+ * EVO-073 et EVO-074 : avis des élèves sur leur professeur (`mock-reviews`, juste avant `mock-directory`, dont il complète
+ * l'annuaire et la fin de l'accompagnement par `next()`).
  * Imports explicites (pas de `import.meta.glob`) : esbuild regroupe aussi ce fichier hors de Vite (aperçus d'écran).
  */
 function loadExtensions(): Promise<Route[]> {
@@ -3786,7 +3788,7 @@ function loadExtensions(): Promise<Route[]> {
     load('mock-account', import('./mock-account')), load('mock-testing', import('./mock-testing')), load('mock-goals', import('./mock-goals')),
     load('mock-sessions', import('./mock-sessions')), load('mock-reports', import('./mock-reports')),
     load('mock-followers', import('./mock-followers')), load('mock-exams', import('./mock-exams')),
-    load('mock-blancs', import('./mock-blancs')), load('mock-directory', import('./mock-directory')),
+    load('mock-blancs', import('./mock-blancs')), load('mock-reviews', import('./mock-reviews')), load('mock-directory', import('./mock-directory')),
     load('mock-exchanges', import('./mock-exchanges')), load('mock-practice', import('./mock-practice')),
     load('mock-cards', import('./mock-cards')), load('mock-profile', import('./mock-profile')),
     load('mock-streak', import('./mock-streak')),

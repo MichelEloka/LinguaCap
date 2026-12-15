@@ -1441,6 +1441,33 @@
       "only": "suivi"
     },
     {
+      "id": "learner.contrat.avis-professeur",
+      "area": "contrat",
+      "title": "Donner son avis sur son professeur",
+      "where": "/espace/contrat",
+      "steps": [
+        "Dans la carte « Votre professeur », cliquer « Donner mon avis ».",
+        "Choisir de 1 à 5 étoiles, écrire un commentaire (facultatif), puis « Publier mon avis ».",
+        "Cliquer « Modifier mon avis », changer la note et enregistrer."
+      ],
+      "expected": "« Merci : votre avis est publié. » puis « Votre avis est modifié. » ; la carte montre vos étoiles et votre commentaire ; le professeur reçoit un avis « … vous a donné son avis ».",
+      "condition": "Élève accompagné, compte de test",
+      "only": "suivi"
+    },
+    {
+      "id": "learner.contrat.demande-avis",
+      "area": "contrat",
+      "title": "Répondre à une demande d’avis",
+      "where": "/espace/notifications",
+      "steps": [
+        "Après une demande d’avis de votre professeur, ouvrir l’avis « … aimerait votre avis ».",
+        "Noter le professeur dans la fenêtre qui s’ouvre."
+      ],
+      "expected": "Le contrat s’ouvre avec la fenêtre de notation ; la carte « Votre professeur » affiche « … aimerait votre avis » jusqu’à ce que vous notiez.",
+      "condition": "Élève accompagné dont le professeur a demandé un avis",
+      "only": "suivi"
+    },
+    {
       "id": "learner.contrat.quitter-professeur",
       "area": "contrat",
       "title": "Quitter son professeur",

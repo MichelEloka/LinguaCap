@@ -66,6 +66,10 @@
       "title": "Profil d’enseignant et fiche d’annuaire"
     },
     {
+      "id": "avis",
+      "title": "Mes avis"
+    },
+    {
       "id": "notifications",
       "title": "Notifications du professeur"
     },
@@ -1505,6 +1509,28 @@
       ],
       "expected": "La fiche passe à « Non proposée » avec la raison « Vous avez indiqué avoir déjà vos élèves », puis redevient « Proposée aux élèves ».",
       "condition": "Présentation renseignée"
+    },
+    {
+      "id": "teacher.avis.lire",
+      "area": "avis",
+      "title": "Lire les avis de ses élèves",
+      "where": "/espace/profil?onglet=avis",
+      "steps": [
+        "Ouvrir « Mon profil », onglet « Mes avis »."
+      ],
+      "expected": "La note moyenne (au dixième), le nombre d’avis et d’élèves suivis, puis chaque avis : prénom et initiale de l’élève, étoiles, date et commentaire."
+    },
+    {
+      "id": "teacher.avis.demander",
+      "area": "avis",
+      "title": "Demander un avis à ses élèves",
+      "where": "/espace/profil?onglet=avis",
+      "steps": [
+        "Cliquer « Demander un avis à mes élèves », lire ce qui se passe.",
+        "Cliquer « Envoyer la demande », puis recommencer."
+      ],
+      "expected": "« Demande envoyée à … élèves. » ; chaque élève reçoit un avis qui ouvre la notation ; la seconde fois : « Vos élèves ont déjà été sollicités il y a moins de 30 jours. »",
+      "condition": "Au moins un élève de test"
     },
     {
       "id": "teacher.notifications.a-traiter",

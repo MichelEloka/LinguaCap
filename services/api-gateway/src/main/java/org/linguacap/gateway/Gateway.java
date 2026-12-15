@@ -369,7 +369,9 @@ public class Gateway {
                     || path.matches("assessments/grading-settings/" + UUID_PATH)) return assessment;
             if (path.equals("me/followers") || path.equals("me/followed") || path.matches("learners/" + UUID_PATH + "/followers")
                     || path.equals("teachers") || path.equals("me/directory-card") || path.equals("teacher-requests")
-                    || path.matches(TEACHER_REQUEST) || path.matches("admin/teachers/" + UUID_PATH + "/directory")) return identity;
+                    || path.matches(TEACHER_REQUEST) || path.matches("admin/teachers/" + UUID_PATH + "/directory")
+                    // EVO-073 : avis des élèves sur un professeur.
+                    || path.matches("teachers/" + UUID_PATH + "/reviews")) return identity;
             if (path.matches("tracking/followed/" + UUID_PATH)) return tracking;
         }
         if (method.equals("POST")) {
@@ -452,6 +454,8 @@ public class Gateway {
             // EVO-072 : fin de l'accompagnement par l'élève ou par son professeur.
             if (path.equals("me/followers") || path.matches("me/followers/" + UUID_PATH + "/(revoke|accept|decline)")
                     || path.equals("me/teacher/leave") || path.matches("learners/" + UUID_PATH + "/release")
+                    // EVO-073 et EVO-074 : demandes d'avis du professeur, avis masqué ou rendu visible par l'administration.
+                    || path.equals("me/review-requests") || path.matches("admin/teacher-reviews/" + UUID_PATH + "/(hide|show)")
                     || path.matches("me/followed/" + UUID_PATH + "/(accept|leave)")
                     || path.matches("learners/" + UUID_PATH + "/followers")
                     || path.matches("learners/" + UUID_PATH + "/followers/" + UUID_PATH + "/revoke")
@@ -483,7 +487,9 @@ public class Gateway {
             if (path.matches(RESOURCE)) return learning;
             // Vague 4 : réponses d'un examen blanc et réglage d'auto-évaluation ; élève de moins de 15 ans ; annuaire.
             if (path.matches(MOCK_EXAM + "/answers") || path.matches("assessments/grading-settings/" + UUID_PATH)) return assessment;
-            if (path.matches("learners/" + UUID_PATH + "/under-15") || path.matches("admin/teachers/" + UUID_PATH + "/directory")) {
+            // EVO-074 : avis d'un élève sur son professeur, actuel ou ancien.
+            if (path.matches("learners/" + UUID_PATH + "/under-15") || path.matches("admin/teachers/" + UUID_PATH + "/directory")
+                    || path.matches("teachers/" + UUID_PATH + "/review")) {
                 return identity;
             }
         }

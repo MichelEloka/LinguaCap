@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.ws.rs.WebApplicationException;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -618,5 +619,54 @@ class IdentityDatabaseTest {
         identities.updateRights(caller, learner, List.of(), "");
         deletions.anonymize(learner, admin, "");
         assertEquals("0", text("select count(*) from identity.account_rights where profile_id = ?", learner));
+    }
+
+    @Test
+    void lesElevesNotentLeurProfesseurQuiPeutLeurDemanderUnAvis() throws SQLException {
+        ReviewStore reviews = new ReviewStore();
+        reviews.db = identities.db;
+        UUID admin = admin();
+        UUID teacher = profile("teacher", "active", null);
+        UUID learner = profile("learner", "active", teacher);
+        UUID stranger = profile("learner", "active", null);
+        // Demande d'avis : l'élève actuel est sollicité, une seule fois par 30 jours.
+        assertEquals(new ReviewStore.RequestResult(1, 0), reviews.request(identities.findAccount(teacher), null, ""));
+        assertEquals(new ReviewStore.RequestResult(0, 1), reviews.request(identities.findAccount(teacher), null, ""));
+        assertEquals(1, events("identity.review_requested", learner));
+        assertEquals(400, status(() -> reviews.request(identities.findAccount(teacher), List.of(stranger), "")));
+        ReviewStore.TeacherReviews asked = reviews.view(identities.findAccount(learner), teacher);
+        assertTrue(asked.canReview());
+        assertNotNull(asked.requestedAt(), "Demande ouverte");
+        assertEquals(1, asked.learners());
+        // Avis donné : la demande est close, la moyenne compte l'avis.
+        ReviewStore.TeacherReviews given = reviews.save(identities.findAccount(learner), teacher, 4, "Très clair.", "");
+        assertNull(given.requestedAt());
+        assertEquals(4, given.mine().rating());
+        assertEquals(1, given.count());
+        assertEquals(0, new BigDecimal("4.0").compareTo(given.average()));
+        assertEquals("true", text("select data->>'created' from identity.outbox_events where type = "
+                + "'identity.teacher_reviewed' and subject_id = ?", teacher.toString()));
+        // Modifié : un seul avis par élève.
+        assertEquals(2, reviews.save(identities.findAccount(learner), teacher, 2, "", "").mine().rating());
+        assertEquals("1", text("select count(*) from identity.teacher_reviews where teacher_id = ?", teacher));
+        // Un élève qui n'a jamais été suivi ne note pas ce professeur.
+        assertEquals(403, status(() -> reviews.save(identities.findAccount(stranger), teacher, 5, "", "")));
+        assertFalse(reviews.view(identities.findAccount(stranger), teacher).canReview());
+        // Ancien élève : il garde son avis et peut encore le modifier.
+        identities.endAccompaniment(identities.findAccount(learner), learner, "learner_left", "");
+        assertEquals(5, reviews.save(identities.findAccount(learner), teacher, 5, "", "").mine().rating());
+        // Masqué par l'administration : ne compte plus, motif visible de l'administration seule.
+        UUID reviewId = reviews.view(identities.findAccount(admin), teacher).reviews().get(0).id();
+        ReviewStore.TeacherReviews moderated = reviews.moderate(identities.findAccount(admin), reviewId, "Hors sujet", "");
+        assertEquals(0, moderated.count());
+        assertTrue(moderated.reviews().get(0).hidden());
+        assertEquals("Hors sujet", moderated.reviews().get(0).hiddenReason());
+        assertTrue(reviews.view(identities.findAccount(stranger), teacher).reviews().isEmpty());
+        assertTrue(reviews.view(identities.findAccount(learner), teacher).mine().hidden());
+        assertEquals(1, reviews.moderate(identities.findAccount(admin), reviewId, null, "").count());
+        // Effacement de l'élève : son avis et ses demandes disparaissent.
+        deletions.anonymize(learner, admin, "");
+        assertEquals("0", text("select count(*) from identity.teacher_reviews where learner_id = ?", learner));
+        assertEquals("0", text("select count(*) from identity.review_requests where learner_id = ?", learner));
     }
 }

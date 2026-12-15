@@ -184,6 +184,34 @@ class PersonalExport {
                 }
             }
         }
+        // Avis donnés à un professeur (élève) ou reçus de ses élèves (professeur), auteur réduit au prénom (EVO-073).
+        ArrayNode reviews = document.putArray("teacherReviews");
+        try (PreparedStatement query = connection.prepareStatement("""
+                select r.teacher_id = ? as received, t.display_name as teacher_name, l.display_name as learner_name,
+                       r.rating, r.comment, r.created_at, r.updated_at, r.hidden_at is not null as hidden
+                from identity.teacher_reviews r
+                join identity.profiles t on t.id = r.teacher_id
+                join identity.profiles l on l.id = r.learner_id
+                where r.learner_id = ? or r.teacher_id = ? order by r.created_at
+                """)) {
+            query.setObject(1, id);
+            query.setObject(2, id);
+            query.setObject(3, id);
+            try (ResultSet rows = query.executeQuery()) {
+                while (rows.next()) {
+                    boolean received = rows.getBoolean("received");
+                    ObjectNode review = reviews.addObject();
+                    review.put("direction", received ? "received" : "given");
+                    review.put(received ? "author" : "teacherName", received
+                            ? ReviewRules.authorName(rows.getString("learner_name")) : rows.getString("teacher_name"));
+                    review.put("rating", rows.getInt("rating"));
+                    review.put("comment", rows.getString("comment"));
+                    review.put("createdAt", text(rows, "created_at"));
+                    review.put("updatedAt", text(rows, "updated_at"));
+                    review.put("hidden", rows.getBoolean("hidden"));
+                }
+            }
+        }
         ArrayNode terms = document.putArray("termsAcceptances");
         try (PreparedStatement query = connection.prepareStatement("""
                 select document, version, accepted_at from identity.terms_acceptances where user_id = ?

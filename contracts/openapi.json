@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.23.0",
+    "version": "1.24.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -11183,6 +11183,219 @@
           }
         }
       }
+    },
+    "/teachers/{teacherId}/reviews": {
+      "get": {
+        "operationId": "getTeacherReviews",
+        "summary": "Avis et note moyenne d’un professeur",
+        "description": "1.24.0 (EVO-073, EVO-074). Pour tout élève (professeur actif et visible), le professeur lui-même et l’administration. Un avis masqué par l’administration n’est ni listé ni compté, sauf pour l’administration. 403 pour un autre professeur ou un suiveur ; 404 pour un compte qui n’est pas un professeur.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherIdPath"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Avis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherReviews"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/teachers/{teacherId}/review": {
+      "put": {
+        "operationId": "saveTeacherReview",
+        "summary": "Donner ou modifier son avis sur un professeur (élève)",
+        "description": "1.24.0 (EVO-074). Un avis par élève et par professeur, modifiable à tout moment ; réservé à un élève actuel ou ancien de ce professeur (403 sinon). Le professeur reçoit un avis (notification) sans la note ni le commentaire ; une demande d’avis ouverte est close. Un avis masqué par l’administration le reste après modification.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TeacherIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeacherReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avis à jour, vus par l’élève",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherReviews"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/review-requests": {
+      "post": {
+        "operationId": "requestTeacherReviews",
+        "summary": "Demander un avis à ses élèves (professeur)",
+        "description": "1.24.0 (EVO-074). À tous les élèves actuels du professeur, ou à ceux de learnerIds (400 pour un élève qui n’est pas le sien). Un élève déjà sollicité depuis moins de 30 jours est passé (skipped). Chaque élève sollicité reçoit un avis qui ouvre la notation depuis son contrat. 409 sans élève ; 403 pour un autre rôle.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequestsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Demandes envoyées",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewRequestsResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/teacher-reviews/{reviewId}/hide": {
+      "post": {
+        "operationId": "hideTeacherReview",
+        "summary": "Masquer un avis sur un professeur (administration)",
+        "description": "1.24.0 (EVO-073). Droit « Modifier les comptes ». L’avis ne compte plus et n’est plus listé ; l’élève voit qu’il est masqué. Motif obligatoire, gardé pour l’administration.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReviewIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HideReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avis du professeur vus par l’administration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherReviews"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/teacher-reviews/{reviewId}/show": {
+      "post": {
+        "operationId": "showTeacherReview",
+        "summary": "Rendre visible un avis masqué (administration)",
+        "description": "1.24.0 (EVO-073). Droit « Modifier les comptes ».",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ReviewIdPath"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Avis du professeur vus par l’administration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeacherReviews"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11923,6 +12136,15 @@
           "$ref": "#/components/schemas/Slug"
         },
         "example": "a1-hallo"
+      },
+      "ReviewIdPath": {
+        "name": "reviewId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/Uuid"
+        },
+        "example": "3c2b1a09-8f7e-4d6c-9b5a-4e3d2c1b0a99"
       }
     },
     "responses": {
@@ -32052,6 +32274,231 @@
           }
         },
         "description": "Adresse du supra administrateur actuel, saisie pour confirmer le transfert (1.21.0)."
+      },
+      "TeacherReview": {
+        "type": "object",
+        "required": [
+          "id",
+          "author",
+          "rating",
+          "comment",
+          "createdAt",
+          "updatedAt",
+          "hidden",
+          "hiddenReason"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "author": {
+            "type": "string",
+            "description": "Prénom et initiale du nom de l’élève (« Léa D. ») ; « Un élève » sans nom."
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Vide si l’élève n’a laissé qu’une note."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Masqué par l’administration ; toujours false hors administration (un avis masqué n’est pas listé)."
+          },
+          "hiddenReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500,
+            "description": "Motif du masquage, pour l’administration seule."
+          }
+        },
+        "description": "Avis d’un élève, actuel ou ancien, sur son professeur (1.24.0)."
+      },
+      "MyTeacherReview": {
+        "type": "object",
+        "required": [
+          "id",
+          "rating",
+          "comment",
+          "createdAt",
+          "updatedAt",
+          "hidden"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "Masqué par l’administration : il ne compte plus dans la moyenne."
+          }
+        },
+        "description": "Avis de l’élève qui lit la fiche (1.24.0)."
+      },
+      "TeacherReviews": {
+        "type": "object",
+        "required": [
+          "teacherId",
+          "learners",
+          "average",
+          "count",
+          "reviews",
+          "mine",
+          "canReview",
+          "requestedAt"
+        ],
+        "properties": {
+          "teacherId": {
+            "$ref": "#/components/schemas/Uuid"
+          },
+          "learners": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Élèves actifs suivis aujourd’hui."
+          },
+          "average": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Moyenne des notes visibles, arrondie au dixième ; null sans avis."
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Nombre d’avis visibles."
+          },
+          "reviews": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/TeacherReview"
+            },
+            "description": "Les plus récents d’abord ; masqués compris pour l’administration."
+          },
+          "mine": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MyTeacherReview"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Avis de l’élève qui lit ; null sinon."
+          },
+          "canReview": {
+            "type": "boolean",
+            "description": "L’élève qui lit est ou a été suivi par ce professeur."
+          },
+          "requestedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Demande d’avis du professeur encore ouverte pour l’élève qui lit (faite après son dernier avis) ; null sinon."
+          }
+        },
+        "description": "Avis et note moyenne d’un professeur (1.24.0)."
+      },
+      "TeacherReviewRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rating"
+        ],
+        "properties": {
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Facultatif ; espaces de bord retirés."
+          }
+        }
+      },
+      "ReviewRequestsRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "learnerIds": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/Uuid"
+            },
+            "description": "Élèves sollicités ; absent ou vide : tous les élèves actuels."
+          }
+        }
+      },
+      "ReviewRequestsResult": {
+        "type": "object",
+        "required": [
+          "requested",
+          "skipped"
+        ],
+        "properties": {
+          "requested": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skipped": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Élèves déjà sollicités depuis moins de 30 jours."
+          }
+        }
+      },
+      "HideReviewRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
       }
     }
   }

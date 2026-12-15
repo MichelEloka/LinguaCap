@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { hasRight } from '../../integration/admin-rights';
 import { useSearchParams } from 'react-router-dom';
-import { Bell, Camera, Eye, Hourglass, IdCard, ImagePlus, Mail, Palette, PencilLine, ShieldCheck, SlidersHorizontal, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
+import { Bell, Camera, Eye, Hourglass, IdCard, ImagePlus, Mail, Palette, PencilLine, ShieldCheck, SlidersHorizontal, Star, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
 import { Dialog, PageHeading } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Card, TabPanel, Tabs, useToast } from '../../design/kit';
@@ -16,11 +16,12 @@ import {
 } from './profile-model';
 import { isEmailLinkReturn, SecurityPanel } from './SecurityPanel';
 import { MyFollowersPanel } from '../follower/MyFollowersPanel';
+import { TeacherReviewsPanel } from '../directory/teacher-reviews';
 import { TeachingCard, teachingDraftOf, type TeachingDraft } from './TeachingCard';
 import './profile.css';
 
-type TabId = 'profil' | 'suiveurs' | 'preferences' | 'securite' | 'notifications';
-const tabIds: readonly TabId[] = ['profil', 'suiveurs', 'preferences', 'securite', 'notifications'];
+type TabId = 'profil' | 'suiveurs' | 'avis' | 'preferences' | 'securite' | 'notifications';
+const tabIds: readonly TabId[] = ['profil', 'suiveurs', 'avis', 'preferences', 'securite', 'notifications'];
 
 /** Profil complet : les champs absents d'une passerelle antérieure prennent leur valeur par défaut. */
 function complete(profile: Profile): ProfileV2 {
@@ -37,13 +38,16 @@ function requestedTab(search: URLSearchParams, hash: string, role: Profile['role
   const asked = (search.get('onglet') ?? search.get('section') ?? hash.replace(/^#/, '')).toLowerCase();
   // « Mes suiveurs » n'existe que pour l'élève (EVO-022).
   if (asked === 'suiveurs' && role !== 'learner') return 'profil';
+  // « Mes avis » n'existe que pour le professeur (EVO-074).
+  if (asked === 'avis' && role !== 'teacher') return 'profil';
   return (tabIds as readonly string[]).includes(asked) ? asked as TabId : 'profil';
 }
 
 /**
  * Page « Mon profil » (`/espace/profil`, EVO-015), pour chaque rôle : profil (photo, nom, présentation, et pour le
  * professeur ses préférences d'enseignement), connexion et sécurité (adresse et mot de passe par Supabase Auth seulement)
- * et notifications (catégories d'avis affichées ou masquées) ; pour l'élève, « Mes suiveurs » (EVO-022, `?onglet=suiveurs`).
+ * et notifications (catégories d'avis affichées ou masquées) ; pour l'élève, « Mes suiveurs » (EVO-022, `?onglet=suiveurs`) ;
+ * pour le professeur, « Mes avis » (EVO-074, `?onglet=avis` ou `#avis`).
  * Le profil est relu à l'ouverture ; chaque changement
  * enregistré remonte par `onProfileChange` (cadre de l'espace : nom et photo).
  */
@@ -88,6 +92,7 @@ export function ProfilePage({ profile, token, onProfileChange }: {
   const tabs = [
     { id: 'profil', label: 'Profil', icon: <UserRound size={17} aria-hidden="true" /> },
     ...(me.role === 'learner' ? [{ id: 'suiveurs', label: 'Mes suiveurs', icon: <UsersRound size={17} aria-hidden="true" /> }] : []),
+    ...(me.role === 'teacher' ? [{ id: 'avis', label: 'Mes avis', icon: <Star size={17} aria-hidden="true" /> }] : []),
     { id: 'preferences', label: 'Préférences', icon: <SlidersHorizontal size={17} aria-hidden="true" /> },
     { id: 'securite', label: 'Sécurité', icon: <ShieldCheck size={17} aria-hidden="true" /> },
     { id: 'notifications', label: 'Notifications', icon: <Bell size={17} aria-hidden="true" /> },
@@ -97,12 +102,14 @@ export function ProfilePage({ profile, token, onProfileChange }: {
     <div className="pf-page">
       <PageHeading title="Mon profil" description={me.role === 'learner'
         ? 'Votre identité sur LinguaCap, vos suiveurs, la sécurité de votre compte et vos notifications.'
+        : me.role === 'teacher' ? 'Votre identité sur LinguaCap, les avis de vos élèves, la sécurité de votre compte et vos notifications.'
         : 'Votre identité sur LinguaCap, la sécurité de votre compte et vos notifications.'} />
       <ProfileHero me={me} onPhoto={() => setEditingPhoto(true)} />
       <Tabs tabs={tabs} value={tab} onChange={choose} label="Sections du profil" idPrefix="profil" />
       <TabPanel id={tab} idPrefix="profil">
         {tab === 'profil' && <ProfileTab me={me} token={token} onChange={update} onPhoto={() => setEditingPhoto(true)} />}
         {tab === 'suiveurs' && me.role === 'learner' && <MyFollowersPanel token={token} canInvite={hasRight(me, 'invite')} />}
+        {tab === 'avis' && me.role === 'teacher' && <TeacherReviewsPanel token={token} teacherId={me.id} />}
         {tab === 'preferences' && <PreferencesPanel />}
         {tab === 'securite' && <SecurityPanel me={me} onRefresh={refresh} />}
         {tab === 'notifications' && <NotificationsPanel role={me.role} token={token} userId={me.id} />}

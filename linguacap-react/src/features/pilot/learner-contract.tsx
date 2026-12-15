@@ -2,7 +2,8 @@
  * « Mon contrat » (/espace/contrat) : contrat en vigueur, proposition en attente (accepter, refuser, contre-proposer),
  * avenant avec estimation en direct, engagement expliqué et historique des propositions. Vague 4 : certificat visé et date
  * de la session dans les termes, changés par avenant (EVO-021, décision Q7 = B) ; carte « Être accompagné par un
- * professeur » pour l'élève autonome (EVO-023, composant du lot F12).
+ * professeur » pour l'élève autonome (EVO-023, composant du lot F12) ; avis de l'élève sur son professeur dans la carte
+ * « Votre professeur » (EVO-074, `?avis=1` ouvre la notation).
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -23,6 +24,7 @@ import { familyLabel } from '../../integration/blancs';
 import { useLiveSignal } from '../../integration/live';
 import { FindTeacherCard } from '../directory/FindTeacherCard';
 import { LeaveTeacherButton } from '../directory/LeaveTeacher';
+import { MyTeacherReview } from '../directory/teacher-reviews';
 import {
   contractProposerLabels, contractStatusTones, formatMinutes, gradingDelayLabels,
   type Contract, type ContractTerms, type Estimate, type GradingDelayHours, type LevelCode, type PathView, type TargetCertificate, type TeacherCard,
@@ -520,6 +522,7 @@ export function LearnerContractPage({ token, profile, onProfileChange }: {
                   {teacher.gradingDelayHours && <small>Corrige {(gradingDelayLabels[teacher.gradingDelayHours as GradingDelayHours] ?? '').toLowerCase()}</small>}</div>
               </div>
               {teacher.bio && <p className="lct-text">{teacher.bio}</p>}
+              <MyTeacherReview token={token} teacherId={teacher.id} teacherName={teacher.displayName} />
               <LeaveTeacherButton token={token} teacherName={teacher.displayName} className="btn btn-ghost btn-sm lct-leave"
                 onLeft={(next) => { setTeacher(null); onProfileChange?.(next); refresh(); }} />
             </Card>

@@ -52,7 +52,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-071 | Supprimer son compte et ses données, ou seulement le désactiver | P0 · ✅ fait, à déployer | M | EVO-069 |
 | EVO-072 | Un élève peut quitter son professeur, et un professeur son élève | P0 · ✅ fait, à déployer | M | — |
 | EVO-073 | Annuaire : nombre d’élèves suivis, avis des élèves et moyenne des étoiles du professeur | P0 · (en cours) | M | EVO-074 |
-| EVO-074 | Avis et note sur cinq étoiles des élèves sur leur professeur, à tout moment ; le professeur peut les demander | P0 · (en cours) | M | — |
+| EVO-074 | Avis et note sur cinq étoiles des élèves sur leur professeur, à tout moment ; le professeur peut les demander | P0 · ✅ fait, à déployer | M | — |
 | EVO-075 | Mode sombre | P0 · ✅ fait, à déployer | M | EVO-059 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
@@ -357,8 +357,20 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   professeur voit le nombre d’élèves suivis, les avis de ses élèves (prénom et initiale) et la moyenne de leurs étoiles
   (au plus cinq).
 
-- **EVO-074 Avis et note du professeur.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : le
-  professeur peut demander un avis et une note à ses élèves ; les élèves peuvent les donner à tout moment.
+- ✅ **EVO-074 Avis et note du professeur.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du
+  15 décembre 2026 : le professeur peut demander un avis et une note à ses élèves ; les élèves peuvent les donner à tout
+  moment.
+  - Élève : « Mon contrat › Votre professeur › Donner mon avis » : de 1 à 5 étoiles et un commentaire facultatif
+    (1 000 caractères), publiés avec son prénom et l’initiale de son nom ; « Modifier mon avis » à tout moment. Un avis
+    par élève et par professeur, réservé à un élève actuel ou ancien (un ancien élève garde et modifie son avis).
+  - Professeur : « Mon profil › Mes avis » : moyenne au dixième, nombre d’avis et d’élèves suivis, avis les plus récents
+    d’abord ; « Demander un avis à mes élèves » envoie un avis à chaque élève actuel, une fois par élève tous les 30 jours.
+  - L’élève sollicité reçoit « … aimerait votre avis », qui ouvre la notation depuis son contrat ; la demande reste
+    affichée jusqu’à ce qu’il note. Le professeur est prévenu de chaque avis donné ou modifié, sans la note.
+  - Un avis masqué par l’administration (EVO-073) n’est plus affiché ni compté ; l’élève le voit masqué.
+  - Contrat 1.24.0 : `GET /teachers/{teacherId}/reviews`, `PUT /teachers/{teacherId}/review`, `POST /me/review-requests`,
+    `POST /admin/teacher-reviews/{reviewId}/hide|show` ; migration `20261217000300_identity_teacher_reviews` (tables
+    `identity.teacher_reviews` et `identity.review_requests`, effacées avec le compte, dans l’export des données).
 
 - ✅ **EVO-075 Mode sombre.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du 15 décembre 2026.
   - Thème « Cahier de nuit » : mêmes jetons redéfinis (papier anthracite, encre crème, vert sapin éclairci, der/die/das

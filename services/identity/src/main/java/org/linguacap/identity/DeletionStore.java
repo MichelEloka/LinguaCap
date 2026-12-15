@@ -504,6 +504,11 @@ class DeletionStore {
                     """, userId));
             counts.put("permissions", update(connection, "delete from identity.permissions where profile_id = ?", userId));
             counts.put("rights", update(connection, "delete from identity.account_rights where profile_id = ?", userId));
+            // Avis donnés ou reçus et demandes d'avis (EVO-073, EVO-074).
+            counts.put("teacherReviews", update(connection,
+                    "delete from identity.teacher_reviews where learner_id = ? or teacher_id = ?", userId, userId));
+            counts.put("reviewRequests", update(connection,
+                    "delete from identity.review_requests where learner_id = ? or teacher_id = ?", userId, userId));
             counts.put("reviewerAssignmentsClosed", update(connection, """
                     update identity.reviewer_assignments set ended_at = now()
                     where (learner_id = ? or reviewer_id = ?) and ended_at is null

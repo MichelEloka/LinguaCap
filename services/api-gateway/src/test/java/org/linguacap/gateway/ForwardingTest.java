@@ -61,7 +61,7 @@ class ForwardingTest {
     static final String OPEN_PROFILE = profile("{\"state\":\"open\"}");
     /** Routes permises à un compte restreint (§2.1 du plan de la vague 3), telles que le contrat les déclare. */
     static final Set<String> PERMITTED = Set.of("GET /me", "GET /me/deletion", "POST /me/deletion", "POST /me/deletion/cancel",
-            "GET /me/export", "POST /me/signup/withdraw");
+            "GET /me/export", "POST /me/signup/withdraw", "POST /me/reactivation");
     static final String LANGUAGES = """
             [{"id":"de","name":"Allemand","nativeName":"Deutsch","position":1,"levels":[
               {"code":"A1","title":"Allemand A1","position":1,"moduleCount":23,"plannedMinutes":2596},
@@ -443,6 +443,7 @@ class ForwardingTest {
         states.put("pending_approval", "{\"state\":\"pending_approval\",\"signup\":{\"role\":\"teacher\",\"submittedAt\":\"2026-12-09T08:00:00Z\"}}");
         states.put("deletion_scheduled", "{\"state\":\"deletion_scheduled\",\"deletion\":{\"scheduledFor\":\"2026-12-23T03:00:00Z\","
                 + "\"requestedBy\":\"self\",\"cancellable\":true}}");
+        states.put("deactivated", "{\"state\":\"deactivated\",\"deactivation\":{\"since\":\"2026-12-15T08:00:00Z\"}}");
         states.put("feedback_required", "{\"state\":\"feedback_required\"}");
         states.put("unknown", "{\"signup\":null}");
         states.put("unknown ", "{\"state\":42}");

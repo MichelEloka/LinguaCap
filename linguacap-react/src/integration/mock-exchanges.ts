@@ -437,7 +437,7 @@ function readQuestion(actor: UserRec, id: string) {
 // Notifications
 // ---------------------------------------------------------------------------------------------------------------------
 
-function notify(recipientId: string | null | undefined, kind: string, title: string, body: string, link: string | null, learnerId: string | null) {
+export function notify(recipientId: string | null | undefined, kind: string, title: string, body: string, link: string | null, learnerId: string | null) {
   if (!recipientId) return;
   data().notifications.push({ id: newId(), recipientId, kind, title: title.slice(0, 120), body: body.slice(0, 300), link, learnerId, createdAt: now(), readAt: null });
 }
