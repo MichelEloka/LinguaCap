@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import worker, { androidPackage, handheldRequest, hashedAssetCache, keepWarm, upstreamTimeoutMs } from '../../workers/web-proxy/src/index';
+import worker, { androidPackage, hashedAssetCache, keepWarm, upstreamTimeoutMs } from '../../workers/web-proxy/src/index';
 
 const site = 'https://app.example.test';
 const assets = { fetch: async () => new Response('asset') };
@@ -16,21 +16,17 @@ test('le proxy distingue le site, une route inconnue et une API non configurée'
   expect(await missing.json()).toMatchObject({ code: 'API_UNCONFIGURED' });
 });
 
-test('pas de vitrine sur téléphone ni tablette : la racine mène à la connexion (EVO-077)', async () => {
+test('la vitrine est servie à tout navigateur, téléphone et tablette compris (EVO-084)', async () => {
   const android = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
   const ipad = 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
   const desktop = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
-  for (const agent of [android, ipad]) {
-    const response = await worker.fetch(new Request(`${site}/?source=app`, { headers: { 'user-agent': agent } }), { ASSETS: assets });
-    expect(response.status, agent).toBe(302);
-    expect(response.headers.get('location')).toBe('/connexion?source=app');
-    expect(response.headers.get('cache-control')).toBe('no-store');
+  const requests: Record<string, string>[] = [{ 'user-agent': android }, { 'user-agent': ipad }, { 'user-agent': desktop }, { 'user-agent': desktop, 'sec-ch-ua-mobile': '?1' }];
+  for (const headers of requests) {
+    const response = await worker.fetch(new Request(`${site}/`, { headers }), { ASSETS: assets });
+    expect(response.status, headers['user-agent']).toBe(200);
+    expect(await response.text()).toBe('asset');
   }
-  expect(handheldRequest(new Request(site, { headers: { 'sec-ch-ua-mobile': '?1', 'user-agent': desktop } }))).toBe(true);
-  const computer = await worker.fetch(new Request(`${site}/`, { headers: { 'user-agent': desktop } }), { ASSETS: assets });
-  expect(await computer.text()).toBe('asset');
-  const elsewhere = await worker.fetch(new Request(`${site}/conditions`, { headers: { 'user-agent': android } }), { ASSETS: assets });
-  expect(await elsewhere.text(), 'Les autres pages publiques restent ouvertes').toBe('asset');
+  // L'application installée se reconnaît dans la page elle-même et y mène à la connexion.
 });
 
 test('les fichiers hachés du site sont gardés un an, la page et une adresse inconnue jamais', async () => {

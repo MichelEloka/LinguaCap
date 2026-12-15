@@ -1,7 +1,8 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 
-// Téléphone, tablette et appareil (EVO-077 à EVO-079) :
-// - pas de vitrine sur téléphone ni tablette : l'adresse d'accueil mène à la connexion (démonstration, port 5183) ;
+// Téléphone, tablette et appareil (EVO-077 à EVO-079, EVO-084) :
+// - vitrine dans tout navigateur, téléphone compris ; dans l'application installée, l'adresse d'accueil mène à la
+//   connexion (démonstration, port 5183) ;
 // - « Préparer cet appareil » après une connexion : notifications, micro (simulés), empreinte, son, photos ;
 // - déverrouillage par empreinte avec un lecteur d'empreinte virtuel de Chrome (WebAuthn), sur « localhost » (une
 //   adresse IP ne peut pas porter de clé WebAuthn).
@@ -13,12 +14,43 @@ const android = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KH
 test.describe('téléphone', () => {
   test.use({ userAgent: android, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test('l’adresse d’accueil mène à la connexion, sans vitrine', async ({ page }) => {
+  test('dans le navigateur, la vitrine reste l’adresse d’accueil, sans débordement', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL(/127\.0\.0\.1:5183\/$/);
+    await expect(page.getByRole('link', { name: 'LinguaCap, accueil' }).first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    // Le logo de la page de connexion ramène à la vitrine.
+    await page.goto('/connexion');
+    await page.getByRole('link', { name: 'LinguaCap, page d’accueil' }).click();
+    await expect(page).toHaveURL(/127\.0\.0\.1:5183\/$/);
+  });
+
+  test('dans l’application installée, l’adresse d’accueil mène à la connexion, sans vitrine', async ({ page }) => {
+    // Application installée depuis le navigateur : affichage « standalone » du manifeste.
+    await page.addInitScript(() => {
+      const original = window.matchMedia.bind(window);
+      window.matchMedia = (query: string) => query.includes('display-mode: standalone')
+        ? { ...original(query), matches: true, media: query } as MediaQueryList : original(query);
+    });
     await page.goto('/');
     await expect(page).toHaveURL(/\/connexion$/);
     await expect(page.getByRole('heading', { name: 'Se connecter à LinguaCap' })).toBeVisible();
     // Le logo de la page de connexion ne ramène pas à la vitrine.
     await expect(page.getByRole('link', { name: 'LinguaCap, page d’accueil' })).toHaveCount(0);
+  });
+
+  test('l’appli Android, reconnue à sa première page, reste sans vitrine dans la session', async ({ page }) => {
+    // L'appli ne se signale qu'à la page qu'elle ouvre (provenance « android-app:// ») ; les suivantes s'en souviennent.
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('test.app-opened')) return;
+      sessionStorage.setItem('test.app-opened', '1');
+      Object.defineProperty(Document.prototype, 'referrer', { get: () => 'android-app://org.linguacap.app/' });
+    });
+    await page.goto('/connexion');
+    await expect(page.getByRole('heading', { name: 'Se connecter à LinguaCap' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'LinguaCap, page d’accueil' })).toHaveCount(0);
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/connexion$/);
   });
 });
 

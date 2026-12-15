@@ -485,7 +485,7 @@ export function ConnectedPage() {
         forgetUnlock();
         // Les lectures gardées du compte quittent l'appareil ; ses écritures en attente partiront à sa prochaine connexion.
         await forgetOfflineAccount(token);
-        // Sur téléphone et tablette, pas de vitrine (EVO-077) : la connexion.
+        // Dans l'application installée, pas de vitrine (EVO-077, EVO-084) : la connexion.
         navigate(entryPath(), { replace: true });
       }
     } catch {

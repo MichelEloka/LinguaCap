@@ -299,15 +299,16 @@
     {
       "id": "common.application.pas-de-vitrine",
       "area": "application",
-      "title": "Pas de page d’accueil publique sur téléphone, tablette ni application",
+      "title": "Pas de page d’accueil publique dans l’application, mais toujours dans le navigateur",
       "where": "/",
       "steps": [
-        "Sans être connecté, ouvrir l’adresse de LinguaCap sur un téléphone, puis sur une tablette.",
-        "Ouvrir l’application installée depuis son icône.",
+        "Ouvrir l’application installée depuis son icône (Android ou écran d’accueil de l’iPhone).",
         "Se déconnecter depuis le menu du compte.",
-        "Ouvrir la même adresse sur un ordinateur."
+        "Sans être connecté, ouvrir l’adresse de LinguaCap dans le navigateur d’un téléphone, puis d’une tablette.",
+        "Sur la page de connexion du navigateur, cliquer le logo LinguaCap.",
+        "Ouvrir la même adresse sur un ordinateur, fenêtre réduite à la taille d’un téléphone."
       ],
-      "expected": "Téléphone, tablette et application arrivent directement sur la connexion, et y reviennent après une déconnexion ; aucune page ne mène à l’accueil public. Sur ordinateur, l’accueil public s’affiche comme avant."
+      "expected": "L’application arrive directement sur la connexion et y revient après une déconnexion ; son logo ne mène pas à l’accueil public. Dans un navigateur, sur téléphone, tablette ou ordinateur, même en petite taille, l’accueil public s’affiche comme avant et le logo de la connexion y ramène."
     },
     {
       "id": "common.application.preparer-appareil",

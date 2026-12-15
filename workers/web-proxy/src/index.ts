@@ -131,21 +131,10 @@ function assetLinks(env: Environment): Response {
   }], { headers: { 'cache-control': 'public, max-age=3600' } });
 }
 
-/**
- * Téléphone ou tablette (EVO-077) : en-tête Client Hints « mobile » ou navigateur mobile connu. Un iPad récent se
- * présente comme un Mac : l'application le reconnaît elle-même (écran tactile) et fait la même redirection.
- */
-export function handheldRequest(request: Request): boolean {
-  if (request.headers.get('sec-ch-ua-mobile') === '?1') return true;
-  return /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|Tablet/i.test(request.headers.get('user-agent') ?? '');
-}
-
 async function handle(request: Request, incoming: URL, env: Environment): Promise<Response> {
   if (incoming.pathname === '/.well-known/assetlinks.json') return assetLinks(env);
-  // Pas de vitrine sur téléphone ni tablette (EVO-077) : la connexion, qui ouvre l'espace si la session est encore là.
-  if (incoming.pathname === '/' && request.method === 'GET' && handheldRequest(request)) {
-    return new Response(null, { status: 302, headers: { location: `/connexion${incoming.search}`, 'cache-control': 'no-store', vary: 'User-Agent, Sec-CH-UA-Mobile' } });
-  }
+  // La vitrine reste servie à tout navigateur, téléphone compris (EVO-084) : seule l'application installée, qui ne se
+  // reconnaît que dans la page (mode d'affichage, provenance de l'appli Android), mène de « / » à la connexion.
   const isApi = incoming.pathname === '/api' || incoming.pathname.startsWith('/api/');
   if (!isApi) return siteFile(request, incoming, env);
   if (incoming.pathname !== '/api/v1' && !incoming.pathname.startsWith('/api/v1/')) {
