@@ -369,6 +369,27 @@ class Pushes {
         return new Taken(queued.size(), new Batch(items, devices(connection, items.keySet())));
     }
 
+    /** Appareils abonnés de ces personnes, le plus récent d'abord. */
+    static Map<UUID, List<Device>> devices(Connection connection, Set<UUID> users) throws SQLException {
+        Map<UUID, List<Device>> devices = new LinkedHashMap<>();
+        if (users.isEmpty()) return devices;
+        try (var query = connection.prepareStatement("""
+                select id, user_id, endpoint, p256dh, auth from tracking.push_subscriptions
+                where user_id = any(?) order by user_id, updated_at desc, id
+                """)) {
+            Array ids = connection.createArrayOf("uuid", users.toArray());
+            query.setArray(1, ids);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    Device device = new Device(rows.getObject("id", UUID.class), rows.getObject("user_id", UUID.class),
+                            rows.getString("endpoint"), rows.getString("p256dh"), rows.getString("auth"));
+                    devices.computeIfAbsent(device.userId(), key -> new ArrayList<>()).add(device);
+                }
+            }
+        }
+        return devices;
+    }
+
     private int send(WebPush.Keys current, Batch batch) {
         List<CompletableFuture<Outcome>> calls = new ArrayList<>();
         int skipped = 0;
