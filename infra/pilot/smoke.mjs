@@ -4587,6 +4587,16 @@ if (process.argv.includes('--browser')) {
   const require = createRequire(new URL('../../linguacap-react/package.json', import.meta.url));
   const { chromium, expect } = require('@playwright/test');
   const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL });
+  // Après une connexion par mot de passe, la feuille « Préparer cet appareil » (EVO-078) s'ouvre : vérifiée sur le premier
+  // téléphone, puis refermée d'office (« Terminé ») sur toutes les pages, sans rien autoriser.
+  const deviceSetup = (opened) => opened.getByRole('dialog', { name: 'Préparer cet appareil' });
+  const skipDeviceSetup = (opened) => opened.addLocatorHandler(deviceSetup(opened),
+    (sheet) => sheet.getByRole('button', { name: 'Terminé' }).click());
+  const openPage = async (options) => {
+    const opened = await browser.newPage(options);
+    await skipDeviceSetup(opened);
+    return opened;
+  };
   // Les comptes de la recette parlent français (EVO-070) ; la question de langue est vérifiée à part, plus bas.
   localSql(local.container, `update identity.profiles set native_language = 'fr' where native_language is null;`);
   try {
@@ -4600,6 +4610,12 @@ if (process.argv.includes('--browser')) {
     const mobileNav = page.getByRole('navigation', { name: 'Raccourcis mobiles' });
     await expect(page.getByText('Ma prochaine séance')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole('heading', { name: 'Au café' })).toBeVisible();
+    const setup = deviceSetup(page);
+    await expect(setup).toBeVisible({ timeout: 10_000 });
+    await expect(setup.getByText('Notifications', { exact: true })).toBeVisible();
+    await setup.getByRole('button', { name: 'Terminé' }).click();
+    await expect(setup).toHaveCount(0);
+    await skipDeviceSetup(page);
     await mobileNav.getByRole('link', { name: /^Messages/ }).click();
     await expect(page.getByText('Bravo pour cette première séance !')).toBeVisible();
     await mobileNav.getByRole('link', { name: 'Aujourd’hui' }).click();
@@ -4633,7 +4649,7 @@ if (process.argv.includes('--browser')) {
     console.log('Recette navigateur réussie · accueil, séance, visuel, audio, reprise après rechargement et exercice sur mobile.');
 
     // Fiche du professeur référent : la séance terminée et le résultat apparaissent.
-    const teacherPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const teacherPage = await openPage({ viewport: { width: 1280, height: 900 } });
     await teacherPage.goto('http://127.0.0.1:5186/connexion');
     await teacherPage.getByLabel('Adresse e-mail').fill(otherTeacher.email);
     await teacherPage.getByLabel('Mot de passe', { exact: true }).fill(password);
@@ -4647,7 +4663,7 @@ if (process.argv.includes('--browser')) {
     await expect(followUp.getByText('3 / 3 activités terminées', { exact: false })).toBeVisible();
     console.log('Recette navigateur réussie · fiche élève du professeur référent.');
 
-    const adminPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const adminPage = await openPage({ viewport: { width: 1280, height: 900 } });
     await adminPage.goto('http://127.0.0.1:5186/connexion');
     await adminPage.getByLabel('Adresse e-mail').fill(admin.email);
     await adminPage.getByLabel('Mot de passe', { exact: true }).fill(password);
@@ -4668,7 +4684,7 @@ if (process.argv.includes('--browser')) {
     await expect(adminPage.getByRole('row', { name: new RegExp(expiredEmail) })).toBeVisible();
     console.log('Recette navigateur réussie · administration des comptes et des invitations.');
 
-    const editorPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const editorPage = await openPage({ viewport: { width: 390, height: 844 } });
     await editorPage.goto('http://127.0.0.1:5186/connexion');
     await editorPage.getByLabel('Adresse e-mail').fill(staffEmail);
     await editorPage.getByLabel('Mot de passe', { exact: true }).fill(password);
@@ -4701,7 +4717,7 @@ if (process.argv.includes('--browser')) {
     await editorPage.keyboard.press('Escape');
     console.log('Recette navigateur réussie · dépôt avec progression depuis la médiathèque et aperçu élève dans l’éditeur, sur mobile.');
 
-    const examPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const examPage = await openPage({ viewport: { width: 390, height: 844 } });
     await examPage.goto('http://127.0.0.1:5186/connexion');
     await examPage.getByLabel('Adresse e-mail').fill(examLearner.email);
     await examPage.getByLabel('Mot de passe', { exact: true }).fill(password);
@@ -4719,7 +4735,7 @@ if (process.argv.includes('--browser')) {
     console.log('Recette navigateur réussie · nouvelle tentative de l’examen blanc, sauvegarde de l’écrit et historique sur mobile.');
 
     // Séance A1 réelle : textes de leçon et d'exercice, illustrations décrites, sons lisibles, sur mobile.
-    const contentPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const contentPage = await openPage({ viewport: { width: 390, height: 844 } });
     await contentPage.goto('http://127.0.0.1:5186/connexion');
     await contentPage.getByLabel('Adresse e-mail').fill(a1Learner.email);
     await contentPage.getByLabel('Mot de passe', { exact: true }).fill(password);
@@ -4745,7 +4761,7 @@ if (process.argv.includes('--browser')) {
 
     // Incrément Parcours : accueil complet d'un élève autonome, questionnaire d'un nouveau professeur, décision de contrat.
     const signIn = async (viewport, accountEmail) => {
-      const signedIn = await browser.newPage({ viewport });
+      const signedIn = await openPage({ viewport });
       await signedIn.goto('http://127.0.0.1:5186/connexion');
       await signedIn.getByLabel('Adresse e-mail').fill(accountEmail);
       await signedIn.getByLabel('Mot de passe', { exact: true }).fill(password);
@@ -4995,7 +5011,7 @@ if (process.argv.includes('--browser')) {
 
     // Vague 3 (1.15.0) à 390 px, sans défilement horizontal : vitrine avec équivalences, inscription jusqu'à la page
     // d'attente, panneau de séance du professeur, signalement depuis une activité, épreuve chronométrée.
-    const visitor = await browser.newPage({ viewport: phone });
+    const visitor = await openPage({ viewport: phone });
     await visitor.goto(app('/'));
     await expect(visitor.getByText('Correspondance avec les certificats').first()).toBeVisible({ timeout: 15_000 });
     await noSideScroll(visitor, 'Vitrine, équivalences');
