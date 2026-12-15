@@ -1,9 +1,11 @@
 /**
  * Publicités Google AdSense (EVO-085), proprement intégrées à LinguaCap :
  * - montrées seulement aux comptes dont `GET /me` renvoie `ads.shown` (jamais au supra ni au chef administrateur ;
- *   réglage par compte de leur fait) ; le script de Google n'est chargé que pour eux, au premier emplacement affiché ;
- * - emplacements fixes (`AdSlot`) : accueil des espaces, bibliothèque, écrans de résultats, fin des cartes ; jamais dans
- *   une séance, un exercice, un examen, un exercice au micro, le lecteur du Ciné-club ni la vitrine ;
+ *   réglage par compte et réglage général tenus par qui a le droit « Régler les publicités ») ; le script de Google
+ *   n'est chargé que pour eux, au premier emplacement affiché ;
+ * - emplacements fixes (`AdSlot`), chacun coupable par l'administration (`ads.placements`) : accueil des espaces,
+ *   bibliothèque, après une séance ou un module, résultats d'examens, fin des cartes ; jamais dans une séance, un
+ *   exercice, un examen en cours, un exercice au micro, le lecteur du Ciné-club ni la vitrine ;
  * - mention « Publicité », cadre aux couleurs de la plateforme ; l'emplacement disparaît s'il n'y a pas d'annonce ;
  * - élève de moins de 15 ans : traitement des enfants de Google (`data-tag-for-age-treatment="1"`, aucune publicité
  *   ciblée) ; ailleurs, le consentement des visiteurs d'Europe est recueilli par le message de Google (AdSense ›
@@ -13,15 +15,15 @@
  */
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { isMockMode, type AccountAds } from '../../integration/api';
-import { adsense, servesAds, type AdPlacement, type AdsenseConfig } from './ads-config';
+import { adsense, adUnitOf, servesAds, type AdPlacement, type AdsenseConfig } from './ads-config';
 import './ads.css';
 
 export const adsenseScriptOrigin = 'https://pagead2.googlesyndication.com';
 const testConfigKey = 'lc-ads-test';
 
-interface AdsState { shown: boolean; child: boolean; config: AdsenseConfig }
+interface AdsState { shown: boolean; child: boolean; placements: readonly AdPlacement[]; config: AdsenseConfig }
 
-const AdsContext = createContext<AdsState>({ shown: false, child: false, config: adsense });
+const AdsContext = createContext<AdsState>({ shown: false, child: false, placements: [], config: adsense });
 
 /** Identifiants en vigueur : ceux de LinguaCap sur son domaine ; dans le simulateur, ceux d'un test ; sinon aucun. */
 function activeConfig(): AdsenseConfig {
@@ -41,10 +43,12 @@ function activeConfig(): AdsenseConfig {
 export function AdsProvider({ ads, children }: { ads?: AccountAds; children: ReactNode }) {
   const shown = ads?.shown === true;
   const child = ads?.child === true;
+  const placementKey = (ads?.placements ?? []).join(',');
   const value = useMemo<AdsState>(() => {
     const config = activeConfig();
-    return { shown: shown && /^ca-pub-\d{10,20}$/.test(config.client), child, config };
-  }, [shown, child]);
+    const placements = placementKey ? placementKey.split(',') as AdPlacement[] : [];
+    return { shown: shown && placements.length > 0 && /^ca-pub-\d{10,20}$/.test(config.client), child, placements, config };
+  }, [shown, child, placementKey]);
   return <AdsContext.Provider value={value}>{children}</AdsContext.Provider>;
 }
 
@@ -72,12 +76,12 @@ const requested = new WeakSet<Element>();
 type SlotStatus = 'loading' | 'filled' | 'unfilled';
 
 /**
- * Emplacement publicitaire, en fin de contenu. Rien n'est rendu pour un compte sans publicité, sans identifiants, ou
- * hors connexion ; l'emplacement se replie si Google n'a pas d'annonce à montrer.
+ * Emplacement publicitaire, en fin de contenu. Rien n'est rendu pour un compte sans publicité, un emplacement coupé par
+ * l'administration, sans identifiants, ou hors connexion ; l'emplacement se replie si Google n'a pas d'annonce à montrer.
  */
 export function AdSlot({ placement, className = '' }: { placement: AdPlacement; className?: string }) {
-  const { shown, child, config } = useAds();
-  const slot = config.slots[placement];
+  const { shown, child, placements, config } = useAds();
+  const slot = placements.includes(placement) ? config.slots[adUnitOf[placement]] : '';
   const ins = useRef<HTMLModElement>(null);
   const [status, setStatus] = useState<SlotStatus>('loading');
   const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false);

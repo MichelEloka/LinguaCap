@@ -173,21 +173,45 @@ await put('/me/native-language', learnerToken, { nativeLanguage: 'de' }, 400);
 assert.equal((await put('/me/native-language', learnerToken, { nativeLanguage: 'fr' })).nativeLanguage, 'fr');
 assert.equal((await api('/me', learnerToken)).nativeLanguage, 'fr');
 
-// Publicités (EVO-085) : activées par défaut ; réglées par le supra ou le chef administrateur seulement, qui n'en voient
-// jamais. La recette nomme un chef administrateur (un seul possible : l'éventuel chef d'une recette précédente cède).
-assert.deepEqual((await api('/me', learnerToken)).ads, { shown: true, child: false });
+// Publicités (EVO-085) : activées par défaut ; réglées avec le droit « ads.manage » (supra et chef administrateur
+// d'office, donné à un administrateur par l'un d'eux), jamais montrées au supra ni au chef. La recette nomme un chef
+// administrateur (un seul possible : l'éventuel chef d'une recette précédente cède).
+const adPlacements = ['accueil', 'bibliotheque', 'module', 'examens', 'cartes'];
+assert.deepEqual((await api('/me', learnerToken)).ads, { shown: true, child: false, placements: adPlacements });
 assert.equal((await api(`/admin/users/${learner.id}`, admin.token)).user.adsEnabled, true);
 await put(`/admin/users/${learner.id}/ads`, admin.token, { enabled: false }, 403);
+await api('/admin/ads', admin.token, { status: 403 });
+await put('/admin/ads', admin.token, { enabled: false }, 403);
 const chief = await createStaff('chef', 'admin');
 localSql(local.container, `update identity.profiles set admin_rank = null where admin_rank = 'chief';
   update identity.profiles set admin_rank = 'chief' where id = '${chief.id}';`);
-assert.deepEqual((await api('/me', chief.token)).ads, { shown: false, child: false });
+assert.deepEqual((await api('/me', chief.token)).ads, { shown: false, child: false, placements: [] });
 await put(`/admin/users/${learner.id}/ads`, chief.token, {}, 400);
 await put(`/admin/users/${chief.id}/ads`, chief.token, { enabled: true }, 409);
 assert.equal((await put(`/admin/users/${learner.id}/ads`, chief.token, { enabled: false })).user.adsEnabled, false);
 assert.equal((await api('/me', learnerToken)).ads.shown, false);
 assert.equal((await put(`/admin/users/${learner.id}/ads`, chief.token, { enabled: true })).user.adsEnabled, true);
 assert.equal((await api('/me', learnerToken)).ads.shown, true);
+// Réglage général : un emplacement coupé, puis toute la plateforme ; l'état des emplacements est gardé.
+const allOn = Object.fromEntries(adPlacements.map((placement) => [placement, true]));
+assert.deepEqual(await api('/admin/ads', chief.token), { enabled: true, placements: allOn, updatedAt: null });
+await put('/admin/ads', chief.token, {}, 400);
+await put('/admin/ads', chief.token, { placements: { vitrine: false } }, 400);
+const withoutCards = await put('/admin/ads', chief.token, { placements: { cartes: false } });
+assert.deepEqual(withoutCards.placements, { ...allOn, cartes: false });
+assert.ok(withoutCards.updatedAt);
+assert.deepEqual((await api('/me', learnerToken)).ads.placements, adPlacements.filter((placement) => placement !== 'cartes'));
+assert.equal((await put('/admin/ads', chief.token, { enabled: false })).placements.cartes, false);
+assert.deepEqual((await api('/me', learnerToken)).ads, { shown: false, child: false, placements: [] });
+// Le chef donne le droit à l'administrateur de la recette, qui règle alors les publicités ; puis le lui retire.
+const adminDefaults = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable', 'accounts.delete', 'signups.decide'];
+await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: [...adminDefaults, 'ads.manage'] });
+assert.ok((await api('/me', admin.token)).rights.includes('ads.manage'));
+assert.deepEqual((await put('/admin/ads', admin.token, { enabled: true, placements: { cartes: true } })).placements, allOn);
+assert.deepEqual((await api('/me', learnerToken)).ads.placements, adPlacements);
+assert.equal((await put(`/admin/users/${learner.id}/ads`, admin.token, { enabled: true })).user.adsEnabled, true);
+await put(`/admin/users/${admin.id}/rights`, chief.token, { rights: adminDefaults });
+await api('/admin/ads', admin.token, { status: 403 });
 localSql(local.container, `update identity.profiles set admin_rank = null where id = '${chief.id}';`);
 
 const lesson = await api('/lessons/commander-au-cafe', learnerToken);

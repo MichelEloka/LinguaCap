@@ -320,7 +320,13 @@ public class IdentityResource {
                 AccountRules.termsPending(account, termsVersion), account.tester(), account.testAccount(),
                 AdminRights.superAdmin(account) || AdminRights.chief(account) ? account.adminRank() : null,
                 List.copyOf(AdminRights.effective(account)), account.nativeLanguage(),
-                new Ads(AccountRules.adsShown(account), account.is("learner") && account.under15()));
+                ads(account));
+    }
+
+    /** Publicités du compte (EVO-085) : réglage du compte et réglage général de la plateforme. */
+    private Ads ads(Account account) {
+        List<String> placements = AccountRules.adPlacements(account, store.adSettings());
+        return new Ads(!placements.isEmpty(), account.is("learner") && account.under15(), placements);
     }
 
     /** État d'accès calculé à chaque lecture (§2.1) ; aucun traitement périodique ne le fait basculer. */
@@ -362,10 +368,11 @@ public class IdentityResource {
 
     /**
      * Publicités du compte (EVO-085). shown : jamais pour le supra et le chef administrateur, sinon selon le réglage
-     * posé par eux ; child : élève marqué « moins de 15 ans », dont les annonces sont demandées avec le traitement des
-     * enfants (aucune publicité ciblée).
+     * posé par eux sur le compte et le réglage général de la plateforme ; child : élève marqué « moins de 15 ans », dont
+     * les annonces sont demandées avec le traitement des enfants (aucune publicité ciblée) ; placements : emplacements
+     * où le compte voit des annonces (accueil, bibliotheque, module, examens, cartes), vide quand shown est faux.
      */
-    public record Ads(boolean shown, boolean child) {}
+    public record Ads(boolean shown, boolean child, List<String> placements) {}
 
     /** Langue maternelle choisie (EVO-070). */
     public record NativeLanguageChoice(String nativeLanguage) {}

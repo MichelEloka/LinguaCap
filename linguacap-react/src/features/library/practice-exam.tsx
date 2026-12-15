@@ -297,7 +297,7 @@ export function PracticeExamPage({ token }: { token: string }) {
           {exam.review
             ? <ExamCorrection exam={exam} review={exam.review} />
             : <Callout tone="info" title="Corrigé indisponible pour le moment">Vos scores par partie indiquent quoi revoir ; le corrigé détaillé s’affichera ici dès que le service le proposera.</Callout>}
-          <AdSlot placement="resultats" />
+          <AdSlot placement="examens" />
         </div>
       ) : (
         <div className="px-sheet">

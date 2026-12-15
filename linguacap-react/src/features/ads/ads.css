@@ -15,3 +15,6 @@
 @media (max-width: 760px), (hover: none) and (pointer: coarse) {
   html .ad-slot.is-filled { border-color: transparent; border-radius: var(--r-xl, 14px); }
 }
+
+/* Page « Publicités » de l'administration (EVO-085) : cartes de réglage espacées, largeur de lecture. */
+.ads-settings { display: grid; gap: 1rem; max-width: 60rem; }

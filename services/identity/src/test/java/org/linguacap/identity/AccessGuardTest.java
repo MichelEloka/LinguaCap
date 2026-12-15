@@ -49,6 +49,7 @@ class AccessGuardTest {
             @Override void recordEmail(UUID id, String email) { }
             @Override OffsetDateTime signupSubmittedAt(UUID userId) { return SUBMITTED; }
             @Override IdentityResource.TeacherProfile teacherProfile(UUID teacherId) { return null; }
+            @Override AdSettings adSettings() { return AdSettings.DEFAULT; }
         };
     }
 
@@ -159,6 +160,7 @@ class AccessGuardTest {
         resource.store = new IdentityStore() {
             @Override Account findAccount(UUID id) { return legacy; }
             @Override void touch(UUID id) { }
+            @Override AdSettings adSettings() { return AdSettings.DEFAULT; }
             @Override int acceptTerms(UUID userId, String version) {
                 recorded.add(userId + "/" + version);
                 return 2;

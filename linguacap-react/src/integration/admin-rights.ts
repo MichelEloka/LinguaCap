@@ -9,11 +9,11 @@
  */
 export type AdminRank = 'super' | 'chief';
 export type AdminRight = 'invite' | 'invite.revoke' | 'accounts.edit' | 'accounts.role' | 'accounts.disable' | 'accounts.delete'
-  | 'signups.decide' | 'admins.appoint' | 'admins.disable' | 'admins.delete' | 'rights.manage';
+  | 'signups.decide' | 'admins.appoint' | 'admins.disable' | 'admins.delete' | 'rights.manage' | 'ads.manage';
 
 /** Tous les droits, dans l'ordre de présentation. */
 export const adminRights: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
-  'accounts.delete', 'signups.decide', 'admins.appoint', 'admins.disable', 'admins.delete', 'rights.manage'];
+  'accounts.delete', 'signups.decide', 'admins.appoint', 'admins.disable', 'admins.delete', 'rights.manage', 'ads.manage'];
 const ADMIN_DEFAULTS: readonly AdminRight[] = ['invite', 'invite.revoke', 'accounts.edit', 'accounts.role', 'accounts.disable',
   'accounts.delete', 'signups.decide'];
 const INVITING_ROLES = new Set(['admin', 'teacher', 'learner']);
@@ -21,7 +21,7 @@ const INVITING_ROLES = new Set(['admin', 'teacher', 'learner']);
 export const rankNames: Record<AdminRank, string> = { super: 'Supra administrateur', chief: 'Chef administrateur' };
 
 /** Libellé et explication de chaque droit, regroupés pour la fiche d'un compte. */
-export const rightDetails: Record<AdminRight, { title: string; description: string; group: 'invite' | 'accounts' | 'admins' }> = {
+export const rightDetails: Record<AdminRight, { title: string; description: string; group: 'invite' | 'accounts' | 'admins' | 'ads' }> = {
   invite: { title: 'Inviter', description: 'Élève : ses suiveurs ; professeur : ses élèves ; administration : tous les comptes', group: 'invite' },
   'invite.revoke': { title: 'Retirer le droit d’inviter', description: 'Retirer ou rendre le droit d’inviter aux élèves et professeurs', group: 'invite' },
   'accounts.edit': { title: 'Modifier les comptes', description: 'Professeur référent, correcteur, permissions, testeurs, photo, annuaire', group: 'accounts' },
@@ -33,6 +33,8 @@ export const rightDetails: Record<AdminRight, { title: string; description: stri
   'admins.disable': { title: 'Désactiver des administrateurs', description: 'Désactiver et réactiver d’autres administrateurs', group: 'admins' },
   'admins.delete': { title: 'Supprimer des administrateurs', description: 'Programmer la suppression d’autres administrateurs', group: 'admins' },
   'rights.manage': { title: 'Gérer les droits des administrateurs', description: 'Donner et retirer ces droits aux autres administrateurs', group: 'admins' },
+  // EVO-085 : supra et chef administrateur par défaut ; un administrateur ne l'a que si l'un d'eux le lui donne.
+  'ads.manage': { title: 'Régler les publicités', description: 'Couper ou rétablir les annonces de la plateforme, d’un emplacement ou d’un compte', group: 'ads' },
 };
 
 export interface RightsHolder {

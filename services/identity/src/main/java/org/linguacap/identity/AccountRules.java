@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
@@ -229,21 +230,50 @@ final class AccountRules {
 
     /**
      * Publicités (EVO-085) : jamais pour le supra administrateur ni pour le chef administrateur ; pour tout autre compte,
-     * selon son réglage (activé par défaut).
+     * selon son réglage (activé par défaut), aux emplacements actifs du réglage général (aucun s'il est coupé).
      */
-    static boolean adsShown(Account account) {
-        return account.adsEnabled() && !AdminRights.superAdmin(account) && !AdminRights.chief(account);
+    static List<String> adPlacements(Account account, AdSettings settings) {
+        if (!account.adsEnabled() || AdminRights.superAdmin(account) || AdminRights.chief(account)) return List.of();
+        return settings.activePlacements();
+    }
+
+    static boolean adsShown(Account account, AdSettings settings) {
+        return !adPlacements(account, settings).isEmpty();
     }
 
     /**
-     * Réglage des publicités d'un compte (EVO-085) : réservé au supra administrateur et au chef administrateur (403) ;
-     * la valeur est attendue (400) ; ni une pierre tombale ni une inscription en attente, ni le supra ou le chef
-     * administrateur, qui n'en voient jamais (409).
+     * Lecture du réglage général des publicités (EVO-085) : droit « ads.manage » (supra et chef administrateur par
+     * défaut, ou administrateur qui l'a reçu ; 403).
+     */
+    static void checkAdSettingsReader(Account caller) {
+        AdminRights.require(caller, AdminRights.ADS_MANAGE);
+    }
+
+    /**
+     * Changement du réglage général (EVO-085) : droit « ads.manage » (403) ; l'interrupteur, des
+     * emplacements ou les deux sont attendus (400), chaque emplacement connu et réglé à vrai ou faux (400).
+     */
+    static void checkAdSettingsChange(Account caller, Boolean enabled, Map<String, Boolean> placements) {
+        checkAdSettingsReader(caller);
+        if (enabled == null && (placements == null || placements.isEmpty())) {
+            throw HttpError.badRequest("Indiquez enabled, placements ou les deux.");
+        }
+        if (placements == null) return;
+        for (Map.Entry<String, Boolean> placement : placements.entrySet()) {
+            if (!AdSettings.PLACEMENTS.contains(placement.getKey())) {
+                throw HttpError.badRequest("Emplacement inconnu : accueil, bibliotheque, module, examens ou cartes.");
+            }
+            if (placement.getValue() == null) throw HttpError.badRequest("Indiquez vrai ou faux pour chaque emplacement.");
+        }
+    }
+
+    /**
+     * Réglage des publicités d'un compte (EVO-085) : droit « ads.manage » (supra et chef administrateur par défaut, ou
+     * administrateur qui l'a reçu ; 403) ; la valeur est attendue (400) ; ni une pierre tombale ni une inscription en
+     * attente, ni le supra ou le chef administrateur, qui n'en voient jamais (409).
      */
     static void checkAdsChange(Account caller, Account target, Boolean enabled) {
-        if (!AdminRights.superAdmin(caller) && !AdminRights.chief(caller)) {
-            throw HttpError.forbidden("Seuls le supra administrateur et le chef administrateur règlent les publicités d’un compte.");
-        }
+        AdminRights.require(caller, AdminRights.ADS_MANAGE);
         if (enabled == null) throw HttpError.badRequest("Indiquez enabled (vrai ou faux).");
         checkManageable(target);
         if (AdminRights.superAdmin(target) || AdminRights.chief(target)) {

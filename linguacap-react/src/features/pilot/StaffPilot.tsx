@@ -33,6 +33,8 @@ const ReportsPage = lazy(() => import('../reports/ReportsPage').then((module) =>
 const RequestsPage = lazy(() => import('../directory/RequestsPage').then((module) => ({ default: module.RequestsPage })));
 // Recette (EVO-058) : espace « Tests » (testeur) et synthèse des retours (administration).
 const TestsPage = lazy(() => import('../testing/TestsPage').then((module) => ({ default: module.TestsPage })));
+// Publicités (EVO-085) : réglage général, droit « Régler les publicités ».
+const AdSettingsPage = lazy(() => import('../ads/AdSettingsPage').then((module) => ({ default: module.AdSettingsPage })));
 
 export type { TrackingAlert, TrackingSummary } from './staff-kit';
 export { goalStatusNames } from './staff-kit';
@@ -144,6 +146,7 @@ export function StaffPilot({ profile, token, onProfileChange }: { profile: Profi
           <Route path="invitations" element={<StaffInvitations profile={profile} token={token} teacherLanguages={teacher.teacherProfile?.languages} />} />
         </>}
         {admin && <Route path="utilisateurs" element={<StaffSection title="Utilisateurs" description="Comptes, demandes d’inscription et suppressions : rôle, rattachement et accès de chacun."><UsersWorkspace profile={profile} token={token} /></StaffSection>} />}
+        {allowed('publicites') && <Route path="publicites" element={lazyPage(<StaffSection title="Publicités" description="Annonces de la plateforme : interrupteur général et emplacements, à couper ou rétablir à tout moment."><AdSettingsPage token={token} /></StaffSection>)} />}
         {admin && <Route path="indicateurs" element={<StaffSection title="Indicateurs" description="Usages du pilote par période, niveau, cadence et type de parcours."><KpiPanel token={token} /></StaffSection>} />}
         {allowed('catalogue') && <Route path="catalogue/*" element={<StaffSection title="Catalogue" description="Niveaux d’allemand, versions des parcours et films du Ciné-club."><CataloguePanel token={token} /></StaffSection>} />}
         {allowed('mediatheque') && <Route path="mediatheque" element={<StaffSection title="Médiathèque" description="Images et sons à associer aux activités ; les parcours conservent les versions publiées."><MediaLibraryPanel token={token} /></StaffSection>} />}

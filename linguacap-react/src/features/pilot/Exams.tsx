@@ -342,7 +342,7 @@ function ExamPage({ token }: { token: string }) {
         </>
       )}
 
-      {exam?.status === 'graded' && <AdSlot placement="resultats" />}
+      {exam?.status === 'graded' && <AdSlot placement="examens" />}
 
       {exam?.status === 'submitted' && !passage && (<>{errorBox}<SubmittedView exam={exam} />{historyCard}</>)}
 

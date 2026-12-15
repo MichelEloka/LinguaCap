@@ -698,7 +698,7 @@ export function MockExamPage({ token }: { token: string }) {
         <Hero level={level} title={title} format={format} chip={chip} />
         {errorBox}
         <ResultView token={token} mock={mock} subject={subject} onMock={(view) => { setMock(view); reloadList(); }} />
-        {mock.status === 'graded' && <AdSlot placement="resultats" />}
+        {mock.status === 'graded' && <AdSlot placement="examens" />}
         <MockMention format={format} />
       </div>
     );

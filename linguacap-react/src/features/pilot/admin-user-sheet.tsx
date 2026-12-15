@@ -124,10 +124,11 @@ function TeacherResponses({ response }: { response: TeacherProfile | null | unde
   );
 }
 
-const rightGroups: { group: 'invite' | 'accounts' | 'admins'; label: string; icon: typeof UserPlus }[] = [
+const rightGroups: { group: 'invite' | 'accounts' | 'admins' | 'ads'; label: string; icon: typeof UserPlus }[] = [
   { group: 'invite', label: 'Invitations', icon: UserPlus },
   { group: 'accounts', label: 'Comptes', icon: UsersRound },
   { group: 'admins', label: 'Administrateurs', icon: Crown },
+  { group: 'ads', label: 'Publicités', icon: Megaphone },
 ];
 
 /**
@@ -264,10 +265,10 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
   const target: RightsHolder | null = user ? { id: user.id, role: user.role, status: user.status, adminRank: user.adminRank ?? null, rights: user.rights } : null;
   const refusal = (accountsRight: AdminRight, adminsRight?: AdminRight) => (target && !self ? actOnRefusal(caller, target, accountsRight, adminsRight) : null);
   const editRefusal = refusal('accounts.edit');
-  // Publicités (EVO-085) : réglées par le supra et le chef administrateur seulement ; eux n'en voient jamais.
+  // Publicités (EVO-085) : droit « Régler les publicités » (supra et chef par défaut) ; ces deux-là n'en voient jamais.
   const adsNever = Boolean(target && (isSuperAdmin(target) || isChiefAdmin(target)));
   const adsRefusal = adsNever ? 'Le supra administrateur et le chef administrateur ne voient jamais de publicité.'
-    : !(isSuperAdmin(caller) || isChiefAdmin(caller)) ? 'Seuls le supra administrateur et le chef administrateur règlent les publicités d’un compte.'
+    : !hasRight(caller, 'ads.manage') ? `Il vous faut le droit « ${rightDetails['ads.manage'].title} », que le supra ou le chef administrateur peut vous donner.`
       : user && (user.status === 'pending' || user.status === 'erased') ? 'Ce compte n’est pas ouvert : rien à régler.' : null;
   const statusRefusal = refusal('accounts.disable', 'admins.disable');
   const deleteRefusal = refusal('accounts.delete', 'admins.delete');

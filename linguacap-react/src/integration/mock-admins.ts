@@ -49,6 +49,11 @@ function holder(user: UserRec) {
   return { id: user.id, role: user.role, status: user.status, adminRank: rank,
     rights: effectiveRights(user.role, rank, admins().overrides[user.id] ?? {}) };
 }
+/** Droits effectifs d'un compte actif du simulateur (EVO-069), pour le droit « Régler les publicités » (EVO-085). */
+export function activeRightsOf(id: string): AdminRight[] {
+  const user = state().users.find((item) => item.id === id);
+  return user && user.status === 'active' ? holder(user).rights : [];
+}
 
 async function mapNext<T>(context: Context, change: (payload: T) => T | void) {
   const result = await context.next();

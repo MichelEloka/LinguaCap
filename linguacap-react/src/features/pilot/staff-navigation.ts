@@ -1,8 +1,9 @@
 import {
-  Bell, BookOpen, ClipboardCheck, FileSignature, Flag, FolderOpen, HelpCircle, LayoutGrid, LibraryBig, Mail, MessagesSquare, TrendingUp, UserRoundCog, Users,
+  Bell, BookOpen, ClipboardCheck, FileSignature, Flag, FolderOpen, HelpCircle, LayoutGrid, LibraryBig, Mail, Megaphone, MessagesSquare, TrendingUp, UserRoundCog, Users,
   type LucideIcon,
 } from 'lucide-react';
 import { canEditCatalogue, type Profile } from '../../integration/api';
+import { hasRight } from '../../integration/admin-rights';
 
 interface StaffWorkspaceLink {
   path: string;
@@ -21,7 +22,8 @@ interface StaffWorkspaceLink {
  *   (signalements de contenu, Q7), après la médiathèque. Les autres comptes retrouvent leurs signalements par le menu
  *   du compte (« Mes signalements ») ;
  * - les demandes d'inscription (EVO-016) et les suppressions (EVO-049) vivent dans « Utilisateurs » (onglets), dont la
- *   pastille additionne les comptes de la cloche (`signups`, `deletions`).
+ *   pastille additionne les comptes de la cloche (`signups`, `deletions`) ;
+ * - « Publicités » (EVO-085) pour l'administrateur qui a le droit « Régler les publicités » (supra et chef d'office).
  */
 export function staffWorkspaceLinks(profile: Profile): StaffWorkspaceLink[] {
   const admin = profile.role === 'admin';
@@ -64,6 +66,7 @@ export function staffWorkspaceLinks(profile: Profile): StaffWorkspaceLink[] {
       { path: '/espace/utilisateurs', label: 'Utilisateurs', icon: UserRoundCog },
       { path: '/espace/indicateurs', label: 'Indicateurs', icon: TrendingUp },
     );
+    if (hasRight(profile, 'ads.manage')) items.push({ path: '/espace/publicites', label: 'Publicités', icon: Megaphone });
   }
   return items;
 }

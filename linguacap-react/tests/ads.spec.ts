@@ -10,6 +10,7 @@ const expect = baseExpect.configure({ timeout: 15_000 });
 test.describe.configure({ timeout: 90_000 });
 
 const NORA = '00000000-0000-4000-8000-000000000105';
+const INES = '00000000-0000-4000-8000-000000000301';
 const testConfig = {
   client: 'ca-pub-0000000000000001',
   slots: { accueil: '1111111111', bibliotheque: '2222222222', resultats: '3333333333', cartes: '4444444444' },
@@ -122,12 +123,74 @@ test('supra administrateur : jamais d’annonce ; il coupe les publicités d’u
   await page.goto(`/espace/utilisateurs?as=admin&fiche=${NORA}`);
   const seen = page.getByRole('dialog', { name: 'Fiche de Nora Lefèvre' });
   await expect(seen.getByRole('switch', { name: /^Publicités activées/ })).toBeDisabled();
-  await expect(seen.getByText('Seuls le supra administrateur et le chef administrateur règlent les publicités d’un compte.')).toBeVisible();
+  await expect(seen.getByText('Il vous faut le droit « Régler les publicités », que le supra ou le chef administrateur peut vous donner.')).toBeVisible();
 
   // Le supra les réactive : l'annonce revient.
   await page.goto(`/espace/utilisateurs?as=supra-admin&fiche=${NORA}`);
   await page.getByRole('dialog', { name: 'Fiche de Nora Lefèvre' }).getByRole('switch', { name: /^Publicités activées/ }).click();
   await expect(page.getByText('Publicités activées pour Nora Lefèvre.')).toBeVisible();
+  await page.goto('/espace?as=eleve-parcours');
+  await expect(page.getByRole('complementary', { name: 'Publicité' }).getByText('Annonce de test 1111111111')).toBeVisible();
+});
+
+test('page « Publicités » : le supra coupe un emplacement puis toute la plateforme, et donne le droit de les régler à une administratrice', async ({ page }) => {
+  await fakeAds(page);
+  // Une administratrice sans le droit ne voit ni le menu ni la page.
+  await page.goto('/espace?as=admin&reset=1');
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Publicités' })).toHaveCount(0);
+  await page.goto('/espace/publicites?as=admin');
+  await expect(page).toHaveURL(/\/espace(\?|$)/);
+
+  await page.goto('/espace?as=supra-admin');
+  await page.getByRole('link', { name: 'Publicités' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Publicités', level: 1 })).toBeVisible();
+  const platform = page.getByRole('switch', { name: /^Publicités sur LinguaCap/ });
+  await expect(platform).toBeChecked();
+  await expect(page.getByText('Actives à 5 emplacements sur 5')).toBeVisible();
+  await page.getByRole('switch', { name: /^Accueil/ }).click();
+  await expect(page.getByText('Emplacement « Accueil » coupé.')).toBeVisible();
+  await expect(page.getByText('Actives à 4 emplacements sur 5')).toBeVisible();
+
+  // L'élève n'a plus d'annonce à l'accueil, mais en garde une dans la bibliothèque.
+  await page.goto('/espace?as=eleve-parcours');
+  await expect(page.getByRole('heading', { name: /Bonjour Nora/ })).toBeVisible();
+  await page.waitForTimeout(800);
+  await expect(page.locator('.ad-slot')).toHaveCount(0);
+  await page.goto('/espace/bibliotheque?as=eleve-parcours');
+  await expect(page.getByRole('complementary', { name: 'Publicité' }).getByText('Annonce de test 2222222222')).toBeVisible();
+
+  // Toute la plateforme coupée : plus aucune annonce ; l'état de l'accueil est gardé pour la remise en route.
+  await page.goto('/espace/publicites?as=supra-admin');
+  await page.getByRole('switch', { name: /^Publicités sur LinguaCap/ }).click();
+  await expect(page.getByText('Publicités coupées sur toute la plateforme.')).toBeVisible();
+  await expect(page.getByText('Coupées : personne ne voit d’annonce')).toBeVisible();
+  await expect(page.getByRole('switch', { name: /^Accueil/ })).not.toBeChecked();
+  await page.goto('/espace/bibliotheque?as=eleve-parcours');
+  await expect(page.getByRole('heading', { name: /Bibliothèque/ }).first()).toBeVisible();
+  await page.waitForTimeout(800);
+  await expect(page.locator('.ad-slot')).toHaveCount(0);
+
+  // Le supra donne le droit « Régler les publicités » à Inès Morel, qui retrouve la page et rétablit tout.
+  await page.goto(`/espace/utilisateurs?as=supra-admin&fiche=${INES}`);
+  const ines = page.getByRole('dialog', { name: 'Fiche de Inès Morel' });
+  const right = ines.getByRole('switch', { name: /^Régler les publicités/ });
+  await expect(right).not.toBeChecked();
+  await right.click();
+  await expect(page.getByText('Droit « Régler les publicités » donné.')).toBeVisible();
+
+  await page.goto('/espace?as=admin');
+  await page.getByRole('link', { name: 'Publicités' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Publicités', level: 1 })).toBeVisible();
+  await page.getByRole('switch', { name: /^Publicités sur LinguaCap/ }).click();
+  await expect(page.getByText('Publicités rétablies sur LinguaCap.')).toBeVisible();
+  await page.getByRole('switch', { name: /^Accueil/ }).click();
+  await expect(page.getByText('Emplacement « Accueil » rétabli.')).toBeVisible();
+  await expect(page.getByText('Actives à 5 emplacements sur 5')).toBeVisible();
+  // Elle règle aussi les publicités d'un compte.
+  await page.goto(`/espace/utilisateurs?as=admin&fiche=${NORA}`);
+  await expect(page.getByRole('dialog', { name: 'Fiche de Nora Lefèvre' }).getByRole('switch', { name: /^Publicités activées/ })).toBeEnabled();
+
   await page.goto('/espace?as=eleve-parcours');
   await expect(page.getByRole('complementary', { name: 'Publicité' }).getByText('Annonce de test 1111111111')).toBeVisible();
 });

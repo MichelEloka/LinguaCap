@@ -10945,8 +10945,8 @@
     "/admin/users/{userId}/ads": {
       "put": {
         "operationId": "setUserAds",
-        "summary": "Activer ou couper les publicités d’un compte (supra et chef administrateur)",
-        "description": "EVO-085, 1.29.0. Réservé au supra administrateur et au chef administrateur (403). 409 : compte effacé ou inscription en attente, ou compte du supra ou du chef administrateur, qui ne voient jamais de publicité. Le compte reçoit le signal temps réel `accounts` et relit `ads` dans `GET /me`.",
+        "summary": "Activer ou couper les publicités d’un compte (droit ads.manage)",
+        "description": "EVO-085, 1.29.0. Droit `ads.manage` (403) : supra et chef administrateur par défaut, ou administrateur qui l’a reçu de l’un d’eux. 409 : compte effacé ou inscription en attente, ou compte du supra ou du chef administrateur, qui ne voient jamais de publicité. Le compte reçoit le signal temps réel `accounts` et relit `ads` dans `GET /me`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/UserIdPath"
@@ -10986,6 +10986,67 @@
             "$ref": "#/components/responses/Error"
           },
           "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/admin/ads": {
+      "get": {
+        "operationId": "getAdSettings",
+        "summary": "Réglage général des publicités (droit ads.manage)",
+        "description": "EVO-085, 1.29.0. Interrupteur de toute la plateforme et état de chaque emplacement. Droit `ads.manage` (403) : supra et chef administrateur par défaut, ou administrateur qui l’a reçu de l’un d’eux.",
+        "responses": {
+          "200": {
+            "description": "Réglage général",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateAdSettings",
+        "summary": "Couper ou rétablir les publicités de la plateforme ou d’un emplacement (droit ads.manage)",
+        "description": "EVO-085, 1.29.0. Changement partiel : `enabled`, `placements` ou les deux ; un emplacement non nommé garde son état. Droit `ads.manage` (403) ; 400 sans changement indiqué ou pour un emplacement inconnu. Événement `identity.ad_settings_changed` ; chaque compte relit `ads` à sa prochaine lecture de `GET /me`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdSettingsChange"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Réglage mis à jour",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdSettings"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -31875,16 +31936,31 @@
         "additionalProperties": false,
         "required": [
           "shown",
-          "child"
+          "child",
+          "placements"
         ],
         "properties": {
           "shown": {
             "type": "boolean",
-            "description": "Publicités montrées : jamais au supra ni au chef administrateur, sinon selon le réglage du compte (activé par défaut)."
+            "description": "Publicités montrées : jamais au supra ni au chef administrateur, sinon selon le réglage du compte (activé par défaut) et le réglage général de la plateforme."
           },
           "child": {
             "type": "boolean",
             "description": "Élève marqué « moins de 15 ans » : annonces demandées avec le traitement des enfants (aucune publicité ciblée)."
+          },
+          "placements": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "accueil",
+                "bibliotheque",
+                "module",
+                "examens",
+                "cartes"
+              ]
+            },
+            "description": "Emplacements où le compte voit des annonces ; vide quand shown est faux."
           }
         },
         "description": "Publicités du compte connecté (EVO-085, 1.29.0)."
@@ -32477,9 +32553,10 @@
           "admins.appoint",
           "admins.disable",
           "admins.delete",
-          "rights.manage"
+          "rights.manage",
+          "ads.manage"
         ],
-        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite."
+        "description": "Droit d’un compte (1.21.0, EVO-069). invite : inviter (élève : ses suiveurs ; professeur : ses élèves ; administration). invite.revoke : retirer ou rendre le droit d’inviter des élèves et professeurs. accounts.edit : professeur référent, correcteur, testeurs, photo, permissions, annuaire. accounts.role : rôle professeur ou équipe. accounts.disable / accounts.delete : désactiver, supprimer un compte non administrateur. signups.decide : inscriptions. admins.appoint / admins.disable / admins.delete : nommer ou destituer, désactiver, supprimer un administrateur. rights.manage : droits des administrateurs. ads.manage : régler les publicités (réglage général et par compte, EVO-085, 1.29.0). Par défaut : administrateur sans rang : invite, invite.revoke, accounts.*, signups.decide (ni admins.*, ni rights.manage, ni ads.manage) ; chef et supra : tous (supra : sans retrait possible) ; professeur et élève : invite."
       },
       "RightsChange": {
         "type": "object",
@@ -32795,6 +32872,94 @@
             "description": "Contacts de l’appelant en ligne (tout le monde pour l’administration), sans lui-même."
           }
         }
+      },
+      "AdPlacements": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "accueil",
+          "bibliotheque",
+          "module",
+          "examens",
+          "cartes"
+        ],
+        "properties": {
+          "accueil": {
+            "type": "boolean"
+          },
+          "bibliotheque": {
+            "type": "boolean"
+          },
+          "module": {
+            "type": "boolean"
+          },
+          "examens": {
+            "type": "boolean"
+          },
+          "cartes": {
+            "type": "boolean"
+          }
+        },
+        "description": "État propre de chaque emplacement d’annonces (EVO-085, 1.29.0) : accueil des espaces, bibliothèque, après une séance ou un module (module), résultats d’examens (examens), fin d’une série de cartes."
+      },
+      "AdSettings": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enabled",
+          "placements",
+          "updatedAt"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Annonces de la plateforme actives."
+          },
+          "placements": {
+            "$ref": "#/components/schemas/AdPlacements"
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Dernier changement, null s’il n’y en a jamais eu."
+          }
+        },
+        "description": "Réglage général des publicités (EVO-085, 1.29.0) ; l’état des emplacements est gardé quand l’interrupteur général est coupé."
+      },
+      "AdSettingsChange": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "placements": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "accueil": {
+                "type": "boolean"
+              },
+              "bibliotheque": {
+                "type": "boolean"
+              },
+              "module": {
+                "type": "boolean"
+              },
+              "examens": {
+                "type": "boolean"
+              },
+              "cartes": {
+                "type": "boolean"
+              }
+            },
+            "description": "Emplacements à régler ; les autres gardent leur état."
+          }
+        },
+        "description": "Changement partiel du réglage général des publicités (EVO-085, 1.29.0)."
       }
     }
   }

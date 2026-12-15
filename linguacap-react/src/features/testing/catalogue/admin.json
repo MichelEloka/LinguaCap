@@ -90,6 +90,10 @@
       "title": "Indicateurs"
     },
     {
+      "id": "publicites",
+      "title": "Publicités"
+    },
+    {
       "id": "telephone",
       "title": "Sur téléphone"
     },
@@ -1874,7 +1878,7 @@
       "area": "fiche-compte",
       "title": "Couper puis réactiver les publicités d’un compte",
       "where": "/espace/utilisateurs",
-      "condition": "Supra administrateur ou chef administrateur",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Régler les publicités »",
       "steps": [
         "Ouvrir la fiche d’un élève, section « Publicités ».",
         "Désactiver « Publicités activées », puis ouvrir l’espace de cet élève.",
@@ -1887,11 +1891,11 @@
       "area": "fiche-compte",
       "title": "Voir le réglage des publicités sans pouvoir le changer",
       "where": "/espace/utilisateurs",
-      "condition": "Administrateur sans rang",
+      "condition": "Administrateur sans le droit « Régler les publicités »",
       "steps": [
         "Ouvrir la fiche d’un compte, section « Publicités »."
       ],
-      "expected": "L’interrupteur est grisé avec « Seuls le supra administrateur et le chef administrateur règlent les publicités d’un compte. »"
+      "expected": "L’interrupteur est grisé avec « Il vous faut le droit « Régler les publicités », que le supra ou le chef administrateur peut vous donner. »"
     },
     {
       "id": "admin.fiche-compte.desactiver",
@@ -2093,6 +2097,19 @@
       "expected": "Chaque changement affiche « Droit « … » donné. » ou « … retiré. » et s’applique aussitôt ; un droit que vous n’avez pas vous-même reste grisé."
     },
     {
+      "id": "admin.droits.publicites",
+      "area": "droits",
+      "title": "Donner puis retirer le droit de régler les publicités",
+      "where": "/espace/utilisateurs",
+      "condition": "Supra administrateur ou chef administrateur",
+      "steps": [
+        "Ouvrir la fiche d’un administrateur sans rang, section « Droits », groupe « Publicités ».",
+        "Activer « Régler les publicités », puis se connecter avec ce compte.",
+        "Revenir sur sa fiche et retirer le droit."
+      ],
+      "expected": "« Droit « Régler les publicités » donné. » s’affiche ; l’administrateur voit alors « Publicités » dans le menu et peut régler les publicités d’un compte. Le droit retiré, le menu disparaît. Seul le supra administrateur peut retirer ce droit au chef administrateur."
+    },
+    {
       "id": "admin.droits.chef",
       "area": "droits",
       "title": "Nommer puis destituer le chef administrateur",
@@ -2164,6 +2181,32 @@
       ],
       "expected": "Les répartitions couvrent les professeurs actifs et le graphique suit la série choisie sur la période.",
       "condition": "Au moins un professeur ayant fait son accueil"
+    },
+    {
+      "id": "admin.publicites.emplacement",
+      "area": "publicites",
+      "title": "Couper un emplacement d’annonces, puis le rétablir",
+      "where": "/espace/publicites",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Régler les publicités »",
+      "steps": [
+        "Ouvrir « Publicités » dans le menu.",
+        "Couper l’emplacement « Accueil », puis ouvrir l’espace d’un élève.",
+        "Revenir sur « Publicités » et rétablir « Accueil »."
+      ],
+      "expected": "« Emplacement « Accueil » coupé. » s’affiche et le compteur passe à 4 emplacements sur 5 ; l’élève n’a plus d’annonce à l’accueil mais en garde dans la bibliothèque. Rétabli, l’annonce revient à l’accueil."
+    },
+    {
+      "id": "admin.publicites.plateforme",
+      "area": "publicites",
+      "title": "Couper les publicités de toute la plateforme",
+      "where": "/espace/publicites",
+      "condition": "Supra ou chef administrateur, ou administrateur avec le droit « Régler les publicités »",
+      "steps": [
+        "Couper « Publicités sur LinguaCap ».",
+        "Ouvrir l’espace d’un élève (accueil, bibliothèque, fin d’une séance).",
+        "Revenir sur « Publicités » et les rétablir."
+      ],
+      "expected": "« Publicités coupées sur toute la plateforme. » s’affiche ; plus personne ne voit d’annonce, et les emplacements gardent leur état. Rétablies, les annonces reviennent aux emplacements actifs."
     },
     {
       "id": "admin.telephone.barre-du-bas",

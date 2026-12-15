@@ -310,7 +310,8 @@ public class Gateway {
     private String destination(String path, String method) {
         if (method.equals("GET")) {
             if (path.equals("me") || path.equals("learners") || path.matches("learners/" + UUID_PATH)) return identity;
-            if (path.equals("invitations") || path.equals("admin/users") || path.matches("admin/users/" + UUID_PATH)) {
+            if (path.equals("invitations") || path.equals("admin/users") || path.matches("admin/users/" + UUID_PATH)
+                    || path.equals("admin/ads")) {
                 return identity;
             }
             if (path.equals("levels") || path.equals("tracks") || path.matches("lessons/" + SLUG)) return catalogue;
@@ -474,7 +475,8 @@ public class Gateway {
                     && !path.equals(RESOURCE_FILES)) return media;
             if (path.matches("learning/sessions/" + UUID_PATH + "/activities/" + SLUG + "/progress")
                     || path.matches("learning/enrollments/" + UUID_PATH + "/(availability|starting-point)")) return learning;
-            if (path.matches("admin/users/" + UUID_PATH + "/(status|role|permissions|teacher|reviewer|testing|rights|rank|ads)")) return identity;
+            if (path.matches("admin/users/" + UUID_PATH + "/(status|role|permissions|teacher|reviewer|testing|rights|rank|ads)")
+                    || path.equals("admin/ads")) return identity;
             if (path.equals("tests/results") || path.matches("tests/module-reviews/" + SLUG)) return tracking;
             if (path.equals("me/language") || path.equals("me/teacher-profile") || path.equals("me/native-language")) {
                 return identity;

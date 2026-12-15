@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import org.linguacap.common.HttpError;
 import org.linguacap.identity.AdminUserResource.AdminUser;
@@ -583,6 +584,48 @@ class IdentityStore {
             db.record(connection, "identity.ads_changed", "account", targetId, null, requestId,
                     Map.of("enabled", enabled, "by", callerId.toString()));
             return null;
+        });
+    }
+
+    /** Réglage général des publicités (EVO-085) : la ligne unique créée par la migration, sinon le réglage par défaut. */
+    AdSettings adSettings() {
+        return db.read("read ad settings", connection -> adSettings(connection, false));
+    }
+
+    static AdSettings adSettings(Connection connection, boolean lock) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "select enabled, disabled_placements, updated_by, updated_at from identity.ad_settings where singleton"
+                        + (lock ? " for update" : ""));
+             ResultSet rows = statement.executeQuery()) {
+            if (!rows.next()) return AdSettings.DEFAULT;
+            return new AdSettings(rows.getBoolean("enabled"), Set.copyOf(texts(rows.getArray("disabled_placements"))),
+                    rows.getObject("updated_by", UUID.class), rows.getObject("updated_at", OffsetDateTime.class));
+        }
+    }
+
+    /**
+     * Changement partiel du réglage général, déjà contrôlé (AccountRules.checkAdSettingsChange) : sans effet s'il ne
+     * change rien ; sinon enregistré avec son auteur et l'événement identity.ad_settings_changed.
+     */
+    AdSettings updateAdSettings(UUID callerId, Boolean enabled, Map<String, Boolean> placements, String requestId) {
+        return db.transaction("update ad settings", connection -> {
+            AdSettings current = adSettings(connection, true);
+            AdSettings next = current.with(enabled, placements);
+            if (next.sameAs(current)) return current;
+            List<String> disabled = List.copyOf(new TreeSet<>(next.disabledPlacements()));
+            try (PreparedStatement update = connection.prepareStatement("""
+                    update identity.ad_settings
+                       set enabled = ?, disabled_placements = ?, updated_by = ?, updated_at = now()
+                     where singleton
+                    """)) {
+                update.setBoolean(1, next.enabled());
+                update.setArray(2, connection.createArrayOf("text", disabled.toArray()));
+                update.setObject(3, callerId);
+                if (update.executeUpdate() != 1) throw HttpError.unavailable("Le réglage des publicités est introuvable.");
+            }
+            db.record(connection, "identity.ad_settings_changed", "platform", "ads", null, requestId,
+                    Map.of("enabled", next.enabled(), "disabledPlacements", disabled, "by", callerId.toString()));
+            return adSettings(connection, false);
         });
     }
 

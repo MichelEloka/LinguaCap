@@ -34,11 +34,16 @@ final class AdminRights {
     static final String ADMINS_DISABLE = "admins.disable";
     static final String ADMINS_DELETE = "admins.delete";
     static final String RIGHTS_MANAGE = "rights.manage";
+    /** Régler les publicités (EVO-085) : celles d'un compte et le réglage général de la plateforme. */
+    static final String ADS_MANAGE = "ads.manage";
 
     /** Tous les droits, dans l'ordre de présentation. */
     static final List<String> ALL = List.of(INVITE, INVITE_REVOKE, ACCOUNTS_EDIT, ACCOUNTS_ROLE, ACCOUNTS_DISABLE,
-            ACCOUNTS_DELETE, SIGNUPS_DECIDE, ADMINS_APPOINT, ADMINS_DISABLE, ADMINS_DELETE, RIGHTS_MANAGE);
-    /** Droits d'un administrateur sans rang : tout, sauf agir sur les autres administrateurs et sur les droits. */
+            ACCOUNTS_DELETE, SIGNUPS_DECIDE, ADMINS_APPOINT, ADMINS_DISABLE, ADMINS_DELETE, RIGHTS_MANAGE, ADS_MANAGE);
+    /**
+     * Droits d'un administrateur sans rang : tout, sauf agir sur les autres administrateurs, sur les droits et sur les
+     * publicités (que le supra ou le chef administrateur peut lui donner).
+     */
     static final Set<String> ADMIN_DEFAULTS = Set.of(INVITE, INVITE_REVOKE, ACCOUNTS_EDIT, ACCOUNTS_ROLE,
             ACCOUNTS_DISABLE, ACCOUNTS_DELETE, SIGNUPS_DECIDE);
     /** Rôles qui invitent par défaut : l'administration, le professeur (ses élèves) et l'élève (ses suiveurs). */
@@ -105,6 +110,7 @@ final class AdminRights {
             case ACCOUNTS_DISABLE -> "Vous n’avez pas le droit de désactiver des comptes.";
             case ACCOUNTS_DELETE -> "Vous n’avez pas le droit de supprimer des comptes.";
             case ACCOUNTS_ROLE -> "Vous n’avez pas le droit de changer le rôle des comptes.";
+            case ADS_MANAGE -> "Vous n’avez pas le droit de régler les publicités.";
             default -> "Vous n’avez pas le droit de modifier ce compte.";
         };
     }

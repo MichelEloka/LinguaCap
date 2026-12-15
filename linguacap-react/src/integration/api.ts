@@ -9,6 +9,7 @@ import {
 } from './offline';
 import { levelCodes, type CurrentProfileV2, type LevelCode, type TeacherProfile } from './v2';
 import { adminRights, type AdminRank, type AdminRight } from './admin-rights';
+import { adPlacements, type AdPlacement } from '../features/ads/ads-config';
 
 /**
  * Simulateur (`npm run dev:mock`) : en développement seulement, l'API et Supabase Auth sont remplacés par un simulateur
@@ -284,7 +285,8 @@ export interface Profile {
 }
 
 export type NativeLanguage = 'fr' | 'en';
-export interface AccountAds { shown: boolean; child: boolean }
+/** Publicités du compte (EVO-085) : `placements`, emplacements où il voit des annonces (vide quand `shown` est faux). */
+export interface AccountAds { shown: boolean; child: boolean; placements: AdPlacement[] }
 
 /**
  * États d'accès (vague 3, §2.1) : `open` (espace complet), `pending_approval` (inscription publique vérifiée, en attente de
@@ -710,7 +712,12 @@ export function parseAccess(value: unknown): AccountAccess {
 /** Publicités du compte (EVO-085) : sans réponse claire du serveur, aucune. */
 function parseAds(value: unknown): AccountAds {
   const ads = typeof value === 'object' && value !== null ? value as Record<string, unknown> : {};
-  return { shown: ads.shown === true, child: ads.child === true };
+  const shown = ads.shown === true;
+  // Passerelle antérieure au réglage général : tous les emplacements quand le compte voit des annonces.
+  const placements = Array.isArray(ads.placements)
+    ? adPlacements.filter((placement) => (ads.placements as unknown[]).includes(placement))
+    : shown ? [...adPlacements] : [];
+  return { shown: shown && placements.length > 0, child: ads.child === true, placements: shown ? placements : [] };
 }
 
 /** Lit un profil renvoyé par Identités (GET /me, PUT /me/language, PUT /me/teacher-profile). */
