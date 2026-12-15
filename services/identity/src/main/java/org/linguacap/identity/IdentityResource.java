@@ -43,9 +43,10 @@ public class IdentityResource {
     String termsVersion;
 
     /**
-     * Profil de l'appelant et son état d'accès (access) : open, pending_approval (inscription en attente) ou
-     * deletion_scheduled (suppression programmée). Répond 200 dans les trois cas ; la passerelle restreint ensuite
-     * les autres routes. Un compte désactivé ou supprimé reste refusé (403).
+     * Profil de l'appelant et son état d'accès (access) : open, pending_approval (inscription en attente),
+     * deletion_scheduled (suppression programmée) ou deactivated (désactivé par la personne, EVO-071). Répond 200 dans
+     * ces quatre cas ; la passerelle restreint ensuite les autres routes. Un compte désactivé par l'administration ou
+     * supprimé reste refusé (403).
      */
     @GET
     @Path("/me")
@@ -82,6 +83,34 @@ public class IdentityResource {
                 .header("Content-Disposition", "attachment; filename=\"" + document.fileName() + "\"")
                 .header("Cache-Control", "no-store")
                 .build();
+    }
+
+    /**
+     * Désactivation de son propre compte (EVO-071) : plus visible de personne, données gardées, demandes de suivi en
+     * attente retirées ; la personne le réactive en se reconnectant. 409 pour le supra administrateur et le dernier
+     * administrateur actif. Renvoie le profil dans l'état « deactivated ».
+     */
+    @POST
+    @Path("/me/deactivation")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public CurrentProfile deactivate(JsonNode body) {
+        DeletionResource.requireObject(body);
+        Account caller = accounts.current();
+        store.selfDeactivate(caller.id(), accounts.requestId());
+        accounts.forget();
+        return current(accounts.currentAnyAccess());
+    }
+
+    /** Réactivation d'un compte désactivé par la personne elle-même (EVO-071), permise dans l'état « deactivated ». */
+    @POST
+    @Path("/me/reactivation")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public CurrentProfile reactivate(JsonNode body) {
+        DeletionResource.requireObject(body);
+        Account caller = accounts.currentAnyAccess();
+        store.reactivate(caller.id(), accounts.requestId());
+        accounts.forget();
+        return current(accounts.currentAnyAccess());
     }
 
     /**
@@ -259,13 +288,16 @@ public class IdentityResource {
         if (AccountRules.ACCESS_DELETION.equals(state)) {
             Account.OpenDeletion deletion = account.deletion();
             return new Access(state, null, new DeletionAccess(IdentityStore.text(deletion.scheduledFor()),
-                    deletion.requestedBy(), deletion.cancellableBySelf()));
+                    deletion.requestedBy(), deletion.cancellableBySelf()), null);
         }
         if (AccountRules.ACCESS_PENDING.equals(state)) {
             OffsetDateTime submittedAt = store.signupSubmittedAt(account.id());
-            return new Access(state, new SignupAccess(account.role(), IdentityStore.text(submittedAt)), null);
+            return new Access(state, new SignupAccess(account.role(), IdentityStore.text(submittedAt)), null, null);
         }
-        return new Access(state, null, null);
+        if (AccountRules.ACCESS_DEACTIVATED.equals(state)) {
+            return new Access(state, null, null, new DeactivationAccess(IdentityStore.text(account.selfDeactivatedAt())));
+        }
+        return new Access(state, null, null, null);
     }
 
     private Set<String> open() {
@@ -289,11 +321,15 @@ public class IdentityResource {
     public record TermsAcceptance(String termsVersion, String privacyVersion) {}
 
     /**
-     * État d'accès : state vaut open, pending_approval ou deletion_scheduled ; signup (inscription en attente) et
-     * deletion (suppression programmée) ne sont présents que dans l'état correspondant.
+     * État d'accès : state vaut open, pending_approval, deletion_scheduled ou deactivated ; signup (inscription en
+     * attente), deletion (suppression programmée) et deactivation (compte désactivé par la personne, EVO-071) ne sont
+     * présents que dans l'état correspondant.
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record Access(String state, SignupAccess signup, DeletionAccess deletion) {}
+    public record Access(String state, SignupAccess signup, DeletionAccess deletion, DeactivationAccess deactivation) {}
+
+    /** since : date de la désactivation. */
+    public record DeactivationAccess(String since) {}
 
     /** role : rôle demandé (learner ou teacher) ; submittedAt : date de la demande. */
     public record SignupAccess(String role, String submittedAt) {}

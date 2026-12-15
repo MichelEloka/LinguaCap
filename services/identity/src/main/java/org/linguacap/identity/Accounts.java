@@ -79,7 +79,8 @@ class Accounts {
             store.recordEmail(id, email);
             account = account.withEmail(email);
         }
-        if ("disabled".equals(account.status())) {
+        // Désactivé par la personne elle-même (EVO-071) : admis dans l'état « deactivated », pour se réactiver.
+        if ("disabled".equals(account.status()) && !account.selfDeactivated()) {
             throw HttpError.forbidden("Ce compte est désactivé. Contactez l’administration de LinguaCap.");
         }
         account = claimSuperAdmin(account, email);
@@ -123,9 +124,11 @@ class Accounts {
 
     /** 403 d'un compte restreint, de même forme que celle de la passerelle : { code: "ACCOUNT_RESTRICTED", state, message }. */
     static WebApplicationException restricted(String state) {
-        String message = AccountRules.ACCESS_PENDING.equals(state)
-                ? "Votre demande d’inscription attend la validation de l’équipe LinguaCap."
-                : "La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.";
+        String message = switch (state) {
+            case AccountRules.ACCESS_PENDING -> "Votre demande d’inscription attend la validation de l’équipe LinguaCap.";
+            case AccountRules.ACCESS_DEACTIVATED -> "Vous avez désactivé ce compte : réactivez-le pour retrouver votre espace.";
+            default -> "La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.";
+        };
         return HttpError.restricted(state, message);
     }
 }

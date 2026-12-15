@@ -49,7 +49,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-068 | Quatre nouveaux jeux de cartes au choix dans « Mes cartes » : Paires, Écrire le mot, Écoute, Contre-la-montre | P0 · ✅ fait, à déployer | M | EVO-047 |
 | EVO-069 | Supra administrateur unique et transférable, chef administrateur facultatif, droits fins sur toutes les actions | P0 · ✅ fait, à déployer | L | — |
 | EVO-070 | Anglais comme langue maternelle : interface et traduction des mots, choisie à l’accueil, modifiable à tout moment | P0 · (en cours) | L | — |
-| EVO-071 | Supprimer son compte et ses données, ou seulement le désactiver | P0 · (en cours) | M | EVO-069 |
+| EVO-071 | Supprimer son compte et ses données, ou seulement le désactiver | P0 · ✅ fait, à déployer | M | EVO-069 |
 | EVO-072 | Un élève peut quitter son professeur, et un professeur son élève | P0 · (en cours) | M | — |
 | EVO-073 | Annuaire : nombre d’élèves suivis, avis des élèves et moyenne des étoiles du professeur | P0 · (en cours) | M | EVO-074 |
 | EVO-074 | Avis et note sur cinq étoiles des élèves sur leur professeur, à tout moment ; le professeur peut les demander | P0 · (en cours) | M | — |
@@ -329,8 +329,19 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   le choix se change à tout moment. Périmètre retenu : interface et traduction des mots (cartes, lexique) ; les
   explications des leçons restent en français pour l’instant.
 
-- **EVO-071 Supprimer ou désactiver son compte.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : un
-  utilisateur peut supprimer son compte et ses données, ou seulement le désactiver ; il le réactive en se reconnectant.
+- ✅ **EVO-071 Supprimer ou désactiver son compte.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable
+  produit du 15 décembre 2026 : un utilisateur peut supprimer son compte et ses données, ou seulement le désactiver ; il
+  le réactive en se reconnectant.
+  - Supprimer : inchangé (EVO-049, « Mon profil › Sécurité », 14 jours pour changer d’avis).
+  - Désactiver : « Mon profil › Sécurité › Désactiver mon compte… », confirmation qui dit ce qui change. Le compte passe
+    « désactivé » daté par la personne (`identity.profiles.self_deactivated_at`, migration `20261217000200`) : absent
+    de l’annuaire, de la liste des élèves de son professeur et de sa messagerie ; demandes de suivi en attente retirées ;
+    données gardées. L’administration le voit « Mis en pause ».
+  - À la reconnexion, page « Vous avez désactivé votre compte » à la place de l’espace : « Réactiver mon compte » rouvre
+    tout (état d’accès `deactivated`, seule la réactivation est permise par la passerelle). Un compte désactivé par
+    l’administration reste refusé ; une décision de l’administration sur le statut reprend la main.
+  - Refusé au supra administrateur (boutons grisés, il transfère d’abord son rôle) et au dernier administrateur actif.
+  - Contrat 1.22.0 : `POST /me/deactivation`, `POST /me/reactivation`, état `deactivated`, `AdminUser.selfDeactivated`.
 
 - **EVO-072 Quitter son professeur ou son élève.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : un
   élève peut laisser son professeur, et un professeur son élève.

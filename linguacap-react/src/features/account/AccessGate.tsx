@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  CalendarX2, CheckCircle2, Clock3, Download, GraduationCap, Hourglass, LogOut, MailCheck, RotateCcw, ShieldAlert, ShieldCheck, Trash2, Undo2,
-  UserCheck,
+  CalendarX2, CheckCircle2, Clock3, Download, EyeOff, GraduationCap, Hourglass, LogOut, MailCheck, MoonStar, Power, RotateCcw, ShieldAlert,
+  ShieldCheck, Trash2, Undo2, UserCheck,
 } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
@@ -9,14 +9,15 @@ import { Callout, useToast } from '../../design/kit';
 import { languageName } from '../../domain/languages';
 import { fetchProfile, isRestricted, type Profile, type ProfileV2 } from '../../integration/api';
 import {
-  cancelMyDeletion, daysUntil, downloadMyData, fetchMyDeletion, formatLongDate, formatShortDate, withdrawSignup, type AccountDeletion,
+  cancelMyDeletion, daysUntil, downloadMyData, fetchMyDeletion, formatLongDate, formatShortDate, reactivateMyAccount, withdrawSignup,
+  type AccountDeletion,
 } from '../../integration/account';
 import { AccessHead, AccessLayout } from '../access/access-layout';
 import './account.css';
 
 /**
  * Garde d'accès de l'espace connecté (vague 3, §2.1 ; signature partagée §10.4) : un compte `open` voit `children`
- * (l'espace et son cadre) ; un compte restreint (`pending_approval`, `deletion_scheduled`, état inconnu) voit seulement sa
+ * (l'espace et son cadre) ; un compte restreint (`pending_approval`, `deletion_scheduled`, `deactivated`, état inconnu) voit seulement sa
  * page d'état, sans cadre ni cloche (la passerelle refuse de toute façon les autres routes : 403 `ACCOUNT_RESTRICTED`).
  */
 export function AccessGate({ profile, token, children, onSignOut, signingOut = false, onProfileChange }: {
@@ -33,6 +34,9 @@ export function AccessGate({ profile, token, children, onSignOut, signingOut = f
   if (state === 'pending_approval') return <PendingApproval profile={profile} token={token} onSignOut={signOut} signingOut={signingOut} />;
   if (state === 'deletion_scheduled') {
     return <DeletionScheduled profile={profile} token={token} onSignOut={signOut} signingOut={signingOut} onProfileChange={onProfileChange} />;
+  }
+  if (state === 'deactivated') {
+    return <Deactivated profile={profile} token={token} onSignOut={signOut} signingOut={signingOut} onProfileChange={onProfileChange} />;
   }
   return <RestrictedAccount token={token} onSignOut={signOut} signingOut={signingOut} onProfileChange={onProfileChange} />;
 }
@@ -239,6 +243,65 @@ function DeletionScheduled({ profile, token, onSignOut, signingOut, onProfileCha
           </button>
           <SignOutButton onSignOut={onSignOut} signingOut={signingOut} />
         </div>
+      </div>
+    </AccessLayout>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Compte désactivé par la personne (EVO-071) : réactivation confirmée à la reconnexion
+// ---------------------------------------------------------------------------------------------------------------------
+
+function Deactivated({ profile, token, onSignOut, signingOut, onProfileChange }: {
+  profile: Profile; token: string; onSignOut: () => void; signingOut: boolean; onProfileChange?: (profile: ProfileV2) => void;
+}) {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const since = profile.access?.deactivation?.since ?? null;
+
+  async function reactivate() {
+    setBusy(true);
+    setError('');
+    try {
+      const next = await reactivateMyAccount(token);
+      toast('Votre compte est réactivé. Bon retour sur LinguaCap !');
+      onProfileChange?.(next);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'La réactivation a échoué. Réessayez.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <AccessLayout pitch={(
+      <>
+        <h2>Votre compte vous attend.</h2>
+        <ul>
+          <li><EyeOff size={18} aria-hidden="true" />Personne ne le voit tant qu’il est désactivé</li>
+          <li><ShieldCheck size={18} aria-hidden="true" />Votre parcours, vos cartes et vos messages sont gardés</li>
+          <li><RotateCcw size={18} aria-hidden="true" />Tout reprend là où vous l’aviez laissé</li>
+        </ul>
+      </>
+    )}>
+      <div className="acc-form acct-state">
+        <AccessHead icon={<MoonStar size={24} aria-hidden="true" />} title="Vous avez désactivé votre compte">
+          {since ? `Depuis le ${formatLongDate(since)}, ` : 'Depuis votre demande, '}votre compte est en pause : il n’apparaît plus
+          nulle part et vous ne recevez plus de rappels. Voulez-vous le réactiver ?
+        </AccessHead>
+        <dl className="acct-summary">
+          <div><dt>Compte</dt><dd>{profile.displayName}</dd></div>
+          {profile.email && <div><dt>Adresse</dt><dd className="acct-wrap">{profile.email}</dd></div>}
+        </dl>
+        {error && <div role="alert"><Callout tone="warning">{error}</Callout></div>}
+        <div className="acct-actions">
+          <button type="button" className="btn btn-primary btn-block" onClick={() => void reactivate()} disabled={busy || signingOut}>
+            <Power size={17} aria-hidden="true" /> {busy ? 'Réactivation…' : 'Réactiver mon compte'}
+          </button>
+          <SignOutButton onSignOut={onSignOut} signingOut={signingOut} />
+        </div>
+        <p className="acct-hint">Pour le supprimer définitivement, réactivez-le puis ouvrez « Mon profil › Sécurité ».</p>
       </div>
     </AccessLayout>
   );

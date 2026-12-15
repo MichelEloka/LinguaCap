@@ -5,7 +5,7 @@
  */
 import { apiBase, isApiMode } from '../app/config';
 import { LEGAL_TEXTS_VALIDATED } from '../features/legal/legal-texts';
-import { currentToken, isMockMode, requestApi, sessionExpiredEvent, type AccountRole } from './api';
+import { currentToken, isMockMode, parseProfile, requestApi, sessionExpiredEvent, type AccountRole, type ProfileV2 } from './api';
 
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -264,6 +264,19 @@ export async function requestMyDeletion(token: string, confirmEmail: string): Pr
 
 export function cancelMyDeletion(token: string) {
   return requestApi('/me/deletion/cancel', token, { method: 'POST', body: {} });
+}
+
+/**
+ * Désactive son propre compte (EVO-071) : plus personne ne le voit, les données sont gardées ; le profil renvoyé est
+ * dans l'état `deactivated` et la personne le réactive en se reconnectant.
+ */
+export async function deactivateMyAccount(token: string): Promise<ProfileV2> {
+  return parseProfile(await requestApi('/me/deactivation', token, { method: 'POST', body: {} }));
+}
+
+/** Réactive un compte désactivé par la personne elle-même (état `deactivated`) : le profil revient à `open`. */
+export async function reactivateMyAccount(token: string): Promise<ProfileV2> {
+  return parseProfile(await requestApi('/me/reactivation', token, { method: 'POST', body: {} }));
 }
 
 export type DeletionWhen = 'grace' | 'now';

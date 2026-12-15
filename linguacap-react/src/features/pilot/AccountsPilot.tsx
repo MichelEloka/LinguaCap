@@ -45,6 +45,8 @@ export interface AdminUser {
   /** Rang d'un administrateur et droits effectifs (EVO-069, contrat 1.21.0). */
   adminRank?: AdminRank | null;
   rights?: AdminRight[];
+  /** Désactivé par la personne elle-même (contrat 1.22.0, EVO-071). */
+  selfDeactivated?: boolean;
   email: string | null;
   role: AccountRole;
   /** `pending` : inscription publique à valider ; `erased` : compte supprimé (absents de la liste sauf filtre explicite). */
@@ -514,7 +516,7 @@ export function UsersPanel({ profile, token, initialSelected = null, onChanged }
                       {user.lastSeenAt ? <span className="admin-cell-stack"><span><span className="admin-mobile-label">Dernière activité </span>{formatRelative(user.lastSeenAt)}</span><small>{formatDate(user.lastSeenAt, true)}</small></span>
                         : <span className="admin-muted">{user.activatedAt ? 'Jamais connecté' : 'Pas encore activé'}</span>}
                     </td>
-                    <td className="admin-cell-state"><StateBadge active={user.status === 'active'} /></td>
+                    <td className="admin-cell-state"><StateBadge active={user.status === 'active'} selfDeactivated={user.selfDeactivated} /></td>
                     <td className="admin-cell-open">
                       <button type="button" className="icon-button admin-open" onClick={() => setSelected(user.id)} aria-label={`Ouvrir la fiche de ${user.displayName}`} title="Ouvrir la fiche">
                         <ChevronRight size={18} aria-hidden="true" />

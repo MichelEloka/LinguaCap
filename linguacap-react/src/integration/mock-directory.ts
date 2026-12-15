@@ -174,7 +174,9 @@ function cardView(id: string) {
   return { listed: entry.reasons.length === 0, reasons: entry.reasons, card: cardOf(entry), hidden: hidden ? { at: hidden.at, reason: hidden.reason } : null };
 }
 
-const allTeacherIds = () => [...state().users.filter((user) => user.role === 'teacher').map((user) => user.id), ...EXTRAS.map((teacher) => teacher.id)];
+/** Professeurs de l'annuaire : un compte désactivé (par l'administration ou par la personne, EVO-071) n'y figure pas. */
+const allTeacherIds = () => [...state().users.filter((user) => user.role === 'teacher' && user.status === 'active').map((user) => user.id),
+  ...EXTRAS.map((teacher) => teacher.id)];
 /** Graine stable par jour et par élève : personne n'est toujours en tête. */
 function rank(seed: string, id: string) {
   let hash = 2166136261;

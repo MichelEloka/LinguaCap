@@ -191,6 +191,12 @@ const needs = (right: AdminRight) => (context: Context) => {
 export const routes: Route[] = [
   ['GET', /^\/me$/, withProfile],
   ['PUT', /^\/me\/(profile|teacher-profile|language)$/, withProfile],
+  ['POST', /^\/me\/deactivation$/, (context) => {
+    if (isSuperAdmin(holder(context.actor))) {
+      throw new HttpError(409, 'CONFLICT', 'Le supra administrateur ne peut pas désactiver son compte : transférez d’abord ce rôle.');
+    }
+    return context.next();
+  }],
   ['POST', /^\/me\/deletion$/, (context) => {
     if (isSuperAdmin(holder(context.actor))) {
       throw new HttpError(409, 'CONFLICT', 'Le supra administrateur ne peut pas supprimer son compte : transférez d’abord ce rôle.');

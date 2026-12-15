@@ -47,8 +47,13 @@ export function TestingBadges({ tester, testAccount }: { tester?: boolean; testA
   );
 }
 
-export function StateBadge({ active }: { active: boolean }) {
-  return <span className={`badge admin-state${active ? ' is-active' : ''}`}><i aria-hidden="true" />{active ? 'Actif' : 'Désactivé'}</span>;
+/** État du compte ; « Mis en pause » : désactivé par la personne elle-même, qui le réactive en se reconnectant (EVO-071). */
+export function StateBadge({ active, selfDeactivated = false }: { active: boolean; selfDeactivated?: boolean }) {
+  return (
+    <span className={`badge admin-state${active ? ' is-active' : ''}`} title={selfDeactivated ? 'Désactivé par la personne elle-même' : undefined}>
+      <i aria-hidden="true" />{active ? 'Actif' : selfDeactivated ? 'Mis en pause' : 'Désactivé'}
+    </span>
+  );
 }
 
 /** Ligne de réglage avec interrupteur (case à cocher au rôle « switch »). */

@@ -546,6 +546,37 @@ class IdentityDatabaseTest {
     }
 
     @Test
+    void laPersonneDesactivePuisReactiveSonCompte() throws SQLException {
+        UUID admin = admin();
+        UUID teacher = profile("teacher", "active", null);
+        UUID learner = profile("learner", "active", teacher);
+        identities.selfDeactivate(learner, "");
+        Account deactivated = identities.findAccount(learner);
+        assertTrue(deactivated.selfDeactivated());
+        assertEquals("deactivated", AccountRules.accessState(deactivated));
+        assertEquals(1, events("identity.account_self_deactivated", learner));
+        // Invisible chez son professeur (et donc dans sa messagerie) ; l'administration le voit, avec l'origine.
+        assertTrue(identities.learners(teacher).stream().noneMatch(profile -> profile.id().equals(learner)));
+        assertTrue(identities.learners(null).stream().anyMatch(profile -> profile.id().equals(learner)));
+        assertTrue(identities.users(null).stream().filter(user -> user.id().equals(learner)).findFirst().orElseThrow()
+                .selfDeactivated());
+        identities.reactivate(learner, "");
+        Account back = identities.findAccount(learner);
+        assertEquals("active", back.status());
+        assertNull(back.selfDeactivatedAt());
+        assertEquals(1, events("identity.account_reactivated", learner));
+        assertEquals(409, status(() -> identities.reactivate(learner, "")));
+        // Désactivé ensuite par l'administration : la personne ne peut plus se réactiver seule.
+        identities.selfDeactivate(learner, "");
+        identities.updateStatus(admin, learner, "disabled", "");
+        assertFalse(identities.findAccount(learner).selfDeactivated());
+        assertEquals(409, status(() -> identities.reactivate(learner, "")));
+        // Le supra administrateur ne se désactive pas.
+        UUID supra = superAdmin();
+        assertEquals(409, status(() -> identities.selfDeactivate(supra, "")));
+    }
+
+    @Test
     void lesDroitsSontGardesCommeEcartsAuxDroitsParDefaut() throws SQLException {
         UUID admin = admin();
         UUID learner = profile("learner", "active", null);

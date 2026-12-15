@@ -275,10 +275,11 @@ export interface Profile {
 
 /**
  * États d'accès (vague 3, §2.1) : `open` (espace complet), `pending_approval` (inscription publique vérifiée, en attente de
- * l'administration, EVO-016), `deletion_scheduled` (suppression programmée, EVO-049). Liste prévue pour s'étendre : un
- * état inconnu de cette version de l'interface est lu comme restreint (`restricted`), jamais comme ouvert.
+ * l'administration, EVO-016), `deletion_scheduled` (suppression programmée, EVO-049), `deactivated` (compte désactivé par
+ * la personne, EVO-071). Liste prévue pour s'étendre : un état inconnu de cette version de l'interface est lu comme
+ * restreint (`restricted`), jamais comme ouvert.
  */
-export type AccessState = 'open' | 'pending_approval' | 'deletion_scheduled';
+export type AccessState = 'open' | 'pending_approval' | 'deletion_scheduled' | 'deactivated';
 
 /** Demande d'inscription en attente (`pending_approval`). */
 export interface AccessSignup {
@@ -297,6 +298,8 @@ export interface AccountAccess {
   state: AccessState | 'restricted';
   signup: AccessSignup | null;
   deletion: AccessDeletion | null;
+  /** Compte désactivé par la personne (`deactivated`, contrat 1.22.0) : date de la désactivation. */
+  deactivation?: { since: string } | null;
 }
 
 /** Compte restreint : l'interface n'ouvre pas l'espace (`AccessGate`) et la passerelle refuse tout hors des routes permises. */
@@ -655,12 +658,15 @@ const isoOrNull = (value: unknown) => (typeof value === 'string' && !Number.isNa
 export function parseAccess(value: unknown): AccountAccess {
   if (typeof value !== 'object' || value === null) return { state: 'open', signup: null, deletion: null };
   const data = value as Record<string, unknown>;
-  const known = data.state === 'open' || data.state === 'pending_approval' || data.state === 'deletion_scheduled';
+  const known = data.state === 'open' || data.state === 'pending_approval' || data.state === 'deletion_scheduled'
+    || data.state === 'deactivated';
   const state: AccountAccess['state'] = known ? data.state as AccessState : data.state === undefined ? 'open' : 'restricted';
   const rawSignup = typeof data.signup === 'object' && data.signup !== null ? data.signup as Record<string, unknown> : null;
   const rawDeletion = typeof data.deletion === 'object' && data.deletion !== null ? data.deletion as Record<string, unknown> : null;
   const submittedAt = isoOrNull(rawSignup?.submittedAt);
   const scheduledFor = isoOrNull(rawDeletion?.scheduledFor);
+  const since = typeof data.deactivation === 'object' && data.deactivation !== null
+    ? isoOrNull((data.deactivation as Record<string, unknown>).since) : null;
   return {
     state,
     signup: rawSignup && submittedAt && (rawSignup.role === 'learner' || rawSignup.role === 'teacher')
@@ -668,6 +674,7 @@ export function parseAccess(value: unknown): AccountAccess {
     deletion: rawDeletion && scheduledFor ? {
       scheduledFor, requestedBy: rawDeletion.requestedBy === 'admin' ? 'admin' : 'self', cancellable: rawDeletion.cancellable !== false,
     } : null,
+    deactivation: since ? { since } : null,
   };
 }
 

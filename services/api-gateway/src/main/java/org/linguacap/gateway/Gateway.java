@@ -65,11 +65,11 @@ public class Gateway {
     private static final String TEACHER_REQUEST = "teacher-requests/" + UUID_PATH;
     /**
      * Routes permises à un compte dont l'accès est restreint (`access.state` autre que `open` : inscription en attente,
-     * suppression programmée) ; toute autre route répond 403 ACCOUNT_RESTRICTED sans être relayée. Liste fermée, appelée à
-     * s'étendre avec de nouveaux états (EVO-050) sans changer la garde.
+     * suppression programmée, compte désactivé par la personne) ; toute autre route répond 403 ACCOUNT_RESTRICTED sans
+     * être relayée. Liste fermée, appelée à s'étendre avec de nouveaux états (EVO-050) sans changer la garde.
      */
     static final Set<String> RESTRICTED_ROUTES = Set.of("GET me", "GET me/deletion", "POST me/deletion", "POST me/deletion/cancel",
-            "GET me/export", "POST me/signup/withdraw");
+            "GET me/export", "POST me/signup/withdraw", "POST me/reactivation");
     /** Corps d'une demande d'inscription publique : 4 Ko au plus. */
     private static final int SIGNUP_MAX_BYTES = 4096;
     private static final ZoneId PILOT_ZONE = ZoneId.of("Europe/Paris");
@@ -292,6 +292,7 @@ public class Gateway {
         return switch (state) {
             case "pending_approval" -> "Votre demande d’inscription attend la validation de l’équipe LinguaCap.";
             case "deletion_scheduled" -> "La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.";
+            case "deactivated" -> "Vous avez désactivé ce compte : réactivez-le pour retrouver votre espace.";
             default -> "L’accès à ce compte est restreint pour le moment.";
         };
     }
@@ -420,11 +421,13 @@ public class Gateway {
             if (path.equals("learning/practice-recommendations")
                     || path.matches("learning/practice-recommendations/" + UUID_PATH + "/dismiss")
                     || path.matches(CARD_ACTION)) return learning;
-            // Vague 3 : inscription retirée, suppression demandée ou annulée (permises en état restreint) ; textes juridiques
+            // Vague 3 : inscription retirée, suppression demandée ou annulée (permises en état restreint), désactivation de
+            // son compte et sa réactivation (EVO-071, permise en état « deactivated ») ; textes juridiques
             // acceptés par un compte existant (compte ouvert, §7.6) ; décisions de l'administration sur les demandes
             // d'inscription et les suppressions.
             if (path.equals("me/signup/withdraw") || path.equals("me/deletion") || path.equals("me/deletion/cancel")
-                    || path.equals("me/terms") || path.matches("admin/signups/" + UUID_PATH + "/(approve|reject)")
+                    || path.equals("me/deactivation") || path.equals("me/reactivation") || path.equals("me/terms")
+                    || path.matches("admin/signups/" + UUID_PATH + "/(approve|reject)")
                     || path.matches("admin/users/" + UUID_PATH + "/(deletion(/cancel)?|super-admin)")) return identity;
             // EVO-014 : modifications de séance, ressources du professeur, cours proposés et fichiers des ressources.
             if (path.matches("learning/paths/" + UUID_PATH + "/adjustments")

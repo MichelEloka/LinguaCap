@@ -1016,6 +1016,30 @@
       "expected": "Le collage est refusé ; une autre adresse laisse le bouton grisé ; un mot de passe faux affiche « Le mot de passe actuel est incorrect. » et rien n’est programmé."
     },
     {
+      "id": "common.securite.desactivation",
+      "area": "securite",
+      "title": "Mettre son compte en pause (désactiver)",
+      "where": "/espace/profil?onglet=securite",
+      "steps": [
+        "Cliquer « Désactiver mon compte… » et lire ce qui change.",
+        "Cliquer « Désactiver mon compte »."
+      ],
+      "expected": "« Votre compte est désactivé. Reconnectez-vous pour le réactiver. » puis la page « Vous avez désactivé votre compte » remplace l’espace ; pour un élève, son professeur ne le voit plus dans « Mes élèves ».",
+      "condition": "Compte de test (le réactiver ensuite)"
+    },
+    {
+      "id": "common.etat-compte.reactivation",
+      "area": "etat-compte",
+      "title": "Réactiver son compte en se reconnectant",
+      "where": "/connexion",
+      "steps": [
+        "Après avoir désactivé son compte, se déconnecter puis se reconnecter.",
+        "Cliquer « Réactiver mon compte »."
+      ],
+      "expected": "À la connexion, la page « Vous avez désactivé votre compte » demande confirmation ; après « Réactiver mon compte », « Votre compte est réactivé. Bon retour sur LinguaCap ! » et l’espace s’ouvre avec toutes ses données.",
+      "condition": "Compte de test désactivé"
+    },
+    {
       "id": "common.etat-compte.suppression-programmee",
       "area": "etat-compte",
       "title": "Page « Votre compte sera supprimé le … »",

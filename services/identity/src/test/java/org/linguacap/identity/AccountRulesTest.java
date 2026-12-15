@@ -416,6 +416,32 @@ class AccountRulesTest {
                 AccountRules.accessState(withDeletion(account("learner", "pending", null), "processing", "self")));
     }
 
+    /** Compte désactivé par la personne elle-même (EVO-071). */
+    private static Account selfDeactivated(String role) {
+        return new Account(UUID.randomUUID(), "Compte " + role, role, null, "disabled", null, Set.of(), null, null, "",
+                null, null, null, Set.of(), false, false, null, Map.of(), NOW);
+    }
+
+    @Test
+    void unCompteDesactiveParLaPersonneNOuvreQueSaReactivation() {
+        assertEquals("deactivated", AccountRules.accessState(selfDeactivated("learner")));
+        assertTrue(selfDeactivated("teacher").selfDeactivated());
+        // Désactivé par l'administration : refusé dès /me, jamais dans cet état.
+        assertFalse(account("learner", "disabled", null).selfDeactivated());
+        // Une suppression ouverte l'emporte.
+        assertEquals("deletion_scheduled", AccountRules.accessState(withDeletion(selfDeactivated("learner"), "scheduled", "admin")));
+    }
+
+    @Test
+    void seulsLeSupraEtLeDernierAdministrateurNePeuventPasSeDesactiver() {
+        assertDoesNotThrow(() -> AccountRules.checkSelfDeactivation(active("learner"), 0));
+        assertDoesNotThrow(() -> AccountRules.checkSelfDeactivation(active("teacher"), 0));
+        assertDoesNotThrow(() -> AccountRules.checkSelfDeactivation(active("admin"), 1));
+        assertRefused(409, () -> AccountRules.checkSelfDeactivation(active("admin"), 0));
+        assertRefused(409, () -> AccountRules.checkSelfDeactivation(active("admin").withRank("super", Map.of()), 3));
+        assertRefused(409, () -> AccountRules.checkSelfDeactivation(selfDeactivated("learner"), 0));
+    }
+
     @Test
     void seulLeTitulaireAnnuleSaDemandeAvantLExecution() {
         assertTrue(withDeletion(active("learner"), "scheduled", "self").deletion().cancellableBySelf());

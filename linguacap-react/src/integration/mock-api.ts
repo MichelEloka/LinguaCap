@@ -396,6 +396,8 @@ const levelsBetween = (start: StartLevel, target: LevelCode) => levelCodes.filte
 export interface UserRec {
   id: string; displayName: string; email: string; role: Role; permissions: Permission[]; teacherId: string | null; reviewerId: string | null;
   languageId: string | null; teacherProfile: TeacherProfile | null; status: 'active' | 'disabled'; createdAt: string; lastSeenAt: string | null;
+  /** Désactivé par la personne elle-même (EVO-071) : elle le réactive en se reconnectant. */
+  selfDeactivatedAt?: string | null;
 }
 export interface InvitationRec {
   id: string; email: string; displayName: string; role: Role; teacherId: string | null; languageId: string | null; invitedBy: string;
@@ -2972,8 +2974,10 @@ function gradeExam(actor: UserRec, id: string, body: Json) {
 // Suivi, invitations et comptes (le nécessaire pour les écrans existants)
 // ---------------------------------------------------------------------------------------------------------------------
 
+/** Élèves visibles ; un élève qui a désactivé son compte (EVO-071) disparaît chez son professeur et son correcteur. */
 const visibleLearners = (actor: UserRec) => state().users.filter((user) => user.role === 'learner'
-  && (actor.role === 'admin' || (actor.role === 'teacher' && user.teacherId === actor.id) || (actor.role === 'staff' && user.reviewerId === actor.id)));
+  && (actor.role === 'admin' || (!user.selfDeactivatedAt
+    && ((actor.role === 'teacher' && user.teacherId === actor.id) || (actor.role === 'staff' && user.reviewerId === actor.id)))));
 
 function trackingOf(user: UserRec) {
   const path = latestPath(user.id);
@@ -3065,7 +3069,8 @@ function adminUser(user: UserRec) {
   return { id: user.id, displayName: user.displayName, email: user.email, role: user.role, status: user.status, permissions: user.permissions,
     teacherId: user.teacherId, teacherName: user.teacherId ? userById(user.teacherId)?.displayName ?? null : null, reviewerId: user.reviewerId,
     reviewerName: user.reviewerId ? userById(user.reviewerId)?.displayName ?? null : null, languageId: user.languageId,
-    invitedAt: user.createdAt, activatedAt: user.createdAt, lastSeenAt: user.lastSeenAt, createdAt: user.createdAt };
+    invitedAt: user.createdAt, activatedAt: user.createdAt, lastSeenAt: user.lastSeenAt, createdAt: user.createdAt,
+    selfDeactivated: user.status === 'disabled' && Boolean(user.selfDeactivatedAt) };
 }
 const requireAdmin = (actor: UserRec) => { if (actor.role !== 'admin') throw forbidden('Réservé à l’administration.'); };
 function adminDetail(id: string) {
@@ -3664,7 +3669,10 @@ const routes: Route[] = [
     requireAdmin(actor);
     const user = userById(params[0]);
     if (!user) throw notFound('Compte introuvable.');
-    if (params[1] === 'status') user.status = body.status === 'disabled' ? 'disabled' : 'active';
+    if (params[1] === 'status') {
+      user.status = body.status === 'disabled' ? 'disabled' : 'active';
+      user.selfDeactivatedAt = null;
+    }
     if (params[1] === 'role' && typeof body.role === 'string') user.role = body.role as Role;
     if (params[1] === 'permissions' && Array.isArray(body.permissions)) user.permissions = body.permissions as Permission[];
     if (params[1] === 'teacher') user.teacherId = (body.teacherId as string | null) ?? null;
@@ -3734,7 +3742,7 @@ function actorOf(token: string | undefined): UserRec {
   const role = token?.startsWith('mock-') ? token.slice(5) : '';
   const user = mockAccounts[role] ? userById(mockAccounts[role]) : undefined;
   if (!user) throw new HttpError(401, 'UNAUTHENTICATED', 'Session requise.');
-  if (user.status === 'disabled') throw forbidden('Ce compte est désactivé.');
+  if (user.status === 'disabled' && !user.selfDeactivatedAt) throw forbidden('Ce compte est désactivé.');
   user.lastSeenAt = now();
   return user;
 }
@@ -3791,12 +3799,13 @@ function loadExtensions(): Promise<Route[]> {
  * la passerelle (`Gateway.RESTRICTED_ROUTES`) : toute autre route répond 403 `ACCOUNT_RESTRICTED`.
  */
 export const RESTRICTED_ROUTES: readonly string[] = ['GET /me', 'GET /me/deletion', 'POST /me/deletion', 'POST /me/deletion/cancel',
-  'GET /me/export', 'POST /me/signup/withdraw'];
+  'GET /me/export', 'POST /me/signup/withdraw', 'POST /me/reactivation'];
 /** Routes lues sans session, comme à la passerelle : santé, langues publiées (vitrine) et demande d'inscription publique. */
 const PUBLIC_ROUTES: readonly string[] = ['GET /health', 'GET /public/languages', 'POST /public/signup'];
 const restrictedMessages: Record<string, string> = {
   pending_approval: 'Votre demande d’inscription attend la validation de l’équipe LinguaCap.',
   deletion_scheduled: 'La suppression de ce compte est programmée : annulez-la pour retrouver votre espace.',
+  deactivated: 'Vous avez désactivé ce compte : réactivez-le pour retrouver votre espace.',
 };
 /** Erreur d'un compte restreint : 403 `{ code: "ACCOUNT_RESTRICTED", state, message }` (`HttpError.restricted`). */
 export class RestrictedError extends HttpError {

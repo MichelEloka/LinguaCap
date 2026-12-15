@@ -3,13 +3,14 @@ import { useSearchParams } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
 import {
   BadgeCheck, CalendarX2, Database, Download, Eye, EyeOff, KeyRound, LaptopMinimal, Lightbulb, LockKeyhole, LogOut, Mail, MailCheck, MailWarning,
-  MonitorSmartphone, PencilLine, Send, ShieldCheck, Trash2,
+  MonitorSmartphone, MoonStar, PencilLine, Send, ShieldCheck, Trash2,
 } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { Callout, Card, Drawer, SkeletonCard, useToast } from '../../design/kit';
 import { authLinkParams } from '../../app/config';
 import { createReauthClient, supabase, type ProfileV2 } from '../../integration/api';
-import { DELETION_GRACE_DAYS, downloadMyData, formatLongDate, requestMyDeletion } from '../../integration/account';
+import { deactivateMyAccount, DELETION_GRACE_DAYS, downloadMyData, formatLongDate, requestMyDeletion } from '../../integration/account';
+import { isSuperAdmin } from '../../integration/admin-rights';
 import { authErrorText, PASSWORD_RULE_TEXT, passwordRules } from './profile-model';
 import '../account/account.css';
 
@@ -37,7 +38,7 @@ async function sessionToken(): Promise<string | null> {
 
 /**
  * Onglet « Sécurité » : adresse e-mail (changement avec double confirmation), mot de passe (actuel vérifié, règle du projet),
- * déconnexion des autres appareils, export des données et suppression du compte (EVO-049). Tout passe par Supabase Auth dans le navigateur : aucun service LinguaCap ne voit
+ * déconnexion des autres appareils, export des données, désactivation (EVO-071) et suppression du compte (EVO-049). Tout passe par Supabase Auth dans le navigateur : aucun service LinguaCap ne voit
  * un mot de passe ni n'écrit l'adresse ; Identités recopie seulement l'adresse vérifiée à la lecture de /me.
  */
 export function SecurityPanel({ me, onRefresh }: { me: ProfileV2; onRefresh: () => Promise<void> }) {
@@ -52,7 +53,11 @@ export function SecurityPanel({ me, onRefresh }: { me: ProfileV2; onRefresh: () 
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [deactivating, setDeactivating] = useState(false);
+  const [deactivationError, setDeactivationError] = useState('');
   const returning = useRef(isEmailLinkReturn(searchParams));
+  // Le supra administrateur ne désactive ni ne supprime son compte : il transfère d'abord son rôle (EVO-069).
+  const superAdmin = isSuperAdmin(me);
 
   useEffect(() => {
     if (!supabase) return;
@@ -113,6 +118,25 @@ export function SecurityPanel({ me, onRefresh }: { me: ProfileV2; onRefresh: () 
     } finally {
       setBusy(false);
       setConfirmSignOut(false);
+    }
+  }
+
+  /** Désactivation (EVO-071) : le profil relu porte l'état `deactivated`, la garde de l'espace affiche sa page. */
+  async function deactivate() {
+    if (busy) return;
+    setBusy(true);
+    setDeactivationError('');
+    try {
+      const token = await sessionToken();
+      if (!token) throw new Error('Votre session a expiré : reconnectez-vous.');
+      await deactivateMyAccount(token);
+      setDeactivating(false);
+      toast('Votre compte est désactivé. Reconnectez-vous pour le réactiver.');
+      await onRefresh();
+    } catch (failure) {
+      setDeactivationError(failure instanceof Error ? failure.message : 'La désactivation a échoué. Réessayez.');
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -200,13 +224,27 @@ export function SecurityPanel({ me, onRefresh }: { me: ProfileV2; onRefresh: () 
           </div>
         </Card>
 
+        <Card title="Désactiver mon compte" icon={<MoonStar size={18} />}
+          description="Mettez votre compte en pause : personne ne le voit plus et vos données sont gardées. Vous le réactivez simplement en vous reconnectant.">
+          <div className="pf-card-actions">
+            <button type="button" className="btn btn-outline" onClick={() => { setDeactivationError(''); setDeactivating(true); }}
+              disabled={superAdmin} title={superAdmin ? 'Transférez d’abord votre rôle de supra administrateur.' : undefined}>
+              <MoonStar size={17} aria-hidden="true" /> Désactiver mon compte…
+            </button>
+          </div>
+        </Card>
+
         <Card title="Supprimer mon compte" icon={<Trash2 size={18} />}
           description={`Votre compte et vos données personnelles sont effacés ${DELETION_GRACE_DAYS} jours après la demande ; vous pouvez changer d’avis d’ici là.`}>
           <div className="pf-card-actions">
-            <button type="button" className="btn btn-outline admin-danger-button acct-danger-outline" onClick={() => setDeleting(true)}>
+            <button type="button" className="btn btn-outline admin-danger-button acct-danger-outline" onClick={() => setDeleting(true)}
+              disabled={superAdmin} title={superAdmin ? 'Transférez d’abord votre rôle de supra administrateur.' : undefined}>
               <Trash2 size={17} aria-hidden="true" /> Supprimer mon compte…
             </button>
           </div>
+          {superAdmin && (
+            <p className="muted">Le supra administrateur ne peut ni désactiver ni supprimer son compte : transférez d’abord ce rôle depuis la fiche d’un administrateur.</p>
+          )}
         </Card>
       </div>
       <div className="pf-side lc-enter">
@@ -242,6 +280,25 @@ export function SecurityPanel({ me, onRefresh }: { me: ProfileV2; onRefresh: () 
             // Le profil relu porte l'état `deletion_scheduled` : la garde de l'espace affiche la page de suppression.
             await onRefresh();
           }} />
+      )}
+      {deactivating && (
+        <Dialog title="Désactiver votre compte ?" onClose={() => setDeactivating(false)}>
+          <div className="pf-confirm">
+            <ul className="pf-advice">
+              <li>Personne ne voit plus votre compte : ni l’annuaire, ni {me.role === 'learner' ? 'votre professeur' : 'les élèves'}, ni la messagerie.</li>
+              <li>Vos données sont gardées : parcours, cartes, messages et réglages.</li>
+              <li>Les demandes de suivi en attente sont retirées et vous ne recevez plus de rappels.</li>
+              <li>Pour le réactiver, reconnectez-vous : LinguaCap vous demandera de confirmer.</li>
+            </ul>
+            {deactivationError && <div role="alert"><Callout tone="warning">{deactivationError}</Callout></div>}
+            <div className="pf-confirm-actions">
+              <button type="button" className="btn btn-outline" onClick={() => setDeactivating(false)}>Garder mon compte actif</button>
+              <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void deactivate()}>
+                <MoonStar size={17} aria-hidden="true" /> {busy ? 'Désactivation…' : 'Désactiver mon compte'}
+              </button>
+            </div>
+          </div>
+        </Dialog>
       )}
       {confirmSignOut && (
         <Dialog title="Se déconnecter des autres appareils ?" onClose={() => setConfirmSignOut(false)}>

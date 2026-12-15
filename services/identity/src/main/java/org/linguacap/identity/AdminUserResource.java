@@ -241,13 +241,14 @@ public class AdminUserResource {
      * présentation et photo du compte (modération). tester, testAccount et testerSince : marquage testeur et compte
      * de test (EVO-058), testerSince null pour un compte qui n'est pas testeur. adminRank : super (supra
      * administrateur, vu de lui seul), chief (chef administrateur) ou null ; rights : droits effectifs (EVO-069).
+     * selfDeactivated : compte désactivé par la personne elle-même, qui le réactive en se reconnectant (EVO-071).
      */
     public record AdminUser(UUID id, String displayName, String email, String role, String status,
                             List<String> permissions, UUID teacherId, String teacherName, String languageId,
                             UUID reviewerId, String reviewerName, String invitedAt, String activatedAt,
                             String lastSeenAt, String createdAt, String disabledAt, String bio, String photoUrl,
                             boolean tester, boolean testAccount, String testerSince, String adminRank,
-                            List<String> rights) {}
+                            List<String> rights, boolean selfDeactivated) {}
 
     public record Assignment(UUID personId, String personName, UUID assignedBy, String assignedByName,
                              String startedAt, String endedAt) {}

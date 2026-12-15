@@ -313,6 +313,13 @@ Déclencheurs par instruction (schéma `lingua_realtime`) : une écriture en lot
 - Droits par compte : `PUT /admin/users/{userId}/rights` `{ rights }` (liste complète). Par défaut, un administrateur sans rang n’agit pas sur les autres administrateurs (`admins.appoint`, `admins.disable`, `admins.delete`) ni sur leurs droits (`rights.manage`) ; l’administration retire ou rend le droit d’inviter (`invite`) aux élèves et professeurs (`invite.revoke`). Chaque action d’administration vérifie son droit (403 sinon) ; inviter (invitations, suiveurs) exige `invite`.
 - Migration `20261217000100` (`identity.profiles.admin_rank`, `identity.account_rights` : sort **E**, rang remis à null **A** ; droits dans `infra/pilot/db-grants.sql`). Événements `identity.rights_changed`, `identity.admin_rank_changed`, `identity.super_admin_transferred`, `identity.super_admin_claimed`.
 
+## Désactiver son compte (contrat 1.22.0, EVO-071)
+
+- `POST /me/deactivation` `{}` → `CurrentProfile` dans l’état `deactivated` : statut `disabled` daté par la personne (`identity.profiles.self_deactivated_at`). Plus personne ne la voit (annuaire, élèves de son professeur, messagerie), ses données sont gardées, ses demandes de suivi en attente sont retirées. 409 pour le supra administrateur et le dernier administrateur actif.
+- À la connexion suivante, `GET /me` répond `access { state: deactivated, deactivation { since } }` ; la passerelle ne laisse passer que les routes permises en état restreint, dont `POST /me/reactivation` `{}` → `CurrentProfile` rouvert. Un compte désactivé par l’administration reste refusé (403) dès `/me`.
+- `AdminUser.selfDeactivated` : l’administration voit l’origine de la désactivation ; toute décision de sa part sur le statut reprend la main (la personne ne peut plus se réactiver seule si l’administration a désactivé le compte).
+- Supprimer son compte reste `POST /me/deletion` (14 jours de grâce, refusé au supra administrateur). Migration `20261217000200` (colonne remise à null à l’effacement, **A**). Événements `identity.account_self_deactivated`, `identity.account_reactivated`.
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.

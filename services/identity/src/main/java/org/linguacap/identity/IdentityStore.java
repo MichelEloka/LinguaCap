@@ -31,7 +31,7 @@ class IdentityStore {
     /** Compte et sa demande de suppression ouverte (au plus une, account_deletions_open_idx) : lu à chaque /v1/me. */
     private static final String ACCOUNT = """
             select p.id, p.display_name, p.role, p.teacher_id, p.status, p.last_seen_at, p.language_id,
-                   p.email, p.bio, p.photo_id, p.photo_url, p.tester, p.test_account, p.admin_rank,
+                   p.email, p.bio, p.photo_id, p.photo_url, p.tester, p.test_account, p.admin_rank, p.self_deactivated_at,
                    coalesce((select array_agg(r.right_name || ':' || r.granted::text) from identity.account_rights r
                              where r.profile_id = p.id), '{}') as right_overrides,
                    d.id as deletion_id, d.status as deletion_status, d.scheduled_for as deletion_scheduled_for,
@@ -52,7 +52,7 @@ class IdentityStore {
             select p.id, p.display_name, p.role, p.status, p.teacher_id, t.display_name as teacher_name, p.language_id,
                    r.reviewer_id, case when rp.admin_rank = 'super' then 'L’équipe LinguaCap' else rp.display_name end as reviewer_name, p.created_at, p.last_seen_at, p.disabled_at,
                    coalesce(p.email, i.email) as email, p.bio, p.photo_url, p.tester, p.test_account, p.tester_since,
-                   i.created_at as invited_at, i.accepted_at as activated_at, p.admin_rank,
+                   i.created_at as invited_at, i.accepted_at as activated_at, p.admin_rank, p.self_deactivated_at,
                    coalesce((select array_agg(r.right_name || ':' || r.granted::text) from identity.account_rights r
                              where r.profile_id = p.id), '{}') as right_overrides,
                    coalesce(array_agg(pe.permission order by pe.permission)
@@ -190,12 +190,17 @@ class IdentityStore {
         });
     }
 
+    /**
+     * Élèves d'un professeur, ou tous pour l'administration (teacherId null). Un élève qui a désactivé lui-même son
+     * compte (EVO-071) n'apparaît plus chez son professeur, ni donc dans sa messagerie.
+     */
     List<Profile> learners(UUID teacherId) {
         String sql = """
                 select id, display_name, role, teacher_id, language_id, bio, photo_url
                 from identity.profiles
                 where role = 'learner' and status in ('active', 'disabled')
-                """ + (teacherId == null ? "" : " and teacher_id = ?") + " order by display_name, id";
+                """ + (teacherId == null ? "" : " and teacher_id = ? and self_deactivated_at is null")
+                + " order by display_name, id";
         return db.read("list learners", connection -> {
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 if (teacherId != null) statement.setObject(1, teacherId);
@@ -256,10 +261,12 @@ class IdentityStore {
         db.transaction("update account status", connection -> {
             Account target = lock(connection, targetId);
             AccountRules.checkStatusChange(callerId, target, status, otherActiveAdmins(connection, target));
-            if (status.equals(target.status())) return null;
+            // Une décision de l'administration sur un compte désactivé par la personne le lui reprend (EVO-071).
+            if (status.equals(target.status()) && !target.selfDeactivated()) return null;
             try (PreparedStatement update = connection.prepareStatement("""
                     update identity.profiles
-                    set status = ?, disabled_at = case when ? = 'disabled' then now() else null end
+                    set status = ?, disabled_at = case when ? = 'disabled' then now() else null end,
+                        self_deactivated_at = null
                     where id = ?
                     """)) {
                 update.setString(1, status);
@@ -274,6 +281,50 @@ class IdentityStore {
             if ("disabled".equals(status)) {
                 TeacherRequestStore.withdrawPending(connection, db, targetId, callerId, "disabled", requestId);
             }
+            return null;
+        });
+    }
+
+    /**
+     * Désactivation de son propre compte (EVO-071) : statut « disabled » daté par la personne, qui le réactive en se
+     * reconnectant ; ses demandes de suivi en attente sont retirées comme pour une désactivation par l'administration.
+     */
+    void selfDeactivate(UUID id, String requestId) {
+        db.transaction("deactivate own account", connection -> {
+            Account account = lock(connection, id);
+            AccountRules.checkSelfDeactivation(account, otherActiveAdmins(connection, account));
+            try (PreparedStatement update = connection.prepareStatement("""
+                    update identity.profiles
+                    set status = 'disabled', disabled_at = now(), self_deactivated_at = now()
+                    where id = ? and status = 'active'
+                    """)) {
+                update.setObject(1, id);
+                update.executeUpdate();
+            }
+            db.record(connection, "identity.account_self_deactivated", "account", id, account.is("learner") ? id : null,
+                    requestId, Map.of("by", id.toString()));
+            TeacherRequestStore.withdrawPending(connection, db, id, id, "disabled", requestId);
+            return null;
+        });
+    }
+
+    /** Réactivation par la personne d'un compte qu'elle avait elle-même désactivé (EVO-071) ; 409 sinon. */
+    void reactivate(UUID id, String requestId) {
+        db.transaction("reactivate own account", connection -> {
+            Account account = lock(connection, id);
+            if (!account.selfDeactivated()) {
+                throw HttpError.conflict("Ce compte n’est pas désactivé par vous : il ne peut pas être réactivé ainsi.");
+            }
+            try (PreparedStatement update = connection.prepareStatement("""
+                    update identity.profiles
+                    set status = 'active', disabled_at = null, self_deactivated_at = null
+                    where id = ? and status = 'disabled' and self_deactivated_at is not null
+                    """)) {
+                update.setObject(1, id);
+                update.executeUpdate();
+            }
+            db.record(connection, "identity.account_reactivated", "account", id, account.is("learner") ? id : null,
+                    requestId, Map.of("by", id.toString()));
             return null;
         });
     }
@@ -917,7 +968,7 @@ class IdentityStore {
                         rows.getObject("photo_id", UUID.class), rows.getString("photo_url"), deletion,
                         Set.copyOf(texts(rows.getArray("acceptances"))), rows.getBoolean("tester"),
                         rows.getBoolean("test_account"), rows.getString("admin_rank"),
-                        overrides(rows.getArray("right_overrides")));
+                        overrides(rows.getArray("right_overrides")), rows.getObject("self_deactivated_at", OffsetDateTime.class));
             }
         }
     }
@@ -1043,7 +1094,8 @@ class IdentityStore {
                 rows.getString("bio"), rows.getString("photo_url"), rows.getBoolean("tester"),
                 rows.getBoolean("test_account"), text(rows.getObject("tester_since", OffsetDateTime.class)),
                 rows.getString("admin_rank"), List.copyOf(AdminRights.effective(rows.getString("role"),
-                        rows.getString("admin_rank"), overrides(rows.getArray("right_overrides")))));
+                        rows.getString("admin_rank"), overrides(rows.getArray("right_overrides")))),
+                "disabled".equals(rows.getString("status")) && rows.getObject("self_deactivated_at") != null);
     }
 
     /** Écarts de droits lus sous la forme « droit:true|false » (EVO-069). */

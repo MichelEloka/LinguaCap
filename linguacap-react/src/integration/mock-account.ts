@@ -18,6 +18,8 @@
  * - Données initiales : Camille (à valider, adresse confirmée il y a 2 jours), Paul Girard (professeur, à valider depuis
  *   16 jours), Emma Roux (adresse à confirmer), Lucas Moreau (refusée) ; suppressions : Théo (programmée) et un compte
  *   effacé il y a 6 jours.
+ * - Désactivation par la personne (EVO-071) : `POST /me/deactivation` `{}` (409 au dernier administrateur actif ; le supra
+ *   administrateur est refusé par mock-admins.ts) → profil `deactivated` ; `POST /me/reactivation` `{}` → profil ouvert.
  * - Textes juridiques (§7.6, Q9) : `GET /me` → `termsPending` (vrai pour un compte qui n'a pas accepté les versions
  *   courantes : tous les comptes d'exemple, sauf ceux venus d'une inscription) ; `POST /me/terms`
  *   `{ termsVersion, privacyVersion }` → `{ termsPending: false }`, 400 si une version n'est pas la courante.
@@ -210,6 +212,9 @@ function accessOf(user: UserRec) {
   if (deletion) {
     return { state: 'deletion_scheduled', signup: null,
       deletion: { scheduledFor: deletion.scheduledFor, requestedBy: deletion.requestedBy, cancellable: cancellableBySelf(deletion) } };
+  }
+  if (user.status === 'disabled' && user.selfDeactivatedAt) {
+    return { state: 'deactivated', signup: null, deletion: null, deactivation: { since: user.selfDeactivatedAt } };
   }
   return { state: 'open', signup: null, deletion: null };
 }
@@ -479,6 +484,21 @@ export function routes(): Route[] {
     }],
     ['POST', /^\/me\/deletion$/, requestMyDeletion],
     ['POST', /^\/me\/deletion\/cancel$/, cancelMyDeletion],
+    ['POST', /^\/me\/deactivation$/, async ({ actor, request }) => {
+      if (actor.status !== 'active') throw conflict('Ce compte n’est pas actif.');
+      if (actor.role === 'admin' && !state().users.some((user) => user.id !== actor.id && user.role === 'admin' && user.status === 'active')) {
+        throw conflict('Vous êtes le seul administrateur actif : LinguaCap doit en garder au moins un.');
+      }
+      Object.assign(actor, { status: 'disabled', selfDeactivatedAt: now() });
+      return request('/me');
+    }],
+    ['POST', /^\/me\/reactivation$/, async ({ actor, request }) => {
+      if (actor.status !== 'disabled' || !actor.selfDeactivatedAt) {
+        throw conflict('Ce compte n’est pas désactivé par vous : il ne peut pas être réactivé ainsi.');
+      }
+      Object.assign(actor, { status: 'active', selfDeactivatedAt: null });
+      return request('/me');
+    }],
     ['GET', /^\/me\/export$/, exportMyData],
     ['GET', /^\/admin\/signups$/, listSignups],
     ['GET', new RegExp(`^/admin/signups/${UUID}$`), ({ actor, params }) => { requireAdmin(actor); return signupDetail(findSignup(params[0])); }],

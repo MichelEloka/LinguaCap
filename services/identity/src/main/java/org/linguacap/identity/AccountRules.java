@@ -27,6 +27,8 @@ final class AccountRules {
     static final String ACCESS_OPEN = "open";
     static final String ACCESS_PENDING = "pending_approval";
     static final String ACCESS_DELETION = "deletion_scheduled";
+    /** Compte désactivé par la personne elle-même (EVO-071) : seule sa réactivation lui est ouverte. */
+    static final String ACCESS_DEACTIVATED = "deactivated";
     /** Délai de grâce d'une suppression demandée (Q2) : annulable jusque-là. */
     static final Duration DELETION_GRACE = Duration.ofDays(14);
     static final int MAX_REASON_LENGTH = 500;
@@ -135,11 +137,12 @@ final class AccountRules {
 
     /**
      * État d'accès d'un compte connu et non refusé : une suppression ouverte l'emporte (deletion_scheduled), puis
-     * l'inscription en attente (pending_approval) ; sinon « open ».
+     * l'inscription en attente (pending_approval), puis la désactivation par la personne (deactivated) ; sinon « open ».
      */
     static String accessState(Account account) {
         if (account.deletion() != null) return ACCESS_DELETION;
         if (account.pending()) return ACCESS_PENDING;
+        if (account.selfDeactivated()) return ACCESS_DEACTIVATED;
         return ACCESS_OPEN;
     }
 
@@ -307,6 +310,22 @@ final class AccountRules {
      * Demande de suppression par le titulaire (EVO-049) : l'adresse saisie doit être celle du compte (400). Une
      * inscription en attente se retire (« Retirer ma demande ») au lieu de se supprimer.
      */
+    /**
+     * Désactivation de son propre compte (EVO-071) : refusée au supra administrateur et au dernier administrateur
+     * actif ; un compte déjà désactivé ou restreint n'arrive pas jusqu'ici (route réservée aux comptes ouverts).
+     */
+    static void checkSelfDeactivation(Account caller, long otherActiveAdmins) {
+        if (AdminRights.superAdmin(caller)) {
+            throw HttpError.conflict("Le supra administrateur ne peut pas désactiver son compte : transférez d’abord ce rôle.");
+        }
+        if (!caller.active()) {
+            throw HttpError.conflict("Ce compte n’est pas actif.");
+        }
+        if (caller.is("admin") && otherActiveAdmins == 0) {
+            throw HttpError.conflict("Vous êtes le seul administrateur actif : LinguaCap doit en garder au moins un.");
+        }
+    }
+
     static void checkSelfDeletion(Account caller, String confirmEmail) {
         if (caller.pending()) {
             throw HttpError.conflict("Votre inscription est en attente : retirez plutôt votre demande.");

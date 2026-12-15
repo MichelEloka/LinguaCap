@@ -286,7 +286,7 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
               <div>
                 <strong>{user.displayName}</strong>
                 <small>{user.email ?? 'Adresse inconnue'}</small>
-                <span className="admin-identity-badges"><RoleBadge role={user.role} rank={user.adminRank} /><StateBadge active={active} /><TestingBadges tester={user.tester} testAccount={user.testAccount} /></span>
+                <span className="admin-identity-badges"><RoleBadge role={user.role} rank={user.adminRank} /><StateBadge active={active} selfDeactivated={user.selfDeactivated} /><TestingBadges tester={user.tester} testAccount={user.testAccount} /></span>
               </div>
             </div>
             <Facts items={[
@@ -385,7 +385,9 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
             </SheetSection>
 
             <SheetSection icon={active ? <KeyRound size={18} /> : <UserRoundCheck size={18} />} title="Accès au compte" tone={active ? 'danger' : undefined}
-              description={active ? 'Le compte peut se connecter et utiliser LinguaCap.' : 'Toutes les actions de ce compte sont refusées.'}>
+              description={active ? 'Le compte peut se connecter et utiliser LinguaCap.' : user.selfDeactivated
+                ? 'La personne a mis son compte en pause : elle le réactive en se reconnectant. Personne ne le voit en attendant.'
+                : 'Toutes les actions de ce compte sont refusées.'}>
               {self ? <p className="admin-hint">Vous ne pouvez pas désactiver votre propre compte.</p> : statusRefusal ? <p className="admin-hint">{statusRefusal}</p> : active ? (
                 <button type="button" className="btn btn-outline admin-danger-button" disabled={busy} onClick={() => setConfirming(true)}>
                   <Power size={17} aria-hidden="true" /> Désactiver le compte

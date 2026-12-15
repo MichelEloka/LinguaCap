@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.21.0",
-    "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
+    "version": "1.22.0",
+    "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
     {
@@ -7395,6 +7395,90 @@
         }
       }
     },
+    "/me/deactivation": {
+      "post": {
+        "operationId": "deactivateOwnAccount",
+        "summary": "Désactiver son propre compte",
+        "description": "1.22.0 (EVO-071). Le compte passe au statut disabled, daté par la personne : plus personne ne le voit (annuaire, liste des élèves de son professeur, messagerie), ses données sont gardées et ses demandes de suivi en attente retirées. À la connexion suivante, /me répond avec l’état deactivated et seule la réactivation est permise. 409 pour le supra administrateur et pour le dernier administrateur actif.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profil dans l’état deactivated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/me/reactivation": {
+      "post": {
+        "operationId": "reactivateOwnAccount",
+        "summary": "Réactiver son compte désactivé par soi-même",
+        "description": "1.22.0 (EVO-071). Permise dans l’état deactivated. 409 si le compte n’a pas été désactivé par la personne (un compte désactivé par l’administration reste refusé, 403, dès /me).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "maxProperties": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profil rouvert (état open)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentProfile"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/me/export": {
       "get": {
         "operationId": "exportOwnData",
@@ -13201,6 +13285,10 @@
               "$ref": "#/components/schemas/AdminRight"
             },
             "description": "Droits effectifs du compte (1.21.0)."
+          },
+          "selfDeactivated": {
+            "type": "boolean",
+            "description": "Compte désactivé par la personne elle-même (1.22.0, status disabled) : elle le réactive en se reconnectant ; une décision de l’administration sur le statut le lui reprend."
           }
         }
       },
@@ -26121,9 +26209,10 @@
         "enum": [
           "open",
           "pending_approval",
-          "deletion_scheduled"
+          "deletion_scheduled",
+          "deactivated"
         ],
-        "description": "État d’accès calculé par Identités à chaque /me : open (accès normal), pending_approval (inscription publique vérifiée, en attente de l’administration), deletion_scheduled (suppression programmée). Liste appelée à s’étendre : tout état autre que open est restreint par la passerelle."
+        "description": "État d’accès calculé par Identités à chaque /me : open (accès normal), pending_approval (inscription publique vérifiée, en attente de l’administration), deletion_scheduled (suppression programmée), deactivated (compte désactivé par la personne elle-même, 1.22.0 : seule sa réactivation lui est ouverte). Liste appelée à s’étendre : tout état autre que open est restreint par la passerelle."
       },
       "AccountAccess": {
         "type": "object",
@@ -26185,6 +26274,26 @@
                   }
                 },
                 "description": "deletion_scheduled : date d’exécution prévue, auteur de la demande."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "deactivation": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "since"
+                ],
+                "properties": {
+                  "since": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "description": "deactivated (1.22.0) : date de la désactivation."
               },
               {
                 "type": "null"

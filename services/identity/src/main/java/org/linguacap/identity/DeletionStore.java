@@ -521,6 +521,7 @@ class DeletionStore {
                     set status = 'erased', display_name = ?, email = null, photo_id = null, photo_url = null, bio = '',
                         teacher_id = null, last_seen_at = null, disabled_at = null, under_15 = false,
                         adult_declared_at = null, tester = false, tester_since = null, admin_rank = null,
+                        self_deactivated_at = null,
                         erased_at = coalesce(erased_at, now()), updated_at = now()
                     where id = ?
                     """)) {
