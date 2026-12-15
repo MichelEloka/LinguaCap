@@ -99,6 +99,20 @@ class AdminRightsTest {
     }
 
     @Test
+    void actingOnOneselfIsLeftToTheAccountRules() {
+        // Se désactiver, changer son rôle ou se supprimer : refusés ensuite par les règles du compte (409), pas par un droit.
+        for (Account self : List.of(admin(), supra(), chief())) {
+            assertDoesNotThrow(() -> AdminRights.checkActOn(self, self, AdminRights.ACCOUNTS_DISABLE, AdminRights.ADMINS_DISABLE));
+            assertDoesNotThrow(() -> AdminRights.checkActOn(self, self, AdminRights.ADMINS_APPOINT, AdminRights.ADMINS_APPOINT));
+            assertDoesNotThrow(() -> AdminRights.checkActOn(self, self, AdminRights.ACCOUNTS_EDIT, null));
+            assertEquals(409, status(() -> AccountRules.checkStatusChange(self.id(), self, "disabled", 3)));
+        }
+        // Modifier sa propre fiche demande le droit sur les comptes.
+        Account limited = account("admin", null, Map.of("accounts.edit", false));
+        assertEquals(403, status(() -> AdminRights.checkActOn(limited, limited, AdminRights.ACCOUNTS_EDIT, null)));
+    }
+
+    @Test
     void rightsChanges() {
         Account admin = admin();
         Account learner = account("learner", null, Map.of());

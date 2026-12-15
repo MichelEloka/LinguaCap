@@ -86,6 +86,11 @@ export function hasRight(account: Pick<RightsHolder, 'role' | 'adminRank' | 'rig
  * « accounts ».
  */
 export function actOnRefusal(caller: RightsHolder, target: RightsHolder, accountsRight: AdminRight, adminsRight?: AdminRight): string | null {
+  // Sur soi-même : se désactiver, changer son rôle ou se supprimer sont refusés par les règles du compte (409) ; modifier
+  // sa propre fiche demande le droit sur les comptes.
+  if (caller.id === target.id) {
+    return adminsRight || hasRight(caller, accountsRight) ? null : `Il vous faut le droit « ${rightDetails[accountsRight].title} ».`;
+  }
   if (isSuperAdmin(target)) return 'Le supra administrateur ne peut être ni modifié, ni désactivé, ni supprimé.';
   if (isChiefAdmin(target) && !isSuperAdmin(caller)) return 'Seul le supra administrateur peut agir sur le chef administrateur.';
   const right = target.role === 'admin' && adminsRight ? adminsRight : accountsRight;

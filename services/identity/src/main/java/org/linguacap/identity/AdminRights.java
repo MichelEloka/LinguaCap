@@ -120,9 +120,14 @@ final class AdminRights {
     /**
      * Agir sur un compte (statut, rôle, suppression, fiche) : jamais sur le supra administrateur (409) ; sur le chef
      * administrateur, le supra seulement ; sur un administrateur, avec le droit « admins » demandé, sinon le droit
-     * « accounts » demandé.
+     * « accounts » demandé. Sur soi-même : les règles du compte refusent de se désactiver, de changer son rôle ou de se
+     * supprimer (409, adminsRight donné) ; modifier sa propre fiche demande le droit « accounts » (adminsRight null).
      */
     static void checkActOn(Account caller, Account target, String accountsRight, String adminsRight) {
+        if (caller.id().equals(target.id())) {
+            if (adminsRight == null) require(caller, accountsRight);
+            return;
+        }
         if (superAdmin(target)) {
             throw HttpError.conflict("Le supra administrateur ne peut être ni modifié, ni désactivé, ni supprimé.");
         }
