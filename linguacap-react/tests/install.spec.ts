@@ -168,5 +168,7 @@ test('version hébergée : le manifeste, le service worker et tout ce qu’ils c
     ...fromWorker, ...fromPage];
   expect(fromWorker).toContain('/offline.html');
   expect(fromPage).toContain('/icons/apple-touch-icon.png');
+  // Vendeurs autorisés d'AdSense (EVO-085), lus par Google à la racine du domaine.
+  expect(published.has('ads.txt'), 'ads.txt doit être publié par la version hébergée').toBe(true);
   for (const path of cited) expect(published.has(path.slice(1)), `${path} doit être publié par la version hébergée`).toBe(true);
 });
