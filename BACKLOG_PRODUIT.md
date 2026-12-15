@@ -60,6 +60,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-079 | Déverrouillage par empreinte digitale (ordinateur et mobile) après 30 minutes sans utilisation | P0 · ✅ livré | M | — |
 | EVO-080 | Temps réel partout : tout écran qui affiche une donnée se met à jour sans rechargement | P0 · ✅ livré | L | EVO-065 |
 | EVO-081 | Mention « En ligne » pour les contacts qui ont LinguaCap ouvert | P0 · ✅ livré | M | EVO-065 |
+| EVO-082 | Micro des exercices oraux : l’élève est compris du premier coup, prononciation approchée comprise | P0 · ✅ fait, à déployer | L | EVO-056 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -464,6 +465,23 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     hors ligne. Mise à jour en direct par le signal `presence` (à chaque bascule, jamais à chaque battement).
   - Contrat 1.28.0 (`PUT /presence`, `GET /presence`) ; migration `20261218000200_tracking_presence.sql` ; droits dans
     `infra/pilot/db-grants.sql`.
+- ✅ **EVO-082 Micro des exercices oraux.** *Fait le 15/12/2026, à déployer.* Demande du responsable produit : il fallait
+  parler plusieurs fois, parfois fort, pour être entendu ; l’écoute doit bien comprendre les répétitions et les
+  prononciations approchées, dans tous les modules et tous les exercices (répétition des modules A1 à B2, écoute suivie
+  lettres et répliques, cartes « prononciation »). Le navigateur ne laisse pas régler la sensibilité de son micro : la
+  correction porte sur l’écoute et sur la notation.
+  - Écoute commune (`src/features/speech/listen.ts`) : « Parlez ! » seulement quand le micro capte vraiment (le début de
+    la phrase n’est plus perdu) ; écoute continue, fin au silence qui suit la parole (plus rapide quand la phrase est
+    entendue en entier) au lieu de couper à la première pause ; relance automatique quand rien n’est entendu (voix
+    faible, élève en retard) ; sur Android, écoute relancée tant que la phrase n’est pas complète et texte provisoire
+    compté ; cinq transcriptions possibles ; le son du modèle est coupé avant d’écouter.
+  - Notation tolérante de la parole, identique au serveur (`SpeechMatch.java`) et dans l’interface (`speech-match.ts`) :
+    homophones et même son (seid/seit, Mann/man, vier/für approché), composés coupés ou collés (« Kopf schmerzen »,
+    « zuhause »), hésitations (« äh ») ignorées, reprises et bégaiements gratuits, mots presque justes à 0,2 et approchés
+    à 0,5 au lieu d’une faute entière. Les seuils des questions ne changent pas. Cas partagés :
+    `contracts/speech-scoring.json`.
+  - Repère des mots en trois couleurs : juste, approché (orange), manqué. Détection de voix de secours plus sensible
+    (gain automatique du micro, seuil abaissé).
 
 ## P1 · Correctifs
 
@@ -664,6 +682,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 9. **« Écoles et défis »** : EVO-029, 030, 028, 020 ✅, 021 ✅.
 10. **« Vague du 15 décembre »** ✅ : EVO-075, 068, 067, 069, 071, 072, 074, 073, 070 ; mise en production avec EVO-061 à 066 — livré le 15 décembre.
 11. ✅ **« Mobile natif »** : EVO-077, 078, 079, 076, puis EVO-080 (temps réel partout) et EVO-081 (« En ligne ») ; livrés en production le 15/12/2026.
+12. **« Micro »** : EVO-082 (écoute et notation de la parole) ; fait, à déployer.
 
 ## Questions encore ouvertes
 
