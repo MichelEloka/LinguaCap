@@ -31,7 +31,7 @@ export function DirectoryPreview({ token, revision }: { token: string; revision:
   if (view === null) return null;
   return (
     <Card title="Ma fiche dans l’annuaire" icon={<Eye size={18} />} className="dir-preview-card"
-      description="Ce que voient les élèves sans professeur qui cherchent un accompagnement. Ni avis, ni tarif.">
+      description="Ce que voient les élèves sans professeur qui cherchent un accompagnement, avec vos élèves suivis et la moyenne de leurs avis. Sans tarif.">
       {view === undefined ? (
         <div className="dir-preview" role="status" aria-label="Chargement de l’aperçu de votre fiche">
           <Skeleton height={320} radius={22} />

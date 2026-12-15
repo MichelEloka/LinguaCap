@@ -1,7 +1,7 @@
 import { expect as baseExpect, test, type Page } from '@playwright/test';
 
 // Annuaire des professeurs et demandes de suivi (EVO-023, lot F12) sur le simulateur (`npm run dev:mock`, port 5191) :
-// fiches factuelles sans avis ni tarif, filtre de niveau, fiche complète, demande avec message et récapitulatif, une
+// fiches factuelles sans tarif (élèves suivis et avis depuis EVO-073), filtre de niveau, fiche complète, demande avec message et récapitulatif, une
 // demande à la fois, annulation ; côté professeur, demandes reçues (onglet de « Élèves », lien de la cloche), acceptation
 // (l'élève rejoint ses élèves, son contrat lui est soumis) et refus motivé ; aperçu « Ma fiche dans l'annuaire » du
 // profil ; file de l'administration ; élève suivi sans annuaire ; affichage à 390 px. L'état du simulateur est gardé dans
@@ -45,8 +45,11 @@ test('annuaire : fiches factuelles, filtre de niveau, fiche complète et demande
   await expect(card(page, 'Marie Weber').getByText('Disponible')).toBeVisible();
   await expect(card(page, 'Marie Weber').getByText('Corrige sous 48 heures')).toBeVisible();
   await expect(card(page, 'Marie Weber').getByText('S’appuie sur les cours LinguaCap')).toBeVisible();
-  // Ni avis, ni tarif.
-  await expect(page.locator('main')).not.toContainText(/€|note moyenne|étoile/i);
+  // Sans tarif ; élèves suivis et moyenne des avis de leurs élèves (EVO-073).
+  await expect(page.locator('main')).not.toContainText(/€/);
+  await expect(card(page, 'Marie Weber')).toContainText('4 élèves suivis');
+  await expect(card(page, 'Marie Weber')).toContainText('Note moyenne 4,5 sur 5');
+  await expect(card(page, 'Karim Haddad')).toContainText('Pas encore d’avis');
 
   await page.getByRole('radiogroup', { name: 'Niveau enseigné' }).getByRole('radio', { name: 'B2' }).click();
   await expect(page.getByText('2 professeurs pour le niveau B2')).toBeVisible();
@@ -57,7 +60,10 @@ test('annuaire : fiches factuelles, filtre de niveau, fiche complète et demande
   await card(page, 'Marie Weber').getByRole('button', { name: 'Voir la fiche de Marie Weber' }).click();
   const sheet = page.getByRole('dialog', { name: 'Marie Weber' });
   await expect(sheet.getByRole('region', { name: 'Présentation' })).toContainText('Professeure d’allemand depuis douze ans');
-  await expect(sheet.getByText('ni avis, ni tarif, ni classement')).toBeVisible();
+  await expect(sheet.getByText('sans tarif ni classement', { exact: false })).toBeVisible();
+  const reviews = sheet.getByRole('region', { name: 'Avis des élèves' });
+  await expect(reviews).toContainText('Yanis B.');
+  await expect(reviews).toContainText('Corrections rapides et toujours expliquées.');
   await sheet.getByRole('button', { name: 'Demander un suivi' }).click();
   const form = page.getByRole('dialog', { name: 'Demander un suivi' });
   const recap = form.getByRole('region', { name: 'Ce que Marie Weber verra' });

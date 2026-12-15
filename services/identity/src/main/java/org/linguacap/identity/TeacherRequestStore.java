@@ -38,8 +38,15 @@ class TeacherRequestStore {
                    (select count(*) from identity.profiles l
                     where l.teacher_id = p.id and l.role = 'learner' and l.status = 'active') as active_learners,
                    (select count(*) from identity.teacher_requests r
-                    where r.teacher_id = p.id and r.status = 'pending' and r.expires_at > now()) as pending_requests
+                    where r.teacher_id = p.id and r.status = 'pending' and r.expires_at > now()) as pending_requests,
+                   rv.review_count, rv.review_total
             from identity.profiles p
+            cross join lateral (
+                select count(*) as review_count, coalesce(sum(v.rating), 0) as review_total
+                from identity.teacher_reviews v
+                join identity.profiles vl on vl.id = v.learner_id
+                where v.teacher_id = p.id and v.hidden_at is null and vl.status <> 'erased'
+            ) rv
             left join identity.teacher_profiles tp on tp.profile_id = p.id
             where p.role = 'teacher'
             """;
@@ -479,7 +486,7 @@ class TeacherRequestStore {
                             rows.getObject("grading_delay_hours", Integer.class), rows.getInt("active_learners"),
                             rows.getInt("pending_requests"), rows.getObject("directory_hidden_at", OffsetDateTime.class),
                             rows.getString("directory_hidden_reason"), rows.getObject("created_at", OffsetDateTime.class),
-                            rows.getBoolean("test_account")));
+                            rows.getBoolean("test_account"), rows.getInt("review_count"), rows.getLong("review_total")));
                 }
                 return facts;
             }

@@ -6,7 +6,7 @@
  * Recette (EVO-058) : « Testeur » (espace Tests) et « Compte de test » (masqué des vrais comptes, exclu des indicateurs).
  */
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRightLeft, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, GraduationCap, HeartHandshake, History, KeyRound, PenLine, Power, Quote, ShieldCheck, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
+import { ArrowRightLeft, BookOpen, Camera, CircleCheck, Crown, EyeOff, FlaskConical, GraduationCap, HeartHandshake, History, KeyRound, PenLine, Power, Quote, ShieldCheck, Star, Trash2, UserPlus, UserRoundCheck, UsersRound } from 'lucide-react';
 import { Dialog } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Callout, Drawer, Facts, Segmented, SkeletonCard, Timeline, useToast } from '../../design/kit';
@@ -20,6 +20,7 @@ import type { TeacherProfile } from '../../integration/v2';
 import { parseDeletion, type AccountDeletion } from '../../integration/account';
 import { DeletionSection } from '../account/DeletionsPanel';
 import { DirectoryAdminPanel } from '../directory/DirectoryAdminPanel';
+import { AdminTeacherReviews } from '../directory/teacher-reviews';
 import { FollowersManager } from '../follower/FollowersManager';
 import { FollowedLinks } from '../follower/FollowedLinks';
 import { parseFollowerLink } from '../../integration/followers';
@@ -296,6 +297,12 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
             ]} />
             {user.role === 'teacher' && <TeacherResponses response={detail.teacherProfile} />}
             {user.role === 'teacher' && <DirectoryAdminPanel token={token} teacherId={user.id} />}
+            {user.role === 'teacher' && (
+              <SheetSection icon={<Star size={18} />} title="Avis des élèves"
+                description="Notes et commentaires de ses élèves, actuels ou anciens, publiés dans l’annuaire. Un avis masqué n’est plus affiché ni compté.">
+                <AdminTeacherReviews token={token} teacherId={user.id} canModerate={hasRight(caller, 'accounts.edit')} />
+              </SheetSection>
+            )}
             {user.role !== 'teacher' && user.bio && (
               <SheetSection icon={<Quote size={18} />} title="Présentation"><p className="pf-admin-bio">{user.bio}</p></SheetSection>
             )}

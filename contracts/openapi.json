@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.24.0",
+    "version": "1.25.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -10300,7 +10300,7 @@
       "get": {
         "operationId": "listDirectoryTeachers",
         "summary": "Annuaire des professeurs disponibles (élève autonome ; administration)",
-        "description": "Ordre aléatoire stable par jour, « Disponible » avant « Peu de places ». 403 : élève suivi, professeur, suiveur.",
+        "description": "Ordre aléatoire stable par jour, « Disponible » avant « Peu de places ». 403 : élève suivi, professeur, suiveur. Depuis 1.25.0, chaque fiche porte le nombre d’élèves suivis et la moyenne des avis (au plus 5 étoiles).",
         "parameters": [
           {
             "$ref": "#/components/parameters/DirectoryLanguageQuery"
@@ -31179,7 +31179,10 @@
           "courseCreationMode",
           "availability",
           "since",
-          "testAccount"
+          "testAccount",
+          "learners",
+          "average",
+          "reviewCount"
         ],
         "properties": {
           "id": {
@@ -31253,9 +31256,28 @@
           "testAccount": {
             "type": "boolean",
             "description": "Compte de test (1.17.0) : listé seulement pour un testeur, un compte de test ou l’administration, jamais pour un vrai compte."
+          },
+          "learners": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Élèves suivis aujourd’hui (1.25.0, EVO-073)."
+          },
+          "average": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Moyenne des notes des avis visibles de ses élèves, au dixième ; null sans avis (1.25.0)."
+          },
+          "reviewCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Nombre d’avis visibles (1.25.0) ; le détail : GET /teachers/{teacherId}/reviews."
           }
         },
-        "description": "Fiche factuelle d’un professeur dans l’annuaire (1.16.0) : sans avis, sans tarif, sans adresse ni contact."
+        "description": "Fiche d’un professeur dans l’annuaire (1.16.0) : faits, sans tarif, sans adresse ni contact ; depuis 1.25.0 (EVO-073), élèves suivis et moyenne des avis de ses élèves."
       },
       "TeacherList": {
         "type": "object",

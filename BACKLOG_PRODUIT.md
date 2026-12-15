@@ -51,7 +51,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-070 | Anglais comme langue maternelle : interface et traduction des mots, choisie à l’accueil, modifiable à tout moment | P0 · (en cours) | L | — |
 | EVO-071 | Supprimer son compte et ses données, ou seulement le désactiver | P0 · ✅ fait, à déployer | M | EVO-069 |
 | EVO-072 | Un élève peut quitter son professeur, et un professeur son élève | P0 · ✅ fait, à déployer | M | — |
-| EVO-073 | Annuaire : nombre d’élèves suivis, avis des élèves et moyenne des étoiles du professeur | P0 · (en cours) | M | EVO-074 |
+| EVO-073 | Annuaire : nombre d’élèves suivis, avis des élèves et moyenne des étoiles du professeur | P0 · ✅ fait, à déployer | M | EVO-074 |
 | EVO-074 | Avis et note sur cinq étoiles des élèves sur leur professeur, à tout moment ; le professeur peut les demander | P0 · ✅ fait, à déployer | M | — |
 | EVO-075 | Mode sombre | P0 · ✅ fait, à déployer | M | EVO-059 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
@@ -353,9 +353,16 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     mis à jour) ; l’autre personne reçoit un avis (« … a quitté votre accompagnement », « … ne vous accompagne plus »).
   - Contrat 1.23.0 : `POST /me/teacher/leave`, `POST /learners/{learnerId}/release` ; aucune migration.
 
-- **EVO-073 Annuaire enrichi.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : l’élève qui cherche un
-  professeur voit le nombre d’élèves suivis, les avis de ses élèves (prénom et initiale) et la moyenne de leurs étoiles
-  (au plus cinq).
+- ✅ **EVO-073 Annuaire enrichi.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du
+  15 décembre 2026 : l’élève qui cherche un professeur voit le nombre d’élèves suivis, les avis de ses élèves (prénom et
+  initiale) et la moyenne de leurs étoiles (au plus cinq). Remplace la règle « ni avis » de la vague 4 (EVO-023).
+  - Fiche de l’annuaire : « ★ 4,5 · 2 avis » (ou « Pas encore d’avis ») et « N élèves suivis » ; l’ordre reste aléatoire
+    par jour, sans classement par la note ; toujours sans tarif.
+  - Fiche complète : section « Avis des élèves » (cinq plus récents, puis tous) ; un ancien élève du professeur peut y
+    donner ou modifier son avis.
+  - Administration : fiche de compte d’un professeur, section « Avis des élèves », masqués compris avec leur motif ;
+    « Masquer… » (motif obligatoire) et « Rendre visible » avec le droit « Modifier les comptes ».
+  - Contrat 1.25.0 : `DirectoryTeacher` gagne `learners`, `average` et `reviewCount` ; aucune migration (tables d’EVO-074).
 
 - ✅ **EVO-074 Avis et note du professeur.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du
   15 décembre 2026 : le professeur peut demander un avis et une note à ses élèves ; les élèves peuvent les donner à tout

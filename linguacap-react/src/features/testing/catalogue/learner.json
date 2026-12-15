@@ -1648,7 +1648,7 @@
         "Ouvrir « Professeurs ».",
         "Lire les trois étapes et la liste."
       ],
-      "expected": "« Trouver un professeur » explique « Choisissez un professeur », « Envoyez votre demande », « Réponse sous 7 jours » et liste les professeurs, sans avis ni tarif.",
+      "expected": "« Trouver un professeur » explique « Choisissez un professeur », « Envoyez votre demande », « Réponse sous 7 jours » et liste les professeurs, sans tarif, avec pour chacun ses élèves suivis et la moyenne des avis de ses élèves.",
       "condition": "Élève autonome (sans professeur référent)",
       "only": "autonome"
     },
@@ -1676,6 +1676,31 @@
       ],
       "expected": "La fiche montre « Correction des productions », « Construction des cours », « Ancienneté » et « Présentation ».",
       "condition": "Élève autonome (sans professeur référent)",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.professeurs.avis",
+      "area": "professeurs",
+      "title": "Élèves suivis et avis des professeurs",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Regarder la ligne d’étoiles de chaque fiche.",
+        "Ouvrir une fiche et lire la section « Avis des élèves »."
+      ],
+      "expected": "Chaque fiche montre la moyenne (au dixième) et le nombre d’avis, ou « Pas encore d’avis », et le nombre d’élèves suivis ; la fiche complète liste les avis (prénom et initiale, étoiles, date, commentaire), sans tarif.",
+      "only": "autonome"
+    },
+    {
+      "id": "learner.professeurs.avis-ancien",
+      "area": "professeurs",
+      "title": "Noter un ancien professeur",
+      "where": "/espace/professeurs",
+      "steps": [
+        "Après avoir quitté votre professeur, ouvrir sa fiche dans l’annuaire.",
+        "Cliquer « Donner mon avis », noter, puis « Publier mon avis »."
+      ],
+      "expected": "« Merci : votre avis est publié. » ; votre avis apparaît dans la liste et le bouton devient « Modifier mon avis ».",
+      "condition": "Élève qui a quitté son professeur, compte de test",
       "only": "autonome"
     },
     {

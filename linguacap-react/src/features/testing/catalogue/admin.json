@@ -1819,6 +1819,19 @@
       "condition": "Professeur masqué de l’annuaire"
     },
     {
+      "id": "admin.fiche-compte.avis-professeur",
+      "area": "fiche-compte",
+      "title": "Masquer un avis sur un professeur",
+      "where": "/espace/utilisateurs",
+      "steps": [
+        "Ouvrir la fiche d’un professeur de test, section « Avis des élèves ».",
+        "Cliquer « Masquer… » sur un avis, écrire un motif, puis « Masquer l’avis ».",
+        "Cliquer « Rendre visible »."
+      ],
+      "expected": "L’avis passe « Masqué : motif », la moyenne et le nombre d’avis l’excluent ; « Rendre visible » le remet dans la moyenne. Sans le droit « Modifier les comptes », les avis se lisent seulement.",
+      "condition": "Professeur de test avec au moins un avis"
+    },
+    {
       "id": "admin.fiche-compte.retirer-photo",
       "area": "fiche-compte",
       "title": "Retirer la photo de profil d’un compte",

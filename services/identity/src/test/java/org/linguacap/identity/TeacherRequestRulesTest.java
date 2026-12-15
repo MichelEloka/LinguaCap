@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import jakarta.ws.rs.WebApplicationException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -64,6 +65,22 @@ class TeacherRequestRulesTest {
         assertEquals("open", card.availability());
         assertEquals(BIO, card.bio());
         assertEquals(List.of("de"), card.languages());
+        // Annuaire enrichi (EVO-073) : élèves suivis, sans avis.
+        assertEquals(3, card.learners());
+        assertNull(card.average());
+        assertEquals(0, card.reviewCount());
+    }
+
+    @Test
+    void laFicheDonneLaMoyenneDesAvisVisiblesAuDixieme() {
+        TeacherFacts t = teacher(10, 3);
+        TeacherFacts reviewed = new TeacherFacts(t.id(), t.displayName(), t.photoUrl(), t.bio(), t.status(), false,
+                t.onboardedAt(), true, t.courseCreationMode(), t.languages(), t.levels(), t.maxLearners(),
+                t.gradingDelayHours(), 3, 0, null, null, t.createdAt(), false, 3, 14);
+        var card = TeacherRequestRules.card(reviewed);
+        assertEquals(new BigDecimal("4.7"), card.average());
+        assertEquals(3, card.reviewCount());
+        assertEquals(3, card.learners());
     }
 
     @Test

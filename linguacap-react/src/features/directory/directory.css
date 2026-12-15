@@ -347,3 +347,8 @@
   .rv-actions { flex-direction: column-reverse; }
   .rv-actions .btn { justify-content: center; width: 100%; min-height: 44px; }
 }
+.rv-sheet { display: grid; gap: .6rem; }
+.rv-sheet .rv-mine-empty { padding-top: .6rem; border-top: 1px solid var(--line); }
+.rv-admin { display: grid; gap: .5rem; }
+.rv-admin-hidden { color: var(--muted); font-size: var(--text-sm); }
+.dir-card-rating { display: flex; padding: 0 1.2rem; }

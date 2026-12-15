@@ -11,7 +11,7 @@ import { Eye, EyeOff, MessageSquareQuote, PencilLine, Send, Star, UsersRound } f
 import { Dialog } from '../../components/ui';
 import { Callout, Card, Skeleton, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
-import { errorText, momentText } from '../onboarding/onboarding-kit';
+import { errorText } from '../onboarding/onboarding-kit';
 import './directory.css';
 
 export interface TeacherReview {
@@ -43,6 +43,8 @@ export const showTeacherReview = (token: string, reviewId: string) =>
 /** « 4,6 » : moyenne au dixième, à la française. */
 export const averageText = (value: number) => value.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const reviewCountText = (count: number) => (count === 0 ? 'Aucun avis' : `${count} avis`);
+/** « 3 décembre 2026 » : date d'un avis, sans l'heure. */
+const reviewDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 export const learnersText = (count: number) => (count === 0 ? 'Aucun élève suivi' : count === 1 ? '1 élève suivi' : `${count} élèves suivis`);
 
 /** Étoiles d'une note (lecture seule), remplies à la fraction près (4,5 : quatre et demie), nommées pour les lecteurs d'écran. */
@@ -67,7 +69,7 @@ export function ReviewSummary({ average, count, learners, compact = false }: {
       {average !== null && count > 0 ? (
         <span className="rv-summary-rating">
           <Star size={compact ? 14 : 16} aria-hidden="true" className="is-on" />
-          <strong aria-label={`Note moyenne ${averageText(average)} sur 5`}>{averageText(average)}</strong>
+          <span className="sr-only">Note moyenne </span><strong>{averageText(average)}</strong><span className="sr-only"> sur 5</span>
           <span>· {reviewCountText(count)}</span>
         </span>
       ) : <span className="rv-summary-rating is-empty"><Star size={compact ? 14 : 16} aria-hidden="true" /> Pas encore d’avis</span>}
@@ -206,7 +208,7 @@ function ReviewItem({ review, moderation }: { review: TeacherReview; moderation?
       <div className="rv-item-head">
         <strong>{review.author}</strong>
         <Stars value={review.rating} size={14} />
-        <small>{edited ? 'Modifié le ' : ''}{momentText(review.updatedAt)}</small>
+        <small>{edited ? 'Modifié le ' : ''}{reviewDate(review.updatedAt)}</small>
       </div>
       {review.comment ? <p className="rv-item-text">{review.comment}</p> : <p className="rv-item-text is-empty">Note sans commentaire.</p>}
       {review.hidden && <p className="rv-item-hidden"><EyeOff size={14} aria-hidden="true" /> Masqué : {review.hiddenReason}</p>}
@@ -378,6 +380,83 @@ export function TeacherReviewsPanel({ token, teacherId }: { token: string; teach
           </div>
         </Dialog>
       )}
+    </div>
+  );
+}
+
+const SHEET_PREVIEW = 5;
+
+/**
+ * Volet de l'annuaire (EVO-073) : moyenne, nombre d'avis et élèves suivis, avis des élèves (les cinq plus récents, puis
+ * tous) ; un ancien élève du professeur peut y donner ou modifier son avis.
+ */
+export function DirectoryTeacherReviews({ token, teacherId, teacherName }: { token: string; teacherId: string; teacherName: string }) {
+  const [view, setView] = useState<TeacherReviews | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [all, setAll] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setFailed(false);
+    fetchTeacherReviews(token, teacherId).then((value) => { if (active) setView(value); }, () => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [token, teacherId]);
+
+  return (
+    <section className="dir-sheet-section rv-sheet" aria-label="Avis des élèves">
+      <h3>Avis des élèves</h3>
+      {failed ? <p className="rv-empty">Les avis ne sont pas disponibles pour le moment.</p> : !view ? (
+        <div role="status" aria-label="Chargement des avis…"><Skeleton width="50%" height={16} /><Skeleton width="90%" /><Skeleton width="75%" /></div>
+      ) : (
+        <>
+          <ReviewSummary average={view.average} count={view.count} learners={view.learners} />
+          <ReviewList reviews={all ? view.reviews : view.reviews.slice(0, SHEET_PREVIEW)}
+            empty={`${teacherName} n’a pas encore d’avis de ses élèves.`} />
+          {!all && view.reviews.length > SHEET_PREVIEW && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAll(true)}>Voir les {view.reviews.length} avis</button>
+          )}
+          {view.canReview && (
+            <div className="rv-mine-empty">
+              <p>{view.mine ? 'Vous avez donné votre avis sur ce professeur.' : 'Vous avez été suivi par ce professeur : votre avis aide les autres élèves.'}</p>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setOpen(true)}>
+                {view.mine ? <><PencilLine size={15} aria-hidden="true" /> Modifier mon avis</> : <><Star size={15} aria-hidden="true" /> Donner mon avis</>}
+              </button>
+            </div>
+          )}
+          {open && <ReviewDialog token={token} teacherId={teacherId} teacherName={teacherName} mine={view.mine}
+            onClose={() => setOpen(false)} onSaved={setView} />}
+        </>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Fiche de compte d'un professeur (administration, EVO-073) : avis de ses élèves, masqués compris avec leur motif ;
+ * masquer (motif) ou rendre visible demande le droit « Modifier les comptes ».
+ */
+export function AdminTeacherReviews({ token, teacherId, canModerate }: { token: string; teacherId: string; canModerate: boolean }) {
+  const [view, setView] = useState<TeacherReviews | null>(null);
+  const [failure, setFailure] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    setFailure('');
+    fetchTeacherReviews(token, teacherId).then((value) => { if (active) setView(value); }, (problem: unknown) => { if (active) setFailure(errorText(problem)); });
+    return () => { active = false; };
+  }, [token, teacherId]);
+
+  if (failure) return <Callout tone="warning">{failure}</Callout>;
+  if (!view) return <div role="status" aria-label="Chargement des avis…"><Skeleton width="50%" height={16} /><Skeleton width="85%" /></div>;
+  const hidden = view.reviews.filter((review) => review.hidden).length;
+  return (
+    <div className="rv-admin">
+      <ReviewSummary average={view.average} count={view.count} learners={view.learners} />
+      {hidden > 0 && <small className="rv-admin-hidden">{hidden === 1 ? '1 avis masqué' : `${hidden} avis masqués`}, hors de la moyenne.</small>}
+      <ReviewList reviews={view.reviews} empty="Aucun avis pour le moment."
+        moderation={canModerate ? { token, onChange: setView } : undefined} />
+      {!canModerate && view.reviews.length > 0 && <small className="rv-admin-hidden">Masquer un avis demande le droit « Modifier les comptes ».</small>}
     </div>
   );
 }

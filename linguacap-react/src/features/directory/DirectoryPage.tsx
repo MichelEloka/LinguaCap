@@ -1,9 +1,10 @@
 /**
  * « Trouver un professeur » (/espace/professeurs) : annuaire des professeurs disponibles pour l'élève autonome connecté
- * (EVO-023, décisions Q3 et Q4). Fiches factuelles sans avis ni tarif, filtre de niveau, fiche complète en panneau
+ * (EVO-023, décisions Q3 et Q4). Fiches factuelles sans tarif, filtre de niveau, fiche complète en panneau
  * (feuille du bas sur mobile), demande de suivi avec un message facultatif et le récapitulatif de ce que le professeur
  * verra ; une demande à la fois, état de la demande en bandeau (« Annuler ma demande »), réponse sous 7 jours. Après une
- * acceptation, l'écran l'annonce et le profil est relu (la navigation perd « Professeurs »).
+ * acceptation, l'écran l'annonce et le profil est relu (la navigation perd « Professeurs »). Depuis EVO-073, chaque fiche
+ * montre les élèves suivis et la moyenne des avis de ses élèves ; la fiche complète liste ces avis.
  */
 import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -25,6 +26,7 @@ import { notifyAttentionChanged } from '../exchanges/attention';
 import { seesDirectory } from './directory-navigation';
 import { AvailabilityPill, DirectoryTeacherCard, dayLabel, delayText, teacherTitle, weeklyLabel } from './directory-parts';
 import { LeaveTeacherButton } from './LeaveTeacher';
+import { DirectoryTeacherReviews } from './teacher-reviews';
 import './directory.css';
 
 type Load = { status: 'loading' } | { status: 'ready'; teachers: DirectoryTeacher[] } | { status: 'closed' } | { status: 'error'; message: string };
@@ -174,7 +176,8 @@ function TeacherSheet({ token, teacher, me, path, pending, onClose, onSent }: {
           <h3>Présentation</h3>
           <p className="dir-sheet-bio">{teacher.bio}</p>
         </section>
-        <p className="dir-note"><Info size={15} aria-hidden="true" />LinguaCap présente chaque professeur de la même façon : ni avis, ni tarif, ni classement.</p>
+        <DirectoryTeacherReviews token={token} teacherId={teacher.id} teacherName={teacher.displayName} />
+        <p className="dir-note"><Info size={15} aria-hidden="true" />LinguaCap présente chaque professeur de la même façon, sans tarif ni classement. Les avis viennent de ses élèves, actuels ou anciens.</p>
       </div>
     </Drawer>
   );
@@ -329,7 +332,7 @@ export function DirectoryPage({ token, profile, onProfileChange }: {
   }
 
   const heading = <PageHeading title="Trouver un professeur"
-    description={`Des professeurs ${languageId ? `d’${languageName(languageId).toLowerCase()} ` : ''}disponibles pour vous accompagner. Fiches factuelles : ni avis, ni tarif.`} />;
+    description={`Des professeurs ${languageId ? `d’${languageName(languageId).toLowerCase()} ` : ''}disponibles pour vous accompagner, notés par leurs élèves. Sans tarif ni classement.`} />;
 
   // Élève accompagné : par une demande acceptée, ou rattaché par l'administration.
   if (accepted || load.status === 'closed') {

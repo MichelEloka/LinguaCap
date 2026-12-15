@@ -30,6 +30,12 @@ export interface DirectoryTeacher {
   since: string | null;
   /** Compte de test (EVO-058, contrat 1.17.0) : servi aux comptes de test et à l'administration seulement. */
   testAccount: boolean;
+  /** Élèves suivis aujourd'hui (EVO-073, contrat 1.25.0 ; absent d'une passerelle antérieure). */
+  learners?: number;
+  /** Moyenne au dixième des avis visibles de ses élèves, null sans avis (1.25.0). */
+  average?: number | null;
+  /** Nombre d'avis visibles (1.25.0). */
+  reviewCount?: number;
 }
 
 /** Raisons pour lesquelles une fiche n'est pas proposée aux élèves. */
@@ -137,6 +143,12 @@ export function parseDirectoryTeacher(value: unknown): DirectoryTeacher {
     availability: data.availability === 'few' ? 'few' : 'open',
     since: stringOrNull(data.since),
     testAccount: data.testAccount === true,
+    // Annuaire enrichi (EVO-073, 1.25.0) : absents d'une passerelle antérieure, la fiche s'en passe.
+    ...(typeof data.learners === 'number' ? {
+      learners: data.learners,
+      average: typeof data.average === 'number' ? data.average : null,
+      reviewCount: typeof data.reviewCount === 'number' ? data.reviewCount : 0,
+    } : {}),
   };
 }
 

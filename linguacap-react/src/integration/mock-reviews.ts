@@ -10,6 +10,8 @@
  * - `POST /me/review-requests` `{ learnerIds? }` (professeur) → `{ requested, skipped }` : élèves actuels, une demande par
  *   élève tous les 30 jours ; chaque élève reçoit l'avis `directory_review_requested` (lien `/espace/contrat?avis=1`).
  * - `POST /admin/teacher-reviews/{id}/hide` `{ reason }` et `/show` `{}` (administration).
+ * - Annuaire (EVO-073) : chaque fiche (`GET /teachers`, `GET /me/directory-card`, `GET|PUT /admin/teachers/{id}/directory`)
+ *   reçoit `learners`, `average` et `reviewCount`.
  * - Fin de l'accompagnement (`POST /me/teacher/leave`, `POST /learners/{id}/release`) : l'ancien professeur est gardé dans
  *   l'historique de l'élève, qui peut encore le noter.
  * - Exemples : Marie Weber a deux avis (Yanis 5 étoiles, Awa 4) ; Nora (élève de Marie Weber) n'a pas encore donné le
@@ -178,6 +180,21 @@ function moderate(hide: boolean) {
   };
 }
 
+const asObject = (value: unknown): Record<string, unknown> | null =>
+  (typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : null);
+/** Fiche de l'annuaire complétée (EVO-073) : élèves suivis, moyenne et nombre des avis visibles. */
+function withStats(card: unknown) {
+  const value = asObject(card);
+  if (!value || typeof value.id !== 'string') return card;
+  const { learners, average, count } = reviewStats(value.id);
+  return { ...value, learners, average, reviewCount: count };
+}
+/** Réponse `{ listed, reasons, card, hidden }` de la fiche d'un professeur, complétée. */
+function cardViewWithStats(view: unknown) {
+  const value = asObject(view);
+  return value && value.card ? { ...value, card: withStats(value.card) } : view;
+}
+
 /** Garde l'ancien professeur d'un élève qui le quitte ou est laissé : il peut encore le noter. */
 function remember(learnerId: string, teacherId: string | null) {
   if (!teacherId) return;
@@ -186,6 +203,13 @@ function remember(learnerId: string, teacherId: string | null) {
 }
 
 export const routes: Route[] = [
+  ['GET', /^\/teachers$/, async ({ next }) => {
+    const list = asObject(await next());
+    return list && Array.isArray(list.teachers) ? { ...list, teachers: list.teachers.map(withStats) } : list;
+  }],
+  ['GET', /^\/me\/directory-card$/, async ({ next }) => cardViewWithStats(await next())],
+  ['GET', new RegExp(`^/admin/teachers/${UUID}/directory$`), async ({ next }) => cardViewWithStats(await next())],
+  ['PUT', new RegExp(`^/admin/teachers/${UUID}/directory$`), async ({ next }) => cardViewWithStats(await next())],
   ['GET', new RegExp(`^/teachers/${UUID}/reviews$`), ({ actor, params }) => {
     readable(actor, params[0]);
     return view(actor, params[0]);

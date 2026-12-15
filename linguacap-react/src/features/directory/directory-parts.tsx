@@ -8,6 +8,7 @@ import { Avatar } from '../../design/kit';
 import { languageName } from '../../domain/languages';
 import { availabilityLabels, courseModeLabels, sinceLabel, type DirectoryTeacher } from '../../integration/directory';
 import { gradingDelayLabels } from '../../integration/v2';
+import { ReviewSummary } from './teacher-reviews';
 import './directory.css';
 
 /** « Professeur d’allemand », « Professeur d’allemand et d’anglais » (élision devant une voyelle). */
@@ -68,6 +69,11 @@ export function DirectoryTeacherCard({ teacher, onOpen, highlight, requested, as
         </div>
       </header>
       <div className="dir-card-body">
+        {teacher.learners !== undefined && (
+          <div className="dir-card-rating">
+            <ReviewSummary average={teacher.average ?? null} count={teacher.reviewCount ?? 0} learners={teacher.learners} compact />
+          </div>
+        )}
         <div className="dir-card-meta">
           {requested
             ? <span className="dir-availability is-requested"><Send size={12} aria-hidden="true" />Demande envoyée</span>

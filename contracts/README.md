@@ -334,6 +334,11 @@ Déclencheurs par instruction (schéma `lingua_realtime`) : une écriture en lot
 - `POST /admin/teacher-reviews/{reviewId}/hide` `{ reason }` et `/show` `{}` (droit « Modifier les comptes ») : un avis masqué n’est plus ni listé ni compté ; l’élève voit qu’il est masqué ; le motif reste à l’administration.
 - Tables `identity.teacher_reviews` et `identity.review_requests` : sort **E** à l’effacement d’un compte (avis donnés ou reçus, demandes) ; avis donnés et reçus dans l’export des données personnelles.
 
+## Annuaire enrichi (contrat 1.25.0, EVO-073)
+
+- `DirectoryTeacher` gagne `learners` (élèves suivis aujourd’hui), `average` (moyenne au dixième des avis visibles, null sans avis) et `reviewCount`. Les avis eux-mêmes se lisent par `GET /teachers/{teacherId}/reviews` (1.24.0), dans le volet de la fiche.
+- L’administration lit les avis d’un professeur depuis sa fiche de compte, masqués compris, et les masque (motif) ou les rend visibles (`POST /admin/teacher-reviews/{reviewId}/hide|show`).
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.

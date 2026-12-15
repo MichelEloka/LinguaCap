@@ -65,7 +65,7 @@ export function DirectoryAdminPanel({ token, teacherId }: { token: string; teach
   const others = view?.reasons.filter((item) => item !== 'hidden') ?? [];
   return (
     <SheetSection icon={<Users size={18} />} title="Annuaire des professeurs"
-      description="Fiche proposée aux élèves sans professeur : présentation, niveaux, délai de correction, disponibilité. Ni avis ni tarif.">
+      description="Fiche proposée aux élèves sans professeur : présentation, niveaux, délai de correction, disponibilité, élèves suivis et avis. Sans tarif.">
       {failure ? <Callout tone="warning">{failure}</Callout> : !view ? (
         <div className="dir-admin" role="status" aria-label="Chargement de l’état de l’annuaire"><Skeleton width="55%" height={22} radius={12} /><Skeleton width="80%" /></div>
       ) : (

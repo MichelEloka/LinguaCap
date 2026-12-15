@@ -625,6 +625,9 @@ class IdentityDatabaseTest {
     void lesElevesNotentLeurProfesseurQuiPeutLeurDemanderUnAvis() throws SQLException {
         ReviewStore reviews = new ReviewStore();
         reviews.db = identities.db;
+        TeacherRequestStore directory = new TeacherRequestStore();
+        directory.db = identities.db;
+        directory.identities = identities;
         UUID admin = admin();
         UUID teacher = profile("teacher", "active", null);
         UUID learner = profile("learner", "active", teacher);
@@ -646,6 +649,12 @@ class IdentityDatabaseTest {
         assertEquals(0, new BigDecimal("4.0").compareTo(given.average()));
         assertEquals("true", text("select data->>'created' from identity.outbox_events where type = "
                 + "'identity.teacher_reviewed' and subject_id = ?", teacher.toString()));
+        // Annuaire (EVO-073) : élèves suivis, nombre et somme des notes visibles.
+        TeacherRequestRules.TeacherFacts facts = directory.teacher(teacher);
+        assertEquals(1, facts.activeLearners());
+        assertEquals(1, facts.reviewCount());
+        assertEquals(4, facts.reviewTotal());
+        assertEquals(0, new BigDecimal("4.0").compareTo(TeacherRequestRules.card(facts).average()));
         // Modifié : un seul avis par élève.
         assertEquals(2, reviews.save(identities.findAccount(learner), teacher, 2, "", "").mine().rating());
         assertEquals("1", text("select count(*) from identity.teacher_reviews where teacher_id = ?", teacher));
@@ -659,6 +668,7 @@ class IdentityDatabaseTest {
         UUID reviewId = reviews.view(identities.findAccount(admin), teacher).reviews().get(0).id();
         ReviewStore.TeacherReviews moderated = reviews.moderate(identities.findAccount(admin), reviewId, "Hors sujet", "");
         assertEquals(0, moderated.count());
+        assertEquals(0, directory.teacher(teacher).reviewCount(), "Avis masqué : hors de la moyenne de l’annuaire");
         assertTrue(moderated.reviews().get(0).hidden());
         assertEquals("Hors sujet", moderated.reviews().get(0).hiddenReason());
         assertTrue(reviews.view(identities.findAccount(stranger), teacher).reviews().isEmpty());

@@ -55,3 +55,48 @@ test('le professeur demande un avis, l’élève le donne depuis son contrat', a
   await expect(page.locator('.rv-panel-average')).toHaveText('4,7', FIRST_LOAD);
   await expect(page.locator('.rv-panel')).toContainText('Nora L.');
 });
+
+// EVO-073 : l'administration masque un avis (il sort de la moyenne), puis le rend visible.
+test('l’administration masque un avis, qui sort de la moyenne, puis le rend visible', async ({ page }) => {
+  await page.goto('/espace/utilisateurs?as=admin&reset=1');
+  await page.getByRole('button', { name: 'Ouvrir la fiche de Marie Weber' }).click(FIRST_LOAD);
+  const section = page.locator('.admin-sheet-section', { hasText: 'Avis des élèves' });
+  await expect(section).toContainText('4,5');
+  await expect(section).toContainText('2 avis');
+  await section.locator('.rv-item', { hasText: 'Yanis B.' }).getByRole('button', { name: 'Masquer…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Masquer cet avis ?' });
+  await dialog.getByRole('button', { name: 'Masquer l’avis' }).click();
+  await expect(dialog.getByText('Indiquez pourquoi cet avis est masqué.')).toBeVisible();
+  await dialog.getByLabel(/Motif/).fill('Propos hors sujet.');
+  await dialog.getByRole('button', { name: 'Masquer l’avis' }).click();
+  await expect(page.getByText('L’avis est masqué.')).toBeVisible();
+  await expect(section).toContainText('1 avis masqué, hors de la moyenne.');
+  await expect(section).toContainText('Masqué : Propos hors sujet.');
+  await expect(section).toContainText('4,0');
+  await section.getByRole('button', { name: 'Rendre visible' }).click();
+  await expect(page.getByText('L’avis est de nouveau visible.')).toBeVisible();
+  await expect(section).toContainText('4,5');
+});
+
+// EVO-073 : un ancien élève retrouve son professeur dans l'annuaire, avec ses avis, et peut le noter.
+test('un ancien élève voit les avis dans l’annuaire et peut noter son ancien professeur', async ({ page }) => {
+  await page.goto('/espace/contrat?as=eleve-parcours&reset=1');
+  const card = page.locator('.lct-teacher');
+  await card.getByRole('button', { name: 'Quitter mon professeur…' }).click(FIRST_LOAD);
+  await page.getByRole('dialog', { name: /^Quitter .+ \?$/ }).getByRole('button', { name: 'Quitter mon professeur' }).click();
+  await expect(page.locator('.lct-teacher')).toHaveCount(0);
+  await page.goto('/espace/professeurs?as=eleve-parcours');
+  const weber = page.getByRole('article', { name: 'Fiche de Marie Weber' });
+  await expect(weber).toContainText('Note moyenne 4,5 sur 5', FIRST_LOAD);
+  await weber.getByRole('button', { name: 'Voir la fiche de Marie Weber' }).click();
+  const reviews = page.getByRole('dialog', { name: 'Marie Weber' }).getByRole('region', { name: 'Avis des élèves' });
+  await expect(reviews).toContainText('Awa D.');
+  await expect(reviews).toContainText('Vous avez été suivi par ce professeur');
+  await reviews.getByRole('button', { name: 'Donner mon avis' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Votre avis sur Marie Weber' });
+  await dialog.getByRole('radio', { name: '3 étoiles : Bien' }).click();
+  await dialog.getByRole('button', { name: 'Publier mon avis' }).click();
+  await expect(page.getByText('Merci : votre avis est publié.')).toBeVisible();
+  await expect(reviews).toContainText('Nora L.');
+  await expect(reviews).toContainText('Modifier mon avis');
+});
