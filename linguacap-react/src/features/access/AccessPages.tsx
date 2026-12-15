@@ -7,12 +7,15 @@ import { useInstall } from '../install/install';
 import type { Session } from '@supabase/supabase-js';
 import { Badge, PageHeading } from '../../components/ui';
 import { apiBase, authLinkParams, isApiMode } from '../../app/config';
-import { accessRestrictedEvent, checkHealth, fetchProfile, profileChangedEvent, roleNames, sessionExpiredEvent, storedSession, supabase } from '../../integration/api';
+import { accessRestrictedEvent, checkHealth, fetchProfile, onApiWrite, profileChangedEvent, roleNames, sessionExpiredEvent, storedSession, supabase } from '../../integration/api';
 import { rankNames } from '../../integration/admin-rights';
 import { forgetOfflineAccount, useOfflineSync, warmOfflineShell } from '../../integration/offline-sync';
 import type { Profile } from '../../integration/api';
 import { forgetPostponedTerms, legalTextsValidated, screenPattern, signupOpen, termsPostponed } from '../../integration/account';
-import { forgetDevicePush, syncDevicePush } from '../../integration/push';
+import { cancelPushDispatch, forgetDevicePush, requestPushDispatch, syncDevicePush } from '../../integration/push';
+import { forgetUnlock } from '../../integration/device-lock';
+import { DeviceSetupGate, markFreshSignIn, UnlockScreen, useDeviceLock } from '../device/DeviceSetup';
+import { entryPath } from '../../app/device';
 import { connectRealtime } from '../../integration/realtime';
 import { setLiveScope } from '../../integration/live';
 import { staffWorkspaceLinks } from '../pilot/staff-navigation';
@@ -129,8 +132,10 @@ export function SignInPage() {
       const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (authError) setError('Connexion impossible. Vérifiez votre adresse, votre mot de passe et l’activation de votre compte.');
       else {
-        // Nouvelle connexion : les textes juridiques reportés (« Plus tard ») sont proposés de nouveau.
+        // Nouvelle connexion : les textes juridiques reportés (« Plus tard ») sont proposés de nouveau ; l'espace proposera
+        // de préparer l'appareil (autorisations, empreinte : EVO-078, EVO-079).
         forgetPostponedTerms();
+        markFreshSignIn();
         navigate('/espace');
       }
     } catch {
@@ -270,7 +275,10 @@ export function SetPasswordPage({ invitation = false }: { invitation?: boolean }
           ? authErrorText(changeError, 'password')
           : 'Impossible d’enregistrer ce mot de passe. Vérifiez les règles du compte et réessayez.');
       }
-      else navigate('/espace', { replace: true });
+      else {
+        markFreshSignIn();
+        navigate('/espace', { replace: true });
+      }
     } catch {
       setError('Le service de compte est momentanément inaccessible.');
     } finally {
@@ -369,6 +377,7 @@ export function ConnectedPage() {
   // (`currentToken`, dans requestApi).
   const [stable, setStable] = useState<{ userId: string; token: string } | null>(null);
   const userId = session?.user.id ?? null;
+  const profileId = profile?.id ?? null;
   if ((stable?.userId ?? null) !== userId) setStable(session ? { userId: session.user.id, token: session.access_token } : null);
   const token = stable && stable.userId === userId ? stable.token : session?.access_token;
   // Mémoire des lectures (EVO-065) : celle du compte connecté, reprise de l'onglet ; une autre session repart de zéro.
@@ -386,21 +395,30 @@ export function ConnectedPage() {
     return () => { active = false; };
   }, [token, retry]);
 
-  // Notifications push (EVO-063) : à l'ouverture de l'espace, l'abonnement de cet appareil est redonné au Suivi (une fois
-  // par compte) ; celui d'un autre compte est abandonné sur l'appareil.
+  // Notifications push (EVO-063, EVO-078) : à l'ouverture de l'espace, l'appareil est abonné pour ce compte dès que
+  // l'autorisation du navigateur est donnée (une fois par compte) ; après chaque action qui écrit, l'envoi immédiat des
+  // notifications qui en découlent est demandé au Suivi.
   const syncedPush = useRef<string | null>(null);
   useEffect(() => {
     if (!token || !profile || syncedPush.current === profile.id) return;
     syncedPush.current = profile.id;
     void syncDevicePush(token, profile.id);
   }, [token, profile]);
+  useEffect(() => {
+    if (!profileId) return undefined;
+    onApiWrite(requestPushDispatch);
+    return () => { onApiWrite(null); cancelPushDispatch(); };
+  }, [profileId]);
+
+  // Déverrouillage par empreinte (EVO-079) : verrou dû dès le premier affichage de l'espace (profil lu) si LinguaCap n'a
+  // pas servi depuis 30 minutes.
+  const lock = useDeviceLock(profileId);
 
   // Langue de l'interface (EVO-070) : celle du profil l'emporte sur celle de ce navigateur (la page se recharge alors).
   const nativeLanguage = profile?.nativeLanguage;
   useEffect(() => { followProfileLocale(nativeLanguage); }, [nativeLanguage]);
 
   // Temps réel (EVO-065) : un canal par compte, ouvert avec l'espace et fermé à la déconnexion.
-  const profileId = profile?.id ?? null;
   useEffect(() => (profileId ? connectRealtime(profileId) : undefined), [profileId]);
 
   // Hors ligne (EVO-067) : les écritures gardées partent au retour d'Internet ; l'application entière est mise en cache
@@ -444,16 +462,20 @@ export function ConnectedPage() {
     setSignOutBusy(true);
     setSignOutError('');
     try {
-      // L'appareil ne reçoit plus les notifications du compte (3 s au plus, sans bloquer la déconnexion).
+      // L'appareil ne reçoit plus les notifications du compte (3 s au plus, sans bloquer la déconnexion) ; déconnexion
+      // volontaire : plus de déverrouillage par empreinte (la prochaine connexion le proposera de nouveau).
+      cancelPushDispatch();
       if (token) await forgetDevicePush(token);
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) setSignOutError('La déconnexion a échoué. Réessayez.');
       else {
         setLiveScope(null);
         forgetPostponedTerms();
+        forgetUnlock();
         // Les lectures gardées du compte quittent l'appareil ; ses écritures en attente partiront à sa prochaine connexion.
         await forgetOfflineAccount(token);
-        navigate('/', { replace: true });
+        // Sur téléphone et tablette, pas de vitrine (EVO-077) : la connexion.
+        navigate(entryPath(), { replace: true });
       }
     } catch {
       setSignOutError('La déconnexion a échoué. Réessayez.');
@@ -472,6 +494,7 @@ export function ConnectedPage() {
     // « Signalements » est une entrée de la navigation pour qui traite la file ; les autres retrouvent les leurs par le menu.
     const reportsInNavigation = links.some((link) => link.path === '/espace/signalements');
     return (
+      <>
       <AccessGate profile={profile} token={token} onSignOut={signOut} signingOut={signOutBusy} onProfileChange={setProfile}>
         <TesterProvider tester={profile.tester} testAccount={profile.testAccount}>
         <WorkspaceFrame links={links} title={profile.role === 'admin' && profile.adminRank ? rankNames[profile.adminRank] : roleNames[profile.role]} name={profile.displayName}
@@ -501,12 +524,16 @@ export function ConnectedPage() {
         </WorkspaceFrame>
         </TesterProvider>
         <TermsPrompt key={profile.id} profile={profile} token={token} onAccepted={() => setProfile({ ...profile, termsPending: false })} />
+        <DeviceSetupGate key={`device-${profile.id}`} token={token} profile={profile}
+          paused={lock.locked || (Boolean(profile.termsPending) && legalTextsValidated() && !termsPostponed(profile.id))} />
         {reporting && (
           <Suspense fallback={null}>
             <ReportDialog token={token} target={{ kind: 'screen', screen: reporting }} onClose={() => setReporting(null)} />
           </Suspense>
         )}
       </AccessGate>
+      {lock.locked && <UnlockScreen profile={profile} onUnlocked={lock.unlock} onPassword={signOut} signingOut={signOutBusy} />}
+      </>
     );
   }
 

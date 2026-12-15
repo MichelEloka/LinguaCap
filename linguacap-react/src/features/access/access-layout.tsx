@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CalendarCheck2, Headphones, ListChecks, MessageSquare } from 'lucide-react';
 import { levelSeries, usePublicOffer } from '../../integration/languages';
 import { Logo } from '../../components/Logo';
+import { isHandheld } from '../../app/device';
 import { LocaleSwitch } from '../../i18n/LocaleSwitch';
 import './access.css';
 
@@ -23,7 +24,10 @@ export function AccessLayout({ children, pitch, wide = false, languageSwitch = t
   return (
     <div className={`acc${wide ? ' is-wide' : ''}`}>
       <aside className="acc-brand">
-        <Link to="/" className="acc-logo" aria-label="LinguaCap, page d’accueil"><Logo size={28} /></Link>
+        {/* Sur téléphone et tablette, pas de vitrine (EVO-077) : le logo n'y mène pas. */}
+        {isHandheld()
+          ? <span className="acc-logo"><Logo size={28} /></span>
+          : <Link to="/" className="acc-logo" aria-label="LinguaCap, page d’accueil"><Logo size={28} /></Link>}
         <div className="acc-pitch">
           {offer.pending
             ? <p className="acc-kicker" aria-hidden="true" style={{ visibility: 'hidden' }}>{kicker}</p>

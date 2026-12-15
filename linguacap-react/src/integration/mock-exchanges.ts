@@ -709,6 +709,8 @@ export const routes: Route[] = [
   ['GET', /^\/notifications\/push$/, () => ({ publicKey: mockPushKey })],
   ['PUT', /^\/notifications\/push\/subscription$/, ({ actor, body }) => savePushDevice(actor, body)],
   ['POST', /^\/notifications\/push\/subscription\/remove$/, ({ actor, body }) => removePushDevice(actor, body)],
+  // EVO-078 : envoi immédiat demandé après une action (sans effet dans le simulateur).
+  ['POST', /^\/notifications\/push\/dispatch$/, () => undefined],
 
   // Avis tirés des actions (routes de base complétées par next()).
   ['POST', new RegExp(`^/learning/paths/${UUID}/proposal/validate$`), (context) => after(context, () => {

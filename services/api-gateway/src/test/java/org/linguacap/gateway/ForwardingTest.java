@@ -367,9 +367,13 @@ class ForwardingTest {
                 .when().put("/api/v1/notifications/push/subscription").then().statusCode(200);
         authorized().contentType(ContentType.JSON).body("{\"endpoint\":\"https://fcm.googleapis.com/fcm/send/x\"}")
                 .when().post("/api/v1/notifications/push/subscription/remove").then().statusCode(200);
+        // EVO-078 : envoi immédiat demandé après une action.
+        authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/notifications/push/dispatch")
+                .then().statusCode(200);
         for (String path : new String[] {"/v1/messages/threads", "/v1/notifications/summary", "/v1/learning/practice", "/v1/questions",
                 "/v1/learning/cards/summary", "/v1/learning/cards/settings", "/v1/notifications/settings", "/v1/notifications/push",
-                "/v1/notifications/push/subscription", "/v1/notifications/push/subscription/remove", "/v1/learning/streak",
+                "/v1/notifications/push/subscription", "/v1/notifications/push/subscription/remove",
+                "/v1/notifications/push/dispatch", "/v1/learning/streak",
                 "/v1/learning/streak/celebrations"}) {
             assertNull(Stub.HEADERS.get(path).get("authorization"), "aucun jeton vers " + path);
             assertEquals(USER_ID, Stub.HEADERS.get(path).get("x-linguacap-actor"), path);

@@ -39,7 +39,8 @@ import org.linguacap.common.HttpError;
  *   EVO-022, par la même règle {@code learner_id}), leurs accusés de lecture ({@code follower_message_reads}, élève ou
  *   suiveur) et les synthèses hebdomadaires envoyées ({@code follower_digests}, élève ou suiveur) ; les vérifications
  *   du jour de ses rappels ({@code reminder_checks}, EVO-062) ; ses appareils abonnés aux notifications push
- *   ({@code push_subscriptions}, EVO-063) ; ses verdicts et ses
+ *   ({@code push_subscriptions}, EVO-063) et les envois en attente qui la concernent ({@code push_queue}, EVO-078) ;
+ *   ses verdicts et ses
  *   avis de testeur ({@code test_results}, {@code module_reviews}, EVO-058) ;</li>
  *   <li><b>A</b> (anonymisé) : ses signalements ({@code reports.reporter_id} à null, contexte technique vidé, texte
  *   gardé : il décrit un contenu), ceux qu'elle avait pris en charge ({@code assignee_id}), ses réponses et notes
@@ -137,6 +138,11 @@ public class TrackingErasure {
                 "delete from tracking.reminder_checks where recipient_id = ?", userId));
         counts.put("tracking.push_subscriptions", update(connection,
                 "delete from tracking.push_subscriptions where user_id = ?", userId));
+        counts.put("tracking.push_queue", update(connection, """
+                delete from tracking.push_queue where recipient_id = ?
+                    or message_id in (select id from tracking.encouragements where learner_id = ? or author_id = ?)
+                    or notification_id in (select id from tracking.notifications where recipient_id = ? or learner_id = ?)
+                """, userId, userId, userId, userId, userId));
         counts.put("tracking.encouragements", update(connection,
                 "delete from tracking.encouragements where learner_id = ?", userId));
         counts.put("tracking.course_question_messages", update(connection, """

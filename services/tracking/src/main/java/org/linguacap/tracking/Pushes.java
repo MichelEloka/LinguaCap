@@ -1,6 +1,7 @@
 package org.linguacap.tracking;
 
 import io.agroal.api.AgroalDataSource;
+import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.net.URI;
@@ -24,6 +25,8 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -32,20 +35,23 @@ import org.linguacap.tracking.PushRules.Item;
 import org.linguacap.tracking.PushRules.Payload;
 
 /**
- * Notifications push sur l'appareil (EVO-063) : abonnements des appareils et envois du traitement périodique
- * ({@code jobs/sync}, après les rappels). Règles dans {@link PushRules}, chiffrement et VAPID dans {@link WebPush}.
- * Sans clés VAPID valides dans la configuration, rien n'est envoyé et la clé publique servie est nulle.
+ * Notifications push sur l'appareil (EVO-063, immédiates depuis EVO-078) : abonnements des appareils et envois. Règles
+ * dans {@link PushRules}, chiffrement et VAPID dans {@link WebPush}. Sans clés VAPID valides dans la configuration, rien
+ * n'est envoyé et la clé publique servie est nulle.
  *
- * <p>Un passage : verrou du curseur unique ({@code tracking.push_cursor}, un passage concurrent n'envoie rien), lecture
- * des avis et des messages arrivés depuis, curseur avancé, puis envois hors transaction (300 au plus, 60 s) ; un appareil
- * que le service push ne connaît plus (404, 410) est retiré, comme après 10 échecs de suite. Au mieux : un passage
- * interrompu ne renvoie pas ce qu'il a lu.
+ * <p>La base remplit une file ({@code tracking.push_queue}) à chaque avis ou message destiné à un compte qui a un
+ * appareil. Un passage la vide ({@link #dispatch()} aussitôt après un message ou un import d'avis, ou à la demande de
+ * l'interface ; le traitement périodique rattrape le reste) : éléments pris sans doublon, relus (encore non lus ?), puis
+ * envoyés hors transaction (300 au plus par page, 60 s) ; un appareil que le service push ne connaît plus (404, 410) est
+ * retiré, comme après 10 échecs de suite. Au mieux : un passage interrompu ne renvoie pas ce qu'il a pris.
  */
 @ApplicationScoped
 class Pushes {
     private static final Logger LOG = Logger.getLogger(Pushes.class);
     static final Duration SEND_WAIT = Duration.ofSeconds(60);
     static final Duration TOKEN_REUSE = Duration.ofHours(1);
+    /** Pages de la file vidées au plus par passage. */
+    static final int MAX_ROUNDS = 5;
 
     @Inject AgroalDataSource dataSource;
     @ConfigProperty(name = "lingua.push.public-key") Optional<String> publicKeyText;
@@ -57,6 +63,13 @@ class Pushes {
     private final Map<String, Token> tokens = new ConcurrentHashMap<>();
     private volatile WebPush.Keys keys;
     private volatile boolean loaded;
+    private final ExecutorService executor = Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "push-dispatch");
+        thread.setDaemon(true);
+        return thread;
+    });
+    private CompletableFuture<Void> dispatching;
+    private boolean again;
 
     private record Token(String value, Instant renewAt) {}
 
@@ -175,143 +188,185 @@ class Pushes {
 
     // --- Envois -------------------------------------------------------------------------------------------------------
 
-    /** Un passage du traitement périodique ; renvoie le nombre d'envois acceptés par les services push. */
-    int run(OffsetDateTime now) {
-        WebPush.Keys current = keys();
-        if (current == null || PushRules.quiet(now.atZoneSameInstant(SummaryRules.PILOT_ZONE))) return 0;
-        Batch batch;
-        try {
-            batch = transaction(connection -> collect(connection, now));
-        } catch (RuntimeException error) {
-            LOG.warnf("Push collect failed: %s", error.getMessage());
-            return 0;
+    /**
+     * Envoi immédiat (EVO-078) : message envoyé, avis importés, action dans l'interface. Un seul passage à la fois dans
+     * l'instance ; une demande arrivée pendant un passage en relance un autre à la fin (rien n'est oublié). Renvoie le
+     * passage en cours, à attendre dans la requête : hors requête, Cloud Run ralentit le processeur.
+     */
+    CompletableFuture<Void> dispatch() {
+        if (keys() == null) return CompletableFuture.completedFuture(null);
+        synchronized (this) {
+            again = true;
+            if (dispatching == null) {
+                CompletableFuture<Void> next = new CompletableFuture<>();
+                dispatching = next;
+                executor.execute(() -> loop(next));
+            }
+            return dispatching;
         }
-        if (batch.items().isEmpty()) return 0;
-        return send(current, batch);
+    }
+
+    /** {@link #dispatch()} attendu au plus {@code wait} ; au-delà, le passage continue (le traitement rattrape sinon). */
+    void dispatch(Duration wait) {
+        try {
+            dispatch().get(wait.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (TimeoutException | ExecutionException error) {
+            // La file garde ce qui n'a pas été pris ; le passage suivant ou le traitement l'enverra.
+        } catch (InterruptedException error) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private void loop(CompletableFuture<Void> done) {
+        try {
+            while (true) {
+                synchronized (this) {
+                    if (!again) {
+                        dispatching = null;
+                        break;
+                    }
+                    again = false;
+                }
+                try {
+                    run(OffsetDateTime.now());
+                } catch (RuntimeException error) {
+                    LOG.warnf("Push dispatch failed: %s", error.getClass().getSimpleName());
+                }
+            }
+        } finally {
+            done.complete(null);
+        }
+    }
+
+    @PreDestroy
+    void stop() {
+        executor.shutdownNow();
     }
 
     /**
-     * Verrouille le curseur, lit les avis et messages arrivés dans ]curseur, maintenant − 2 min] (12 h au plus) pour les
-     * comptes qui ont un appareil, avance le curseur. Curseur déjà pris par un autre passage : rien.
+     * Vide la file (traitement périodique, envoi immédiat) ; renvoie le nombre d'envois acceptés par les services push.
+     * À toute heure : les rappels, seuls à attendre leurs heures, ne sont créés que dans leurs plages.
      */
-    static Batch collect(Connection connection, OffsetDateTime now) throws SQLException {
-        OffsetDateTime cursor;
-        try (var lock = connection.prepareStatement(
-                "select pushed_until from tracking.push_cursor where id = 1 for update skip locked");
-             var rows = lock.executeQuery()) {
-            if (!rows.next()) return Batch.EMPTY;
-            cursor = rows.getObject(1, OffsetDateTime.class);
-        }
-        OffsetDateTime to = now.minus(PushRules.LAG);
-        if (!to.isAfter(cursor)) return Batch.EMPTY;
-        OffsetDateTime earliest = to.minus(PushRules.WINDOW);
-        OffsetDateTime from = cursor.isBefore(earliest) ? earliest : cursor;
-
-        record Timed(OffsetDateTime at, UUID recipient, Item item) {}
-        List<Timed> found = new ArrayList<>();
-        try (var query = connection.prepareStatement("""
-                select n.id, n.recipient_id, n.title, n.body, n.link, n.created_at from tracking.notifications n
-                where n.created_at > ? and n.created_at <= ? and n.read_at is null
-                  and exists (select 1 from tracking.push_subscriptions s where s.user_id = n.recipient_id)
-                  and not exists (select 1 from tracking.notification_settings t where t.user_id = n.recipient_id
-                                  and split_part(n.kind, '_', 1) = any(t.muted))
-                order by n.created_at, n.id limit 2000
-                """)) {
-            query.setObject(1, from);
-            query.setObject(2, to);
-            try (var rows = query.executeQuery()) {
-                while (rows.next()) {
-                    found.add(new Timed(rows.getObject("created_at", OffsetDateTime.class),
-                            rows.getObject("recipient_id", UUID.class), new Item(rows.getObject("id", UUID.class),
-                            rows.getString("title"), rows.getString("body"), rows.getString("link"), false)));
-                }
+    int run(OffsetDateTime now) {
+        WebPush.Keys current = keys();
+        if (current == null) return 0;
+        int sent = 0;
+        for (int round = 0; round < MAX_ROUNDS; round++) {
+            Taken taken;
+            try {
+                taken = transaction(connection -> collect(connection, now));
+            } catch (RuntimeException error) {
+                LOG.warnf("Push collect failed: %s", error.getMessage());
+                return sent;
             }
+            if (!taken.batch().items().isEmpty()) sent += send(current, taken.batch());
+            if (taken.taken() < PushRules.QUEUE_PAGE) break;
         }
-        record Message(UUID id, UUID recipient, String channel, UUID author, boolean toLearner, OffsetDateTime at) {}
-        List<Message> messages = new ArrayList<>();
-        try (var query = connection.prepareStatement("""
-                with m as (
-                    select e.id, e.learner_id, e.channel, e.follower_id, e.author_id, e.sent_at,
-                           e.learner_id as recipient, true as to_learner
-                    from tracking.encouragements e
-                    where e.sent_at > ? and e.sent_at <= ? and e.hidden_at is null and e.author_role <> 'learner'
-                    union all
-                    select e.id, e.learner_id, e.channel, e.follower_id, e.author_id, e.sent_at,
-                           case e.channel when 'teacher' then c.teacher_id when 'reviewer' then c.reviewer_id
-                                          else e.follower_id end, false
-                    from tracking.encouragements e
-                    left join tracking.learner_contacts c on c.learner_id = e.learner_id
-                    where e.sent_at > ? and e.sent_at <= ? and e.hidden_at is null and e.author_role = 'learner'
-                      and e.channel in ('teacher', 'reviewer', 'follower')
-                    union all
-                    select e.id, e.learner_id, e.channel, e.follower_id, e.author_id, e.sent_at, p.id, false
-                    from tracking.encouragements e
-                    join tracking.people p on p.role = 'admin'
-                    where e.sent_at > ? and e.sent_at <= ? and e.hidden_at is null and e.author_role = 'learner'
-                      and e.channel = 'team'
-                )
-                select m.id, m.recipient, m.channel, m.author_id, m.to_learner, m.sent_at from m
-                where m.recipient is not null and m.recipient <> m.author_id
-                  and exists (select 1 from tracking.push_subscriptions s where s.user_id = m.recipient)
-                  and not exists (select 1 from tracking.message_reads r where m.channel <> 'follower'
-                                  and r.learner_id = m.learner_id and r.channel = m.channel and r.reader_id = m.recipient
-                                  and r.read_until >= m.sent_at)
-                  and not exists (select 1 from tracking.follower_message_reads r where m.channel = 'follower'
-                                  and r.learner_id = m.learner_id and r.follower_id = m.follower_id
-                                  and r.reader_id = m.recipient and r.read_until >= m.sent_at)
-                order by m.sent_at, m.id limit 2000
-                """)) {
-            for (int pair = 0; pair < 3; pair++) {
-                query.setObject(pair * 2 + 1, from);
-                query.setObject(pair * 2 + 2, to);
-            }
-            try (var rows = query.executeQuery()) {
-                while (rows.next()) {
-                    messages.add(new Message(rows.getObject("id", UUID.class), rows.getObject("recipient", UUID.class),
-                            rows.getString("channel"), rows.getObject("author_id", UUID.class),
-                            rows.getBoolean("to_learner"), rows.getObject("sent_at", OffsetDateTime.class)));
-                }
-            }
-        }
-        Set<UUID> authors = new LinkedHashSet<>();
-        for (Message message : messages) authors.add(message.author());
-        Map<UUID, ExchangeStore.Person> people = ExchangeStore.people(connection, authors);
-        for (Message message : messages) {
-            ExchangeStore.Person author = people.get(message.author());
-            found.add(new Timed(message.at(), message.recipient(), PushRules.message(message.id(), message.channel(),
-                    message.toLearner(), author == null ? null : author.name())));
-        }
-
-        try (var advance = connection.prepareStatement(
-                "update tracking.push_cursor set pushed_until = ?, updated_at = now() where id = 1")) {
-            advance.setObject(1, to);
-            advance.executeUpdate();
-        }
-        if (found.isEmpty()) return Batch.EMPTY;
-        found.sort((left, right) -> left.at().compareTo(right.at()));
-        Map<UUID, List<Item>> items = new LinkedHashMap<>();
-        for (Timed timed : found) items.computeIfAbsent(timed.recipient(), key -> new ArrayList<>()).add(timed.item());
-        return new Batch(items, devices(connection, items.keySet()));
+        return sent;
     }
 
-    static Map<UUID, List<Device>> devices(Connection connection, Set<UUID> users) throws SQLException {
-        Map<UUID, List<Device>> devices = new LinkedHashMap<>();
-        if (users.isEmpty()) return devices;
-        try (var query = connection.prepareStatement("""
-                select id, user_id, endpoint, p256dh, auth from tracking.push_subscriptions
-                where user_id = any(?) order by user_id, updated_at desc, id
+    /** Éléments pris dans la file par un passage, et ce qui en part. */
+    record Taken(int taken, Batch batch) {}
+
+    /**
+     * Prend jusqu'à {@link PushRules#QUEUE_PAGE} éléments de la file (verrous sautés : un passage concurrent prend les
+     * suivants, jamais les mêmes), puis garde ceux qui sont encore à annoncer : avis non lus d'une catégorie affichée,
+     * messages non masqués et non lus, de moins de 12 heures. Les éléments pris sortent de la file à la validation.
+     */
+    static Taken collect(Connection connection, OffsetDateTime now) throws SQLException {
+        record Queued(long id, UUID recipient, UUID notification, UUID message, boolean toLearner) {}
+        List<Queued> queued = new ArrayList<>();
+        try (var take = connection.prepareStatement("""
+                delete from tracking.push_queue where id in (
+                    select id from tracking.push_queue order by id limit ? for update skip locked)
+                returning id, recipient_id, notification_id, message_id, to_learner, queued_at
                 """)) {
-            Array ids = connection.createArrayOf("uuid", users.toArray());
-            query.setArray(1, ids);
-            try (var rows = query.executeQuery()) {
+            take.setInt(1, PushRules.QUEUE_PAGE);
+            try (var rows = take.executeQuery()) {
+                OffsetDateTime earliest = now.minus(PushRules.WINDOW);
                 while (rows.next()) {
-                    Device device = new Device(rows.getObject("id", UUID.class), rows.getObject("user_id", UUID.class),
-                            rows.getString("endpoint"), rows.getString("p256dh"), rows.getString("auth"));
-                    devices.computeIfAbsent(device.userId(), key -> new ArrayList<>()).add(device);
+                    if (rows.getObject("queued_at", OffsetDateTime.class).isBefore(earliest)) {
+                        queued.add(new Queued(rows.getLong("id"), null, null, null, false));
+                        continue;
+                    }
+                    queued.add(new Queued(rows.getLong("id"), rows.getObject("recipient_id", UUID.class),
+                            rows.getObject("notification_id", UUID.class), rows.getObject("message_id", UUID.class),
+                            rows.getBoolean("to_learner")));
                 }
             }
         }
-        return devices;
+        if (queued.isEmpty()) return new Taken(0, Batch.EMPTY);
+        queued.sort((left, right) -> Long.compare(left.id(), right.id()));
+
+        List<UUID> notificationIds = new ArrayList<>();
+        for (Queued item : queued) if (item.notification() != null) notificationIds.add(item.notification());
+        Map<UUID, Item> notifications = new LinkedHashMap<>();
+        if (!notificationIds.isEmpty()) {
+            try (var query = connection.prepareStatement("""
+                    select n.id, n.kind, n.title, n.body, n.link from tracking.notifications n
+                    where n.id = any(?) and n.read_at is null
+                      and not exists (select 1 from tracking.notification_settings t where t.user_id = n.recipient_id
+                                      and split_part(n.kind, '_', 1) = any(t.muted))
+                    """)) {
+                query.setArray(1, connection.createArrayOf("uuid", notificationIds.toArray()));
+                try (var rows = query.executeQuery()) {
+                    while (rows.next()) {
+                        UUID id = rows.getObject("id", UUID.class);
+                        notifications.put(id, PushRules.notification(id, rows.getString("kind"), rows.getString("title"),
+                                rows.getString("body"), rows.getString("link")));
+                    }
+                }
+            }
+        }
+
+        List<Queued> messageRows = queued.stream().filter(item -> item.message() != null).toList();
+        Map<String, Item> messages = new LinkedHashMap<>();
+        if (!messageRows.isEmpty()) {
+            record Message(UUID id, UUID recipient, String channel, UUID author, boolean toLearner) {}
+            List<Message> found = new ArrayList<>();
+            try (var query = connection.prepareStatement("""
+                    select q.recipient, e.id, e.channel, e.author_id, q.to_learner
+                    from unnest(?::uuid[], ?::uuid[], ?::boolean[]) as q(recipient, message_id, to_learner)
+                    join tracking.encouragements e on e.id = q.message_id
+                    where e.hidden_at is null
+                      and not exists (select 1 from tracking.message_reads r where e.channel <> 'follower'
+                                      and r.learner_id = e.learner_id and r.channel = e.channel and r.reader_id = q.recipient
+                                      and r.read_until >= e.sent_at)
+                      and not exists (select 1 from tracking.follower_message_reads r where e.channel = 'follower'
+                                      and r.learner_id = e.learner_id and r.follower_id = e.follower_id
+                                      and r.reader_id = q.recipient and r.read_until >= e.sent_at)
+                    """)) {
+                query.setArray(1, connection.createArrayOf("uuid", messageRows.stream().map(Queued::recipient).toArray()));
+                query.setArray(2, connection.createArrayOf("uuid", messageRows.stream().map(Queued::message).toArray()));
+                query.setArray(3, connection.createArrayOf("boolean",
+                        messageRows.stream().map(Queued::toLearner).toArray()));
+                try (var rows = query.executeQuery()) {
+                    while (rows.next()) {
+                        found.add(new Message(rows.getObject("id", UUID.class), rows.getObject("recipient", UUID.class),
+                                rows.getString("channel"), rows.getObject("author_id", UUID.class),
+                                rows.getBoolean("to_learner")));
+                    }
+                }
+            }
+            Set<UUID> authors = new LinkedHashSet<>();
+            for (Message message : found) authors.add(message.author());
+            Map<UUID, ExchangeStore.Person> people = ExchangeStore.people(connection, authors);
+            for (Message message : found) {
+                ExchangeStore.Person author = people.get(message.author());
+                messages.put(message.recipient() + ":" + message.id(), PushRules.message(message.id(), message.channel(),
+                        message.toLearner(), author == null ? null : author.name()));
+            }
+        }
+
+        Map<UUID, List<Item>> items = new LinkedHashMap<>();
+        for (Queued item : queued) {
+            if (item.recipient() == null) continue;
+            Item found = item.notification() != null ? notifications.get(item.notification())
+                    : messages.get(item.recipient() + ":" + item.message());
+            if (found != null) items.computeIfAbsent(item.recipient(), key -> new ArrayList<>()).add(found);
+        }
+        if (items.isEmpty()) return new Taken(queued.size(), Batch.EMPTY);
+        return new Taken(queued.size(), new Batch(items, devices(connection, items.keySet())));
     }
 
     private int send(WebPush.Keys current, Batch batch) {
@@ -326,7 +381,7 @@ class Pushes {
                     skipped++;
                     continue;
                 }
-                calls.add(sendOne(current, device, content));
+                calls.add(sendOne(current, device, content, payload.urgent()));
             }
         }
         if (skipped > 0) LOG.warnf("Push budget reached: %d devices skipped this pass", skipped);
@@ -344,7 +399,7 @@ class Pushes {
         return counts[0];
     }
 
-    private CompletableFuture<Outcome> sendOne(WebPush.Keys current, Device device, byte[] content) {
+    private CompletableFuture<Outcome> sendOne(WebPush.Keys current, Device device, byte[] content, boolean urgent) {
         if (!WebPush.allowedEndpoint(device.endpoint())) {
             return CompletableFuture.completedFuture(new Outcome(device.id(), "refused", 410));
         }
@@ -358,7 +413,8 @@ class Pushes {
         HttpRequest request = HttpRequest.newBuilder(URI.create(device.endpoint()))
                 .timeout(Duration.ofSeconds(10))
                 .header("TTL", String.valueOf(PushRules.TTL.toSeconds()))
-                .header("Urgency", "normal")
+                // Haute : livré tout de suite, même téléphone en veille (Android retient sinon les envois « normal »).
+                .header("Urgency", urgent ? "high" : "normal")
                 .header("Content-Encoding", "aes128gcm")
                 .header("Content-Type", "application/octet-stream")
                 .header("Authorization", WebPush.authorization(current, token(current, audience)))

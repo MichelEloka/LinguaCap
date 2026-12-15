@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { isApiMode } from './config';
+import { isHandheld } from './device';
 import { useSignedIn } from '../integration/api';
 import { ToastProvider } from '../design/kit';
 import { Header, Footer, workspaceLinks, workspaceNames } from '../components/Shell';
@@ -55,9 +56,14 @@ function Workspace({ role, children }: { role: Role; children: ReactNode }) {
   );
 }
 
-/** La page vitrine est réservée aux visiteurs : une fois connecté, l'adresse d'accueil mène à l'espace. */
+/**
+ * La page vitrine est réservée aux visiteurs sur ordinateur : une fois connecté, l'adresse d'accueil mène à l'espace ;
+ * sur téléphone, tablette ou application installée (EVO-077), à la connexion.
+ */
 function PublicHome() {
   const { loading, signedIn } = useSignedIn();
+  const { search } = useLocation();
+  if (isHandheld()) return <Navigate to={`/connexion${search}`} replace />;
   if (!isApiMode) return <HomePage />;
   if (loading) return null;
   return signedIn ? <Navigate to="/espace" replace /> : <HomePage />;

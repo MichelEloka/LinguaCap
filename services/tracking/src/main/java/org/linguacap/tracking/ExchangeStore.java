@@ -44,7 +44,11 @@ class ExchangeStore {
     static final long REMEMBERED_NANOS = Duration.ofMinutes(10).toNanos();
     private static final int REMEMBERED_MAX = 20_000;
 
+    /** Attente de la notification push d'un message envoyé (EVO-078). */
+    static final Duration PUSH_WAIT = Duration.ofSeconds(3);
+
     @Inject AgroalDataSource dataSource;
+    @Inject Pushes pushes;
 
     /** Personnes écrites par l'instance (valeurs et moment, horloge {@code System.nanoTime}). */
     private final Map<UUID, Remembered> remembered = new ConcurrentHashMap<>();
@@ -279,8 +283,11 @@ class ExchangeStore {
 
     Sent send(UUID learnerId, String channel, UUID followerId, UUID authorId, String authorRole, String text,
               UUID clientId, UUID alertId) {
-        return transaction("send message", connection -> send(connection, learnerId, channel, followerId, authorId,
+        Sent sent = transaction("send message", connection -> send(connection, learnerId, channel, followerId, authorId,
                 authorRole, text, clientId, alertId));
+        // EVO-078 : notification push aussitôt (attendue dans la requête, au plus 3 s ; le traitement rattrape sinon).
+        if (!sent.replay()) pushes.dispatch(PUSH_WAIT);
+        return sent;
     }
 
     static Sent send(Connection connection, UUID learnerId, String channel, UUID authorId, String authorRole, String text,

@@ -216,7 +216,7 @@ class NotificationFeed {
         OffsetDateTime now = OffsetDateTime.now();
         created += digests(now);
         created += reminders.run(now);
-        // Notifications push (EVO-063) : avis et messages arrivés depuis le passage précédent, après les rappels.
+        // Notifications push (EVO-063, EVO-078) : ce que la file garde encore, rappels compris.
         try {
             pushes.run(now);
         } catch (RuntimeException error) {
@@ -334,6 +334,8 @@ class NotificationFeed {
                 }
                 Result result = pass(connection, this::page, this::track, onlyStale);
                 connection.commit();
+                // EVO-078 : les avis créés partent aussitôt sur les appareils (file remplie par la base).
+                if (result.created() > 0) pushes.dispatch();
                 return result;
             } catch (SQLException | RuntimeException error) {
                 connection.rollback();

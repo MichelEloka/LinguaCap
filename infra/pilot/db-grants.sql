@@ -113,4 +113,7 @@ GRANT SELECT, INSERT, DELETE ON learning.streak_celebrations TO lingua_learning;
 -- par deux fonctions du schéma lingua_realtime (aucun droit sur les tables des autres services).
 GRANT USAGE ON SCHEMA lingua_realtime TO lingua_tracking;
 GRANT EXECUTE ON FUNCTION lingua_realtime.ensure(), lingua_realtime.outbox_pending() TO lingua_tracking;
+-- EVO-078 (20261218000100) : file des notifications push immédiates (effacement : lignes du compte supprimées), remplie
+-- par les déclencheurs des avis et des messages.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_queue TO lingua_tracking;
 COMMIT;

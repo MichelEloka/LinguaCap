@@ -58,6 +58,9 @@ public class NotificationResource {
     @Inject TestStore tests;
     @Inject Pushes pushes;
 
+    static final Duration DISPATCH_IMPORT_WAIT = Duration.ofSeconds(3);
+    static final Duration DISPATCH_WAIT = Duration.ofSeconds(4);
+
     @GET
     @Path("/summary")
     public Summary summary() {
@@ -266,6 +269,19 @@ public class NotificationResource {
             LOG.errorf("Push unsubscription failed: %s", error.getMessage());
             throw HttpError.unavailable("L’appareil n’a pas pu être retiré. Réessayez dans un instant.");
         }
+    }
+
+    /**
+     * Envoi immédiat (EVO-078), demandé par l'interface après une action : importe les avis en attente (événements des
+     * autres services) et vide la file des notifications push, dans la requête (au plus quelques secondes). 204.
+     */
+    @POST
+    @Path("/push/dispatch")
+    public void dispatch() {
+        directory.caller();
+        if (pushes.publicKey() == null) return;
+        feed.refresh(DISPATCH_IMPORT_WAIT);
+        pushes.dispatch(DISPATCH_WAIT);
     }
 
     // --- Comptes en direct du Suivi -------------------------------------------------------------------------------

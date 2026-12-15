@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -21,34 +20,32 @@ class PushRulesTest {
     private static final String DEVICE_KEY =
             "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4";
 
-    private static boolean quiet(String time) {
-        return PushRules.quiet(LocalDateTime.parse("2026-12-15T" + time).atZone(SummaryRules.PILOT_ZONE));
-    }
-
     @Test
-    void rienNePartLaNuit() {
-        assertTrue(quiet("07:59"));
-        assertFalse(quiet("08:00"));
-        assertFalse(quiet("20:59"));
-        assertTrue(quiet("21:00"));
-        assertTrue(quiet("00:30"));
+    void messagesEtAvisPartentEnPrioritéHauteLesRappelsNon() {
+        assertTrue(PushRules.message(A, "teacher", true, "Mme Weber").urgent());
+        assertTrue(PushRules.notification(A, "contract_proposed", "Contrat", "", "/espace/contrat").urgent());
+        assertFalse(PushRules.notification(A, "reminder_session", "Séance", "", "/espace").urgent());
+        Item reminder = PushRules.notification(A, "reminder_cards", "Cartes", "", "/espace/cartes");
+        assertFalse(PushRules.payload(List.of(reminder)).urgent());
+        assertTrue(PushRules.payload(List.of(reminder, PushRules.message(B, "team", true, null))).urgent(),
+                "Un résumé est urgent dès qu’un élément l’est");
     }
 
     @Test
     void unSeulÉlémentPartTelQuel() {
-        Item avis = new Item(A, "Votre séance du jour vous attend", "À faire avant 20 h.", "/espace/seance/x", false);
+        Item avis = new Item(A, "Votre séance du jour vous attend", "À faire avant 20 h.", "/espace/seance/x", false, false);
         Payload payload = PushRules.payload(List.of(avis));
         assertEquals("Votre séance du jour vous attend", payload.title());
         assertEquals("À faire avant 20 h.", payload.body());
         assertEquals("/espace/seance/x", payload.link());
         assertEquals("lc-" + A, payload.tag());
-        assertEquals("/espace/notifications", PushRules.payload(List.of(new Item(A, "Avis", null, null, false))).link());
+        assertEquals("/espace/notifications", PushRules.payload(List.of(new Item(A, "Avis", null, null, false, true))).link());
         assertNull(PushRules.payload(List.of()));
     }
 
     @Test
     void plusieursÉlémentsDonnentUnRésumé() {
-        Item first = new Item(A, "Votre contrat attend votre réponse", "", "/espace/contrat", false);
+        Item first = new Item(A, "Votre contrat attend votre réponse", "", "/espace/contrat", false, true);
         Item second = PushRules.message(B, "teacher", true, "Mme Weber");
         Payload mixed = PushRules.payload(List.of(first, second));
         assertEquals("2 nouvelles notifications", mixed.title());
@@ -83,12 +80,13 @@ class PushRulesTest {
 
     @Test
     void leContenuEstUnJsonCourt() throws Exception {
-        Payload payload = new Payload("Titre « é »", "Corps", "/espace/messages", "lc-summary");
+        Payload payload = new Payload("Titre « é »", "Corps", "/espace/messages", "lc-summary", true);
         JsonNode json = new ObjectMapper().readTree(PushRules.json(payload));
         assertEquals("Titre « é »", json.path("title").asText());
         assertEquals("/espace/messages", json.path("link").asText());
         assertEquals("lc-summary", json.path("tag").asText());
-        Item longest = new Item(A, "T".repeat(120), "B".repeat(300), "/espace/" + "x".repeat(200), false);
+        assertTrue(json.path("urgent").isMissingNode(), "La priorité part en en-tête, pas dans le contenu");
+        Item longest = new Item(A, "T".repeat(120), "B".repeat(300), "/espace/" + "x".repeat(200), false, true);
         assertTrue(PushRules.json(PushRules.payload(List.of(longest, longest, longest, longest))).length < WebPush.MAX_PAYLOAD);
         assertTrue(PushRules.json(PushRules.payload(List.of(longest))).length < WebPush.MAX_PAYLOAD);
     }

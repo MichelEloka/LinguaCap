@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { hasRight } from '../../integration/admin-rights';
 import { useSearchParams } from 'react-router-dom';
-import { Bell, Camera, Eye, Hourglass, IdCard, ImagePlus, Languages, Mail, Palette, PencilLine, ShieldCheck, SlidersHorizontal, Star, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
+import { Bell, Camera, Eye, Hourglass, IdCard, ImagePlus, Languages, Mail, Palette, PencilLine, ShieldCheck, SlidersHorizontal, Smartphone, Star, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
 import { Dialog, PageHeading } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Card, TabPanel, Tabs, useToast } from '../../design/kit';
+import { DevicePermissionList } from '../device/DeviceSetup';
 import { ThemePicker } from '../../design/ThemePicker';
 import { LocalePicker } from '../../i18n/LocaleSwitch';
 import { activeLocale, type Locale } from '../../i18n/locale';
@@ -338,6 +339,10 @@ function PreferencesPanel({ me, token, onChange }: { me: ProfileV2; token: strin
       <Card title="Apparence" icon={<Palette size={18} />}
         description="Thème clair ou sombre. « Comme l’appareil » suit le réglage de votre téléphone ou de votre ordinateur ; le choix vaut pour ce navigateur.">
         <ThemePicker />
+      </Card>
+      <Card title="Cet appareil" icon={<Smartphone size={18} />}
+        description="Autorisations de LinguaCap sur ce téléphone ou cet ordinateur, et déverrouillage par empreinte. Elles valent pour cet appareil seulement.">
+        <DevicePermissionList token={token} profile={me} showUnavailable />
       </Card>
     </div>
   );

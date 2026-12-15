@@ -5,9 +5,13 @@
  *   PUT /notifications/push/subscription `{ endpoint, keys: { p256dh, auth } }` → 204 ;
  *   POST /notifications/push/subscription/remove `{ endpoint }` → 204.
  *
- * Un appareil appartient au compte qui l'a activé (retenu dans le navigateur) : un autre compte connecté ensuite sur le
- * même navigateur ne le reprend jamais sans le réactiver lui-même. La déconnexion retire l'appareil.
- * En mode démonstration, l'appareil est simulé (aucune demande d'autorisation, aucun service worker).
+ *   POST /notifications/push/dispatch → 204 : envoi immédiat demandé après une action (EVO-078).
+ *
+ * Un appareil appartient au compte connecté (retenu dans le navigateur). Depuis EVO-078, dès que l'autorisation du
+ * navigateur est donnée, l'appareil s'abonne de lui-même pour le compte qui ouvre l'espace (connexion, changement de
+ * compte), sauf si ce compte a désactivé les notifications de cet appareil dans son profil. La déconnexion retire
+ * l'appareil du compte.
+ * En mode démonstration, l'appareil et l'autorisation sont simulés (aucune fenêtre du navigateur, aucun service worker).
  */
 import { isMockMode, requestApi } from './api';
 
@@ -26,7 +30,46 @@ export type DevicePushState =
 interface PushSettings { publicKey: string | null }
 
 const ownerKey = 'linguacap.push-owner';
+/** Clé publique du simulateur (mock-exchanges). */
+const mockPushKey = 'BMockPushKeyForTheDemoOnly';
 const mockDeviceKey = 'linguacap.mock-push-device';
+/** Comptes qui ont désactivé les notifications de cet appareil (rien n'est réactivé pour eux sans leur geste). */
+const optOutKey = 'linguacap.push-off';
+const mockPermissionKey = 'linguacap.mock-notification-permission';
+
+export type NotificationPermissionState = 'granted' | 'denied' | 'default' | 'unsupported' | 'install';
+
+function readOptOut(): string[] {
+  try {
+    const value = JSON.parse(window.localStorage.getItem(optOutKey) ?? '[]') as unknown;
+    return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function setOptOut(userId: string, off: boolean) {
+  try {
+    const others = readOptOut().filter((id) => id !== userId);
+    window.localStorage.setItem(optOutKey, JSON.stringify(off ? [...others, userId].slice(-20) : others));
+  } catch { /* stockage indisponible : le choix vaut pour cette session */ }
+}
+
+/** Ce compte a-t-il désactivé les notifications de cet appareil ? */
+export function devicePushOptedOut(userId: string): boolean {
+  return readOptOut().includes(userId);
+}
+
+/** Autorisation du navigateur pour les notifications (simulée en démonstration). */
+export function notificationPermission(): NotificationPermissionState {
+  const supported = support();
+  if (supported !== 'ok') return supported;
+  if (isMockMode) {
+    const value = window.sessionStorage.getItem(mockPermissionKey);
+    return value === 'granted' || value === 'denied' ? value : 'default';
+  }
+  return Notification.permission;
+}
 
 function appleMobile(): boolean {
   return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -138,6 +181,8 @@ export async function enableDevicePush(token: string, userId: string, key: strin
       },
     });
     setMockDevice({ endpoint, owner: userId });
+    window.sessionStorage.setItem(mockPermissionKey, 'granted');
+    setOptOut(userId, false);
     return 'on';
   }
   const permission = await Notification.requestPermission();
@@ -154,11 +199,16 @@ export async function enableDevicePush(token: string, userId: string, key: strin
   current ??= await ready.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(key) });
   await requestApi('/notifications/push/subscription', token, { method: 'PUT', body: subscriptionBody(current) });
   writeOwner(userId);
+  setOptOut(userId, false);
   return 'on';
 }
 
-/** Désactive les notifications de cet appareil (retiré du Suivi, puis désabonné du service push). */
-export async function disableDevicePush(token: string): Promise<DevicePushState> {
+/**
+ * Désactive les notifications de cet appareil pour ce compte (retiré du Suivi, puis désabonné du service push) ; elles
+ * ne se réactivent plus d'elles-mêmes pour lui sur cet appareil.
+ */
+export async function disableDevicePush(token: string, userId: string): Promise<DevicePushState> {
+  setOptOut(userId, true);
   if (isMockMode) {
     const device = mockDevice();
     if (device) await requestApi('/notifications/push/subscription/remove', token, { method: 'POST', body: { endpoint: device.endpoint } });
@@ -175,30 +225,91 @@ export async function disableDevicePush(token: string): Promise<DevicePushState>
 }
 
 /**
- * À l'ouverture de l'espace : l'abonnement de cet appareil (adresse renouvelée par le navigateur) est redonné au Suivi
- * s'il appartient à ce compte ; celui d'un autre compte est abandonné sur l'appareil. Au mieux, sans erreur affichée.
+ * À l'ouverture de l'espace (EVO-078) : si l'autorisation du navigateur est déjà donnée, l'appareil est abonné pour ce
+ * compte (abonnement d'un autre compte repris, adresse renouvelée redonnée au Suivi), sauf si ce compte a désactivé les
+ * notifications de cet appareil. Au mieux, sans erreur affichée ni fenêtre du navigateur.
  */
 export async function syncDevicePush(token: string, userId: string): Promise<void> {
   try {
-    if (isMockMode || support() !== 'ok' || Notification.permission !== 'granted') return;
-    const current = await subscription();
-    if (!current) return;
-    if (readOwner() !== userId) {
-      await current.unsubscribe();
-      writeOwner(null);
+    if (isMockMode) {
+      if (notificationPermission() === 'granted' && !devicePushOptedOut(userId) && mockDevice()?.owner !== userId) {
+        await enableDevicePush(token, userId, mockPushKey);
+      }
+      return;
+    }
+    if (support() !== 'ok' || Notification.permission !== 'granted') return;
+    if (devicePushOptedOut(userId)) {
+      const current = await subscription();
+      if (current && readOwner() !== userId) {
+        await current.unsubscribe();
+        writeOwner(null);
+      }
       return;
     }
     const key = await publicKey(token);
-    if (!key) return;
-    if (!sameKey(current.options.applicationServerKey, key)) {
-      await current.unsubscribe();
-      writeOwner(null);
-      return;
-    }
-    await requestApi('/notifications/push/subscription', token, { method: 'PUT', body: subscriptionBody(current) });
+    if (!key || !(await registration())) return;
+    await enableDevicePush(token, userId, key);
   } catch {
     // Réseau ou service indisponible : nouvel essai à la prochaine ouverture.
   }
+}
+
+/**
+ * Demande l'autorisation des notifications (geste de la personne) puis abonne l'appareil pour ce compte. Renvoie
+ * l'autorisation obtenue.
+ */
+export async function askNotificationPermission(token: string, userId: string): Promise<NotificationPermissionState> {
+  const supported = support();
+  if (supported !== 'ok') return supported;
+  if (isMockMode) {
+    await enableDevicePush(token, userId, mockPushKey);
+    return 'granted';
+  }
+  const permission = await Notification.requestPermission();
+  if (permission === 'granted') {
+    setOptOut(userId, false);
+    await syncDevicePush(token, userId);
+  }
+  return permission;
+}
+
+// --- Envoi immédiat (EVO-078) ---------------------------------------------------------------------------------------
+
+const dispatchDelayMs = 1200;
+const dispatchSpacingMs = 3000;
+let dispatchTimer: number | undefined;
+let lastDispatch = 0;
+let dispatchToken: string | null = null;
+
+/** Écritures qui ne créent jamais d'avis ni de message (lectures, réglages des notifications). */
+function silentWrite(path: string): boolean {
+  return path.startsWith('/notifications/') || /\/read(\?|$)/.test(path);
+}
+
+/**
+ * Après une action qui écrit : demande au Suivi d'envoyer aussitôt les notifications push qui en découlent (avis des
+ * autres services importés, file vidée). Regroupé (1,2 s après la dernière action, 3 s au moins entre deux demandes),
+ * `keepalive` pour partir même si l'application se ferme ; au mieux.
+ */
+export function requestPushDispatch(token: string, path: string) {
+  if (silentWrite(path)) return;
+  dispatchToken = token;
+  window.clearTimeout(dispatchTimer);
+  const wait = Math.max(dispatchDelayMs, lastDispatch + dispatchSpacingMs - Date.now());
+  dispatchTimer = window.setTimeout(() => {
+    dispatchTimer = undefined;
+    lastDispatch = Date.now();
+    const sent = dispatchToken;
+    if (!sent) return;
+    void requestApi('/notifications/push/dispatch', sent, { method: 'POST', keepalive: true }).catch(() => undefined);
+  }, wait);
+}
+
+/** Fin de session : plus aucune demande pour l'ancien compte. */
+export function cancelPushDispatch() {
+  window.clearTimeout(dispatchTimer);
+  dispatchTimer = undefined;
+  dispatchToken = null;
 }
 
 /** Déconnexion : l'appareil est retiré du compte (3 s au plus) puis désabonné, pour que personne d'autre ne reçoive ses avis. */

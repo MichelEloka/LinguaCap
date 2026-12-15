@@ -414,7 +414,8 @@ public class Gateway {
             // P2 : messages et accusés de lecture, questions, avis lus ; photo de profil ; séries proposées et cartes.
             if (path.matches(THREAD + "(/read)?") || path.equals("questions")
                     || path.matches("questions/" + UUID_PATH + "/(messages|close|read)")
-                    || path.equals("notifications/read") || path.equals("notifications/push/subscription/remove")) {
+                    || path.equals("notifications/read") || path.equals("notifications/push/subscription/remove")
+                    || path.equals("notifications/push/dispatch")) {
                 return tracking;
             }
             if (path.equals(PROFILE_PHOTO) || path.matches(PROFILE_PHOTO + "/" + UUID_PATH + "/finalize")) return media;

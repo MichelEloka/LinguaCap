@@ -404,6 +404,20 @@ export interface RequestOptions {
   offline?: OfflineWrite;
 }
 
+/** Écoute des écritures réussies (EVO-078 : l'espace demande alors l'envoi immédiat des notifications push). */
+type WriteListener = (token: string, path: string) => void;
+let writeListener: WriteListener | null = null;
+
+/** Branche (ou retire, avec null) l'écoute des écritures réussies ; une seule à la fois. */
+export function onApiWrite(listener: WriteListener | null) {
+  writeListener = listener;
+}
+
+function noteWrite(token: string | undefined, path: string) {
+  if (!token || !writeListener) return;
+  try { writeListener(token, path); } catch { /* l'écoute ne fait jamais échouer l'écriture */ }
+}
+
 /** Compte d'un jeton (mémoire hors ligne) : son sujet, ou le jeton simulé lui-même. */
 export function tokenOwner(token: string): string | null {
   return tokenSubject(token) ?? (isMockMode && token.startsWith('mock-') ? token : null);
@@ -425,6 +439,7 @@ export async function requestApi<T = unknown>(path: string, token?: string, opti
     const result = await sendRequest<T>(path, token, options);
     noteOnline();
     if (owner && method === 'GET' && !unkeptReads.test(path)) void rememberRead(owner, path, result);
+    if (method !== 'GET') noteWrite(token, path);
     return result;
   } catch (error) {
     if (!owner || !isNetworkFailure(error)) throw error;
@@ -456,6 +471,7 @@ export async function syncOfflineWrites(token: string) {
     try {
       await sendRequest(item.path, token, { method: item.method, body: item.body, idempotencyKey: item.idempotencyKey });
       noteOnline();
+      noteWrite(token, item.path);
     } catch (error) {
       if (isNetworkFailure(error)) noteOffline();
       throw error;

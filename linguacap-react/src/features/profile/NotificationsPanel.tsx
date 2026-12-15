@@ -90,7 +90,7 @@ function DevicePushCard({ token, userId }: { token: string; userId: string }) {
     if (busy || !key) return;
     setBusy(true);
     try {
-      const next = on ? await enableDevicePush(token, userId, key) : await disableDevicePush(token);
+      const next = on ? await enableDevicePush(token, userId, key) : await disableDevicePush(token, userId);
       setState(next);
       if (next === 'on') toast('Notifications activées sur cet appareil.');
       else if (next === 'off' && !on) toast('Notifications désactivées sur cet appareil.');
@@ -114,7 +114,7 @@ function DevicePushCard({ token, userId }: { token: string; userId: string }) {
           <span className="pf-toggle-text">
             <strong>Notifications sur cet appareil</strong>
             <small>{state === 'on'
-              ? 'Activées : les catégories affichées dans « Avis de la cloche » et vos messages arrivent ici, jamais de 21 h à 8 h.'
+              ? 'Activées : les catégories affichées dans « Avis de la cloche » et vos messages arrivent ici aussitôt.'
               : 'Désactivées : vos avis restent dans la cloche de LinguaCap.'}</small>
           </span>
           <input type="checkbox" role="switch" className="pf-switch" checked={state === 'on'} disabled={busy}

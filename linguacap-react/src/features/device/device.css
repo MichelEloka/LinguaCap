@@ -1,0 +1,31 @@
+/* Autorisations de l'appareil (EVO-078) et verrou par empreinte (EVO-079). Charte « Cahier » : jetons seulement. */
+
+.dv-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.dv-row { display: flex; align-items: center; gap: .85rem; min-height: 64px; padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.dv-row:last-child { border-bottom: 0; }
+.dv-icon { display: grid; flex: 0 0 36px; place-items: center; width: 36px; height: 36px; border: 1px solid var(--line);
+  border-radius: var(--r-md); background: var(--surface-2); color: var(--ink-2); }
+.dv-text { display: grid; flex: 1; gap: .15rem; min-width: 0; }
+.dv-text strong { color: var(--ink); font-size: var(--text-md); font-weight: 600; }
+.dv-text small { color: var(--muted); font-size: var(--text-sm); line-height: 1.4; }
+.dv-note { margin-top: .2rem; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.45; }
+.dv-note a { color: var(--brand-700); }
+.dv-action { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; }
+.dv-pair { display: flex; align-items: center; gap: .35rem; }
+.dv-state { display: inline-flex; align-items: center; gap: .3rem; color: var(--brand-700); font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+.dv-state.is-off { color: var(--muted); font-weight: 500; }
+.dv-state.is-neutral { color: var(--subtle); font-weight: 500; }
+
+/* Verrou : papier plein écran, au-dessus de tout (l'espace reste chargé dessous, inerte). */
+.dv-lock { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow-y: auto;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom)); background: var(--paper); }
+.dv-lock-inner { display: grid; justify-items: center; gap: .9rem; width: min(100%, 360px); text-align: center; }
+.dv-lock-inner .lc-mark { margin-bottom: .75rem; }
+.dv-lock-inner h1 { margin: .25rem 0 0; font-family: var(--font-display); font-size: 1.75rem; font-weight: 600; }
+.dv-lock-inner > p { display: inline-flex; align-items: center; gap: .4rem; margin: 0 0 .75rem; color: var(--muted); font-size: var(--text-sm); }
+.dv-lock-inner .inline-message { width: 100%; text-align: left; }
+
+@media (max-width: 760px) {
+  .dv-row { gap: .75rem; }
+  .dv-action .btn-sm { min-height: 40px; }
+}

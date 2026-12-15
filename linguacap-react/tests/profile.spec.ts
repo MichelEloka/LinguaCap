@@ -286,7 +286,7 @@ test('notifications : une catégorie d’avis masquée reste masquée, les élé
   await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch', { name: /Rappels/ })).toBeChecked();
 });
 
-test('notifications sur cet appareil : activées puis désactivées, propres à chaque compte (appareil simulé)', async ({ page }) => {
+test('notifications sur cet appareil : activées, reprises par le compte connecté, puis désactivées (appareil simulé)', async ({ page }) => {
   await page.goto('/espace/profil?onglet=notifications&as=eleve-parcours&reset=1');
   const device = page.getByRole('switch', { name: /Notifications sur cet appareil/ });
   await expect(device).not.toBeChecked();
@@ -297,9 +297,10 @@ test('notifications sur cet appareil : activées puis désactivées, propres à 
   await page.reload();
   await expect(page.getByRole('switch', { name: /Notifications sur cet appareil/ })).toBeChecked();
 
-  // Un autre compte sur le même navigateur ne reprend pas l'appareil.
+  // Autorisation déjà donnée (EVO-078) : comme une application, le compte qui ouvre son espace sur ce navigateur reprend
+  // l'appareil ; l'autre le reprend à son retour.
   await page.goto('/espace/profil?onglet=notifications&as=professeur');
-  await expect(page.getByRole('switch', { name: /Notifications sur cet appareil/ })).not.toBeChecked();
+  await expect(page.getByRole('switch', { name: /Notifications sur cet appareil/ })).toBeChecked();
 
   await page.goto('/espace/profil?onglet=notifications&as=eleve-parcours');
   const again = page.getByRole('switch', { name: /Notifications sur cet appareil/ });
@@ -307,6 +308,9 @@ test('notifications sur cet appareil : activées puis désactivées, propres à 
   await again.click();
   await expect(page.getByRole('status').getByText('Notifications désactivées sur cet appareil.')).toBeVisible();
   await expect(again).not.toBeChecked();
+  // Désactivées par ce compte : elles ne se rallument plus d'elles-mêmes pour lui.
+  await page.reload();
+  await expect(page.getByRole('switch', { name: /Notifications sur cet appareil/ })).not.toBeChecked();
 });
 
 test('administration : retrait de la photo d’un élève ; la photo n’apparaît qu’à ceux qui voient déjà le profil', async ({ page }) => {

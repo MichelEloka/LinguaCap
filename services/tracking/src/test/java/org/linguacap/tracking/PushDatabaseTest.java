@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -16,16 +15,14 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.linguacap.tracking.PushRules.Item;
 
 /**
- * Notifications push (EVO-063) contre une vraie base PostgreSQL, migrations appliquées (activé par
- * LINGUACAP_TEST_DATABASE_URL) : appareils enregistrés, déplacés d'un compte à l'autre, limités à 10, retirés ; avis et
- * messages choisis pour un passage (non lus, catégories masquées exclues, comptes avec appareil, fenêtre du curseur).
+ * Notifications push (EVO-063, EVO-078) contre une vraie base PostgreSQL, migrations appliquées (activé par
+ * LINGUACAP_TEST_DATABASE_URL) : appareils enregistrés, déplacés d'un compte à l'autre, limités à 10, retirés ; file
+ * remplie par la base (comptes avec appareil) et vidée par un passage (non lus, catégories masquées exclues, 12 h au
+ * plus, jamais deux fois) ; effacement.
  * Chaque essai s'exécute dans une transaction annulée.
  */
 @EnabledIfEnvironmentVariable(named = "LINGUACAP_TEST_DATABASE_URL", matches = "jdbc:postgresql:.+")
 class PushDatabaseTest {
-    /** Mardi 15 décembre 2026, 9 h à Paris. */
-    private static final OffsetDateTime NOW = LocalDate.of(2026, 12, 15).atTime(9, 0).atZone(SummaryRules.PILOT_ZONE)
-            .toOffsetDateTime();
     private static final String KEY = "BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4";
     private static final String AUTH = "BTBZMqHH6r4Tts7J_aSIgg";
 
@@ -115,9 +112,9 @@ class PushDatabaseTest {
     }
 
     @Test
-    void unPassageChoisitLesNouveautésNonLuesDesComptesÉquipés() throws Exception {
+    void laBaseMetEnFileEtUnPassageEnvoieAussitôtLesNouveautésNonLues() throws Exception {
         rolledBack(connection -> {
-            execute(connection, "update tracking.push_cursor set pushed_until = ?", NOW.minusHours(1));
+            OffsetDateTime now = OffsetDateTime.now();
             UUID lea = UUID.randomUUID();
             UUID teacher = UUID.randomUUID();
             UUID admin = UUID.randomUUID();
@@ -134,56 +131,80 @@ class PushDatabaseTest {
                     lea, teacher, other, teacher);
             execute(connection, "insert into tracking.notification_settings (user_id, muted) values (?, '{path}')", lea);
 
-            UUID fresh = avis(connection, lea, "reminder_session", NOW.minusMinutes(40), false);
-            avis(connection, lea, "planning_changed", NOW.minusMinutes(30), true);
-            avis(connection, lea, "path_ready", NOW.minusMinutes(30), false);
-            avis(connection, lea, "reminder_cards", NOW.minusMinutes(1), false);
-            avis(connection, lea, "reminder_cards", NOW.minusHours(2), false);
-            avis(connection, nobody, "reminder_session", NOW.minusMinutes(30), false);
+            UUID fresh = avis(connection, lea, "reminder_session", now, false);
+            avis(connection, lea, "planning_changed", now, true);
+            avis(connection, lea, "path_ready", now, false);
+            avis(connection, nobody, "reminder_session", now, false);
+            assertEquals(0, count(connection, "select count(*) from tracking.push_queue where recipient_id = ?", nobody),
+                    "Sans appareil : rien n’entre dans la file");
+            assertEquals(2, count(connection, "select count(*) from tracking.push_queue where recipient_id = ?", lea),
+                    "Un avis déjà lu n’entre pas dans la file");
 
-            UUID toLea = message(connection, lea, teacher, "teacher", "teacher", NOW.minusMinutes(20));
-            UUID toTeacher = message(connection, lea, lea, "learner", "teacher", NOW.minusMinutes(15));
-            UUID toTeam = message(connection, lea, lea, "learner", "team", NOW.minusMinutes(12));
-            message(connection, other, other, "learner", "teacher", NOW.minusMinutes(25));
+            UUID toLea = message(connection, lea, teacher, "teacher", "teacher", now.minusSeconds(20));
+            UUID toTeacher = message(connection, lea, lea, "learner", "teacher", now.minusSeconds(15));
+            UUID toTeam = message(connection, lea, lea, "learner", "team", now.minusSeconds(12));
+            message(connection, other, other, "learner", "teacher", now.minusSeconds(25));
             execute(connection, """
                     insert into tracking.message_reads (learner_id, channel, reader_id, read_until) values (?, 'teacher', ?, ?)
-                    """, other, teacher, NOW.minusMinutes(5));
-            UUID hidden = message(connection, lea, teacher, "teacher", "teacher", NOW.minusMinutes(10));
+                    """, other, teacher, now);
+            UUID hidden = message(connection, lea, teacher, "teacher", "teacher", now.minusSeconds(10));
             execute(connection, "update tracking.encouragements set hidden_at = ?, hidden_by = ? where id = ?",
-                    NOW.minusMinutes(9), admin, hidden);
+                    now, admin, hidden);
 
-            Pushes.Batch batch = Pushes.collect(connection, NOW);
+            Pushes.Batch batch = Pushes.collect(connection, now).batch();
             List<Item> forLea = batch.items().get(lea);
             assertEquals(List.of(fresh, toLea), forLea.stream().map(Item::id).toList(),
-                    "Non lus, catégorie affichée, dans la fenêtre, message masqué exclu ; ordre d’arrivée");
+                    "Non lus, catégorie affichée, message masqué exclu ; ordre d’arrivée");
             assertEquals("Nouveau message de Mme Weber", forLea.get(1).title());
+            assertFalse(forLea.get(0).urgent(), "Rappel : priorité normale");
+            assertTrue(forLea.get(1).urgent(), "Message : priorité haute");
             assertEquals(List.of(toTeacher), batch.items().get(teacher).stream().map(Item::id).toList(),
                     "Le message déjà lu de l’autre élève n’est pas annoncé");
             assertEquals("Nouveau message de Léa Martin", batch.items().get(teacher).get(0).title());
             assertEquals(List.of(toTeam), batch.items().get(admin).stream().map(Item::id).toList());
-            assertFalse(batch.items().containsKey(nobody), "Sans appareil : rien");
+            assertFalse(batch.items().containsKey(nobody));
             assertEquals(1, batch.devices().get(lea).size());
             assertEquals(endpoint(lea, 0), batch.devices().get(lea).get(0).endpoint());
 
-            assertEquals(1, count(connection, "select count(*) from tracking.push_cursor where pushed_until = ?",
-                    NOW.minus(PushRules.LAG)), "Curseur avancé");
-            assertTrue(Pushes.collect(connection, NOW).items().isEmpty(), "Rien deux fois");
-            avis(connection, lea, "reminder_weekly", NOW.plusMinutes(5), false);
-            assertEquals(2, Pushes.collect(connection, NOW.plusMinutes(10)).items().get(lea).size(),
-                    "Passage suivant : le nouvel avis et celui que le délai de 2 minutes avait retenu");
+            assertEquals(0, count(connection, "select count(*) from tracking.push_queue where recipient_id = any(?)",
+                    connection.createArrayOf("uuid", new Object[] {lea, teacher, admin})), "File vidée");
+            assertFalse(Pushes.collect(connection, now).batch().items().containsKey(lea), "Rien deux fois");
+            UUID next = avis(connection, lea, "reminder_weekly", now, false);
+            assertEquals(List.of(next), Pushes.collect(connection, now).batch().items().get(lea).stream()
+                    .map(Item::id).toList(), "Passage suivant : le nouvel avis seulement");
         });
     }
 
     @Test
     void aprèsUneLongueInterruptionRienDePlusVieuxQueDouzeHeures() throws Exception {
         rolledBack(connection -> {
-            execute(connection, "update tracking.push_cursor set pushed_until = ?", NOW.minusDays(2));
+            OffsetDateTime now = OffsetDateTime.now();
             UUID lea = UUID.randomUUID();
             device(connection, lea);
-            avis(connection, lea, "reminder_session", NOW.minusHours(13), false);
-            UUID recent = avis(connection, lea, "reminder_cards", NOW.minusHours(11), false);
-            Pushes.Batch batch = Pushes.collect(connection, NOW);
+            UUID old = avis(connection, lea, "reminder_session", now, false);
+            execute(connection, "update tracking.push_queue set queued_at = now() - interval '13 hours' where notification_id = ?",
+                    old);
+            UUID recent = avis(connection, lea, "reminder_cards", now, false);
+            Pushes.Batch batch = Pushes.collect(connection, now).batch();
             assertEquals(List.of(recent), batch.items().get(lea).stream().map(Item::id).toList());
+            assertEquals(0, count(connection, "select count(*) from tracking.push_queue where recipient_id = ?", lea),
+                    "Le trop ancien sort aussi de la file");
+        });
+    }
+
+    @Test
+    void lEffacementDuCompteVideSesEnvoisEnAttente() throws Exception {
+        rolledBack(connection -> {
+            OffsetDateTime now = OffsetDateTime.now();
+            UUID lea = UUID.randomUUID();
+            UUID teacher = UUID.randomUUID();
+            device(connection, teacher);
+            execute(connection, "insert into tracking.learner_contacts (learner_id, teacher_id) values (?, ?)", lea, teacher);
+            message(connection, lea, lea, "learner", "teacher", now);
+            assertEquals(1, count(connection, "select count(*) from tracking.push_queue where recipient_id = ?", teacher));
+            TrackingErasure.erase(connection, lea);
+            assertEquals(0, count(connection, "select count(*) from tracking.push_queue where recipient_id = ?", teacher),
+                    "Le message effacé de l’élève ne part plus");
         });
     }
 }

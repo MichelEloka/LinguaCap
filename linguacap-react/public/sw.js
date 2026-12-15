@@ -9,8 +9,9 @@
  *   ouvert, l'application demande d'en garder tous les fichiers (message `warm`, liste publiée par le build) pour que
  *   chaque écran s'ouvre hors connexion ; jamais en mode économie de données ni sur une connexion lente.
  * - API, médias signés, Supabase, YouTube et tout autre domaine : jamais interceptés ni gardés.
- * - Notifications push (EVO-063) : contenu chiffré par Suivi `{ title, body, link, tag }`, affiché par le système ; un
- *   clic ouvre le lien (toujours sous /espace) dans la fenêtre de l'application, ou dans une nouvelle.
+ * - Notifications push (EVO-063, EVO-078) : contenu chiffré par Suivi `{ title, body, link, tag }`, affiché par le système
+ *   avec le son et la vibration du téléphone, sauf quand LinguaCap est au premier plan (l'écran se tient déjà à jour) ;
+ *   un clic ouvre le lien (toujours sous /espace) dans la fenêtre de l'application, ou dans une nouvelle.
  */
 const VERSION = 'v5';
 const SHELL = `linguacap-shell-${VERSION}`;
@@ -140,15 +141,23 @@ self.addEventListener('push', (event) => {
   }
   const title = typeof data.title === 'string' && data.title ? data.title : 'LinguaCap';
   const tag = typeof data.tag === 'string' && data.tag ? data.tag : undefined;
-  event.waitUntil(self.registration.showNotification(title, {
-    body: typeof data.body === 'string' ? data.body : '',
-    icon: '/icons/icon-192.png',
-    badge: '/icons/badge-96.png',
-    lang: 'fr',
-    tag,
-    renotify: Boolean(tag),
-    data: { link: notificationLink(data.link) },
-  }));
+  event.waitUntil((async () => {
+    // LinguaCap au premier plan (EVO-078) : l'écran se met déjà à jour en temps réel, pas de doublon du système.
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    if (windows.some((client) => client.focused && client.visibilityState === 'visible')) return;
+    await self.registration.showNotification(title, {
+      body: typeof data.body === 'string' ? data.body : '',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/badge-96.png',
+      lang: 'fr',
+      tag,
+      renotify: Boolean(tag),
+      silent: false,
+      vibrate: [120, 60, 120],
+      timestamp: Date.now(),
+      data: { link: notificationLink(data.link) },
+    });
+  })());
 });
 
 self.addEventListener('notificationclick', (event) => {
