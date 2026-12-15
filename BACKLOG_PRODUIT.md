@@ -60,9 +60,9 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-079 | Déverrouillage par empreinte digitale (ordinateur et mobile) après 30 minutes sans utilisation | P0 · ✅ livré | M | — |
 | EVO-080 | Temps réel partout : tout écran qui affiche une donnée se met à jour sans rechargement | P0 · ✅ livré | L | EVO-065 |
 | EVO-081 | Mention « En ligne » pour les contacts qui ont LinguaCap ouvert | P0 · ✅ livré | M | EVO-065 |
-| EVO-082 | Micro des exercices oraux : l’élève est compris du premier coup, prononciation approchée comprise | P0 · ✅ fait, à déployer | L | EVO-056 |
-| EVO-083 | Ciné-club : la vidéo se pilote par la barre de LinguaCap (lecture, pause, avancer, reculer, vitesse, sous-titres, son) | P0 · ✅ fait, à déployer | M | EVO-055 |
-| EVO-084 | Page vitrine : absente de l’application installée seulement, toujours ouverte dans le navigateur, même sur téléphone | P0 · ✅ fait, à déployer | S | EVO-077 |
+| EVO-082 | Micro des exercices oraux : l’élève est compris du premier coup, prononciation approchée comprise | P0 · ✅ livré | L | EVO-056 |
+| EVO-083 | Ciné-club : la vidéo se pilote par la barre de LinguaCap (lecture, pause, avancer, reculer, vitesse, sous-titres, son) | P0 · ✅ livré | M | EVO-055 |
+| EVO-084 | Page vitrine : absente de l’application installée seulement, toujours ouverte dans le navigateur, même sur téléphone | P0 · ✅ livré | S | EVO-077 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -468,7 +468,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     hors ligne. Mise à jour en direct par le signal `presence` (à chaque bascule, jamais à chaque battement).
   - Contrat 1.28.0 (`PUT /presence`, `GET /presence`) ; migration `20261218000200_tracking_presence.sql` ; droits dans
     `infra/pilot/db-grants.sql`.
-- ✅ **EVO-082 Micro des exercices oraux.** *Fait le 15/12/2026, à déployer.* Demande du responsable produit : il fallait
+- ✅ **EVO-082 Micro des exercices oraux.** *Livré le 15/12/2026.* Demande du responsable produit : il fallait
   parler plusieurs fois, parfois fort, pour être entendu ; l’écoute doit bien comprendre les répétitions et les
   prononciations approchées, dans tous les modules et tous les exercices (répétition des modules A1 à B2, écoute suivie
   lettres et répliques, cartes « prononciation »). Le navigateur ne laisse pas régler la sensibilité de son micro : la
@@ -485,7 +485,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     `contracts/speech-scoring.json`.
   - Repère des mots en trois couleurs : juste, approché (orange), manqué. Détection de voix de secours plus sensible
     (gain automatique du micro, seuil abaissé).
-- ✅ **EVO-083 Ciné-club piloté par LinguaCap.** *Fait le 15/12/2026, à déployer.* Demande du responsable produit : les
+- ✅ **EVO-083 Ciné-club piloté par LinguaCap.** *Livré le 15/12/2026.* Demande du responsable produit : les
   manipulations sur la vidéo YouTube sont désactivées, l’élève la manipule par la plateforme (avancer, reculer, pause…).
   - Lecteur YouTube sans ses commandes, son clavier ni son plein écran (`controls=0`, `disablekb=1`, `fs=0`,
     `iv_load_policy=3`).
@@ -497,7 +497,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - Limite imposée par YouTube (règles des services d’API) : rien ne doit recouvrir le lecteur et ses liens restent
     actifs. Un toucher sur l’image met donc toujours en pause ou relance (la barre suit), et le titre ou le logo
     YouTube peuvent encore ouvrir la vidéo sur YouTube.
-- ✅ **EVO-084 Vitrine dans le navigateur, pas dans l’application.** *Fait le 15/12/2026, à déployer.* Demande du
+- ✅ **EVO-084 Vitrine dans le navigateur, pas dans l’application.** *Livré le 15/12/2026.* Demande du
   responsable produit, qui corrige EVO-077 : la page vitrine ne doit pas être visible dans l’application mobile, mais
   dans un navigateur l’utilisateur doit toujours y accéder comme avant, même en taille mobile.
   - Application installée reconnue dans la page : affichage `standalone` (appli installée depuis le navigateur, appli
@@ -707,8 +707,8 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 9. **« Écoles et défis »** : EVO-029, 030, 028, 020 ✅, 021 ✅.
 10. **« Vague du 15 décembre »** ✅ : EVO-075, 068, 067, 069, 071, 072, 074, 073, 070 ; mise en production avec EVO-061 à 066 — livré le 15 décembre.
 11. ✅ **« Mobile natif »** : EVO-077, 078, 079, 076, puis EVO-080 (temps réel partout) et EVO-081 (« En ligne ») ; livrés en production le 15/12/2026.
-12. **« Micro et Ciné-club »** : EVO-082 (écoute et notation de la parole), EVO-083 (vidéo pilotée par LinguaCap),
-    EVO-084 (vitrine dans le navigateur, pas dans l’application) ; faits, à déployer.
+12. ✅ **« Micro et Ciné-club »** : EVO-082 (écoute et notation de la parole), EVO-083 (vidéo pilotée par LinguaCap),
+    EVO-084 (vitrine dans le navigateur, pas dans l’application) ; livrés en production le 15/12/2026.
 
 ## Questions encore ouvertes
 
