@@ -7,7 +7,8 @@ import { useInstall } from '../install/install';
 import type { Session } from '@supabase/supabase-js';
 import { Badge, PageHeading } from '../../components/ui';
 import { apiBase, authLinkParams, isApiMode } from '../../app/config';
-import { accessRestrictedEvent, checkHealth, fetchProfile, roleNames, sessionExpiredEvent, supabase } from '../../integration/api';
+import { accessRestrictedEvent, checkHealth, fetchProfile, roleNames, sessionExpiredEvent, storedSession, supabase } from '../../integration/api';
+import { forgetOfflineAccount, useOfflineSync, warmOfflineShell } from '../../integration/offline-sync';
 import type { Profile } from '../../integration/api';
 import { forgetPostponedTerms, legalTextsValidated, screenPattern, signupOpen, termsPostponed } from '../../integration/account';
 import { forgetDevicePush, syncDevicePush } from '../../integration/push';
@@ -91,8 +92,9 @@ function useSession() {
   const [loading, setLoading] = useState(Boolean(supabase));
   useEffect(() => {
     if (!supabase) return;
-    const { data } = supabase.auth.onAuthStateChange((_event, activeSession) => {
-      setSession(activeSession);
+    const { data } = supabase.auth.onAuthStateChange((event, activeSession) => {
+      // Hors ligne avec un jeton expiré (EVO-067) : la session gardée sur l'appareil ouvre l'espace sur ses données gardées.
+      setSession(activeSession ?? (event === 'INITIAL_SESSION' ? storedSession() : null));
       setLoading(false);
     });
     return () => data.subscription.unsubscribe();
@@ -395,10 +397,18 @@ export function ConnectedPage() {
   const profileId = profile?.id ?? null;
   useEffect(() => (profileId ? connectRealtime(profileId) : undefined), [profileId]);
 
+  // Hors ligne (EVO-067) : les écritures gardées partent au retour d'Internet ; l'application entière est mise en cache
+  // une fois l'espace ouvert, pour se rouvrir sans réseau.
+  useOfflineSync(token);
+  useEffect(() => { if (profileId) warmOfflineShell(); }, [profileId]);
+  const tokenRef = useRef(token);
+  tokenRef.current = token;
+
   // Une session refusée par l'API (expirée ou révoquée) ferme l'espace et renvoie vers la connexion.
   useEffect(() => {
     function expire() {
       setLiveScope(null);
+      void forgetOfflineAccount(tokenRef.current);
       void supabase?.auth.signOut({ scope: 'local' }).finally(() => navigate('/connexion?session=expiree', { replace: true }));
     }
     window.addEventListener(sessionExpiredEvent, expire);
@@ -431,6 +441,8 @@ export function ConnectedPage() {
       else {
         setLiveScope(null);
         forgetPostponedTerms();
+        // Les lectures gardées du compte quittent l'appareil ; ses écritures en attente partiront à sa prochaine connexion.
+        await forgetOfflineAccount(token);
         navigate('/', { replace: true });
       }
     } catch {

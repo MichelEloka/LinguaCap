@@ -11,6 +11,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
+import { isOfflineQueued } from '../../integration/offline';
 import {
   cardHeadword, cardLimits, isCardReadable, notifyCardsChanged,
   type CardGrade, type CardReviewResult, type CardsDeck, type CardsSummary, type ReviewCard,
@@ -121,11 +122,13 @@ function useReviewLog(token: string, initial: CardsSummary) {
     const attempt = async (retry: number): Promise<void> => {
       try {
         const result = await requestApi<CardReviewResult>(`/learning/cards/${encodeURIComponent(card.id)}/review`, token, {
-          method: 'POST', body: { grade, durationMs, context: 'deck', sessionId: null, clientId },
+          method: 'POST', body: { grade, durationMs, context: 'deck', sessionId: null, clientId }, offline: { label: 'Révision de carte' },
         });
         setSummary(result.summary);
         notifyCardsChanged();
       } catch (error) {
+        // Hors ligne (EVO-067) : gardée sur l'appareil, envoyée au retour d'Internet.
+        if (isOfflineQueued(error)) return;
         if (retry === 0) {
           await new Promise((resolve) => setTimeout(resolve, 1500));
           return attempt(1);

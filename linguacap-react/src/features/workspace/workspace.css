@@ -218,6 +218,9 @@
   display: inline-flex; align-items: center; gap: .45rem; max-width: calc(100vw - 2rem); margin: 0; padding: .45rem .85rem;
   border: 1px solid var(--warning-300); border-radius: var(--r-full); background: var(--warning-50); color: var(--warning-900);
   font-size: var(--text-xs); box-shadow: var(--shadow-lg); animation: ws-live-in var(--t-slow) var(--ease); }
+.ws-live-notice.is-offline { max-width: min(36rem, calc(100vw - 2rem)); border-radius: var(--r-lg); text-align: left; }
+.ws-live-notice.is-offline svg { flex: none; }
+.ws-live-notice.is-back { border-color: var(--brand-100); background: var(--brand-50); color: var(--brand-700); }
 .ws-live-spin { animation: ws-live-spin 1.4s linear infinite; }
 @keyframes ws-live-in { from { opacity: 0; transform: translate(-50%, .5rem); } }
 @keyframes ws-live-spin { to { transform: rotate(360deg); } }

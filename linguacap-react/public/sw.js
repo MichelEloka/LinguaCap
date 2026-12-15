@@ -1,19 +1,26 @@
 /*
  * Service worker de LinguaCap (application installable sur Android et iPhone).
  *
- * - Pages : toujours demandées au réseau (jamais une version périmée de l'application) ; hors connexion, page
- *   « Vous êtes hors connexion ».
+ * - Pages : toujours demandées au réseau (jamais une version périmée de l'application). La dernière page de
+ *   l'application reçue est gardée (APP_SHELL) : hors connexion (EVO-067), l'application se rouvre avec elle et affiche
+ *   les données gardées sur l'appareil ; à défaut, page « Vous êtes hors connexion ».
  * - Fichiers de /assets/ (nom haché, contenu immuable) : gardés après le premier chargement, servis depuis le cache,
- *   ce qui accélère l'ouverture de l'appli. Les plus anciens sont retirés au-delà de MAX_ASSETS.
+ *   ce qui accélère l'ouverture de l'appli. Les plus anciens sont retirés au-delà de MAX_ASSETS. Une fois l'espace
+ *   ouvert, l'application demande d'en garder tous les fichiers (message `warm`, liste publiée par le build) pour que
+ *   chaque écran s'ouvre hors connexion ; jamais en mode économie de données ni sur une connexion lente.
  * - API, médias signés, Supabase, YouTube et tout autre domaine : jamais interceptés ni gardés.
  * - Notifications push (EVO-063) : contenu chiffré par Suivi `{ title, body, link, tag }`, affiché par le système ; un
  *   clic ouvre le lien (toujours sous /espace) dans la fenêtre de l'application, ou dans une nouvelle.
  */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const SHELL = `linguacap-shell-${VERSION}`;
 const ASSETS = `linguacap-assets-${VERSION}`;
 const OFFLINE = '/offline.html';
-const MAX_ASSETS = 160;
+const MAX_ASSETS = 400;
+/** Copie de la dernière page de l'application reçue (clé interne du cache, jamais une adresse du site). */
+const APP_SHELL = '/__linguacap-app-shell';
+/** Liste des fichiers du build (plugin `linguacap-asset-list` de vite.config.ts). */
+const ASSET_LIST = '/asset-list.json';
 
 /**
  * Page hors connexion gardée sous forme de copie : l'hébergeur redirige /offline.html vers /offline, et une réponse
@@ -59,14 +66,65 @@ async function asset(request) {
   return response;
 }
 
-async function page(request) {
+/** Page de l'application (et non une page statique, une redirection ou une erreur) : gardée pour l'ouverture hors connexion. */
+async function keepAppShell(response) {
+  const type = response.headers.get('content-type') ?? '';
+  if (!response.ok || response.redirected || response.type !== 'basic' || !type.includes('text/html')) return;
+  const body = await response.clone().text();
+  if (!body.includes('id="root"')) return;
+  const cache = await caches.open(SHELL);
+  await cache.put(APP_SHELL, new Response(body, { headers: { 'content-type': type } }));
+}
+
+async function page(event) {
   try {
-    return await fetch(request);
+    const response = await fetch(event.request);
+    event.waitUntil(keepAppShell(response).catch(() => undefined));
+    return response;
   } catch {
-    const offline = await caches.match(OFFLINE);
+    const cache = await caches.open(SHELL);
+    const shell = await cache.match(APP_SHELL);
+    if (shell) return shell;
+    const offline = await cache.match(OFFLINE);
     return offline ?? new Response('Hors connexion', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 }
+
+/**
+ * Garde tous les fichiers du build en cours (écrans ouverts hors connexion même jamais visités) et retire ceux des
+ * versions précédentes, qui ne sont plus publiés.
+ */
+async function warm() {
+  const response = await fetch(ASSET_LIST, { cache: 'no-store' });
+  if (!response.ok) return;
+  const list = await response.json();
+  if (!Array.isArray(list)) return;
+  const files = list.filter((path) => typeof path === 'string' && /^\/assets\/[\w.-]+$/.test(path));
+  if (files.length === 0) return;
+  const cache = await caches.open(ASSETS);
+  const kept = new Set((await cache.keys()).map((request) => new URL(request.url).pathname));
+  for (const path of files) {
+    if (kept.has(path)) continue;
+    try {
+      const file = await fetch(path);
+      const type = file.headers.get('content-type') ?? '';
+      if (file.ok && !type.includes('text/html')) await cache.put(path, file);
+    } catch {
+      return; // Réseau perdu : la suite au prochain message.
+    }
+  }
+  const current = new Set(files);
+  for (const request of await cache.keys()) {
+    if (!current.has(new URL(request.url).pathname)) await cache.delete(request);
+  }
+}
+
+let warming = null;
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'warm' || event.origin !== self.location.origin) return;
+  warming ??= warm().catch(() => undefined).finally(() => { warming = null; });
+  event.waitUntil(warming);
+});
 
 /** Lien d'une notification : une page de l'espace seulement, sinon la liste des notifications. */
 function notificationLink(value) {
@@ -116,6 +174,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
-  if (request.mode === 'navigate') { event.respondWith(page(request)); return; }
+  if (request.mode === 'navigate') { event.respondWith(page(event)); return; }
   if (url.pathname.startsWith('/assets/')) event.respondWith(asset(request));
 });

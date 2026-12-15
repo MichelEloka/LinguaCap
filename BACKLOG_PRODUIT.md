@@ -45,7 +45,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-064 | Rappels et alertes complétés : relances d’inactivité, accueil, fin de pause, message non lu, bilan du lundi, contrat, élève en alerte, fiche d’annuaire, point du jour enrichi | P0 · ✅ fait, à déployer | M | EVO-062 |
 | EVO-065 | Temps réel sur la plateforme : écrans tenus à jour sans rechargement, une seule mémoire dans le navigateur, plus de bouton « Actualiser » sur téléphone et tablette | P0 · ✅ fait, à déployer | L | EVO-061 |
 | EVO-066 | Série de jours prévus tenus d’affilée avec flammes, félicitations et confettis aux paliers | P0 · ✅ fait, à déployer | M | EVO-065 |
-| EVO-067 | Mode hors ligne : l’application reste utilisable sans réseau et tout se synchronise au retour d’internet | P0 · (en cours) | L | EVO-065 |
+| EVO-067 | Mode hors ligne : l’application reste utilisable sans réseau et tout se synchronise au retour d’internet | P0 · ✅ fait, à déployer | L | EVO-065 |
 | EVO-068 | Quatre nouveaux jeux de cartes au choix dans « Mes cartes » : Paires, Écrire le mot, Écoute, Contre-la-montre | P0 · ✅ fait, à déployer | M | EVO-047 |
 | EVO-069 | Supra administrateur unique et transférable, chef administrateur facultatif, droits fins sur toutes les actions | P0 · (en cours) | L | — |
 | EVO-070 | Anglais comme langue maternelle : interface et traduction des mots, choisie à l’accueil, modifiable à tout moment | P0 · (en cours) | L | — |
@@ -267,8 +267,21 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - API (contrat 1.20.0) : `GET /v1/learning/streak`, `POST /v1/learning/streak/celebrations` ; table
     `learning.streak_celebrations` (migration `20261216000100`), comprise dans l’export et l’effacement des données.
 
-- **EVO-067 Mode hors ligne et retour d’internet.** *(en cours)* Demande du responsable produit du 15 décembre 2026 :
-  gérer le mode hors ligne sur la plateforme, avec le retour d’internet.
+- ✅ **EVO-067 Mode hors ligne et retour d’internet.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable
+  produit du 15 décembre 2026 : gérer le mode hors ligne sur la plateforme, avec le retour d’internet.
+  - Lectures : chaque écran lu avec Internet est gardé sur l’appareil (IndexedDB, par compte, effacé à la déconnexion) ;
+    sans réseau, il s’affiche avec ses dernières données. Un écran jamais ouvert sur l’appareil le dit, sans page d’erreur.
+  - Écritures rejouables sans risque gardées puis envoyées dans l’ordre au retour d’Internet : révisions de cartes (et
+    jeux), avancement d’une séance (seul le dernier état compte), messages (bulle « Hors ligne : partira au retour
+    d’Internet »). Les autres actions affichent « Vous êtes hors ligne : cette action sera possible au retour d’Internet »
+    et gardent la saisie à l’écran.
+  - Bandeau « Hors ligne » (après 1,5 s) avec le nombre de réponses en attente ; au retour, « Connexion rétablie : N
+    réponses envoyées » et tous les écrans se relisent. Envoi aussi à l’ouverture de l’espace, au retour du temps réel
+    et toutes les 30 s tant qu’il reste des réponses en attente ; une réponse refusée par le service (4xx) est abandonnée.
+  - Application : le service worker (v5) garde la dernière page de l’application et, une fois l’espace ouvert, tous ses
+    fichiers (liste `asset-list.json` produite par le build ; jamais en économie de données ni en 2G) ; l’espace se
+    rouvre sans Internet, connecté avec la session gardée sur l’appareil, renouvelée par Supabase au retour du réseau.
+  - Aucun changement d’API ni de base.
 
 - ✅ **EVO-068 Nouveaux jeux de cartes.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du
   15 décembre 2026 : trois autres types de jeux de cartes, choisis par un simple choix dans l’onglet actuel ; le

@@ -10,6 +10,7 @@ import { ArrowRight, Check, CheckCircle2, EyeOff, Flame, Keyboard, Layers, Plus,
 import { StatCard } from '../../components/ui';
 import { ProgressRing, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
+import { isOfflineQueued } from '../../integration/offline';
 import {
   cardGrades, cardHeadword, cardLimits, facetLabels, gradeLabels, gradePreviews, isCardReadable, notifyCardsChanged, outcomeFor,
   type CardContext, type CardGrade, type CardReviewResult, type CardsDeck, type CardsSummary, type ReviewCard,
@@ -202,6 +203,7 @@ export function CardSession({ token, context, sessionId = null, deck, compact = 
     try {
       const result = await requestApi<CardReviewResult>(`/learning/cards/${encodeURIComponent(card.id)}/review`, token, {
         method: 'POST', body: { grade, durationMs: ms, context, sessionId: context === 'session' ? sessionId : null, clientId },
+        offline: { label: 'Révision de carte' },
       });
       setSummary(result.summary);
       const fresh = result.card;
@@ -217,6 +219,8 @@ export function CardSession({ token, context, sessionId = null, deck, compact = 
       }));
       notifyCardsChanged();
     } catch (error) {
+      // Hors ligne (EVO-067) : la révision est gardée sur l'appareil et partira au retour d'Internet (idempotente).
+      if (isOfflineQueued(error)) return;
       if (attempt === 0) {
         await wait(RETRY_MS);
         return send(card, grade, ms, clientId, 1);

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect as baseExpect, test, type Page } from '@playwright/test';
-import { hostedPublicFiles } from '../hosted-public';
+import { generatedPublicFiles, hostedPublicFiles } from '../hosted-public';
 
 // Application installable sur le simulateur : bandeau des téléphones dans l'espace, guide (menu du compte, page publique
 // /application, vitrine, connexion), invite d'installation du navigateur simulée (`beforeinstallprompt`), appli déjà
@@ -159,7 +159,7 @@ test('ordinateur : pas de bandeau dans l’espace, le menu du compte propose le 
 });
 
 test('version hébergée : le manifeste, le service worker et tout ce qu’ils citent sont publiés', () => {
-  const published = new Set(hostedPublicFiles());
+  const published = new Set([...hostedPublicFiles(), ...generatedPublicFiles]);
   const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
   const manifest = JSON.parse(read('../public/manifest.webmanifest')) as { icons: { src: string }[]; screenshots: { src: string }[] };
   const fromWorker = [...read('../public/sw.js').matchAll(/'(\/[\w./-]+\.\w+)'/g)].map((match) => match[1]);

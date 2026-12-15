@@ -14,3 +14,6 @@ export function hostedPublicFiles(publicDir = new URL('./public/', import.meta.u
     ...folders.flatMap((folder) => readdirSync(new URL(`${folder}/`, publicDir)).map((name) => `${folder}/${name}`)),
   ];
 }
+
+/** Fichiers produits par le build lui-même (vite.config.ts), publiés dans les deux modes : liste des fichiers du service worker. */
+export const generatedPublicFiles = ['asset-list.json'];

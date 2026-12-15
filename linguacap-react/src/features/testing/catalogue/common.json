@@ -1150,14 +1150,61 @@
     {
       "id": "common.erreurs.hors-connexion",
       "area": "erreurs",
-      "title": "Page « Vous êtes hors connexion »",
+      "title": "Page « Vous êtes hors connexion »",
       "where": "Site publié ou application installée",
       "steps": [
-        "Ouvrir LinguaCap une première fois avec Internet.",
+        "Dans un navigateur où LinguaCap n’a jamais été ouvert, ouvrir la page d’accueil une fois avec Internet, sans se connecter.",
         "Couper Internet (mode avion).",
-        "Ouvrir ou recharger une page, puis rétablir Internet."
+        "Recharger la page, puis rétablir Internet."
       ],
-      "expected": "La page « Vous êtes hors connexion » s’affiche avec « Réessayer » et « Votre travail déjà enregistré est conservé. » ; au retour de la connexion, la page se recharge d’elle-même."
+      "expected": "La page « Vous êtes hors connexion » s’affiche avec « Réessayer » et « Votre travail déjà enregistré est conservé. » ; au retour de la connexion, la page se recharge d’elle-même. (Une fois l’espace ouvert sur l’appareil, c’est l’application elle-même qui se rouvre hors ligne.)"
+    },
+    {
+      "id": "common.erreurs.hors-ligne-espace",
+      "area": "erreurs",
+      "title": "Continuer dans son espace sans Internet",
+      "where": "/espace",
+      "steps": [
+        "Avec Internet, ouvrir son espace puis quelques écrans (accueil, messages, cartes…).",
+        "Couper Internet (mode avion), attendre deux secondes.",
+        "Rouvrir les écrans déjà visités, puis un écran jamais ouvert sur cet appareil."
+      ],
+      "expected": "Le bandeau « Hors ligne : vous pouvez continuer… » s’affiche en bas ; les écrans déjà ouverts s’affichent avec leurs dernières données ; un écran jamais ouvert indique qu’il s’affichera au retour d’Internet, sans page d’erreur."
+    },
+    {
+      "id": "common.erreurs.hors-ligne-reponses",
+      "area": "erreurs",
+      "title": "Réponses gardées hors ligne puis envoyées au retour d’Internet",
+      "where": "/espace/cartes",
+      "steps": [
+        "Sans Internet, réviser quelques cartes (ou jouer à un jeu de cartes), avancer dans une séance et envoyer un message.",
+        "Regarder le bandeau et le fil de messages.",
+        "Rétablir Internet."
+      ],
+      "expected": "Le bandeau compte les réponses « en attente » ; le message apparaît avec « Hors ligne : partira au retour d’Internet ». Au retour : « Connexion rétablie : N réponses envoyées », le message part une seule fois et les écrans se mettent à jour (révisions, avancement de la séance)."
+    },
+    {
+      "id": "common.erreurs.hors-ligne-refus",
+      "area": "erreurs",
+      "title": "Action impossible hors ligne : message clair, saisie gardée",
+      "where": "/espace/profil",
+      "steps": [
+        "Sans Internet, modifier sa présentation dans « Mon profil » et cliquer « Enregistrer ».",
+        "Rétablir Internet et cliquer de nouveau « Enregistrer »."
+      ],
+      "expected": "« Vous êtes hors ligne : cette action sera possible au retour d’Internet. Ce que vous avez saisi reste à l’écran. » s’affiche, le texte saisi reste dans le champ ; avec Internet, l’enregistrement réussit."
+    },
+    {
+      "id": "common.erreurs.hors-ligne-rouvrir",
+      "area": "erreurs",
+      "title": "Rouvrir l’application sans Internet",
+      "where": "Site publié ou application installée",
+      "steps": [
+        "Avec Internet, se connecter et ouvrir son espace (attendre quelques secondes que l’application se garde sur l’appareil).",
+        "Fermer l’application ou l’onglet, couper Internet, rouvrir LinguaCap.",
+        "Rétablir Internet."
+      ],
+      "expected": "L’espace se rouvre sans Internet, connecté, avec les données déjà vues et le bandeau « Hors ligne » ; au retour d’Internet, la session reprend sans demander de se reconnecter et les écrans se mettent à jour."
     },
     {
       "id": "common.espace-testeur.acces",

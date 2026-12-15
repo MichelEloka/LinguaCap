@@ -6,6 +6,7 @@ import {
 import { Badge, ProgressBar } from '../../components/ui';
 import { Facts, ListItem, ProgressRing, SkeletonCard } from '../../design/kit';
 import { requestApi } from '../../integration/api';
+import { isOfflineQueued } from '../../integration/offline';
 import type {
   ActivityKind, ExerciseAnswer, ExerciseState, Lexicon, MissionDefinition, MissionView, QuestionItem, QuestionView, ReviewItem,
 } from '../../integration/v4';
@@ -109,6 +110,21 @@ export interface ActivityDetail {
   mockFamily?: string | null;
 }
 interface SessionDetail { session: SessionSummary; enrollmentId: string; levelCode: string; activities: ActivityDetail[]; lexicon?: Lexicon | null }
+
+/**
+ * Avancement hors ligne (EVO-067) : ce que le service répondra une fois l'écriture envoyée (activité commencée ou
+ * terminée ; séance terminée quand toutes ses activités le sont).
+ */
+export function offlineProgress(session: SessionSummary, activityId: string, completed: boolean): SessionSummary {
+  const activities = session.activities.map((item) => item.id !== activityId ? item
+    : { ...item, status: completed ? 'completed' as const : item.status === 'todo' ? 'started' as const : item.status });
+  const finished = activities.length > 0 && activities.every((item) => item.status === 'completed');
+  return {
+    ...session, activities,
+    status: finished ? 'completed' : session.status === 'planned' || session.status === 'late' ? 'in_progress' : session.status,
+    completedAt: finished ? session.completedAt ?? new Date().toISOString() : session.completedAt,
+  };
+}
 
 const dueFormat = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const dayFormat = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -377,6 +393,8 @@ function SessionComplete({ detail, grades, token }: { detail: SessionDetail; gra
 
 function SessionReader({ sessionId, token }: { sessionId: string; token: string }) {
   const [detail, setDetail] = useState<SessionDetail | null>(null);
+  const detailRef = useRef<SessionDetail | null>(null);
+  detailRef.current = detail;
   const [grades, setGrades] = useState<Grade[]>([]);
   const [loadError, setLoadError] = useState('');
   const [actionError, setActionError] = useState('');
@@ -408,7 +426,17 @@ function SessionReader({ sessionId, token }: { sessionId: string; token: string 
   // Ouvrir une activité la marque commencée : la séance passe « en cours » et sa reprise est possible.
   const save = useCallback(async (activityId: string, body: { state?: object; completed?: boolean; attemptId?: string }) => {
     const activity = encodeURIComponent(activityId);
-    const session = await requestApi<SessionSummary>(`/learning/sessions/${id}/activities/${activity}/progress`, token, { method: 'PUT', body, keepalive: true });
+    let session: SessionSummary;
+    try {
+      session = await requestApi<SessionSummary>(`/learning/sessions/${id}/activities/${activity}/progress`, token, {
+        method: 'PUT', body, keepalive: true, offline: { label: 'Avancement de la séance', replace: true },
+      });
+    } catch (failure) {
+      // Hors ligne (EVO-067) : l'avancement est gardé sur l'appareil et la séance avance comme en ligne.
+      const known = detailRef.current?.session;
+      if (!isOfflineQueued(failure) || !known) throw failure;
+      session = offlineProgress(known, activityId, Boolean(body.completed));
+    }
     setDetail((current) => current && ({
       ...current,
       session,

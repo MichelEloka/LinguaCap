@@ -29,6 +29,15 @@ export default defineConfig(({ mode }) => {
           }
         },
       },
+      {
+        // Hors connexion (EVO-067) : liste des fichiers du build, que le service worker garde tous une fois l'espace ouvert.
+        name: 'linguacap-asset-list',
+        apply: 'build',
+        generateBundle(_options, bundle) {
+          const files = Object.keys(bundle).filter((name) => name.startsWith('assets/') && /\.(js|css|woff2)$/.test(name)).sort();
+          this.emitFile({ type: 'asset', fileName: 'asset-list.json', source: JSON.stringify(files.map((name) => `/${name}`)) });
+        },
+      },
     ],
     envDir,
     build: { copyPublicDir: !hosted },

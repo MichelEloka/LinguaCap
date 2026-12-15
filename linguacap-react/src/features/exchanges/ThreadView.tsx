@@ -10,10 +10,11 @@
  * à droite) ; fil fermé (lien retiré, suiveur effacé) : bandeau « Ce fil est fermé » et lecture seule.
  */
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { AlertCircle, ArrowLeft, CheckCheck, Clock3, Loader2, Lock, MessageCircle, RotateCcw, Send } from 'lucide-react';
+import { AlertCircle, ArrowLeft, CheckCheck, Clock3, CloudOff, Loader2, Lock, MessageCircle, RotateCcw, Send } from 'lucide-react';
 import { Callout, Chip, Skeleton, useToast } from '../../design/kit';
-import { requestApi } from '../../integration/api';
+import { requestApi, tokenOwner } from '../../integration/api';
 import { useLiveSignal } from '../../integration/live';
+import { isOfflineQueued, useQueuedWrites } from '../../integration/offline';
 import { realtimeStatus } from '../../integration/realtime';
 import {
   channelLabels, messageLimits, messageProblem, roleNamesOf, threadKey, threadQuery, type MessageChannel, type ReadMessagesResult,
@@ -167,6 +168,9 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const ref = { learnerId, channel, followerId };
+  const sendPath = `/messages/threads/${encodeURIComponent(learnerId)}/${channel}${threadQuery(ref)}`;
+  // Messages écrits hors ligne (EVO-067), encore sur l'appareil.
+  const queued = useQueuedWrites(tokenOwner(token), sendPath);
   const key = threadKey(learnerId, channel, followerId);
 
   const publish = useCallback((next: Thread) => { setThread(next); onChangeRef.current?.(next); }, []);
@@ -235,13 +239,16 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
     stick.current = true;
     const request: SendMessageRequest = { text: item.text, clientId: item.clientId, ...(item.alertId ? { alertId: item.alertId } : {}) };
     try {
-      const message = await requestApi<ThreadMessage>(`/messages/threads/${encodeURIComponent(learnerId)}/${channel}${threadQuery(ref)}`, token, { method: 'POST', body: request });
+      const message = await requestApi<ThreadMessage>(sendPath, token, { method: 'POST', body: request, offline: { label: 'Message' } });
       setPending((list) => list.filter((entry) => entry.clientId !== item.clientId));
       setMessages((current) => sortMessages([...current.filter((entry) => entry.id !== message.id), message]));
       if (thread) publish({ ...thread, lastMessage: { id: message.id, authorRole: message.authorRole, preview: message.text.slice(0, messageLimits.preview), sentAt: message.sentAt }, unread: 0 });
       notifyAttentionChanged();
       return true;
     } catch (failure) {
+      // Hors ligne (EVO-067) : le message est gardé sur l'appareil (même écran ou non) et partira au retour d'Internet ;
+      // il s'affiche depuis la file d'attente jusque-là.
+      if (isOfflineQueued(failure)) { setPending((list) => list.filter((entry) => entry.clientId !== item.clientId)); return true; }
       setPending((list) => list.map((entry) => entry.clientId === item.clientId ? { ...entry, failed: true } : entry));
       toast(errorText(failure), 'warning');
       return true;
@@ -370,6 +377,13 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
                   </p>
                 )}
               </div>
+            ))}
+            {queued.map((item) => (
+              <article key={item.id} className="ex-msg is-own is-pending is-offline">
+                <div className="ex-bubble"><p>{(item.body as { text?: string } | null)?.text ?? ''}</p>
+                  <span className="ex-msg-state"><CloudOff size={13} aria-hidden="true" /> Hors ligne : partira au retour d’Internet</span>
+                </div>
+              </article>
             ))}
           </>
         )}

@@ -3,6 +3,10 @@ import { createClient, type Session } from '@supabase/supabase-js';
 import { apiBase, isApiMode, supabaseKey, supabaseUrl } from '../app/config';
 import { forgetAvatarPhotos, rememberAvatarPhotos } from '../design/kit';
 import { mockAuthAccounts, mockAuthEmail, mockPassword, resetMockAuthAccounts, saveMockAuthAccount } from './mock-auth';
+import {
+  deviceOffline, flushOutbox, isNetworkFailure, noteOffline, noteOnline, OfflineError, OfflineQueuedError, queueWrite, recallRead, rememberRead,
+  type QueuedWrite,
+} from './offline';
 import { levelCodes, type CurrentProfileV2, type LevelCode, type TeacherProfile } from './v2';
 
 /**
@@ -195,6 +199,25 @@ export function createReauthClient(): AuthClient | null {
   }
 }
 
+/**
+ * Session gardée par Supabase sur cet appareil (EVO-067). Hors ligne, un jeton expiré ne peut pas être renouvelé :
+ * Supabase annonce « aucune session » tout en la gardant (il ne l'efface que si le service la refuse). L'espace s'ouvre
+ * quand même avec elle, sur les données gardées ; Supabase renouvelle le jeton au retour d'Internet.
+ */
+export function storedSession(): Session | null {
+  if (isMockMode || !supabase || !supabaseUrl) return null;
+  try {
+    const raw = window.localStorage.getItem(`sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`);
+    const value: unknown = raw ? JSON.parse(raw) : null;
+    if (typeof value !== 'object' || value === null) return null;
+    const session = value as Partial<Session>;
+    return typeof session.access_token === 'string' && typeof session.refresh_token === 'string' && typeof session.user?.id === 'string'
+      ? session as Session : null;
+  } catch {
+    return null;
+  }
+}
+
 // Les photos connues d'une session ne survivent pas à la déconnexion (un autre compte peut se connecter ensuite).
 supabase?.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') forgetAvatarPhotos(); });
 
@@ -343,11 +366,84 @@ function retryableFailure(error: unknown): boolean {
   return !(error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError'));
 }
 
-export async function requestApi<T = unknown>(
-  path: string,
-  token?: string,
-  options?: { method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: unknown; idempotencyKey?: string; keepalive?: boolean },
-): Promise<T> {
+/** Écriture rejouable hors ligne (EVO-067) : gardée sur l'appareil puis envoyée au retour d'Internet. */
+export interface OfflineWrite {
+  /** Libellé lisible de l'écriture (« Révision de carte »). */
+  label: string;
+  /** Seule la dernière écriture de la même adresse compte (avancement d'une activité). */
+  replace?: boolean;
+}
+
+export interface RequestOptions {
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+  body?: unknown;
+  idempotencyKey?: string;
+  keepalive?: boolean;
+  /** Écriture sûre à rejouer (idempotente) : hors ligne, elle part dans la file d'attente au lieu d'échouer. */
+  offline?: OfflineWrite;
+}
+
+/** Compte d'un jeton (mémoire hors ligne) : son sujet, ou le jeton simulé lui-même. */
+export function tokenOwner(token: string): string | null {
+  return tokenSubject(token) ?? (isMockMode && token.startsWith('mock-') ? token : null);
+}
+
+/** Lectures jamais gardées sur l'appareil (exports de données, gros volumes ponctuels). */
+const unkeptReads = /\/export(\b|\/|\?)|\/me\/data/;
+
+/**
+ * Appel de la passerelle. Hors ligne (EVO-067) : une lecture déjà faite sur cet appareil est resservie depuis sa
+ * mémoire ; une écriture déclarée rejouable (`offline`) est gardée puis envoyée au retour d'Internet (erreur
+ * `OFFLINE_QUEUED`, que l'écran traite comme une réussite) ; toute autre action échoue avec un message clair (`OFFLINE`).
+ */
+export async function requestApi<T = unknown>(path: string, token?: string, options?: RequestOptions): Promise<T> {
+  const owner = token ? tokenOwner(token) : null;
+  const method = options?.method ?? 'GET';
+  if (owner && deviceOffline()) return offlineAnswer<T>(owner, path, options);
+  try {
+    const result = await sendRequest<T>(path, token, options);
+    noteOnline();
+    if (owner && method === 'GET' && !unkeptReads.test(path)) void rememberRead(owner, path, result);
+    return result;
+  } catch (error) {
+    if (!owner || !isNetworkFailure(error)) throw error;
+    noteOffline();
+    // Une lecture repart de la mémoire ; une écriture n'est mise en file que si elle est rejouable sans risque.
+    return offlineAnswer<T>(owner, path, options);
+  }
+}
+
+async function offlineAnswer<T>(owner: string, path: string, options?: RequestOptions): Promise<T> {
+  if (!options) {
+    const kept = await recallRead(owner, path);
+    if (kept) return rememberPeople(kept.body as T);
+    throw new OfflineError('Hors ligne : cet écran n’a pas encore été ouvert sur cet appareil. Il s’affichera au retour d’Internet.');
+  }
+  if (!options.offline) throw new OfflineError();
+  await queueWrite({
+    owner, path, method: options.method, body: options.body, idempotencyKey: options.idempotencyKey,
+    label: options.offline.label, replace: options.offline.replace,
+  });
+  throw new OfflineQueuedError(options.offline.label);
+}
+
+/** Envoie les écritures gardées hors ligne du compte de `token` (retour d'Internet, ouverture de l'espace). */
+export async function syncOfflineWrites(token: string) {
+  const owner = tokenOwner(token);
+  if (!owner || deviceOffline()) return { sent: 0, failed: 0 };
+  const result = await flushOutbox(owner, async (item: QueuedWrite) => {
+    try {
+      await sendRequest(item.path, token, { method: item.method, body: item.body, idempotencyKey: item.idempotencyKey });
+      noteOnline();
+    } catch (error) {
+      if (isNetworkFailure(error)) noteOffline();
+      throw error;
+    }
+  });
+  return result;
+}
+
+async function sendRequest<T = unknown>(path: string, token?: string, options?: RequestOptions): Promise<T> {
   if (isMockMode) {
     const { mockRequest } = await import('./mock-api');
     try {
