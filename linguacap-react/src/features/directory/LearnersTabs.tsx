@@ -11,6 +11,7 @@ import { attentionChangedEvent } from '../../integration/exchanges';
 import { parseRequestList } from '../../integration/directory';
 import { REQUESTS_PATH } from './directory-navigation';
 import './directory.css';
+import { useLiveTick } from '../../integration/live';
 
 /**
  * Nombre de demandes en attente (professeur : reçues ; administration : toutes) : `undefined` pendant la lecture, null si
@@ -18,6 +19,8 @@ import './directory.css';
  */
 export function usePendingRequestCount(token: string) {
   const [count, setCount] = useState<number | null | undefined>(undefined);
+  // EVO-080 : demande reçue, retirée ou expirée : relue en direct.
+  const live = useLiveTick(['directory', 'assignments']);
   useEffect(() => {
     let active = true;
     const read = () => requestApi('/teacher-requests?status=pending', token).then(
@@ -28,7 +31,7 @@ export function usePendingRequestCount(token: string) {
     // Relu après une acceptation, un refus ou un retrait (`notifyAttentionChanged`).
     window.addEventListener(attentionChangedEvent, read);
     return () => { active = false; window.removeEventListener(attentionChangedEvent, read); };
-  }, [token]);
+  }, [token, live]);
   return count;
 }
 

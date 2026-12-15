@@ -14,6 +14,7 @@ import {
 } from './staff-kit';
 import { learnersAwaitingDecision, usePendingContracts } from './staff-contracts';
 import { LearnersTabs } from '../directory/LearnersTabs';
+import { OnlineBadge } from '../presence/OnlineBadge';
 
 interface Filter { id: string; label: string; test: (learner: LearnerOverview) => boolean }
 
@@ -51,6 +52,7 @@ function LearnerRow({ learner, contract, corrections, onMessage }: {
           <Avatar name={name} size={38} />
           <span className="staff-person-text">
             <Link className="staff-person-link" to={learnerUrl(learner.learnerId)}>{name}</Link>
+            <OnlineBadge id={learner.learnerId} />
             <small>{tracking.lastActivityAt ? `Actif ${relativeDay(tracking.lastActivityAt)}`
               : path?.status === 'draft' ? `Parcours créé ${relativeDay(path.createdAt)}` : 'Pas encore d’activité'}</small>
           </span>

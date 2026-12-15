@@ -30,7 +30,7 @@ import {
   stationState, statusTone, type JourneyStation,
 } from './learner-common';
 import { threadHref, threadKeyOf, type Thread } from '../../integration/exchanges';
-import { ThreadAvatar } from '../exchanges/ThreadView';
+import { ThreadAvatar, threadPersonId } from '../exchanges/ThreadView';
 import { shortMoment } from '../exchanges/common';
 import { CardsTodayCard } from '../cards/CardsTodayCard';
 import { PracticeRecoCard } from '../practice/PracticeRecoCard';
@@ -38,6 +38,7 @@ import { CourseRecoCard } from '../sessions/CourseRecoCard';
 import { PlanningSessionRow } from './learner-views';
 import { StreakCard } from '../streak/streak-ui';
 import '../exchanges/home.css';
+import { OnlineBadge } from '../presence/OnlineBadge';
 
 function NextSession({ enrollment, next, path }: { enrollment: PlannedEnrollment | null; next?: SessionSummary; path: PathView | null }) {
   const sessions = enrollment?.sessions ?? [];
@@ -308,7 +309,7 @@ function MessagePreview({ threads }: { threads: Thread[] | null }) {
               <li key={threadKeyOf(thread)} className={thread.unread ? 'is-unread' : undefined}>
                 <ThreadAvatar thread={thread} side="learner" size={36} />
                 <div className="ld-thread-preview">
-                  <span className="ld-thread-preview-top"><strong>{thread.title}</strong><time dateTime={last.sentAt}>{shortMoment(last.sentAt)}</time></span>
+                  <span className="ld-thread-preview-top"><strong>{thread.title}</strong><OnlineBadge id={threadPersonId(thread, 'learner')} /><time dateTime={last.sentAt}>{shortMoment(last.sentAt)}</time></span>
                   <p>{own ? 'Vous : ' : ''}{last.preview}</p>
                   <Link className="ld-thread-reply" to={threadHref(thread.learnerId, thread.channel, thread.followerId)} aria-label={`Répondre à ${thread.title}`}>
                     <Reply size={14} aria-hidden="true" /> Répondre</Link>

@@ -6,13 +6,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { requestApi } from '../../integration/api';
 import { cardsChangedEvent, type CardsOverview } from '../../integration/cards';
+import { useLiveSignal } from '../../integration/live';
 
 export function errorText(error: unknown) {
   return error instanceof Error && error.name !== 'TimeoutError' && error.message ? error.message : 'Le service est momentanément indisponible. Réessayez.';
 }
 
-/** Relance `reload` quand l'onglet redevient visible et quand une carte change (révision, réglages). */
-export function useLiveRefresh(reload: () => void, enabled = true) {
+/**
+ * Relance `reload` quand l'onglet redevient visible et quand une carte change (révision, réglages) : ici, sur un autre
+ * appareil ou par l'équipe (signal temps réel `cards`, EVO-080).
+ */
+export function useLiveRefresh(reload: () => void, enabled = true, learner?: string | null) {
+  useLiveSignal(['cards'], reload, { learner: learner ?? null, enabled, minGapMs: 3000 });
   const latest = useRef(reload);
   latest.current = reload;
   useEffect(() => {
@@ -48,7 +53,7 @@ export function useCardsOverview(token: string, learnerId?: string, live = true)
     );
     return () => { active = false; };
   }, [token, learnerId, tick]);
-  useLiveRefresh(reload, live);
+  useLiveRefresh(reload, live, learnerId);
   return { overview, failure, reload };
 }
 

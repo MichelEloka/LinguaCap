@@ -16,6 +16,7 @@ import { UserSheet } from './admin-user-sheet';
 import { TesterInviteNote } from '../testing/tester-context';
 import './admin.css';
 import '../follower/follower.css';
+import { OnlineBadge } from '../presence/OnlineBadge';
 
 type InvitationStatus = 'pending' | 'accepted' | 'expired' | 'cancelled';
 
@@ -425,7 +426,8 @@ export function UsersPanel({ profile, token, initialSelected = null, onChanged }
   onChanged?: () => void;
 }) {
   const [refresh, setRefresh] = useState(0);
-  useLiveSignal(['accounts', 'assignments', 'signups', 'deletions'], () => setRefresh((count) => count + 1), { minGapMs: 2_000 });
+  // EVO-080 : aussi le profil ou le statut d'un élève (`learner`), les droits et le profil des autres comptes (`accounts`).
+  useLiveSignal(['accounts', 'assignments', 'signups', 'deletions', 'learner'], () => setRefresh((count) => count + 1), { minGapMs: 2_000 });
   const { users: listed, error } = useAdminUsers(token, true, refresh);
   // Une inscription à valider ou un compte effacé ne sont pas des comptes à gérer ici (onglets dédiés).
   const users = useMemo(() => listed?.filter((user) => user.status === 'active' || user.status === 'disabled') ?? null, [listed]);
@@ -507,6 +509,7 @@ export function UsersPanel({ profile, token, initialSelected = null, onChanged }
                         <Avatar name={user.displayName} size={38} />
                         <span><strong>{user.displayName}{user.id === profile.id && <em className="admin-you">vous</em>}</strong>
                           <small>{user.email ?? 'Adresse non liée à une invitation'}</small>
+                          <OnlineBadge id={user.id} />
                           <TestingBadges tester={user.tester} testAccount={user.testAccount} /></span>
                       </span>
                     </th>

@@ -26,6 +26,7 @@ import { errorText, firstNameOf, fullMoment, newClientId, PersonAvatar, plural, 
 import { AnchorSlot, QuestionAnchorsProvider, type AnchorMark } from './QuestionAnchors';
 import { ModeratedText, ReportLink } from '../reports/ReportActions';
 import './exchanges.css';
+import { OnlineBadge } from '../presence/OnlineBadge';
 
 type Side = 'learner' | 'staff';
 
@@ -99,6 +100,7 @@ function QuestionCard({ question, side, token, onReply, onView }: {
         {side === 'staff' && <PersonAvatar name={question.learnerName} size={40} />}
         <div className="ex-qcard-who">
           <strong>{side === 'staff' ? question.learnerName : question.activityTitle}</strong>
+          {side === 'staff' && <OnlineBadge id={question.learnerId} />}
           <small>{side === 'staff' ? <>{question.activityTitle}</> : <>{contextLabels[question.context]}</>} · {question.levelCode} · {shortMoment(question.createdAt)}</small>
         </div>
         <span className="ex-qcard-tags">

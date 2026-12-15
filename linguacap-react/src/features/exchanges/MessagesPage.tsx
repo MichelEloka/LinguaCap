@@ -11,13 +11,14 @@ import { HelpCircle, Inbox, MessagesSquare, RotateCcw } from 'lucide-react';
 import { PageHeading } from '../../components/ui';
 import { Callout, SearchField, Segmented, SkeletonCard, SplitView } from '../../design/kit';
 import { requestApi } from '../../integration/api';
-import { useLive } from '../../integration/live';
+import { useLive, useLiveTick } from '../../integration/live';
 import { realtimeStatus } from '../../integration/realtime';
 import { parseThreadKey, sameThread, threadKeyOf, type Thread, type ThreadList, type ThreadRef } from '../../integration/exchanges';
 import { relationLabels, relationOf, type FollowedList, type FollowerLinkList } from '../../integration/followers';
 import { useAttention } from './attention';
 import { errorText, plural, shortMoment } from './common';
-import { ThreadAvatar, ThreadView, threadRole, type ThreadSide } from './ThreadView';
+import { ThreadAvatar, ThreadView, threadPersonId, threadRole, type ThreadSide } from './ThreadView';
+import { OnlineBadge } from '../presence/OnlineBadge';
 import './exchanges.css';
 
 type Side = ThreadSide;
@@ -42,6 +43,8 @@ function useCompact() {
  */
 function useRelations(token: string, side: Side, needed: boolean) {
   const [relations, setRelations] = useState<Map<string, string>>(() => new Map());
+  // EVO-080 : lien de suiveur créé, changé ou clos : relu en direct.
+  const live = useLiveTick(['followers'], { enabled: needed && side !== 'staff' });
   useEffect(() => {
     if (!needed || side === 'staff') return;
     let active = true;
@@ -52,7 +55,7 @@ function useRelations(token: string, side: Side, needed: boolean) {
         .map((item) => [item.learnerId, relationLabels[relationOf(item.relation)].short] as const));
     read.then((entries) => { if (active) setRelations(new Map(entries)); }, () => undefined);
     return () => { active = false; };
-  }, [token, side, needed]);
+  }, [token, side, needed, live]);
   return (thread: Pick<Thread, 'channel' | 'learnerId' | 'followerId'>) => thread.channel !== 'follower' ? null
     : relations.get(side === 'learner' ? thread.followerId ?? '' : thread.learnerId) ?? null;
 }
@@ -70,6 +73,7 @@ function ThreadRow({ thread, side, relation, current, onOpen }: { thread: Thread
         <span className="ex-row-main">
           <span className="ex-row-top">
             <strong>{name}</strong>
+            <OnlineBadge id={threadPersonId(thread, side)} />
             {last && <time dateTime={last.sentAt}>{shortMoment(last.sentAt)}</time>}
           </span>
           {(side !== 'staff' || thread.channel !== 'teacher') && <small className="ex-row-role">{threadRole(thread, side, relation)}</small>}
@@ -99,7 +103,7 @@ export function MessagesPage({ token, side }: { token: string; side: Side }) {
   const unreadSignal = attention.count('messages');
   // Liste gardée (EVO-065) : affichée aussitôt au retour sur l'écran, relue à chaque signal de la messagerie.
   const live = useLive<Thread[]>('message-threads', () => requestApi<ThreadList>('/messages/threads', token).then((list) => list.threads),
-    { kinds: ['messages'] });
+    { kinds: ['messages', 'assignments', 'followers', 'accounts'] });
   // Le suiveur ne voit que ses fils (le service n'en sert pas d'autre ; garde de l'interface en plus).
   const threads = useMemo(() => live.data && (side === 'follower' ? live.data.filter((thread) => thread.channel === 'follower') : live.data),
     [live.data, side]);

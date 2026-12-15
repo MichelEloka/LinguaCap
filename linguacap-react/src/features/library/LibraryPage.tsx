@@ -29,6 +29,7 @@ import { PracticeBanner } from '../practice/PracticeBanner';
 import { ModuleReviewCard, reviewedModule } from '../testing/module-reviews';
 import '../pilot/learner-dashboard.css';
 import './library.css';
+import { useLiveTick } from '../../integration/live';
 
 const kindIcons: Record<LibraryActivityItem['kind'], typeof BookOpen> = { lesson: BookOpen, exercise: PencilLine, mission: Target };
 const kindLabels: Record<LibraryActivityItem['kind'], string> = { lesson: 'Leçon', exercise: 'Exercice', mission: 'Mission' };
@@ -184,6 +185,8 @@ export function LibraryPage({ token }: { token: string }) {
   const [failure, setFailure] = useState('');
   const [retry, setRetry] = useState(0);
   const [query, setQuery] = useState('');
+  // EVO-080 : cours publié, séance ou remise faite ailleurs : bibliothèque relue en direct.
+  const live = useLiveTick(['catalogue', 'learner', 'results', 'path'], { minGapMs: 2000 });
 
   useEffect(() => {
     let active = true;
@@ -199,7 +202,7 @@ export function LibraryPage({ token }: { token: string }) {
       setMissions(sent);
     }).catch((error: unknown) => { if (active) setFailure(errorText(error)); });
     return () => { active = false; };
-  }, [token, retry]);
+  }, [token, retry, live]);
 
   const latestMissions = useMemo(() => {
     const latest = new Map<string, MissionSummary>();

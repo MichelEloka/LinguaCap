@@ -18,6 +18,7 @@ import {
   type JourneyStep,
 } from '../journey';
 import './teacher-onboarding.css';
+import { useLiveTick } from '../../integration/live';
 
 type ProfileWithTeacher = Profile & { teacherProfile?: TeacherProfile | null };
 
@@ -31,6 +32,8 @@ export function useTeacherProfile(profile: Profile, token: string) {
   const [state, setState] = useState<{ checked: boolean; teacherProfile: TeacherProfile | null }>(() => ({
     checked: !teacher || carried, teacherProfile: (profile as ProfileWithTeacher).teacherProfile ?? null,
   }));
+  // EVO-080 : fiche complétée sur un autre appareil : relue en direct.
+  const live = useLiveTick(['accounts', 'directory'], { enabled: teacher && !carried, minGapMs: 2000 });
   useEffect(() => {
     if (!teacher || carried) return;
     let active = true;
@@ -39,7 +42,7 @@ export function useTeacherProfile(profile: Profile, token: string) {
       () => { if (active) setState({ checked: true, teacherProfile: null }); },
     );
     return () => { active = false; };
-  }, [teacher, carried, token]);
+  }, [teacher, carried, token, live]);
   return {
     teacherProfile: state.teacherProfile,
     needsOnboarding: teacher && state.checked && state.teacherProfile !== null

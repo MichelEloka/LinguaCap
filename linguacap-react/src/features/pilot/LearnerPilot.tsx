@@ -12,6 +12,7 @@ import { DiagnosticPage } from './study-diagnostic';
 import { useAttention } from '../exchanges/attention';
 import { CardsBadge } from '../cards/CardsBadge';
 import { seesTests } from '../testing/testing-navigation';
+import { useLiveSignal, useLiveTick } from '../../integration/live';
 
 const LearnerOnboarding = lazy(() => import('../onboarding/LearnerOnboarding').then((module) => ({ default: module.LearnerOnboarding })));
 const LearnerContractPage = lazy(() => import('./learner-contract').then((module) => ({ default: module.LearnerContractPage })));
@@ -62,6 +63,8 @@ function OnboardingCover() {
 function ContractBadge({ token }: { token: string }) {
   const { pathname } = useLocation();
   const [count, setCount] = useState<number>();
+  // EVO-080 : contrat proposé par le professeur : pastille relue en direct.
+  const live = useLiveTick(['contracts', 'path'], { minGapMs: 1500 });
   useEffect(() => {
     let active = true;
     requestApi<PathView | null>('/learning/path', token).then(
@@ -69,7 +72,7 @@ function ContractBadge({ token }: { token: string }) {
       () => { /* service antérieur ou erreur passagère : la pastille reste inchangée */ },
     );
     return () => { active = false; };
-  }, [token, pathname]);
+  }, [token, pathname, live]);
   useWorkspaceBadge('/espace/contrat', count);
   return null;
 }
@@ -92,6 +95,8 @@ export function LearnerPilot({ token, name, profile, onProfileChange }: {
   }, [token]);
 
   useEffect(() => { void reload(); }, [reload]);
+  // EVO-080 : accueil terminé sur un autre appareil, parcours validé par le professeur : relu en direct.
+  useLiveSignal(['learner', 'path', 'contracts', 'assignments'], () => { void reload(); }, { minGapMs: 2000 });
 
   // Tant que l'accueil n'est pas terminé, l'accueil du jour, le planning et le contrat mènent à l'accueil en étapes ;
   // la bibliothèque (Ciné-club compris), le carnet de mots, les exercices, les cartes, les résultats, les messages, les

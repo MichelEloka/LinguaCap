@@ -16,6 +16,7 @@ import { ExerciseReviewDrawer } from '../pilot/study-review';
 import { FilmPoster, TimeRange } from './cine-common';
 import { articleOf, errorText } from './word-notebook';
 import './cine.css';
+import { useLiveTick } from '../../integration/live';
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
 const percentOf = (result: { correct: number; total: number }) => (result.total ? Math.round((result.correct / result.total) * 100) : 0);
@@ -121,6 +122,8 @@ export function StaffCineTab({ learnerId, learnerName, token, preferredLevel }: 
   const [proposing, setProposing] = useState(false);
   const [review, setReview] = useState<{ attemptId: string; title: string; questions: QuestionView[] | null } | null>(null);
   const id = encodeURIComponent(learnerId);
+  // EVO-080 : résultats, mots et propositions de l'élève : relus en direct.
+  const live = useLiveTick(['results', 'cards', 'recommendations', 'catalogue'], { learner: learnerId, minGapMs: 2000 });
 
   useEffect(() => {
     let active = true;
@@ -133,7 +136,7 @@ export function StaffCineTab({ learnerId, learnerName, token, preferredLevel }: 
       if (active) setData({ overview, words, recommendations });
     }).catch((error: unknown) => { if (active) setFailure(errorText(error)); });
     return () => { active = false; };
-  }, [id, token, reload]);
+  }, [id, token, reload, live]);
 
   const films = useMemo(() => data?.overview.films ?? [], [data]);
   const done = useMemo(() => films.flatMap((film) => film.sequences.filter((sequence) => sequence.lastResult).map((sequence) => ({ film, sequence })))

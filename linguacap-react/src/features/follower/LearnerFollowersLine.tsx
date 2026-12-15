@@ -14,6 +14,7 @@ import { isOpenLink, type LearnerFollowers } from '../../integration/followers';
 import { FollowersManager, readLearnerFollowers, type FollowerManagerRole } from './FollowersManager';
 import { relationShort } from './follower-parts';
 import './follower.css';
+import { useLiveTick } from '../../integration/live';
 
 /** Résumé : « Claire Durand (parent) », « Claire Durand (parent) et 1 autre », « Aucun suiveur ». */
 function summaryOf(data: LearnerFollowers) {
@@ -34,6 +35,9 @@ export function LearnerFollowersLine({ token, learnerId, canInvite, learnerName,
   const [role, setRole] = useState<AccountRole | null>(viewerRole ?? null);
   const [open, setOpen] = useState(false);
 
+  // EVO-080 : suiveur invité, accepté ou retiré : relu en direct (le personnel le reçoit comme signal `learner`).
+  const live = useLiveTick(['learner', 'followers'], { learner: learnerId, minGapMs: 2000 });
+
   useEffect(() => {
     let active = true;
     setHidden(false);
@@ -42,7 +46,7 @@ export function LearnerFollowersLine({ token, learnerId, canInvite, learnerName,
       () => { if (active) setHidden(true); },
     );
     return () => { active = false; };
-  }, [token, learnerId]);
+  }, [token, learnerId, live]);
 
   useEffect(() => {
     if (viewerRole) { setRole(viewerRole); return; }

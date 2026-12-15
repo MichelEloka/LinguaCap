@@ -18,6 +18,7 @@ import { requestApi } from './api';
 import {
   levelCodes, levelRank, type Language, type LanguageLevel, type LevelCode, type PublicLanguage, type PublicLanguageLevel, type StartLevel,
 } from './v2';
+import { useLiveSignal } from '../integration/live';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Équivalences avec les certificats connus (EVO-019)
@@ -179,6 +180,8 @@ function useCatalogue<T>(path: string, token: string | undefined, parse: (raw: u
   const slot = useSyncExternalStore(subscribe, () => slotOf<T>(path));
   useEffect(() => { if (enabled) load(path, token, parse); }, [path, token, parse, enabled]);
   const retry = useCallback(() => { if (enabled) load(path, token, parse, true); }, [path, token, parse, enabled]);
+  // EVO-080 : cours, langue ou niveau publiés : la liste gardée pour la session est relue en direct (compte connecté).
+  useLiveSignal(['catalogue'], retry, { enabled: enabled && Boolean(token), minGapMs: 2000 });
   return { data: slot.data, failed: slot.data === null && slot.failed, loading: slot.loading, retry };
 }
 

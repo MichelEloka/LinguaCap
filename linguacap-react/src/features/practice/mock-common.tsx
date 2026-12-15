@@ -14,6 +14,7 @@ import type { CertificationSection } from '../../integration/practice';
 import type { ExamPart, ExamView, Score } from '../pilot/exams-shared';
 import { errorText, minutesText } from './practice-common';
 import './blancs.css';
+import { useLiveTick } from '../../integration/live';
 
 export const mockSectionIcons: Record<CertificationSection, LucideIcon> = { lesen: BookOpenText, hoeren: Headphones, schreiben: PenLine, sprechen: Mic };
 export const mockSectionNames: Record<CertificationSection, { de: string; fr: string }> = {
@@ -34,6 +35,8 @@ export function useMockList(token: string, level: string | null | undefined, lea
   const [list, setList] = useState<MockExamList | null>(null);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
+  // EVO-080 : sujet proposé, copie remise ou corrigée, réglage d'auto-évaluation changé ailleurs : relus en direct.
+  const live = useLiveTick(['results', 'learner', 'recommendations'], { learner: learnerId ?? null, enabled: Boolean(level), minGapMs: 1500 });
   useEffect(() => {
     if (!level) return undefined;
     let active = true;
@@ -44,7 +47,7 @@ export function useMockList(token: string, level: string | null | undefined, lea
       : requestApi<MockExamList>(`/assessments/mock-exams?level=${code}`, token);
     read.then((view) => { if (active) setList(view); }, (failure: unknown) => { if (active) setError(errorText(failure)); });
     return () => { active = false; };
-  }, [token, level, learnerId, version]);
+  }, [token, level, learnerId, version, live]);
   const reload = useCallback(() => setVersion((value) => value + 1), []);
   const current = list && level && list.levelCode.toUpperCase() === level.toUpperCase() ? list : null;
   return { list: current, error, reload };

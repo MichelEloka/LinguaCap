@@ -7,7 +7,7 @@ import { useInstall } from '../install/install';
 import type { Session } from '@supabase/supabase-js';
 import { Badge, PageHeading } from '../../components/ui';
 import { apiBase, authLinkParams, isApiMode } from '../../app/config';
-import { accessRestrictedEvent, checkHealth, fetchProfile, onApiWrite, profileChangedEvent, roleNames, sessionExpiredEvent, storedSession, supabase } from '../../integration/api';
+import { accessRestrictedEvent, checkHealth, fetchProfile, isRestricted, onApiWrite, profileChangedEvent, roleNames, sessionExpiredEvent, storedSession, supabase } from '../../integration/api';
 import { rankNames } from '../../integration/admin-rights';
 import { forgetOfflineAccount, useOfflineSync, warmOfflineShell } from '../../integration/offline-sync';
 import type { Profile } from '../../integration/api';
@@ -17,7 +17,8 @@ import { forgetUnlock } from '../../integration/device-lock';
 import { DeviceSetupGate, markFreshSignIn, UnlockScreen, useDeviceLock } from '../device/DeviceSetup';
 import { entryPath } from '../../app/device';
 import { connectRealtime } from '../../integration/realtime';
-import { setLiveScope } from '../../integration/live';
+import { leavePresence, startPresence } from '../../integration/presence';
+import { setLiveScope, useLiveSignal } from '../../integration/live';
 import { staffWorkspaceLinks } from '../pilot/staff-navigation';
 import { withDirectoryLink } from '../directory/directory-navigation';
 import { withTestsLink } from '../testing/testing-navigation';
@@ -420,13 +421,17 @@ export function ConnectedPage() {
 
   // Temps réel (EVO-065) : un canal par compte, ouvert avec l'espace et fermé à la déconnexion.
   useEffect(() => (profileId ? connectRealtime(profileId) : undefined), [profileId]);
+  const tokenRef = useRef(token);
+  tokenRef.current = token;
+  // « En ligne » (EVO-081) : battement tant que l'espace est ouvert (compte ouvert seulement : un compte restreint n'a
+  // pas de contacts), contacts en ligne relus au signal.
+  const presenceId = profile && !isRestricted(profile) ? profile.id : null;
+  useEffect(() => (presenceId ? startPresence(() => tokenRef.current ?? null) : undefined), [presenceId]);
 
   // Hors ligne (EVO-067) : les écritures gardées partent au retour d'Internet ; l'application entière est mise en cache
   // une fois l'espace ouvert, pour se rouvrir sans réseau.
   useOfflineSync(token);
   useEffect(() => { if (profileId) warmOfflineShell(); }, [profileId]);
-  const tokenRef = useRef(token);
-  tokenRef.current = token;
 
   // Une session refusée par l'API (expirée ou révoquée) ferme l'espace et renvoie vers la connexion.
   useEffect(() => {
@@ -447,7 +452,9 @@ export function ConnectedPage() {
     function reread() {
       if (rereading.current || !token) return;
       rereading.current = true;
-      fetchProfile(token).then(setProfile, () => undefined).finally(() => { rereading.current = false; });
+      // Profil identique : rien ne change (un signal relit souvent le même profil).
+      fetchProfile(token).then((next) => setProfile((previous) => (previous && JSON.stringify(previous) === JSON.stringify(next) ? previous : next)),
+        () => undefined).finally(() => { rereading.current = false; });
     }
     window.addEventListener(accessRestrictedEvent, reread);
     window.addEventListener(profileChangedEvent, reread);
@@ -456,6 +463,9 @@ export function ConnectedPage() {
       window.removeEventListener(profileChangedEvent, reread);
     };
   }, [token]);
+  // EVO-080 : profil, rôle, droits, rattachement ou langue changés ailleurs (administration, autre appareil) : relu en direct.
+  useLiveSignal(['accounts', 'assignments', 'learner'], () => window.dispatchEvent(new Event(profileChangedEvent)),
+    { learner: profileId, enabled: Boolean(profileId), minGapMs: 2000 });
 
   async function signOut() {
     if (!supabase || signOutBusy) return;
@@ -465,6 +475,7 @@ export function ConnectedPage() {
       // L'appareil ne reçoit plus les notifications du compte (3 s au plus, sans bloquer la déconnexion) ; déconnexion
       // volontaire : plus de déverrouillage par empreinte (la prochaine connexion le proposera de nouveau).
       cancelPushDispatch();
+      await leavePresence();
       if (token) await forgetDevicePush(token);
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) setSignOutError('La déconnexion a échoué. Réessayez.');

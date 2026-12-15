@@ -28,7 +28,9 @@ const normalize = (value: string) => value.toLocaleLowerCase('fr').normalize('NF
 export function ResourcesPage({ token, profile }: { token: string; profile: Profile }) {
   const admin = profile.role === 'admin';
   const [tick, setTick] = useState(0);
-  const list = useLoad<TeacherResource[]>(() => requestApi<ResourceList>('/learning/resources', token).then((data) => data.resources), [token, tick]);
+  // EVO-080 : ressource créée, modifiée ou archivée sur un autre appareil (ou par l'administration) : relue en direct.
+  const list = useLoad<TeacherResource[]>(() => requestApi<ResourceList>('/learning/resources', token).then((data) => data.resources), [token, tick],
+    { kinds: ['resources'], minGapMs: 1500 });
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<ResourceKind | 'all'>('all');
   const [level, setLevel] = useState<LevelCode | 'all'>('all');

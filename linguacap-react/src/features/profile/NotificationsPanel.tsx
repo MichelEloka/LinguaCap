@@ -5,6 +5,7 @@ import { requestApi, type AccountRole } from '../../integration/api';
 import { notificationCategories, type NotificationSettings } from '../../integration/exchanges';
 import { disableDevicePush, enableDevicePush, readDevicePush, type DevicePushState } from '../../integration/push';
 import { profileErrorText } from './profile-model';
+import { useLiveTick } from '../../integration/live';
 
 const icons: Record<string, LucideIcon> = {
   planning: CalendarClock, path: Route, contract: Handshake, grading: ClipboardCheck, assignment: UserRoundCheck,
@@ -138,6 +139,8 @@ export function NotificationsPanel({ role, token, userId }: { role: AccountRole;
   const [attempt, setAttempt] = useState(0);
   const hints = categoriesByRole[role];
   const categories = notificationCategories.filter((category) => category.kind in hints);
+  // EVO-080 : réglage changé sur un autre appareil : relu en direct (jamais pendant un enregistrement).
+  const live = useLiveTick(['notifications'], { enabled: !saving, minGapMs: 3000 });
 
   useEffect(() => {
     let active = true;
@@ -147,7 +150,7 @@ export function NotificationsPanel({ role, token, userId }: { role: AccountRole;
       () => { if (active) setFailed(true); },
     );
     return () => { active = false; };
-  }, [token, attempt]);
+  }, [token, attempt, live]);
 
   async function toggle(kind: string, shown: boolean) {
     if (!muted || saving) return;

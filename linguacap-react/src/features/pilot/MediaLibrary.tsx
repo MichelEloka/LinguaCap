@@ -10,6 +10,7 @@ import { requestApi, uploadToStorage } from '../../integration/api';
 import { LessonContent } from './LessonContent';
 import { AssetTile, KindChips, assetVersionTone, filterAssets, formatClock, formatSize, useAudioDuration } from './editor-media';
 import './editor.css';
+import { useLiveTick } from '../../integration/live';
 
 export interface AssetVersion { version: number; mimeType: string; sizeBytes: number | null; status: 'draft' | 'published' | 'archived'; createdAt: string | null }
 export interface Asset {
@@ -475,6 +476,8 @@ export function MediaLibraryPanel({ token }: { token: string }) {
   const [query, setQuery] = useState('');
   const [tab, setTab] = useState('library');
   const [action, setAction] = useState<LibraryAction | null>(null);
+  // EVO-080 : média ajouté ou publié par une autre personne du catalogue : médiathèque relue en direct.
+  const live = useLiveTick(['catalogue'], { minGapMs: 2000 });
 
   useEffect(() => {
     let active = true;
@@ -484,7 +487,7 @@ export function MediaLibraryPanel({ token }: { token: string }) {
       (failure: unknown) => { if (active) setError(getError(failure)); },
     );
     return () => { active = false; };
-  }, [token, refresh]);
+  }, [token, refresh, live]);
 
   const reload = () => setRefresh((value) => value + 1);
   const visible = filterAssets(assets ?? [], kind, query);

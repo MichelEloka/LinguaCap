@@ -34,6 +34,7 @@ import { JourneyRail, pathProgress, stationState, type JourneyStation } from './
 import { PathSessionsByWeek } from './learner-views';
 import { longDay, passageSections, sectionNames, type ExamSummary, type ExamView } from './exams-shared';
 import './learner-path.css';
+import { useLiveTick } from '../../integration/live';
 
 /** Frise des niveaux du parcours : le chemin du départ au niveau visé, le « L » à la position de l'élève. */
 export function LevelTrack({ path }: { path: PathView }) {
@@ -64,6 +65,7 @@ export function LevelTrack({ path }: { path: PathView }) {
  */
 function PassageExamCard({ token, enrollmentId, levelCode }: { token: string; enrollmentId: string; levelCode: string }) {
   const [latest, setLatest] = useState<{ summary: ExamSummary; view: ExamView | null } | null>(null);
+  const live = useLiveTick(['learner', 'results']);
   useEffect(() => {
     let active = true;
     requestApi<ExamSummary[]>(`/assessments/exams?enrollmentId=${encodeURIComponent(enrollmentId)}`, token).then(async (list) => {
@@ -73,7 +75,7 @@ function PassageExamCard({ token, enrollmentId, levelCode }: { token: string; en
       if (active) setLatest(summary ? { summary, view } : null);
     }).catch(() => undefined);
     return () => { active = false; };
-  }, [token, enrollmentId]);
+  }, [token, enrollmentId, live]);
   if (!latest) return null;
   const { summary, view } = latest;
   const href = `/espace/evaluation/${encodeURIComponent(enrollmentId)}/final`;
@@ -139,9 +141,10 @@ function useLastMockPercent(token: string, certificate: TargetCertificate | null
   const [percent, setPercent] = useState<number | null>(null);
   const level = certificate?.levelCode;
   const family = certificate?.format ?? null;
+  const live = useLiveTick(['learner', 'results'], { enabled });
+  useEffect(() => { setPercent(null); }, [level, family]);
   useEffect(() => {
-    setPercent(null);
-    if (!enabled || !level || !family) return undefined;
+    if (!enabled || !level || !family) { setPercent(null); return undefined; }
     let active = true;
     requestApi<MockExamList>(`/assessments/mock-exams?level=${encodeURIComponent(level)}`, token).then((list) => {
       if (!active) return;
@@ -153,7 +156,7 @@ function useLastMockPercent(token: string, certificate: TargetCertificate | null
       setPercent(last?.result ? Math.round(last.result.percent) : null);
     }, () => undefined);
     return () => { active = false; };
-  }, [token, level, family, enabled]);
+  }, [token, level, family, enabled, live]);
   return percent;
 }
 

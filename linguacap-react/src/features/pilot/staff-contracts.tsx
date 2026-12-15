@@ -597,7 +597,7 @@ export function PlacementLoader({ learnerId, attemptId, token }: { learnerId: st
         .sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''))[0]?.id ?? null;
     }
     return chosen ? requestApi<PlacementView>(`/assessments/placements/${encodeURIComponent(chosen)}`, token) : null;
-  }, [id, attemptId, token]);
+  }, [id, attemptId, token], { kinds: ['results'], learner: learnerId, minGapMs: 2000 });
   return placement.error ? <Callout tone="warning">{placement.error}</Callout>
     : placement.data === undefined ? <SkeletonCard lines={3} label="Chargement du test de niveau…" />
     : placement.data === null ? <p className="staff-muted staff-small">Aucun test de niveau terminé : le niveau de départ a été choisi sans test.</p>
@@ -614,7 +614,8 @@ function PlacementSection({ learnerId, attemptId, token }: { learnerId: string; 
 }
 
 function PlanningSection({ pathId, terms, token }: { pathId: string; terms: ContractTerms; token: string }) {
-  const proposal = useLoad<PathProposal>(() => requestApi<PathProposal>(`/learning/paths/${encodeURIComponent(pathId)}/proposal`, token), [pathId, token]);
+  const proposal = useLoad<PathProposal>(() => requestApi<PathProposal>(`/learning/paths/${encodeURIComponent(pathId)}/proposal`, token), [pathId, token],
+    { kinds: ['path', 'contracts', 'learner'], minGapMs: 2000 });
   const capacity = weeklyCapacity(terms.availability);
   return (
     <section className="sct-section">

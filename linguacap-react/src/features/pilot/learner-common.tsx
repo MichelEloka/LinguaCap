@@ -12,6 +12,7 @@ import { LevelMark } from '../onboarding/onboarding-kit';
 import type { EventTone } from './learner-calendar';
 import { daysFromToday, formatClock } from './learner-calendar';
 import { sessionStatus, type Grade, type SessionStatus, type SessionSummary } from './LearnerSession';
+import { useLiveTick } from '../../integration/live';
 
 export const statusTone: Record<SessionStatus, EventTone> = { completed: 'done', in_progress: 'current', planned: 'todo', late: 'late' };
 
@@ -102,6 +103,8 @@ export function gradeTitle(grade: Grade, sessions: SessionSummary[], titles?: Ma
 /** Titres des activités de la bibliothèque par leçon (élève connecté, ou élève suivi avec `learnerId`). */
 export function useLessonTitles(token: string | null | undefined, learnerId?: string) {
   const [titles, setTitles] = useState<Map<string, string>>(() => new Map());
+  // EVO-080 : cours publié : titres relus en direct.
+  const live = useLiveTick(['catalogue'], { enabled: Boolean(token) });
   useEffect(() => {
     if (!token) return;
     let active = true;
@@ -117,7 +120,7 @@ export function useLessonTitles(token: string | null | undefined, learnerId?: st
       setTitles(map);
     }, () => { /* bibliothèque indisponible : les titres génériques restent */ });
     return () => { active = false; };
-  }, [token, learnerId]);
+  }, [token, learnerId, live]);
   return titles;
 }
 

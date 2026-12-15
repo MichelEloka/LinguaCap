@@ -684,3 +684,9 @@ export const routes: Route[] = [
     return { ...detail, followLinks: links.map(linkView) };
   }],
 ];
+
+/** Liens actifs (élève, suiveur), pour la présence « En ligne » du simulateur (EVO-081). */
+export function activeFollowerPairs(): { learnerId: string; followerId: string }[] {
+  return data().links.flatMap((item) => (item.status === 'active' && item.followerId
+    ? [{ learnerId: item.learnerId, followerId: item.followerId }] : []));
+}

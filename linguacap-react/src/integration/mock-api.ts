@@ -3779,6 +3779,7 @@ let extensionRoutes: Promise<Route[]> | null = null;
  * EVO-073 et EVO-074 : avis des élèves sur leur professeur (`mock-reviews`, juste avant `mock-directory`, dont il complète
  * l'annuaire et la fin de l'accompagnement par `next()`).
  * EVO-070 : langue de l'interface (`mock-locale`, juste après `mock-admins` : il complète les profils par `next()`).
+ * EVO-081 : présence « En ligne » (`mock-presence`, routes propres).
  * Imports explicites (pas de `import.meta.glob`) : esbuild regroupe aussi ce fichier hors de Vite (aperçus d'écran).
  */
 function loadExtensions(): Promise<Route[]> {
@@ -3794,7 +3795,7 @@ function loadExtensions(): Promise<Route[]> {
     load('mock-blancs', import('./mock-blancs')), load('mock-reviews', import('./mock-reviews')), load('mock-directory', import('./mock-directory')),
     load('mock-exchanges', import('./mock-exchanges')), load('mock-practice', import('./mock-practice')),
     load('mock-cards', import('./mock-cards')), load('mock-profile', import('./mock-profile')),
-    load('mock-streak', import('./mock-streak')),
+    load('mock-streak', import('./mock-streak')), load('mock-presence', import('./mock-presence')),
   ]).then((lists) => lists.flat());
   return extensionRoutes;
 }
@@ -3874,6 +3875,11 @@ const signalKinds: [RegExp, string[]][] = [
   [/^\/(admin\/users|invitations|admin\/teachers)/, ['accounts', 'assignments']], [/^\/teacher-requests/, ['directory', 'assignments']],
   [/^\/(me\/followers|follower-invitations|followers|learners\/[^/]+\/followers)/, ['followers']],
   [/^\/(tests|testing|module-reviews)/, ['tests']],
+  // EVO-080 : cartes et mots, résultats, catalogue publié, ressources, comptes ; EVO-081 : présence.
+  [/^\/learning\/(cards|words)/, ['cards']], [/^\/assessments\//, ['results']], [/^\/learning\/(practice|cine)/, ['results']],
+  [/^\/(catalogue|media)\//, ['catalogue']], [/^\/learning\/resources/, ['resources']],
+  [/^\/(me\/profile|me\/directory-card|me\/language|me\/native-language|admin\/users)/, ['accounts']],
+  [/^\/teachers\//, ['directory']], [/^\/presence$/, ['presence']],
 ];
 function signalChange(pathname: string) {
   if (typeof window === 'undefined') return;

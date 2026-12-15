@@ -15,6 +15,7 @@ import {
 import { minutesText } from './practice-common';
 import { SectionPills } from './mock-common';
 import './blancs.css';
+import { useLiveTick } from '../../integration/live';
 
 const day = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' });
 
@@ -44,6 +45,8 @@ export function MockSessionItem({ token, levelCode, family, sessionId, activityI
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [reload, setReload] = useState(0);
+  // EVO-080 : copie remise ou corrigée ailleurs : relue en direct (jamais pendant une validation).
+  const live = useLiveTick(['results', 'learner'], { enabled: !busy, minGapMs: 1500 });
 
   useEffect(() => {
     let active = true;
@@ -53,7 +56,7 @@ export function MockSessionItem({ token, levelCode, family, sessionId, activityI
         if (active) setError(failure instanceof Error && failure.message ? failure.message : 'Les examens blancs sont momentanément indisponibles.');
       });
     return () => { active = false; };
-  }, [token, levelCode, reload]);
+  }, [token, levelCode, reload, live]);
 
   const validate = useCallback(async (attempt: MockAttemptSummary) => {
     setBusy(true);

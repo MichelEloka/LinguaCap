@@ -23,6 +23,7 @@ import { MyFollowersPanel } from '../follower/MyFollowersPanel';
 import { TeacherReviewsPanel } from '../directory/teacher-reviews';
 import { TeachingCard, teachingDraftOf, type TeachingDraft } from './TeachingCard';
 import './profile.css';
+import { useLiveSignal } from '../../integration/live';
 
 type TabId = 'profil' | 'suiveurs' | 'avis' | 'preferences' | 'securite' | 'notifications';
 const tabIds: readonly TabId[] = ['profil', 'suiveurs', 'avis', 'preferences', 'securite', 'notifications'];
@@ -81,6 +82,8 @@ export function ProfilePage({ profile, token, onProfileChange }: {
 
   // Relu à l'ouverture : un retrait de photo par l'administration ou une adresse confirmée ailleurs apparaissent aussitôt.
   useEffect(() => { void refresh(); }, [token]); // eslint-disable-line react-hooks/exhaustive-deps
+  // EVO-080 : profil changé ailleurs (administration, autre appareil) : relu en direct.
+  useLiveSignal(['accounts', 'learner', 'assignments'], () => { void refresh(); }, { learner: me.id, minGapMs: 2000 });
 
   function choose(next: string) {
     const id = next as TabId;

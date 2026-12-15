@@ -26,6 +26,7 @@ import {
   type ExamKind, type ExamSummary, type ExamView, type SaveState,
 } from './exams-shared';
 import './exams.css';
+import { useLiveSignal } from '../../integration/live';
 
 export { examNames };
 
@@ -179,6 +180,9 @@ function ExamPage({ token }: { token: string }) {
   const saveTimer = useRef<number | undefined>(undefined);
   const passage = isPassage(exam);
   const certificates = useLevelCertificates(token, passage ? languageId : null, exam?.definition.levelCode);
+  // EVO-080 : copie corrigée ou tentative commencée ailleurs : relue en direct (jamais pendant que l'élève compose).
+  useLiveSignal(['learner', 'results'], () => setRefresh((value) => value + 1),
+    { enabled: exam?.status !== 'in_progress', minGapMs: 1500 });
 
   useEffect(() => {
     let active = true;

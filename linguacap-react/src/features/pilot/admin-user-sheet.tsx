@@ -27,6 +27,8 @@ import { parseFollowerLink } from '../../integration/followers';
 import type { AdminUser } from './AccountsPilot';
 import { formatDate, formatRelative, getError, RoleBadge, SheetSection, StateBadge, SwitchRow, TestingBadges } from './admin-common';
 import '../profile/profile.css';
+import { OnlineBadge } from '../presence/OnlineBadge';
+import { useLiveTick } from '../../integration/live';
 
 interface Assignment {
   personId: string;
@@ -188,6 +190,11 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
   const [transferring, setTransferring] = useState(false);
   const [transferEmail, setTransferEmail] = useState('');
   const id = encodeURIComponent(userId);
+  // EVO-080 : compte changé par un autre administrateur ou par la personne : fiche relue en direct (jamais pendant une
+  // action ou une confirmation ouverte).
+  const live = useLiveTick(['accounts', 'assignments', 'deletions', 'learner', 'followers'], {
+    enabled: !busy && !confirming && !removingPhoto && !roleChoice && !rankConfirm && !transferring, minGapMs: 2000,
+  });
 
   useEffect(() => {
     let active = true;
@@ -196,7 +203,7 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
       (requestError: unknown) => { if (active) setError(getError(requestError)); },
     );
     return () => { active = false; };
-  }, [token, id]);
+  }, [token, id, live]);
 
   // Chaque modification garde son adresse en toutes lettres : le test de contrat vérifie chaque appel.
   const requests = {
@@ -287,7 +294,7 @@ export function UserSheet({ userId, token, users, currentUserId, caller, onClose
               <div>
                 <strong>{user.displayName}</strong>
                 <small>{user.email ?? 'Adresse inconnue'}</small>
-                <span className="admin-identity-badges"><RoleBadge role={user.role} rank={user.adminRank} /><StateBadge active={active} selfDeactivated={user.selfDeactivated} /><TestingBadges tester={user.tester} testAccount={user.testAccount} /></span>
+                <span className="admin-identity-badges"><OnlineBadge id={user.id} /><RoleBadge role={user.role} rank={user.adminRank} /><StateBadge active={active} selfDeactivated={user.selfDeactivated} /><TestingBadges tester={user.tester} testAccount={user.testAccount} /></span>
               </div>
             </div>
             <Facts items={[

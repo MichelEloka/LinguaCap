@@ -206,7 +206,7 @@ export function useOverview(token: string) {
   // aussitôt ; un signal d'un élève suivi la relit (au plus toutes les 3 s, la synthèse interroge chaque service).
   const live = useLive<{ learners: LearnerOverview[]; freshness?: TrackingFreshness }>('staff-overview',
     () => requestApi<{ learners: LearnerOverview[]; freshness?: TrackingFreshness }>('/tracking/overview', token),
-    { kinds: ['learner', 'alerts', 'messages', 'questions', 'assignments', 'contracts', 'path', 'followers', 'recommendations'], minGapMs: 3_000 });
+    { kinds: ['learner', 'alerts', 'messages', 'questions', 'assignments', 'contracts', 'path', 'followers', 'recommendations', 'accounts'], minGapMs: 3_000 });
   const { reload } = live;
   return {
     learners: live.data?.learners ?? null,
@@ -257,7 +257,7 @@ export function useCorrections(token: string) {
 
   // Une remise ou une correction passe par les événements de l'élève (EVO-065).
   const reload = useCallback(() => setRefresh((count) => count + 1), []);
-  useLiveSignal(['learner'], reload, { minGapMs: 2_000 });
+  useLiveSignal(['learner', 'results'], reload, { minGapMs: 2_000 });
   return { byLearner, total, reload };
 }
 

@@ -11,7 +11,7 @@
  * - La mémoire suit l'onglet (sessionStorage, par compte, 2 Mo au plus) : un onglet rouvert ou une application relancée
  *   s'affiche aussitôt puis se relit ; elle est vidée à la déconnexion.
  */
-import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { onRealtimeSignal, onRealtimeStatus, realtimeGeneration, realtimeStatus, type RealtimeKind, type RealtimeSignal } from './realtime';
 
 export interface LiveOptions {
@@ -338,4 +338,16 @@ export function useLiveSignal(kinds: readonly RealtimeKind[], reload: () => void
     });
     return () => { window.clearTimeout(timer); offSignal(); offStatus(); };
   }, [key, learner, enabled, minGapMs]);
+}
+
+/**
+ * Compteur qui avance à chaque signal de ces genres (et à chaque reconnexion du canal), pour un écran qui lit dans un
+ * effet : le mettre dans les dépendances de l'effet suffit à le relire en direct (EVO-080). L'écran garde sa donnée
+ * pendant la relecture (pas de squelette).
+ */
+export function useLiveTick(kinds: readonly RealtimeKind[],
+  options: { learner?: string | null; enabled?: boolean; minGapMs?: number } = {}): number {
+  const [tick, setTick] = useState(0);
+  useLiveSignal(kinds, () => setTick((value) => value + 1), options);
+  return tick;
 }

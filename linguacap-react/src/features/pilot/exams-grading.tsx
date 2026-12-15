@@ -27,6 +27,7 @@ import {
   examNames, fromNow, getError, isPassage, passageSections, plural, sectionCompetence, sectionNames, shortDate, statusBadge, timeOnly,
   type ExamPart, type ExamView, type QueueItem,
 } from './exams-shared';
+import { useLiveTick } from '../../integration/live';
 
 type Points = Record<string, Record<string, number | null>>;
 const tabNames: Record<string, string> = { lecture: 'Lecture', ecoute: 'Écoute', 'expression-ecrite': 'Écrit', 'expression-orale': 'Oral' };
@@ -468,6 +469,8 @@ export function GradingWorkspace({ token }: { token: string }) {
   const [reload, setReload] = useState(0);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'late'>('all');
+  // EVO-080 : copie remise ou corrigée par un autre correcteur : file relue en direct.
+  const live = useLiveTick(['learner', 'results'], { minGapMs: 2000 });
 
   useEffect(() => {
     let active = true;
@@ -487,7 +490,7 @@ export function GradingWorkspace({ token }: { token: string }) {
       (failure: unknown) => { if (active) setError(getError(failure)); },
     );
     return () => { active = false; };
-  }, [token, reload]);
+  }, [token, reload, live]);
 
   const late = queue?.filter((item) => !item.onTime).length ?? 0;
   const shown = (queue ?? []).filter((item) => (filter === 'all' || !item.onTime)

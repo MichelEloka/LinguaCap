@@ -25,6 +25,7 @@ import { errorText, fullMoment, newClientId, shortMoment, TeamMark } from '../ex
 import { ActivityPreviewDrawer } from '../exchanges/QuestionsPage';
 import { CategoryTile, ReportQuote, StatusBadge, targetMeta, targetTitle } from './report-parts';
 import './reports.css';
+import { useLiveTick } from '../../integration/live';
 
 type Action = 'take' | 'reply' | 'note' | 'resolve' | 'reject' | 'reopen' | 'hide-message';
 
@@ -255,6 +256,8 @@ export function ReportDetail({ token, id, others, onBack, onChange }: {
   const [busy, setBusy] = useState(false);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  // EVO-080 : signalement traité par une autre personne, réponse de l'auteur : relu en direct (jamais pendant une action).
+  const live = useLiveTick(['reports'], { enabled: !busy, minGapMs: 1500 });
 
   useEffect(() => {
     let active = true;
@@ -262,7 +265,7 @@ export function ReportDetail({ token, id, others, onBack, onChange }: {
     requestApi<Report>(`/reports/${encodeURIComponent(id)}`, token).then((value) => { if (active) setReport(value); },
       (failure: unknown) => { if (active) setError(errorText(failure)); });
     return () => { active = false; };
-  }, [id, token, reload]);
+  }, [id, token, reload, live]);
 
   function done(updated: Report, message: string) {
     setReport(updated);

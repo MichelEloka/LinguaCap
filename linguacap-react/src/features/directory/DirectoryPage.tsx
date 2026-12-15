@@ -28,6 +28,7 @@ import { AvailabilityPill, DirectoryTeacherCard, dayLabel, delayText, teacherTit
 import { LeaveTeacherButton } from './LeaveTeacher';
 import { DirectoryTeacherReviews } from './teacher-reviews';
 import './directory.css';
+import { useLiveTick } from '../../integration/live';
 
 type Load = { status: 'loading' } | { status: 'ready'; teachers: DirectoryTeacher[] } | { status: 'closed' } | { status: 'error'; message: string };
 
@@ -247,12 +248,19 @@ export function DirectoryPage({ token, profile, onProfileChange }: {
   // Demande acceptée dont le profil a déjà été relu : quittée ensuite (EVO-072), elle ne rend plus l'élève accompagné.
   const [rereadId, setRereadId] = useState<string | null>(null);
 
-  // Profil relu à l'ouverture : la langue a pu être choisie depuis l'ouverture de l'espace.
+  // EVO-080 : demandes, rattachement, fiches et avis des professeurs changés ailleurs : relus en direct.
+  const live = useLiveTick(['directory', 'assignments', 'learner', 'accounts'], { minGapMs: 1500 });
+
+  // Profil relu à l'ouverture : la langue a pu être choisie depuis l'ouverture de l'espace (et en direct, EVO-080).
   useEffect(() => {
     let active = true;
-    requestApi('/me', token).then((value) => { if (active) setMe(parseProfile(value)); }, () => undefined);
+    requestApi('/me', token).then((value) => {
+      if (!active) return;
+      const next = parseProfile(value);
+      setMe((current) => (current && JSON.stringify(current) === JSON.stringify(next) ? current : next));
+    }, () => undefined);
     return () => { active = false; };
-  }, [token]);
+  }, [token, live]);
 
   const reloadRequests = useCallback(async () => {
     try {
@@ -276,7 +284,8 @@ export function DirectoryPage({ token, profile, onProfileChange }: {
       return () => { active = false; };
     }
     if (!languageId) return () => { active = false; };
-    setLoad({ status: 'loading' });
+    // Relecture en direct : la liste affichée reste en place.
+    setLoad((current) => (current.status === 'ready' ? current : { status: 'loading' }));
     requestApi<{ teachers?: unknown[] }>(`/teachers?languageId=${encodeURIComponent(languageId)}`, token).then((value) => {
       if (!active) return;
       const teachers = Array.isArray(value?.teachers) ? value.teachers.map(parseDirectoryTeacher).filter((teacher) => teacher.id) : [];
@@ -287,7 +296,7 @@ export function DirectoryPage({ token, profile, onProfileChange }: {
       setLoad(statusOf(problem) === 403 ? { status: 'closed' } : { status: 'error', message: errorText(problem, 'L’annuaire ne répond pas pour le moment.') });
     });
     return () => { active = false; };
-  }, [me, autonomous, languageId, token, reloadRequests, retry]);
+  }, [me, autonomous, languageId, token, reloadRequests, retry, live]);
 
   const pending = requests?.find((request) => request.status === 'pending') ?? null;
   const latest = requests?.[0] ?? null;

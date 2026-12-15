@@ -25,6 +25,7 @@ import { calmTone } from '../reports/report-parts';
 import { areaTitle, catalogFor, catalogProfileLabels, featureById, featureLink, matchesFeature, type CatalogFeature, type CatalogProfile } from './catalog';
 import { publishMyTests, useMyTests } from './module-reviews';
 import './testing.css';
+import { useLiveTick } from '../../integration/live';
 
 const PAGE = 30;
 
@@ -299,13 +300,15 @@ export function TesterBoard({ token, profile }: { token: string; profile: Profil
   const [mode, setMode] = useState<DrawerMode>('view');
   const openId = params.get('fonction');
   const opened = openId ? featureById(openId) : null;
+  // EVO-080 : retour traité ou à retester par l'administration : relu en direct.
+  const liveReports = useLiveTick(['reports'], { minGapMs: 2000 });
 
   useEffect(() => {
     let active = true;
     setReportsError('');
     fetchMyFeedback(token).then((list) => { if (active) setReports(list.reports); }, (failure: unknown) => { if (active) setReportsError(errorText(failure)); });
     return () => { active = false; };
-  }, [token, reload]);
+  }, [token, reload, liveReports]);
 
   const results = useMemo(() => new Map((tests?.results ?? []).map((result) => [result.featureId, result])), [tests]);
   const byFeature = useMemo(() => {

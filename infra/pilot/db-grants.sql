@@ -116,4 +116,6 @@ GRANT EXECUTE ON FUNCTION lingua_realtime.ensure(), lingua_realtime.outbox_pendi
 -- EVO-078 (20261218000100) : file des notifications push immédiates (effacement : lignes du compte supprimées), remplie
 -- par les déclencheurs des avis et des messages.
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_queue TO lingua_tracking;
+-- EVO-081 (20261218000200) : présence « En ligne » (effacement : ligne du compte supprimée), battements de l'interface.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.presence TO lingua_tracking;
 COMMIT;

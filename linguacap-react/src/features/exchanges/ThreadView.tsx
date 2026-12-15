@@ -25,6 +25,7 @@ import { dayHeading, dayKey, formatClock } from '../pilot/learner-calendar';
 import { MessageMenu, ModeratedText } from '../reports/ReportActions';
 import { notifyAttentionChanged } from './attention';
 import { errorText, firstNameOf, fullMoment, newClientId, PersonAvatar, TeamMark } from './common';
+import { OnlineBadge } from '../presence/OnlineBadge';
 import './exchanges.css';
 
 /** Point de vue : l'élève, le personnel (professeur, correcteur, administration) ou le suiveur (canal `follower`). */
@@ -41,6 +42,13 @@ export function ThreadAvatar({ thread, side, size = 40 }: { thread: Pick<Thread,
   if (thread.channel === 'follower') return <PersonAvatar name={thread.counterpart?.name ?? thread.title} photoUrl={thread.counterpart?.photoUrl} size={size} />;
   if (thread.channel === 'team' || !thread.counterpart) return <TeamMark size={size} />;
   return <PersonAvatar name={thread.counterpart.name} photoUrl={thread.counterpart.photoUrl} size={size} />;
+}
+
+/** Personne de l'autre côté du fil, pour la mention « En ligne » (EVO-081) ; aucune pour le canal de l'équipe. */
+export function threadPersonId(thread: Pick<Thread, 'channel' | 'counterpart' | 'learnerId'>, side: Side): string | null {
+  if (side === 'staff' || side === 'follower') return thread.learnerId;
+  if (thread.channel === 'team') return null;
+  return thread.counterpart?.id ?? null;
 }
 
 /**
@@ -296,7 +304,8 @@ export function ThreadView({ token, learnerId, channel, followerId = null, relat
           )}
           {thread ? <ThreadAvatar thread={thread} side={side} size={42} /> : <Skeleton width={42} height={42} radius={21} />}
           <div className="ex-thread-title">
-            {thread ? <><h2>{name}</h2><p>{threadRole(thread, side, relation)}</p></> : <><Skeleton width="40%" height={16} /><Skeleton width="28%" height={12} /></>}
+            {thread ? <><h2>{name}</h2><p>{threadRole(thread, side, relation)} <OnlineBadge id={threadPersonId(thread, side)} /></p></>
+              : <><Skeleton width="40%" height={16} /><Skeleton width="28%" height={12} /></>}
           </div>
         </header>
       )}

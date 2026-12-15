@@ -18,6 +18,7 @@ import { LevelRoute, formatShortDay, usePendingContracts } from './staff-contrac
 import { difficultyTones, formatMinutes as minutesLabel, type PendingContract } from '../../integration/v2';
 import { useAttention } from '../exchanges/attention';
 import { StaffQuestionsCard } from '../exchanges/QuestionsPage';
+import { OnlineBadge } from '../presence/OnlineBadge';
 
 const todayLabel = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -37,6 +38,7 @@ function FollowUpRow({ learner, onMessage }: { learner: LearnerOverview; onMessa
         <Link className="staff-row-title" to={learnerUrl(learner.learnerId)}>{name}</Link>
         <small>{alert?.reason ?? `${plural(late, 'séance', 'séances')} en retard`}</small>
         <span className="staff-tags">
+          <OnlineBadge id={learner.learnerId} />
           {level && <Badge tone="neutral">{level}</Badge>}
           {alert && <Badge tone="red"><Bell size={12} aria-hidden="true" /> Alerte</Badge>}
           {late > 0 && <Badge tone="amber">{plural(late, 'séance en retard', 'séances en retard')}</Badge>}

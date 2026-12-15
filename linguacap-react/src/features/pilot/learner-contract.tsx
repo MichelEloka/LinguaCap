@@ -35,6 +35,7 @@ import {
 import { daysFromToday, localDate } from './learner-calendar';
 import { EmptyScene } from './learner-common';
 import './learner-path.css';
+import { OnlineBadge } from '../presence/OnlineBadge';
 
 const statusIcons = { accepted: <Check size={14} />, rejected: <CircleX size={14} />, pending_teacher: <CalendarClock size={14} />,
   pending_learner: <CalendarClock size={14} />, superseded: <Undo2 size={14} />, withdrawn: <Undo2 size={14} /> };
@@ -312,7 +313,8 @@ export function LearnerContractPage({ token, profile, onProfileChange }: {
   const [failure, setFailure] = useState('');
   const [retry, setRetry] = useState(0);
   // Contrat décidé par le professeur, avenant proposé (EVO-065).
-  useLiveSignal(['contracts', 'path'], () => setRetry((value) => value + 1));
+  // EVO-080 : aussi le professeur changé (rattachement, fin d'accompagnement), sa fiche, son profil.
+  useLiveSignal(['contracts', 'path', 'assignments', 'learner', 'accounts', 'directory'], () => setRetry((value) => value + 1), { minGapMs: 1500 });
   const [form, setForm] = useState<null | 'amendment' | 'counter'>(null);
   const [rejecting, setRejecting] = useState(false);
   const [rejectNote, setRejectNote] = useState('');
@@ -518,7 +520,7 @@ export function LearnerContractPage({ token, profile, onProfileChange }: {
             <Card className="lct-teacher" title="Votre professeur" icon={<Handshake size={19} />}>
               <div className="lct-teacher-row">
                 <Avatar name={teacher.displayName} size={44} />
-                <div><strong>{teacher.displayName}</strong>
+                <div><strong>{teacher.displayName}</strong> <OnlineBadge id={teacher.id} />
                   {teacher.gradingDelayHours && <small>Corrige {(gradingDelayLabels[teacher.gradingDelayHours as GradingDelayHours] ?? '').toLowerCase()}</small>}</div>
               </div>
               {teacher.bio && <p className="lct-text" translate="no">{teacher.bio}</p>}

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.27.0",
+    "version": "1.28.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée, compte désactivé par la personne depuis 1.22.0) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`, `POST /me/reactivation`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -6649,6 +6649,51 @@
             "$ref": "#/components/responses/Error"
           },
           "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/presence": {
+      "get": {
+        "operationId": "getOnlineContacts",
+        "summary": "Contacts en ligne (depuis 1.28.0)",
+        "description": "Contacts de l’appelant dont LinguaCap est ouvert : pour l’élève son professeur, son correcteur et ses suiveurs ; pour le professeur, le correcteur et le suiveur leurs élèves ; pour l’administration tout le monde. L’administration n’est vue en ligne que par l’administration. Hors ligne après 150 s sans battement. Relu sur le signal temps réel « presence ».",
+        "responses": {
+          "200": {
+            "description": "Contacts en ligne",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnlineContacts"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "put": {
+        "operationId": "beatPresence",
+        "summary": "Signaler que LinguaCap est ouvert (depuis 1.28.0)",
+        "description": "Battement de l’interface toutes les 50 s tant que l’application est ouverte ; { online: false } quand elle passe en arrière-plan sur téléphone ou se ferme. Une bascule envoie le signal « presence » aux contacts.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresenceBeat"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Présence enregistrée"
+          },
+          "401": {
             "$ref": "#/components/responses/Error"
           }
         }
@@ -32631,6 +32676,33 @@
               "fr",
               "en"
             ]
+          }
+        }
+      },
+      "PresenceBeat": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "online": {
+            "type": "boolean",
+            "description": "true (défaut) : l’application est ouverte ; false : elle passe en arrière-plan ou se ferme."
+          }
+        }
+      },
+      "OnlineContacts": {
+        "type": "object",
+        "required": [
+          "online"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "online": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Contacts de l’appelant en ligne (tout le monde pour l’administration), sans lui-même."
           }
         }
       }

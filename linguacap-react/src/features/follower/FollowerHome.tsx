@@ -10,7 +10,7 @@ import { Avatar, ProgressRing, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi, type Profile } from '../../integration/api';
 import { notifyAttentionChanged } from '../exchanges/attention';
 import { threadHref } from '../../integration/exchanges';
-import { useLiveSignal } from '../../integration/live';
+import { useLiveSignal, useLiveTick } from '../../integration/live';
 import {
   followerLimits, followStatusLabels, parseFollowedList, parseFollowerView, relationLabels,
   type FollowedInvitation, type FollowedLearner, type FollowedList, type FollowerView,
@@ -19,6 +19,7 @@ import { errorText, firstNameOf, plural } from '../exchanges/common';
 import { dayText } from './follower-parts';
 import { FollowerSummary } from './FollowerSummary';
 import './follower.css';
+import { OnlineBadge } from '../presence/OnlineBadge';
 
 export function FollowerHome({ token, profile }: { token: string; profile: Profile }) {
   const [list, setList] = useState<FollowedList | null>(null);
@@ -89,6 +90,8 @@ export function FollowerHome({ token, profile }: { token: string; profile: Profi
 function LearnerCard({ token, learner, followerId }: { token: string; learner: FollowedLearner; followerId: string }) {
   const [view, setView] = useState<FollowerView | null>(null);
   const [failed, setFailed] = useState(false);
+  // EVO-080 : progrès, messages et lien de l'élève : relus en direct.
+  const live = useLiveTick(['learner', 'messages', 'followers', 'results'], { learner: learner.learnerId, minGapMs: 2000 });
   useEffect(() => {
     let active = true;
     requestApi(`/tracking/followed/${encodeURIComponent(learner.learnerId)}`, token).then(
@@ -96,7 +99,7 @@ function LearnerCard({ token, learner, followerId }: { token: string; learner: F
       () => { if (active) setFailed(true); },
     );
     return () => { active = false; };
-  }, [token, learner.learnerId]);
+  }, [token, learner.learnerId, live]);
 
   const level = view?.level ?? null;
   const status = level ? followStatusLabels[level.status] : null;
@@ -112,6 +115,7 @@ function LearnerCard({ token, learner, followerId }: { token: string; learner: F
         <span className="fl-learner-main">
           <strong>{learner.displayName}</strong>
           <small>{relationLabels[learner.relation].label}</small>
+          <OnlineBadge id={learner.learnerId} />
           {learner.imposed && <small className="fl-learner-imposed"><Lock size={12} aria-hidden="true" />Suivi mis en place par son professeur</small>}
           <span className="fl-learner-tags">
             {view && view.lateSessions > 0 ? <Badge tone="amber">{plural(view.lateSessions, 'séance', 'séances')} en retard</Badge>

@@ -19,13 +19,14 @@ import {
   type FollowedLearner, type FollowerView,
 } from '../../integration/followers';
 import { competenceLabels, formatMinutes, levelLabel, type TargetCertificate } from '../../integration/v2';
-import { useLiveSignal } from '../../integration/live';
+import { useLiveSignal, useLiveTick } from '../../integration/live';
 import { StreakChip } from '../streak/streak-ui';
 import { CertificateGoalLine } from '../../components/CertificateEquivalences';
 import { capitalize } from '../pilot/learner-calendar';
 import { errorText, firstNameOf, plural, sinceMoment } from '../exchanges/common';
 import { dayText } from './follower-parts';
 import './follower.css';
+import { OnlineBadge } from '../presence/OnlineBadge';
 
 const weekdayShort = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' });
 const dayMonth = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
@@ -60,6 +61,8 @@ export function FollowerSummaryPage({ token, profile }: { token: string; profile
   const { learnerId = '' } = useParams();
   const [link, setLink] = useState<FollowedLearner | null>(null);
   const [several, setSeveral] = useState(false);
+  // EVO-080 : lien changé (relation, fin du suivi) : relu en direct.
+  const live = useLiveTick(['followers']);
   useEffect(() => {
     let active = true;
     requestApi('/me/followed', token).then((raw) => {
@@ -69,7 +72,7 @@ export function FollowerSummaryPage({ token, profile }: { token: string; profile
       setSeveral(list.learners.length > 1);
     }, () => { /* relation inconnue : la synthèse reste lisible */ });
     return () => { active = false; };
-  }, [token, learnerId]);
+  }, [token, learnerId, live]);
   return <FollowerSummary key={learnerId} token={token} profile={profile} learnerId={learnerId} link={link} backToList={several} />;
 }
 
@@ -80,7 +83,8 @@ export function FollowerSummary({ token, profile, learnerId, link, backToList = 
   const toast = useToast();
   const [reload, setReload] = useState(0);
   // Synthèse relue quand l'élève progresse, change de parcours ou de série (EVO-065).
-  useLiveSignal(['learner', 'path', 'contracts', 'followers', 'streak'], () => setReload((value) => value + 1), { learner: learnerId });
+  useLiveSignal(['learner', 'path', 'contracts', 'followers', 'streak', 'messages', 'results'], () => setReload((value) => value + 1),
+    { learner: learnerId, minGapMs: 1500 });
   const { view, error } = useFollowerView(token, learnerId, reload);
   const [seeing, setSeeing] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -190,6 +194,7 @@ function SummaryHero({ view, relation, since, actions }: { view: FollowerView; r
         <Avatar name={view.learner.displayName} src={view.learner.photoUrl} id={view.learner.id} size={76} />
         <div className="fl-hero-text">
           <h1>{view.learner.displayName}</h1>
+          <OnlineBadge id={view.learner.id} />
           <p className="fl-hero-sub">
             {relation ? `${relation} · suivi depuis le ${dayText(since)}` : since ? `Vous suivez ses progrès depuis le ${dayText(since)}` : 'Vous suivez ses progrès'}
           </p>

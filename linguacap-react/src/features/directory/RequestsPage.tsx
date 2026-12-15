@@ -21,7 +21,7 @@ import {
   requestStatusLabels, type DeclineReason, type DirectoryCardView, type TeacherRequest, type TeacherRequestDecline, type TeacherRequestStatus,
 } from '../../integration/directory';
 import { levelLabel } from '../../integration/v2';
-import { useLiveSignal } from '../../integration/live';
+import { useLiveSignal, useLiveTick } from '../../integration/live';
 import { notifyAttentionChanged } from '../exchanges/attention';
 import { AvailabilityPill, agoLabel, dayLabel, weeklyLabel } from './directory-parts';
 import { LearnersTabs } from './LearnersTabs';
@@ -35,11 +35,13 @@ const statusTones: Record<TeacherRequestStatus, BadgeTone> = {
 /** Professeur : sa fiche est-elle proposée aux élèves ? Lien vers l'aperçu du profil. */
 function DirectoryStatus({ token }: { token: string }) {
   const [view, setView] = useState<DirectoryCardView | null>(null);
+  // EVO-080 : fiche masquée par l'administration, élèves rattachés : état relu en direct.
+  const live = useLiveTick(['accounts', 'assignments', 'directory'], { minGapMs: 2000 });
   useEffect(() => {
     let active = true;
     requestApi('/me/directory-card', token).then((value) => { if (active) setView(parseDirectoryCard(value)); }, () => undefined);
     return () => { active = false; };
-  }, [token]);
+  }, [token, live]);
   if (!view) return null;
   const first = view.reasons[0];
   return (

@@ -40,6 +40,7 @@ import org.linguacap.common.HttpError;
  *   suiveur) et les synthèses hebdomadaires envoyées ({@code follower_digests}, élève ou suiveur) ; les vérifications
  *   du jour de ses rappels ({@code reminder_checks}, EVO-062) ; ses appareils abonnés aux notifications push
  *   ({@code push_subscriptions}, EVO-063) et les envois en attente qui la concernent ({@code push_queue}, EVO-078) ;
+ *   sa présence « En ligne » ({@code presence}, EVO-081) ;
  *   ses verdicts et ses
  *   avis de testeur ({@code test_results}, {@code module_reviews}, EVO-058) ;</li>
  *   <li><b>A</b> (anonymisé) : ses signalements ({@code reports.reporter_id} à null, contexte technique vidé, texte
@@ -138,6 +139,8 @@ public class TrackingErasure {
                 "delete from tracking.reminder_checks where recipient_id = ?", userId));
         counts.put("tracking.push_subscriptions", update(connection,
                 "delete from tracking.push_subscriptions where user_id = ?", userId));
+        counts.put("tracking.presence", update(connection,
+                "delete from tracking.presence where user_id = ?", userId));
         counts.put("tracking.push_queue", update(connection, """
                 delete from tracking.push_queue where recipient_id = ?
                     or message_id in (select id from tracking.encouragements where learner_id = ? or author_id = ?)

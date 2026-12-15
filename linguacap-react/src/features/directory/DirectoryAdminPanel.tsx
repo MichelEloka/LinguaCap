@@ -19,6 +19,7 @@ import { SheetSection, formatDate, getError } from '../pilot/admin-common';
 import { AvailabilityPill } from './directory-parts';
 import { REQUESTS_PATH } from './directory-navigation';
 import './directory.css';
+import { useLiveTick } from '../../integration/live';
 
 export function DirectoryAdminPanel({ token, teacherId }: { token: string; teacherId: string }) {
   const toast = useToast();
@@ -30,10 +31,13 @@ export function DirectoryAdminPanel({ token, teacherId }: { token: string; teach
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // EVO-080 : fiche du professeur, demandes ou rattachements changés ailleurs : relus en direct (jamais pendant un
+  // enregistrement).
+  const live = useLiveTick(['accounts', 'directory', 'assignments'], { enabled: !busy, minGapMs: 2000 });
 
+  useEffect(() => { setView(null); }, [teacherId]);
   useEffect(() => {
     let active = true;
-    setView(null);
     setFailure('');
     requestApi(`/admin/teachers/${encodeURIComponent(teacherId)}/directory`, token)
       .then((value) => { if (active) setView(parseDirectoryCard(value)); },
@@ -41,7 +45,7 @@ export function DirectoryAdminPanel({ token, teacherId }: { token: string; teach
     requestApi('/teacher-requests?status=pending', token)
       .then((value) => { if (active) setPending(parseRequestList(value).filter((request) => request.teacher.id === teacherId).length); }, () => undefined);
     return () => { active = false; };
-  }, [teacherId, token]);
+  }, [teacherId, token, live]);
 
   async function save(hidden: boolean) {
     if (busy) return;

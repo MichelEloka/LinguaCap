@@ -281,9 +281,9 @@ let dispatchTimer: number | undefined;
 let lastDispatch = 0;
 let dispatchToken: string | null = null;
 
-/** Écritures qui ne créent jamais d'avis ni de message (lectures, réglages des notifications). */
+/** Écritures qui ne créent jamais d'avis ni de message (lectures, réglages des notifications, présence « En ligne »). */
 function silentWrite(path: string): boolean {
-  return path.startsWith('/notifications/') || /\/read(\?|$)/.test(path);
+  return path.startsWith('/notifications/') || path === '/presence' || /\/read(\?|$)/.test(path);
 }
 
 /**

@@ -19,6 +19,7 @@ import { articleOf, errorText, sameEntry, useLearnerWords, WordForm } from './wo
 import '../pilot/learner-dashboard.css';
 import '../pilot/study-lexicon.css';
 import './cine.css';
+import { useLiveTick } from '../../integration/live';
 
 type Sort = 'recent' | 'alpha';
 type Filter = 'all' | WordSourceKind;
@@ -34,6 +35,8 @@ const sortKey = (word: string) => fold(word.replace(/^(der|die|das)\s+/i, ''));
 /** Titres des sources : séquences des films et modules de la bibliothèque (lecture facultative). */
 function useSourceTitles(token: string) {
   const [titles, setTitles] = useState<Map<string, SourceInfo>>(() => new Map());
+  // EVO-080 : film ou cours publié : titres relus en direct.
+  const live = useLiveTick(['catalogue']);
   useEffect(() => {
     let active = true;
     Promise.all([
@@ -54,7 +57,7 @@ function useSourceTitles(token: string) {
       setTitles(map);
     });
     return () => { active = false; };
-  }, [token]);
+  }, [token, live]);
   return titles;
 }
 

@@ -32,6 +32,7 @@ import { YoutubePlayer, type YoutubeControls } from './youtube-player';
 import '../pilot/editor.css';
 import '../pilot/learner-session.css';
 import './cine.css';
+import { useLiveTick } from '../../integration/live';
 
 interface LevelOption { id: string; code: string; title: string }
 type Busy = '' | 'save' | 'publish' | 'retire';
@@ -58,6 +59,8 @@ export function FilmsView({ token }: { token: string }) {
   const [films, setFilms] = useState<FilmSummary[] | null>(null);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
+  // EVO-080 : film publié ou modifié par une autre personne du catalogue : liste relue en direct.
+  const live = useLiveTick(['catalogue'], { minGapMs: 2000 });
   useEffect(() => {
     let active = true;
     setError('');
@@ -66,7 +69,7 @@ export function FilmsView({ token }: { token: string }) {
       (failure: unknown) => { if (active) setError(errorText(failure)); },
     );
     return () => { active = false; };
-  }, [token, retry]);
+  }, [token, retry, live]);
   const all = films ?? [];
   return (
     <div className="ed-catalogue lc-enter">

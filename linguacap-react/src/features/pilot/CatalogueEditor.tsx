@@ -26,6 +26,7 @@ import { trackKindLabels, trackKinds, type TrackKind } from '../../integration/p
 import { defaultActivityPractice, defaultModulePractice, TrackKindBadge } from '../practice/practice-editor';
 import './editor.css';
 import './editor-exams.css';
+import { useLiveTick } from '../../integration/live';
 
 /**
  * Genre des versions affichées dans le catalogue : ceux de l'éditeur (cours, banques de l'espace exercices), `exam`, la
@@ -1061,6 +1062,8 @@ function LevelsView({ token }: { token: string }) {
   const [levelAction, setLevelAction] = useState<'create' | CatalogueLevel | null>(null);
   const [busy, setBusy] = useState(false);
   const [kind, setKind] = useState<EditorKind>('course');
+  // EVO-080 : version créée, publiée ou retirée par une autre personne du catalogue : niveaux relus en direct.
+  const live = useLiveTick(['catalogue'], { enabled: !busy, minGapMs: 2000 });
 
   useEffect(() => {
     let active = true;
@@ -1069,7 +1072,7 @@ function LevelsView({ token }: { token: string }) {
       (failure: unknown) => { if (active) setError(getError(failure)); },
     );
     return () => { active = false; };
-  }, [token, refresh]);
+  }, [token, refresh, live]);
 
   async function draft(level: CatalogueLevel, fromVersionId: string | null) {
     if (isImported(kind)) return;

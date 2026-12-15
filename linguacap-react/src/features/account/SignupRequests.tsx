@@ -21,6 +21,7 @@ import type { AdminUser } from '../pilot/AccountsPilot';
 import { formatDate, formatRelative, getError, RoleBadge } from '../pilot/admin-common';
 import { notifyAttentionChanged } from '../exchanges/attention';
 import './account.css';
+import { useLiveTick } from '../../integration/live';
 
 type SignupFilter = 'awaiting' | 'email' | 'closed';
 const filterOf = (status: SignupStatus): SignupFilter =>
@@ -156,12 +157,14 @@ function SignupSheet({ token, signup: initial, onClose, onDecided }: {
   const open = signup.status === 'awaiting_approval' || signup.status === 'email_pending';
   const learner = signup.role === 'learner';
 
-  // Détail relu (présentation complète, décision) ; la ligne de la liste suffit en attendant.
+  // Détail relu (présentation complète, décision) ; la ligne de la liste suffit en attendant. EVO-080 : décision prise
+  // par un autre administrateur, adresse confirmée : relu en direct.
+  const live = useLiveTick(['signups'], { minGapMs: 2000 });
   useEffect(() => {
     let active = true;
     fetchSignup(token, signup.id).then((value) => { if (active) setSignup(value); }, () => undefined);
     return () => { active = false; };
-  }, [token, signup.id]);
+  }, [token, signup.id, live]);
 
   // Professeurs actifs qui enseignent la langue de l'élève (sinon tous les professeurs actifs).
   useEffect(() => {

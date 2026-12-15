@@ -139,9 +139,9 @@ export function useAttentionPolling(sessionToken: string, pathname: string) {
     };
     const changed = () => { void refreshAttention(); schedule(); };
     const interact = () => { lastInteraction = Date.now(); };
-    // La série de jours ne change aucun compte « À traiter ».
+    // La série de jours et la présence « En ligne » ne changent aucun compte « À traiter ».
     const offSignal = onRealtimeSignal((signal) => {
-      if (signal.kind === 'streak') return;
+      if (signal.kind === 'streak' || signal.kind === 'presence') return;
       window.clearTimeout(signalTimer);
       signalTimer = window.setTimeout(changed, SIGNAL_DELAY);
     });

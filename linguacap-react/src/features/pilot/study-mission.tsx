@@ -32,6 +32,7 @@ import { useActivityFollow } from './study-follow';
 import { AudioCapture } from './study-recorder';
 import { GermanKeys } from './german-keys';
 import './study-mission.css';
+import { useLiveTick } from '../../integration/live';
 
 /**
  * Remises de missions (GET /assessments/missions, récentes d'abord) : celles de l'élève connecté, ou d'un élève suivi
@@ -40,6 +41,8 @@ import './study-mission.css';
 export function useMissions(token: string | null | undefined, learnerId?: string) {
   const [missions, setMissions] = useState<MissionSummary[] | null>(null);
   const [error, setError] = useState('');
+  // EVO-080 : remise, correction ou nouvelle tentative ailleurs : relues en direct.
+  const live = useLiveTick(['learner', 'results'], { learner: learnerId ?? null, enabled: Boolean(token), minGapMs: 1500 });
   useEffect(() => {
     if (!token) return;
     let active = true;
@@ -51,7 +54,7 @@ export function useMissions(token: string | null | undefined, learnerId?: string
       (failure: unknown) => { if (active) { setMissions([]); setError(errorText(failure)); } },
     );
     return () => { active = false; };
-  }, [token, learnerId]);
+  }, [token, learnerId, live]);
   return { missions, error };
 }
 
@@ -299,16 +302,19 @@ const scoredViews = new Map<string, MissionView>();
  * qui a un score. `null` pendant la lecture.
  */
 export function useScoredMissions(token: string | null | undefined, missions: MissionSummary[] | null) {
-  const key = (missions ?? []).filter((mission) => mission.score !== null && mission.maxScore).map((mission) => mission.id).join(',');
+  // Clé : remise et note (une remise corrigée de nouveau est relue).
+  const key = (missions ?? []).filter((mission) => mission.score !== null && mission.maxScore)
+    .map((mission) => `${mission.id}:${mission.score}`).join(',');
   const [views, setViews] = useState<MissionView[] | null>(null);
   useEffect(() => {
     if (!token || !key) { setViews([]); return; }
     let active = true;
-    Promise.all(key.split(',').map((id) => {
-      const known = scoredViews.get(id);
+    Promise.all(key.split(',').map((entry) => {
+      const known = scoredViews.get(entry);
       if (known) return Promise.resolve(known);
+      const id = entry.slice(0, entry.lastIndexOf(':'));
       return requestApi<MissionView>(`/assessments/missions/${encodeURIComponent(id)}`, token)
-        .then((view) => { scoredViews.set(id, view); return view; }, () => null);
+        .then((view) => { scoredViews.set(entry, view); return view; }, () => null);
     })).then((list) => { if (active) setViews(list.filter((view): view is MissionView => Boolean(view?.review?.points))); });
     return () => { active = false; };
   }, [token, key]);
@@ -973,6 +979,7 @@ export function MissionDetailDrawer({ token, missionId, viewer, onClose }: {
 }) {
   const [mission, setMission] = useState<MissionView | null>(null);
   const [error, setError] = useState('');
+  const live = useLiveTick(['learner', 'results'], { minGapMs: 1500 });
   useEffect(() => {
     let active = true;
     requestApi<MissionView>(`/assessments/missions/${encodeURIComponent(missionId)}`, token).then(
@@ -980,7 +987,7 @@ export function MissionDetailDrawer({ token, missionId, viewer, onClose }: {
       (failure: unknown) => { if (active) setError(errorText(failure)); },
     );
     return () => { active = false; };
-  }, [missionId, token]);
+  }, [missionId, token, live]);
 
   let action: ReactNode = null;
   if (mission && viewer === 'staff' && mission.status === 'submitted' && mission.canReview) {

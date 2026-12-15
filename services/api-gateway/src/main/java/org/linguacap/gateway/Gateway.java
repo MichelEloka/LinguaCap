@@ -352,6 +352,8 @@ public class Gateway {
                     || path.matches("questions/" + UUID_PATH) || path.equals("notifications")
                     || path.equals("notifications/summary") || path.equals("notifications/settings")
                     || path.equals("notifications/push")) return tracking;
+            // EVO-081 : contacts en ligne.
+            if (path.equals("presence")) return tracking;
             if (path.equals("learning/practice") || path.equals("learning/practice-recommendations")
                     || path.equals("learning/cards") || path.equals("learning/cards/summary")
                     || path.equals("learning/cards/settings") || path.equals("learning/streak")) return learning;
@@ -485,6 +487,8 @@ public class Gateway {
             // P2 : profil modifiable, réglages des avis et des cartes.
             if (path.equals("me/profile")) return identity;
             if (path.equals("notifications/settings") || path.equals("notifications/push/subscription")) return tracking;
+            // EVO-081 : battement « En ligne » de l'interface.
+            if (path.equals("presence")) return tracking;
             if (path.equals("learning/cards/settings")) return learning;
             // Vague 3 : ressource du professeur modifiée (EVO-014).
             if (path.matches(RESOURCE)) return learning;

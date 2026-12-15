@@ -35,6 +35,7 @@ import {
 } from './mock-common';
 import '../pilot/learner-dashboard.css';
 import '../pilot/exams.css';
+import { useLiveSignal } from '../../integration/live';
 
 const dayTime = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const timeOnly = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -541,6 +542,9 @@ export function MockExamPage({ token }: { token: string }) {
     return () => { active = false; };
   }, [attemptId, token, version]);
   useEffect(() => { if (mock) setPrepReady(prepDone(mock.id)); }, [mock?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // EVO-080 : copie remise attendant sa correction : le résultat s'affiche en direct (jamais pendant que l'élève compose).
+  useLiveSignal(['results', 'learner'], () => setVersion((value) => value + 1),
+    { enabled: mock?.status === 'submitted' || mock?.status === 'graded', minGapMs: 1500 });
 
   const reload = useCallback(() => { setVersion((value) => value + 1); reloadList(); }, [reloadList]);
   // Fin de l'examen : l'adresse garde la tentative (résultat retrouvé au rechargement).

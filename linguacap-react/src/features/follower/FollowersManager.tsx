@@ -35,7 +35,8 @@ export function FollowersManager({ token, learnerId, learnerName, viewerRole, ca
   const [data, setData] = useState<LearnerFollowers | null>(initial);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
-  useLiveSignal(['followers'], () => setReload((value) => value + 1), { learner: learnerId });
+  // EVO-080 : le personnel reçoit les liens changés comme signal `learner`.
+  useLiveSignal(['followers', 'learner'], () => setReload((value) => value + 1), { learner: learnerId, minGapMs: 1500 });
   const [inviting, setInviting] = useState(false);
   const [revoking, setRevoking] = useState<FollowerLink | null>(null);
   const [reading, setReading] = useState<{ followerId: string } | null>(null);

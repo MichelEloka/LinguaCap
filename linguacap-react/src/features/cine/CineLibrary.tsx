@@ -17,22 +17,25 @@ import { EmptyScene } from '../pilot/learner-common';
 import { FilmCredit, FilmPoster, TimeRange } from './cine-common';
 import { errorText } from './word-notebook';
 import './cine.css';
+import { useLiveTick } from '../../integration/live';
 
 /** Vue Ciné-club d'un niveau (GET /learning/cine?level=), relue à la demande. */
 export function useCine(token: string, level: LevelCode | null) {
   const [view, setView] = useState<CineOverview | null>(null);
   const [failure, setFailure] = useState('');
   const [reload, setReload] = useState(0);
+  // EVO-080 : film publié, proposition, résultat sur un autre appareil : relus en direct (la vue reste affichée).
+  const live = useLiveTick(['catalogue', 'recommendations', 'results'], { enabled: Boolean(level), minGapMs: 1500 });
+  useEffect(() => { setView(null); }, [token, level]);
   useEffect(() => {
     if (!level) return;
     let active = true;
     setFailure('');
-    setView(null);
     requestApi<CineOverview>(`/learning/cine?level=${encodeURIComponent(level)}`, token)
       .then((data) => { if (active) setView(data); })
       .catch((error: unknown) => { if (active) setFailure(errorText(error)); });
     return () => { active = false; };
-  }, [token, level, reload]);
+  }, [token, level, reload, live]);
   return { view, failure, retry: () => setReload((value) => value + 1) };
 }
 

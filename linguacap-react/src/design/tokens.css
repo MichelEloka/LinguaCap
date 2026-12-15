@@ -33,6 +33,7 @@
   /* États (sobres) */
   --success: #1f5b47;
   --success-50: #ecf2ef;
+  --online: #2e9a5c;          /* point « En ligne » (EVO-081) */
   --warning: #8f6200;
   --warning-50: #f7efdb;
   --warning-300: #e9c77a;     /* sur fond sombre */
@@ -141,6 +142,7 @@
 
   --success: #74c3a1;
   --success-50: #15241d;
+  --online: #5ccf8c;
   --warning: #e2b257;
   --warning-50: #2a2312;
   --warning-300: #8f6200;

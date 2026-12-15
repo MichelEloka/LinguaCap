@@ -743,6 +743,32 @@
       "condition": "Téléphone ou tablette"
     },
     {
+      "id": "common.cadre.temps-reel-partout",
+      "area": "cadre",
+      "title": "Tout se met à jour sans recharger la page",
+      "where": "/espace",
+      "steps": [
+        "Ouvrir LinguaCap sur deux appareils (ou deux navigateurs) : d’un côté un élève, de l’autre son professeur ou l’administration.",
+        "D’un côté, faire une action qui change ce que l’autre voit : envoyer un message, remettre un exercice, réviser des cartes, changer son nom ou sa photo, proposer une séance, publier un cours.",
+        "Regarder l’écran ouvert de l’autre côté, sans le recharger."
+      ],
+      "expected": "L’autre écran se met à jour seul en quelques secondes (liste, compteur, carte, fiche, pastille) ; ce qui était affiché reste en place pendant la mise à jour ; un texte en cours de saisie n’est jamais effacé.",
+      "condition": "Deux appareils ou deux navigateurs"
+    },
+    {
+      "id": "common.cadre.en-ligne",
+      "area": "cadre",
+      "title": "Mention « En ligne » des contacts",
+      "where": "/espace/messages",
+      "steps": [
+        "Ouvrir LinguaCap avec un élève sur un téléphone, et avec son professeur (ou un suiveur) sur un autre appareil.",
+        "Côté professeur, regarder la liste des élèves, la fiche de l’élève et la conversation avec lui.",
+        "Côté élève, passer LinguaCap en arrière-plan (écran d’accueil du téléphone), puis le rouvrir."
+      ],
+      "expected": "Un point vert « En ligne » apparaît à côté de l’élève tant qu’il a LinguaCap ouvert ; il disparaît en direct quand l’application passe en arrière-plan ou se ferme, et revient à sa réouverture. L’élève voit de même son professeur « En ligne » (messages, carte « Votre professeur »). Un inconnu n’apparaît jamais en ligne.",
+      "condition": "Deux appareils"
+    },
+    {
       "id": "common.cadre.pastilles-compteurs",
       "area": "cadre",
       "title": "Pastilles de compteur sur les entrées de navigation",

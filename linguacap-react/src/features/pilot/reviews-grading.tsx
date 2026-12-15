@@ -28,6 +28,7 @@ import { glossUnits, hasGloss } from './bilingual';
 import { LessonContent } from './LessonContent';
 import { CorrectionCodes, criterionParts, MissionBadge, MissionFeedback, MissionWork, passScore } from './study-mission';
 import './reviews.css';
+import { useLiveTick } from '../../integration/live';
 
 export type CorrectionSection = 'copies' | 'missions' | 'oral';
 
@@ -65,6 +66,8 @@ const sectionPaths: Record<CorrectionSection, string> = {
 export function useCorrectionCounts(token: string, key: string) {
   const [counts, setCounts] = useState<Partial<Record<CorrectionSection, number>>>({});
   const [reload, setReload] = useState(0);
+  // EVO-080 : copie, mission ou enregistrement remis ou corrigé par un autre correcteur : compteurs relus en direct.
+  const live = useLiveTick(['learner', 'results'], { minGapMs: 2000 });
   useEffect(() => {
     let active = true;
     const copies = requestApi<unknown[]>('/assessments/grading', token);
@@ -79,7 +82,7 @@ export function useCorrectionCounts(token: string, key: string) {
       }));
     });
     return () => { active = false; };
-  }, [token, key, reload]);
+  }, [token, key, reload, live]);
   return { counts, refresh: useCallback(() => setReload((value) => value + 1), []) };
 }
 
@@ -557,6 +560,8 @@ export function ReviewsWorkspace({ token, kind, onChanged }: { token: string; ki
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
   const [search, setSearch] = useState('');
+  // EVO-080 : remise ou correction par un autre correcteur : file relue en direct.
+  const liveQueue = useLiveTick(['learner', 'results'], { minGapMs: 2000 });
 
   useEffect(() => {
     let active = true;
@@ -565,7 +570,7 @@ export function ReviewsWorkspace({ token, kind, onChanged }: { token: string; ki
       (failure: unknown) => { if (active) setError(errorText(failure)); },
     );
     return () => { active = false; };
-  }, [token, kind, reload]);
+  }, [token, kind, reload, liveQueue]);
 
   const refresh = () => { setReload((value) => value + 1); onChanged?.(); };
   const shown = (queue ?? []).filter((item) => `${item.learnerName} ${item.title}`.toLowerCase().includes(search.trim().toLowerCase()));

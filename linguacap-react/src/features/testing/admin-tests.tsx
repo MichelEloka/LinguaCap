@@ -34,6 +34,7 @@ import { FeatureScenario } from './tester-board';
 import { RatingStars } from './module-reviews';
 import '../exchanges/exchanges.css';
 import './testing.css';
+import { useLiveTick } from '../../integration/live';
 
 type FeatureState = 'todo' | 'ko' | 'retest' | 'ok';
 /** État d'une fonctionnalité pour l'équipe : un « ne marche pas » l'emporte, puis « à retester », puis « ça marche ». */
@@ -66,6 +67,8 @@ function VerdictBar({ stat }: { stat?: FeatureStat }) {
 function useFeatureFeedback(token: string, featureId: string) {
   const [reports, setReports] = useState<Report[] | null>(null);
   const [error, setError] = useState('');
+  // EVO-080 : retour envoyé ou traité ailleurs : relu en direct.
+  const live = useLiveTick(['reports'], { minGapMs: 2000 });
   useEffect(() => {
     let active = true;
     Promise.all(allStatuses.map((status) => fetchFeedbackQueue(token, status))).then((lists) => {
@@ -74,7 +77,7 @@ function useFeatureFeedback(token: string, featureId: string) {
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
     }, (failure: unknown) => { if (active) setError(errorText(failure)); });
     return () => { active = false; };
-  }, [token, featureId]);
+  }, [token, featureId, live]);
   return { reports, error };
 }
 
@@ -275,6 +278,7 @@ export function AdminFeedback({ token, onChanged }: { token: string; onChanged: 
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
   const selected = params.get('retour');
+  const liveQueue = useLiveTick(['reports'], { minGapMs: 2000 });
 
   useEffect(() => {
     let active = true;
@@ -287,7 +291,7 @@ export function AdminFeedback({ token, onChanged }: { token: string; onChanged: 
       setReports(tab === 'new' ? merged : merged.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)));
     }, (failure: unknown) => { if (active) setError(errorText(failure)); });
     return () => { active = false; };
-  }, [token, tab, reload, signal]);
+  }, [token, tab, reload, signal, liveQueue]);
 
   const open = useCallback((id: string | null, replace = false) => {
     setParams((current) => {
@@ -410,11 +414,12 @@ function ReviewItem({ token, review, onHandled }: { token: string; review: Modul
 function ModuleReviewsDrawer({ token, module, onClose, onChanged }: { token: string; module: ModuleStat; onClose: () => void; onChanged: () => void }) {
   const [reviews, setReviews] = useState<ModuleReview[] | null>(null);
   const [error, setError] = useState('');
+  const live = useLiveTick(['tests'], { minGapMs: 2000 });
   useEffect(() => {
     let active = true;
     fetchModuleReviews(token, module.moduleId).then((list) => { if (active) setReviews(list.reviews); }, (failure: unknown) => { if (active) setError(errorText(failure)); });
     return () => { active = false; };
-  }, [token, module.moduleId]);
+  }, [token, module.moduleId, live]);
   return (
     <Drawer wide title={module.moduleTitle} description={`${module.levelCode ? `${module.levelCode} · ` : ''}${plural(module.reviews, 'avis', 'avis')} · moyenne ${module.average.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} sur 5`} onClose={onClose}>
       {error ? <div role="alert"><Callout tone="warning">{error}</Callout></div> : !reviews ? <SkeletonCard lines={4} label="Chargement des avis…" />

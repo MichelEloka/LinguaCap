@@ -19,6 +19,7 @@ import { TesterBoard } from './tester-board';
 import { TesterModulesTab } from './module-reviews';
 import { AdminFeedback, AdminModules, AdminSynthesis, AdminTesters } from './admin-tests';
 import './testing.css';
+import { useLiveTick } from '../../integration/live';
 
 type TestsTab = 'synthese' | 'retours' | 'modules' | 'testeurs' | 'mes-tests';
 
@@ -31,18 +32,21 @@ function useAdminData(token: string, enabled: boolean) {
   const [error, setError] = useState('');
   const [usersError, setUsersError] = useState('');
   const [reload, setReload] = useState(0);
+  // EVO-080 : résultats et avis des testeurs, comptes changés : relus en direct.
+  const liveTests = useLiveTick(['tests'], { enabled, minGapMs: 2000 });
+  const liveUsers = useLiveTick(['accounts'], { enabled, minGapMs: 3000 });
   useEffect(() => {
     if (!enabled) return;
     let active = true;
     fetchTestOverview(token).then((value) => { if (active) { setOverview(value); setError(''); } }, (failure: unknown) => { if (active) setError(errorText(failure)); });
     return () => { active = false; };
-  }, [token, enabled, reload, signal]);
+  }, [token, enabled, reload, signal, liveTests]);
   useEffect(() => {
     if (!enabled) return;
     let active = true;
     requestApi<AdminUser[]>('/admin/users', token).then((value) => { if (active) setUsers(value); }, (failure: unknown) => { if (active) setUsersError(errorText(failure)); });
     return () => { active = false; };
-  }, [token, enabled]);
+  }, [token, enabled, liveUsers]);
   const refresh = useCallback(() => setReload((value) => value + 1), []);
   return { overview, users, error, usersError, refresh };
 }

@@ -15,7 +15,7 @@ import { Archive, ArrowLeft, ArrowRight, BookOpen, CircleCheck, Flag, Inbox, Lis
 import { Badge, EmptyState, PageHeading } from '../../components/ui';
 import { Callout, Card, Drawer, Segmented, SkeletonCard, SplitView } from '../../design/kit';
 import { requestApi } from '../../integration/api';
-import { useLiveSignal } from '../../integration/live';
+import { useLiveSignal, useLiveTick } from '../../integration/live';
 import {
   isClosedReport, reportCategories, reportCategoryLabels, reportNumber, reportTargetLabels, type Report, type ReportCategory, type ReportEvent,
   type ReportList, type ReportTargetKind,
@@ -161,6 +161,8 @@ function MyReports({ token }: { token: string }) {
 function MyReportDrawer({ token, id, onClose }: { token: string; id: string; onClose: () => void }) {
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState('');
+  // EVO-080 : réponse ou décision reçue pendant la lecture : relue en direct.
+  const live = useLiveTick(['reports'], { minGapMs: 1500 });
   useEffect(() => {
     let active = true;
     requestApi<Report>(`/reports/${encodeURIComponent(id)}`, token).then((value) => {
@@ -169,7 +171,7 @@ function MyReportDrawer({ token, id, onClose }: { token: string; id: string; onC
       if (value.unseen) requestApi(`/reports/${value.id}/read`, token, { method: 'POST', body: {} }).then(() => notifyAttentionChanged(), () => undefined);
     }, (failure: unknown) => { if (active) setError(errorText(failure)); });
     return () => { active = false; };
-  }, [id, token]);
+  }, [id, token, live]);
   return (
     <Drawer title={report ? targetTitle(report) : 'Signalement'} description={report ? `${reportCategoryLabels[report.category].label} · ${reportNumber(report)}` : undefined}
       onClose={onClose} footer={<button type="button" className="btn btn-primary" onClick={onClose}>Fermer</button>}>

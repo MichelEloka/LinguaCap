@@ -25,6 +25,7 @@ import { EmptyScene } from '../pilot/learner-common';
 import { blockShort, inOrder, MockMention, mockSectionNames, SectionPills, skillsDiffer, useMockList } from './mock-common';
 import { bucketOf, errorText, minutesText, orderedSkills, PracticeError, plural, SeriesState, SkillTile, usePractice } from './practice-common';
 import '../pilot/learner-dashboard.css';
+import { useLiveTick } from '../../integration/live';
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' });
 
@@ -228,13 +229,15 @@ function StaffMockCard({ token, learnerId, learnerName, level, list, error, onPr
   const [setting, setSetting] = useState<GradingSettings | null>(null);
   const [saving, setSaving] = useState(false);
   const switchId = useId();
+  // EVO-080 : réglage changé par un autre membre de l'équipe : relu en direct (jamais pendant un enregistrement).
+  const live = useLiveTick(['results'], { learner: learnerId, enabled: !saving, minGapMs: 1500 });
 
   useEffect(() => {
     let active = true;
     requestApi<GradingSettings>(`/assessments/grading-settings/${encodeURIComponent(learnerId)}`, token)
       .then((value) => { if (active) setSetting(value); }, () => undefined);
     return () => { active = false; };
-  }, [token, learnerId]);
+  }, [token, learnerId, live]);
 
   async function toggle(next: boolean) {
     const previous = setting;
@@ -328,13 +331,15 @@ export function StaffPracticeTab({ token, learnerId, learnerName }: { token: str
   const [proposingMock, setProposingMock] = useState(false);
   // Examens blancs du niveau consulté : carte « Examens blancs », proposition d'un sujet et titres des sujets proposés.
   const mocks = useMockList(token, overview?.level ?? null, learnerId);
+  // EVO-080 : proposition faite ou retirée par un autre membre de l'équipe : relue en direct.
+  const liveProposals = useLiveTick(['recommendations'], { learner: learnerId, minGapMs: 1500 });
 
   useEffect(() => {
     let active = true;
     requestApi<PracticeRecommendation[]>(`/learning/practice-recommendations?learnerId=${encodeURIComponent(learnerId)}`, token)
       .then((list) => { if (active) setProposals(Array.isArray(list) ? list : []); }, () => undefined);
     return () => { active = false; };
-  }, [token, learnerId, proposalsVersion]);
+  }, [token, learnerId, proposalsVersion, liveProposals]);
 
   const skills = useMemo(() => orderedSkills(overview), [overview]);
   const latest = useMemo(() => skills.flatMap((view) => view.series.filter((series) => series.lastResult).map((series) => ({ view, series })))

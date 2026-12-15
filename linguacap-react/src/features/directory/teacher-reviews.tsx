@@ -13,6 +13,7 @@ import { Callout, Card, Skeleton, useToast } from '../../design/kit';
 import { requestApi } from '../../integration/api';
 import { errorText } from '../onboarding/onboarding-kit';
 import './directory.css';
+import { useLiveTick } from '../../integration/live';
 
 export interface TeacherReview {
   id: string; author: string; rating: number; comment: string; createdAt: string; updatedAt: string; hidden: boolean;
@@ -260,13 +261,15 @@ export function MyTeacherReview({ token, teacherId, teacherName }: { token: stri
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const asked = params.get('avis') === '1';
+  // EVO-080 : demande d'avis reçue, avis masqué ou rétabli par l'administration : relus en direct.
+  const live = useLiveTick(['directory', 'learner'], { minGapMs: 1500 });
 
   useEffect(() => {
     let active = true;
     setFailed(false);
     fetchTeacherReviews(token, teacherId).then((value) => { if (active) setView(value); }, () => { if (active) setFailed(true); });
     return () => { active = false; };
-  }, [token, teacherId]);
+  }, [token, teacherId, live]);
 
   useEffect(() => {
     if (!asked || !view) return;
@@ -317,13 +320,15 @@ export function TeacherReviewsPanel({ token, teacherId }: { token: string; teach
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // EVO-080 : avis donné ou modifié par un élève, masqué par l'administration : relus en direct.
+  const live = useLiveTick(['directory', 'learner'], { minGapMs: 1500 });
 
   useEffect(() => {
     let active = true;
     setFailure('');
     fetchTeacherReviews(token, teacherId).then((value) => { if (active) setView(value); }, (problem: unknown) => { if (active) setFailure(errorText(problem)); });
     return () => { active = false; };
-  }, [token, teacherId, retry]);
+  }, [token, teacherId, retry, live]);
 
   async function ask() {
     if (busy) return;
@@ -439,13 +444,14 @@ export function DirectoryTeacherReviews({ token, teacherId, teacherName }: { tok
 export function AdminTeacherReviews({ token, teacherId, canModerate }: { token: string; teacherId: string; canModerate: boolean }) {
   const [view, setView] = useState<TeacherReviews | null>(null);
   const [failure, setFailure] = useState('');
+  const live = useLiveTick(['directory', 'learner'], { minGapMs: 1500 });
 
   useEffect(() => {
     let active = true;
     setFailure('');
     fetchTeacherReviews(token, teacherId).then((value) => { if (active) setView(value); }, (problem: unknown) => { if (active) setFailure(errorText(problem)); });
     return () => { active = false; };
-  }, [token, teacherId]);
+  }, [token, teacherId, live]);
 
   if (failure) return <Callout tone="warning">{failure}</Callout>;
   if (!view) return <div role="status" aria-label="Chargement des avis…"><Skeleton width="50%" height={16} /><Skeleton width="85%" /></div>;

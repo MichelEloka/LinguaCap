@@ -17,6 +17,7 @@ import {
 import { missionDecisionLabels } from '../../integration/v4';
 import { isMockKey, mockFamilyHref, mockSubjectHref } from '../../integration/blancs';
 import './practice.css';
+import { useLiveTick } from '../../integration/live';
 
 export function errorText(error: unknown) {
   return error instanceof Error && error.name !== 'TimeoutError' && error.message ? error.message : 'Le service est momentanément indisponible. Réessayez.';
@@ -45,6 +46,8 @@ export function usePractice(token: string, level?: string | null, learnerId?: st
   const [loaded, setLoaded] = useState<{ key: string; view: PracticeOverview } | null>(null);
   const [error, setError] = useState('');
   const [version, setVersion] = useState(0);
+  // EVO-080 : propositions, résultats et parcours changés ailleurs (équipe, autre appareil) : relus en direct.
+  const live = useLiveTick(['recommendations', 'results', 'learner', 'path'], { learner: learnerId ?? null, minGapMs: 1500 });
   useEffect(() => {
     let active = true;
     setError('');
@@ -59,7 +62,7 @@ export function usePractice(token: string, level?: string | null, learnerId?: st
       setLoaded({ key, view });
     }, (failure: unknown) => { if (active) setError(errorText(failure)); });
     return () => { active = false; };
-  }, [token, key, level, learnerId, version]);
+  }, [token, key, level, learnerId, version, live]);
   const reload = useCallback(() => setVersion((value) => value + 1), []);
   const overview = loaded?.key === key ? loaded.view : cache.get(key) ?? null;
   return { overview, error, reload, fresh: loaded?.key === key };

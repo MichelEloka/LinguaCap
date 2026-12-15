@@ -30,6 +30,7 @@ import { ReportDialog } from '../reports/ReportDialog';
 import { notifyAttentionChanged, useAttention } from './attention';
 import { errorText, firstNameOf, newClientId, shortMoment } from './common';
 import './exchanges.css';
+import { useLiveTick } from '../../integration/live';
 
 export interface ActivityRef { trackVersionId: string; activityId: string; title: string }
 
@@ -326,6 +327,8 @@ export function QuestionAnchorsProvider({ token, activity, context = 'library', 
   const attention = useAttention();
   const answersSignal = attention.count('answers');
   const key = activity ? `${activity.trackVersionId}/${activity.activityId}` : '';
+  // EVO-080 : question posée ou réponse reçue (sur un autre appareil aussi) : relues en direct.
+  const live = useLiveTick(['questions'], { enabled: mode === 'ask' && Boolean(activity) });
 
   useEffect(() => {
     if (mode !== 'ask' || !activity) return;
@@ -333,7 +336,7 @@ export function QuestionAnchorsProvider({ token, activity, context = 'library', 
     const query = `trackVersionId=${encodeURIComponent(activity.trackVersionId)}&activityId=${encodeURIComponent(activity.activityId)}`;
     requestApi<QuestionList>(`/questions?${query}`, token).then((list) => { if (active) setQuestions(list.questions); }, () => undefined);
     return () => { active = false; };
-  }, [token, key, mode, answersSignal]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [token, key, mode, answersSignal, live]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { setPicking(null); setDraft(null); }, [key]);
 

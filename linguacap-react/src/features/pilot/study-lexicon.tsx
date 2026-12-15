@@ -15,6 +15,7 @@ import { localizedCard } from '../../integration/cards';
 import { moduleWordSource, type LearnerWord } from '../../integration/cine';
 import { partOfSpeechLabels, type Lexicon, type LexiconEntry, type PartOfSpeech } from '../../integration/v4';
 import './study-lexicon.css';
+import { useLiveTick } from '../../integration/live';
 
 /** Regroupement des natures de mot pour le filtre : les petites catégories rejoignent « Autres ». */
 const filterGroups: { id: string; label: string; parts: PartOfSpeech[] }[] = [
@@ -157,12 +158,13 @@ function useLexiconNotebook(notebook: LexiconNotebook | undefined, entries: Lexi
   const [busy, setBusy] = useState<string | null>(null);
   const token = notebook?.token;
   const sourceId = notebook?.sourceId;
+  const live = useLiveTick(['cards'], { enabled: Boolean(token), minGapMs: 1500 });
   useEffect(() => {
     if (!token) return;
     let active = true;
     requestApi<LearnerWord[]>('/learning/words', token).then((list) => { if (active) setWords(list); }, () => undefined);
     return () => { active = false; };
-  }, [token]);
+  }, [token, live]);
   const noted = useMemo(() => new Set(entries.filter((entry) => words.some((word) => word.sourceId === sourceId
     && sameWord(word.word, lexiconHeadword(entry)))).map((entry) => entry.id)), [entries, words, sourceId]);
   async function note(entry: LexiconEntry) {

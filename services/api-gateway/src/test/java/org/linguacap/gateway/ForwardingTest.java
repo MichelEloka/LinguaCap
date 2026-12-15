@@ -142,7 +142,9 @@ class ForwardingTest {
                     + "|media/resource-files|assessments/exams"
                     // Vague 4 : examens blancs, réglage d'auto-évaluation, suiveurs, synthèse du suiveur, annuaire et demandes.
                     + "|assessments/(mock-exams|grading-settings)|me/(followers|followed|directory-card)|learners/[0-9a-f-]{36}/(followers|under-15)"
-                    + "|teachers|teacher-requests|admin/teachers|tracking/followed).*")) {
+                    + "|teachers|teacher-requests|admin/teachers|tracking/followed"
+                    // EVO-081 : présence « En ligne ».
+                    + "|presence).*")) {
                 status = 200;
                 answer = "{\"method\":\"" + exchange.getRequestMethod() + "\"}";
             }
@@ -370,10 +372,13 @@ class ForwardingTest {
         // EVO-078 : envoi immédiat demandé après une action.
         authorized().contentType(ContentType.JSON).body("{}").when().post("/api/v1/notifications/push/dispatch")
                 .then().statusCode(200);
+        // EVO-081 : battement « En ligne » et contacts en ligne.
+        authorized().contentType(ContentType.JSON).body("{\"online\":true}").when().put("/api/v1/presence").then().statusCode(200);
+        authorized().when().get("/api/v1/presence").then().statusCode(200);
         for (String path : new String[] {"/v1/messages/threads", "/v1/notifications/summary", "/v1/learning/practice", "/v1/questions",
                 "/v1/learning/cards/summary", "/v1/learning/cards/settings", "/v1/notifications/settings", "/v1/notifications/push",
                 "/v1/notifications/push/subscription", "/v1/notifications/push/subscription/remove",
-                "/v1/notifications/push/dispatch", "/v1/learning/streak",
+                "/v1/notifications/push/dispatch", "/v1/presence", "/v1/learning/streak",
                 "/v1/learning/streak/celebrations"}) {
             assertNull(Stub.HEADERS.get(path).get("authorization"), "aucun jeton vers " + path);
             assertEquals(USER_ID, Stub.HEADERS.get(path).get("x-linguacap-actor"), path);

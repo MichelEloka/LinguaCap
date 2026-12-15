@@ -140,8 +140,8 @@ class RealtimeDatabaseTest {
                     insert into tracking.encouragements (learner_id, author_id, text, channel, author_role)
                     values (?, ?, 'Bravo !', 'teacher', 'teacher')
                     """, people.get("lea"), people.get("prof"));
-            assertEquals(List.of("lea|messages", "prof|messages"), signals(connection, people),
-                    "Canal du professeur : ni correcteur, ni suiveur, ni administration");
+            assertEquals(List.of("admin|messages", "lea|messages", "prof|messages"), signals(connection, people),
+                    "Canal du professeur : ni correcteur, ni suiveur ; l'administration, qui le consulte (EVO-080)");
             forget(connection, people);
             execute(connection, """
                     insert into tracking.encouragements (learner_id, author_id, text, channel, author_role)
@@ -153,7 +153,7 @@ class RealtimeDatabaseTest {
                     insert into tracking.encouragements (learner_id, author_id, text, channel, author_role, follower_id)
                     values (?, ?, 'Courage !', 'follower', 'follower', ?)
                     """, people.get("lea"), people.get("suiveur"), people.get("suiveur"));
-            assertEquals(List.of("lea|messages", "suiveur|messages"), signals(connection, people), "Fil du suiveur");
+            assertEquals(List.of("admin|messages", "lea|messages", "suiveur|messages"), signals(connection, people), "Fil du suiveur");
         });
     }
 
@@ -173,6 +173,40 @@ class RealtimeDatabaseTest {
                            and payload->>'learner' = '%s'
                     from realtime.messages where topic = 'user:%s'
                     """.formatted(people.get("lea"), people.get("prof"))));
+        });
+    }
+
+    @Test
+    void cartesRésultatsEtComptesSeSignalentSansBruit() throws Exception {
+        rolledBack(connection -> {
+            Map<String, UUID> people = team(connection);
+            // EVO-080 : réglage des cartes de l'élève, à son équipe (sans suiveur).
+            execute(connection, "insert into learning.card_settings (learner_id) values (?)", people.get("lea"));
+            assertEquals(List.of("admin|cards", "corr|cards", "lea|cards", "prof|cards"), signals(connection, people));
+            forget(connection, people);
+
+            // Test de placement : un signal au départ et à chaque palier, aucun à chaque réponse enregistrée.
+            UUID attempt = UUID.randomUUID();
+            execute(connection, "insert into assessment.placement_attempts (id, learner_id, language_id, current_tier) values (?, ?, 'de', 'A1')",
+                    attempt, people.get("lea"));
+            assertEquals(List.of("admin|results", "corr|results", "lea|results", "prof|results", "suiveur|results"),
+                    signals(connection, people), "Résultats : l'élève, son équipe et ses suiveurs");
+            forget(connection, people);
+            execute(connection, "update assessment.placement_attempts set saved_answers = '{\"q1\":\"a\"}', updated_at = now() where id = ?", attempt);
+            assertEquals(List.of(), signals(connection, people), "Réponse en cours enregistrée : rien");
+            execute(connection, "update assessment.placement_attempts set current_tier = 'A2' where id = ?", attempt);
+            assertEquals(5, signals(connection, people).size(), "Palier suivant : signal");
+            forget(connection, people);
+
+            // Profil : le seul passage (last_seen_at) ne prévient personne ; un nom changé prévient le compte et ses contacts.
+            execute(connection, "insert into identity.profiles (id, display_name, role) values (?, 'Léa', 'learner')", people.get("lea"));
+            assertEquals(List.of("admin|accounts", "corr|accounts", "lea|accounts", "prof|accounts", "suiveur|accounts"),
+                    signals(connection, people), "Compte créé : lui-même, ses contacts, l'administration ; l'inconnu n'a rien");
+            forget(connection, people);
+            execute(connection, "update identity.profiles set last_seen_at = now() where id = ?", people.get("lea"));
+            assertEquals(List.of(), signals(connection, people), "Simple passage");
+            execute(connection, "update identity.profiles set display_name = 'Léa M.' where id = ?", people.get("lea"));
+            assertEquals(5, signals(connection, people).size(), "Nom changé : signal");
         });
     }
 

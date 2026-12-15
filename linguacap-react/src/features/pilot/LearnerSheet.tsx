@@ -10,7 +10,7 @@ import {
   Avatar, Bars, Callout, Card, ProgressRing, Segmented, Skeleton, SkeletonCard, TabPanel, Tabs, Timeline, useToast, type TimelineEntry,
 } from '../../design/kit';
 import { requestApi } from '../../integration/api';
-import { invalidateLive, useLive } from '../../integration/live';
+import { invalidateLive, useLive, useLiveTick } from '../../integration/live';
 import { StreakChip, useStreak } from '../streak/streak-ui';
 import { channelLabels, type MessageChannel, type ThreadList } from '../../integration/exchanges';
 import type { LearnerLearningState, OnboardingStep, PathView } from '../../integration/v2';
@@ -38,6 +38,7 @@ import { StaffPracticeTab } from '../practice/StaffPracticeTab';
 import { ThreadView } from '../exchanges/ThreadView';
 import { StaffQuestionsTab } from '../exchanges/QuestionsPage';
 import './reviews.css';
+import { OnlineBadge } from '../presence/OnlineBadge';
 
 interface Sheet {
   profile: { id: string; displayName: string };
@@ -489,6 +490,8 @@ function MessagesTab({ sheet, learnerId, token, canMessage, autoFocus, onSent }:
   const alert = sheet.tracking?.alert?.status === 'open' ? sheet.tracking.alert : null;
   const [channels, setChannels] = useState<MessageChannel[]>(canMessage ? ['teacher'] : []);
   const [channel, setChannel] = useState<MessageChannel>(canMessage ? 'teacher' : 'team');
+  // EVO-080 : professeur ou correcteur rattaché ou retiré : canaux relus en direct.
+  const live = useLiveTick(['assignments', 'learner'], { learner: learnerId, enabled: !canMessage, minGapMs: 2000 });
   useEffect(() => {
     if (canMessage) return;
     let active = true;
@@ -500,7 +503,7 @@ function MessagesTab({ sheet, learnerId, token, canMessage, autoFocus, onSent }:
       if (available.length && !available.includes('team')) setChannel(available[0]);
     }, () => { if (active) setChannels(['team']); });
     return () => { active = false; };
-  }, [canMessage, learnerId, token]);
+  }, [canMessage, learnerId, token, live]);
   const lastStaff = useRef<string | null>(null);
   return (
     <div className="staff-page-body">
@@ -602,7 +605,8 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false, canRele
     requestApi<Sheet>(`/tracking/learners/${id}`, token),
     requestApi<PathView | null>(`/learning/path?learnerId=${id}`, token).catch(() => null),
   ]).then(([sheet, goalPath]) => ({ sheet, goalPath })), {
-    kinds: ['learner', 'alerts', 'path', 'contracts', 'messages', 'questions', 'recommendations', 'followers', 'assignments', 'tests', 'streak'],
+    kinds: ['learner', 'alerts', 'path', 'contracts', 'messages', 'questions', 'recommendations', 'followers', 'assignments', 'tests', 'streak',
+      'results', 'cards', 'accounts'],
     learner: learnerId, minGapMs: 2_000,
   });
   const sheet = sheetRead.data?.sheet ?? null;
@@ -663,6 +667,7 @@ export function LearnerSheetPage({ learnerId, token, canMessage = false, canRele
               <div className="staff-profile-id">
                 <h1>{sheet.profile.displayName}</h1>
                 <span className="staff-tags">
+                  <OnlineBadge id={sheet.profile.id} />
                   {enrollment ? <Badge tone="neutral">{languageName(sheet.learning?.languageId ?? 'de')} {enrollment.levelCode} · version {enrollment.trackVersionNumber}</Badge>
                     : livePath ? <Badge tone="neutral">{languageName(sheet.learning?.languageId ?? 'de')} · objectif {livePath.targetLevel}</Badge>
                     : sheet.goal && <Badge tone="neutral">Objectif {sheet.goal.level}</Badge>}

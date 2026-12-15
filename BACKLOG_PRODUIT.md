@@ -58,6 +58,8 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-077 | Pas de page vitrine sur téléphone, tablette ni application : directement la connexion | P0 · ✅ fait, à déployer | S | EVO-061 |
 | EVO-078 | Notifications push immédiates à toute heure pour tout ce qui est notifiable, et demande des autorisations de l’appareil | P0 · ✅ fait, à déployer | M | EVO-063 |
 | EVO-079 | Déverrouillage par empreinte digitale (ordinateur et mobile) après 30 minutes sans utilisation | P0 · ✅ fait, à déployer | M | — |
+| EVO-080 | Temps réel partout : tout écran qui affiche une donnée se met à jour sans rechargement | P0 · ✅ fait, à déployer | L | EVO-065 |
+| EVO-081 | Mention « En ligne » pour les contacts qui ont LinguaCap ouvert | P0 · ✅ fait, à déployer | M | EVO-065 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -436,6 +438,32 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   de l’appareil, avec « Utiliser mon mot de passe » en secours. Activation dans « Préparer cet appareil » ou « Mon profil
   › Préférences » ; la déconnexion volontaire efface l’empreinte de l’appareil et rien n’est demandé ; elle est
   reproposée à la connexion suivante. Clé WebAuthn propre à l’appareil, rien n’est envoyé au serveur.
+- ✅ **EVO-080 Temps réel partout.** *Fait, à déployer.* Demande du responsable produit avant la mise en production :
+  plus aucune information qui attend un rechargement.
+  - Nouveaux signaux temps réel : `cards` (cartes, réglages, mots enregistrés), `results` (quiz, enregistrements oraux et
+    leur relecture, épreuves d’entraînement, tests de placement, examens blancs, réglage d’auto-évaluation),
+    `catalogue` (cours, films, langues et niveaux publiés ; médiathèque pour l’équipe du catalogue), `resources`
+    (ressources des professeurs). `accounts` couvre désormais le profil de tout compte (nom, photo, rôle, statut,
+    langue ; pas le simple passage), ses droits et permissions, pour lui, ses contacts et l’administration ;
+    `directory` les fiches et avis des professeurs, pour tous. L’administration reçoit les fils qu’elle consulte, l’équipe
+    du catalogue les signalements, l’équipe de l’élève les liens de suiveur.
+  - Une cinquantaine d’écrans abonnés (élève, suiveur, professeur, correcteur, administration) : accueil et pastilles,
+    contrat et carte du professeur, exercices, examens blancs et examens de passage, missions, cartes et mots, ciné-club,
+    bibliothèque, annuaire et avis, messagerie, questions, profil et réglages, fiche élève et ses onglets, files de
+    correction, comptes et fiches de compte, inscriptions, signalements, retours des testeurs, catalogue, films,
+    médiathèque, ressources. La donnée affichée reste en place pendant la relecture ; un formulaire en cours de saisie
+    n’est jamais relu.
+  - Migration `20261218000300_realtime_everywhere.sql` (fonctions et déclencheurs `lingua_realtime`, aucune table ni droit
+    nouveau).
+- ✅ **EVO-081 « En ligne ».** *Fait, à déployer.* Point vert « En ligne » à côté d’une personne qui a LinguaCap ouvert :
+  élève ↔ professeur, correcteur et suiveurs ; l’administration voit tout le monde (elle-même n’est vue que par
+  l’administration). Messagerie (liste, fil, accueil), carte « Votre professeur », suiveurs, listes et fiche d’élève,
+  alertes, questions, comptes et fiche de compte.
+  - Battement toutes les 50 s tant que l’application est ouverte ; sur téléphone et tablette, hors ligne dès que
+    l’application passe en arrière-plan ; hors ligne à la fermeture et à la déconnexion ; 150 s sans battement :
+    hors ligne. Mise à jour en direct par le signal `presence` (à chaque bascule, jamais à chaque battement).
+  - Contrat 1.28.0 (`PUT /presence`, `GET /presence`) ; migration `20261218000200_tracking_presence.sql` ; droits dans
+    `infra/pilot/db-grants.sql`.
 
 ## P1 · Correctifs
 
@@ -635,7 +663,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 8. **« Motivation »** : EVO-025, 026, 027.
 9. **« Écoles et défis »** : EVO-029, 030, 028, 020 ✅, 021 ✅.
 10. **« Vague du 15 décembre »** ✅ : EVO-075, 068, 067, 069, 071, 072, 074, 073, 070 ; mise en production avec EVO-061 à 066 — livré le 15 décembre.
-11. **« Mobile natif »** (en cours) : EVO-077, 078, 079, 076 ; mise en production sur signal du responsable produit.
+11. **« Mobile natif »** (en cours) : EVO-077, 078, 079, 076, puis EVO-080 (temps réel partout) et EVO-081 (« En ligne ») avant la mise en production ; mise en production sur signal du responsable produit.
 
 ## Questions encore ouvertes
 

@@ -12,6 +12,7 @@ import {
 } from '../../integration/followers';
 import { errorText, PersonAvatar } from '../exchanges/common';
 import { TesterInviteNote, useTester } from '../testing/tester-context';
+import { OnlineBadge } from '../presence/OnlineBadge';
 
 const longDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 /** « 3 novembre 2026 » ; vide sans date. */
@@ -59,6 +60,7 @@ export function FollowerLinkRow({ link, viewer, actions, children }: { link: Fol
       <div className="fl-link-main">
         <div className="fl-link-top">
           <strong>{name}</strong>
+          <OnlineBadge id={link.status === 'active' ? link.followerId : null} />
           <Badge tone={status.tone}>{status[viewer]}</Badge>
         </div>
         <span className="fl-link-relation">

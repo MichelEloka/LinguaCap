@@ -12,6 +12,7 @@ import { cineLimits, type LearnerWord, type LearnerWordPatch, type NewLearnerWor
 import { GermanKeyboardScope } from '../pilot/german-keys';
 import '../pilot/study-exercise.css';
 import './cine.css';
+import { useLiveTick } from '../../integration/live';
 
 export function errorText(error: unknown) {
   return error instanceof Error && error.name !== 'TimeoutError' ? error.message : 'Le service est momentanément indisponible. Réessayez.';
@@ -36,6 +37,8 @@ export function useLearnerWords(token: string) {
   const [words, setWords] = useState<LearnerWord[] | null>(null);
   const [failed, setFailed] = useState('');
   const [reload, setReload] = useState(0);
+  // EVO-080 : mot enregistré sur un autre appareil : relu en direct.
+  const live = useLiveTick(['cards'], { minGapMs: 1500 });
   useEffect(() => {
     let active = true;
     setFailed('');
@@ -44,7 +47,7 @@ export function useLearnerWords(token: string) {
       (error: unknown) => { if (active) { setFailed(errorText(error)); setWords((current) => current ?? []); } },
     );
     return () => { active = false; };
-  }, [token, reload]);
+  }, [token, reload, live]);
 
   const add = useCallback(async (payload: NewLearnerWord) => {
     const created = await requestApi<LearnerWord>('/learning/words', token, { method: 'POST', body: payload });

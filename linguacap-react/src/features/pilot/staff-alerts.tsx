@@ -8,6 +8,7 @@ import {
   StaffComposer, StaffError, goalStatusOf, learnerUrl, levelOf, mediumDate, openAlert, plural, relativeDay, shortDate,
   useOverview, type LearnerOverview, type TrackingAlert,
 } from './staff-kit';
+import { OnlineBadge } from '../presence/OnlineBadge';
 
 function AlertDetail({ learner, alert, admin, token, onBack, onSent }: {
   learner: LearnerOverview; alert: TrackingAlert; admin: boolean; token: string; onBack: () => void; onSent: () => void;
@@ -86,7 +87,7 @@ export function AlertsPage({ admin, token }: { admin: boolean; token: string }) 
                       <ListItem key={learner.learnerId} as="li" current={learner.learnerId === selected.learnerId}
                         onClick={() => setSelectedId(learner.learnerId)}
                         leading={<Avatar name={learner.profile.displayName} size={40} />}
-                        title={learner.profile.displayName} subtitle={item?.reason}
+                        title={<>{learner.profile.displayName} <OnlineBadge id={learner.learnerId} /></>} subtitle={item?.reason}
                         trailing={item && <span className="staff-inbox-when">{relativeDay(item.openedAt)}</span>} />
                     );
                   })}

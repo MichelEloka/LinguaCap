@@ -298,8 +298,17 @@ Supabase Realtime (déjà fourni par Supabase, aucun serveur ni dépendance nouv
 | `alerts` | élève en alerte (ouverte, changée, close ; pas une réécriture à l’identique) | élève, professeur, correcteur, administration |
 | `contracts`, `path`, `recommendations` | contrat, ajout ou modification de séance, proposition | élève, professeur, correcteur, administration |
 | `streak` | félicitation de série montrée | l’élève (ses autres appareils) |
-| `reports`, `tests` | signalement, retour de testeur, avis sur un module | l’auteur et l’administration |
+| `reports`, `tests` | signalement, retour de testeur, avis sur un module | l’auteur et l’administration (`reports` : aussi l’équipe du catalogue, EVO-080) |
 | `signups`, `deletions`, `accounts`, `assignments`, `directory`, `followers` | inscription, suppression, invitation, fiche de professeur, rattachement, demande de suivi, lien de suiveur | l’administration et les comptes concernés |
+| `accounts` (EVO-080) | profil d’un compte (nom, photo, rôle, statut, langue… ; pas le simple passage `last_seen_at`), ses droits et permissions | le compte, ses contacts (élève ↔ professeur, correcteur, suiveurs), l’administration |
+| `directory` (EVO-080) | fiche de professeur, avis publié | tout compte actif (l’annuaire est ouvert à tous) |
+| `cards` (EVO-080) | cartes à réviser, réglages des cartes, mots enregistrés | élève, professeur, correcteur, administration |
+| `results` (EVO-080) | résultat sans événement métier : quiz, enregistrement oral et sa relecture, épreuve d’entraînement, test de placement (départ, palier, fin), examen blanc, réglage d’auto-évaluation ; jamais une réponse en cours | élève, professeur, correcteur, suiveurs, administration |
+| `catalogue` (EVO-080) | cours publié ou retiré, film publié, langue, niveau ; médiathèque | tout compte actif ; médiathèque : l’équipe du catalogue |
+| `resources` (EVO-080) | ressource d’un professeur | le professeur, l’administration |
+| `presence` (EVO-081) | un contact passe en ligne ou hors ligne (jamais à chaque battement) | ses contacts, l’administration |
+
+EVO-080 : l’administration reçoit aussi `messages` pour les fils professeur, correcteur et suiveur qu’elle consulte ; un lien de suiveur changé envoie aussi `learner` à l’équipe de l’élève. Migration `20261218000300` (fonctions et déclencheurs du schéma `lingua_realtime`, aucune table ni droit nouveau).
 
 Déclencheurs par instruction (schéma `lingua_realtime`) : une écriture en lot envoie un seul signal par destinataire ; une erreur d’envoi n’annule jamais l’écriture. Pour une fonctionnalité nouvelle : `select lingua_realtime.watch('<table>', 'changed', array['<kind>', '<users|admins|team|family>', '<requête sur changed rendant un uuid[]>'])` dans une migration ; un genre nouveau s’ajoute à ce tableau et à `realtimeKinds` (`linguacap-react/src/integration/realtime.ts`) ; l’écran s’y abonne par `useLive(clé, lecture, { kinds })` (donnée gardée) ou `useLiveSignal(kinds, relire)` (`src/integration/live.ts`).
 
@@ -308,6 +317,13 @@ Déclencheurs par instruction (schéma `lingua_realtime`) : une écriture en lot
 **Interface** : une seule mémoire des données dans le navigateur (onglet en cours, par compte, vidée à la déconnexion) ; un écran revisité s’affiche sans relecture tant que le canal est ouvert ; un signal relit en arrière-plan les écrans ouverts ; une reconnexion relit ce qui est affiché. Canal fermé (hors ligne, onglet caché plus de 5 minutes) : relecture au retour, comme avant. Sur téléphone et tablette, plus de boutons « Actualiser » ni de glisser-pour-recharger.
 
 **Mise en production** : migration `20261216000200` (schéma `lingua_realtime`, déclencheurs, politique ; droits de Suivi dans `infra/pilot/db-grants.sql`) ; Suivi avant l’interface. Aucun réglage Supabase : Realtime est actif par défaut et les canaux privés n’exigent que la politique posée par la migration.
+
+## « En ligne » (contrat 1.28.0, EVO-081)
+
+- `PUT /presence` `{ online? }` (Suivi) → 204 : battement de l’application ouverte, toutes les 50 s ; `{ online: false }` quand elle passe en arrière-plan sur téléphone ou tablette, se ferme ou se déconnecte. Sans battement depuis 150 s, un compte repasse hors ligne au battement suivant de n’importe qui.
+- `GET /presence` → `OnlineContacts { online: uuid[] }` : contacts en ligne seulement. Élève : son professeur, son correcteur, ses suiveurs ; professeur et correcteur : leurs élèves ; suiveur : les élèves qu’il suit ; administration : tout compte en ligne sauf elle-même. L’administration n’est vue en ligne que par l’administration.
+- Signal temps réel `presence` aux contacts à chaque bascule (en ligne ↔ hors ligne) ; l’interface relit alors `GET /presence` et montre un point vert « En ligne » à côté des personnes concernées (messagerie, fiche et listes d’élèves, carte du professeur, suiveurs, administration).
+- Migration `20261218000200` (`tracking.presence` : une ligne par compte, supprimée à l’effacement, **E** ; droits dans `infra/pilot/db-grants.sql`). Aucun événement métier, aucun historique : seul l’état présent est gardé.
 
 ## Série de jours (contrat 1.20.0, EVO-066)
 
