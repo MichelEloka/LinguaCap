@@ -45,6 +45,15 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-064 | Rappels et alertes complétés : relances d’inactivité, accueil, fin de pause, message non lu, bilan du lundi, contrat, élève en alerte, fiche d’annuaire, point du jour enrichi | P0 · ✅ fait, à déployer | M | EVO-062 |
 | EVO-065 | Temps réel sur la plateforme : écrans tenus à jour sans rechargement, une seule mémoire dans le navigateur, plus de bouton « Actualiser » sur téléphone et tablette | P0 · ✅ fait, à déployer | L | EVO-061 |
 | EVO-066 | Série de jours prévus tenus d’affilée avec flammes, félicitations et confettis aux paliers | P0 · ✅ fait, à déployer | M | EVO-065 |
+| EVO-067 | Mode hors ligne : l’application reste utilisable sans réseau et tout se synchronise au retour d’internet | P0 · (en cours) | L | EVO-065 |
+| EVO-068 | Quatre nouveaux jeux de cartes au choix dans « Mes cartes » : Paires, Écrire le mot, Écoute, Contre-la-montre | P0 · (en cours) | M | EVO-047 |
+| EVO-069 | Supra administrateur unique et transférable, chef administrateur facultatif, droits fins sur toutes les actions | P0 · (en cours) | L | — |
+| EVO-070 | Anglais comme langue maternelle : interface et traduction des mots, choisie à l’accueil, modifiable à tout moment | P0 · (en cours) | L | — |
+| EVO-071 | Supprimer son compte et ses données, ou seulement le désactiver | P0 · (en cours) | M | EVO-069 |
+| EVO-072 | Un élève peut quitter son professeur, et un professeur son élève | P0 · (en cours) | M | — |
+| EVO-073 | Annuaire : nombre d’élèves suivis, avis des élèves et moyenne des étoiles du professeur | P0 · (en cours) | M | EVO-074 |
+| EVO-074 | Avis et note sur cinq étoiles des élèves sur leur professeur, à tout moment ; le professeur peut les demander | P0 · (en cours) | M | — |
+| EVO-075 | Mode sombre | P0 · ✅ fait, à déployer | M | EVO-059 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -258,6 +267,46 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
   - API (contrat 1.20.0) : `GET /v1/learning/streak`, `POST /v1/learning/streak/celebrations` ; table
     `learning.streak_celebrations` (migration `20261216000100`), comprise dans l’export et l’effacement des données.
 
+- **EVO-067 Mode hors ligne et retour d’internet.** *(en cours)* Demande du responsable produit du 15 décembre 2026 :
+  gérer le mode hors ligne sur la plateforme, avec le retour d’internet.
+
+- **EVO-068 Nouveaux jeux de cartes.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : trois autres
+  types de jeux de cartes, choisis par un simple choix dans l’onglet actuel ; le responsable produit en a retenu quatre
+  (Paires, Écrire le mot, Écoute, Contre-la-montre). Chaque réponse compte comme une révision des cartes du jour.
+
+- **EVO-069 Supra administrateur et chef administrateur.** *(en cours)* Demande du responsable produit du 15 décembre
+  2026 : un seul supra administrateur (le responsable produit), qui peut transférer ce rôle, voit tout le monde mais que
+  personne ne voit, et que personne ne peut supprimer. Il supprime des administrateurs, désactive des comptes, donne et
+  retire des droits (dont la suppression d’administrateurs et l’invitation). Le chef administrateur, facultatif, est nommé
+  par le supra administrateur ; il a par défaut les mêmes droits, que le supra administrateur peut lui retirer, et peut
+  être destitué. Les administrateurs peuvent retirer le droit d’inviter aux utilisateurs.
+
+- **EVO-070 Anglais comme langue maternelle.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : les
+  utilisateurs peuvent choisir l’anglais comme langue maternelle, la question est posée à l’initialisation du compte et
+  le choix se change à tout moment. Périmètre retenu : interface et traduction des mots (cartes, lexique) ; les
+  explications des leçons restent en français pour l’instant.
+
+- **EVO-071 Supprimer ou désactiver son compte.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : un
+  utilisateur peut supprimer son compte et ses données, ou seulement le désactiver ; il le réactive en se reconnectant.
+
+- **EVO-072 Quitter son professeur ou son élève.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : un
+  élève peut laisser son professeur, et un professeur son élève.
+
+- **EVO-073 Annuaire enrichi.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : l’élève qui cherche un
+  professeur voit le nombre d’élèves suivis, les avis de ses élèves (prénom et initiale) et la moyenne de leurs étoiles
+  (au plus cinq).
+
+- **EVO-074 Avis et note du professeur.** *(en cours)* Demande du responsable produit du 15 décembre 2026 : le
+  professeur peut demander un avis et une note à ses élèves ; les élèves peuvent les donner à tout moment.
+
+- ✅ **EVO-075 Mode sombre.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable produit du 15 décembre 2026.
+  - Thème « Cahier de nuit » : mêmes jetons redéfinis (papier anthracite, encre crème, vert sapin éclairci, der/die/das
+    éclaircis), aucune couleur d’écran à reprendre ; logo complet éclairci, miniature et avatars inchangés.
+  - Par défaut, LinguaCap suit le réglage de l’appareil et le suit encore s’il change. Choix « Comme l’appareil », « Clair »
+    ou « Sombre » dans le menu du compte et dans le nouvel onglet « Mon profil › Préférences », gardé dans le navigateur,
+    appliqué aux autres onglets ouverts ; posé avant le premier rendu (pas d’éclair blanc) ; barre du navigateur et page
+    hors connexion au même thème.
+
 ## P1 · Correctifs
 
 - ✅ **EVO-038 Débutant déclaré.** Un élève qui se déclare totalement débutant a un parcours déjà adapté : aucun diagnostic ni question supplémentaire. Le bandeau « Diagnostic initial à passer » ne doit plus apparaître pour lui.
@@ -455,6 +504,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 7. **« Ouverture »** : EVO-031, 051 ✅, 052, 053, 054, 024, 023 ✅, 022 ✅.
 8. **« Motivation »** : EVO-025, 026, 027.
 9. **« Écoles et défis »** : EVO-029, 030, 028, 020 ✅, 021 ✅.
+10. **« Vague du 15 décembre »** (en cours) : EVO-075, 068, 067, 069, 071, 072, 074, 073, 070 ; mise en production avec EVO-061 à 066 dès la fin.
 
 ## Questions encore ouvertes
 

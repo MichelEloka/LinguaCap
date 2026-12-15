@@ -2,11 +2,15 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './app/App';
+import { watchTheme } from './design/theme';
 import { captureInstallPrompt } from './features/install/install';
 import './styles.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Le point de montage de LinguaCap est introuvable.');
+
+// Thème clair ou sombre (EVO-075) : déjà posé par index.html, suivi ici (réglage de l'appareil, autres onglets).
+watchTheme();
 
 // Application installable sur Android et iPhone : l'invite d'installation du navigateur peut arriver avant le rendu.
 captureInstallPrompt();

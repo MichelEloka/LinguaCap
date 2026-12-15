@@ -22,6 +22,12 @@ Rien de ce qu’on voit partout dans les interfaces générées : pas d’étinc
     reste) ; `--font-mono` pour les identifiants.
   - Anciens noms (`--violet`, `--accent`, `--night`, `--canvas`…) : encore définis, mais **ne plus les employer**.
 - **Aucune couleur codée en dur** dans les feuilles des écrans : uniquement des jetons (exception : blanc `#fff` sur l’accent).
+- **Thème sombre** (EVO-075) : `:root[data-theme='dark']` redéfinit les mêmes jetons (papier anthracite, encre crème,
+  accent éclairci) ; [theme.ts](theme.ts) pose `data-theme` (choix gardé dans `localStorage` « linguacap.theme », sinon
+  réglage de l’appareil), index.html le pose avant le premier rendu, [ThemePicker.tsx](ThemePicker.tsx) le fait choisir
+  (menu du compte, « Mon profil › Préférences »). Un écran qui n’emploie que des jetons est juste dans les deux thèmes ;
+  une couleur propre à un écran (flammes de la série…) doit prévoir sa variante `:root[data-theme='dark']`. `--mark-*` :
+  couleurs fixes de la miniature du logo ; les avatars gardent des initiales claires.
 - **Classes de base** ([styles.css](../styles.css)) : `.btn` + `.btn-primary | .btn-secondary/.btn-outline | .btn-soft |
   .btn-ghost | .btn-danger`, tailles `.btn-sm`, `.btn-lg`, `.btn-block` ; `.icon-button` ; `.text-link` ; `.badge` +
   `.badge-neutral|blue|green|amber|violet|red` ; `.panel` ; `.stat-card` ; champs natifs déjà stylés ; `.inline-message` ;

@@ -30,6 +30,10 @@
       "title": "Menu du compte"
     },
     {
+      "id": "apparence",
+      "title": "Apparence : thème clair ou sombre"
+    },
+    {
       "id": "notifications",
       "title": "Cloche et notifications"
     },
@@ -1335,6 +1339,39 @@
       ],
       "expected": "La mention « Invitation de testeur : ce compte sera un compte de test, testeur lui aussi. » s’affiche ; le compte activé est compte de test et testeur, avec son espace Tests.",
       "condition": "Compte testeur qui peut inviter"
+    },
+    {
+      "id": "common.apparence.theme-appareil",
+      "area": "apparence",
+      "title": "Thème de l’appareil suivi par défaut",
+      "where": "/espace",
+      "steps": [
+        "Sans avoir rien choisi dans LinguaCap, mettre le téléphone ou l’ordinateur en mode sombre, puis ouvrir LinguaCap.",
+        "Repasser l’appareil en mode clair sans fermer LinguaCap."
+      ],
+      "expected": "LinguaCap s’ouvre directement en sombre, sans éclair blanc au chargement, puis repasse en clair tout seul quand l’appareil change."
+    },
+    {
+      "id": "common.apparence.choix",
+      "area": "apparence",
+      "title": "Choisir Clair, Sombre ou « Comme l’appareil »",
+      "where": "/espace/profil?onglet=preferences",
+      "steps": [
+        "Ouvrir le menu du compte (photo en haut à droite) et choisir la lune (« Sombre »).",
+        "Recharger la page, puis ouvrir « Mon profil › Préférences » et choisir « Clair », puis « Comme l’appareil »."
+      ],
+      "expected": "Le thème change aussitôt partout, reste choisi après rechargement et dans les autres onglets ouverts ; « Comme l’appareil » revient au réglage du téléphone ou de l’ordinateur."
+    },
+    {
+      "id": "common.apparence.ecrans-sombres",
+      "area": "apparence",
+      "title": "Tous les écrans lisibles en thème sombre",
+      "where": "/espace",
+      "steps": [
+        "En thème sombre, parcourir les écrans de votre espace : accueil, messages, cartes, séance, exercices, notifications, profil, et pour le personnel les listes, fiches et tableaux.",
+        "Faire de même sur téléphone, menus et feuilles du bas compris."
+      ],
+      "expected": "Textes, boutons, pastilles, der/die/das, graphiques, logo et fenêtres restent lisibles et contrastés ; aucune zone claire éblouissante ni texte sombre sur fond sombre. Signaler tout écran qui détonne."
     }
   ]
 }

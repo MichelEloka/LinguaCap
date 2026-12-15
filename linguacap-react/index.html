@@ -14,6 +14,16 @@
     <meta name="apple-mobile-web-app-title" content="LinguaCap" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <title>LinguaCap · Apprendre l’allemand</title>
+    <!-- Thème clair ou sombre (EVO-075) posé avant le premier rendu : pas d'éclair blanc au chargement en thème sombre. -->
+    <script>
+      (function () {
+        var choice = null;
+        try { choice = localStorage.getItem('linguacap.theme'); } catch (error) { /* navigation privée */ }
+        var dark = choice === 'dark' || (choice !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        if (dark) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#121311');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -4,6 +4,7 @@ import { Bell, ChevronLeft, Ellipsis, Flag, Inbox, LogOut, PanelLeftClose, Panel
 import type { LucideIcon } from 'lucide-react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Avatar, Skeleton } from '../../design/kit';
+import { ThemePicker } from '../../design/ThemePicker';
 import { Logo, LogoMark } from '../../components/Logo';
 import { useWorkspaceBadges } from './badges';
 import { InstallBanner, InstallDrawer } from '../install/InstallGuide';
@@ -234,6 +235,7 @@ export function WorkspaceFrame({ links, title, name, children, onSignOut, signin
                 {menuOpen && (
                   <div className="ws-menu-panel" role="menu">
                     <div className="ws-menu-head">{avatar(40)}<div><strong>{name}</strong><small>{title}</small></div></div>
+                    <div className="ws-menu-theme"><span aria-hidden="true">Thème</span><ThemePicker compact /></div>
                     {profileHref && <Link role="menuitem" to={profileHref}><UserRound size={17} aria-hidden="true" /> Mon profil</Link>}
                     {bell && <Link role="menuitem" to="/espace/notifications"><Bell size={17} aria-hidden="true" /> Notifications</Link>}
                     {!install.installed && <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setInstallGuide(true); }}>

@@ -69,6 +69,13 @@
 
 .sk-confetti { position: fixed; inset: 0; z-index: 1; width: 100vw; height: 100vh; pointer-events: none; }
 
+/* ---------- Thème sombre (EVO-075) : braises sur fond anthracite ---------- */
+:root[data-theme='dark'] .sk-chip:not(.is-off) { background: #33200f; color: #fdba74; }
+:root[data-theme='dark'] .sk-day.is-pending .sk-day-name,
+:root[data-theme='dark'] .sk-celebration-kicker { color: #fb923c; }
+:root[data-theme='dark'] .sk-celebration-flame { background: radial-gradient(circle at 50% 60%, #3a2412 0 55%, #2b1b0e 56% 100%); }
+:root[data-theme='dark'] .sk-celebration::backdrop { background: rgb(0 0 0 / .6); }
+
 @media (prefers-reduced-motion: reduce) {
   .sk-flame-outer, .sk-flame-inner, .sk-flame.is-level-3::after, .sk-celebration[open] .sk-celebration-inner { animation: none !important; }
   .sk-next-bar > span { transition: none; }

@@ -12,8 +12,8 @@ export function LogoMark({ size = 28, className }: { size?: number; className?: 
     <svg className={`lc-mark${className ? ` ${className}` : ''}`} width={size} height={size} viewBox="0 0 64 64"
       aria-hidden="true" focusable="false">
       <rect width="64" height="64" rx="16" fill="currentColor" />
-      <path d="M19 12v34q11-5 22 0" fill="none" stroke="var(--paper, #f4f2ec)" strokeWidth="8" strokeLinecap="round" />
-      <path d="M25 35q10-7 23-2M25 42q10-6 23-1" fill="none" stroke="var(--brand-300, #a9cdbd)" strokeWidth="4"
+      <path d="M19 12v34q11-5 22 0" fill="none" stroke="var(--mark-stem, #f4f2ec)" strokeWidth="8" strokeLinecap="round" />
+      <path d="M25 35q10-7 23-2M25 42q10-6 23-1" fill="none" stroke="var(--mark-wave, #a9cdbd)" strokeWidth="4"
         strokeLinecap="round" />
     </svg>
   );

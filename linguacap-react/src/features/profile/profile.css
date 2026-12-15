@@ -34,6 +34,7 @@
 
 /* ---------- Sections : un panneau, des filets ---------- */
 .pf-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 330px); align-items: start; gap: var(--s-5); }
+.pf-prefs { display: grid; gap: var(--s-5); max-width: 760px; }
 .pf-main, .pf-security, .pf-notifications { display: grid; align-content: start; min-width: 0; overflow: hidden; border: 1px solid var(--line);
   border-radius: var(--r-lg); background: var(--surface); }
 .pf-main > .kit-card, .pf-security > .kit-card, .pf-notifications > .kit-card { gap: 1.1rem; padding: 1.5rem; border: 0; border-radius: 0; background: none; }

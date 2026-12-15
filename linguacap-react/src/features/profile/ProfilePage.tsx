@@ -1,9 +1,10 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Bell, Camera, Eye, Hourglass, IdCard, ImagePlus, Mail, PencilLine, ShieldCheck, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
+import { Bell, Camera, Eye, Hourglass, IdCard, ImagePlus, Mail, Palette, PencilLine, ShieldCheck, SlidersHorizontal, Trash2, UserRound, Users, UsersRound } from 'lucide-react';
 import { Dialog, PageHeading } from '../../components/ui';
 import { LanguageFlag } from '../../components/LanguagePicker';
 import { Avatar, Card, TabPanel, Tabs, useToast } from '../../design/kit';
+import { ThemePicker } from '../../design/ThemePicker';
 import { roleNames, type Profile, type ProfileV2 } from '../../integration/api';
 import { gradingDelayLabels } from '../../integration/v2';
 import { languageName } from '../../domain/languages';
@@ -17,8 +18,8 @@ import { MyFollowersPanel } from '../follower/MyFollowersPanel';
 import { TeachingCard, teachingDraftOf, type TeachingDraft } from './TeachingCard';
 import './profile.css';
 
-type TabId = 'profil' | 'suiveurs' | 'securite' | 'notifications';
-const tabIds: readonly TabId[] = ['profil', 'suiveurs', 'securite', 'notifications'];
+type TabId = 'profil' | 'suiveurs' | 'preferences' | 'securite' | 'notifications';
+const tabIds: readonly TabId[] = ['profil', 'suiveurs', 'preferences', 'securite', 'notifications'];
 
 /** Profil complet : les champs absents d'une passerelle antérieure prennent leur valeur par défaut. */
 function complete(profile: Profile): ProfileV2 {
@@ -86,6 +87,7 @@ export function ProfilePage({ profile, token, onProfileChange }: {
   const tabs = [
     { id: 'profil', label: 'Profil', icon: <UserRound size={17} aria-hidden="true" /> },
     ...(me.role === 'learner' ? [{ id: 'suiveurs', label: 'Mes suiveurs', icon: <UsersRound size={17} aria-hidden="true" /> }] : []),
+    { id: 'preferences', label: 'Préférences', icon: <SlidersHorizontal size={17} aria-hidden="true" /> },
     { id: 'securite', label: 'Sécurité', icon: <ShieldCheck size={17} aria-hidden="true" /> },
     { id: 'notifications', label: 'Notifications', icon: <Bell size={17} aria-hidden="true" /> },
   ];
@@ -100,6 +102,7 @@ export function ProfilePage({ profile, token, onProfileChange }: {
       <TabPanel id={tab} idPrefix="profil">
         {tab === 'profil' && <ProfileTab me={me} token={token} onChange={update} onPhoto={() => setEditingPhoto(true)} />}
         {tab === 'suiveurs' && me.role === 'learner' && <MyFollowersPanel token={token} />}
+        {tab === 'preferences' && <PreferencesPanel />}
         {tab === 'securite' && <SecurityPanel me={me} onRefresh={refresh} />}
         {tab === 'notifications' && <NotificationsPanel role={me.role} token={token} userId={me.id} />}
       </TabPanel>
@@ -295,6 +298,18 @@ function teacherTitle(languageIds: readonly string[]) {
 }
 
 /** Ce que voient les autres, mis à jour pendant la saisie : carte de professeur pour les élèves, fiche pour le personnel. */
+/** Onglet « Préférences » : apparence (EVO-075). */
+function PreferencesPanel() {
+  return (
+    <div className="pf-prefs">
+      <Card title="Apparence" icon={<Palette size={18} />}
+        description="Thème clair ou sombre. « Comme l’appareil » suit le réglage de votre téléphone ou de votre ordinateur ; le choix vaut pour ce navigateur.">
+        <ThemePicker />
+      </Card>
+    </div>
+  );
+}
+
 function PreviewCard({ me, name, bio, teaching }: { me: ProfileV2; name: string; bio: string; teaching: TeachingDraft | null }) {
   const teacher = me.role === 'teacher' && teaching;
   const audience = me.role === 'learner' ? 'Ainsi vous voient votre professeur et votre correcteur'

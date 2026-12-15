@@ -102,7 +102,75 @@
   --bg: var(--paper);
   --radius: var(--r-lg);
   --shadow: var(--shadow-md);
+
+  /* Miniature du logo : mêmes couleurs dans les deux thèmes (identité) */
+  --mark-tile: #1f5b47;
+  --mark-stem: #f4f2ec;
+  --mark-wave: #a9cdbd;
+
+  color-scheme: light;
 }
+
+/*
+ * Thème sombre (EVO-075) : « Cahier de nuit ». Mêmes principes, valeurs inversées : papier anthracite, encre crème, accent
+ * vert sapin éclairci. `data-theme` est posé sur <html> avant le premier rendu (index.html, design/theme.ts) selon le choix
+ * de l'utilisateur ou, par défaut, le réglage de l'appareil. Les éléments « inversés » (fond --ink, texte --paper ou
+ * --on-ink) restent contrastés puisque les deux s'échangent.
+ */
+:root[data-theme='dark'] {
+  --paper: #121311;
+  --surface: #1b1c1a;
+  --surface-2: #171816;
+  --sunken: #242522;
+  --line: #2f302c;
+  --line-strong: #45463f;
+  --ink: #ecebe5;
+  --ink-2: #d3d0c7;
+  --muted: #a6a297;
+  --subtle: #7d796f;
+  --on-ink: #121311;
+  --on-ink-muted: #4a473f;
+  --backdrop: rgb(0 0 0 / 58%);
+
+  --brand: #74c3a1;
+  --brand-600: #8bcfb1;
+  --brand-700: #a6dcc4;
+  --brand-50: #15241d;
+  --brand-100: #1c3328;
+  --brand-300: #1f5b47;
+
+  --success: #74c3a1;
+  --success-50: #15241d;
+  --warning: #e2b257;
+  --warning-50: #2a2312;
+  --warning-300: #8f6200;
+  --warning-700: #eccb85;
+  --warning-900: #f4dca8;
+  --danger: #ee8571;
+  --danger-50: #2d1714;
+  --danger-700: #f4a595;
+
+  --der: #86ade3;
+  --der-50: #172132;
+  --die: #e78d9c;
+  --die-50: #2e181d;
+  --das: #7fc79f;
+  --das-50: #16271e;
+
+  --shadow-xs: 0 1px 0 rgb(0 0 0 / 30%);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 35%);
+  --shadow-md: 0 6px 18px rgb(0 0 0 / 40%);
+  --shadow-lg: 0 18px 44px rgb(0 0 0 / 55%);
+  --ring: 0 0 0 3px rgb(116 195 161 / 32%);
+
+  color-scheme: dark;
+}
+
+/* Logo complet (image) : encre et vert éclaircis sur fond sombre. */
+:root[data-theme='dark'] .lc-logo { filter: invert(1) hue-rotate(180deg) saturate(1.1) brightness(1.05); }
+
+/* Changement de thème sans fondu des centaines de transitions de couleur. */
+:root.lc-theme-switching *, :root.lc-theme-switching *::before, :root.lc-theme-switching *::after { transition: none !important; }
 
 @keyframes lc-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes lc-fade-in { from { opacity: 0; } to { opacity: 1; } }

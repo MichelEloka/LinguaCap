@@ -50,7 +50,7 @@ strong, b { font-weight: 600; }
 /* ---------- Logo ---------- */
 /* Logo complet (image : le L, le livre ouvert et le nom) et miniature (le L et ses deux vagues, vectorielle). */
 .lc-logo { display: block; max-width: 100%; height: auto; }
-.lc-mark { color: var(--brand); border-radius: 25%; }
+.lc-mark { color: var(--mark-tile); border-radius: 25%; }
 
 /* ---------- Boutons ---------- */
 .btn, .icon-button {
