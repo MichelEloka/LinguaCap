@@ -79,6 +79,11 @@ class RealtimeDatabaseTest {
         return found;
     }
 
+    /** Signaux `accounts` seulement (EVO-080). */
+    private static List<String> accounts(Connection connection, Map<String, UUID> people) throws SQLException {
+        return signals(connection, people).stream().filter(signal -> signal.endsWith("|accounts")).toList();
+    }
+
     private static void forget(Connection connection, Map<String, UUID> people) throws SQLException {
         try (var statement = connection.prepareStatement("delete from realtime.messages where topic = any(?)")) {
             statement.setArray(1, connection.createArrayOf("text",
@@ -199,14 +204,15 @@ class RealtimeDatabaseTest {
             forget(connection, people);
 
             // Profil : le seul passage (last_seen_at) ne prévient personne ; un nom changé prévient le compte et ses contacts.
+            // (Un compte créé écrit aussi l'historique des rattachements : signal `assignments` existant, compté à part.)
             execute(connection, "insert into identity.profiles (id, display_name, role) values (?, 'Léa', 'learner')", people.get("lea"));
             assertEquals(List.of("admin|accounts", "corr|accounts", "lea|accounts", "prof|accounts", "suiveur|accounts"),
-                    signals(connection, people), "Compte créé : lui-même, ses contacts, l'administration ; l'inconnu n'a rien");
+                    accounts(connection, people), "Compte créé : lui-même, ses contacts, l'administration ; l'inconnu n'a rien");
             forget(connection, people);
             execute(connection, "update identity.profiles set last_seen_at = now() where id = ?", people.get("lea"));
             assertEquals(List.of(), signals(connection, people), "Simple passage");
             execute(connection, "update identity.profiles set display_name = 'Léa M.' where id = ?", people.get("lea"));
-            assertEquals(5, signals(connection, people).size(), "Nom changé : signal");
+            assertEquals(5, accounts(connection, people).size(), "Nom changé : signal");
         });
     }
 
