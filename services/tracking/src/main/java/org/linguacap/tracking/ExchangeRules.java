@@ -299,6 +299,12 @@ final class ExchangeRules {
     }
 
     /** Coupe un texte à {@code max} caractères (points de code) avec « … », sans séparer une paire de substitution. */
+    /** « de Marc », « d’Ana », « d’un élève » : préposition élidée devant une voyelle. */
+    static String of(String who) {
+        if (who == null || who.isEmpty()) return "de";
+        return "AEIOUYÂÀÉÈÊËÎÏÔÛÙaeiouyâàéèêëîïôûù".indexOf(who.charAt(0)) >= 0 ? "d’" + who : "de " + who;
+    }
+
     static String truncate(String text, int max) {
         if (text == null) return "";
         if (text.codePointCount(0, text.length()) <= max) return text;

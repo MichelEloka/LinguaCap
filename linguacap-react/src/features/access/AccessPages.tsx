@@ -10,6 +10,7 @@ import { apiBase, authLinkParams, isApiMode } from '../../app/config';
 import { accessRestrictedEvent, checkHealth, fetchProfile, roleNames, sessionExpiredEvent, supabase } from '../../integration/api';
 import type { Profile } from '../../integration/api';
 import { forgetPostponedTerms, screenPattern, signupOpen } from '../../integration/account';
+import { forgetDevicePush, syncDevicePush } from '../../integration/push';
 import { staffWorkspaceLinks } from '../pilot/staff-navigation';
 import { withDirectoryLink } from '../directory/directory-navigation';
 import { withTestsLink } from '../testing/testing-navigation';
@@ -373,6 +374,15 @@ export function ConnectedPage() {
     return () => { active = false; };
   }, [token, retry]);
 
+  // Notifications push (EVO-063) : à l'ouverture de l'espace, l'abonnement de cet appareil est redonné au Suivi (une fois
+  // par compte) ; celui d'un autre compte est abandonné sur l'appareil.
+  const syncedPush = useRef<string | null>(null);
+  useEffect(() => {
+    if (!token || !profile || syncedPush.current === profile.id) return;
+    syncedPush.current = profile.id;
+    void syncDevicePush(token, profile.id);
+  }, [token, profile]);
+
   // Une session refusée par l'API (expirée ou révoquée) ferme l'espace et renvoie vers la connexion.
   useEffect(() => {
     function expire() {
@@ -401,6 +411,8 @@ export function ConnectedPage() {
     setSignOutBusy(true);
     setSignOutError('');
     try {
+      // L'appareil ne reçoit plus les notifications du compte (3 s au plus, sans bloquer la déconnexion).
+      if (token) await forgetDevicePush(token);
       const { error } = await supabase.auth.signOut({ scope: 'local' });
       if (error) setSignOutError('La déconnexion a échoué. Réessayez.');
       else {

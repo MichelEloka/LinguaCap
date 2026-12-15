@@ -535,6 +535,26 @@ function saveSettings(actor: UserRec, body: Json) {
   return { muted: data().muted[actor.id] };
 }
 
+// Notifications push (EVO-063) : clé publique de démonstration (exemple de la RFC 8291) et appareils simulés par compte
+// (adresse d'un service push connu, comme le Suivi l'exige). Rien n'est envoyé en démonstration.
+const mockPushKey = 'BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8';
+const pushDevices = new Map<string, string>();
+function savePushDevice(actor: UserRec, body: Json) {
+  const endpoint = typeof body.endpoint === 'string' ? body.endpoint : '';
+  const keys = (body.keys ?? {}) as Json;
+  if (!/^https:\/\/fcm\.googleapis\.com\//.test(endpoint) || typeof keys.p256dh !== 'string' || typeof keys.auth !== 'string') {
+    throw invalid('Adresse d’envoi refusée : utilisez le navigateur de l’appareil.');
+  }
+  pushDevices.set(endpoint, actor.id);
+  return undefined;
+}
+function removePushDevice(actor: UserRec, body: Json) {
+  const endpoint = typeof body.endpoint === 'string' ? body.endpoint : '';
+  if (!endpoint) throw invalid('Indiquez l’adresse d’envoi de l’appareil (endpoint).');
+  if (pushDevices.get(endpoint) === actor.id) pushDevices.delete(endpoint);
+  return undefined;
+}
+
 // Avis produits à la suite des actions simulées (comme NotificationFeed lit les tables de sortie).
 const pathOf = (pathId: string) => state().paths.find((path) => path.id === pathId);
 function planningNotice(actor: UserRec, pathId: string, verb: string, kind: string) {
@@ -686,6 +706,9 @@ export const routes: Route[] = [
   ['POST', /^\/notifications\/read$/, ({ actor, body }) => readNotifications(actor, body)],
   ['GET', /^\/notifications\/settings$/, ({ actor }) => ({ muted: mutedOf(actor.id) })],
   ['PUT', /^\/notifications\/settings$/, ({ actor, body }) => saveSettings(actor, body)],
+  ['GET', /^\/notifications\/push$/, () => ({ publicKey: mockPushKey })],
+  ['PUT', /^\/notifications\/push\/subscription$/, ({ actor, body }) => savePushDevice(actor, body)],
+  ['POST', /^\/notifications\/push\/subscription\/remove$/, ({ actor, body }) => removePushDevice(actor, body)],
 
   // Avis tirés des actions (routes de base complétées par next()).
   ['POST', new RegExp(`^/learning/paths/${UUID}/proposal/validate$`), (context) => after(context, () => {

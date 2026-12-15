@@ -357,8 +357,15 @@ class ForwardingTest {
         authorized().contentType(ContentType.JSON).body("{\"newPerDay\":10,\"maxReviews\":80,\"facets\":[\"meaning\"]}")
                 .when().put("/api/v1/learning/cards/settings").then().statusCode(200);
         authorized().contentType(ContentType.JSON).body("{\"muted\":[]}").when().put("/api/v1/notifications/settings").then().statusCode(200);
+        // EVO-063 : clé publique VAPID, appareil enregistré ou retiré.
+        authorized().when().get("/api/v1/notifications/push").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"endpoint\":\"https://fcm.googleapis.com/fcm/send/x\"}")
+                .when().put("/api/v1/notifications/push/subscription").then().statusCode(200);
+        authorized().contentType(ContentType.JSON).body("{\"endpoint\":\"https://fcm.googleapis.com/fcm/send/x\"}")
+                .when().post("/api/v1/notifications/push/subscription/remove").then().statusCode(200);
         for (String path : new String[] {"/v1/messages/threads", "/v1/notifications/summary", "/v1/learning/practice", "/v1/questions",
-                "/v1/learning/cards/summary", "/v1/learning/cards/settings", "/v1/notifications/settings"}) {
+                "/v1/learning/cards/summary", "/v1/learning/cards/settings", "/v1/notifications/settings", "/v1/notifications/push",
+                "/v1/notifications/push/subscription", "/v1/notifications/push/subscription/remove"}) {
             assertNull(Stub.HEADERS.get(path).get("authorization"), "aucun jeton vers " + path);
             assertEquals(USER_ID, Stub.HEADERS.get(path).get("x-linguacap-actor"), path);
         }

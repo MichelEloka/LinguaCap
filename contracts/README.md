@@ -257,6 +257,19 @@ Le traitement périodique de Suivi (`jobs/sync`, toutes les 15 minutes) crée de
 
 **Ordre de mise en production** : migration `20261214000100` (`tracking.reminder_checks`, droits dans `infra/pilot/db-grants.sql`) ; Apprentissage avant Suivi (sinon pas de rappel du soir ce jour-là, sans erreur) ; Suivi avant l’interface (l’ancien service refuse `reminder` dans `muted`) ; aucun secret ni tâche nouveaux.
 
+## Notifications push sur l’appareil (contrat 1.19.0, EVO-063)
+
+Un compte active les notifications d’un appareil (navigateur d’ordinateur, téléphone, application Android ; iPhone et iPad une fois LinguaCap ajouté à l’écran d’accueil) dans « Mon profil », onglet « Notifications ». Web Push standard : le navigateur s’abonne auprès de son service push avec la clé publique VAPID de LinguaCap, Suivi chiffre chaque envoi pour l’appareil (RFC 8291) et s’identifie par VAPID (RFC 8292). Aucun service tiers ni dépendance nouvelle.
+
+**Routes** (Suivi, via la passerelle) :
+- `GET /notifications/push` → `PushSettings { publicKey }` : clé publique (base64url, 65 octets), `null` tant que l’envoi n’est pas configuré (l’interface affiche alors « Bientôt disponibles »).
+- `PUT /notifications/push/subscription` `PushSubscription { endpoint, keys: { p256dh, auth }, expirationTime? }` → 204 : adresse d’un service push de navigateur seulement (`fcm.googleapis.com`, `updates.push.services.mozilla.com`, `*.notify.windows.com`, `web.push.apple.com`, `*.push.apple.com`, https, port 443), sinon 400 ; clés de l’appareil vérifiées (point P-256, secret de 16 octets) ; une adresse déjà connue passe au compte appelant ; 10 appareils au plus par compte ; 503 sans configuration.
+- `POST /notifications/push/subscription/remove` `{ endpoint }` → 204 : retire l’appareil de ce compte (désactivation, déconnexion).
+
+**Envois** : par le traitement périodique de Suivi (`jobs/sync`, toutes les 15 minutes, après les rappels), jamais de 21 h à 8 h (Paris) : les avis de la cloche non lus (catégories masquées exclues, rappels compris) et les messages non lus (« Nouveau message de … », jamais leur texte) arrivés depuis le passage précédent (12 h au plus), un envoi par compte et par passage (« N nouvelles notifications » s’il y en a plusieurs). Contenu chiffré `{ title, body, link, tag }`, lien toujours sous `/espace`, gardé 12 h par le service push. Un appareil inconnu du service push (404, 410) ou en échec 10 fois de suite est retiré.
+
+**Mise en production** : migration `20261215000100` (`tracking.push_subscriptions`, `tracking.push_cursor` ; droits dans `infra/pilot/db-grants.sql`) ; Suivi avant l’interface ; clés VAPID créées une seule fois par `.travail/CONFIGURER-PUSH.cmd` (secrets `linguacap-push-public-key` et `linguacap-push-private-key`, lus par Suivi seulement : `PUSH_PUBLIC_KEY`, `PUSH_PRIVATE_KEY`), avant ou après la publication. Ne jamais changer la paire : tous les appareils abonnés seraient perdus.
+
 ## Règles
 
 - Toute nouvelle route publique est d'abord ajoutée à `openapi.json`, puis routée dans `Gateway.java`. La CI échoue si une route du contrat n'est pas routée par la passerelle, ou si l'interface appelle une route absente du contrat.

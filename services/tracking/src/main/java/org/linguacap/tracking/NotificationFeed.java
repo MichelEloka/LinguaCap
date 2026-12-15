@@ -77,6 +77,7 @@ class NotificationFeed {
     @Inject AgroalDataSource dataSource;
     @Inject ServiceClient services;
     @Inject Reminders reminders;
+    @Inject Pushes pushes;
 
     @ConfigProperty(name = "lingua.services.identity") String identityUrl;
     @ConfigProperty(name = "lingua.services.learning") String learningUrl;
@@ -211,6 +212,12 @@ class NotificationFeed {
         OffsetDateTime now = OffsetDateTime.now();
         created += digests(now);
         created += reminders.run(now);
+        // Notifications push (EVO-063) : avis et messages arrivés depuis le passage précédent, après les rappels.
+        try {
+            pushes.run(now);
+        } catch (RuntimeException error) {
+            LOG.warnf("Push pass failed: %s", error.getClass().getSimpleName());
+        }
         purge();
         return new Result(false, imported, created, more, errors);
     }

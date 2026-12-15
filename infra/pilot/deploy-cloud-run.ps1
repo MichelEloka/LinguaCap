@@ -123,6 +123,19 @@ foreach ($pair in @(@('TURNSTILE_SECRET_KEY', 'linguacap-turnstile-secret'), @('
         $identitySecrets += "$variable=$($secretName):latest"
     }
 }
+# EVO-063 : clés VAPID des notifications push, rangées dans Secret Manager par .travail/CONFIGURER-PUSH.cmd (jamais
+# régénérées ici : une nouvelle paire ferait perdre tous les appareils abonnés). Les deux ou aucune ; sans elles, Suivi
+# n'envoie rien et l'interface affiche « Bientôt disponibles ».
+$secretBaseNames = @($script:secretNames | ForEach-Object { ($_ -split '/')[-1].Trim() })
+$trackingSecrets = @()
+$pushPairs = @(@('PUSH_PUBLIC_KEY', 'linguacap-push-public-key'), @('PUSH_PRIVATE_KEY', 'linguacap-push-private-key'))
+if (@($pushPairs | Where-Object { $_[1] -in $secretBaseNames }).Count -eq $pushPairs.Count) {
+    foreach ($pair in $pushPairs) {
+        $variable, $secretName = $pair
+        Grant-Secret $secretName $roles['tracking']
+        $trackingSecrets += "$variable=$($secretName):latest"
+    }
+}
 # Inscription publique fermée tant que les textes juridiques ne sont pas validés (SIGNUP_OPEN=true pour l'ouvrir).
 $signupOpen = if ($env:SIGNUP_OPEN -eq 'true') { 'true' } else { 'false' }
 # Version des textes juridiques et expéditeur des courriels : valeurs par défaut d'Identités (2026-12, no-reply@…) sauf
@@ -209,6 +222,7 @@ foreach ($module in $modules) {
         $secrets += $identitySecrets
     }
     if ($module -in @('identity', 'tracking')) { $variables += "LINGUACAP_SCHEDULER_ACCOUNT=$schedulerAccount" }
+    if ($module -eq 'tracking') { $secrets += $trackingSecrets }
     $invocation = '--no-allow-unauthenticated'
     # Traitement quotidien d'Identités : jusqu'à 50 suppressions par passage, chacune appelant quatre services (démarrage à
     # froid compris) ; synchronisation de Suivi (toutes les 15 minutes) : 120 s ; les autres services : 60 s, au-delà des

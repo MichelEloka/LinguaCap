@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { AlarmClock, Bell, BellOff, CalendarClock, ClipboardCheck, Flag, GraduationCap, Handshake, Inbox, Route, UserRoundCheck, UsersRound, type LucideIcon } from 'lucide-react';
+import { AlarmClock, Bell, BellOff, BellRing, CalendarClock, ClipboardCheck, Flag, GraduationCap, Handshake, Inbox, Route, Smartphone, UserRoundCheck, UsersRound, type LucideIcon } from 'lucide-react';
 import { Callout, Card, SkeletonCard, useToast } from '../../design/kit';
 import { requestApi, type AccountRole } from '../../integration/api';
 import { notificationCategories, type NotificationSettings } from '../../integration/exchanges';
+import { disableDevicePush, enableDevicePush, readDevicePush, type DevicePushState } from '../../integration/push';
 import { profileErrorText } from './profile-model';
 
 const icons: Record<string, LucideIcon> = {
@@ -46,12 +47,90 @@ const categoriesByRole: Record<AccountRole, Record<string, string>> = {
   },
 };
 
+/** Texte de l'encart « Sur cet appareil » quand l'interrupteur n'est pas proposé. */
+const deviceNotes: Partial<Record<DevicePushState, { tone: 'info' | 'warning'; title: string; text: string }>> = {
+  unsupported: {
+    tone: 'info', title: 'Pas de notifications sur ce navigateur',
+    text: 'Sur ordinateur, ouvrez LinguaCap dans Chrome, Edge, Firefox ou Safari ; sur Android, dans l’application LinguaCap ou Chrome.',
+  },
+  install: {
+    tone: 'info', title: 'D’abord sur l’écran d’accueil',
+    text: 'Sur iPhone ou iPad, touchez « Partager » puis « Sur l’écran d’accueil », ouvrez LinguaCap depuis son icône et revenez ici.',
+  },
+  unavailable: {
+    tone: 'info', title: 'Bientôt disponibles',
+    text: 'Les notifications sur l’appareil ne sont pas encore ouvertes : vos avis restent dans la cloche.',
+  },
+  denied: {
+    tone: 'warning', title: 'Notifications bloquées dans ce navigateur',
+    text: 'Autorisez les notifications pour LinguaCap dans les réglages du site (icône à gauche de l’adresse) ou de l’application, puis rechargez la page.',
+  },
+};
+
+/**
+ * Notifications push de cet appareil (EVO-063) : un interrupteur demande l'autorisation du navigateur et enregistre
+ * l'appareil ; sinon une explication (navigateur, iPhone à installer, envoi pas encore ouvert, blocage).
+ */
+function DevicePushCard({ token, userId }: { token: string; userId: string }) {
+  const toast = useToast();
+  const [state, setState] = useState<DevicePushState | null>(null);
+  const [key, setKey] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    readDevicePush(token, userId).then(
+      (read) => { if (active) { setState(read.state); setKey(read.publicKey); } },
+      () => { if (active) setState('unavailable'); },
+    );
+    return () => { active = false; };
+  }, [token, userId]);
+
+  async function toggle(on: boolean) {
+    if (busy || !key) return;
+    setBusy(true);
+    try {
+      const next = on ? await enableDevicePush(token, userId, key) : await disableDevicePush(token);
+      setState(next);
+      if (next === 'on') toast('Notifications activées sur cet appareil.');
+      else if (next === 'off' && !on) toast('Notifications désactivées sur cet appareil.');
+      else if (next === 'off') toast('Autorisation non accordée : rien n’a changé.', 'warning');
+    } catch (failure) {
+      toast(profileErrorText(failure), 'warning');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const note = state ? deviceNotes[state] : undefined;
+  return (
+    <Card title="Sur cet appareil" icon={<Smartphone size={18} />}
+      description="Recevez vos rappels, vos avis et vos nouveaux messages même quand LinguaCap est fermé.">
+      {!state ? <SkeletonCard lines={2} label="Lecture de cet appareil…" /> : note ? (
+        <Callout tone={note.tone} title={note.title}>{note.text}</Callout>
+      ) : (
+        <label className={`pf-toggle${state === 'on' ? ' is-on' : ''}`}>
+          <span className="pf-toggle-icon" aria-hidden="true">{state === 'on' ? <BellRing size={18} /> : <BellOff size={18} />}</span>
+          <span className="pf-toggle-text">
+            <strong>Notifications sur cet appareil</strong>
+            <small>{state === 'on'
+              ? 'Activées : les catégories affichées dans « Avis de la cloche » et vos messages arrivent ici, jamais de 21 h à 8 h.'
+              : 'Désactivées : vos avis restent dans la cloche de LinguaCap.'}</small>
+          </span>
+          <input type="checkbox" role="switch" className="pf-switch" checked={state === 'on'} disabled={busy}
+            onChange={(event) => void toggle(event.target.checked)} />
+        </label>
+      )}
+    </Card>
+  );
+}
+
 /**
  * Onglet « Notifications » : chaque catégorie d'avis de la cloche peut être masquée (GET|PUT /notifications/settings).
  * Les « À traiter » (contrats, copies, questions, messages) restent toujours affichés. Chaque interrupteur s'enregistre
- * aussitôt ; en cas d'échec, il revient à sa position.
+ * aussitôt ; en cas d'échec, il revient à sa position. Les notifications push de l'appareil suivent les mêmes catégories.
  */
-export function NotificationsPanel({ role, token }: { role: AccountRole; token: string }) {
+export function NotificationsPanel({ role, token, userId }: { role: AccountRole; token: string; userId: string }) {
   const toast = useToast();
   const [muted, setMuted] = useState<string[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -122,6 +201,7 @@ export function NotificationsPanel({ role, token }: { role: AccountRole; token: 
         </Card>
       </div>
       <div className="pf-side lc-enter">
+        <DevicePushCard token={token} userId={userId} />
         <Card title="Toujours affichés" icon={<Inbox size={18} />}
           description={role === 'learner' ? 'Contrat à accepter, messages non lus et réponses à vos questions.'
             : 'Contrats à décider, remises à corriger, questions d’élèves et messages non lus.'}>

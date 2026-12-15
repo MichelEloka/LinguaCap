@@ -113,6 +113,11 @@ class ErasureDatabaseTest {
                 values (?, 'cards', current_date, true), (?, 'staff_daily', current_date, false)
                 """, learner, teacher);
         execute(connection, """
+                insert into tracking.push_subscriptions (user_id, endpoint, p256dh, auth)
+                values (?, ?, repeat('A', 87), repeat('B', 22)), (?, ?, repeat('C', 87), repeat('D', 22))
+                """, learner, "https://fcm.googleapis.com/fcm/send/" + learner, teacher,
+                "https://fcm.googleapis.com/fcm/send/" + teacher);
+        execute(connection, """
                 insert into tracking.people (id, display_name, role) values (?, 'Léa Martin', 'learner'),
                     (?, 'Paul Prof', 'teacher'), (?, 'Marc Durand', 'learner')
                 """, learner, teacher, other);
@@ -152,6 +157,7 @@ class ErasureDatabaseTest {
             assertTrue(counts.get("tracking.notifications") >= 2, "Reçus et qui la concernent (avis de réponse compris)");
             assertEquals(1, counts.get("tracking.notification_settings"));
             assertEquals(1, counts.get("tracking.reminder_checks"), "Vérifications du jour de ses rappels (EVO-062)");
+            assertEquals(1, counts.get("tracking.push_subscriptions"), "Ses appareils (EVO-063)");
             assertEquals(1, counts.get("tracking.people"));
             assertEquals(1, counts.get("tracking.learner_contacts"));
             assertEquals(1, counts.get("tracking.reports"));
@@ -184,6 +190,8 @@ class ErasureDatabaseTest {
             assertEquals(1, count(connection, "select count(*) from tracking.notification_settings where user_id = ?",
                     world.teacher()));
             assertEquals(1, count(connection, "select count(*) from tracking.reminder_checks where recipient_id = ?",
+                    world.teacher()));
+            assertEquals(1, count(connection, "select count(*) from tracking.push_subscriptions where user_id = ?",
                     world.teacher()));
             assertEquals(2, count(connection, "select count(*) from tracking.people where id in (?, ?)", world.teacher(),
                     world.otherLearner()));

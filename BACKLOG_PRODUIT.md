@@ -41,7 +41,7 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-059 | Nouvelle identité visuelle « Cahier » : toutes les pages et tous les composants redessinés (ordinateur et responsive) | P0 · ✅ livré | L | — |
 | EVO-061 | Interface mobile d’application : barres du haut et du bas, feuilles, écrans de travail en plein écran | P0 · ✅ fait, à déployer | M | EVO-059 |
 | EVO-062 | Rappels automatiques dans les notifications : séance du jour, bilans, cartes du soir, point du jour du personnel | P0 · ✅ fait, à déployer | M | EVO-011 |
-| EVO-063 | Notifications push sur l’appareil (téléphone, ordinateur, application Android) | P0 · (en cours) | M | EVO-062 |
+| EVO-063 | Notifications push sur l’appareil (téléphone, ordinateur, application Android) | P0 · ✅ fait, à déployer | M | EVO-062 |
 | EVO-064 | Rappels et alertes complétés : relances d’inactivité, accueil, fin de pause, message non lu, bilan du lundi, contrat, élève en alerte, fiche d’annuaire, point du jour enrichi | P0 · ✅ fait, à déployer | M | EVO-062 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
@@ -179,6 +179,23 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     sans encouragement depuis 7 jours, questions ouvertes et messages non lus ; rien quand rien n’attend.
   - Contrat 1.18.0 (catégorie `reminder`), migration `20261214000100` (`tracking.reminder_checks`), route interne
     `GET /v1/internal/learning/cards/today` (devenue `/reminders` avec EVO-064) ; catalogue des testeurs complété.
+
+- ✅ **EVO-063 Notifications push sur l’appareil.** *Fait le 15 décembre 2026, à déployer.* Demande du responsable
+  produit du 15 décembre 2026 : voir les notifications sur le téléphone et l’ordinateur, pas seulement dans la cloche.
+  - Web Push standard, sans service tiers : ordinateur (Chrome, Edge, Firefox, Safari), Android (application LinguaCap
+    et Chrome), iPhone et iPad une fois LinguaCap ajouté à l’écran d’accueil. Activation par appareil dans « Mon
+    profil », onglet « Notifications », encart « Sur cet appareil » (explication si le navigateur ne sait pas, si
+    l’iPhone doit d’abord installer l’application, ou si les notifications sont bloquées).
+  - Ce qui part : les avis non lus de la cloche (catégories masquées exclues, rappels d’EVO-062 et EVO-064 compris) et
+    les nouveaux messages non lus, « Nouveau message de … » sans leur texte ; un envoi par compte et par passage de
+    15 minutes, résumé s’il y a plusieurs éléments ; rien de 21 h à 8 h, le résumé de la nuit arrive le matin. Un clic
+    ouvre la bonne page de l’espace.
+  - Un appareil suit le compte qui l’a activé : la déconnexion le retire, un autre compte sur le même navigateur doit
+    l’activer lui-même ; supprimé avec le compte.
+  - Contrat 1.19.0 (`/notifications/push`, `/notifications/push/subscription`, `.../remove`), migration
+    `20261215000100` (`tracking.push_subscriptions`, `tracking.push_cursor`) ; chiffrement RFC 8291 et VAPID RFC 8292
+    avec le seul JDK (vérifiés sur l’exemple de la RFC) ; clés créées une fois par `.travail/CONFIGURER-PUSH.cmd`
+    (à lancer par le responsable produit) ; catalogue des testeurs complété.
 
 - ✅ **EVO-064 Rappels et alertes complétés.** *Fait le 15 décembre 2026, à déployer avec EVO-062.* Demande du
   responsable produit du 15 décembre 2026 : tous les rappels utiles pour que l’élève poursuive son travail, et des

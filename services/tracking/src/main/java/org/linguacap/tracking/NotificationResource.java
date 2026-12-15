@@ -56,6 +56,7 @@ public class NotificationResource {
     @Inject NotificationFeed feed;
     @Inject ReportStore reports;
     @Inject TestStore tests;
+    @Inject Pushes pushes;
 
     @GET
     @Path("/summary")
@@ -211,6 +212,62 @@ public class NotificationResource {
         return new Settings(store.saveMuted(caller.id(), muted));
     }
 
+    // --- Notifications push sur l'appareil (EVO-063) ---------------------------------------------------------------
+
+    /** Clé publique VAPID à donner au navigateur (applicationServerKey) ; null tant que l'envoi n'est pas configuré. */
+    @GET
+    @Path("/push")
+    public PushSettings push() {
+        directory.caller();
+        return new PushSettings(pushes.publicKey());
+    }
+
+    /**
+     * Enregistre l'appareil du compte (PushSubscription du navigateur) : adresse d'un service push connu, clés de
+     * chiffrement valides. Une adresse déjà connue passe à ce compte ; 10 appareils au plus par compte. 204.
+     */
+    @PUT
+    @Path("/push/subscription")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public void subscribe(PushSubscription request) {
+        Caller caller = directory.caller();
+        if (pushes.publicKey() == null) {
+            throw HttpError.unavailable("Les notifications sur l’appareil ne sont pas encore disponibles.");
+        }
+        Pushes.Subscription subscription;
+        try {
+            subscription = Pushes.validated(request == null ? null : request.endpoint(),
+                    request == null || request.keys() == null ? null : request.keys().p256dh(),
+                    request == null || request.keys() == null ? null : request.keys().auth());
+        } catch (IllegalArgumentException error) {
+            throw HttpError.badRequest(error.getMessage());
+        }
+        try {
+            pushes.subscribe(caller.id(), subscription);
+        } catch (IllegalStateException error) {
+            LOG.errorf("Push subscription failed: %s", error.getMessage());
+            throw HttpError.unavailable("L’appareil n’a pas pu être enregistré. Réessayez dans un instant.");
+        }
+    }
+
+    /** Retire l'appareil de ce compte (déconnexion, désactivation) ; sans effet sur un appareil inconnu. 204. */
+    @POST
+    @Path("/push/subscription/remove")
+    @Consumes(MediaType.APPLICATION_JSON)
+    public void unsubscribe(PushEndpoint request) {
+        Caller caller = directory.caller();
+        String endpoint = request == null ? null : request.endpoint();
+        if (endpoint == null || endpoint.isBlank() || endpoint.length() > WebPush.MAX_ENDPOINT) {
+            throw HttpError.badRequest("Indiquez l’adresse d’envoi de l’appareil (endpoint).");
+        }
+        try {
+            pushes.unsubscribe(caller.id(), endpoint);
+        } catch (IllegalStateException error) {
+            LOG.errorf("Push unsubscription failed: %s", error.getMessage());
+            throw HttpError.unavailable("L’appareil n’a pas pu être retiré. Réessayez dans un instant.");
+        }
+    }
+
     // --- Comptes en direct du Suivi -------------------------------------------------------------------------------
 
     /**
@@ -287,4 +344,13 @@ public class NotificationResource {
     public record ReadResult(int unreadUpdates) {}
 
     public record Settings(List<String> muted) {}
+
+    public record PushSettings(String publicKey) {}
+
+    public record PushKeys(String p256dh, String auth) {}
+
+    /** Forme de PushSubscription.toJSON() ; expirationTime est accepté et ignoré. */
+    public record PushSubscription(String endpoint, Long expirationTime, PushKeys keys) {}
+
+    public record PushEndpoint(String endpoint) {}
 }

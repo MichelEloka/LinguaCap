@@ -6,6 +6,8 @@
  * - Fichiers de /assets/ (nom haché, contenu immuable) : gardés après le premier chargement, servis depuis le cache,
  *   ce qui accélère l'ouverture de l'appli. Les plus anciens sont retirés au-delà de MAX_ASSETS.
  * - API, médias signés, Supabase, YouTube et tout autre domaine : jamais interceptés ni gardés.
+ * - Notifications push (EVO-063) : contenu chiffré par Suivi `{ title, body, link, tag }`, affiché par le système ; un
+ *   clic ouvre le lien (toujours sous /espace) dans la fenêtre de l'application, ou dans une nouvelle.
  */
 const VERSION = 'v4';
 const SHELL = `linguacap-shell-${VERSION}`;
@@ -65,6 +67,49 @@ async function page(request) {
     return offline ?? new Response('Hors connexion', { status: 503, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   }
 }
+
+/** Lien d'une notification : une page de l'espace seulement, sinon la liste des notifications. */
+function notificationLink(value) {
+  return typeof value === 'string' && /^\/espace(\/[A-Za-z0-9._?=&#/-]*)?$/.test(value) ? value : '/espace/notifications';
+}
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const title = typeof data.title === 'string' && data.title ? data.title : 'LinguaCap';
+  const tag = typeof data.tag === 'string' && data.tag ? data.tag : undefined;
+  event.waitUntil(self.registration.showNotification(title, {
+    body: typeof data.body === 'string' ? data.body : '',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/badge-96.png',
+    lang: 'fr',
+    tag,
+    renotify: Boolean(tag),
+    data: { link: notificationLink(data.link) },
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = new URL(notificationLink(event.notification.data?.link), self.location.origin).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
+    if (open) {
+      try {
+        const focused = await open.focus();
+        if (await focused.navigate(target)) return;
+      } catch {
+        // Fenêtre non contrôlée par ce service worker : une nouvelle fenêtre prend le relais.
+      }
+    }
+    await self.clients.openWindow(target);
+  })());
+});
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;

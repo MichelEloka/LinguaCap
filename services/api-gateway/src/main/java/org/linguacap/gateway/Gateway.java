@@ -347,7 +347,8 @@ public class Gateway {
             // P2 : messagerie, questions sur le cours et notifications (Suivi), espace exercices et cartes (Apprentissage).
             if (path.equals("messages/threads") || path.matches(THREAD) || path.equals("questions")
                     || path.matches("questions/" + UUID_PATH) || path.equals("notifications")
-                    || path.equals("notifications/summary") || path.equals("notifications/settings")) return tracking;
+                    || path.equals("notifications/summary") || path.equals("notifications/settings")
+                    || path.equals("notifications/push")) return tracking;
             if (path.equals("learning/practice") || path.equals("learning/practice-recommendations")
                     || path.equals("learning/cards") || path.equals("learning/cards/summary")
                     || path.equals("learning/cards/settings")) return learning;
@@ -408,7 +409,9 @@ public class Gateway {
             // P2 : messages et accusés de lecture, questions, avis lus ; photo de profil ; séries proposées et cartes.
             if (path.matches(THREAD + "(/read)?") || path.equals("questions")
                     || path.matches("questions/" + UUID_PATH + "/(messages|close|read)")
-                    || path.equals("notifications/read")) return tracking;
+                    || path.equals("notifications/read") || path.equals("notifications/push/subscription/remove")) {
+                return tracking;
+            }
             if (path.equals(PROFILE_PHOTO) || path.matches(PROFILE_PHOTO + "/" + UUID_PATH + "/finalize")) return media;
             if (path.equals("learning/practice-recommendations")
                     || path.matches("learning/practice-recommendations/" + UUID_PATH + "/dismiss")
@@ -465,7 +468,7 @@ public class Gateway {
             if (path.matches("catalogue/films/" + SLUG)) return catalogue;
             // P2 : profil modifiable, réglages des avis et des cartes.
             if (path.equals("me/profile")) return identity;
-            if (path.equals("notifications/settings")) return tracking;
+            if (path.equals("notifications/settings") || path.equals("notifications/push/subscription")) return tracking;
             if (path.equals("learning/cards/settings")) return learning;
             // Vague 3 : ressource du professeur modifiée (EVO-014).
             if (path.matches(RESOURCE)) return learning;

@@ -286,6 +286,29 @@ test('notifications : une catégorie d’avis masquée reste masquée, les élé
   await expect(page.getByRole('list', { name: 'Catégories d’avis' }).getByRole('switch', { name: /Rappels/ })).toBeChecked();
 });
 
+test('notifications sur cet appareil : activées puis désactivées, propres à chaque compte (appareil simulé)', async ({ page }) => {
+  await page.goto('/espace/profil?onglet=notifications&as=eleve-parcours&reset=1');
+  const device = page.getByRole('switch', { name: /Notifications sur cet appareil/ });
+  await expect(device).not.toBeChecked();
+  await expect(page.getByText('Désactivées : vos avis restent dans la cloche de LinguaCap.')).toBeVisible();
+  await device.click();
+  await expect(page.getByRole('status').getByText('Notifications activées sur cet appareil.')).toBeVisible();
+  await expect(device).toBeChecked();
+  await page.reload();
+  await expect(page.getByRole('switch', { name: /Notifications sur cet appareil/ })).toBeChecked();
+
+  // Un autre compte sur le même navigateur ne reprend pas l'appareil.
+  await page.goto('/espace/profil?onglet=notifications&as=professeur');
+  await expect(page.getByRole('switch', { name: /Notifications sur cet appareil/ })).not.toBeChecked();
+
+  await page.goto('/espace/profil?onglet=notifications&as=eleve-parcours');
+  const again = page.getByRole('switch', { name: /Notifications sur cet appareil/ });
+  await expect(again).toBeChecked();
+  await again.click();
+  await expect(page.getByRole('status').getByText('Notifications désactivées sur cet appareil.')).toBeVisible();
+  await expect(again).not.toBeChecked();
+});
+
 test('administration : retrait de la photo d’un élève ; la photo n’apparaît qu’à ceux qui voient déjà le profil', async ({ page }) => {
   // Le professeur de Léa voit sa photo dans la liste de ses élèves.
   await page.goto('/espace/eleves?as=professeur&reset=1');

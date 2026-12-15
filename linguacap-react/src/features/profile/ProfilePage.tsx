@@ -101,7 +101,7 @@ export function ProfilePage({ profile, token, onProfileChange }: {
         {tab === 'profil' && <ProfileTab me={me} token={token} onChange={update} onPhoto={() => setEditingPhoto(true)} />}
         {tab === 'suiveurs' && me.role === 'learner' && <MyFollowersPanel token={token} />}
         {tab === 'securite' && <SecurityPanel me={me} onRefresh={refresh} />}
-        {tab === 'notifications' && <NotificationsPanel role={me.role} token={token} />}
+        {tab === 'notifications' && <NotificationsPanel role={me.role} token={token} userId={me.id} />}
       </TabPanel>
       {editingPhoto && <PhotoEditor token={token} role={me.role} onClose={() => setEditingPhoto(false)} onSaved={update} />}
     </div>

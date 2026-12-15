@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LinguaCap API publique",
-    "version": "1.18.0",
+    "version": "1.19.0",
     "description": "Contrat de l'API exposée par la passerelle sous /api/v1. Chaque route déclarée ici doit être routée par la passerelle Quarkus et seules ces routes peuvent être appelées par l'interface React. Les tests des deux côtés lisent ce fichier. Depuis 1.15.0 (vague 3), un compte dont l’état d’accès (`CurrentProfile.access.state`) n’est pas `open` (inscription en attente de validation, suppression programmée) ne passe que par ses routes permises (`GET /me`, `GET`/`POST /me/deletion`, `POST /me/deletion/cancel`, `GET /me/export`, `POST /me/signup/withdraw`) : toute autre route répond 403 `ACCOUNT_RESTRICTED` avec `state`. Depuis 1.16.0 (vague 4), le rôle follower (« Suiveur ») n’est jamais compté dans le personnel : il ne lit que la synthèse de l’élève qu’il suit (`GET /tracking/followed/{learnerId}`) et son propre fil avec lui (canal `follower` de la messagerie, paramètre `followerId`) ; toute autre route d’élève, de fil ou de fiche lui répond 403 ou 404."
   },
   "servers": [
@@ -6435,6 +6435,96 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/notifications/push": {
+      "get": {
+        "operationId": "getPushSettings",
+        "summary": "Clé publique des notifications push sur l’appareil (depuis 1.19.0)",
+        "description": "Clé publique VAPID (point P-256 non compressé, base64url) à donner au navigateur comme applicationServerKey ; null tant que l’envoi n’est pas configuré en production (l’interface n’affiche alors pas le réglage).",
+        "responses": {
+          "200": {
+            "description": "Réglage push",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PushSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/notifications/push/subscription": {
+      "put": {
+        "operationId": "savePushSubscription",
+        "summary": "Activer les notifications push de cet appareil (depuis 1.19.0)",
+        "description": "Enregistre l’abonnement du navigateur (PushSubscription.toJSON()) pour le compte : adresse d’un service push de navigateur (Chrome et Android, Firefox, Edge, Safari), sinon 400 ; clés de l’appareil vérifiées. Une adresse déjà enregistrée passe au compte appelant ; 10 appareils au plus par compte (le plus ancien sort). 503 si l’envoi n’est pas configuré. Le traitement de Suivi envoie ensuite, hors de 21 h à 8 h (Paris), les nouveaux avis non lus de la cloche (catégories masquées exclues) et les nouveaux messages non lus (« Nouveau message de … », sans leur texte), un envoi résumé par compte et par passage de 15 minutes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushSubscription"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Appareil enregistré"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/notifications/push/subscription/remove": {
+      "post": {
+        "operationId": "removePushSubscription",
+        "summary": "Désactiver les notifications push de cet appareil (depuis 1.19.0)",
+        "description": "Retire l’appareil de ce compte (désactivation, déconnexion) ; sans effet si l’adresse n’est pas enregistrée pour ce compte.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushEndpoint"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Appareil retiré"
           },
           "400": {
             "$ref": "#/components/responses/Error"
@@ -24403,6 +24493,79 @@
               "$ref": "#/components/schemas/NotificationCategory"
             },
             "description": "Catégories d’avis masquées (les « À traiter » ne se masquent pas) ; une catégorie inconnue ou répétée : 400."
+          }
+        }
+      },
+      "PushSettings": {
+        "type": "object",
+        "required": [
+          "publicKey"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "publicKey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Za-z0-9_-]{87}$",
+            "description": "Clé publique VAPID en base64url (65 octets), null si l’envoi n’est pas configuré."
+          }
+        }
+      },
+      "PushSubscription": {
+        "type": "object",
+        "required": [
+          "endpoint",
+          "keys"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 1024,
+            "description": "Adresse d’envoi du service push du navigateur (https)."
+          },
+          "expirationTime": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Donné par certains navigateurs ; ignoré."
+          },
+          "keys": {
+            "type": "object",
+            "required": [
+              "p256dh",
+              "auth"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "p256dh": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{86,88}={0,2}$",
+                "description": "Clé publique P-256 de l’appareil, base64url."
+              },
+              "auth": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{22,24}={0,2}$",
+                "description": "Secret d’authentification de l’appareil (16 octets), base64url."
+              }
+            }
+          }
+        }
+      },
+      "PushEndpoint": {
+        "type": "object",
+        "required": [
+          "endpoint"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "endpoint": {
+            "type": "string",
+            "maxLength": 1024
           }
         }
       },

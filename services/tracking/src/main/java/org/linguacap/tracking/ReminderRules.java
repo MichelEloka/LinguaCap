@@ -188,7 +188,7 @@ final class ReminderRules {
         String who = "team".equals(channel) ? "l’équipe LinguaCap"
                 : author == null || author.isBlank() ? ("reviewer".equals(channel) ? "votre correcteur" : "votre professeur")
                 : author;
-        return new Avis(learner, "reminder_message", ExchangeRules.truncate("Message non lu de " + who, 120),
+        return new Avis(learner, "reminder_message", ExchangeRules.truncate("Message non lu " + ExchangeRules.of(who), 120),
                 "Il vous attend depuis hier : lisez-le et répondez depuis vos messages.", "/espace/messages", learner);
     }
 

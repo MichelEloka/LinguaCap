@@ -98,4 +98,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.test_results, tracking.module_r
 -- EVO-062 (20261214000100) : vérifications du jour des rappels automatiques (effacement : sort E) ; avis « reminder_* »
 -- dans tracking.notifications : droits existants.
 GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.reminder_checks TO lingua_tracking;
+-- EVO-063 (20261215000100) : abonnements push des appareils (effacement : sort E) et curseur unique des envois.
+GRANT SELECT, INSERT, UPDATE, DELETE ON tracking.push_subscriptions, tracking.push_cursor TO lingua_tracking;
 COMMIT;
