@@ -61,6 +61,8 @@ EVO-025 à 032 et EVO-052 à 054.
 | EVO-080 | Temps réel partout : tout écran qui affiche une donnée se met à jour sans rechargement | P0 · ✅ livré | L | EVO-065 |
 | EVO-081 | Mention « En ligne » pour les contacts qui ont LinguaCap ouvert | P0 · ✅ livré | M | EVO-065 |
 | EVO-082 | Micro des exercices oraux : l’élève est compris du premier coup, prononciation approchée comprise | P0 · ✅ fait, à déployer | L | EVO-056 |
+| EVO-083 | Ciné-club : la vidéo se pilote par la barre de LinguaCap (lecture, pause, avancer, reculer, vitesse, sous-titres, son) | P0 · ✅ fait, à déployer | M | EVO-055 |
+| EVO-084 | Page vitrine : absente de l’application installée seulement, toujours ouverte dans le navigateur, même sur téléphone | P0 · ✅ fait, à déployer | S | EVO-077 |
 | EVO-035 | Accueil et espace élève : interface du même niveau d’exigence | P0 · ✅ livré | M | — |
 | EVO-036 | Drapeaux dans le choix des langues | P0 · ✅ livré | S | — |
 | EVO-037 | Réponses d’accueil des professeurs visibles par l’administration et dans les statistiques | P0 · ✅ livré | S | EVO-033 |
@@ -421,6 +423,7 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 - ✅ **EVO-077 Pas de vitrine sur mobile.** *Livré le 15/12/2026.* Téléphones, tablettes et application installée arrivent
   directement sur la connexion : redirection par le Worker (en-tête `Sec-CH-UA-Mobile` ou navigateur mobile) et par
   l’application ; sur ces appareils, le logo de la connexion ne mène plus à la vitrine. Le bureau garde la vitrine.
+  *Revu par EVO-084 : seule l’application installée est concernée, plus les navigateurs de téléphone et de tablette.*
 - ✅ **EVO-078 Notifications push immédiates.** *Livré le 15/12/2026.* Constat : un message envoyé à un compte dont
   l’application était fermée n’a produit aucune notification (aucun appareil abonné, envoi par tâche toutes les
   15 minutes, heures calmes la nuit).
@@ -482,6 +485,28 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
     `contracts/speech-scoring.json`.
   - Repère des mots en trois couleurs : juste, approché (orange), manqué. Détection de voix de secours plus sensible
     (gain automatique du micro, seuil abaissé).
+- ✅ **EVO-083 Ciné-club piloté par LinguaCap.** *Fait le 15/12/2026, à déployer.* Demande du responsable produit : les
+  manipulations sur la vidéo YouTube sont désactivées, l’élève la manipule par la plateforme (avancer, reculer, pause…).
+  - Lecteur YouTube sans ses commandes, son clavier ni son plein écran (`controls=0`, `disablekb=1`, `fs=0`,
+    `iv_load_policy=3`).
+  - Barre de LinguaCap sous l’image : curseur de position borné à la séquence, « Reculer de 10 secondes »,
+    « Lecture »/« Pause », « Avancer de 10 secondes », vitesse (0,5× à 1,25×), sous-titres allemands affichés ou
+    masqués, son coupé ou remis, plein écran de LinguaCap (image et barre ensemble) ; clavier : Espace ou K, ← →
+    (5 s), J et L (10 s). Reculer ne sort jamais du début de la séquence, avancer s’arrête à sa fin. Une seule
+    rangée de boutons dès 360 px.
+  - Limite imposée par YouTube (règles des services d’API) : rien ne doit recouvrir le lecteur et ses liens restent
+    actifs. Un toucher sur l’image met donc toujours en pause ou relance (la barre suit), et le titre ou le logo
+    YouTube peuvent encore ouvrir la vidéo sur YouTube.
+- ✅ **EVO-084 Vitrine dans le navigateur, pas dans l’application.** *Fait le 15/12/2026, à déployer.* Demande du
+  responsable produit, qui corrige EVO-077 : la page vitrine ne doit pas être visible dans l’application mobile, mais
+  dans un navigateur l’utilisateur doit toujours y accéder comme avant, même en taille mobile.
+  - Application installée reconnue dans la page : affichage `standalone` (appli installée depuis le navigateur, appli
+    Android), écran d’accueil de l’iPhone, ou ouverture par l’appli Android (provenance `android-app://`, retenue pour
+    la session de l’onglet). Là seulement, « / » mène à la connexion, la déconnexion y ramène et le logo de la
+    connexion ne mène pas à la vitrine.
+  - Redirection du Worker retirée : il ne sait pas distinguer l’application d’un navigateur de téléphone. Un navigateur,
+    sur téléphone, tablette ou ordinateur, reçoit la vitrine ; le plein écran (vidéo, F11) ne compte pas comme
+    application.
 
 ## P1 · Correctifs
 
@@ -682,7 +707,8 @@ La création de la fiche prépare l’annuaire prévu en EVO-023. La constructio
 9. **« Écoles et défis »** : EVO-029, 030, 028, 020 ✅, 021 ✅.
 10. **« Vague du 15 décembre »** ✅ : EVO-075, 068, 067, 069, 071, 072, 074, 073, 070 ; mise en production avec EVO-061 à 066 — livré le 15 décembre.
 11. ✅ **« Mobile natif »** : EVO-077, 078, 079, 076, puis EVO-080 (temps réel partout) et EVO-081 (« En ligne ») ; livrés en production le 15/12/2026.
-12. **« Micro »** : EVO-082 (écoute et notation de la parole) ; fait, à déployer.
+12. **« Micro et Ciné-club »** : EVO-082 (écoute et notation de la parole), EVO-083 (vidéo pilotée par LinguaCap),
+    EVO-084 (vitrine dans le navigateur, pas dans l’application) ; faits, à déployer.
 
 ## Questions encore ouvertes
 
