@@ -17,7 +17,8 @@ jobs:
     name: Frontend et proxy
     # Image figée : `playwright install --with-deps` échoue sur ubuntu-latest (26.04, paquets de polices absents).
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # 223 parcours en 13 à 14 minutes (décembre 2026) : marge pour un exécuteur plus lent.
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: linguacap-react
